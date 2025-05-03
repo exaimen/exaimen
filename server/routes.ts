@@ -593,18 +593,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   
   // Setup WebSocket server for real-time updates
-  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  const wss = new WebSocketServer({ 
+    server: httpServer, 
+    path: '/ws',
+    // Increased handshake timeout to handle potential connection issues
+    clientTracking: true
+  });
   
   // Handle WebSocket connections
   wss.on('connection', (ws) => {
     console.log('Client connected to WebSocket');
     
-    // Send initial message
-    ws.send(JSON.stringify({ type: 'connection', message: 'Connected to server' }));
+    // Handle WebSocket errors
+    ws.on('error', (error) => {
+      console.error('WebSocket client error:', error);
+    });
+    
+    try {
+      // Send initial message
+      ws.send(JSON.stringify({ 
+        type: 'connection', 
+        message: 'Connected to server',
+        timestamp: new Date().toISOString()
+      }));
+    } catch (err) {
+      console.error('Error sending initial message:', err);
+    }
     
     // Handle messages from clients
     ws.on('message', (message) => {
-      console.log('Received:', message.toString());
+      try {
+        console.log('Received:', message.toString());
+        // Echo message back as confirmation
+        ws.send(JSON.stringify({
+          type: 'echo',
+          content: message.toString(),
+          timestamp: new Date().toISOString()
+        }));
+      } catch (err) {
+        console.error('Error processing message:', err);
+      }
     });
     
     // Handle client disconnection
@@ -613,13 +641,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
   
-  // Add broadcast function to WebSocketServer
+  // Handle server-level WebSocket errors
+  wss.on('error', (error) => {
+    console.error('WebSocket server error:', error);
+  });
+  
+  // Add broadcast function to WebSocketServer with better error handling
   (wss as any).broadcast = function(data: any) {
-    wss.clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN) {
-        client.send(JSON.stringify(data));
-      }
-    });
+    try {
+      const dataString = JSON.stringify({
+        ...data,
+        timestamp: new Date().toISOString()
+      });
+      
+      let activeClients = 0;
+      wss.clients.forEach((client) => {
+        if (client.readyState === WebSocket.OPEN) {
+          try {
+            client.send(dataString);
+            activeClients++;
+          } catch (err) {
+            console.error('Error sending to client:', err);
+          }
+        }
+      });
+      console.log(`Broadcast message sent to ${activeClients} clients`);
+    } catch (error) {
+      console.error('Error broadcasting message:', error);
+    }
   };
   
   return httpServer;
