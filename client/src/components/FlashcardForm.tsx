@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
 import { useAppContext } from "@/context/AppContext";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -27,7 +28,7 @@ interface FlashcardFormProps {
 }
 
 export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardFormProps) {
-  const { currentUser, topics, parentTopicStack } = useAppContext();
+  const { currentUser, topics, parentTopicStack, activeTopics } = useAppContext();
   const { toast } = useToast();
   
   const [topicId, setTopicId] = useState<string>(flashcard?.topicId.toString() || "");
@@ -181,9 +182,26 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                     <SelectValue placeholder="Bir konu seçin" />
                   </SelectTrigger>
                   <SelectContent>
+                    {/* Mevcut konumda bulunabilecek konuları önce gösterelim */}
+                    {parentTopicStack.length > 0 && (
+                      <>
+                        <SelectItem value={parentTopicStack[parentTopicStack.length - 1].toString()}>
+                          <span className="font-bold">
+                            Mevcut Konum: {
+                              topics.find(t => t.id === parentTopicStack[parentTopicStack.length - 1])?.name || "Seçili Konu"
+                            }
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="divider" disabled>
+                          <Separator className="my-1" />
+                        </SelectItem>
+                      </>
+                    )}
+                    
+                    {/* Tüm konuları listeleyelim */}
                     {topics.map((topic) => (
                       <SelectItem key={topic.id} value={topic.id.toString()}>
-                        {topic.name}
+                        {topic.path || topic.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
