@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import React, { ReactNode, useEffect } from "react";
 import Header from "@/components/Header";
 import MobileNavigation from "@/components/MobileNavigation";
 import { useLocation } from "wouter";
@@ -20,9 +20,12 @@ export default function MainLayout({ children }: MainLayoutProps) {
     "/profile": "profile",
   };
   
-  if (pathToTabMap[location] && pathToTabMap[location] !== selectedTab) {
-    setSelectedTab(pathToTabMap[location]);
-  }
+  // Use useEffect to avoid render-time state updates
+  useEffect(() => {
+    if (pathToTabMap[location] && pathToTabMap[location] !== selectedTab) {
+      setSelectedTab(pathToTabMap[location]);
+    }
+  }, [location, selectedTab, pathToTabMap]);
 
   const handleTabClick = (path: string, tab: string) => {
     setSelectedTab(tab);

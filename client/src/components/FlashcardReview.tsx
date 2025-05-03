@@ -54,18 +54,16 @@ export default function FlashcardReview({ flashcard, onNextCard }: FlashcardRevi
   return (
     <div className="w-full max-w-2xl mx-auto">
       <Card 
-        className={`w-full h-80 cursor-pointer perspective-1000 my-4 ${isFlipped ? 'card-flip' : ''}`} 
+        className="w-full h-80 cursor-pointer perspective-1000 my-4"
         onClick={handleFlip}
       >
-        <CardContent className="p-6 h-full flex items-center justify-center text-center flip-card-inner transition-transform duration-500">
-          <div className={`absolute w-full h-full backface-hidden transform ${isFlipped ? "rotate-y-180 invisible" : ""}`}>
-            <div className="flex flex-col items-center justify-center h-full">
+        <CardContent className="p-0 h-full">
+          <div className={`flip-card-inner ${isFlipped ? 'card-flip' : ''}`}>
+            <div className="backface-hidden p-6 flex flex-col items-center justify-center h-full">
               <h2 className="text-3xl font-semibold mb-4">Question</h2>
               <p className="text-xl">{flashcard.question}</p>
             </div>
-          </div>
-          <div className={`absolute w-full h-full backface-hidden transform ${!isFlipped ? "rotate-y-180 invisible" : ""}`}>
-            <div className="flex flex-col items-center justify-center h-full">
+            <div className="backface-hidden rotate-y-180 p-6 flex flex-col items-center justify-center h-full">
               <h2 className="text-3xl font-semibold mb-4">Answer</h2>
               <p className="text-xl">{flashcard.answer}</p>
             </div>

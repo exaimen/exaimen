@@ -61,6 +61,7 @@
 /* Flashcard styles */
 .perspective-1000 {
   perspective: 1000px;
+  transform-style: preserve-3d;
 }
 
 .flip-card-inner {
@@ -78,6 +79,11 @@
 .backface-hidden {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
 }
 
 .rotate-y-180 {
