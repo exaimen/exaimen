@@ -15,7 +15,8 @@ import WebSocket from 'ws';
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
-  difficulty: z.enum(['easy', 'medium', 'hard'])
+  difficulty: z.enum(['easy', 'medium', 'hard']),
+  sessionMode: z.boolean().optional().default(false)
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -351,7 +352,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update the flashcard with the new review status
       const updatedFlashcard = await storage.updateFlashcardReviewStatus(
         flashcardId, 
-        reviewData.difficulty
+        reviewData.difficulty,
+        reviewData.sessionMode
       );
       
       // Broadcast the flashcard review update

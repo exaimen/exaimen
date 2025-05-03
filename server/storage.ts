@@ -203,7 +203,7 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0 ? result[0] : undefined;
   }
 
-  async updateFlashcardReviewStatus(id: number, difficulty: string): Promise<Flashcard | undefined> {
+  async updateFlashcardReviewStatus(id: number, difficulty: string, sessionMode: boolean = false): Promise<Flashcard | undefined> {
     // Get the current flashcard
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
@@ -213,30 +213,55 @@ export class DatabaseStorage implements IStorage {
     let hardCount = currentCard.hardCount;
     const today = new Date();
     
-    // Apply spaced repetition algorithm based on difficulty (Anki style)
-    switch (difficulty) {
-      case 'easy':
-        streak++;
-        // 4 days for easy (like Anki)
-        nextReviewDateObj = addDays(today, 4); 
-        break;
-      case 'medium':
-        // For medium ("İYİ"), we'll use a shorter interval (10 minutes in production)
-        // But for testing purposes we'll set it to 1 hour
-        const tenMinutesInMs = 10 * 60 * 1000;  // 10 minutes
-        nextReviewDateObj = new Date(today.getTime() + tenMinutesInMs);
-        break;
-      case 'hard':
-        streak = 0;
-        hardCount++;
-        // For hard ("TEKRAR"), we'll use an even shorter interval (1 minute in production)
-        // But for testing we'll make it 5 minutes
-        const oneMinuteInMs = 1 * 60 * 1000;  // 1 minute
-        nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs); 
-        break;
-      default:
-        // Default to medium case if difficulty is invalid
-        nextReviewDateObj = addDays(today, 1);
+    if (sessionMode) {
+      // Session mode - keep cards in circulation during the study session
+      switch (difficulty) {
+        case 'easy':
+          streak++;
+          // In session mode, move it to the end of the session
+          // We use 30 minutes as a buffer to make sure cards stay in circulation
+          const thirtyMinutesInMs = 30 * 60 * 1000;
+          nextReviewDateObj = new Date(today.getTime() + thirtyMinutesInMs);
+          break;
+        case 'medium':
+          // For medium, we'll show it again sooner
+          const fiveMinutesInMs = 5 * 60 * 1000;
+          nextReviewDateObj = new Date(today.getTime() + fiveMinutesInMs);
+          break;
+        case 'hard':
+          streak = 0;
+          hardCount++;
+          // For hard, show it almost immediately
+          const oneMinuteInMs = 1 * 60 * 1000;
+          nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs);
+          break;
+        default:
+          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
+      }
+    } else {
+      // Normal spaced repetition mode (Anki-style)
+      switch (difficulty) {
+        case 'easy':
+          streak++;
+          // 4 days for easy (like Anki)
+          nextReviewDateObj = addDays(today, 4); 
+          break;
+        case 'medium':
+          // For medium ("İYİ"), we'll use a shorter interval (10 minutes in production)
+          const tenMinutesInMs = 10 * 60 * 1000;  // 10 minutes
+          nextReviewDateObj = new Date(today.getTime() + tenMinutesInMs);
+          break;
+        case 'hard':
+          streak = 0;
+          hardCount++;
+          // For hard ("TEKRAR"), we'll use an even shorter interval (1 minute in production)
+          const oneMinuteInMs = 1 * 60 * 1000;  // 1 minute
+          nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs); 
+          break;
+        default:
+          // Default to medium case if difficulty is invalid
+          nextReviewDateObj = addDays(today, 1);
+      }
     }
     
     // Get Date objects for database

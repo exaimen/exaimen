@@ -7,6 +7,7 @@ import FocusMode from "./pages/FocusMode";
 import Profile from "./pages/Profile";
 import MoodTracker from "./pages/MoodTracker";
 import { AppProvider } from "./context/AppContext";
+import { WebSocketProvider } from "./context/WebSocketContext";
 
 function Router() {
   return (
