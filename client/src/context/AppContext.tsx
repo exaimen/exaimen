@@ -13,6 +13,14 @@ interface AppContextType {
   topics: Topic[];
   selectedTopicId: number | null;
   setSelectedTopicId: (id: number | null) => void;
+  activeTopics: Topic[];
+  setActiveTopics: (topics: Topic[]) => void;
+  parentTopicStack: number[];
+  addToParentStack: (id: number) => void;
+  removeFromParentStack: () => void;
+  resetParentStack: () => void;
+  studyMode: "notes" | "practice";
+  setStudyMode: (mode: "notes" | "practice") => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -33,6 +41,24 @@ function AppProvider({ children }: { children: ReactNode }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
   const [topics, setTopics] = useState<Topic[]>([]);
+  const [activeTopics, setActiveTopics] = useState<Topic[]>([]);
+  const [parentTopicStack, setParentTopicStack] = useState<number[]>([]);
+  const [studyMode, setStudyMode] = useState<"notes" | "practice">("notes");
+
+  // Add parent topic ID to stack
+  const addToParentStack = (id: number) => {
+    setParentTopicStack([...parentTopicStack, id]);
+  };
+
+  // Remove the last parent topic ID from stack
+  const removeFromParentStack = () => {
+    setParentTopicStack(parentTopicStack.slice(0, -1));
+  };
+
+  // Reset parent topic stack
+  const resetParentStack = () => {
+    setParentTopicStack([]);
+  };
 
   // Fetch topics
   const { data: topicsData } = useQuery<Topic[]>({
@@ -43,8 +69,18 @@ function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (topicsData) {
       setTopics(topicsData);
+      
+      // Set active topics based on current parentTopicStack
+      if (parentTopicStack.length === 0) {
+        const rootTopics = topicsData.filter(topic => topic.parentId === null);
+        setActiveTopics(rootTopics);
+      } else {
+        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+        const childTopics = topicsData.filter(topic => topic.parentId === currentParentId);
+        setActiveTopics(childTopics);
+      }
     }
-  }, [topicsData]);
+  }, [topicsData, parentTopicStack]);
 
   // Initialize with demo user for testing
   useEffect(() => {
@@ -76,6 +112,14 @@ function AppProvider({ children }: { children: ReactNode }) {
         topics,
         selectedTopicId,
         setSelectedTopicId,
+        activeTopics,
+        setActiveTopics,
+        parentTopicStack,
+        addToParentStack,
+        removeFromParentStack,
+        resetParentStack,
+        studyMode,
+        setStudyMode,
       }}
     >
       {children}

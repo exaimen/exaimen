@@ -8,9 +8,11 @@ import { useAppContext } from "@/context/AppContext";
 interface FlashcardProps {
   flashcard: FlashcardType;
   onEdit: (flashcard: FlashcardType) => void;
+  onDelete?: (flashcardId: number) => void;
+  inStudyMode?: boolean;
 }
 
-export default function Flashcard({ flashcard, onEdit }: FlashcardProps) {
+export default function Flashcard({ flashcard, onEdit, onDelete, inStudyMode = false }: FlashcardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const { topics } = useAppContext();
   const { toast } = useToast();
@@ -27,15 +29,15 @@ export default function Flashcard({ flashcard, onEdit }: FlashcardProps) {
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Flashcard shared publicly!",
+        title: "Başarılı",
+        description: "Flashcard herkese açık olarak paylaşıldı!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
     },
     onError: (error) => {
       toast({
-        title: "Error",
-        description: `Failed to share flashcard: ${error}`,
+        title: "Hata",
+        description: `Flashcard paylaşılamadı: ${error}`,
         variant: "destructive",
       });
     }
@@ -57,12 +59,20 @@ export default function Flashcard({ flashcard, onEdit }: FlashcardProps) {
     shareCardMutation.mutate();
   };
   
+  const handleDeleteCard = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onDelete) {
+      onDelete(flashcard.id);
+    }
+  };
+  
   return (
     <div 
       className={`flashcard h-64 rounded-lg shadow-md bg-white border border-gray-200 ${isFlipped ? 'flipped' : ''}`}
       onClick={handleFlipCard}
     >
       <div className="flashcard-inner h-full w-full relative">
+        {/* Front Side */}
         <div className="flashcard-front absolute inset-0 p-6 flex flex-col">
           <div className="flex justify-between items-start mb-4">
             <span 
@@ -72,29 +82,45 @@ export default function Flashcard({ flashcard, onEdit }: FlashcardProps) {
                 color: topic?.color || '#4F46E5'
               }}
             >
-              {topic?.name || 'Unknown Topic'}
+              {topic?.name || 'Bilinmeyen Konu'}
             </span>
             <div className="flex space-x-1">
-              <button 
-                className="text-gray-400 hover:text-gray-600"
-                onClick={handleEditCard}
-              >
-                <i className="ri-edit-line"></i>
-              </button>
-              <button 
-                className={`${flashcard.isPublic ? 'text-primary' : 'text-gray-400 hover:text-gray-600'}`}
-                onClick={handleShareCard}
-                title={flashcard.isPublic ? 'Already shared' : 'Share publicly'}
-              >
-                <i className={`${flashcard.isPublic ? 'ri-share-fill' : 'ri-share-line'}`}></i>
-              </button>
+              {!inStudyMode && (
+                <>
+                  <button 
+                    className="text-gray-400 hover:text-gray-600"
+                    onClick={handleEditCard}
+                    title="Düzenle"
+                  >
+                    <i className="ri-edit-line"></i>
+                  </button>
+                  <button 
+                    className={`${flashcard.isPublic ? 'text-primary' : 'text-gray-400 hover:text-gray-600'}`}
+                    onClick={handleShareCard}
+                    title={flashcard.isPublic ? 'Zaten paylaşıldı' : 'Herkesle paylaş'}
+                  >
+                    <i className={`${flashcard.isPublic ? 'ri-share-fill' : 'ri-share-line'}`}></i>
+                  </button>
+                  {onDelete && (
+                    <button 
+                      className="text-gray-400 hover:text-red-500"
+                      onClick={handleDeleteCard}
+                      title="Sil"
+                    >
+                      <i className="ri-delete-bin-line"></i>
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           </div>
           <div className="flex-1 flex items-center justify-center">
             <h3 className="text-xl font-medium text-gray-900 text-center">{flashcard.question}</h3>
           </div>
-          <div className="text-sm text-gray-500 text-center">Click to reveal answer</div>
+          <div className="text-sm text-gray-500 text-center">Cevabı görmek için tıklayın</div>
         </div>
+        
+        {/* Back Side */}
         <div className="flashcard-back absolute inset-0 p-6 flex flex-col">
           <div className="flex justify-between items-start mb-4">
             <span 
@@ -104,28 +130,42 @@ export default function Flashcard({ flashcard, onEdit }: FlashcardProps) {
                 color: topic?.color || '#4F46E5'
               }}
             >
-              {topic?.name || 'Unknown Topic'}
+              {topic?.name || 'Bilinmeyen Konu'}
             </span>
             <div className="flex space-x-1">
-              <button 
-                className="text-gray-400 hover:text-gray-600"
-                onClick={handleEditCard}
-              >
-                <i className="ri-edit-line"></i>
-              </button>
-              <button 
-                className={`${flashcard.isPublic ? 'text-primary' : 'text-gray-400 hover:text-gray-600'}`}
-                onClick={handleShareCard}
-                title={flashcard.isPublic ? 'Already shared' : 'Share publicly'}
-              >
-                <i className={`${flashcard.isPublic ? 'ri-share-fill' : 'ri-share-line'}`}></i>
-              </button>
+              {!inStudyMode && (
+                <>
+                  <button 
+                    className="text-gray-400 hover:text-gray-600"
+                    onClick={handleEditCard}
+                    title="Düzenle"
+                  >
+                    <i className="ri-edit-line"></i>
+                  </button>
+                  <button 
+                    className={`${flashcard.isPublic ? 'text-primary' : 'text-gray-400 hover:text-gray-600'}`}
+                    onClick={handleShareCard}
+                    title={flashcard.isPublic ? 'Zaten paylaşıldı' : 'Herkesle paylaş'}
+                  >
+                    <i className={`${flashcard.isPublic ? 'ri-share-fill' : 'ri-share-line'}`}></i>
+                  </button>
+                  {onDelete && (
+                    <button 
+                      className="text-gray-400 hover:text-red-500"
+                      onClick={handleDeleteCard}
+                      title="Sil"
+                    >
+                      <i className="ri-delete-bin-line"></i>
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           </div>
           <div className="flex-1 flex items-center justify-center">
             <p className="text-gray-700 text-center">{flashcard.answer}</p>
           </div>
-          <div className="text-sm text-gray-500 text-center">Click to see question</div>
+          <div className="text-sm text-gray-500 text-center">Soruyu görmek için tıklayın</div>
         </div>
       </div>
     </div>

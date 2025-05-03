@@ -1,82 +1,660 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogFooter,
+  DialogDescription
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import Flashcard from "@/components/Flashcard";
-import TopicFilter from "@/components/TopicFilter";
 import FlashcardForm from "@/components/FlashcardForm";
 import { useAppContext } from "@/context/AppContext";
-import { type Flashcard as FlashcardType } from "@shared/schema";
+import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function MyFlashcards() {
-  const { currentUser, selectedTopicId, openModal } = useAppContext();
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const { 
+    currentUser, 
+    topics,
+    activeTopics,
+    parentTopicStack,
+    addToParentStack,
+    removeFromParentStack,
+    resetParentStack,
+    studyMode,
+    setStudyMode
+  } = useAppContext();
+
+  // State for flashcard operations
+  const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
   const [selectedFlashcard, setSelectedFlashcard] = useState<FlashcardType | undefined>(undefined);
   
+  // State for topic operations
+  const [isTopicFormOpen, setIsTopicFormOpen] = useState(false);
+  const [newTopicName, setNewTopicName] = useState("");
+  const [newTopicColor, setNewTopicColor] = useState("#4F46E5");
+  const [isDeleteTopicDialogOpen, setIsDeleteTopicDialogOpen] = useState(false);
+  const [topicToDelete, setTopicToDelete] = useState<Topic | null>(null);
+  
+  // State for random study
+  const [isRandomStudyOpen, setIsRandomStudyOpen] = useState(false);
+  const [randomStudyTopic, setRandomStudyTopic] = useState<number | null>(null);
+  const [randomStudyCount, setRandomStudyCount] = useState(10);
+  const [randomFlashcards, setRandomFlashcards] = useState<FlashcardType[]>([]);
+  const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
+  const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
+  
+  // Get current parent name for breadcrumb
+  const getCurrentParentName = (): string => {
+    if (parentTopicStack.length === 0) return "Ana Konular";
+    
+    const parentId = parentTopicStack[parentTopicStack.length - 1];
+    const parent = topics.find(t => t.id === parentId);
+    return parent?.name || "Konu";
+  };
+
   // Fetch user's flashcards
-  const { data: flashcards = [], isLoading } = useQuery({
+  const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery({
     queryKey: ["/api/flashcards", { userId: currentUser?.id }],
     enabled: !!currentUser,
   });
   
-  // Filter flashcards by selected topic
-  const filteredFlashcards = selectedTopicId
-    ? flashcards.filter((flashcard: FlashcardType) => flashcard.topicId === selectedTopicId)
-    : flashcards;
+  // Get current parent ID
+  const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
   
-  const handleCreateNew = () => {
-    setSelectedFlashcard(undefined);
-    setIsFormOpen(true);
+  // Filter flashcards by current parent or selected topic
+  const filteredFlashcards = flashcards.filter((flashcard: FlashcardType) => {
+    // If we're at the root level, show flashcards with topicId matching any of the root topics
+    if (parentTopicStack.length === 0) {
+      const rootTopicIds = topics
+        .filter(topic => topic.parentId === null)
+        .map(topic => topic.id);
+      return rootTopicIds.includes(flashcard.topicId);
+    }
+    
+    // If we're in a subfolder, show flashcards with topicId matching any of the current children
+    const currentChildrenIds = topics
+      .filter(topic => topic.parentId === currentParentId)
+      .map(topic => topic.id);
+    
+    return currentChildrenIds.includes(flashcard.topicId);
+  });
+  
+  // Create new topic
+  const createTopicMutation = useMutation({
+    mutationFn: async () => {
+      if (!currentUser) throw new Error("User not logged in");
+      
+      // Calculate the path based on parent topic
+      let path = newTopicName;
+      if (currentParentId) {
+        const parentTopic = topics.find(t => t.id === currentParentId);
+        if (parentTopic) {
+          path = `${parentTopic.path}/${newTopicName}`;
+        }
+      }
+      
+      const response = await apiRequest("POST", "/api/topics", {
+        name: newTopicName,
+        color: newTopicColor,
+        userId: currentUser.id,
+        parentId: currentParentId,
+        path: path
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to create topic");
+      }
+      
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      setIsTopicFormOpen(false);
+      setNewTopicName("");
+    }
+  });
+  
+  // Delete topic
+  const deleteTopicMutation = useMutation({
+    mutationFn: async (topicId: number) => {
+      const response = await apiRequest("DELETE", `/api/topics/${topicId}`);
+      if (!response.ok) {
+        throw new Error("Failed to delete topic");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      setIsDeleteTopicDialogOpen(false);
+      setTopicToDelete(null);
+    }
+  });
+  
+  // Delete flashcard
+  const deleteFlashcardMutation = useMutation({
+    mutationFn: async (flashcardId: number) => {
+      const response = await apiRequest("DELETE", `/api/flashcards/${flashcardId}`);
+      if (!response.ok) {
+        throw new Error("Failed to delete flashcard");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+    }
+  });
+  
+  // Open topic folder
+  const handleOpenTopic = (topic: Topic) => {
+    addToParentStack(topic.id);
   };
   
+  // Go back to parent folder
+  const handleNavigateBack = () => {
+    removeFromParentStack();
+  };
+  
+  // Go to home folder
+  const handleNavigateHome = () => {
+    resetParentStack();
+  };
+  
+  // Create new flashcard
+  const handleCreateFlashcard = () => {
+    setSelectedFlashcard(undefined);
+    setIsFlashcardFormOpen(true);
+  };
+  
+  // Edit flashcard
   const handleEditCard = (flashcard: FlashcardType) => {
     setSelectedFlashcard(flashcard);
-    setIsFormOpen(true);
+    setIsFlashcardFormOpen(true);
+  };
+  
+  // Delete flashcard
+  const handleDeleteCard = (flashcardId: number) => {
+    if (confirm("Bu flash kartı silmek istediğinizden emin misiniz?")) {
+      deleteFlashcardMutation.mutate(flashcardId);
+    }
+  };
+  
+  // Create new topic
+  const handleCreateTopic = () => {
+    setIsTopicFormOpen(true);
+  };
+  
+  // Submit new topic
+  const handleSubmitTopic = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newTopicName.trim()) {
+      createTopicMutation.mutate();
+    }
+  };
+  
+  // Delete topic
+  const handleDeleteTopic = (topic: Topic) => {
+    setTopicToDelete(topic);
+    setIsDeleteTopicDialogOpen(true);
+  };
+  
+  // Confirm delete topic
+  const confirmDeleteTopic = () => {
+    if (topicToDelete) {
+      deleteTopicMutation.mutate(topicToDelete.id);
+    }
+  };
+  
+  // Start random study
+  const handleStartRandomStudy = () => {
+    setIsRandomStudyOpen(true);
+  };
+  
+  // Submit random study
+  const handleSubmitRandomStudy = () => {
+    let topicSpecificFlashcards: FlashcardType[] = [];
+    
+    if (randomStudyTopic) {
+      // Get flashcards for the specific topic
+      topicSpecificFlashcards = flashcards.filter(card => card.topicId === randomStudyTopic);
+    } else {
+      // Get all flashcards
+      topicSpecificFlashcards = [...flashcards];
+    }
+    
+    // Shuffle array
+    const shuffled = [...topicSpecificFlashcards].sort(() => 0.5 - Math.random());
+    
+    // Get subset
+    const count = Math.min(randomStudyCount, shuffled.length);
+    const selected = shuffled.slice(0, count);
+    
+    setRandomFlashcards(selected);
+    setCurrentRandomIndex(0);
+    setIsRandomStudyOpen(false);
+    setIsRandomStudyActive(true);
+  };
+  
+  // Next random card
+  const handleNextRandomCard = () => {
+    if (currentRandomIndex < randomFlashcards.length - 1) {
+      setCurrentRandomIndex(currentRandomIndex + 1);
+    } else {
+      // End of random study
+      setIsRandomStudyActive(false);
+    }
+  };
+  
+  // Get topic name by ID
+  const getTopicNameById = (topicId: number): string => {
+    const topic = topics.find(t => t.id === topicId);
+    return topic ? topic.name : "Unknown Topic";
   };
   
   return (
     <div className="animate-fadeIn">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-heading font-bold text-gray-900">My Study Notes</h1>
-        <Button onClick={handleCreateNew}>
-          <i className="ri-add-line mr-1"></i> Create New
-        </Button>
-      </div>
-
-      <TopicFilter />
-
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-64 rounded-lg bg-gray-100 animate-pulse" />
-          ))}
+      <Tabs defaultValue="notes" onValueChange={(value) => setStudyMode(value as "notes" | "practice")}>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-heading font-bold text-gray-900">Flashcardlarım</h1>
+          <TabsList>
+            <TabsTrigger value="notes">Notlarım</TabsTrigger>
+            <TabsTrigger value="practice">Çalışma</TabsTrigger>
+          </TabsList>
         </div>
-      ) : filteredFlashcards.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredFlashcards.map((flashcard: FlashcardType) => (
-            <Flashcard 
-              key={flashcard.id} 
-              flashcard={flashcard} 
-              onEdit={handleEditCard}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-20">
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No flashcards found</h3>
-          <p className="text-gray-500 mb-6">
-            {selectedTopicId 
-              ? "You don't have any flashcards for this topic yet." 
-              : "You haven't created any flashcards yet."}
-          </p>
-          <Button onClick={handleCreateNew}>
-            <i className="ri-add-line mr-1"></i> Create Your First Flashcard
-          </Button>
+        
+        <TabsContent value="notes" className="space-y-4">
+          {/* Breadcrumb navigation */}
+          <div className="flex items-center text-sm mb-4">
+            <Button 
+              variant="ghost" 
+              className="h-8 px-2 text-gray-500 hover:text-gray-900"
+              onClick={handleNavigateHome}
+            >
+              Ana Konular
+            </Button>
+            
+            {parentTopicStack.length > 0 && (
+              <>
+                <span className="mx-1">/</span>
+                <Button
+                  variant="ghost"
+                  className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                  onClick={handleNavigateBack}
+                >
+                  {getCurrentParentName()}
+                </Button>
+              </>
+            )}
+          </div>
+          
+          {/* Action buttons */}
+          <div className="flex gap-2 mb-6">
+            <Button onClick={handleCreateTopic}>
+              <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+            </Button>
+            <Button onClick={handleCreateFlashcard} variant="outline">
+              <i className="ri-add-line mr-1"></i> Yeni Kart
+            </Button>
+          </div>
+          
+          {/* Topics grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+            {activeTopics.map((topic) => (
+              <div 
+                key={topic.id}
+                className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+              >
+                <div 
+                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-gray-500 hover:text-red-500"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteTopic(topic);
+                    }}
+                  >
+                    <i className="ri-delete-bin-line"></i>
+                  </Button>
+                </div>
+                <div 
+                  className="flex items-center gap-2"
+                  onClick={() => handleOpenTopic(topic)}
+                >
+                  <div 
+                    className="h-10 w-10 rounded-md flex items-center justify-center"
+                    style={{ backgroundColor: `${topic.color}` }}
+                  >
+                    <i className="ri-folder-fill text-white text-xl"></i>
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-gray-900">{topic.name}</h3>
+                    <p className="text-sm text-gray-500">
+                      {topics.filter(t => t.parentId === topic.id).length} alt konu
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <Separator className="my-6" />
+          
+          {/* Flashcards grid */}
+          <h2 className="text-xl font-semibold mb-4">Not Kartları</h2>
+          
+          {isFlashcardsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-64 rounded-lg bg-gray-100 animate-pulse" />
+              ))}
+            </div>
+          ) : filteredFlashcards.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredFlashcards.map((flashcard: FlashcardType) => (
+                <Flashcard 
+                  key={flashcard.id} 
+                  flashcard={flashcard} 
+                  onEdit={handleEditCard}
+                  onDelete={() => handleDeleteCard(flashcard.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Not kartı bulunamadı</h3>
+              <p className="text-gray-500 mb-6">
+                Bu konuya ait henüz not kartı eklenmemiş.
+              </p>
+              <Button onClick={handleCreateFlashcard}>
+                <i className="ri-add-line mr-1"></i> İlk Kartını Oluştur
+              </Button>
+            </div>
+          )}
+        </TabsContent>
+        
+        <TabsContent value="practice" className="space-y-4">
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-2">Çalışmaya Başla</h2>
+            <p className="text-gray-600 mb-4">
+              Kartlarını gözden geçir, bilgini test et ve öğrenme sürecini hızlandır.
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={handleStartRandomStudy} variant="default">
+                <i className="ri-shuffle-line mr-1"></i> Rastgele Çalış
+              </Button>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {topics.filter(t => t.parentId === null).map((topic) => (
+              <div 
+                key={topic.id}
+                className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div 
+                    className="h-10 w-10 rounded-md flex items-center justify-center"
+                    style={{ backgroundColor: topic.color }}
+                  >
+                    <i className="ri-folder-fill text-white text-xl"></i>
+                  </div>
+                  <h3 className="font-medium text-lg">{topic.name}</h3>
+                </div>
+                
+                <div className="space-y-2 mb-4">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Toplam Kart:</span>
+                    <span className="font-medium">{flashcards.filter(f => 
+                      topics.filter(t => t.parentId === topic.id || t.id === topic.id)
+                        .map(t => t.id)
+                        .includes(f.topicId)
+                    ).length}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Alt Konular:</span>
+                    <span className="font-medium">{topics.filter(t => t.parentId === topic.id).length}</span>
+                  </div>
+                </div>
+                
+                <Button 
+                  onClick={() => {
+                    setRandomStudyTopic(topic.id);
+                    setIsRandomStudyOpen(true);
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                >
+                  Bu Konudan Çalış
+                </Button>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+      
+      {/* New Topic Dialog */}
+      <Dialog open={isTopicFormOpen} onOpenChange={setIsTopicFormOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Yeni Konu Oluştur</DialogTitle>
+            <DialogDescription>
+              {currentParentId 
+                ? `"${getCurrentParentName()}" altında yeni bir konu oluşturun.` 
+                : "Ana klasörde yeni bir konu oluşturun."}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleSubmitTopic} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="topic-name">Konu Adı</Label>
+              <Input 
+                id="topic-name"
+                placeholder="Konu adını girin" 
+                value={newTopicName}
+                onChange={(e) => setNewTopicName(e.target.value)}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="topic-color">Renk</Label>
+              <div className="flex gap-2">
+                {["#4F46E5", "#10B981", "#F97316", "#8B5CF6", "#EC4899", "#EF4444"].map(color => (
+                  <div
+                    key={color}
+                    className={`h-8 w-8 rounded-full cursor-pointer transition-all ${
+                      newTopicColor === color ? "ring-2 ring-offset-2 ring-gray-400" : ""
+                    }`}
+                    style={{ backgroundColor: color }}
+                    onClick={() => setNewTopicColor(color)}
+                  />
+                ))}
+              </div>
+            </div>
+            
+            <DialogFooter>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setIsTopicFormOpen(false)}
+              >
+                İptal
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={!newTopicName.trim() || createTopicMutation.isPending}
+              >
+                {createTopicMutation.isPending ? "Oluşturuluyor..." : "Oluştur"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Delete Topic Dialog */}
+      <Dialog open={isDeleteTopicDialogOpen} onOpenChange={setIsDeleteTopicDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Konuyu Sil</DialogTitle>
+            <DialogDescription>
+              Bu işlem {topicToDelete?.name} konusunu ve içindeki tüm alt konuları silecektir. Bu işlem geri alınamaz.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsDeleteTopicDialogOpen(false)}
+            >
+              İptal
+            </Button>
+            <Button 
+              type="button" 
+              variant="destructive"
+              onClick={confirmDeleteTopic}
+              disabled={deleteTopicMutation.isPending}
+            >
+              {deleteTopicMutation.isPending ? "Siliniyor..." : "Sil"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Random Study Setup Dialog */}
+      <Dialog open={isRandomStudyOpen} onOpenChange={setIsRandomStudyOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rastgele Çalışma</DialogTitle>
+            <DialogDescription>
+              Rastgele kartlarla çalışmak için ayarları yapın.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="study-topic">Konu</Label>
+              <Select value={randomStudyTopic?.toString() || ""} onValueChange={(value) => setRandomStudyTopic(value ? parseInt(value) : null)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tüm konular" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Tüm konular</SelectItem>
+                  {topics.filter(t => t.parentId === null).map((topic) => (
+                    <SelectItem key={topic.id} value={topic.id.toString()}>
+                      {topic.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="study-count">Kart Sayısı</Label>
+              <Select value={randomStudyCount.toString()} onValueChange={(value) => setRandomStudyCount(parseInt(value))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="10 kart" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="5">5 kart</SelectItem>
+                  <SelectItem value="10">10 kart</SelectItem>
+                  <SelectItem value="20">20 kart</SelectItem>
+                  <SelectItem value="50">50 kart</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsRandomStudyOpen(false)}
+            >
+              İptal
+            </Button>
+            <Button 
+              type="button" 
+              onClick={handleSubmitRandomStudy}
+            >
+              Başla
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Random Study Mode */}
+      {isRandomStudyActive && randomFlashcards.length > 0 && (
+        <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center p-4 border-b">
+              <div>
+                <h3 className="font-semibold text-lg">Rastgele Çalışma</h3>
+                <div className="text-sm text-gray-500 flex items-center gap-1">
+                  <span>Kart {currentRandomIndex + 1}/{randomFlashcards.length}</span>
+                  <span className="mx-1">•</span>
+                  <Badge variant="outline">
+                    {getTopicNameById(randomFlashcards[currentRandomIndex].topicId)}
+                  </Badge>
+                </div>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="icon"
+                onClick={() => setIsRandomStudyActive(false)}
+              >
+                <i className="ri-close-line text-lg"></i>
+              </Button>
+            </div>
+            
+            <div className="flex-1 overflow-auto p-4">
+              <div className="max-w-xl mx-auto">
+                <Flashcard 
+                  flashcard={randomFlashcards[currentRandomIndex]} 
+                  onEdit={() => {}} 
+                  inStudyMode
+                />
+              </div>
+            </div>
+            
+            <div className="p-4 border-t">
+              <Button 
+                className="w-full"
+                onClick={handleNextRandomCard}
+              >
+                {currentRandomIndex < randomFlashcards.length - 1 ? "Sonraki Kart" : "Çalışmayı Bitir"}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
       
+      {/* Flashcard Form */}
       <FlashcardForm 
-        isOpen={isFormOpen} 
-        onClose={() => setIsFormOpen(false)}
+        isOpen={isFlashcardFormOpen} 
+        onClose={() => setIsFlashcardFormOpen(false)}
         flashcard={selectedFlashcard}
       />
     </div>
