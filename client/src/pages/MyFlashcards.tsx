@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/context-menu";
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
+import FlashcardReview from "@/components/FlashcardReview";
 import { useAppContext } from "@/context/AppContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
@@ -348,8 +349,52 @@ export default function MyFlashcards() {
   
   // Start study with a specific topic
   const startStudyWithTopic = (topic: Topic) => {
-    setRandomStudyTopic(topic.id);
-    handleStartRandomStudy();
+    // Get flashcards for this topic (including from child topics)
+    const topicFlashcards = flashcards.filter(card => {
+      // Get all child topics recursively
+      const childTopicIds = getAllChildTopicIds(topic.id);
+      // Include the current topic and all child topics
+      return card.topicId === topic.id || childTopicIds.includes(card.topicId);
+    });
+    
+    if (topicFlashcards.length === 0) {
+      alert("Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
+      return;
+    }
+    
+    // Sort by review date, prioritizing cards that need review
+    const sortedCards = [...topicFlashcards].sort((a, b) => {
+      if (!a.nextReviewDate) return 1;
+      if (!b.nextReviewDate) return -1;
+      return new Date(a.nextReviewDate).getTime() - new Date(b.nextReviewDate).getTime();
+    });
+    
+    // Take the first 20 cards that need review the most
+    const cardsToStudy = sortedCards.slice(0, 20);
+    
+    setRandomFlashcards(cardsToStudy);
+    setCurrentRandomIndex(0);
+    setIsRandomStudyActive(true);
+  };
+  
+  // Helper function to get all child topic IDs recursively
+  const getAllChildTopicIds = (topicId: number): number[] => {
+    const directChildren = topics.filter(t => t.parentId === topicId);
+    
+    if (directChildren.length === 0) {
+      return [];
+    }
+    
+    const directChildrenIds = directChildren.map(t => t.id);
+    let allChildrenIds = [...directChildrenIds];
+    
+    // Recursively get IDs of all descendants
+    for (const childId of directChildrenIds) {
+      const grandchildrenIds = getAllChildTopicIds(childId);
+      allChildrenIds = [...allChildrenIds, ...grandchildrenIds];
+    }
+    
+    return allChildrenIds;
   };
   
   // Start custom study
