@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useWebSocket } from "@/context/WebSocketContext";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
@@ -74,6 +75,31 @@ export default function MyFlashcards() {
   const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
   const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
   
+  // WebSocket integration
+  const { isConnected, lastMessage } = useWebSocket();
+
+  // Fetch user's flashcards
+  const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
+    queryKey: ["/api/flashcards", { userId: currentUser?.id }],
+    enabled: !!currentUser,
+  });
+  
+  // Listen for WebSocket updates and refresh data when needed
+  useEffect(() => {
+    if (lastMessage) {
+      try {
+        const data = JSON.parse(lastMessage);
+        if (data.type === 'flashcard_created' || data.type === 'flashcard_updated' || data.type === 'flashcard_deleted') {
+          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        } else if (data.type === 'topic_created' || data.type === 'topic_updated' || data.type === 'topic_deleted') {
+          queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+        }
+      } catch (e) {
+        console.error("Failed to parse WebSocket message:", e);
+      }
+    }
+  }, [lastMessage, queryClient]);
+
   // Get current parent name for breadcrumb
   const getCurrentParentName = (): string => {
     if (parentTopicStack.length === 0) return "Ana Konular";
@@ -82,12 +108,6 @@ export default function MyFlashcards() {
     const parent = topics.find(t => t.id === parentId);
     return parent?.name || "Konu";
   };
-
-  // Fetch user's flashcards
-  const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: ["/api/flashcards", { userId: currentUser?.id }],
-    enabled: !!currentUser,
-  });
   
   // Get current parent ID
   const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
