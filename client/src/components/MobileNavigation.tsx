@@ -1,0 +1,63 @@
+import { useAppContext } from "@/context/AppContext";
+import { useLocation } from "wouter";
+
+export default function MobileNavigation() {
+  const { selectedTab, setSelectedTab } = useAppContext();
+  const [_, setLocation] = useLocation();
+
+  const handleTabChange = (tab: string, path: string) => {
+    setSelectedTab(tab);
+    setLocation(path);
+  };
+
+  return (
+    <div className="block md:hidden bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-10">
+      <nav className="flex">
+        <button 
+          className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
+            selectedTab === "my-flashcards"
+              ? "text-primary border-t-2 border-primary"
+              : "text-gray-500 hover:text-gray-900"
+          }`}
+          onClick={() => handleTabChange("my-flashcards", "/")}
+        >
+          <i className="ri-file-list-line text-xl mb-1"></i>
+          <span>My Notes</span>
+        </button>
+        <button 
+          className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
+            selectedTab === "explore"
+              ? "text-primary border-t-2 border-primary"
+              : "text-gray-500 hover:text-gray-900"
+          }`}
+          onClick={() => handleTabChange("explore", "/explore")}
+        >
+          <i className="ri-compass-line text-xl mb-1"></i>
+          <span>Explore</span>
+        </button>
+        <button 
+          className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
+            selectedTab === "focus"
+              ? "text-primary border-t-2 border-primary"
+              : "text-gray-500 hover:text-gray-900"
+          }`}
+          onClick={() => handleTabChange("focus", "/focus")}
+        >
+          <i className="ri-timer-line text-xl mb-1"></i>
+          <span>Focus</span>
+        </button>
+        <button 
+          className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
+            selectedTab === "profile"
+              ? "text-primary border-t-2 border-primary"
+              : "text-gray-500 hover:text-gray-900"
+          }`}
+          onClick={() => handleTabChange("profile", "/profile")}
+        >
+          <i className="ri-user-line text-xl mb-1"></i>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </div>
+  );
+}
