@@ -9,7 +9,7 @@ interface MainLayoutProps {
 }
 
 export default function MainLayout({ children }: MainLayoutProps) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { selectedTab, setSelectedTab } = useAppContext();
 
   // Sync location with tab state
@@ -24,6 +24,11 @@ export default function MainLayout({ children }: MainLayoutProps) {
     setSelectedTab(pathToTabMap[location]);
   }
 
+  const handleTabClick = (path: string, tab: string) => {
+    setSelectedTab(tab);
+    setLocation(path);
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -34,34 +39,22 @@ export default function MainLayout({ children }: MainLayoutProps) {
               <TabButton 
                 label="My Flashcards" 
                 isActive={selectedTab === "my-flashcards"} 
-                onClick={() => {
-                  setSelectedTab("my-flashcards");
-                  window.location.href = "/";
-                }} 
+                onClick={() => handleTabClick("/", "my-flashcards")} 
               />
               <TabButton 
                 label="Explore" 
-                isActive={selectedTab === "explore"} 
-                onClick={() => {
-                  setSelectedTab("explore");
-                  window.location.href = "/explore";
-                }} 
+                isActive={selectedTab === "explore"}
+                onClick={() => handleTabClick("/explore", "explore")} 
               />
               <TabButton 
                 label="Focus Mode" 
-                isActive={selectedTab === "focus"} 
-                onClick={() => {
-                  setSelectedTab("focus");
-                  window.location.href = "/focus";
-                }} 
+                isActive={selectedTab === "focus"}
+                onClick={() => handleTabClick("/focus", "focus")} 
               />
               <TabButton 
                 label="Profile" 
-                isActive={selectedTab === "profile"} 
-                onClick={() => {
-                  setSelectedTab("profile");
-                  window.location.href = "/profile";
-                }} 
+                isActive={selectedTab === "profile"}
+                onClick={() => handleTabClick("/profile", "profile")} 
               />
             </nav>
           </div>
@@ -82,7 +75,7 @@ interface TabButtonProps {
 function TabButton({ label, isActive, onClick }: TabButtonProps) {
   return (
     <button 
-      className={`px-1 py-4 text-sm font-medium whitespace-nowrap focus:outline-none ${
+      className={`px-1 py-4 text-sm font-medium whitespace-nowrap focus:outline-none cursor-pointer ${
         isActive 
           ? "tab-active text-primary-500" 
           : "text-gray-500 hover:text-gray-700"
