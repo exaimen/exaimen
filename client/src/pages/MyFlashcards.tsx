@@ -59,6 +59,12 @@ export default function MyFlashcards() {
   const [isDeleteTopicDialogOpen, setIsDeleteTopicDialogOpen] = useState(false);
   const [topicToDelete, setTopicToDelete] = useState<Topic | null>(null);
   
+  // State for practice mode
+  const [practiceParentTopicStack, setPracticeParentTopicStack] = useState<number[]>([]);
+  const [doubleClickTimeout, setDoubleClickTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [isCustomStudyOpen, setIsCustomStudyOpen] = useState(false);
+  const [selectedStudyTopic, setSelectedStudyTopic] = useState<Topic | null>(null);
+  
   // State for random study
   const [isRandomStudyOpen, setIsRandomStudyOpen] = useState(false);
   const [randomStudyTopic, setRandomStudyTopic] = useState<number | null>(null);
@@ -281,6 +287,77 @@ export default function MyFlashcards() {
     return topic ? topic.name : "Unknown Topic";
   };
   
+  // Handle click on study topic (for double-click functionality)
+  const handleStudyTopicClick = (topic: Topic) => {
+    if (doubleClickTimeout) {
+      // Double click detected
+      clearTimeout(doubleClickTimeout);
+      setDoubleClickTimeout(null);
+      
+      // Open subtopics
+      handleOpenStudyTopic(topic);
+    } else {
+      // First click, set timeout for potential second click
+      const timeout = setTimeout(() => {
+        // Single click action: select topic for study
+        setSelectedStudyTopic(topic);
+        setDoubleClickTimeout(null);
+      }, 250);
+      
+      setDoubleClickTimeout(timeout);
+    }
+  };
+  
+  // Open study topic folder (double-click)
+  const handleOpenStudyTopic = (topic: Topic) => {
+    // Check if there are actually subtopics
+    const hasSubtopics = topics.some(t => t.parentId === topic.id);
+    
+    if (hasSubtopics) {
+      setPracticeParentTopicStack([...practiceParentTopicStack, topic.id]);
+    } else {
+      // If no subtopics, start study with this topic
+      startStudyWithTopic(topic);
+    }
+  };
+  
+  // Navigate back in practice mode
+  const handleNavigateBackInPractice = () => {
+    if (practiceParentTopicStack.length > 0) {
+      setPracticeParentTopicStack(practiceParentTopicStack.slice(0, -1));
+    }
+  };
+  
+  // Reset practice navigation
+  const handleResetPracticeNavigation = () => {
+    setPracticeParentTopicStack([]);
+  };
+  
+  // Get practice current parent ID
+  const getPracticeCurrentParentId = (): number | null => {
+    return practiceParentTopicStack.length === 0 
+      ? null 
+      : practiceParentTopicStack[practiceParentTopicStack.length - 1];
+  };
+  
+  // Get active topics for practice
+  const getActivePracticeTopics = (): Topic[] => {
+    const currentParentId = getPracticeCurrentParentId();
+    return topics.filter(topic => topic.parentId === currentParentId);
+  };
+  
+  // Start study with a specific topic
+  const startStudyWithTopic = (topic: Topic) => {
+    setRandomStudyTopic(topic.id);
+    handleStartRandomStudy();
+  };
+  
+  // Start custom study
+  const handleStartCustomStudy = (topic: Topic) => {
+    setSelectedStudyTopic(topic);
+    setIsCustomStudyOpen(true);
+  };
+  
   return (
     <div className="animate-fadeIn">
       <Tabs defaultValue="notes" onValueChange={(value) => setStudyMode(value as "notes" | "practice")}>
@@ -418,53 +495,117 @@ export default function MyFlashcards() {
             </div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {topics.filter(t => t.parentId === null).map((topic) => (
-              <div 
-                key={topic.id}
-                className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <div 
-                    className="h-10 w-10 rounded-md flex items-center justify-center"
-                    style={{ backgroundColor: topic.color }}
-                  >
-                    <i className="ri-folder-fill text-white text-xl"></i>
-                  </div>
-                  <h3 className="font-medium text-lg">{topic.name}</h3>
-                </div>
-                
-                <div className="space-y-2 mb-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Toplam Kart:</span>
-                    <span className="font-medium">
-                      {flashcards.filter(f => 
-                        topics.filter(t => t.parentId === topic.id || t.id === topic.id)
-                          .map(t => t.id)
-                          .includes(f.topicId)
-                      ).length}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Alt Konular:</span>
-                    <span className="font-medium">{topics.filter(t => t.parentId === topic.id).length}</span>
-                  </div>
-                </div>
-                
-                <Button 
-                  onClick={() => {
-                    setRandomStudyTopic(topic.id);
-                    setIsRandomStudyOpen(true);
-                  }}
-                  variant="outline"
-                  size="sm"
-                  className="w-full"
+          {/* Practice mode breadcrumb */}
+          <div className="flex items-center text-sm mb-4">
+            <Button 
+              variant="ghost" 
+              className="h-8 px-2 text-gray-500 hover:text-gray-900"
+              onClick={handleResetPracticeNavigation}
+            >
+              Ana Konular
+            </Button>
+            
+            {practiceParentTopicStack.length > 0 && (
+              <>
+                <span className="mx-1">/</span>
+                <Button
+                  variant="ghost"
+                  className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                  onClick={handleNavigateBackInPractice}
                 >
-                  Bu Konudan Çalış
+                  {getTopicNameById(practiceParentTopicStack[practiceParentTopicStack.length - 1])}
                 </Button>
-              </div>
+              </>
+            )}
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {getActivePracticeTopics().map((topic) => (
+              <ContextMenu key={topic.id}>
+                <ContextMenuTrigger>
+                  <div 
+                    className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                    onClick={() => handleStudyTopicClick(topic)}
+                  >
+                    <div className="flex items-center gap-3 mb-4">
+                      <div 
+                        className="h-10 w-10 rounded-md flex items-center justify-center"
+                        style={{ backgroundColor: topic.color }}
+                      >
+                        <i className="ri-folder-fill text-white text-xl"></i>
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-lg">{topic.name}</h3>
+                        <p className="text-xs text-gray-500">
+                          {topics.filter(t => t.parentId === topic.id).length > 0 ? 
+                            "Alt konuları görmek için çift tıklayın" : 
+                            "Bu konudan çalışmak için tıklayın"}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2 mb-4">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500">Toplam Kart:</span>
+                        <span className="font-medium">
+                          {flashcards.filter(f => 
+                            topics.filter(t => t.parentId === topic.id || t.id === topic.id)
+                              .map(t => t.id)
+                              .includes(f.topicId)
+                          ).length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500">Alt Konular:</span>
+                        <span className="font-medium">{topics.filter(t => t.parentId === topic.id).length}</span>
+                      </div>
+                    </div>
+                    
+                    <Button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startStudyWithTopic(topic);
+                      }}
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                    >
+                      Bu Konudan Çalış
+                    </Button>
+                  </div>
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                  <ContextMenuItem onClick={() => startStudyWithTopic(topic)}>
+                    <i className="ri-book-open-line mr-2"></i> Konudan Çalış
+                  </ContextMenuItem>
+                  <ContextMenuItem onClick={() => handleStartCustomStudy(topic)}>
+                    <i className="ri-settings-line mr-2"></i> Özel Çalışma
+                  </ContextMenuItem>
+                  {topics.filter(t => t.parentId === topic.id).length > 0 && (
+                    <ContextMenuItem onClick={() => handleOpenStudyTopic(topic)}>
+                      <i className="ri-folder-open-line mr-2"></i> Alt Konuları Göster
+                    </ContextMenuItem>
+                  )}
+                  <ContextMenuItem onClick={() => {
+                    setRandomStudyTopic(topic.id);
+                    setRandomStudyCount(10);
+                    handleStartRandomStudy();
+                  }}>
+                    <i className="ri-shuffle-line mr-2"></i> Rastgele Çalış
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              </ContextMenu>
             ))}
           </div>
+          
+          {getActivePracticeTopics().length === 0 && (
+            <div className="text-center py-12 bg-gray-50 rounded-lg">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Bu kategoride içerik bulunamadı</h3>
+              <p className="text-gray-500">
+                Görüntülemek için ana konulardan birini seçin.
+              </p>
+            </div>
+          )}
         </TabsContent>
       </Tabs>
       
@@ -619,6 +760,140 @@ export default function MyFlashcards() {
         </DialogContent>
       </Dialog>
       
+      {/* Custom Study Dialog */}
+      <Dialog open={isCustomStudyOpen} onOpenChange={setIsCustomStudyOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Özel Çalışma</DialogTitle>
+            <DialogDescription>
+              {selectedStudyTopic ? `"${selectedStudyTopic.name}" konusundan çalışmak için seçenekleri belirleyin.` : "Çalışmak için seçenekleri belirleyin."}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="grid gap-2">
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(20);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Yeni kartları artır</span>
+                  <span className="text-sm text-gray-500">Bugün çalışacağınız yeni kart limitini artırın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(10);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Tekrar kartlarını artır</span>
+                  <span className="text-sm text-gray-500">Bugün tekrar edeceğiniz kart limitini artırın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(30);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Unutulan kartları tekrar et</span>
+                  <span className="text-sm text-gray-500">Unuttuğunuz kartları tekrar çalışın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(15);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Önceden çalış</span>
+                  <span className="text-sm text-gray-500">Yaklaşan kartları şimdiden çalışın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(5);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Yeni kartları önizle</span>
+                  <span className="text-sm text-gray-500">Henüz çalışmadığınız kartları görüntüleyin</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(50);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Tüm kartları rastgele çalış</span>
+                  <span className="text-sm text-gray-500">Kartları rastgele sırayla çalışın (cram modu)</span>
+                </div>
+              </Button>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsCustomStudyOpen(false)}
+            >
+              İptal
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Random Study Mode */}
       {isRandomStudyActive && randomFlashcards.length > 0 && (
         <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
