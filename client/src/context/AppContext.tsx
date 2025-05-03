@@ -17,7 +17,17 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export function AppProvider({ children }: { children: ReactNode }) {
+// Custom hook to access context
+function useAppContext() {
+  const context = useContext(AppContext);
+  if (context === undefined) {
+    throw new Error("useAppContext must be used within an AppProvider");
+  }
+  return context;
+}
+
+// Provider component
+function AppProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [selectedTab, setSelectedTab] = useState("my-flashcards");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,12 +35,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [topics, setTopics] = useState<Topic[]>([]);
 
   // Fetch topics
-  const { data: topicsData } = useQuery({
-    queryKey: ["/api/topics"],
-    onSuccess: (data) => {
-      setTopics(data || []);
-    }
+  const { data: topicsData } = useQuery<Topic[]>({
+    queryKey: ["/api/topics"]
   });
+
+  // Set topics when data is loaded
+  useEffect(() => {
+    if (topicsData) {
+      setTopics(topicsData);
+    }
+  }, [topicsData]);
 
   // Initialize with demo user for testing
   useEffect(() => {
@@ -69,10 +83,4 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useAppContext() {
-  const context = useContext(AppContext);
-  if (context === undefined) {
-    throw new Error("useAppContext must be used within an AppProvider");
-  }
-  return context;
-}
+export { AppProvider, useAppContext };

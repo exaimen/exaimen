@@ -6,8 +6,6 @@ import Explore from "./pages/Explore";
 import FocusMode from "./pages/FocusMode";
 import Profile from "./pages/Profile";
 import { AppProvider } from "./context/AppContext";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/toaster";
 
 function Router() {
   return (
@@ -23,14 +21,11 @@ function Router() {
 
 function App() {
   return (
-    <TooltipProvider>
-      <AppProvider>
-        <MainLayout>
-          <Router />
-        </MainLayout>
-        <Toaster />
-      </AppProvider>
-    </TooltipProvider>
+    <AppProvider>
+      <MainLayout>
+        <Router />
+      </MainLayout>
+    </AppProvider>
   );
 }
 
