@@ -71,7 +71,7 @@ export default function MyFlashcards() {
   };
 
   // Fetch user's flashcards
-  const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery({
+  const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: ["/api/flashcards", { userId: currentUser?.id }],
     enabled: !!currentUser,
   });
@@ -80,7 +80,7 @@ export default function MyFlashcards() {
   const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
   
   // Filter flashcards by current parent or selected topic
-  const filteredFlashcards = flashcards.filter((flashcard: FlashcardType) => {
+  const filteredFlashcards = flashcards.filter((flashcard) => {
     // If we're at the root level, show flashcards with topicId matching any of the root topics
     if (parentTopicStack.length === 0) {
       const rootTopicIds = topics
@@ -247,10 +247,16 @@ export default function MyFlashcards() {
     const count = Math.min(randomStudyCount, shuffled.length);
     const selected = shuffled.slice(0, count);
     
-    setRandomFlashcards(selected);
-    setCurrentRandomIndex(0);
-    setIsRandomStudyOpen(false);
-    setIsRandomStudyActive(true);
+    if (selected.length > 0) {
+      setRandomFlashcards(selected);
+      setCurrentRandomIndex(0);
+      setIsRandomStudyOpen(false);
+      setIsRandomStudyActive(true);
+    } else {
+      // No cards to study
+      alert("Çalışmak için kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
+      setIsRandomStudyOpen(false);
+    }
   };
   
   // Next random card
@@ -425,11 +431,13 @@ export default function MyFlashcards() {
                 <div className="space-y-2 mb-4">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Toplam Kart:</span>
-                    <span className="font-medium">{flashcards.filter(f => 
-                      topics.filter(t => t.parentId === topic.id || t.id === topic.id)
-                        .map(t => t.id)
-                        .includes(f.topicId)
-                    ).length}</span>
+                    <span className="font-medium">
+                      {flashcards.filter(f => 
+                        topics.filter(t => t.parentId === topic.id || t.id === topic.id)
+                          .map(t => t.id)
+                          .includes(f.topicId)
+                      ).length}
+                    </span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Alt Konular:</span>
@@ -556,12 +564,12 @@ export default function MyFlashcards() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="study-topic">Konu</Label>
-              <Select value={randomStudyTopic?.toString() || ""} onValueChange={(value) => setRandomStudyTopic(value ? parseInt(value) : null)}>
+              <Select value={randomStudyTopic?.toString() || "all"} onValueChange={(value) => setRandomStudyTopic(value === "all" ? null : parseInt(value))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Tüm konular" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tüm konular</SelectItem>
+                  <SelectItem value="all">Tüm konular</SelectItem>
                   {topics.filter(t => t.parentId === null).map((topic) => (
                     <SelectItem key={topic.id} value={topic.id.toString()}>
                       {topic.name}

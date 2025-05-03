@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { 
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogClose
+  DialogClose,
+  DialogDescription
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -26,20 +27,59 @@ interface FlashcardFormProps {
 }
 
 export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardFormProps) {
-  const { currentUser, topics } = useAppContext();
+  const { currentUser, topics, parentTopicStack } = useAppContext();
   const { toast } = useToast();
   
   const [topicId, setTopicId] = useState<string>(flashcard?.topicId.toString() || "");
   const [question, setQuestion] = useState<string>(flashcard?.question || "");
   const [answer, setAnswer] = useState<string>(flashcard?.answer || "");
   const [isPublic, setIsPublic] = useState<boolean>(flashcard?.isPublic || false);
+  const [preview, setPreview] = useState<{question: string, answer: string} | null>(null);
+  
+  // Reset form when flashcard prop changes
+  useEffect(() => {
+    if (flashcard) {
+      setTopicId(flashcard.topicId.toString());
+      setQuestion(flashcard.question);
+      setAnswer(flashcard.answer);
+      setIsPublic(flashcard.isPublic);
+    } else {
+      // If we're in a subfolder, preselect the current topic
+      if (parentTopicStack.length > 0) {
+        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+        setTopicId(currentParentId.toString());
+      } else {
+        setTopicId("");
+      }
+      setQuestion("");
+      setAnswer("");
+      setIsPublic(false);
+    }
+    setPreview(null);
+  }, [flashcard, isOpen, parentTopicStack]);
+  
+  // Show preview
+  const handlePreview = () => {
+    if (!question.trim() || !answer.trim()) {
+      toast({
+        title: "Eksik Bilgi",
+        description: "Önizleme için soru ve cevap alanları doldurulmalıdır.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setPreview({
+      question: question.trim(),
+      answer: answer.trim()
+    });
+  };
   
   const createFlashcardMutation = useMutation({
     mutationFn: async () => {
-      if (!currentUser) throw new Error("You must be logged in");
-      if (!topicId) throw new Error("Please select a topic");
-      if (!question.trim()) throw new Error("Question is required");
-      if (!answer.trim()) throw new Error("Answer is required");
+      if (!currentUser) throw new Error("Giriş yapmalısınız");
+      if (!topicId) throw new Error("Lütfen bir konu seçin");
+      if (!question.trim()) throw new Error("Soru alanı zorunludur");
+      if (!answer.trim()) throw new Error("Cevap alanı zorunludur");
       
       const data = {
         topicId: parseInt(topicId),
@@ -59,10 +99,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
     },
     onSuccess: () => {
       toast({
-        title: "Success",
+        title: "Başarılı",
         description: flashcard 
-          ? "Flashcard updated successfully!" 
-          : "Flashcard created successfully!",
+          ? "Flashcard başarıyla güncellendi!" 
+          : "Flashcard başarıyla oluşturuldu!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       resetForm();
@@ -70,8 +110,8 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
     },
     onError: (error) => {
       toast({
-        title: "Error",
-        description: `Failed to ${flashcard ? 'update' : 'create'} flashcard: ${error}`,
+        title: "Hata",
+        description: `Flashcard ${flashcard ? 'güncellenirken' : 'oluşturulurken'} hata oluştu: ${error}`,
         variant: "destructive",
       });
     }
@@ -82,6 +122,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
     setQuestion("");
     setAnswer("");
     setIsPublic(false);
+    setPreview(null);
   };
   
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,73 +134,116 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{flashcard ? "Edit Flashcard" : "Create New Flashcard"}</DialogTitle>
+          <DialogTitle>{flashcard ? "Kart Düzenle" : "Yeni Kart Oluştur"}</DialogTitle>
+          <DialogDescription>
+            Not kartınızı aşağıdaki alanları doldurarak oluşturun.
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="topic">Topic</Label>
-              <Select 
-                value={topicId} 
-                onValueChange={setTopicId}
+        
+        {/* Önizleme ekranı */}
+        {preview && (
+          <div className="mt-2 border rounded-lg overflow-hidden">
+            <div className="p-4 bg-gray-50 border-b">
+              <h3 className="font-medium text-lg text-gray-900">Önizleme</h3>
+            </div>
+            <div className="p-4 space-y-4">
+              <div>
+                <h4 className="text-sm font-medium text-gray-500">Soru:</h4>
+                <p className="text-gray-900">{preview.question}</p>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium text-gray-500">Cevap:</h4>
+                <p className="text-gray-900">{preview.answer}</p>
+              </div>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full" 
+                onClick={() => setPreview(null)}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a topic" />
-                </SelectTrigger>
-                <SelectContent>
-                  {topics.map((topic) => (
-                    <SelectItem key={topic.id} value={topic.id.toString()}>
-                      {topic.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="grid gap-2">
-              <Label htmlFor="question">Question</Label>
-              <Textarea 
-                id="question"
-                placeholder="Enter your question here"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                rows={3}
-              />
-            </div>
-            
-            <div className="grid gap-2">
-              <Label htmlFor="answer">Answer</Label>
-              <Textarea 
-                id="answer"
-                placeholder="Enter your answer here"
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                rows={4}
-              />
-            </div>
-            
-            <div className="flex items-center space-x-2">
-              <Checkbox 
-                id="share-publicly" 
-                checked={isPublic}
-                onCheckedChange={(checked) => setIsPublic(checked as boolean)}
-              />
-              <Label htmlFor="share-publicly">Share this flashcard publicly</Label>
+                Düzenlemeye Dön
+              </Button>
             </div>
           </div>
-          
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" type="button">Cancel</Button>
-            </DialogClose>
-            <Button 
-              type="submit" 
-              disabled={createFlashcardMutation.isPending}
-            >
-              {createFlashcardMutation.isPending ? "Saving..." : (flashcard ? "Update" : "Create")}
-            </Button>
-          </DialogFooter>
-        </form>
+        )}
+        
+        {/* Form */}
+        {!preview && (
+          <form onSubmit={handleSubmit}>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="topic">Konu</Label>
+                <Select 
+                  value={topicId} 
+                  onValueChange={setTopicId}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Bir konu seçin" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {topics.map((topic) => (
+                      <SelectItem key={topic.id} value={topic.id.toString()}>
+                        {topic.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="grid gap-2">
+                <Label htmlFor="question">Soru</Label>
+                <Textarea 
+                  id="question"
+                  placeholder="Sorunuzu buraya girin"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  rows={3}
+                />
+              </div>
+              
+              <div className="grid gap-2">
+                <Label htmlFor="answer">Cevap</Label>
+                <Textarea 
+                  id="answer"
+                  placeholder="Cevabınızı buraya girin"
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  rows={4}
+                />
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="share-publicly" 
+                  checked={isPublic}
+                  onCheckedChange={(checked) => setIsPublic(checked as boolean)}
+                />
+                <Label htmlFor="share-publicly">Bu kartı herkesle paylaş</Label>
+              </div>
+            </div>
+            
+            <DialogFooter className="gap-2">
+              <Button 
+                type="button" 
+                variant="secondary" 
+                onClick={handlePreview}
+              >
+                Önizle
+              </Button>
+              <DialogClose asChild>
+                <Button variant="outline" type="button">İptal</Button>
+              </DialogClose>
+              <Button 
+                type="submit" 
+                disabled={createFlashcardMutation.isPending}
+              >
+                {createFlashcardMutation.isPending 
+                  ? "Kaydediliyor..." 
+                  : (flashcard ? "Güncelle" : "Oluştur")}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );
