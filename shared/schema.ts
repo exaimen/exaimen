@@ -48,7 +48,7 @@ export const flashcards = pgTable("flashcards", {
   saves: integer("saves").default(0).notNull(),
   // Spaced repetition fields
   difficulty: text("difficulty").default("new").notNull(), // 'new', 'easy', 'medium', 'hard'
-  nextReviewDate: date("next_review_date"), // When to review this card next
+  nextReviewDate: timestamp("next_review_date"), // When to review this card next
   streak: integer("streak").default(0).notNull(), // How many consecutive times card was marked easy
   reviewCount: integer("review_count").default(0).notNull(), // Total number of reviews
   lastReviewed: timestamp("last_reviewed"), // When the card was last reviewed

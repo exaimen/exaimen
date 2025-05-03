@@ -195,9 +195,9 @@ export class DatabaseStorage implements IStorage {
         nextReviewDateObj = addDays(today, 3);
     }
     
-    // Convert Date objects to proper Date objects for database
-    const nextReviewDate = new Date(nextReviewDateObj);
-    const lastReviewed = new Date(today);
+    // Get Date objects for database
+    const nextReviewDate = nextReviewDateObj;
+    const lastReviewed = today;
     
     // Update the flashcard
     const updates: Partial<Flashcard> = {
