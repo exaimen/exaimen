@@ -6,6 +6,7 @@ import {
   insertUserSchema, 
   insertTopicSchema,
   insertFocusSessionSchema,
+  insertMoodEntrySchema,
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
@@ -359,6 +360,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid session data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to create focus session" });
+    }
+  });
+  
+  // Mood Entries
+  app.get("/api/mood-entries", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.query.userId as string);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+      
+      // Get date range if provided
+      let entries;
+      if (req.query.startDate && req.query.endDate) {
+        const startDate = new Date(req.query.startDate as string);
+        const endDate = new Date(req.query.endDate as string);
+        
+        if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+          return res.status(400).json({ message: "Invalid date format" });
+        }
+        
+        entries = await storage.getMoodEntriesByDateRange(userId, startDate, endDate);
+      } else {
+        entries = await storage.getMoodEntries(userId);
+      }
+      
+      res.json(entries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get mood entries" });
+    }
+  });
+  
+  app.get("/api/mood-entries/:date", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.query.userId as string);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+      
+      const date = new Date(req.params.date);
+      if (isNaN(date.getTime())) {
+        return res.status(400).json({ message: "Invalid date format" });
+      }
+      
+      const entry = await storage.getMoodEntryByDate(userId, date);
+      if (!entry) {
+        return res.status(404).json({ message: "Mood entry not found for this date" });
+      }
+      
+      res.json(entry);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get mood entry" });
+    }
+  });
+  
+  app.post("/api/mood-entries", async (req: Request, res: Response) => {
+    try {
+      const entryData = insertMoodEntrySchema.parse(req.body);
+      
+      // Validate user exists
+      const user = await storage.getUser(entryData.userId);
+      if (!user) {
+        return res.status(400).json({ message: "User not found" });
+      }
+      
+      // Check if entry for this date already exists
+      const existingEntry = await storage.getMoodEntryByDate(
+        entryData.userId, 
+        new Date(entryData.date)
+      );
+      
+      if (existingEntry) {
+        return res.status(400).json({ 
+          message: "A mood entry already exists for this date. Use PATCH to update it."
+        });
+      }
+      
+      const entry = await storage.createMoodEntry(entryData);
+      res.status(201).json(entry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid mood entry data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create mood entry" });
+    }
+  });
+  
+  app.patch("/api/mood-entries/:id", async (req: Request, res: Response) => {
+    try {
+      const entryId = parseInt(req.params.id);
+      if (isNaN(entryId)) {
+        return res.status(400).json({ message: "Invalid entry ID" });
+      }
+      
+      // Find the entry first
+      const entry = await storage.getMoodEntries(req.body.userId)
+        .then(entries => entries.find(e => e.id === entryId));
+      
+      if (!entry) {
+        return res.status(404).json({ message: "Mood entry not found" });
+      }
+      
+      // Only allow updating certain fields
+      const updates = {
+        mood: req.body.mood,
+        emoji: req.body.emoji,
+        notes: req.body.notes,
+        studyDuration: req.body.studyDuration
+      };
+      
+      const updatedEntry = await storage.updateMoodEntry(entryId, updates);
+      res.json(updatedEntry);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update mood entry" });
+    }
+  });
+  
+  app.delete("/api/mood-entries/:id", async (req: Request, res: Response) => {
+    try {
+      const entryId = parseInt(req.params.id);
+      if (isNaN(entryId)) {
+        return res.status(400).json({ message: "Invalid entry ID" });
+      }
+      
+      const success = await storage.deleteMoodEntry(entryId);
+      if (!success) {
+        return res.status(404).json({ message: "Mood entry not found" });
+      }
+      
+      res.status(204).end();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete mood entry" });
     }
   });
   

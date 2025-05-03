@@ -5,6 +5,7 @@ import MyFlashcards from "./pages/MyFlashcards";
 import Explore from "./pages/Explore";
 import FocusMode from "./pages/FocusMode";
 import Profile from "./pages/Profile";
+import MoodTracker from "./pages/MoodTracker";
 import { AppProvider } from "./context/AppContext";
 
 function Router() {
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/explore" component={Explore} />
       <Route path="/focus" component={FocusMode} />
       <Route path="/profile" component={Profile} />
+      <Route path="/mood" component={MoodTracker} />
       <Route component={NotFound} />
     </Switch>
   );
