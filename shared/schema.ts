@@ -117,6 +117,36 @@ export const insertFocusSessionSchema = createInsertSchema(focusSessions).pick({
   flashcardIds: true,
 });
 
+// Mood tracker model
+export const moodEntries = pgTable("mood_entries", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  date: date("date").notNull(),
+  mood: text("mood").notNull(), // 'great', 'good', 'okay', 'bad', 'terrible'
+  emoji: text("emoji").notNull(), // The emoji representation of the mood 😄, 🙂, 😐, 😟, 😭
+  notes: text("notes"), // Optional notes about the mood
+  studyDuration: integer("study_duration"), // Optional study duration in minutes for that day
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Define relations for mood entries
+export const moodEntriesRelations = relations(moodEntries, ({ one }) => ({
+  user: one(users, {
+    fields: [moodEntries.userId],
+    references: [users.id],
+  }),
+}));
+
+// Insert schema for mood entries
+export const insertMoodEntrySchema = createInsertSchema(moodEntries).pick({
+  userId: true,
+  date: true,
+  mood: true,
+  emoji: true,
+  notes: true,
+  studyDuration: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -129,3 +159,6 @@ export type InsertFlashcard = z.infer<typeof insertFlashcardSchema>;
 
 export type FocusSession = typeof focusSessions.$inferSelect;
 export type InsertFocusSession = z.infer<typeof insertFocusSessionSchema>;
+
+export type MoodEntry = typeof moodEntries.$inferSelect;
+export type InsertMoodEntry = z.infer<typeof insertMoodEntrySchema>;

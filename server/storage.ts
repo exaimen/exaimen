@@ -1,9 +1,10 @@
 import { 
-  users, topics, flashcards, focusSessions,
+  users, topics, flashcards, focusSessions, moodEntries,
   type User, type InsertUser,
   type Topic, type InsertTopic,
   type Flashcard, type InsertFlashcard,
-  type FocusSession, type InsertFocusSession
+  type FocusSession, type InsertFocusSession,
+  type MoodEntry, type InsertMoodEntry
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql } from "drizzle-orm";
@@ -39,6 +40,14 @@ export interface IStorage {
   // Focus session operations
   getFocusSessions(userId: number): Promise<FocusSession[]>;
   createFocusSession(session: InsertFocusSession): Promise<FocusSession>;
+  
+  // Mood tracking operations
+  getMoodEntries(userId: number): Promise<MoodEntry[]>;
+  getMoodEntriesByDateRange(userId: number, startDate: Date, endDate: Date): Promise<MoodEntry[]>;
+  getMoodEntryByDate(userId: number, date: Date): Promise<MoodEntry | undefined>;
+  createMoodEntry(entry: InsertMoodEntry): Promise<MoodEntry>;
+  updateMoodEntry(id: number, entry: Partial<MoodEntry>): Promise<MoodEntry | undefined>;
+  deleteMoodEntry(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -227,6 +236,53 @@ export class DatabaseStorage implements IStorage {
   async createFocusSession(insertSession: InsertFocusSession): Promise<FocusSession> {
     const result = await db.insert(focusSessions).values(insertSession).returning();
     return result[0];
+  }
+  
+  // Mood tracking operations
+  async getMoodEntries(userId: number): Promise<MoodEntry[]> {
+    return await db.select().from(moodEntries)
+      .where(eq(moodEntries.userId, userId))
+      .orderBy(desc(moodEntries.date));
+  }
+  
+  async getMoodEntriesByDateRange(userId: number, startDate: Date, endDate: Date): Promise<MoodEntry[]> {
+    return await db.select().from(moodEntries)
+      .where(and(
+        eq(moodEntries.userId, userId),
+        sql`${moodEntries.date} >= ${startDate}`,
+        sql`${moodEntries.date} <= ${endDate}`
+      ))
+      .orderBy(asc(moodEntries.date));
+  }
+  
+  async getMoodEntryByDate(userId: number, date: Date): Promise<MoodEntry | undefined> {
+    // Format date to YYYY-MM-DD to ensure exact date match
+    const formattedDate = date.toISOString().split('T')[0];
+    
+    const result = await db.select().from(moodEntries)
+      .where(and(
+        eq(moodEntries.userId, userId),
+        sql`${moodEntries.date} = ${formattedDate}`
+      ));
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async createMoodEntry(insertMoodEntry: InsertMoodEntry): Promise<MoodEntry> {
+    const result = await db.insert(moodEntries).values(insertMoodEntry).returning();
+    return result[0];
+  }
+  
+  async updateMoodEntry(id: number, updates: Partial<MoodEntry>): Promise<MoodEntry | undefined> {
+    const result = await db.update(moodEntries)
+      .set(updates)
+      .where(eq(moodEntries.id, id))
+      .returning();
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async deleteMoodEntry(id: number): Promise<boolean> {
+    const result = await db.delete(moodEntries).where(eq(moodEntries.id, id)).returning();
+    return result.length > 0;
   }
 
   // Initialize default data
