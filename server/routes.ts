@@ -10,6 +10,8 @@ import {
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
+import { WebSocketServer } from 'ws';
+import WebSocket from 'ws';
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
@@ -288,6 +290,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const flashcard = await storage.createFlashcard(flashcardData);
+      
+      // Broadcast the new flashcard to all connected clients
+      (wss as any).broadcast({ 
+        type: 'flashcard_created', 
+        payload: flashcard 
+      });
+      
       res.status(201).json(flashcard);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -310,6 +319,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const updatedFlashcard = await storage.updateFlashcard(flashcardId, req.body);
+      
+      // Broadcast the updated flashcard
+      (wss as any).broadcast({ 
+        type: 'flashcard_updated', 
+        payload: updatedFlashcard 
+      });
+      
       res.json(updatedFlashcard);
     } catch (error) {
       res.status(500).json({ message: "Failed to update flashcard" });
@@ -338,6 +354,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         reviewData.difficulty
       );
       
+      // Broadcast the flashcard review update
+      (wss as any).broadcast({ 
+        type: 'flashcard_reviewed', 
+        payload: updatedFlashcard 
+      });
+      
       res.json(updatedFlashcard);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -358,6 +380,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!success) {
         return res.status(404).json({ message: "Flashcard not found" });
       }
+      
+      // Broadcast flashcard deletion
+      (wss as any).broadcast({ 
+        type: 'flashcard_deleted', 
+        payload: { id: flashcardId }
+      });
       
       res.status(204).end();
     } catch (error) {
@@ -561,5 +589,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   initializeDb();
 
   const httpServer = createServer(app);
+  
+  // Setup WebSocket server for real-time updates
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  // Handle WebSocket connections
+  wss.on('connection', (ws) => {
+    console.log('Client connected to WebSocket');
+    
+    // Send initial message
+    ws.send(JSON.stringify({ type: 'connection', message: 'Connected to server' }));
+    
+    // Handle messages from clients
+    ws.on('message', (message) => {
+      console.log('Received:', message.toString());
+    });
+    
+    // Handle client disconnection
+    ws.on('close', () => {
+      console.log('Client disconnected');
+    });
+  });
+  
+  // Add broadcast function to WebSocketServer
+  (wss as any).broadcast = function(data: any) {
+    wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(JSON.stringify(data));
+      }
+    });
+  };
+  
   return httpServer;
 }
