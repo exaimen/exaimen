@@ -188,27 +188,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Flashcards
   app.get("/api/flashcards", async (req: Request, res: Response) => {
     try {
-      const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      // For demo purposes, if no userId is provided, use userId 1 (the demo user)
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
       const publicOnly = req.query.public === 'true';
       const dueOnly = req.query.due === 'true';
       
       let flashcards;
       
-      if (dueOnly && userId) {
+      if (dueOnly) {
         flashcards = await storage.getFlashcardsDueForReview(userId);
       } else if (publicOnly) {
         flashcards = await storage.getPublicFlashcards();
-      } else if (userId) {
-        flashcards = await storage.getFlashcards(userId);
       } else if (topicId) {
         flashcards = await storage.getFlashcardsByTopic(topicId);
       } else {
-        return res.status(400).json({ message: "Missing filter parameters" });
+        // Get all flashcards for the user by default
+        flashcards = await storage.getFlashcards(userId);
       }
       
-      res.json(flashcards);
+      // Return empty array instead of null/undefined
+      res.json(flashcards || []);
     } catch (error) {
+      console.error("Error fetching flashcards:", error);
       res.status(500).json({ message: "Failed to get flashcards" });
     }
   });
