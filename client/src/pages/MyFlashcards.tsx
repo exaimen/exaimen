@@ -961,7 +961,12 @@ export default function MyFlashcards() {
           <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full max-h-[90vh] flex flex-col">
             <div className="flex justify-between items-center p-4 border-b">
               <div>
-                <h3 className="font-semibold text-lg">Rastgele Çalışma</h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-semibold text-lg">Rastgele Çalışma</h3>
+                  <span className="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded-full">
+                    Oturum Modu
+                  </span>
+                </div>
                 <div className="text-sm text-gray-500 flex items-center gap-1">
                   <span>Kart {currentRandomIndex + 1}/{randomFlashcards.length}</span>
                   <span className="mx-1">•</span>
@@ -969,6 +974,9 @@ export default function MyFlashcards() {
                     {getTopicNameById(randomFlashcards[currentRandomIndex].topicId)}
                   </Badge>
                 </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Oturum modunda kartlar değerlendirmenize göre döngüde kalır
+                </p>
               </div>
               <Button 
                 variant="ghost" 
@@ -984,6 +992,7 @@ export default function MyFlashcards() {
                 <FlashcardReview
                   flashcard={randomFlashcards[currentRandomIndex]}
                   onNextCard={handleNextRandomCard}
+                  sessionMode={true}
                 />
               </div>
             </div>
