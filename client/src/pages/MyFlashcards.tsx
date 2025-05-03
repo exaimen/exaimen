@@ -936,22 +936,14 @@ export default function MyFlashcards() {
             
             <div className="flex-1 overflow-auto p-4">
               <div className="max-w-xl mx-auto">
-                <Flashcard 
-                  flashcard={randomFlashcards[currentRandomIndex]} 
-                  onEdit={() => {}} 
-                  inStudyMode
+                <FlashcardReview
+                  flashcard={randomFlashcards[currentRandomIndex]}
+                  onNextCard={handleNextRandomCard}
                 />
               </div>
             </div>
             
-            <div className="p-4 border-t">
-              <Button 
-                className="w-full"
-                onClick={handleNextRandomCard}
-              >
-                {currentRandomIndex < randomFlashcards.length - 1 ? "Sonraki Kart" : "Çalışmayı Bitir"}
-              </Button>
-            </div>
+            {/* We now hide the bottom button since FlashcardReview component has its own buttons */}
           </div>
         </div>
       )}
