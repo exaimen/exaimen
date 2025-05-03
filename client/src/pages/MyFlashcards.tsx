@@ -75,30 +75,20 @@ export default function MyFlashcards() {
   const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
   const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
   
-  // WebSocket integration
-  const { isConnected, lastMessage } = useWebSocket();
+  // Real-time updates with polling
+  const { forceRefresh } = useWebSocket();
 
   // Fetch user's flashcards
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: ["/api/flashcards", { userId: currentUser?.id }],
     enabled: !!currentUser,
+    // Aggressively refetch data
+    refetchInterval: 3000, // Poll every 3 seconds
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    staleTime: 2000 // Data becomes stale quickly
   });
-  
-  // Listen for WebSocket updates and refresh data when needed
-  useEffect(() => {
-    if (lastMessage) {
-      try {
-        const data = JSON.parse(lastMessage);
-        if (data.type === 'flashcard_created' || data.type === 'flashcard_updated' || data.type === 'flashcard_deleted') {
-          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        } else if (data.type === 'topic_created' || data.type === 'topic_updated' || data.type === 'topic_deleted') {
-          queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
-        }
-      } catch (e) {
-        console.error("Failed to parse WebSocket message:", e);
-      }
-    }
-  }, [lastMessage, queryClient]);
 
   // Get current parent name for breadcrumb
   const getCurrentParentName = (): string => {

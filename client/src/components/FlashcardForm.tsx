@@ -19,6 +19,7 @@ import { useAppContext } from "@/context/AppContext";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useWebSocket } from "@/context/WebSocketContext";
 import { type Flashcard } from "@shared/schema";
 
 interface FlashcardFormProps {
@@ -30,6 +31,7 @@ interface FlashcardFormProps {
 export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardFormProps) {
   const { currentUser, topics, parentTopicStack, activeTopics } = useAppContext();
   const { toast } = useToast();
+  const { forceRefresh } = useWebSocket();
   
   const [topicId, setTopicId] = useState<string>(flashcard?.topicId.toString() || "");
   const [question, setQuestion] = useState<string>(flashcard?.question || "");
@@ -105,7 +107,9 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
           ? "Flashcard başarıyla güncellendi!" 
           : "Flashcard başarıyla oluşturuldu!",
       });
+      // İmmediately refresh to ensure UI updates
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      forceRefresh(); // Immediately trigger a refresh
       resetForm();
       onClose();
     },
