@@ -360,7 +360,23 @@ export default function MyFlashcards() {
   
   return (
     <div className="animate-fadeIn">
-      <Tabs defaultValue="notes" onValueChange={(value) => setStudyMode(value as "notes" | "practice")}>
+      <Tabs defaultValue="notes" onValueChange={(value) => {
+          setStudyMode(value as "notes" | "practice");
+          // Senkronize etmek için practice sekmesine geçince notlar sekmesindeki ayarları kullan
+          if (value === "practice") {
+            // Notlar sekmesindeki konu yolunu practice sekmesine de uygula
+            setPracticeParentTopicStack([...parentTopicStack]);
+          } else {
+            // Tam tersi için (isteğe bağlı)
+            // Eğer practice sekmesinde bir konuya tıkladıysak, notes sekmesine geçince de onu göster
+            if (practiceParentTopicStack.length > 0) {
+              resetParentStack();
+              for (const topicId of practiceParentTopicStack) {
+                addToParentStack(topicId);
+              }
+            }
+          }
+        }}>
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-heading font-bold text-gray-900">Flashcardlarım</h1>
           <TabsList>
