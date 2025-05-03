@@ -172,7 +172,7 @@ export class DatabaseStorage implements IStorage {
     switch (difficulty) {
       case 'easy':
         streak++;
-        // 2 weeks for easy
+        // 2 weeks for easy (14 days)
         nextReviewDateObj = addDays(today, 14); 
         break;
       case 'medium':

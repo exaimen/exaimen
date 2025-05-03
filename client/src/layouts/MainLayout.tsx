@@ -35,7 +35,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
       <main className="flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="border-b border-gray-200 mb-6">
-            <nav className="flex space-x-8">
+            <nav className="tab-navigation flex space-x-8 justify-center">
               <TabButton 
                 label="My Flashcards" 
                 isActive={selectedTab === "my-flashcards"} 
@@ -75,10 +75,10 @@ interface TabButtonProps {
 function TabButton({ label, isActive, onClick }: TabButtonProps) {
   return (
     <button 
-      className={`px-1 py-4 text-sm font-medium whitespace-nowrap focus:outline-none cursor-pointer ${
+      className={`px-3 py-4 text-sm font-medium whitespace-nowrap focus:outline-none cursor-pointer relative ${
         isActive 
-          ? "tab-active text-primary-500" 
-          : "text-gray-500 hover:text-gray-700"
+          ? "text-primary border-b-2 border-primary" 
+          : "text-muted-foreground hover:text-foreground"
       }`}
       onClick={onClick}
     >
