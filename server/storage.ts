@@ -6,7 +6,7 @@ import {
   type FocusSession, type InsertFocusSession
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, asc, isNull } from "drizzle-orm";
+import { eq, and, desc, asc, isNull, sql } from "drizzle-orm";
 import { addDays } from "date-fns";
 
 export interface IStorage {
@@ -115,10 +115,8 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(flashcards)
       .where(and(
         eq(flashcards.userId, userId),
-        // Only include cards with a nextReviewDate and where it's less than or equal to today
-        flashcards.nextReviewDate.isNotNull(),
-        // Compare as strings in YYYY-MM-DD format
-        flashcards.nextReviewDate.lte(today)
+        // Use SQL for the date comparison
+        sql`${flashcards.nextReviewDate} IS NOT NULL AND ${flashcards.nextReviewDate} <= ${today}`
       ))
       .orderBy(asc(flashcards.nextReviewDate));
   }
@@ -141,10 +139,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createFlashcard(insertFlashcard: InsertFlashcard): Promise<Flashcard> {
+    // Convert Date to string in YYYY-MM-DD format for the database
+    const today = new Date().toISOString().split('T')[0];
+    
     const result = await db.insert(flashcards).values({
       ...insertFlashcard,
       difficulty: 'new',
-      nextReviewDate: new Date(), // Start reviewing today
+      nextReviewDate: today, // Start reviewing today
     }).returning();
     return result[0];
   }
@@ -162,7 +163,7 @@ export class DatabaseStorage implements IStorage {
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
     
-    let nextReviewDate: Date;
+    let nextReviewDateObj: Date;
     let streak = currentCard.streak;
     let hardCount = currentCard.hardCount;
     const today = new Date();
@@ -172,7 +173,7 @@ export class DatabaseStorage implements IStorage {
       case 'easy':
         streak++;
         // 2 weeks for easy
-        nextReviewDate = addDays(today, 14); 
+        nextReviewDateObj = addDays(today, 14); 
         break;
       case 'medium':
         // Reset streak if it was previously marked hard too many times
@@ -181,18 +182,22 @@ export class DatabaseStorage implements IStorage {
           hardCount = 0;
         }
         // 3 days for medium
-        nextReviewDate = addDays(today, 3);
+        nextReviewDateObj = addDays(today, 3);
         break;
       case 'hard':
         streak = 0;
         hardCount++;
         // 1 day for hard
-        nextReviewDate = addDays(today, 1);
+        nextReviewDateObj = addDays(today, 1);
         break;
       default:
         // Default to medium case if difficulty is invalid
-        nextReviewDate = addDays(today, 3);
+        nextReviewDateObj = addDays(today, 3);
     }
+    
+    // Convert Date objects to string format for database
+    const nextReviewDate = nextReviewDateObj.toISOString().split('T')[0];
+    const lastReviewed = today.toISOString().split('T')[0];
     
     // Update the flashcard
     const updates: Partial<Flashcard> = {
@@ -200,7 +205,7 @@ export class DatabaseStorage implements IStorage {
       nextReviewDate,
       streak,
       hardCount,
-      lastReviewed: today,
+      lastReviewed,
       reviewCount: (currentCard.reviewCount || 0) + 1
     };
     
