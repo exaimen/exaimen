@@ -19,7 +19,7 @@ export default function FlashcardReview({ flashcard, onNextCard }: FlashcardRevi
   const { toast } = useToast();
 
   const handleFlip = () => {
-    setIsFlipped(!isFlipped);
+    setIsFlipped(true);
   };
 
   const handleReview = async (difficulty: Difficulty) => {
@@ -32,9 +32,27 @@ export default function FlashcardReview({ flashcard, onNextCard }: FlashcardRevi
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       
+      let message = "";
+      let nextReview = "";
+      
+      switch(difficulty) {
+        case "easy":
+          nextReview = "4 gün sonra";
+          message = "Kolay - 4 gün sonra tekrar gösterilecek";
+          break;
+        case "medium":
+          nextReview = "10 dakika sonra";
+          message = "Orta - 10 dakika sonra tekrar gösterilecek";
+          break;
+        case "hard":
+          nextReview = "1 dakika sonra";
+          message = "Zor - 1 dakika sonra tekrar gösterilecek";
+          break;
+      }
+      
       toast({
-        title: "Flashcard reviewed",
-        description: `Marked as "${difficulty}". We'll schedule it for review accordingly.`,
+        title: "Kart Değerlendirildi",
+        description: message,
       });
       
       // Reset card state and go to next card
@@ -42,8 +60,8 @@ export default function FlashcardReview({ flashcard, onNextCard }: FlashcardRevi
       onNextCard();
     } catch (error) {
       toast({
-        title: "Review failed",
-        description: "There was an error saving your review.",
+        title: "Değerlendirme Hatası",
+        description: "Değerlendirme kaydedilirken bir hata oluştu.",
         variant: "destructive",
       });
     } finally {
@@ -52,55 +70,77 @@ export default function FlashcardReview({ flashcard, onNextCard }: FlashcardRevi
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
-      <Card 
-        className="w-full h-80 cursor-pointer perspective-1000 my-4"
-        onClick={handleFlip}
-      >
-        <CardContent className="p-0 h-full">
-          <div className={`flip-card-inner ${isFlipped ? 'card-flip' : ''}`}>
-            <div className="backface-hidden p-6 flex flex-col items-center justify-center h-full">
-              <h2 className="text-3xl font-semibold mb-4">Question</h2>
-              <p className="text-xl">{flashcard.question}</p>
-            </div>
-            <div className="backface-hidden rotate-y-180 p-6 flex flex-col items-center justify-center h-full">
-              <h2 className="text-3xl font-semibold mb-4">Answer</h2>
-              <p className="text-xl">{flashcard.answer}</p>
+    <div className="w-full max-w-2xl mx-auto flex flex-col h-[80vh]">
+      {/* Ana kart */}
+      <div className="flex-grow flex flex-col">
+        {!isFlipped ? (
+          // Soru görünümü
+          <div className="flex-grow flex flex-col items-center justify-center bg-gray-900 text-white rounded-xl p-8">
+            <div className="text-center max-w-lg mx-auto">
+              <p className="text-2xl mb-6">{flashcard.question}</p>
+              <Button 
+                className="mt-4 bg-blue-500 hover:bg-blue-600 text-white"
+                onClick={handleFlip}
+              >
+                Cevabı Göster
+              </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex justify-center mt-6 space-x-4">
-        <Button 
-          variant="outline" 
-          disabled={!isFlipped || isReviewing}
-          onClick={() => handleReview("hard")}
-          className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
-        >
-          Hard
-        </Button>
-        <Button 
-          variant="outline" 
-          disabled={!isFlipped || isReviewing}
-          onClick={() => handleReview("medium")}
-          className="bg-yellow-50 hover:bg-yellow-100 text-yellow-700 border-yellow-200"
-        >
-          Medium
-        </Button>
-        <Button 
-          variant="outline" 
-          disabled={!isFlipped || isReviewing}
-          onClick={() => handleReview("easy")}
-          className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200"
-        >
-          Easy
-        </Button>
+        ) : (
+          // Cevap görünümü
+          <div className="flex-grow flex flex-col items-center justify-center bg-gray-900 text-white rounded-xl p-8">
+            <div className="text-center max-w-lg mx-auto">
+              <p className="text-lg text-gray-400 mb-2">Soru:</p>
+              <p className="text-xl mb-4">{flashcard.question}</p>
+              <p className="text-lg text-gray-400 mb-2">Cevap:</p>
+              <p className="text-xl mb-6">{flashcard.answer}</p>
+              
+              <div className="absolute bottom-0 left-0 right-0 flex justify-between items-center p-2 bg-gray-800 rounded-b-xl">
+                <p className="mx-auto text-sm text-gray-400">Değerlendirmenizi seçin:</p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       
-      <p className="text-center text-sm text-gray-500 mt-4">
-        Click on the card to reveal the answer, then rate how well you knew it.
-      </p>
+      {/* Zorluk derecelendirme düğmeleri */}
+      {isFlipped && (
+        <div className="grid grid-cols-3 gap-px mt-2 bg-gray-700">
+          <Button 
+            variant="ghost"
+            disabled={isReviewing}
+            onClick={() => handleReview("hard")}
+            className="py-6 rounded-none bg-red-900 hover:bg-red-800 text-white border-none"
+          >
+            <div className="flex flex-col items-center">
+              <span className="font-bold text-lg">TEKRAR</span>
+              <span className="text-xs text-gray-300 mt-1">&lt;1 dak</span>
+            </div>
+          </Button>
+          <Button 
+            variant="ghost"
+            disabled={isReviewing}
+            onClick={() => handleReview("medium")}
+            className="py-6 rounded-none bg-yellow-700 hover:bg-yellow-600 text-white border-none"
+          >
+            <div className="flex flex-col items-center">
+              <span className="font-bold text-lg">İYİ</span>
+              <span className="text-xs text-gray-300 mt-1">&lt;10 dak</span>
+            </div>
+          </Button>
+          <Button 
+            variant="ghost"
+            disabled={isReviewing}
+            onClick={() => handleReview("easy")}
+            className="py-6 rounded-none bg-green-700 hover:bg-green-600 text-white border-none"
+          >
+            <div className="flex flex-col items-center">
+              <span className="font-bold text-lg">KOLAY</span>
+              <span className="text-xs text-gray-300 mt-1">4 g</span>
+            </div>
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

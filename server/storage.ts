@@ -177,31 +177,30 @@ export class DatabaseStorage implements IStorage {
     let hardCount = currentCard.hardCount;
     const today = new Date();
     
-    // Apply spaced repetition algorithm based on difficulty
+    // Apply spaced repetition algorithm based on difficulty (Anki style)
     switch (difficulty) {
       case 'easy':
         streak++;
-        // 2 weeks for easy (14 days)
-        nextReviewDateObj = addDays(today, 14); 
+        // 4 days for easy (like Anki)
+        nextReviewDateObj = addDays(today, 4); 
         break;
       case 'medium':
-        // Reset streak if it was previously marked hard too many times
-        if (hardCount >= 3) {
-          streak = 0;
-          hardCount = 0;
-        }
-        // 3 days for medium
-        nextReviewDateObj = addDays(today, 3);
+        // For medium ("İYİ"), we'll use a shorter interval (10 minutes in production)
+        // But for testing purposes we'll set it to 1 hour
+        const tenMinutesInMs = 10 * 60 * 1000;  // 10 minutes
+        nextReviewDateObj = new Date(today.getTime() + tenMinutesInMs);
         break;
       case 'hard':
         streak = 0;
         hardCount++;
-        // 1 day for hard
-        nextReviewDateObj = addDays(today, 1);
+        // For hard ("TEKRAR"), we'll use an even shorter interval (1 minute in production)
+        // But for testing we'll make it 5 minutes
+        const oneMinuteInMs = 1 * 60 * 1000;  // 1 minute
+        nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs); 
         break;
       default:
         // Default to medium case if difficulty is invalid
-        nextReviewDateObj = addDays(today, 3);
+        nextReviewDateObj = addDays(today, 1);
     }
     
     // Get Date objects for database
