@@ -131,9 +131,45 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getFlashcardsByTopic(topicId: number): Promise<Flashcard[]> {
-    return await db.select().from(flashcards)
-      .where(eq(flashcards.topicId, topicId))
-      .orderBy(desc(flashcards.createdAt));
+    // 1. Get all flashcards directly in this topic
+    const directFlashcards = await db.select().from(flashcards)
+      .where(eq(flashcards.topicId, topicId));
+    
+    // 2. Find all child topics (recursively)
+    const childTopics = await this.getAllChildTopics(topicId);
+    
+    // 3. If no child topics, just return the direct flashcards
+    if (childTopics.length === 0) {
+      return directFlashcards;
+    }
+    
+    // 4. Get flashcards from all child topics
+    const childTopicIds = childTopics.map(t => t.id);
+    const childFlashcards = await db.select().from(flashcards)
+      .where(sql`${flashcards.topicId} IN (${childTopicIds.join(',')})`);
+    
+    // 5. Combine and sort all flashcards
+    return [...directFlashcards, ...childFlashcards]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+  
+  // Helper function to get all child topics recursively
+  async getAllChildTopics(parentId: number): Promise<Topic[]> {
+    const directChildren = await this.getTopicsByParent(parentId);
+    
+    if (directChildren.length === 0) {
+      return [];
+    }
+    
+    // Recursively get all descendants
+    let allChildren = [...directChildren];
+    
+    for (const child of directChildren) {
+      const grandchildren = await this.getAllChildTopics(child.id);
+      allChildren = [...allChildren, ...grandchildren];
+    }
+    
+    return allChildren;
   }
 
   async getPublicFlashcards(): Promise<Flashcard[]> {
