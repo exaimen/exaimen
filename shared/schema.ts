@@ -1,7 +1,9 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
+// User model
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
@@ -10,12 +12,31 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
 });
 
+// Topic model with parent-child relationship support
 export const topics = pgTable("topics", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull().unique(),
+  name: text("name").notNull(),
   color: text("color").notNull(),
+  userId: integer("user_id").notNull(),
+  parentId: integer("parent_id"), // NULL means it's a root topic
+  path: text("path"), // Stores the full path for easy querying (e.g., "History/Ancient/Greek")
 });
 
+// Define relations for topics
+export const topicsRelations = relations(topics, ({ one, many }) => ({
+  parent: one(topics, {
+    fields: [topics.parentId],
+    references: [topics.id],
+  }),
+  children: many(topics),
+  user: one(users, {
+    fields: [topics.userId],
+    references: [users.id],
+  }),
+  flashcards: many(flashcards),
+}));
+
+// Flashcard model with spaced repetition fields
 export const flashcards = pgTable("flashcards", {
   id: serial("id").primaryKey(),
   question: text("question").notNull(),
@@ -25,15 +46,45 @@ export const flashcards = pgTable("flashcards", {
   isPublic: boolean("is_public").default(false).notNull(),
   likes: integer("likes").default(0).notNull(),
   saves: integer("saves").default(0).notNull(),
+  // Spaced repetition fields
+  difficulty: text("difficulty").default("new").notNull(), // 'new', 'easy', 'medium', 'hard'
+  nextReviewDate: date("next_review_date"), // When to review this card next
+  streak: integer("streak").default(0).notNull(), // How many consecutive times card was marked easy
+  reviewCount: integer("review_count").default(0).notNull(), // Total number of reviews
+  lastReviewed: timestamp("last_reviewed"), // When the card was last reviewed
+  hardCount: integer("hard_count").default(0).notNull(), // Count of times marked as hard
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Define relations for flashcards
+export const flashcardsRelations = relations(flashcards, ({ one }) => ({
+  topic: one(topics, {
+    fields: [flashcards.topicId],
+    references: [topics.id],
+  }),
+  user: one(users, {
+    fields: [flashcards.userId],
+    references: [users.id],
+  }),
+}));
+
+// Focus session model
 export const focusSessions = pgTable("focus_sessions", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   duration: integer("duration").notNull(), // in minutes
   completedAt: timestamp("completed_at").notNull(),
   flashcardIds: jsonb("flashcard_ids").notNull(), // Array of flashcard IDs used in the session
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// Define relations for focus sessions
+export const focusSessionsRelations = relations(focusSessions, ({ one }) => ({
+  user: one(users, {
+    fields: [focusSessions.userId],
+    references: [users.id],
+  }),
+}));
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -46,6 +97,9 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertTopicSchema = createInsertSchema(topics).pick({
   name: true,
   color: true,
+  userId: true,
+  parentId: true,
+  path: true,
 });
 
 export const insertFlashcardSchema = createInsertSchema(flashcards).pick({
@@ -54,6 +108,8 @@ export const insertFlashcardSchema = createInsertSchema(flashcards).pick({
   topicId: true,
   userId: true,
   isPublic: true,
+  difficulty: true,
+  nextReviewDate: true,
 });
 
 export const insertFocusSessionSchema = createInsertSchema(focusSessions).pick({

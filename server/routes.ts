@@ -10,6 +10,11 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 
+// Schema for flashcard review updates
+const reviewSchema = z.object({
+  difficulty: z.enum(['easy', 'medium', 'hard'])
+});
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Users
   app.post("/api/users", async (req: Request, res: Response) => {
@@ -55,12 +60,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Topics
-  app.get("/api/topics", async (_req: Request, res: Response) => {
+  app.get("/api/topics", async (req: Request, res: Response) => {
     try {
-      const topics = await storage.getTopics();
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      const parentId = req.query.parentId 
+        ? req.query.parentId === 'null' 
+          ? null 
+          : parseInt(req.query.parentId as string)
+        : undefined;
+      
+      let topics;
+      
+      if (userId) {
+        topics = await storage.getTopicsByUser(userId);
+      } else if (parentId !== undefined) {
+        topics = await storage.getTopicsByParent(parentId);
+      } else {
+        topics = await storage.getTopics();
+      }
+      
       res.json(topics);
     } catch (error) {
       res.status(500).json({ message: "Failed to get topics" });
+    }
+  });
+
+  app.get("/api/topics/:id", async (req: Request, res: Response) => {
+    try {
+      const topicId = parseInt(req.params.id);
+      if (isNaN(topicId)) {
+        return res.status(400).json({ message: "Invalid topic ID" });
+      }
+      
+      const topic = await storage.getTopic(topicId);
+      if (!topic) {
+        return res.status(404).json({ message: "Topic not found" });
+      }
+      
+      res.json(topic);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get topic" });
     }
   });
 
@@ -68,12 +107,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const topicData = insertTopicSchema.parse(req.body);
       
-      // Check if topic already exists
-      const existingTopic = await storage.getTopicByName(topicData.name);
-      if (existingTopic) {
-        return res.status(400).json({ message: "Topic already exists" });
+      // If has parent, validate parent exists and build the full path
+      if (topicData.parentId) {
+        const parentTopic = await storage.getTopic(topicData.parentId);
+        if (!parentTopic) {
+          return res.status(400).json({ message: "Parent topic not found" });
+        }
+        
+        // Build the full path (e.g., "History/Ancient")
+        topicData.path = parentTopic.path 
+          ? `${parentTopic.path}/${topicData.name}` 
+          : topicData.name;
+      } else {
+        // Root topic, path is just the name
+        topicData.path = topicData.name;
       }
-      
+
+      // Create the topic
       const topic = await storage.createTopic(topicData);
       res.status(201).json(topic);
     } catch (error) {
@@ -84,16 +134,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/topics/:id", async (req: Request, res: Response) => {
+    try {
+      const topicId = parseInt(req.params.id);
+      if (isNaN(topicId)) {
+        return res.status(400).json({ message: "Invalid topic ID" });
+      }
+      
+      const topic = await storage.getTopic(topicId);
+      if (!topic) {
+        return res.status(404).json({ message: "Topic not found" });
+      }
+      
+      // Only allow updating color and name
+      const updates = {
+        name: req.body.name,
+        color: req.body.color,
+      };
+      
+      const updatedTopic = await storage.updateTopic(topicId, updates);
+      res.json(updatedTopic);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update topic" });
+    }
+  });
+
+  app.delete("/api/topics/:id", async (req: Request, res: Response) => {
+    try {
+      const topicId = parseInt(req.params.id);
+      if (isNaN(topicId)) {
+        return res.status(400).json({ message: "Invalid topic ID" });
+      }
+      
+      // Check if topic has children
+      const children = await storage.getTopicsByParent(topicId);
+      if (children.length > 0) {
+        return res.status(400).json({ 
+          message: "Cannot delete topic with subtopics. Delete subtopics first." 
+        });
+      }
+      
+      const success = await storage.deleteTopic(topicId);
+      if (!success) {
+        return res.status(404).json({ message: "Topic not found" });
+      }
+      
+      res.status(204).end();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete topic" });
+    }
+  });
+
   // Flashcards
   app.get("/api/flashcards", async (req: Request, res: Response) => {
     try {
       const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
       const publicOnly = req.query.public === 'true';
+      const dueOnly = req.query.due === 'true';
       
       let flashcards;
       
-      if (publicOnly) {
+      if (dueOnly && userId) {
+        flashcards = await storage.getFlashcardsDueForReview(userId);
+      } else if (publicOnly) {
         flashcards = await storage.getPublicFlashcards();
       } else if (userId) {
         flashcards = await storage.getFlashcards(userId);
@@ -172,6 +276,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint for reviewing flashcards (spaced repetition)
+  app.post("/api/flashcards/:id/review", async (req: Request, res: Response) => {
+    try {
+      const flashcardId = parseInt(req.params.id);
+      if (isNaN(flashcardId)) {
+        return res.status(400).json({ message: "Invalid flashcard ID" });
+      }
+      
+      const flashcard = await storage.getFlashcard(flashcardId);
+      if (!flashcard) {
+        return res.status(404).json({ message: "Flashcard not found" });
+      }
+      
+      // Validate the review data
+      const reviewData = reviewSchema.parse(req.body);
+      
+      // Update the flashcard with the new review status
+      const updatedFlashcard = await storage.updateFlashcardReviewStatus(
+        flashcardId, 
+        reviewData.difficulty
+      );
+      
+      res.json(updatedFlashcard);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid review data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update flashcard review status" });
+    }
+  });
+
   app.delete("/api/flashcards/:id", async (req: Request, res: Response) => {
     try {
       const flashcardId = parseInt(req.params.id);
@@ -225,25 +360,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Initialize demo user for testing
-  const initializeDefaultUser = async () => {
+  // Initialize database
+  const initializeDb = async () => {
     try {
+      // Create demo user if it doesn't exist
       const existingUser = await storage.getUserByUsername("demo");
       if (!existingUser) {
         const demoUser: InsertUser = {
           username: "demo",
-          password: "password",
+          password: "demo",
           displayName: "Demo User",
           avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=demo"
         };
-        await storage.createUser(demoUser);
+        const user = await storage.createUser(demoUser);
+        
+        // Initialize default data for this user
+        await (storage as any).initializeDefaultData(user.id);
+      } else {
+        // Initialize default data for existing user
+        await (storage as any).initializeDefaultData(existingUser.id);
       }
     } catch (error) {
-      console.error("Failed to create demo user:", error);
+      console.error("Failed to initialize database:", error);
     }
   };
 
-  initializeDefaultUser();
+  // Initialize the database
+  initializeDb();
 
   const httpServer = createServer(app);
   return httpServer;

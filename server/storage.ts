@@ -5,6 +5,9 @@ import {
   type Flashcard, type InsertFlashcard,
   type FocusSession, type InsertFocusSession
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc, asc, isNull } from "drizzle-orm";
+import { addDays } from "date-fns";
 
 export interface IStorage {
   // User operations
@@ -14,17 +17,23 @@ export interface IStorage {
   
   // Topic operations
   getTopics(): Promise<Topic[]>;
+  getTopicsByUser(userId: number): Promise<Topic[]>; 
+  getTopicsByParent(parentId: number | null): Promise<Topic[]>;
   getTopic(id: number): Promise<Topic | undefined>;
   getTopicByName(name: string): Promise<Topic | undefined>;
   createTopic(topic: InsertTopic): Promise<Topic>;
+  updateTopic(id: number, topic: Partial<Topic>): Promise<Topic | undefined>;
+  deleteTopic(id: number): Promise<boolean>;
   
   // Flashcard operations
   getFlashcards(userId: number): Promise<Flashcard[]>;
+  getFlashcardsDueForReview(userId: number): Promise<Flashcard[]>;
   getFlashcardsByTopic(topicId: number): Promise<Flashcard[]>;
   getPublicFlashcards(): Promise<Flashcard[]>;
   getFlashcard(id: number): Promise<Flashcard | undefined>;
   createFlashcard(flashcard: InsertFlashcard): Promise<Flashcard>;
   updateFlashcard(id: number, flashcard: Partial<Flashcard>): Promise<Flashcard | undefined>;
+  updateFlashcardReviewStatus(id: number, difficulty: string): Promise<Flashcard | undefined>;
   deleteFlashcard(id: number): Promise<boolean>;
   
   // Focus session operations
@@ -32,142 +41,219 @@ export interface IStorage {
   createFocusSession(session: InsertFocusSession): Promise<FocusSession>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private topics: Map<number, Topic>;
-  private flashcards: Map<number, Flashcard>;
-  private focusSessions: Map<number, FocusSession>;
-  private userId: number;
-  private topicId: number;
-  private flashcardId: number;
-  private focusSessionId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.topics = new Map();
-    this.flashcards = new Map();
-    this.focusSessions = new Map();
-    
-    this.userId = 1;
-    this.topicId = 1;
-    this.flashcardId = 1;
-    this.focusSessionId = 1;
-    
-    // Initialize with default topics
-    this.initializeDefaultTopics();
-  }
-
-  private initializeDefaultTopics() {
-    const defaultTopics: InsertTopic[] = [
-      { name: "Mathematics", color: "#4F46E5" },
-      { name: "Physics", color: "#10B981" },
-      { name: "Computer Science", color: "#3B82F6" },
-      { name: "History", color: "#F97316" },
-      { name: "Biology", color: "#EC4899" },
-      { name: "Chemistry", color: "#8B5CF6" }
-    ];
-    
-    defaultTopics.forEach(topic => {
-      this.createTopic(topic);
-    });
-  }
-
+export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result.length > 0 ? result[0] : undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username
-    );
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result.length > 0 ? result[0] : undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.userId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
   }
 
   // Topic operations
   async getTopics(): Promise<Topic[]> {
-    return Array.from(this.topics.values());
+    return await db.select().from(topics);
+  }
+
+  async getTopicsByUser(userId: number): Promise<Topic[]> {
+    return await db.select().from(topics).where(eq(topics.userId, userId));
+  }
+
+  async getTopicsByParent(parentId: number | null): Promise<Topic[]> {
+    if (parentId === null) {
+      return await db.select().from(topics).where(isNull(topics.parentId));
+    } else {
+      return await db.select().from(topics).where(eq(topics.parentId, parentId));
+    }
   }
 
   async getTopic(id: number): Promise<Topic | undefined> {
-    return this.topics.get(id);
+    const result = await db.select().from(topics).where(eq(topics.id, id));
+    return result.length > 0 ? result[0] : undefined;
   }
 
   async getTopicByName(name: string): Promise<Topic | undefined> {
-    return Array.from(this.topics.values()).find(
-      (topic) => topic.name === name
-    );
+    const result = await db.select().from(topics).where(eq(topics.name, name));
+    return result.length > 0 ? result[0] : undefined;
   }
 
   async createTopic(insertTopic: InsertTopic): Promise<Topic> {
-    const id = this.topicId++;
-    const topic: Topic = { ...insertTopic, id };
-    this.topics.set(id, topic);
-    return topic;
+    const result = await db.insert(topics).values(insertTopic).returning();
+    return result[0];
+  }
+
+  async updateTopic(id: number, updates: Partial<Topic>): Promise<Topic | undefined> {
+    const result = await db.update(topics)
+      .set(updates)
+      .where(eq(topics.id, id))
+      .returning();
+    return result.length > 0 ? result[0] : undefined;
+  }
+
+  async deleteTopic(id: number): Promise<boolean> {
+    const result = await db.delete(topics).where(eq(topics.id, id)).returning();
+    return result.length > 0;
   }
 
   // Flashcard operations
   async getFlashcards(userId: number): Promise<Flashcard[]> {
-    return Array.from(this.flashcards.values()).filter(
-      (flashcard) => flashcard.userId === userId
-    );
+    return await db.select().from(flashcards)
+      .where(eq(flashcards.userId, userId))
+      .orderBy(desc(flashcards.createdAt));
+  }
+
+  async getFlashcardsDueForReview(userId: number): Promise<Flashcard[]> {
+    const today = new Date().toISOString().split('T')[0]; // Get YYYY-MM-DD format
+    return await db.select().from(flashcards)
+      .where(and(
+        eq(flashcards.userId, userId),
+        // Only include cards with a nextReviewDate and where it's less than or equal to today
+        flashcards.nextReviewDate.isNotNull(),
+        // Compare as strings in YYYY-MM-DD format
+        flashcards.nextReviewDate.lte(today)
+      ))
+      .orderBy(asc(flashcards.nextReviewDate));
   }
 
   async getFlashcardsByTopic(topicId: number): Promise<Flashcard[]> {
-    return Array.from(this.flashcards.values()).filter(
-      (flashcard) => flashcard.topicId === topicId
-    );
+    return await db.select().from(flashcards)
+      .where(eq(flashcards.topicId, topicId))
+      .orderBy(desc(flashcards.createdAt));
   }
 
   async getPublicFlashcards(): Promise<Flashcard[]> {
-    return Array.from(this.flashcards.values()).filter(
-      (flashcard) => flashcard.isPublic
-    );
+    return await db.select().from(flashcards)
+      .where(eq(flashcards.isPublic, true))
+      .orderBy(desc(flashcards.createdAt));
   }
 
   async getFlashcard(id: number): Promise<Flashcard | undefined> {
-    return this.flashcards.get(id);
+    const result = await db.select().from(flashcards).where(eq(flashcards.id, id));
+    return result.length > 0 ? result[0] : undefined;
   }
 
   async createFlashcard(insertFlashcard: InsertFlashcard): Promise<Flashcard> {
-    const id = this.flashcardId++;
-    const flashcard: Flashcard = { ...insertFlashcard, id, likes: 0, saves: 0 };
-    this.flashcards.set(id, flashcard);
-    return flashcard;
+    const result = await db.insert(flashcards).values({
+      ...insertFlashcard,
+      difficulty: 'new',
+      nextReviewDate: new Date(), // Start reviewing today
+    }).returning();
+    return result[0];
   }
 
   async updateFlashcard(id: number, updates: Partial<Flashcard>): Promise<Flashcard | undefined> {
-    const flashcard = this.flashcards.get(id);
-    if (!flashcard) return undefined;
+    const result = await db.update(flashcards)
+      .set(updates)
+      .where(eq(flashcards.id, id))
+      .returning();
+    return result.length > 0 ? result[0] : undefined;
+  }
 
-    const updatedFlashcard = { ...flashcard, ...updates };
-    this.flashcards.set(id, updatedFlashcard);
-    return updatedFlashcard;
+  async updateFlashcardReviewStatus(id: number, difficulty: string): Promise<Flashcard | undefined> {
+    // Get the current flashcard
+    const currentCard = await this.getFlashcard(id);
+    if (!currentCard) return undefined;
+    
+    let nextReviewDate: Date;
+    let streak = currentCard.streak;
+    let hardCount = currentCard.hardCount;
+    const today = new Date();
+    
+    // Apply spaced repetition algorithm based on difficulty
+    switch (difficulty) {
+      case 'easy':
+        streak++;
+        // 2 weeks for easy
+        nextReviewDate = addDays(today, 14); 
+        break;
+      case 'medium':
+        // Reset streak if it was previously marked hard too many times
+        if (hardCount >= 3) {
+          streak = 0;
+          hardCount = 0;
+        }
+        // 3 days for medium
+        nextReviewDate = addDays(today, 3);
+        break;
+      case 'hard':
+        streak = 0;
+        hardCount++;
+        // 1 day for hard
+        nextReviewDate = addDays(today, 1);
+        break;
+      default:
+        // Default to medium case if difficulty is invalid
+        nextReviewDate = addDays(today, 3);
+    }
+    
+    // Update the flashcard
+    const updates: Partial<Flashcard> = {
+      difficulty,
+      nextReviewDate,
+      streak,
+      hardCount,
+      lastReviewed: today,
+      reviewCount: (currentCard.reviewCount || 0) + 1
+    };
+    
+    return this.updateFlashcard(id, updates);
   }
 
   async deleteFlashcard(id: number): Promise<boolean> {
-    return this.flashcards.delete(id);
+    const result = await db.delete(flashcards).where(eq(flashcards.id, id)).returning();
+    return result.length > 0;
   }
 
   // Focus session operations
   async getFocusSessions(userId: number): Promise<FocusSession[]> {
-    return Array.from(this.focusSessions.values()).filter(
-      (session) => session.userId === userId
-    );
+    return await db.select().from(focusSessions)
+      .where(eq(focusSessions.userId, userId))
+      .orderBy(desc(focusSessions.completedAt));
   }
 
   async createFocusSession(insertSession: InsertFocusSession): Promise<FocusSession> {
-    const id = this.focusSessionId++;
-    const session: FocusSession = { ...insertSession, id };
-    this.focusSessions.set(id, session);
-    return session;
+    const result = await db.insert(focusSessions).values(insertSession).returning();
+    return result[0];
+  }
+
+  // Initialize default data
+  async initializeDefaultData(userId: number): Promise<void> {
+    // Check if we already have topics
+    const existingTopics = await this.getTopics();
+    if (existingTopics.length === 0) {
+      const defaultTopics: InsertTopic[] = [
+        { name: "Matematik", color: "#4F46E5", userId, parentId: null, path: "Matematik" },
+        { name: "Fizik", color: "#10B981", userId, parentId: null, path: "Fizik" },
+        { name: "Bilgisayar Bilimi", color: "#3B82F6", userId, parentId: null, path: "Bilgisayar Bilimi" },
+        { name: "Tarih", color: "#F97316", userId, parentId: null, path: "Tarih" },
+        { name: "Biyoloji", color: "#EC4899", userId, parentId: null, path: "Biyoloji" },
+        { name: "Kimya", color: "#8B5CF6", userId, parentId: null, path: "Kimya" }
+      ];
+      
+      for (const topic of defaultTopics) {
+        await this.createTopic(topic);
+      }
+    }
+
+    // Check if we have a demo user
+    const demoUser = await this.getUserByUsername("demo");
+    if (!demoUser) {
+      await this.createUser({
+        username: "demo",
+        password: "demo", // This is just for demo, in production use proper password hashing
+        displayName: "Demo User",
+        avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=demo"
+      });
+    }
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
