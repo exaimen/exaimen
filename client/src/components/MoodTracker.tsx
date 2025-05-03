@@ -127,6 +127,20 @@ export default function MoodTracker() {
     }
   });
   
+  // Handle the create mood button
+  const validateAndSubmit = () => {
+    if (!selectedMood) {
+      toast({
+        title: "Eksik Bilgi",
+        description: "Lütfen bir duygu seçin",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createMoodMutation.mutate();
+  };
+  
   // Handle date selection in calendar
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
@@ -308,7 +322,7 @@ export default function MoodTracker() {
               İptal
             </Button>
             <Button 
-              onClick={handleCreateMood}
+              onClick={validateAndSubmit}
               disabled={createMoodMutation.isPending}
             >
               {createMoodMutation.isPending ? "Kaydediliyor..." : "Kaydet"}
