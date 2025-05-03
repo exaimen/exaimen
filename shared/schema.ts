@@ -108,8 +108,6 @@ export const insertFlashcardSchema = createInsertSchema(flashcards).pick({
   topicId: true,
   userId: true,
   isPublic: true,
-  difficulty: true,
-  nextReviewDate: true,
 });
 
 export const insertFocusSessionSchema = createInsertSchema(focusSessions).pick({

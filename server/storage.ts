@@ -139,8 +139,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createFlashcard(insertFlashcard: InsertFlashcard): Promise<Flashcard> {
-    // Convert Date to string in YYYY-MM-DD format for the database
-    const today = new Date().toISOString().split('T')[0];
+    // Use current date for review date
+    const today = new Date();
     
     const result = await db.insert(flashcards).values({
       ...insertFlashcard,
