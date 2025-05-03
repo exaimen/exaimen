@@ -11,9 +11,10 @@ type Difficulty = "easy" | "medium" | "hard";
 interface FlashcardReviewProps {
   flashcard: Flashcard;
   onNextCard: () => void;
+  sessionMode?: boolean;
 }
 
-export default function FlashcardReview({ flashcard, onNextCard }: FlashcardReviewProps) {
+export default function FlashcardReview({ flashcard, onNextCard, sessionMode = false }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const { toast } = useToast();
@@ -26,7 +27,8 @@ export default function FlashcardReview({ flashcard, onNextCard }: FlashcardRevi
     setIsReviewing(true);
     try {
       await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-        difficulty 
+        difficulty,
+        sessionMode 
       });
       
       // Invalidate queries to refresh data
@@ -35,19 +37,36 @@ export default function FlashcardReview({ flashcard, onNextCard }: FlashcardRevi
       let message = "";
       let nextReview = "";
       
-      switch(difficulty) {
-        case "easy":
-          nextReview = "4 gün sonra";
-          message = "Kolay - 4 gün sonra tekrar gösterilecek";
-          break;
-        case "medium":
-          nextReview = "10 dakika sonra";
-          message = "Orta - 10 dakika sonra tekrar gösterilecek";
-          break;
-        case "hard":
-          nextReview = "1 dakika sonra";
-          message = "Zor - 1 dakika sonra tekrar gösterilecek";
-          break;
+      if (sessionMode) {
+        switch(difficulty) {
+          case "easy":
+            nextReview = "30 dakika sonra";
+            message = "Kolay - Bu oturum sırasında tekrar gösterilecek";
+            break;
+          case "medium":
+            nextReview = "5 dakika sonra";
+            message = "Orta - Bu oturum sırasında kısa süre içinde tekrar gösterilecek";
+            break;
+          case "hard":
+            nextReview = "1 dakika sonra";
+            message = "Zor - Bu oturum sırasında hemen tekrar gösterilecek";
+            break;
+        }
+      } else {
+        switch(difficulty) {
+          case "easy":
+            nextReview = "4 gün sonra";
+            message = "Kolay - 4 gün sonra tekrar gösterilecek";
+            break;
+          case "medium":
+            nextReview = "10 dakika sonra";
+            message = "Orta - 10 dakika sonra tekrar gösterilecek";
+            break;
+          case "hard":
+            nextReview = "1 dakika sonra";
+            message = "Zor - 1 dakika sonra tekrar gösterilecek";
+            break;
+        }
       }
       
       toast({

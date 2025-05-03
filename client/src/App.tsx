@@ -25,9 +25,11 @@ function Router() {
 function App() {
   return (
     <AppProvider>
-      <MainLayout>
-        <Router />
-      </MainLayout>
+      <WebSocketProvider>
+        <MainLayout>
+          <Router />
+        </MainLayout>
+      </WebSocketProvider>
     </AppProvider>
   );
 }
