@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from "@/context/AppContext";
@@ -32,7 +31,6 @@ export default function MoodTracker() {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [studyDuration, setStudyDuration] = useState<number | null>(null);
-  const [moodInCalendar, setMoodInCalendar] = useState<Record<string, string>>({});
   
   // Get mood entries for the current month
   const { data: moodEntries } = useQuery({
@@ -129,34 +127,6 @@ export default function MoodTracker() {
     }
   });
   
-  // Process mood entries for the calendar
-  useEffect(() => {
-    if (moodEntries && moodEntries.length > 0) {
-      const moodMap: Record<string, string> = {};
-      
-      moodEntries.forEach(entry => {
-        const dateStr = format(new Date(entry.date), "yyyy-MM-dd");
-        moodMap[dateStr] = entry.emoji;
-      });
-      
-      setMoodInCalendar(moodMap);
-    }
-  }, [moodEntries]);
-  
-  // Handle the create mood button
-  const handleCreateMood = () => {
-    if (!selectedMood) {
-      toast({
-        title: "Eksik Bilgi",
-        description: "Lütfen bir duygu seçin",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    createMoodMutation.mutate();
-  };
-  
   // Handle date selection in calendar
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
@@ -208,31 +178,6 @@ export default function MoodTracker() {
               selected={selectedDate}
               onSelect={(date) => date && handleDateSelect(date)}
               locale={tr}
-              // Custom render for days with mood entries
-              components={{
-                Day: ({ day }) => {
-                  const dateStr = format(day.date, "yyyy-MM-dd");
-                  const emoji = moodInCalendar[dateStr];
-                  
-                  return (
-                    <div className="relative w-full h-full">
-                      <time
-                        dateTime={format(day.date, "yyyy-MM-dd")}
-                        className={`absolute top-0 left-0 w-full h-full flex items-center justify-center ${
-                          day.isSelected ? "bg-primary text-primary-foreground rounded-md" : ""
-                        } ${day.isToday ? "border border-primary rounded-md" : ""}`}
-                      >
-                        {day.day}
-                      </time>
-                      {emoji && (
-                        <div className="absolute bottom-0 right-0 text-xs">
-                          {emoji}
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-              }}
             />
           </CardContent>
         </Card>

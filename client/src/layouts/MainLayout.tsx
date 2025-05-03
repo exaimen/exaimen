@@ -17,6 +17,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
     "/": "my-flashcards",
     "/explore": "explore",
     "/focus": "focus",
+    "/mood": "mood",
     "/profile": "profile",
   };
   
@@ -53,6 +54,11 @@ export default function MainLayout({ children }: MainLayoutProps) {
                 label="Focus Mode" 
                 isActive={selectedTab === "focus"}
                 onClick={() => handleTabClick("/focus", "focus")} 
+              />
+              <TabButton 
+                label="Mood Tracker" 
+                isActive={selectedTab === "mood"}
+                onClick={() => handleTabClick("/mood", "mood")} 
               />
               <TabButton 
                 label="Profile" 
