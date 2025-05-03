@@ -64,7 +64,6 @@ export default function MainLayout({ children }: MainLayoutProps) {
           {children}
         </div>
       </main>
-      <MobileNavigation />
     </div>
   );
 }

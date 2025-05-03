@@ -195,9 +195,9 @@ export class DatabaseStorage implements IStorage {
         nextReviewDateObj = addDays(today, 3);
     }
     
-    // Convert Date objects to string format for database
-    const nextReviewDate = nextReviewDateObj.toISOString().split('T')[0];
-    const lastReviewed = today.toISOString().split('T')[0];
+    // Convert Date objects to proper Date objects for database
+    const nextReviewDate = new Date(nextReviewDateObj);
+    const lastReviewed = new Date(today);
     
     // Update the flashcard
     const updates: Partial<Flashcard> = {
