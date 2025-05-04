@@ -109,7 +109,15 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       });
       // İmmediately refresh to ensure UI updates
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      forceRefresh(); // Immediately trigger a refresh
+      queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+      
+      // 250ms sonra tekrar forceRefresh, ağ gecikmesine karşı önlem
+      forceRefresh();
+      
+      // Tam güvenlik için 500ms sonra bir daha yenileme
+      setTimeout(() => {
+        forceRefresh();
+      }, 500);
       resetForm();
       onClose();
     },

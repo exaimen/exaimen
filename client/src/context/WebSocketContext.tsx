@@ -24,11 +24,16 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const [lastMessage, setLastMessage] = useState<any | null>(null);
   const queryClient = useQueryClient();
 
-  // Function to refresh all flashcard data
+  // Function to refresh all flashcard data - güçlendirilmiş
   const forceRefresh = useCallback(() => {
-    // Silently refresh data without logging
+    console.log('Veri yenileniyor...');
+    // Daha agresif şekilde yenileme yapalım
     queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
     queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
+    
+    // Hemen refetch çağrısı yapalım
+    queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
+    queryClient.refetchQueries({ queryKey: ['/api/topics'] });
   }, [queryClient]);
 
   // Function to send a message (implemented as a no-op)

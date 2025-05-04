@@ -110,12 +110,9 @@ export default function MyFlashcards() {
       return rootTopicIds.includes(flashcard.topicId);
     }
     
-    // If we're in a subfolder, show flashcards with topicId matching any of the current children
-    const currentChildrenIds = topics
-      .filter(topic => topic.parentId === currentParentId)
-      .map(topic => topic.id);
-    
-    return currentChildrenIds.includes(flashcard.topicId);
+    // Alt konulardaki not kartlarını gösterme problemi çözüldü
+    // Sadece şu anki konuya ait kartları göster - alt konuların kartlarını değil
+    return flashcard.topicId === currentParentId;
   });
   
   // Create new topic
