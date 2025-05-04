@@ -289,23 +289,115 @@ export default function MyFlashcards() {
     }
   };
   
+  // Kart zorluklarını takip etmek için state'ler
+  const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
+  const [completedCards, setCompletedCards] = useState<number[]>([]);
+  
+  // Kart değerlendirme geçmişini güncelle
+  const updateCardDifficultyHistory = (cardId: number, difficulty: string) => {
+    setCardDifficultyHistory(prev => {
+      const history = prev[cardId] || [];
+      const newHistory = [...history, difficulty];
+      
+      // En son 3 değerlendirmeyi tut
+      const limitedHistory = newHistory.slice(-3);
+      
+      return {
+        ...prev,
+        [cardId]: limitedHistory
+      };
+    });
+    
+    // Kolay işaretlenen ve tutarlı olan kartları "tamam" olarak işaretle
+    checkAndMarkCardComplete(cardId, difficulty);
+  };
+  
+  // Kartın "tamam" olarak işaretlenip işaretlenmeyeceğini kontrol et
+  const checkAndMarkCardComplete = (cardId: number, currentDifficulty: string) => {
+    if (currentDifficulty !== "easy") return;
+    
+    const history = [...(cardDifficultyHistory[cardId] || []), currentDifficulty];
+    
+    // Kartı kolay olarak işaretlemişsiniz, ama en fazla son 3 değerlendirme içinde var mı diye bakıyoruz
+    if (history.length < 3) {
+      // 3'ten az değerlendirme varsa, henüz tamamlanmış olarak işaretlemeyelim
+      return;
+    }
+    
+    // Son 3 değerlendirmeden en az 2'si kolay ise, kartı tamamlandı say
+    const lastThree = history.slice(-3);
+    const easyCount = lastThree.filter(d => d === "easy").length;
+    
+    if (easyCount >= 2) {
+      // Bu kartı tamamlandı olarak işaretle
+      setCompletedCards(prev => [...prev, cardId]);
+    }
+  };
+  
   // Next random card
   const handleNextRandomCard = () => {
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
     } else {
-      // End of random study
-      setIsRandomStudyActive(false);
+      // Çalışma seansı normalde bitmeli, ancak zorluk nedeniyle tekrar edilecek kartlar var mı diye kontrol et
       
-      // Çalışma seansı sona erdiğinde zorluk istatistiklerini sıfırla (yeniden hesaplaması için)
-      queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+      // Tüm kartlar tamamlandı mı?
+      const allCardsCompleted = randomFlashcards.every(card => 
+        completedCards.includes(card.id)
+      );
       
-      // Toast mesajını göster
-      toast({
-        title: "Çalışma Tamamlandı",
-        description: "Tebrikler! Çalışma seansınız başarıyla tamamlandı."
-      });
+      if (allCardsCompleted) {
+        // Gerçekten çalışma sona erdi
+        setIsRandomStudyActive(false);
+        
+        // Zorluk istatistiklerini sıfırla
+        queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+        
+        // Tamamlandı mesajı göster
+        toast({
+          title: "Çalışma Tamamlandı",
+          description: "Tebrikler! Tüm kartları öğrendiniz ve çalışma seansınız başarıyla tamamlandı."
+        });
+      } else {
+        // Hala öğrenilmemiş kartlar var, onları tekrar göster
+        
+        // Tamamlanmamış kartları filtrele
+        const remainingCards = randomFlashcards.filter(card => 
+          !completedCards.includes(card.id)
+        );
+        
+        // Sıralama: Önce zor, sonra orta, en son kolay kartlar
+        const sortedRemainingCards = [...remainingCards].sort((a, b) => {
+          const aHistory = cardDifficultyHistory[a.id] || [];
+          const bHistory = cardDifficultyHistory[b.id] || [];
+          
+          const aLastDifficulty = aHistory.length > 0 ? aHistory[aHistory.length - 1] : "medium";
+          const bLastDifficulty = bHistory.length > 0 ? bHistory[bHistory.length - 1] : "medium";
+          
+          // Zorluk sıralaması: hard > medium > easy
+          const difficultyOrder = { hard: 3, medium: 2, easy: 1 };
+          
+          return difficultyOrder[aLastDifficulty as keyof typeof difficultyOrder] - 
+                 difficultyOrder[bLastDifficulty as keyof typeof difficultyOrder];
+        });
+        
+        // Tekrar çalışılacak kartları ayarla ve ilk karttan başla
+        setRandomFlashcards(sortedRemainingCards);
+        setCurrentRandomIndex(0);
+        
+        // Kullanıcıya bildir
+        toast({
+          title: "Çalışmaya Devam",
+          description: `Hala ${sortedRemainingCards.length} adet tam olarak öğrenmediğiniz kart var. Çalışmaya devam ediyoruz.`
+        });
+      }
     }
+  };
+  
+  // Flashcard değerlendirme işleyicisi
+  const handleFlashcardReview = (cardId: number, difficulty: string) => {
+    // Kart değerlendirme geçmişini güncelle
+    updateCardDifficultyHistory(cardId, difficulty);
   };
   
   // Get topic name by ID

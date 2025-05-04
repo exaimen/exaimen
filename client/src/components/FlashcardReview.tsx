@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Flashcard } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -14,9 +15,17 @@ interface FlashcardReviewProps {
   flashcard: Flashcard;
   onNextCard: () => void;
   sessionMode?: boolean;
+  onDifficultySelect?: (cardId: number, difficulty: string) => void;
+  difficultyHistory?: {[key: number]: string[]};
 }
 
-export default function FlashcardReview({ flashcard, onNextCard, sessionMode = false }: FlashcardReviewProps) {
+export default function FlashcardReview({ 
+  flashcard, 
+  onNextCard, 
+  sessionMode = false,
+  onDifficultySelect,
+  difficultyHistory = {}
+}: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const { toast } = useToast();
@@ -30,20 +39,6 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
     // İlk kez component mount olduğunda çağrılmasın, sadece cart gösterildiğinde
     enabled: true
   });
-  
-  // Component mount olduğunda statları güncelle
-  useEffect(() => {
-    refetchStats();
-  }, [refetchStats]);
-  
-  // Yeni bir değerlendirme yapıldığında istatistikleri yenile
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetchStats();
-    }, 2000);
-    
-    return () => clearInterval(interval);
-  }, [refetchStats]);
 
   const handleFlip = () => {
     setIsFlipped(true);
