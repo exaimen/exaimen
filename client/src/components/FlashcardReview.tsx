@@ -31,13 +31,12 @@ export default function FlashcardReview({
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
-  // Anlık zorluk istatistiklerini al - SADECE çalışma yaparken
-  const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
+  // Zorluk istatistiklerini almaya gerek yok - artık yerel state'ten hesaplanıyor
+  const { refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty"],
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    // İlk kez component mount olduğunda çağrılmasın, sadece cart gösterildiğinde
-    enabled: true
+    enabled: !sessionMode // Oturum modunda API'yi çağırmaya gerek yok
   });
 
   const handleFlip = () => {
@@ -47,18 +46,29 @@ export default function FlashcardReview({
   const handleReview = async (difficulty: Difficulty) => {
     setIsReviewing(true);
     try {
-      await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-        difficulty,
-        sessionMode 
-      });
+      // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
+      if (onDifficultySelect) {
+        onDifficultySelect(flashcard.id, difficulty);
+      }
       
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
-      
-      // Hemen yenileme yap
-      refetchStats();
-      forceRefresh();
+      // Oturum modu true ise veritabanına yazmayı atla
+      if (!sessionMode) {
+        await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+          difficulty,
+          sessionMode 
+        });
+        
+        // Invalidate queries to refresh data
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+        
+        // Hemen yenileme yap
+        refetchStats();
+        forceRefresh();
+      } else {
+        // Oturum modundaysak sadece yerel zorluk istatistiklerini güncelle
+        refetchStats();
+      }
       
       let message = "";
       let nextReview = "";
@@ -95,12 +105,6 @@ export default function FlashcardReview({
         }
       }
       
-      // Kart değerlendirme bildirimi istenmiyor - yorum satırına alındı
-      // toast({
-      //   title: "Kart Değerlendirildi",
-      //   description: message,
-      // });
-      
       // Reset card state and go to next card
       setIsFlipped(false);
       onNextCard();
@@ -120,15 +124,44 @@ export default function FlashcardReview({
       {/* Kart bilgileri - Anlık zorluk istatistikleri */}
       <div className="px-4 py-3 mb-4 bg-gray-100 rounded-lg flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <div className="bg-red-100 text-red-800 px-2 py-1 rounded">
-            <span className="font-medium">Zor: {difficultyStats.hard}</span>
-          </div>
-          <div className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-            <span className="font-medium">Orta: {difficultyStats.medium}</span>
-          </div>
-          <div className="bg-green-100 text-green-800 px-2 py-1 rounded">
-            <span className="font-medium">Kolay: {difficultyStats.easy}</span>
-          </div>
+          {/* Zorluk dağılımı - difficultyHistory'den hesaplanır, boş olarak başlar */}
+          {Object.keys(difficultyHistory).length > 0 ? (
+            <>
+              <div className="bg-red-100 text-red-800 px-2 py-1 rounded">
+                <span className="font-medium">Zor: {
+                  Object.values(difficultyHistory).filter(history => 
+                    history.length > 0 && history[history.length - 1] === "hard"
+                  ).length
+                }</span>
+              </div>
+              <div className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+                <span className="font-medium">Orta: {
+                  Object.values(difficultyHistory).filter(history => 
+                    history.length > 0 && history[history.length - 1] === "medium"
+                  ).length
+                }</span>
+              </div>
+              <div className="bg-green-100 text-green-800 px-2 py-1 rounded">
+                <span className="font-medium">Kolay: {
+                  Object.values(difficultyHistory).filter(history => 
+                    history.length > 0 && history[history.length - 1] === "easy"
+                  ).length
+                }</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="bg-red-100 text-red-800 px-2 py-1 rounded">
+                <span className="font-medium">Zor: 0</span>
+              </div>
+              <div className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+                <span className="font-medium">Orta: 0</span>
+              </div>
+              <div className="bg-green-100 text-green-800 px-2 py-1 rounded">
+                <span className="font-medium">Kolay: 0</span>
+              </div>
+            </>
+          )}
         </div>
         <div className="text-sm text-gray-500">
           {sessionMode ? "Oturum Modu" : "Normal Mod"}

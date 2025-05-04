@@ -1229,8 +1229,13 @@ export default function MyFlashcards() {
                   </Badge>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Oturum modunda kartlar değerlendirmenize göre döngüde kalır
+                  Kolay olarak işaretlemedikçe kartlar tekrar tekrar gösterilir
                 </p>
+                <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                  <span className="text-red-500">
+                    <i className="ri-error-warning-line"></i> Zor veya orta olarak işaretlenen kartlar yeniden gösterilecek
+                  </span>
+                </div>
               </div>
               <Button 
                 variant="ghost" 
@@ -1247,6 +1252,8 @@ export default function MyFlashcards() {
                   flashcard={randomFlashcards[currentRandomIndex]}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
+                  onDifficultySelect={handleFlashcardReview}
+                  difficultyHistory={cardDifficultyHistory}
                 />
               </div>
             </div>
