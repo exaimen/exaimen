@@ -36,7 +36,9 @@ export default function FlashcardReview({
     queryKey: ["/api/stats/difficulty"],
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    enabled: !sessionMode // Oturum modunda API'yi çağırmaya gerek yok
+    enabled: !sessionMode, // Oturum modunda API'yi çağırmaya gerek yok
+    retry: 3, // Hata durumunda 3 kez yeniden dene
+    retryDelay: 1000, // Hatalar arasında 1 saniye bekle
   });
 
   const handleFlip = () => {

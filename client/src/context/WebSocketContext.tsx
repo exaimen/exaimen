@@ -192,7 +192,26 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       }
     }, 5000);
     
-    return () => clearInterval(intervalId);
+    // Sayfa yeniden yüklendiğinde veya odağa geldiğinde de yeniden bağlanmaya çalış
+    const handleFocus = () => {
+      if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
+        console.log("Sayfa odağa geldi: WebSocket bağlantısı yenileniyor...");
+        connectWebSocket();
+      }
+    };
+    
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        handleFocus();
+      }
+    });
+    
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("visibilitychange", handleFocus);
+    };
   }, [connectWebSocket, queryClient]);
 
   const value = {
