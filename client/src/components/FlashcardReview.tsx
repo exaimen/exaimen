@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Flashcard } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { useWebSocket } from "@/context/WebSocketContext";
 
 // Difficulty types for flashcard reviews
 type Difficulty = "easy" | "medium" | "hard";
@@ -18,6 +20,23 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const { toast } = useToast();
+  const { forceRefresh } = useWebSocket();
+  
+  // Anlık zorluk istatistiklerini al
+  const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
+    queryKey: ["/api/stats/difficulty"],
+    refetchOnWindowFocus: true,
+    refetchOnMount: true
+  });
+  
+  // Yeni bir değerlendirme yapıldığında istatistikleri yenile
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetchStats();
+    }, 2000);
+    
+    return () => clearInterval(interval);
+  }, [refetchStats]);
 
   const handleFlip = () => {
     setIsFlipped(true);
@@ -33,6 +52,11 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
       
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+      
+      // Hemen yenileme yap
+      refetchStats();
+      forceRefresh();
       
       let message = "";
       let nextReview = "";
@@ -90,17 +114,17 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col">
-      {/* Kart bilgileri - hangi zorluk seviyesinde kaç kart olduğunu göster */}
+      {/* Kart bilgileri - Anlık zorluk istatistikleri */}
       <div className="px-4 py-3 mb-4 bg-gray-100 rounded-lg flex justify-between items-center">
         <div className="flex items-center gap-2">
           <div className="bg-red-100 text-red-800 px-2 py-1 rounded">
-            <span className="font-medium">Zor: {flashcard.difficulty === 'hard' ? '★' : '☆'}</span>
+            <span className="font-medium">Zor: {difficultyStats.hard}</span>
           </div>
           <div className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-            <span className="font-medium">Orta: {flashcard.difficulty === 'medium' ? '★' : '☆'}</span>
+            <span className="font-medium">Orta: {difficultyStats.medium}</span>
           </div>
           <div className="bg-green-100 text-green-800 px-2 py-1 rounded">
-            <span className="font-medium">Kolay: {flashcard.difficulty === 'easy' ? '★' : '☆'}</span>
+            <span className="font-medium">Kolay: {difficultyStats.easy}</span>
           </div>
         </div>
         <div className="text-sm text-gray-500">

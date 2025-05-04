@@ -202,13 +202,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Önce bu konuya ait tüm flashcard'ları sil
+      const topicFlashcards = await storage.getFlashcardsByTopic(topicId);
+      console.log(`Deleting ${topicFlashcards.length} flashcards from topic ${topicId}`);
+      for (const flashcard of topicFlashcards) {
+        await storage.deleteFlashcard(flashcard.id);
+      }
+      
+      // Sonra konuyu sil
       const success = await storage.deleteTopic(topicId);
       if (!success) {
         return res.status(404).json({ message: "Topic not found" });
       }
       
+      // Başarıyla silindi
+      console.log(`Topic ${topicId} successfully deleted`);
+      
+      // İstatistik verilerini yenile
+      await storage.getDifficultyStats(1); // Zorluk istatistiklerini güncelle
+      
       res.status(204).end();
     } catch (error) {
+      console.error("Error deleting topic:", error);
       res.status(500).json({ message: "Failed to delete topic" });
     }
   });
@@ -356,14 +371,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         reviewData.sessionMode
       );
       
-      // Broadcast the flashcard review update
+      // İstatistikleri güncelle
+      const userId = flashcard.userId;
+      const difficultyStats = await storage.getDifficultyStats(userId);
+      
+      // Broadcast the flashcard review update with updated stats
       (wss as any).broadcast({ 
         type: 'flashcard_reviewed', 
-        payload: updatedFlashcard 
+        payload: {
+          flashcard: updatedFlashcard,
+          stats: difficultyStats
+        }
       });
       
-      res.json(updatedFlashcard);
+      // İstatistikleri yanıta dahil et
+      res.json({
+        flashcard: updatedFlashcard,
+        stats: difficultyStats
+      });
     } catch (error) {
+      console.error("Error updating flashcard review status:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid review data", errors: error.errors });
       }
