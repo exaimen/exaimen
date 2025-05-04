@@ -34,7 +34,8 @@ export interface IStorage {
   getFlashcard(id: number): Promise<Flashcard | undefined>;
   createFlashcard(flashcard: InsertFlashcard): Promise<Flashcard>;
   updateFlashcard(id: number, flashcard: Partial<Flashcard>): Promise<Flashcard | undefined>;
-  updateFlashcardReviewStatus(id: number, difficulty: string): Promise<Flashcard | undefined>;
+  updateFlashcardReviewStatus(id: number, difficulty: string, sessionMode?: boolean): Promise<Flashcard | undefined>;
+  getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}>;
   deleteFlashcard(id: number): Promise<boolean>;
   
   // Focus session operations

@@ -596,17 +596,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const wss = new WebSocketServer({ 
     server: httpServer, 
     path: '/ws',
-    // Increased handshake timeout to handle potential connection issues
     clientTracking: true
   });
   
+  // Değişiklik izleme durumunu tutacak olan değişkenler
+  let pendingChanges = false;
+  let changesBatchTimer: NodeJS.Timeout | null = null;
+  
   // Handle WebSocket connections
-  wss.on('connection', (ws) => {
+  wss.on('connection', (ws: WebSocket & { isAlive?: boolean }) => {
     console.log('Client connected to WebSocket');
+    
+    // Bağlantı kontrolü için isAlive değişkeni
+    ws.isAlive = true;
     
     // Handle WebSocket errors
     ws.on('error', (error) => {
       console.error('WebSocket client error:', error);
+    });
+    
+    // Ping-pong için pong olayını dinle
+    ws.on('pong', () => {
+      ws.isAlive = true;
     });
     
     try {
@@ -616,6 +627,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: 'Connected to server',
         timestamp: new Date().toISOString()
       }));
+      
+      // Eğer bekleyen değişiklikler varsa, hemen bildir
+      if (pendingChanges) {
+        ws.send(JSON.stringify({
+          type: 'data_change',
+          message: 'Veri yenileniyor...',
+          timestamp: new Date().toISOString()
+        }));
+      }
     } catch (err) {
       console.error('Error sending initial message:', err);
     }
@@ -623,13 +643,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Handle messages from clients
     ws.on('message', (message) => {
       try {
-        console.log('Received:', message.toString());
-        // Echo message back as confirmation
-        ws.send(JSON.stringify({
-          type: 'echo',
-          content: message.toString(),
-          timestamp: new Date().toISOString()
-        }));
+        const msgStr = message.toString();
+        
+        // Eğer mesaj JSON formatında ise parse et
+        try {
+          const msgData = JSON.parse(msgStr);
+          
+          // Eğer client yenileme istiyorsa, hemen yanıt ver
+          if (msgData.type === 'refresh_requested') {
+            ws.send(JSON.stringify({
+              type: 'refresh_confirmed',
+              timestamp: new Date().toISOString()
+            }));
+            
+            // Bekleyen değişiklikleri hemen bildir
+            triggerBatchedBroadcast();
+          }
+        } catch (e) {
+          // JSON parse hatası - normal mesaj olarak işle
+          console.log('Received (not JSON):', msgStr);
+        }
       } catch (err) {
         console.error('Error processing message:', err);
       }
@@ -641,13 +674,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
   
+  // Bağlantı durumunu kontrol et - her 30 saniyede bir ping gönder
+  const pingInterval = setInterval(() => {
+    wss.clients.forEach((ws: WebSocket & { isAlive?: boolean }) => {
+      if (ws.isAlive === false) {
+        // Yanıt vermeyen bağlantıyı kapat
+        return ws.terminate();
+      }
+      
+      ws.isAlive = false;
+      try {
+        ws.ping();
+      } catch (e) {
+        // Ping hatası - bağlantıyı kapat
+        ws.terminate();
+      }
+    });
+  }, 30000);
+  
+  // Server kapanırken intervali temizle
+  wss.on('close', () => {
+    clearInterval(pingInterval);
+    if (changesBatchTimer) {
+      clearTimeout(changesBatchTimer);
+    }
+  });
+  
   // Handle server-level WebSocket errors
   wss.on('error', (error) => {
     console.error('WebSocket server error:', error);
   });
   
-  // Add broadcast function to WebSocketServer with better error handling
-  (wss as any).broadcast = function(data: any) {
+  // Toplu bildirim gönderimi için fonksiyon - ping sorunlarını önler
+  const triggerBatchedBroadcast = () => {
+    if (!pendingChanges) {
+      pendingChanges = true;
+      
+      // Birden fazla değişikliği toplu halde göndermek için bekle
+      if (changesBatchTimer) clearTimeout(changesBatchTimer);
+      
+      changesBatchTimer = setTimeout(() => {
+        if (pendingChanges) {
+          // Toplu bildirim gönder
+          sendBroadcast({ 
+            type: 'data_change',
+            message: 'Veri yenileniyor...'
+          });
+          pendingChanges = false;
+        }
+      }, 300); // 300ms bekle ve toplu gönder
+    }
+  };
+  
+  // Broadcast fonksiyonu (internal)
+  const sendBroadcast = (data: any) => {
     try {
       const dataString = JSON.stringify({
         ...data,
@@ -670,6 +750,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error broadcasting message:', error);
     }
   };
+  
+  // Add broadcast function to WebSocketServer with better error handling
+  (wss as any).broadcast = triggerBatchedBroadcast;
   
   return httpServer;
 }
