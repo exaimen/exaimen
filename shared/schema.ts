@@ -36,11 +36,16 @@ export const topicsRelations = relations(topics, ({ one, many }) => ({
   flashcards: many(flashcards),
 }));
 
-// Flashcard model with spaced repetition fields
+// Flashcard model with spaced repetition fields and media support
 export const flashcards = pgTable("flashcards", {
   id: serial("id").primaryKey(),
   question: text("question").notNull(),
   answer: text("answer").notNull(),
+  questionImageUrl: text("question_image_url"), // Soru için resim URL'si
+  answerImageUrl: text("answer_image_url"), // Cevap için resim URL'si
+  questionLink: text("question_link"), // Soru için link
+  answerLink: text("answer_link"), // Cevap için link
+  hasMedia: boolean("has_media").default(false).notNull(), // Medya içeriği var mı?
   topicId: integer("topic_id").notNull(),
   userId: integer("user_id").notNull(),
   isPublic: boolean("is_public").default(false).notNull(),
@@ -105,6 +110,11 @@ export const insertTopicSchema = createInsertSchema(topics).pick({
 export const insertFlashcardSchema = createInsertSchema(flashcards).pick({
   question: true,
   answer: true,
+  questionImageUrl: true,
+  answerImageUrl: true,
+  questionLink: true,
+  answerLink: true,
+  hasMedia: true,
   topicId: true,
   userId: true,
   isPublic: true,

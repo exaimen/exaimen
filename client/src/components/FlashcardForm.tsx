@@ -36,8 +36,20 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
   const [topicId, setTopicId] = useState<string>(flashcard?.topicId.toString() || "");
   const [question, setQuestion] = useState<string>(flashcard?.question || "");
   const [answer, setAnswer] = useState<string>(flashcard?.answer || "");
+  const [questionImageUrl, setQuestionImageUrl] = useState<string>(flashcard?.questionImageUrl || "");
+  const [answerImageUrl, setAnswerImageUrl] = useState<string>(flashcard?.answerImageUrl || "");
+  const [questionLink, setQuestionLink] = useState<string>(flashcard?.questionLink || "");
+  const [answerLink, setAnswerLink] = useState<string>(flashcard?.answerLink || "");
+  const [hasMedia, setHasMedia] = useState<boolean>(flashcard?.hasMedia || false);
   const [isPublic, setIsPublic] = useState<boolean>(flashcard?.isPublic || false);
-  const [preview, setPreview] = useState<{question: string, answer: string} | null>(null);
+  const [preview, setPreview] = useState<{
+    question: string, 
+    answer: string,
+    questionImageUrl?: string,
+    answerImageUrl?: string,
+    questionLink?: string,
+    answerLink?: string
+  } | null>(null);
   
   // Reset form when flashcard prop changes
   useEffect(() => {
@@ -45,6 +57,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       setTopicId(flashcard.topicId.toString());
       setQuestion(flashcard.question);
       setAnswer(flashcard.answer);
+      setQuestionImageUrl(flashcard.questionImageUrl || "");
+      setAnswerImageUrl(flashcard.answerImageUrl || "");
+      setQuestionLink(flashcard.questionLink || "");
+      setAnswerLink(flashcard.answerLink || "");
+      setHasMedia(flashcard.hasMedia || false);
       setIsPublic(flashcard.isPublic);
     } else {
       // If we're in a subfolder, preselect the current topic
@@ -56,6 +73,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       }
       setQuestion("");
       setAnswer("");
+      setQuestionImageUrl("");
+      setAnswerImageUrl("");
+      setQuestionLink("");
+      setAnswerLink("");
+      setHasMedia(false);
       setIsPublic(false);
     }
     setPreview(null);
