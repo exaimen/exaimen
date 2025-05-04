@@ -352,6 +352,34 @@ export default function MyFlashcards() {
     return topics.filter(topic => topic.parentId === currentParentId);
   };
   
+  // Çalışma sekmesi için kart filtresi - alt konuları da içerir
+  const getFilteredFlashcardsForPractice = (): FlashcardType[] => {
+    const currentPracticeTopicId = getPracticeCurrentParentId();
+    
+    if (!currentPracticeTopicId) {
+      // Ana konuları görüntülerken, hepsine ait kartları göstermeyelim
+      return [];
+    }
+    
+    // Önce geçerli konuya ait tüm alt konuları (recursively) bulalım
+    const getAllChildTopicIds = (parentId: number): number[] => {
+      const directChildren = topics.filter(t => t.parentId === parentId).map(t => t.id);
+      const allChildren = [...directChildren];
+      
+      directChildren.forEach(childId => {
+        allChildren.push(...getAllChildTopicIds(childId));
+      });
+      
+      return allChildren;
+    };
+    
+    // Geçerli konunun ve tüm alt konularının ID'leri
+    const relevantTopicIds = [currentPracticeTopicId, ...getAllChildTopicIds(currentPracticeTopicId)];
+    
+    // Bu konulara ait tüm flashcardları filtrele
+    return flashcards.filter(card => relevantTopicIds.includes(card.topicId));
+  };
+  
   // Start study with a specific topic
   const startStudyWithTopic = (topic: Topic) => {
     // Get flashcards for this topic (including from child topics)
@@ -415,20 +443,40 @@ export default function MyFlashcards() {
           
           // Sekmeler arası geçişte konu hiyerarşisini senkronize et
           if (value === "practice") {
-            // Notlar sekmesindeki konu yolunu practice sekmesine aktar
+            // Notlar sekmesindeki konu yolunu practice sekmesine aktar, ancak
+            // İstediği gibi çalışması için: Fizik -> Tesla -> Edison not eklenmişse,
+            // Çalışma kısmında Fizik -> Tesla'ya götür (bir üst klasöre)
             console.log("Notlar -> Çalışma geçişi: Konu yolu aktarılıyor", parentTopicStack);
-            setPracticeParentTopicStack([...parentTopicStack]);
+            
+            if (parentTopicStack.length > 0) {
+              // Eğer en az bir konu varsa, bir üst klasöre git (son elemanı at)
+              const practiceStack = [...parentTopicStack];
+              
+              // Notun eklendiği konunun bir üst klasörüne git
+              // Ancak kök klasörde değilse (en az 2 seviye varsa)
+              if (practiceStack.length >= 2) {
+                practiceStack.pop(); // Son elemanı at (bir üst klasöre git)
+              }
+              
+              console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", practiceStack);
+              setPracticeParentTopicStack(practiceStack);
+            } else {
+              // Hiç konu seçilmemişse, boş stack ile devam et
+              setPracticeParentTopicStack([]);
+            }
             
             // Alt konulardaki notların çalışma modunda görünmesi için
-            // Konuya ait notları belirle ve göster
-            const currentTopic = parentTopicStack.length > 0 
-              ? topics.find(t => t.id === parentTopicStack[parentTopicStack.length - 1])
+            // Konuya ait notları belirle ve göster - gerekirse üst konuyu al
+            const parentTopicId = parentTopicStack.length >= 2 
+              ? parentTopicStack[parentTopicStack.length - 2] // Bir üst klasörün ID'si
+              : (parentTopicStack.length === 1 ? parentTopicStack[0] : null);
+            
+            const parentTopic = parentTopicId 
+              ? topics.find(t => t.id === parentTopicId) 
               : null;
             
-            if (currentTopic) {
-              console.log("Geçerli konu:", currentTopic.name);
-              // Burada ekstra bir şey yapmıyoruz, çünkü practiceParentTopicStack zaten ayarlanıyor
-              // ve Çalışma sekmesi açıldığında doğru alt konuda başlayacak
+            if (parentTopic) {
+              console.log("Çalışma konusu olarak ayarlandı:", parentTopic.name);
             }
           } else {
             // Çalışma sekmesinden Notlar sekmesine geçiş
@@ -676,6 +724,41 @@ export default function MyFlashcards() {
               </ContextMenu>
             ))}
           </div>
+          
+          {/* Çalışma sekmesindeki alt konuların kartları */}
+          {practiceParentTopicStack.length > 0 && (
+            <>
+              <Separator className="my-6" />
+              <h2 className="text-xl font-semibold mb-4">Bu Konuya Ait Kartlar</h2>
+              
+              {isFlashcardsLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-64 rounded-lg bg-gray-100 animate-pulse" />
+                  ))}
+                </div>
+              ) : getFilteredFlashcardsForPractice().length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {getFilteredFlashcardsForPractice().map((flashcard: FlashcardType) => (
+                    <Flashcard 
+                      key={flashcard.id} 
+                      flashcard={flashcard} 
+                      onEdit={handleEditCard}
+                      onDelete={() => handleDeleteCard(flashcard.id)}
+                      inStudyMode={true}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-10 bg-gray-50 rounded-lg">
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Not kartı bulunamadı</h3>
+                  <p className="text-gray-500 mb-6">
+                    Bu konuya ait henüz not kartı eklenmemiş.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
           
           {getActivePracticeTopics().length === 0 && (
             <div className="text-center py-12 bg-gray-50 rounded-lg">
