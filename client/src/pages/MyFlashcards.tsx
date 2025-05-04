@@ -498,8 +498,8 @@ export default function MyFlashcards() {
         </div>
         
         <TabsContent value="notes" className="space-y-4">
-          {/* Breadcrumb navigation */}
-          <div className="flex items-center text-sm mb-4">
+          {/* Breadcrumb navigation - İyileştirilmiş tam yolu gösterir */}
+          <div className="flex items-center text-sm mb-4 flex-wrap">
             <Button 
               variant="ghost" 
               className="h-8 px-2 text-gray-500 hover:text-gray-900"
@@ -508,18 +508,25 @@ export default function MyFlashcards() {
               Ana Konular
             </Button>
             
-            {parentTopicStack.length > 0 && (
-              <>
-                <span className="mx-1">/</span>
+            {/* Tüm üst klasör yapısını göster */}
+            {parentTopicStack.map((topicId, index) => (
+              <div key={`breadcrumb-notes-${topicId}`} className="flex items-center">
+                <span className="mx-1 text-gray-400">/</span>
                 <Button
                   variant="ghost"
                   className="h-8 px-2 text-gray-500 hover:text-gray-900"
-                  onClick={handleNavigateBack}
+                  onClick={() => {
+                    // Bu konuma git (sonraki klasörleri kaldır)
+                    resetParentStack();
+                    for (let i = 0; i <= index; i++) {
+                      addToParentStack(parentTopicStack[i]);
+                    }
+                  }}
                 >
-                  {getCurrentParentName()}
+                  {getTopicNameById(topicId)}
                 </Button>
-              </>
-            )}
+              </div>
+            ))}
           </div>
           
           {/* Action buttons */}
@@ -567,7 +574,7 @@ export default function MyFlashcards() {
                   <div>
                     <h3 className="font-medium text-gray-900">{topic.name}</h3>
                     <p className="text-sm text-gray-500">
-                      {topics.filter(t => t.parentId === topic.id).length} alt konu
+                      {flashcards.filter(f => f.topicId === topic.id).length} not kartı • {topics.filter(t => t.parentId === topic.id).length} alt konu
                     </p>
                   </div>
                 </div>
@@ -688,8 +695,10 @@ export default function MyFlashcards() {
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Alt Konular:</span>
-                        <span className="font-medium">{topics.filter(t => t.parentId === topic.id).length}</span>
+                        <span className="text-gray-500">Not Sayısı:</span>
+                        <span className="font-medium">
+                          {flashcards.filter(f => f.topicId === topic.id).length}
+                        </span>
                       </div>
                     </div>
                     
