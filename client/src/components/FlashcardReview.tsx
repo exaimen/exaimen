@@ -100,10 +100,11 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
         }
       }
       
-      toast({
-        title: "Kart Değerlendirildi",
-        description: message,
-      });
+      // Kart değerlendirme bildirimi istenmiyor - yorum satırına alındı
+      // toast({
+      //   title: "Kart Değerlendirildi",
+      //   description: message,
+      // });
       
       // Reset card state and go to next card
       setIsFlipped(false);

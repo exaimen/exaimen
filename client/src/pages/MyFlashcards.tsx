@@ -295,6 +295,14 @@ export default function MyFlashcards() {
     } else {
       // End of random study
       setIsRandomStudyActive(false);
+      
+      // Çalışma seansı sona erdiğinde zorluk istatistiklerini sıfırla (yeniden hesaplaması için)
+      queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+      // Toast mesajı göster
+      toast({
+        title: "Çalışma Tamamlandı",
+        description: "Tebrikler! Çalışma seansınız başarıyla tamamlandı."
+      });
     }
   };
   
