@@ -562,6 +562,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Zorluk istatistikleri için endpoint
+  app.get("/api/stats/difficulty", async (req: Request, res: Response) => {
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+      
+      const stats = await storage.getDifficultyStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching difficulty stats:", error);
+      res.status(500).json({ message: "Failed to get difficulty statistics" });
+    }
+  });
+  
   // Initialize database
   const initializeDb = async () => {
     try {

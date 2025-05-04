@@ -90,15 +90,33 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col">
-      {/* Ana kart - Anki'deki gibi sade ve karanlık tema */}
-      <div className="flex-grow flex flex-col">
+      {/* Kart bilgileri - hangi zorluk seviyesinde kaç kart olduğunu göster */}
+      <div className="px-4 py-3 mb-4 bg-gray-100 rounded-lg flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <div className="bg-red-100 text-red-800 px-2 py-1 rounded">
+            <span className="font-medium">Zor: {flashcard.difficulty === 'hard' ? '★' : '☆'}</span>
+          </div>
+          <div className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+            <span className="font-medium">Orta: {flashcard.difficulty === 'medium' ? '★' : '☆'}</span>
+          </div>
+          <div className="bg-green-100 text-green-800 px-2 py-1 rounded">
+            <span className="font-medium">Kolay: {flashcard.difficulty === 'easy' ? '★' : '☆'}</span>
+          </div>
+        </div>
+        <div className="text-sm text-gray-500">
+          {sessionMode ? "Oturum Modu" : "Normal Mod"}
+        </div>
+      </div>
+      
+      {/* Ana kart - Anki'deki gibi sade ve daha kompakt tasarım */}
+      <div className="flex-grow flex flex-col shadow-lg">
         {!isFlipped ? (
-          // Soru görünümü (Ankidroid stil)
-          <div className="flex-grow flex flex-col items-center justify-center bg-gray-900 text-white rounded-t-xl p-8">
+          // Soru görünümü (kompakt stil)
+          <div className="flex-grow flex flex-col items-center justify-center bg-gray-900 text-white rounded-t-lg p-6">
             <div className="text-center max-w-lg mx-auto">
-              <p className="text-2xl font-medium mb-6">{flashcard.question}</p>
+              <p className="text-xl font-medium mb-4">{flashcard.question}</p>
               <Button 
-                className="mt-4 bg-blue-600 hover:bg-blue-700 text-white"
+                className="mt-3 bg-blue-600 hover:bg-blue-700 text-white"
                 onClick={handleFlip}
               >
                 Cevabı Göster
@@ -106,53 +124,53 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
             </div>
           </div>
         ) : (
-          // Cevap görünümü (Ankidroid stil)
-          <div className="flex-grow flex flex-col bg-gray-900 text-white rounded-t-xl p-8">
+          // Cevap görünümü (kompakt stil)
+          <div className="flex-grow flex flex-col bg-gray-900 text-white rounded-t-lg p-6">
             <div className="text-center max-w-lg mx-auto">
-              <p className="text-lg text-gray-400 mb-1">Soru:</p>
-              <p className="text-xl mb-4 font-medium">{flashcard.question}</p>
-              <div className="h-px bg-gray-700 my-4"></div>
-              <p className="text-lg text-gray-400 mb-1">Cevap:</p>
-              <p className="text-xl mb-6 font-medium">{flashcard.answer}</p>
+              <p className="text-sm text-gray-400 mb-1">Soru:</p>
+              <p className="text-lg mb-3 font-medium">{flashcard.question}</p>
+              <div className="h-px bg-gray-700 my-3"></div>
+              <p className="text-sm text-gray-400 mb-1">Cevap:</p>
+              <p className="text-lg mb-3 font-medium">{flashcard.answer}</p>
             </div>
           </div>
         )}
       </div>
       
-      {/* Zorluk derecelendirme düğmeleri - Tam Anki benzeri tasarım */}
+      {/* Zorluk derecelendirme düğmeleri - Daha kompakt Anki benzeri tasarım */}
       {isFlipped && (
-        <div className="grid grid-cols-3 gap-px bg-gray-700 rounded-b-xl overflow-hidden">
+        <div className="grid grid-cols-3 gap-px bg-gray-700 rounded-b-lg overflow-hidden">
           <Button 
             variant="ghost"
             disabled={isReviewing}
             onClick={() => handleReview("hard")}
-            className="py-8 rounded-none bg-red-800 hover:bg-red-700 text-white border-none shadow-none"
+            className="py-5 rounded-none bg-red-800 hover:bg-red-700 text-white border-none shadow-none"
           >
             <div className="flex flex-col items-center">
-              <span className="font-bold text-lg">ZOR</span>
-              <span className="text-xs text-gray-300 mt-1">&lt;1d</span>
+              <span className="font-bold text-base">ZOR</span>
+              <span className="text-xs text-gray-300 mt-1">{sessionMode ? "1d sonra" : "<1d"}</span>
             </div>
           </Button>
           <Button 
             variant="ghost"
             disabled={isReviewing}
             onClick={() => handleReview("medium")}
-            className="py-8 rounded-none bg-yellow-700 hover:bg-yellow-600 text-white border-none shadow-none"
+            className="py-5 rounded-none bg-yellow-700 hover:bg-yellow-600 text-white border-none shadow-none"
           >
             <div className="flex flex-col items-center">
-              <span className="font-bold text-lg">İYİ</span>
-              <span className="text-xs text-gray-300 mt-1">&lt;10d</span>
+              <span className="font-bold text-base">ORTA</span>
+              <span className="text-xs text-gray-300 mt-1">{sessionMode ? "5d sonra" : "10d"}</span>
             </div>
           </Button>
           <Button 
             variant="ghost"
             disabled={isReviewing}
             onClick={() => handleReview("easy")}
-            className="py-8 rounded-none bg-green-800 hover:bg-green-700 text-white border-none shadow-none"
+            className="py-5 rounded-none bg-green-800 hover:bg-green-700 text-white border-none shadow-none"
           >
             <div className="flex flex-col items-center">
-              <span className="font-bold text-lg">KOLAY</span>
-              <span className="text-xs text-gray-300 mt-1">4g</span>
+              <span className="font-bold text-base">KOLAY</span>
+              <span className="text-xs text-gray-300 mt-1">{sessionMode ? "30d sonra" : "4g"}</span>
             </div>
           </Button>
         </div>

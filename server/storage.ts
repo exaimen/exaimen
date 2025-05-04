@@ -345,6 +345,34 @@ export class DatabaseStorage implements IStorage {
     const result = await db.delete(moodEntries).where(eq(moodEntries.id, id)).returning();
     return result.length > 0;
   }
+  
+  // Zorluk istatistiklerini hesapla (kolay, orta, zor)
+  async getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}> {
+    // Kullanıcının tüm flashcardlarını getir
+    const allCards = await db.select().from(flashcards)
+      .where(eq(flashcards.userId, userId));
+    
+    // Zorluk seviyelerine göre grupla
+    const stats = {
+      easy: 0,
+      medium: 0,
+      hard: 0
+    };
+    
+    // Her kartı zorluk seviyesine göre say
+    for (const card of allCards) {
+      if (card.difficulty === 'easy') {
+        stats.easy++;
+      } else if (card.difficulty === 'medium') {
+        stats.medium++;
+      } else if (card.difficulty === 'hard') {
+        stats.hard++;
+      }
+      // 'new' durumundaki kartlar sayılmıyor
+    }
+    
+    return stats;
+  }
 
   // Initialize default data
   async initializeDefaultData(userId: number): Promise<void> {
