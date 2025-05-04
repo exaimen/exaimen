@@ -177,6 +177,37 @@ export default function FlashcardReview({
           <div className="flex-grow flex flex-col items-center justify-center bg-gray-900 text-white rounded-t-lg p-6">
             <div className="text-center max-w-lg mx-auto">
               <p className="text-xl font-medium mb-4">{flashcard.question}</p>
+              
+              {/* Soru için medya içerikleri */}
+              {flashcard.hasMedia && (
+                <div className="flex flex-col items-center space-y-3 mb-4">
+                  {flashcard.questionImageUrl && (
+                    <div className="max-w-full">
+                      <img 
+                        src={flashcard.questionImageUrl} 
+                        alt="Soru resmi" 
+                        className="max-h-48 max-w-full rounded object-contain"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+                  
+                  {flashcard.questionLink && (
+                    <a 
+                      href={flashcard.questionLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-300 hover:text-blue-100 hover:underline text-sm"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      Kaynak bağlantısı
+                    </a>
+                  )}
+                </div>
+              )}
+              
               <Button 
                 className="mt-3 bg-blue-600 hover:bg-blue-700 text-white"
                 onClick={handleFlip}
@@ -190,10 +221,67 @@ export default function FlashcardReview({
           <div className="flex-grow flex flex-col bg-gray-900 text-white rounded-t-lg p-6">
             <div className="text-center max-w-lg mx-auto">
               <p className="text-sm text-gray-400 mb-1">Soru:</p>
-              <p className="text-lg mb-3 font-medium">{flashcard.question}</p>
+              <p className="text-lg mb-2 font-medium">{flashcard.question}</p>
+              
+              {/* Soru için medya içerikleri */}
+              {flashcard.hasMedia && flashcard.questionImageUrl && (
+                <div className="mt-2 mb-3">
+                  <img 
+                    src={flashcard.questionImageUrl} 
+                    alt="Soru resmi" 
+                    className="max-h-32 max-w-full mx-auto rounded object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+              )}
+              
+              {flashcard.hasMedia && flashcard.questionLink && (
+                <div className="mb-3">
+                  <a 
+                    href={flashcard.questionLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-300 hover:text-blue-100 hover:underline text-sm"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Soru kaynağı
+                  </a>
+                </div>
+              )}
+              
               <div className="h-px bg-gray-700 my-3"></div>
               <p className="text-sm text-gray-400 mb-1">Cevap:</p>
-              <p className="text-lg mb-3 font-medium">{flashcard.answer}</p>
+              <p className="text-lg mb-2 font-medium">{flashcard.answer}</p>
+              
+              {/* Cevap için medya içerikleri */}
+              {flashcard.hasMedia && flashcard.answerImageUrl && (
+                <div className="mt-2 mb-3">
+                  <img 
+                    src={flashcard.answerImageUrl} 
+                    alt="Cevap resmi" 
+                    className="max-h-32 max-w-full mx-auto rounded object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+              )}
+              
+              {flashcard.hasMedia && flashcard.answerLink && (
+                <div className="mb-2">
+                  <a 
+                    href={flashcard.answerLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-300 hover:text-blue-100 hover:underline text-sm"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Cevap kaynağı
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         )}
