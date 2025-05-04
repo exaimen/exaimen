@@ -257,17 +257,20 @@ export class DatabaseStorage implements IStorage {
           nextReviewDateObj = addDays(today, easyDays);
           break;
         case 'medium':
-          // Orta seviye kartlar için kısa bir süre sonra (dakikalar-saatler)
-          // İnceleme faktörüne göre artan süreler (10dk-30dk-1saat-2saat...)
-          const mediumMinutes = Math.min(120, 10 * reviewFactor);
-          nextReviewDateObj = new Date(today.getTime() + mediumMinutes * 60 * 1000);
+          // Orta zorlukta kartlar HEMEN gösterilmeli - kullanıcı kontrol edene kadar
+          // Bu kartların öğrenildiğinden emin olana kadar aktif tutulmalı
+          const twoMinutesInMs = 2 * 60 * 1000; // Minimum 2 dakika (sadece bir kere gösterilmesin diye)
+          nextReviewDateObj = new Date(today.getTime() + twoMinutesInMs);
+          console.log(`Orta zorlukta kart ${id} için yeni inceleme zamanı: ${nextReviewDateObj}`);
           break;
         case 'hard':
           streak = 0;
           hardCount++;
-          // Zor kartlar için çok kısa bir süre sonra (1-3-5-7 dakika)
-          const hardMinutes = Math.min(7, 1 + (reviewFactor - 1) * 2);
-          nextReviewDateObj = new Date(today.getTime() + hardMinutes * 60 * 1000);
+          // Zor kartlar HEMEN gösterilmeli - kullanıcı kontrol edene kadar
+          // Bu kartların öğrenildiğinden emin olana kadar aktif tutulmalı
+          const oneMinuteInMs = 1 * 60 * 1000; // Minimum 1 dakika (sadece bir kere gösterilmesin diye)
+          nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs);
+          console.log(`Zor kart ${id} için yeni inceleme zamanı: ${nextReviewDateObj}`);
           break;
         default:
           // Default to medium case if difficulty is invalid
