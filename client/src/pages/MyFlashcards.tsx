@@ -510,7 +510,7 @@ export default function MyFlashcards() {
             
             {/* Tüm üst klasör yapısını göster */}
             {parentTopicStack.map((topicId, index) => (
-              <div key={`breadcrumb-notes-${topicId}`} className="flex items-center">
+              <div key={`breadcrumb-notes-${topicId}-${index}`} className="flex items-center">
                 <span className="mx-1 text-gray-400">/</span>
                 <Button
                   variant="ghost"
@@ -584,24 +584,48 @@ export default function MyFlashcards() {
 
           <Separator className="my-6" />
           
-          {/* Flashcards grid */}
+          {/* Flashcards grid - Compact view */}
           <h2 className="text-xl font-semibold mb-4">Not Kartları</h2>
           
           {isFlashcardsLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-64 rounded-lg bg-gray-100 animate-pulse" />
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
               ))}
             </div>
           ) : filteredFlashcards.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {filteredFlashcards.map((flashcard: FlashcardType) => (
-                <Flashcard 
-                  key={flashcard.id} 
-                  flashcard={flashcard} 
-                  onEdit={handleEditCard}
-                  onDelete={() => handleDeleteCard(flashcard.id)}
-                />
+                <div key={flashcard.id} className="relative group">
+                  <CompactFlashcard 
+                    flashcard={flashcard} 
+                    onClick={() => handleEditCard(flashcard)}
+                  />
+                  <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditCard(flashcard);
+                      }}
+                    >
+                      <i className="ri-pencil-line text-xs"></i>
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteCard(flashcard.id);
+                      }}
+                    >
+                      <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                    </Button>
+                  </div>
+                </div>
               ))}
             </div>
           ) : (
@@ -642,7 +666,7 @@ export default function MyFlashcards() {
             
             {/* Tüm üst klasör yapısını göster */}
             {practiceParentTopicStack.map((topicId, index) => (
-              <div key={`breadcrumb-${topicId}`} className="flex items-center">
+              <div key={`breadcrumb-practice-${topicId}-${index}`} className="flex items-center">
                 <span className="mx-1 text-gray-400">/</span>
                 <Button
                   variant="ghost"
