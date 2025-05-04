@@ -221,6 +221,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // İstatistik verilerini yenile
       await storage.getDifficultyStats(1); // Zorluk istatistiklerini güncelle
       
+      // HEMEN WebSocket'e bildirim gönder (bunu kesinlikle tüm istemcilere yayınla)
+      (wss as any).broadcast({ 
+        type: 'topic_deleted', 
+        payload: { 
+          id: topicId,
+          forceRefresh: true 
+        } 
+      });
+      
       res.status(204).end();
     } catch (error) {
       console.error("Error deleting topic:", error);
@@ -795,7 +804,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
   
   // Add broadcast function to WebSocketServer with better error handling
-  (wss as any).broadcast = triggerBatchedBroadcast;
+  (wss as any).broadcast = (data: any) => {
+    // Send message immediately to all clients
+    sendBroadcast(data);
+    
+    // Queue the broadcast again after a slight delay in case some clients missed it
+    setTimeout(() => {
+      sendBroadcast(data);
+    }, 200);
+  };
   
   return httpServer;
 }
