@@ -412,13 +412,26 @@ export default function MyFlashcards() {
     <div className="animate-fadeIn">
       <Tabs defaultValue="notes" onValueChange={(value) => {
           setStudyMode(value as "notes" | "practice");
-          // Senkronize etmek için practice sekmesine geçince notlar sekmesindeki ayarları kullan
+          
+          // Sekmeler arası geçişte konu hiyerarşisini senkronize et
           if (value === "practice") {
-            // Notlar sekmesindeki konu yolunu practice sekmesine de uygula
+            // Notlar sekmesindeki konu yolunu practice sekmesine aktar
+            console.log("Notlar -> Çalışma geçişi: Konu yolu aktarılıyor", parentTopicStack);
             setPracticeParentTopicStack([...parentTopicStack]);
+            
+            // Alt konulardaki notların çalışma modunda görünmesi için
+            // Konuya ait notları belirle ve göster
+            const currentTopic = parentTopicStack.length > 0 
+              ? topics.find(t => t.id === parentTopicStack[parentTopicStack.length - 1])
+              : null;
+            
+            if (currentTopic) {
+              console.log("Geçerli konu:", currentTopic.name);
+              // Burada ekstra bir şey yapmıyoruz, çünkü practiceParentTopicStack zaten ayarlanıyor
+              // ve Çalışma sekmesi açıldığında doğru alt konuda başlayacak
+            }
           } else {
-            // Tam tersi için (isteğe bağlı)
-            // Eğer practice sekmesinde bir konuya tıkladıysak, notes sekmesine geçince de onu göster
+            // Çalışma sekmesinden Notlar sekmesine geçiş
             if (practiceParentTopicStack.length > 0) {
               resetParentStack();
               for (const topicId of practiceParentTopicStack) {
