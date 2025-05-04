@@ -82,12 +82,10 @@ export default function MyFlashcards() {
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: ["/api/flashcards", { userId: currentUser?.id }],
     enabled: !!currentUser,
-    // Aggressively refetch data
-    refetchInterval: 3000, // Poll every 3 seconds
+    // Use normal fetch behavior, no polling
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    refetchOnReconnect: true,
-    staleTime: 2000 // Data becomes stale quickly
+    refetchOnReconnect: true
   });
 
   // Get current parent name for breadcrumb
