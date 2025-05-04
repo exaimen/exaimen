@@ -210,29 +210,33 @@ export class DatabaseStorage implements IStorage {
     if (!currentCard) return undefined;
     
     let nextReviewDateObj: Date;
-    let streak = currentCard.streak;
-    let hardCount = currentCard.hardCount;
+    let streak = currentCard.streak || 0;
+    let hardCount = currentCard.hardCount || 0;
     const today = new Date();
     
     if (sessionMode) {
-      // Session mode - keep cards in circulation during the study session
+      // Session mode - ÖZEL ÇALIŞMA METODOLOJİSİ
+      // Zor ve orta kartlar döngüde kalmalı, kolay kartlar döngüden çıkmalı
       switch (difficulty) {
         case 'easy':
           streak++;
-          // In session mode, move it to the end of the session
-          // We use 30 minutes as a buffer to make sure cards stay in circulation
+          // Kolay kartları çalışma oturumunun sonuna at
+          // Bu kartlar ancak zor/orta kartlar bittikten sonra tekrar gösterilir
           const thirtyMinutesInMs = 30 * 60 * 1000;
           nextReviewDateObj = new Date(today.getTime() + thirtyMinutesInMs);
           break;
         case 'medium':
-          // For medium, we'll show it again sooner
-          const fiveMinutesInMs = 5 * 60 * 1000;
-          nextReviewDateObj = new Date(today.getTime() + fiveMinutesInMs);
+          // Orta kartları kısa süre sonra tekrar göster
+          // Kullanıcı 10 not kartı çalışıyorsa, şimdi 8 kartı kolay olarak işaretlerse
+          // 2 kart kalır - biri orta, biri zor. Bunlar döngüde kalmalı
+          const threeMinutesInMs = 3 * 60 * 1000;
+          nextReviewDateObj = new Date(today.getTime() + threeMinutesInMs);
           break;
         case 'hard':
           streak = 0;
           hardCount++;
-          // For hard, show it almost immediately
+          // Zor kartları hemen döngüye al - çalışma oturumu bitmeden
+          // tekrar gösterilmeli
           const oneMinuteInMs = 1 * 60 * 1000;
           nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs);
           break;
@@ -240,24 +244,30 @@ export class DatabaseStorage implements IStorage {
           nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
       }
     } else {
-      // Normal spaced repetition mode (Anki-style)
+      // Normal çalışma modu (Anki-benzeri spaced repetition)
+      // Kart daha önce kaç kez çalışıldı - buna göre aralığı ayarla
+      const reviewCount = currentCard.reviewCount || 0;
+      const reviewFactor = Math.max(1, Math.min(5, reviewCount)); // 1-5 arası değer
+      
       switch (difficulty) {
         case 'easy':
           streak++;
-          // 4 days for easy (like Anki)
-          nextReviewDateObj = addDays(today, 4); 
+          // Kolay kartlar için artan aralıklar (4-8-12-16 gün...)
+          const easyDays = Math.min(16, 4 * reviewFactor);
+          nextReviewDateObj = addDays(today, easyDays);
           break;
         case 'medium':
-          // For medium ("İYİ"), we'll use a shorter interval (10 minutes in production)
-          const tenMinutesInMs = 10 * 60 * 1000;  // 10 minutes
-          nextReviewDateObj = new Date(today.getTime() + tenMinutesInMs);
+          // Orta seviye kartlar için kısa bir süre sonra (dakikalar-saatler)
+          // İnceleme faktörüne göre artan süreler (10dk-30dk-1saat-2saat...)
+          const mediumMinutes = Math.min(120, 10 * reviewFactor);
+          nextReviewDateObj = new Date(today.getTime() + mediumMinutes * 60 * 1000);
           break;
         case 'hard':
           streak = 0;
           hardCount++;
-          // For hard ("TEKRAR"), we'll use an even shorter interval (1 minute in production)
-          const oneMinuteInMs = 1 * 60 * 1000;  // 1 minute
-          nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs); 
+          // Zor kartlar için çok kısa bir süre sonra (1-3-5-7 dakika)
+          const hardMinutes = Math.min(7, 1 + (reviewFactor - 1) * 2);
+          nextReviewDateObj = new Date(today.getTime() + hardMinutes * 60 * 1000);
           break;
         default:
           // Default to medium case if difficulty is invalid

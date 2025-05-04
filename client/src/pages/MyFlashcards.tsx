@@ -651,37 +651,14 @@ export default function MyFlashcards() {
         
         <TabsContent value="practice" className="space-y-4">
           <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-6">
-            <div className="flex justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">Çalışmaya Başla</h2>
-                <p className="text-gray-600 mb-4">
-                  Kartlarını gözden geçir, bilgini test et ve öğrenme sürecini hızlandır.
-                </p>
-                <div className="flex gap-2">
-                  <Button onClick={handleStartRandomStudy} variant="default">
-                    <i className="ri-shuffle-line mr-1"></i> Rastgele Çalış
-                  </Button>
-                </div>
-              </div>
-              
-              {/* Zorluk İstatistikleri */}
-              <div className="flex flex-col items-end justify-center">
-                <h3 className="text-lg font-medium text-gray-900 mb-2">Not Kartı İstatistikleri</h3>
-                <div className="flex gap-4">
-                  <div className="flex items-center gap-1">
-                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                    <span className="text-sm font-medium">Zor: {difficultyStats.hard}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                    <span className="text-sm font-medium">Orta: {difficultyStats.medium}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <span className="text-sm font-medium">Kolay: {difficultyStats.easy}</span>
-                  </div>
-                </div>
-              </div>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">Çalışmaya Başla</h2>
+            <p className="text-gray-600 mb-4">
+              Kartlarını gözden geçir, bilgini test et ve öğrenme sürecini hızlandır.
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={handleStartRandomStudy} variant="default">
+                <i className="ri-shuffle-line mr-1"></i> Rastgele Çalış
+              </Button>
             </div>
           </div>
           
