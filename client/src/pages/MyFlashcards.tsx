@@ -32,6 +32,7 @@ import {
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReview";
+import CompactFlashcard from "@/components/CompactFlashcard";
 import { useAppContext } from "@/context/AppContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
@@ -622,8 +623,8 @@ export default function MyFlashcards() {
             </div>
           </div>
           
-          {/* Practice mode breadcrumb */}
-          <div className="flex items-center text-sm mb-4">
+          {/* Practice mode breadcrumb - İyileştirilmiş tam yolu gösteren breadcrumb */}
+          <div className="flex items-center text-sm mb-4 flex-wrap">
             <Button 
               variant="ghost" 
               className="h-8 px-2 text-gray-500 hover:text-gray-900"
@@ -632,18 +633,22 @@ export default function MyFlashcards() {
               Ana Konular
             </Button>
             
-            {practiceParentTopicStack.length > 0 && (
-              <>
-                <span className="mx-1">/</span>
+            {/* Tüm üst klasör yapısını göster */}
+            {practiceParentTopicStack.map((topicId, index) => (
+              <div key={`breadcrumb-${topicId}`} className="flex items-center">
+                <span className="mx-1 text-gray-400">/</span>
                 <Button
                   variant="ghost"
                   className="h-8 px-2 text-gray-500 hover:text-gray-900"
-                  onClick={handleNavigateBackInPractice}
+                  onClick={() => {
+                    // Bu konuma git (sonraki klasörleri kaldır)
+                    setPracticeParentTopicStack(practiceParentTopicStack.slice(0, index + 1));
+                  }}
                 >
-                  {getTopicNameById(practiceParentTopicStack[practiceParentTopicStack.length - 1])}
+                  {getTopicNameById(topicId)}
                 </Button>
-              </>
-            )}
+              </div>
+            ))}
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -732,20 +737,23 @@ export default function MyFlashcards() {
               <h2 className="text-xl font-semibold mb-4">Bu Konuya Ait Kartlar</h2>
               
               {isFlashcardsLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-64 rounded-lg bg-gray-100 animate-pulse" />
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
                   ))}
                 </div>
               ) : getFilteredFlashcardsForPractice().length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
                   {getFilteredFlashcardsForPractice().map((flashcard: FlashcardType) => (
-                    <Flashcard 
+                    <CompactFlashcard 
                       key={flashcard.id} 
-                      flashcard={flashcard} 
-                      onEdit={handleEditCard}
-                      onDelete={() => handleDeleteCard(flashcard.id)}
-                      inStudyMode={true}
+                      flashcard={flashcard}
+                      onClick={() => {
+                        // Tek karta geçip çalışma başlatma
+                        setRandomFlashcards([flashcard]);
+                        setCurrentRandomIndex(0);
+                        setIsRandomStudyActive(true);
+                      }}
                     />
                   ))}
                 </div>
