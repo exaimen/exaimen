@@ -16,11 +16,32 @@ export default function CompactFlashcard({ flashcard, onClick }: CompactFlashcar
   // Flashcard'ın konusunu bul
   const topic = topics.find(t => t.id === flashcard.topicId);
   
+  // Zorluk durumuna göre kenarlık rengi
+  const getDifficultyBorderColor = () => {
+    switch(flashcard.difficulty) {
+      case 'easy': return 'border-green-300';
+      case 'medium': return 'border-yellow-300';
+      case 'hard': return 'border-red-300';
+      default: return 'border-gray-200';
+    }
+  };
+  
+  // Zorluk durumuna göre ikon
+  const getDifficultyIcon = () => {
+    switch(flashcard.difficulty) {
+      case 'easy': return <div className="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full"></div>;
+      case 'medium': return <div className="absolute top-1 right-1 w-2 h-2 bg-yellow-500 rounded-full"></div>;
+      case 'hard': return <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></div>;
+      default: return null;
+    }
+  };
+  
   return (
     <Card 
-      className="h-20 flex flex-col overflow-hidden hover:shadow-md transition-shadow cursor-pointer bg-white"
+      className={`h-20 flex flex-col overflow-hidden hover:shadow-md transition-shadow cursor-pointer bg-white border ${getDifficultyBorderColor()} relative`}
       onClick={onClick}
     >
+      {getDifficultyIcon()}
       <CardContent className="p-3 flex-1 overflow-hidden">
         {topic && (
           <Badge 
