@@ -247,6 +247,8 @@ export default function MyFlashcards() {
   const confirmDeleteTopic = () => {
     if (topicToDelete) {
       deleteTopicMutation.mutate(topicToDelete.id);
+      // Dialog'u hemen kapat - kullanıcının sil butonuna basmasına gerek kalmasın
+      setIsDeleteTopicDialogOpen(false);
     }
   };
   
