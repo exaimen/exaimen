@@ -20,49 +20,25 @@ export function useWebSocket() {
 }
 
 export function WebSocketProvider({ children }: { children: ReactNode }) {
-  const [isConnected, setIsConnected] = useState(true); // Always connected in polling mode
+  const [isConnected, setIsConnected] = useState(true); 
   const [lastMessage, setLastMessage] = useState<any | null>(null);
   const queryClient = useQueryClient();
 
   // Function to refresh all flashcard data
   const forceRefresh = useCallback(() => {
-    console.log('Polling: Refreshing flashcard and topic data...');
+    // Silently refresh data without logging
     queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
     queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
   }, [queryClient]);
 
-  // Function to send a message (no-op in polling mode)
-  const sendMessage = useCallback((data: any) => {
-    console.log('Message sending disabled in polling mode:', data);
-  }, []);
+  // Function to send a message (implemented as a no-op)
+  const sendMessage = useCallback((data: any) => {}, []);
 
-  // Create and manage WebSocket connection
+  // Initial data refresh when the component mounts
   useEffect(() => {
-    let reconnectTimer: NodeJS.Timeout;
-    
-    // Simplified approach: instead of WebSocket, use polling
-    const pollForChanges = () => {
-      console.log("Polling for changes...");
-      forceRefresh();
-    };
-    
-    // Poll for changes every 5 seconds
-    const pollInterval = setInterval(pollForChanges, 5000);
-    
-    // Also do an immediate refresh
     forceRefresh();
-    
-    // Set fake connection state for UI
     setIsConnected(true);
-    
-    // Cleanup on unmount
-    return () => {
-      clearInterval(pollInterval);
-      clearTimeout(reconnectTimer);
-    };
   }, [forceRefresh]);
-
-  // No need for ping in polling approach
 
   const value = {
     isConnected,
