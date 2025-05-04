@@ -93,10 +93,24 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       });
       return;
     }
+    
+    // Medya var mı kontrol et
+    const hasAnyMedia = !!(questionImageUrl || answerImageUrl || questionLink || answerLink);
+    
+    // Önizleme için medya bilgilerini ekle
     setPreview({
       question: question.trim(),
-      answer: answer.trim()
+      answer: answer.trim(),
+      questionImageUrl: questionImageUrl || undefined,
+      answerImageUrl: answerImageUrl || undefined,
+      questionLink: questionLink || undefined,
+      answerLink: answerLink || undefined
     });
+    
+    // hasMedia değerini güncelle
+    if (hasAnyMedia !== hasMedia) {
+      setHasMedia(hasAnyMedia);
+    }
   };
   
   const createFlashcardMutation = useMutation({
@@ -106,13 +120,39 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       if (!question.trim()) throw new Error("Soru alanı zorunludur");
       if (!answer.trim()) throw new Error("Cevap alanı zorunludur");
       
-      const data = {
+      // Medya var mı kontrol et
+      const hasAnyMedia = !!(questionImageUrl || answerImageUrl || questionLink || answerLink);
+      
+      // Temel veri nesnesi oluştur
+      const baseData = {
         topicId: parseInt(topicId),
         userId: currentUser.id,
         question: question.trim(),
         answer: answer.trim(),
+        hasMedia: hasAnyMedia,
         isPublic
       };
+      
+      // Medya alanlarını ayrı ayrı ekle
+      const data: Record<string, any> = { ...baseData };
+      
+      if (questionImageUrl) {
+        data.questionImageUrl = questionImageUrl;
+      }
+      
+      if (answerImageUrl) {
+        data.answerImageUrl = answerImageUrl;
+      }
+      
+      if (questionLink) {
+        data.questionLink = questionLink;
+      }
+      
+      if (answerLink) {
+        data.answerLink = answerLink;
+      }
+      
+      console.log("Kart verisi gönderiliyor:", data);
       
       if (flashcard) {
         // Update existing flashcard
@@ -156,6 +196,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
     setTopicId("");
     setQuestion("");
     setAnswer("");
+    setQuestionImageUrl("");
+    setAnswerImageUrl("");
+    setQuestionLink("");
+    setAnswerLink("");
+    setHasMedia(false);
     setIsPublic(false);
     setPreview(null);
   };
@@ -185,10 +230,78 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
               <div>
                 <h4 className="text-sm font-medium text-gray-500">Soru:</h4>
                 <p className="text-gray-900">{preview.question}</p>
+                
+                {/* Soru için medya önizlemeleri */}
+                {preview.questionImageUrl && (
+                  <div className="mt-2">
+                    <p className="text-xs text-gray-500 mb-1">Soru Resmi:</p>
+                    <img 
+                      src={preview.questionImageUrl} 
+                      alt="Soru resmi" 
+                      className="max-h-32 rounded border"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                        toast({
+                          title: "Resim Yüklenemedi",
+                          description: "Belirtilen URL'den resim yüklenemedi.",
+                          variant: "destructive",
+                        });
+                      }}
+                    />
+                  </div>
+                )}
+                
+                {preview.questionLink && (
+                  <div className="mt-2">
+                    <p className="text-xs text-gray-500 mb-1">Soru Bağlantısı:</p>
+                    <a 
+                      href={preview.questionLink} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline text-sm"
+                    >
+                      {preview.questionLink}
+                    </a>
+                  </div>
+                )}
               </div>
               <div>
                 <h4 className="text-sm font-medium text-gray-500">Cevap:</h4>
                 <p className="text-gray-900">{preview.answer}</p>
+                
+                {/* Cevap için medya önizlemeleri */}
+                {preview.answerImageUrl && (
+                  <div className="mt-2">
+                    <p className="text-xs text-gray-500 mb-1">Cevap Resmi:</p>
+                    <img 
+                      src={preview.answerImageUrl} 
+                      alt="Cevap resmi" 
+                      className="max-h-32 rounded border"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                        toast({
+                          title: "Resim Yüklenemedi",
+                          description: "Belirtilen URL'den resim yüklenemedi.",
+                          variant: "destructive",
+                        });
+                      }}
+                    />
+                  </div>
+                )}
+                
+                {preview.answerLink && (
+                  <div className="mt-2">
+                    <p className="text-xs text-gray-500 mb-1">Cevap Bağlantısı:</p>
+                    <a 
+                      href={preview.answerLink} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline text-sm"
+                    >
+                      {preview.answerLink}
+                    </a>
+                  </div>
+                )}
               </div>
               <Button 
                 variant="outline" 
@@ -251,6 +364,28 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                   onChange={(e) => setQuestion(e.target.value)}
                   rows={3}
                 />
+                
+                {/* Soru için medya alanları */}
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <div className="grid gap-1">
+                    <Label htmlFor="questionImageUrl" className="text-xs">Soru Resim URL'si</Label>
+                    <Input
+                      id="questionImageUrl"
+                      placeholder="https://example.com/resim.jpg"
+                      value={questionImageUrl}
+                      onChange={(e) => setQuestionImageUrl(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1">
+                    <Label htmlFor="questionLink" className="text-xs">Soru Bağlantısı</Label>
+                    <Input
+                      id="questionLink"
+                      placeholder="https://example.com"
+                      value={questionLink}
+                      onChange={(e) => setQuestionLink(e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
               
               <div className="grid gap-2">
@@ -262,6 +397,28 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                   onChange={(e) => setAnswer(e.target.value)}
                   rows={4}
                 />
+                
+                {/* Cevap için medya alanları */}
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <div className="grid gap-1">
+                    <Label htmlFor="answerImageUrl" className="text-xs">Cevap Resim URL'si</Label>
+                    <Input
+                      id="answerImageUrl"
+                      placeholder="https://example.com/resim.jpg"
+                      value={answerImageUrl}
+                      onChange={(e) => setAnswerImageUrl(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1">
+                    <Label htmlFor="answerLink" className="text-xs">Cevap Bağlantısı</Label>
+                    <Input
+                      id="answerLink"
+                      placeholder="https://example.com"
+                      value={answerLink}
+                      onChange={(e) => setAnswerLink(e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
               
               <div className="flex items-center space-x-2">
