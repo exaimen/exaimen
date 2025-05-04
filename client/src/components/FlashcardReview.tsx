@@ -22,12 +22,19 @@ export default function FlashcardReview({ flashcard, onNextCard, sessionMode = f
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
-  // Anlık zorluk istatistiklerini al
+  // Anlık zorluk istatistiklerini al - SADECE çalışma yaparken
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty"],
     refetchOnWindowFocus: true,
-    refetchOnMount: true
+    refetchOnMount: true,
+    // İlk kez component mount olduğunda çağrılmasın, sadece cart gösterildiğinde
+    enabled: true
   });
+  
+  // Component mount olduğunda statları güncelle
+  useEffect(() => {
+    refetchStats();
+  }, [refetchStats]);
   
   // Yeni bir değerlendirme yapıldığında istatistikleri yenile
   useEffect(() => {
