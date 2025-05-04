@@ -121,14 +121,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getFlashcardsDueForReview(userId: number): Promise<Flashcard[]> {
-    const today = new Date().toISOString().split('T')[0]; // Get YYYY-MM-DD format
+    const today = new Date();
+    
+    // Önce günü ve saati kullanarak şimdi incelenmesi gereken flashcardları al
     return await db.select().from(flashcards)
       .where(and(
         eq(flashcards.userId, userId),
-        // Use SQL for the date comparison
-        sql`${flashcards.nextReviewDate} IS NOT NULL AND ${flashcards.nextReviewDate} <= ${today}`
+        // Tarihin yanı sıra saati de kontrol et - bu, dakika bazında değerlendirmeleri sağlar
+        sql`${flashcards.nextReviewDate} IS NOT NULL AND ${flashcards.nextReviewDate} <= NOW()`
       ))
-      .orderBy(asc(flashcards.nextReviewDate));
+      .orderBy(
+        // Önce zorluk seviyesine göre sırala (zor ve orta kartlar önce)
+        desc(sql`CASE WHEN ${flashcards.difficulty} = 'hard' THEN 3 
+                      WHEN ${flashcards.difficulty} = 'medium' THEN 2 
+                      WHEN ${flashcards.difficulty} = 'easy' THEN 1 
+                      ELSE 0 END`),
+        // Sonra inceleme tarihine göre sırala (önce en eski)
+        asc(flashcards.nextReviewDate)
+      );
   }
 
   async getFlashcardsByTopic(topicId: number): Promise<Flashcard[]> {
