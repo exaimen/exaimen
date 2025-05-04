@@ -114,8 +114,40 @@ export default function Flashcard({ flashcard, onEdit, onDelete, inStudyMode = f
               )}
             </div>
           </div>
-          <div className="flex-1 flex items-center justify-center">
-            <h3 className="text-xl font-medium text-gray-900 text-center">{flashcard.question}</h3>
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <h3 className="text-xl font-medium text-gray-900 text-center mb-2">{flashcard.question}</h3>
+            
+            {/* Soru için medya içerikleri */}
+            {flashcard.hasMedia && (
+              <div className="w-full space-y-2">
+                {flashcard.questionImageUrl && (
+                  <div className="flex justify-center">
+                    <img 
+                      src={flashcard.questionImageUrl} 
+                      alt="Soru resmi" 
+                      className="max-h-24 max-w-full rounded object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                  </div>
+                )}
+                
+                {flashcard.questionLink && (
+                  <div className="flex justify-center">
+                    <a 
+                      href={flashcard.questionLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline text-sm"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      Kaynak bağlantısı
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <div className="text-sm text-gray-500 text-center">Cevabı görmek için tıklayın</div>
         </div>
@@ -162,8 +194,40 @@ export default function Flashcard({ flashcard, onEdit, onDelete, inStudyMode = f
               )}
             </div>
           </div>
-          <div className="flex-1 flex items-center justify-center">
-            <p className="text-gray-700 text-center">{flashcard.answer}</p>
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <p className="text-gray-700 text-center mb-2">{flashcard.answer}</p>
+            
+            {/* Cevap için medya içerikleri */}
+            {flashcard.hasMedia && (
+              <div className="w-full space-y-2">
+                {flashcard.answerImageUrl && (
+                  <div className="flex justify-center">
+                    <img 
+                      src={flashcard.answerImageUrl} 
+                      alt="Cevap resmi" 
+                      className="max-h-24 max-w-full rounded object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                  </div>
+                )}
+                
+                {flashcard.answerLink && (
+                  <div className="flex justify-center">
+                    <a 
+                      href={flashcard.answerLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline text-sm"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      Kaynak bağlantısı
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <div className="text-sm text-gray-500 text-center">Soruyu görmek için tıklayın</div>
         </div>
