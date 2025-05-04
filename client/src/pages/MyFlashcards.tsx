@@ -314,22 +314,32 @@ export default function MyFlashcards() {
   
   // Kartın "tamam" olarak işaretlenip işaretlenmeyeceğini kontrol et
   const checkAndMarkCardComplete = (cardId: number, currentDifficulty: string) => {
-    if (currentDifficulty !== "easy") return;
+    // Mevcut kart geçmişi
+    const history = cardDifficultyHistory[cardId] || [];
     
-    const history = [...(cardDifficultyHistory[cardId] || []), currentDifficulty];
-    
-    // Kartı kolay olarak işaretlemişsiniz, ama en fazla son 3 değerlendirme içinde var mı diye bakıyoruz
-    if (history.length < 3) {
-      // 3'ten az değerlendirme varsa, henüz tamamlanmış olarak işaretlemeyelim
+    // Kart ilk kez değerlendiriliyorsa ve kolay seçildiyse, hemen tamamlandı say
+    if (history.length === 0 && currentDifficulty === "easy") {
+      setCompletedCards(prev => [...prev, cardId]);
       return;
     }
     
-    // Son 3 değerlendirmeden en az 2'si kolay ise, kartı tamamlandı say
-    const lastThree = history.slice(-3);
-    const easyCount = lastThree.filter(d => d === "easy").length;
+    // Eğer son 3 değerlendirme art arda orta/zor ise ve şimdi kolay seçildiyse,
+    // doğrulama için bir kez daha göster
+    if (currentDifficulty === "easy" && history.length >= 3) {
+      // Son 3 değerlendirmeyi kontrol et
+      const lastThree = history.slice(-3);
+      const nonEasyCount = lastThree.filter(d => d !== "easy").length;
+      
+      // Eğer son 3 değerlendirme hiç kolay içermiyorsa (hepsi orta/zor)
+      if (nonEasyCount === 3) {
+        // Kolay seçildiğinde doğrulama için bir sonraki turda tekrar göster
+        // (yani şimdi tamamlandı olarak işaretleme)
+        return;
+      }
+    }
     
-    if (easyCount >= 2) {
-      // Bu kartı tamamlandı olarak işaretle
+    // Diğer durumlarda eğer kolay seçildiyse, kartı tamamlandı say
+    if (currentDifficulty === "easy") {
       setCompletedCards(prev => [...prev, cardId]);
     }
   };
@@ -1213,28 +1223,53 @@ export default function MyFlashcards() {
       {isRandomStudyActive && randomFlashcards.length > 0 && (
         <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full max-h-[90vh] flex flex-col">
-            <div className="flex justify-between items-center p-4 border-b">
+            <div className="flex justify-between items-start p-4 border-b">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-lg">Rastgele Çalışma</h3>
+                  <h3 className="font-semibold text-lg">SM2 Tekrar Çalışması</h3>
                   <span className="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded-full">
                     Oturum Modu
                   </span>
                 </div>
-                <div className="text-sm text-gray-500 flex items-center gap-1">
-                  <span>Kart {currentRandomIndex + 1}/{randomFlashcards.length}</span>
+                
+                <div className="text-sm text-gray-600 flex items-center gap-1 mt-1">
+                  <span className="font-medium">Kart {currentRandomIndex + 1}/{randomFlashcards.length}</span>
                   <span className="mx-1">•</span>
                   <Badge variant="outline">
                     {getTopicNameById(randomFlashcards[currentRandomIndex].topicId)}
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  Kolay olarak işaretlemedikçe kartlar tekrar tekrar gösterilir
-                </p>
-                <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-                  <span className="text-red-500">
-                    <i className="ri-error-warning-line"></i> Zor veya orta olarak işaretlenen kartlar yeniden gösterilecek
-                  </span>
+                
+                {/* SM2 İstatistikleri */}
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  <div className="bg-gray-100 rounded p-2 text-center">
+                    <p className="text-xs text-gray-500">Toplam Kart</p>
+                    <p className="font-bold text-lg">{randomFlashcards.length}</p>
+                  </div>
+                  <div className="bg-gray-100 rounded p-2 text-center">
+                    <p className="text-xs text-gray-500">Çalışılan</p>
+                    <p className="font-bold text-lg">{Object.keys(cardDifficultyHistory).length}</p>
+                  </div>
+                  <div className="bg-gray-100 rounded p-2 text-center">
+                    <p className="text-xs text-gray-500">Kalan</p>
+                    <p className="font-bold text-lg">{randomFlashcards.length - completedCards.length}</p>
+                  </div>
+                </div>
+                
+                <div className="mt-2 text-xs text-gray-500 flex flex-col gap-1">
+                  <p className="font-medium text-sm text-gray-700">SM2 Spaced Repetition</p>
+                  <div className="flex items-center gap-1">
+                    <i className="ri-information-line text-blue-500"></i>
+                    <span>Kolay → İlk seferde doğru → Tamamlandı</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <i className="ri-error-warning-line text-yellow-500"></i>
+                    <span>Orta → 1-2 kez yanlış → Kısa sürede tekrar</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <i className="ri-error-warning-line text-red-500"></i>
+                    <span>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</span>
+                  </div>
                 </div>
               </div>
               <Button 

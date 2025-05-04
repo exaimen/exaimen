@@ -91,12 +91,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         console.log('WebSocket bağlantısı kapandı:', event);
         setIsConnected(false);
         
-        // Yeniden bağlanma stratejisi
+        // Daha hızlı yeniden bağlanma stratejisi (500ms)
         if (!reconnectTimeoutRef.current) {
           reconnectTimeoutRef.current = setTimeout(() => {
             console.log('WebSocket bağlantısı yeniden kuruluyor...');
             connectWebSocket();
-          }, 3000);
+          }, 500); // 3000ms -> 500ms
         }
       };
       
@@ -112,39 +112,33 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     }
   }, [handleMessage]);
 
-  // Function to refresh all flashcard data - güçlendirilmiş
+  // Function to refresh all flashcard data - daha hızlı
   const forceRefresh = useCallback(() => {
-    console.log('Veri yenileniyor...');
+    console.log('Veriler hızla yenileniyor...');
     
     // Mevcut timeout'u temizle
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
     
-    // Daha agresif şekilde yenileme yapalım
-    queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-    queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
-    queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+    // Tüm önbelleği geçersiz kıl ve hemen yenile
+    // Promise.all ile tüm sorguları paralel olarak çalıştır
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] }),
+      queryClient.invalidateQueries({ queryKey: ['/api/topics'] }),
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] })
+    ]).then(() => {
+      // Paralel fetch işlemleri - 3 sorgu da aynı anda yürütülecek
+      return Promise.all([
+        queryClient.refetchQueries({ queryKey: ['/api/flashcards'] }),
+        queryClient.refetchQueries({ queryKey: ['/api/topics'] }),
+        queryClient.refetchQueries({ queryKey: ['/api/stats/difficulty'] })
+      ]);
+    }).catch(err => {
+      console.error('Veri yenileme hatası:', err);
+    });
     
-    // Hemen refetch çağrısı yapalım
-    queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
-    queryClient.refetchQueries({ queryKey: ['/api/topics'] });
-    queryClient.refetchQueries({ queryKey: ['/api/stats/difficulty'] });
-    
-    // Kademeli yenileme (UI tutarsızlıklarını önlemek için)
-    timeoutRef.current = setTimeout(() => {
-      queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
-      
-      // 100 ms sonra topic verilerini güncelle
-      setTimeout(() => {
-        queryClient.refetchQueries({ queryKey: ['/api/topics'] });
-        
-        // 100 ms sonra stats verilerini güncelle
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ['/api/stats/difficulty'] });
-        }, 100);
-      }, 100);
-    }, 300);
+    // Performans için ek bir yenileme isteği göndermeyelim
   }, [queryClient]);
 
   // Function to send a message to the WebSocket server

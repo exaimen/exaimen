@@ -757,7 +757,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.error('WebSocket server error:', error);
   });
   
-  // Toplu bildirim gönderimi için fonksiyon - ping sorunlarını önler
+  // Toplu bildirim gönderimi için fonksiyon - iyileştirilmiş ping zamanları
   const triggerBatchedBroadcast = () => {
     if (!pendingChanges) {
       pendingChanges = true;
@@ -765,16 +765,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Birden fazla değişikliği toplu halde göndermek için bekle
       if (changesBatchTimer) clearTimeout(changesBatchTimer);
       
+      // Değişiklik bildirimini hemen gönder (ping/gecikme süresini azaltmak için)
+      sendBroadcast({ 
+        type: 'data_change_start',
+        message: 'Veri yenileniyor...',
+        priority: 'high'
+      });
+      
+      // Ardından biraz bekleyip tam veri değişikliğini bildir
       changesBatchTimer = setTimeout(() => {
         if (pendingChanges) {
-          // Toplu bildirim gönder
-          sendBroadcast({ 
+          // Ana toplu bildirim gönder
+          (wss as any).broadcast({ 
             type: 'data_change',
-            message: 'Veri yenileniyor...'
+            message: 'Veri yenileme tamamlandı',
+            priority: 'high'
           });
           pendingChanges = false;
         }
-      }, 300); // 300ms bekle ve toplu gönder
+      }, 150); // 300ms -> 150ms daha hızlı
     }
   };
   
@@ -808,10 +817,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Send message immediately to all clients
     sendBroadcast(data);
     
-    // Queue the broadcast again after a slight delay in case some clients missed it
+    // Hızlı yeniden yükleme için - ikinci bir broadcast gönder (100ms sonra)
     setTimeout(() => {
       sendBroadcast(data);
-    }, 200);
+    }, 100); // 200ms -> 100ms daha hızlı
+
+    // Üçüncü bir broadcast gönder (bazı bağlantılar yavaş olabilir)
+    setTimeout(() => {
+      sendBroadcast({
+        ...data,
+        isFinalSync: true
+      });
+    }, 250); 
   };
   
   return httpServer;
