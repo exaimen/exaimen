@@ -230,6 +230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } 
       });
       
+      // Gecikme olmadan hemen yanıt ver
       res.status(204).end();
     } catch (error) {
       console.error("Error deleting topic:", error);
@@ -783,7 +784,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
           pendingChanges = false;
         }
-      }, 150); // 300ms -> 150ms daha hızlı
+      }, 50); // 150ms -> 50ms çok daha hızlı
     }
   };
   
