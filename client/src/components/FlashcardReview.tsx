@@ -267,7 +267,11 @@ export default function FlashcardReview({
               
               <div className="mt-6">
                 <p className="text-sm text-gray-400 mb-1">Cevap:</p>
-                <p className="text-lg font-medium">{flashcard.answer}</p>
+                <div className="text-lg font-medium">
+                  <div className="prose prose-invert prose-sm max-w-none">
+                    <ReactMarkdown>{flashcard.answer}</ReactMarkdown>
+                  </div>
+                </div>
                 
                 {/* Cevap için medya içerikleri */}
                 {flashcard.hasMedia && flashcard.answerImageUrl && (

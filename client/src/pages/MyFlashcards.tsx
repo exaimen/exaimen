@@ -1053,17 +1053,47 @@ export default function MyFlashcards() {
             
             <div className="space-y-2">
               <Label htmlFor="study-count">Kart Sayısı</Label>
-              <Select value={randomStudyCount.toString()} onValueChange={(value) => setRandomStudyCount(parseInt(value))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="10 kart" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="5">5 kart</SelectItem>
-                  <SelectItem value="10">10 kart</SelectItem>
-                  <SelectItem value="20">20 kart</SelectItem>
-                  <SelectItem value="50">50 kart</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex gap-2">
+                <Select 
+                  value={randomStudyCount.toString()} 
+                  onValueChange={(value) => {
+                    if (value === "custom") {
+                      // Custom seçildiğinde mevcut değeri koru, sadece UI değişecek
+                      return;
+                    }
+                    setRandomStudyCount(parseInt(value));
+                  }}
+                >
+                  <SelectTrigger className="flex-1">
+                    <SelectValue placeholder="10 kart" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">5 kart</SelectItem>
+                    <SelectItem value="10">10 kart</SelectItem>
+                    <SelectItem value="20">20 kart</SelectItem>
+                    <SelectItem value="50">50 kart</SelectItem>
+                    <SelectItem value="custom">Özel sayı...</SelectItem>
+                  </SelectContent>
+                </Select>
+                {randomStudyCount !== 5 && 
+                 randomStudyCount !== 10 && 
+                 randomStudyCount !== 20 && 
+                 randomStudyCount !== 50 && (
+                  <Input
+                    type="number"
+                    min="1"
+                    max="500"
+                    className="w-24"
+                    value={randomStudyCount.toString()}
+                    onChange={(e) => {
+                      const value = parseInt(e.target.value);
+                      if (!isNaN(value) && value > 0) {
+                        setRandomStudyCount(value);
+                      }
+                    }}
+                  />
+                )}
+              </div>
             </div>
           </div>
           
