@@ -837,15 +837,17 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                 type="button" 
                 variant="secondary" 
                 onClick={handlePreview}
+                className="z-10" // Z-indeks ekleyerek her zaman görünür olmasını sağlayacak
               >
                 Önizle
               </Button>
               <DialogClose asChild>
-                <Button variant="outline" type="button">İptal</Button>
+                <Button variant="outline" type="button" className="z-10">İptal</Button>
               </DialogClose>
               <Button 
                 type="submit" 
                 disabled={createFlashcardMutation.isPending}
+                className="z-10" // Z-indeks ekleyerek her zaman görünür olmasını sağlayacak
               >
                 {createFlashcardMutation.isPending 
                   ? "Kaydediliyor..." 

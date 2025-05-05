@@ -631,7 +631,7 @@ export default function MyFlashcards() {
             </Button>
             
             {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
-            {[...new Set(parentTopicStack)].map((topicId, index) => {
+            {Array.from(new Set(parentTopicStack)).map((topicId, index) => {
               // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
               const lastIndexOfTopic = parentTopicStack.lastIndexOf(topicId);
               // Eğer bu, konunun son görünümü değilse atlayalım
@@ -798,7 +798,7 @@ export default function MyFlashcards() {
             </Button>
             
             {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
-            {[...new Set(practiceParentTopicStack)].map((topicId, index) => {
+            {Array.from(new Set(practiceParentTopicStack)).map((topicId, index) => {
               // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
               const lastIndexOfTopic = practiceParentTopicStack.lastIndexOf(topicId);
               // Eğer bu, konunun son görünümü değilse atlayalım
