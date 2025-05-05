@@ -118,11 +118,14 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
     mutationFn: async () => {
       if (!currentUser) throw new Error("Giriş yapmalısınız");
       if (!topicId) throw new Error("Lütfen bir konu seçin");
-      if (!question.trim()) throw new Error("Soru alanı zorunludur");
-      if (!answer.trim()) throw new Error("Cevap alanı zorunludur");
       
       // Medya var mı kontrol et
       const hasAnyMedia = !!(questionImageUrl || answerImageUrl || questionLink || answerLink);
+      
+      // En az bir içerik olmalı (metin veya medya)
+      if (!hasAnyMedia && !question.trim() && !answer.trim()) {
+        throw new Error("Lütfen en az bir metin veya medya içeriği ekleyin");
+      }
       
       // Temel veri nesnesi oluştur
       const baseData = {
