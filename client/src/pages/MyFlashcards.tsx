@@ -1076,7 +1076,12 @@ export default function MyFlashcards() {
               <Label htmlFor="study-count">Kart Sayısı</Label>
               <div className="flex gap-2">
                 <Select 
-                  value={randomStudyCount.toString()} 
+                  value={
+                    randomStudyCount === 5 || randomStudyCount === 10 || 
+                    randomStudyCount === 20 || randomStudyCount === 50 
+                      ? randomStudyCount.toString() 
+                      : "custom"
+                  } 
                   onValueChange={(value) => {
                     if (value === "custom") {
                       // Custom seçildiğinde mevcut değeri koru, sadece UI değişecek
@@ -1096,24 +1101,19 @@ export default function MyFlashcards() {
                     <SelectItem value="custom">Özel sayı...</SelectItem>
                   </SelectContent>
                 </Select>
-                {randomStudyCount !== 5 && 
-                 randomStudyCount !== 10 && 
-                 randomStudyCount !== 20 && 
-                 randomStudyCount !== 50 && (
-                  <Input
-                    type="number"
-                    min="1"
-                    max="500"
-                    className="w-24"
-                    value={randomStudyCount.toString()}
-                    onChange={(e) => {
-                      const value = parseInt(e.target.value);
-                      if (!isNaN(value) && value > 0) {
-                        setRandomStudyCount(value);
-                      }
-                    }}
-                  />
-                )}
+                <Input
+                  type="number"
+                  min="1"
+                  max="500"
+                  className="w-24"
+                  value={randomStudyCount.toString()}
+                  onChange={(e) => {
+                    const value = parseInt(e.target.value);
+                    if (!isNaN(value) && value > 0) {
+                      setRandomStudyCount(value);
+                    }
+                  }}
+                />
               </div>
             </div>
           </div>
