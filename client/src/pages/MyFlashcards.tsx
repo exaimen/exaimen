@@ -620,7 +620,7 @@ export default function MyFlashcards() {
         </div>
         
         <TabsContent value="notes" className="space-y-4">
-          {/* Breadcrumb navigation - İyileştirilmiş tam yolu gösterir */}
+          {/* Breadcrumb navigation - Tekrarsız ve iyileştirilmiş */}
           <div className="flex items-center text-sm mb-4 flex-wrap">
             <Button 
               variant="ghost" 
@@ -630,25 +630,36 @@ export default function MyFlashcards() {
               Ana Konular
             </Button>
             
-            {/* Tüm üst klasör yapısını göster */}
-            {parentTopicStack.map((topicId, index) => (
-              <div key={`breadcrumb-notes-${topicId}-${index}`} className="flex items-center">
-                <span className="mx-1 text-gray-400">/</span>
-                <Button
-                  variant="ghost"
-                  className="h-8 px-2 text-gray-500 hover:text-gray-900"
-                  onClick={() => {
-                    // Bu konuma git (sonraki klasörleri kaldır)
-                    resetParentStack();
-                    for (let i = 0; i <= index; i++) {
-                      addToParentStack(parentTopicStack[i]);
-                    }
-                  }}
-                >
-                  {getTopicNameById(topicId)}
-                </Button>
-              </div>
-            ))}
+            {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
+            {[...new Set(parentTopicStack)].map((topicId, index) => {
+              // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
+              const lastIndexOfTopic = parentTopicStack.lastIndexOf(topicId);
+              // Eğer bu, konunun son görünümü değilse atlayalım
+              if (lastIndexOfTopic !== parentTopicStack.indexOf(topicId, index)) {
+                return null; // Tekrarlanan konuyu atlayalım
+              }
+              
+              return (
+                <div key={`breadcrumb-notes-${topicId}-${index}`} className="flex items-center">
+                  <span className="mx-1 text-gray-400">/</span>
+                  <Button
+                    variant="ghost"
+                    className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                    onClick={() => {
+                      // Bu konuma git (sonraki klasörleri kaldır)
+                      const topicIndex = parentTopicStack.indexOf(topicId);
+                      resetParentStack();
+                      // Sadece bu konuma kadar olanları ekle
+                      for (let i = 0; i <= topicIndex; i++) {
+                        addToParentStack(parentTopicStack[i]);
+                      }
+                    }}
+                  >
+                    {getTopicNameById(topicId)}
+                  </Button>
+                </div>
+              );
+            })}
           </div>
           
           {/* Action buttons */}
@@ -786,22 +797,32 @@ export default function MyFlashcards() {
               Ana Konular
             </Button>
             
-            {/* Tüm üst klasör yapısını göster */}
-            {practiceParentTopicStack.map((topicId, index) => (
-              <div key={`breadcrumb-practice-${topicId}-${index}`} className="flex items-center">
-                <span className="mx-1 text-gray-400">/</span>
-                <Button
-                  variant="ghost"
-                  className="h-8 px-2 text-gray-500 hover:text-gray-900"
-                  onClick={() => {
-                    // Bu konuma git (sonraki klasörleri kaldır)
-                    setPracticeParentTopicStack(practiceParentTopicStack.slice(0, index + 1));
-                  }}
-                >
-                  {getTopicNameById(topicId)}
-                </Button>
-              </div>
-            ))}
+            {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
+            {[...new Set(practiceParentTopicStack)].map((topicId, index) => {
+              // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
+              const lastIndexOfTopic = practiceParentTopicStack.lastIndexOf(topicId);
+              // Eğer bu, konunun son görünümü değilse atlayalım
+              if (lastIndexOfTopic !== practiceParentTopicStack.indexOf(topicId, index)) {
+                return null; // Tekrarlanan konuyu atlayalım
+              }
+              
+              return (
+                <div key={`breadcrumb-practice-${topicId}-${index}`} className="flex items-center">
+                  <span className="mx-1 text-gray-400">/</span>
+                  <Button
+                    variant="ghost"
+                    className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                    onClick={() => {
+                      // Bu konuma git (sonraki klasörleri kaldır)
+                      const topicIndex = practiceParentTopicStack.indexOf(topicId);
+                      setPracticeParentTopicStack(practiceParentTopicStack.slice(0, topicIndex + 1));
+                    }}
+                  >
+                    {getTopicNameById(topicId)}
+                  </Button>
+                </div>
+              );
+            })}
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

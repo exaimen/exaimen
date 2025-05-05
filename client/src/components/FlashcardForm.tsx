@@ -370,7 +370,37 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       type="button"
                       className="p-1 hover:bg-blue-400 rounded transition-colors"
                       title="Kalın"
-                      onClick={() => setQuestion(question + " **kalın yazı** ")}
+                      onClick={() => {
+                        // Seçili metin varsa onu kalın yap
+                        const textArea = document.getElementById('question-textarea') as HTMLTextAreaElement;
+                        if (textArea.selectionStart !== undefined && textArea.selectionEnd !== undefined) {
+                          const start = textArea.selectionStart;
+                          const end = textArea.selectionEnd;
+                          
+                          if (start !== end) {
+                            // Bir metin seçilmiş - onu kalın yap
+                            const selectedText = question.substring(start, end);
+                            const newText = question.substring(0, start) + "**" + selectedText + "**" + question.substring(end);
+                            setQuestion(newText);
+                            
+                            // Odağı geri getir ve seçimi güncelle
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, end + 2);
+                            }, 0);
+                          } else {
+                            // Hiçbir şey seçilmemiş - özel yer tutucu ekle ve seç
+                            const newText = question.substring(0, start) + "**Kalın Metin**" + question.substring(end);
+                            setQuestion(newText);
+                            
+                            // Yeni eklenen metni seç
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, start + 13);
+                            }, 0);
+                          }
+                        }
+                      }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 12a4 4 0 0 0 0-8H6v8"/><path d="M15 20a4 4 0 0 0 0-8H6v8Z"/></svg>
                     </button>
@@ -379,7 +409,37 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       type="button"
                       className="p-1 hover:bg-blue-400 rounded transition-colors"
                       title="İtalik"
-                      onClick={() => setQuestion(question + " *italik yazı* ")}
+                      onClick={() => {
+                        // Seçili metin varsa onu italik yap
+                        const textArea = document.getElementById('question-textarea') as HTMLTextAreaElement;
+                        if (textArea.selectionStart !== undefined && textArea.selectionEnd !== undefined) {
+                          const start = textArea.selectionStart;
+                          const end = textArea.selectionEnd;
+                          
+                          if (start !== end) {
+                            // Bir metin seçilmiş - onu italik yap
+                            const selectedText = question.substring(start, end);
+                            const newText = question.substring(0, start) + "*" + selectedText + "*" + question.substring(end);
+                            setQuestion(newText);
+                            
+                            // Odağı geri getir ve seçimi güncelle
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 1, end + 1);
+                            }, 0);
+                          } else {
+                            // Hiçbir şey seçilmemiş - özel yer tutucu ekle ve seç
+                            const newText = question.substring(0, start) + "*İtalik Metin*" + question.substring(end);
+                            setQuestion(newText);
+                            
+                            // Yeni eklenen metni seç
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 1, start + 13);
+                            }, 0);
+                          }
+                        }
+                      }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg>
                     </button>
@@ -388,7 +448,37 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       type="button"
                       className="p-1 hover:bg-blue-400 rounded transition-colors"
                       title="Altı Çizili"
-                      onClick={() => setQuestion(question + " __altı çizili yazı__ ")}
+                      onClick={() => {
+                        // Seçili metin varsa altını çiz
+                        const textArea = document.getElementById('question-textarea') as HTMLTextAreaElement;
+                        if (textArea.selectionStart !== undefined && textArea.selectionEnd !== undefined) {
+                          const start = textArea.selectionStart;
+                          const end = textArea.selectionEnd;
+                          
+                          if (start !== end) {
+                            // Bir metin seçilmiş - altını çiz
+                            const selectedText = question.substring(start, end);
+                            const newText = question.substring(0, start) + "__" + selectedText + "__" + question.substring(end);
+                            setQuestion(newText);
+                            
+                            // Odağı geri getir ve seçimi güncelle
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, end + 2);
+                            }, 0);
+                          } else {
+                            // Hiçbir şey seçilmemiş - özel yer tutucu ekle ve seç
+                            const newText = question.substring(0, start) + "__Altı Çizili Metin__" + question.substring(end);
+                            setQuestion(newText);
+                            
+                            // Yeni eklenen metni seç
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, start + 19);
+                            }, 0);
+                          }
+                        }
+                      }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></svg>
                     </button>
@@ -441,7 +531,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                 </div>
                 
                 <Textarea 
-                  id="question"
+                  id="question-textarea"
                   placeholder="Sorunuzu buraya girin"
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
@@ -511,7 +601,37 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       type="button"
                       className="p-1 hover:bg-blue-400 rounded transition-colors"
                       title="Kalın"
-                      onClick={() => setAnswer(answer + " **kalın yazı** ")}
+                      onClick={() => {
+                        // Seçili metin varsa onu kalın yap
+                        const textArea = document.getElementById('answer-textarea') as HTMLTextAreaElement;
+                        if (textArea.selectionStart !== undefined && textArea.selectionEnd !== undefined) {
+                          const start = textArea.selectionStart;
+                          const end = textArea.selectionEnd;
+                          
+                          if (start !== end) {
+                            // Bir metin seçilmiş - onu kalın yap
+                            const selectedText = answer.substring(start, end);
+                            const newText = answer.substring(0, start) + "**" + selectedText + "**" + answer.substring(end);
+                            setAnswer(newText);
+                            
+                            // Odağı geri getir ve seçimi güncelle
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, end + 2);
+                            }, 0);
+                          } else {
+                            // Hiçbir şey seçilmemiş - özel yer tutucu ekle ve seç
+                            const newText = answer.substring(0, start) + "**Kalın Metin**" + answer.substring(end);
+                            setAnswer(newText);
+                            
+                            // Yeni eklenen metni seç
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, start + 13);
+                            }, 0);
+                          }
+                        }
+                      }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 12a4 4 0 0 0 0-8H6v8"/><path d="M15 20a4 4 0 0 0 0-8H6v8Z"/></svg>
                     </button>
@@ -520,7 +640,37 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       type="button"
                       className="p-1 hover:bg-blue-400 rounded transition-colors"
                       title="İtalik"
-                      onClick={() => setAnswer(answer + " *italik yazı* ")}
+                      onClick={() => {
+                        // Seçili metin varsa onu italik yap
+                        const textArea = document.getElementById('answer-textarea') as HTMLTextAreaElement;
+                        if (textArea.selectionStart !== undefined && textArea.selectionEnd !== undefined) {
+                          const start = textArea.selectionStart;
+                          const end = textArea.selectionEnd;
+                          
+                          if (start !== end) {
+                            // Bir metin seçilmiş - onu italik yap
+                            const selectedText = answer.substring(start, end);
+                            const newText = answer.substring(0, start) + "*" + selectedText + "*" + answer.substring(end);
+                            setAnswer(newText);
+                            
+                            // Odağı geri getir ve seçimi güncelle
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 1, end + 1);
+                            }, 0);
+                          } else {
+                            // Hiçbir şey seçilmemiş - özel yer tutucu ekle ve seç
+                            const newText = answer.substring(0, start) + "*İtalik Metin*" + answer.substring(end);
+                            setAnswer(newText);
+                            
+                            // Yeni eklenen metni seç
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 1, start + 13);
+                            }, 0);
+                          }
+                        }
+                      }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg>
                     </button>
@@ -529,7 +679,37 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       type="button"
                       className="p-1 hover:bg-blue-400 rounded transition-colors"
                       title="Altı Çizili"
-                      onClick={() => setAnswer(answer + " __altı çizili yazı__ ")}
+                      onClick={() => {
+                        // Seçili metin varsa altını çiz
+                        const textArea = document.getElementById('answer-textarea') as HTMLTextAreaElement;
+                        if (textArea.selectionStart !== undefined && textArea.selectionEnd !== undefined) {
+                          const start = textArea.selectionStart;
+                          const end = textArea.selectionEnd;
+                          
+                          if (start !== end) {
+                            // Bir metin seçilmiş - altını çiz
+                            const selectedText = answer.substring(start, end);
+                            const newText = answer.substring(0, start) + "__" + selectedText + "__" + answer.substring(end);
+                            setAnswer(newText);
+                            
+                            // Odağı geri getir ve seçimi güncelle
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, end + 2);
+                            }, 0);
+                          } else {
+                            // Hiçbir şey seçilmemiş - özel yer tutucu ekle ve seç
+                            const newText = answer.substring(0, start) + "__Altı Çizili Metin__" + answer.substring(end);
+                            setAnswer(newText);
+                            
+                            // Yeni eklenen metni seç
+                            setTimeout(() => {
+                              textArea.focus();
+                              textArea.setSelectionRange(start + 2, start + 19);
+                            }, 0);
+                          }
+                        }
+                      }}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></svg>
                     </button>
@@ -582,7 +762,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                 </div>
                 
                 <Textarea 
-                  id="answer"
+                  id="answer-textarea"
                   placeholder="Cevabınızı buraya girin"
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
