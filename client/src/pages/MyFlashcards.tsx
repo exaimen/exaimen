@@ -38,6 +38,7 @@ import CompactFlashcard from "@/components/CompactFlashcard";
 import { useAppContext } from "@/context/AppContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+import TodoList from "@/components/TodoList";
 
 export default function MyFlashcards() {
   const queryClient = useQueryClient();
@@ -727,99 +728,86 @@ export default function MyFlashcards() {
 
           <Separator className="my-6" />
           
-          {/* Content grid - Yapılacaklar Listesi ve Not Kartları */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-            {/* Sol taraf - Yapılacaklar Listesi */}
-            <div className="lg:col-span-1 h-full">
-              <div className="shadow-sm border rounded-lg">
-                <div className="p-4 pb-2">
-                  <div className="text-lg font-bold flex items-center">
-                    <i className="ri-list-check text-primary mr-2"></i>
-                    Yapılacaklar Listesi
-                  </div>
-                  <p className="text-sm text-gray-500">
-                    Çalışma öncesi ve sonrası yapılacaklarınızı organize edin
-                  </p>
-                </div>
-                <div className="p-4 pt-2">
-                  <div className="flex space-x-2 mb-4">
-                    <Input
-                      placeholder="Yeni görev ekle..."
-                      className="flex-1"
-                    />
-                    <Button>
-                      Ekle
-                    </Button>
+          {/* Content grid - Not Kartları */}
+          <div className="grid grid-cols-1 gap-4">
+            {/* Sadece Ana Sayfa'da Yapılacaklar Listesini Göster */}
+            {parentTopicStack.length === 0 && (
+              <div className="mb-6">
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                  {/* Sol taraf - Yapılacaklar Listesi */}
+                  <div className="lg:col-span-1">
+                    <TodoList />
                   </div>
                   
-                  <div className="h-[180px] overflow-auto pr-1">
-                    <div className="text-center py-6 text-gray-500">
-                      <i className="ri-check-double-line text-2xl mb-2 block"></i>
-                      <p>Henüz görev eklenmemiş</p>
-                      <p className="text-xs mt-2">Çok yakında çalışır durumda olacak!</p>
+                  {/* Sağ taraf - Açıklama */}
+                  <div className="lg:col-span-3 flex items-center">
+                    <div className="bg-blue-50 rounded-lg p-4 border border-blue-100 w-full">
+                      <h3 className="font-semibold text-blue-700 mb-2 flex items-center">
+                        <i className="ri-information-line mr-2"></i>
+                        Çalışmalarınızı Organize Edin
+                      </h3>
+                      <p className="text-blue-600">
+                        Soldaki yapılacaklar listesini kullanarak çalışma planınızı organize edebilir, 
+                        aşağıdaki konu klasörlerini kullanarak notlarınızı düzenleyebilirsiniz.
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-            
-            {/* Sağ taraf - Not Kartları */}
-            <div className="lg:col-span-3">
-              <h2 className="text-xl font-semibold mb-4">Not Kartları</h2>
+            )}
               
-              {isFlashcardsLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
-                  ))}
-                </div>
-              ) : filteredFlashcards.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {filteredFlashcards.map((flashcard: FlashcardType) => (
-                    <div key={flashcard.id} className="relative group">
-                      <CompactFlashcard 
-                        flashcard={flashcard} 
-                        onClick={() => handleEditCard(flashcard)}
-                      />
-                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditCard(flashcard);
-                          }}
-                        >
-                          <i className="ri-pencil-line text-xs"></i>
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteCard(flashcard.id);
-                          }}
-                        >
-                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
-                        </Button>
-                      </div>
+            {/* Not Kartları Başlığı */}
+            <h2 className="text-xl font-semibold mb-4">Not Kartları</h2>
+              
+            {/* Not Kartları İçeriği */}
+            {isFlashcardsLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
+                ))}
+              </div>
+            ) : filteredFlashcards.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {filteredFlashcards.map((flashcard: FlashcardType) => (
+                  <div key={flashcard.id} className="relative group">
+                    <CompactFlashcard 
+                      flashcard={flashcard} 
+                      onClick={() => handleEditCard(flashcard)}
+                    />
+                    <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditCard(flashcard);
+                        }}
+                      >
+                        <i className="ri-pencil-line text-xs"></i>
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteCard(flashcard.id);
+                        }}
+                      >
+                        <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                      </Button>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-20">
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">Not kartı bulunamadı</h3>
-                  <p className="text-gray-500 mb-6">
-                    Bu konuya ait henüz not kartı eklenmemiş.
-                  </p>
-                  <Button onClick={handleCreateFlashcard}>
-                    <i className="ri-add-line mr-1"></i> İlk Kartını Oluştur
-                  </Button>
-                </div>
-              )}
-            </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex justify-center">
+                <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
+                  <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                </Button>
+              </div>
+            )}
           </div>
         </TabsContent>
         

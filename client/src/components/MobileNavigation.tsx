@@ -14,10 +14,16 @@ export default function MobileNavigation() {
   const navigateToFlashcards = () => {
     setSelectedTab("my-flashcards");
     setLocation("/");
-    // AppContext'teki resetParentStack fonksiyonunu burada doğrudan çağıramıyoruz
-    // Ancak sayfa yüklendiğinde MyFlashcards bileşeni bu durumu kontrol edecek
-    // Ana sayfa yüklenirken, gizli bir veri değişikliği ile ana sayfaya dönüşü tetikleyebiliriz
-    localStorage.setItem("navigate_to_home", "true");
+    
+    // Daha güçlü bir yönlendirme yaklaşımı - zaman damgası ile
+    const timestamp = new Date().getTime();
+    localStorage.setItem("navigate_to_home", timestamp.toString());
+    
+    // Kullanıcı deneyimini iyileştirmek için kısa bir gecikme sonrası sayfayı yeniden yükleyelim
+    // Bu sayfanın tamamen yeniden yüklenmesini sağlar ve context'in sıfırlanmasına yardımcı olur
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 100);
   };
 
   return (

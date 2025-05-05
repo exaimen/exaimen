@@ -67,7 +67,7 @@ export default function TodoList() {
   };
 
   return (
-    <Card className="shadow-sm border">
+    <Card className="shadow-sm border h-full">
       <CardHeader className="pb-2">
         <CardTitle className="text-lg flex items-center">
           <i className="ri-list-check text-primary mr-2"></i>
