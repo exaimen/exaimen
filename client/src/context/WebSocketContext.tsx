@@ -37,16 +37,37 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       if (message.type === 'topic_deleted') {
         console.log('Konu silindi, hemen yenile!', message.payload);
         
-        // Topic silindi - verilerimizi HEMEN yenileyelim
+        // Topic silindi - UI'da hemen kaldıralım ve verilerimizi HEMEN yenileyelim
+        // Önce mevcut verileri temizle
+        queryClient.setQueryData(['/api/topics'], (oldData: any) => {
+          if (Array.isArray(oldData)) {
+            // Silinen konu ve alt konularını filtrele
+            return oldData.filter(topic => 
+              topic.id !== message.payload.id && 
+              (!topic.parentId || topic.parentId !== message.payload.id)
+            );
+          }
+          return oldData;
+        });
+
+        // Sonra tüm verileri hemen yenile
         queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
         queryClient.refetchQueries({ queryKey: ['/api/topics'] });
         
-        // Biraz bekle ve tekrar dene (UI güncellemesi için)
+        // Arka arkaya birden fazla kez dene - UI güncellemesini garantiye al
         setTimeout(() => {
           queryClient.refetchQueries({ queryKey: ['/api/topics'] });
           queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
           queryClient.refetchQueries({ queryKey: ['/api/stats/difficulty'] });
+        }, 100);
+        
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ['/api/topics'] });
         }, 300);
+        
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ['/api/topics'] });
+        }, 500);
       } 
       
       setLastMessage(message);

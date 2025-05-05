@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { useAppContext } from "@/context/AppContext";
+import ReactMarkdown from 'react-markdown';
 
 interface CompactFlashcardProps {
   flashcard: FlashcardType;
@@ -58,9 +59,9 @@ export default function CompactFlashcard({ flashcard, onClick }: CompactFlashcar
         )}
         <div className="w-full text-sm">
           <div className="flex items-start">
-            <p className="line-clamp-2 text-gray-900 font-medium flex-1">
-              {flashcard.question}
-            </p>
+            <div className="line-clamp-2 text-gray-900 font-medium flex-1 prose prose-sm max-w-none">
+              <ReactMarkdown>{flashcard.question}</ReactMarkdown>
+            </div>
             {flashcard.hasMedia && (
               <div className="text-blue-500 ml-1 flex-shrink-0" title="Medya içeriyor">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

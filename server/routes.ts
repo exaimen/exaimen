@@ -170,58 +170,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid topic ID" });
       }
       
-      // Logging for debugging
-      console.log(`Trying to delete topic ID: ${topicId}`);
-      
       // Get topic to be deleted
       const topicToDelete = await storage.getTopic(topicId);
       if (!topicToDelete) {
-        console.log(`Topic with ID ${topicId} not found for deletion`);
         return res.status(404).json({ message: "Topic not found" });
       }
       
-      // Log topic details
-      console.log(`Found topic to delete:`, topicToDelete);
-      
-      // Check if topic has children - but now we'll just delete them too
-      const children = await storage.getTopicsByParent(topicId);
-      console.log(`Topic has ${children.length} children`);
-      
-      // Delete children recursively
-      if (children.length > 0) {
-        console.log(`Deleting ${children.length} child topics first`);
-        for (const child of children) {
-          // First delete any flashcards in the child topic
-          const childFlashcards = await storage.getFlashcardsByTopic(child.id);
-          for (const flashcard of childFlashcards) {
-            await storage.deleteFlashcard(flashcard.id);
-          }
-          
-          // Then delete the child topic
-          await storage.deleteTopic(child.id);
-        }
-      }
-      
-      // Önce bu konuya ait tüm flashcard'ları sil
-      const topicFlashcards = await storage.getFlashcardsByTopic(topicId);
-      console.log(`Deleting ${topicFlashcards.length} flashcards from topic ${topicId}`);
-      for (const flashcard of topicFlashcards) {
-        await storage.deleteFlashcard(flashcard.id);
-      }
-      
-      // Sonra konuyu sil
-      const success = await storage.deleteTopic(topicId);
-      if (!success) {
-        return res.status(404).json({ message: "Topic not found" });
-      }
-      
-      // Başarıyla silindi
-      console.log(`Topic ${topicId} successfully deleted`);
-      
-      // İstatistik verilerini yenile
-      await storage.getDifficultyStats(1); // Zorluk istatistiklerini güncelle
-      
-      // HEMEN WebSocket'e bildirim gönder (bunu kesinlikle tüm istemcilere yayınla)
+      // ÖNEMLİ: Önce hemen yanıt ver ve WebSocket'e bildirim gönder
+      // Bu, UI'da gecikmeyi önleyecek
       (wss as any).broadcast({ 
         type: 'topic_deleted', 
         payload: { 
@@ -230,8 +186,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } 
       });
       
-      // Gecikme olmadan hemen yanıt ver
-      res.status(204).end();
+      // Silme işleminin başladığını bildir
+      res.status(200).json({ success: true, message: "Topic deletion initiated" });
+      
+      // Arka planda silme işlemine devam et
+      setTimeout(async () => {
+        try {
+          // Silme işlemlerini async olarak gerçekleştir
+          // Check if topic has children
+          const children = await storage.getTopicsByParent(topicId);
+          
+          // Delete children recursively
+          if (children.length > 0) {
+            for (const child of children) {
+              // First delete any flashcards in the child topic
+              const childFlashcards = await storage.getFlashcardsByTopic(child.id);
+              for (const flashcard of childFlashcards) {
+                await storage.deleteFlashcard(flashcard.id);
+              }
+              
+              // Then delete the child topic
+              await storage.deleteTopic(child.id);
+            }
+          }
+          
+          // Önce bu konuya ait tüm flashcard'ları sil
+          const topicFlashcards = await storage.getFlashcardsByTopic(topicId);
+          for (const flashcard of topicFlashcards) {
+            await storage.deleteFlashcard(flashcard.id);
+          }
+          
+          // Konuyu sil
+          await storage.deleteTopic(topicId);
+          
+          // İstatistik verilerini yenile
+          await storage.getDifficultyStats(1);
+        } catch (error) {
+          console.error("Background topic deletion error:", error);
+        }
+      }, 0);
     } catch (error) {
       console.error("Error deleting topic:", error);
       res.status(500).json({ message: "Failed to delete topic" });
