@@ -180,11 +180,11 @@ export default function FlashcardReview({
       </div>
       
       {/* Card content area - Anki Universal tarzı */}
-      <div className="flex-grow flex flex-col bg-gray-900 text-white">
+      <div className="flex-grow flex flex-col bg-gray-900 text-white w-full">
         {!isFlipped ? (
           // Question view
-          <div className="flex-grow flex flex-col items-center justify-center p-6">
-            <div className="text-center max-w-lg mx-auto">
+          <div className="flex-grow flex flex-col items-center justify-center p-6 overflow-x-hidden overflow-y-auto">
+            <div className="text-center max-w-full w-full mx-auto">
               <div className="text-2xl font-medium mb-6">
                 <div className="prose prose-invert max-w-none">
                   <ReactMarkdown>{flashcard.question}</ReactMarkdown>
@@ -224,8 +224,8 @@ export default function FlashcardReview({
           </div>
         ) : (
           // Answer view
-          <div className="flex-grow flex flex-col p-6 overflow-auto">
-            <div className="max-w-lg mx-auto w-full">
+          <div className="flex-grow flex flex-col p-6 overflow-y-auto overflow-x-hidden max-h-[60vh]">
+            <div className="w-full mx-auto">
               <div className="mb-6">
                 <p className="text-sm text-gray-400 mb-1">Soru:</p>
                 <div className="text-lg font-medium">
