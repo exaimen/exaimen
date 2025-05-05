@@ -34,7 +34,7 @@ import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReview";
 import CompactFlashcard from "@/components/CompactFlashcard";
-import TodoList from "@/components/TodoList";
+
 import { useAppContext } from "@/context/AppContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
@@ -730,8 +730,37 @@ export default function MyFlashcards() {
           {/* Content grid - Yapılacaklar Listesi ve Not Kartları */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             {/* Sol taraf - Yapılacaklar Listesi */}
-            <div className="lg:col-span-1">
-              <TodoList />
+            <div className="lg:col-span-1 h-full">
+              <div className="shadow-sm border rounded-lg">
+                <div className="p-4 pb-2">
+                  <div className="text-lg font-bold flex items-center">
+                    <i className="ri-list-check text-primary mr-2"></i>
+                    Yapılacaklar Listesi
+                  </div>
+                  <p className="text-sm text-gray-500">
+                    Çalışma öncesi ve sonrası yapılacaklarınızı organize edin
+                  </p>
+                </div>
+                <div className="p-4 pt-2">
+                  <div className="flex space-x-2 mb-4">
+                    <Input
+                      placeholder="Yeni görev ekle..."
+                      className="flex-1"
+                    />
+                    <Button>
+                      Ekle
+                    </Button>
+                  </div>
+                  
+                  <div className="h-[180px] overflow-auto pr-1">
+                    <div className="text-center py-6 text-gray-500">
+                      <i className="ri-check-double-line text-2xl mb-2 block"></i>
+                      <p>Henüz görev eklenmemiş</p>
+                      <p className="text-xs mt-2">Çok yakında çalışır durumda olacak!</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             
             {/* Sağ taraf - Not Kartları */}
