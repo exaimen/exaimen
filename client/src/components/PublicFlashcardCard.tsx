@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { type Flashcard } from "@shared/schema";
+import ReactMarkdown from 'react-markdown';
 
 interface PublicFlashcardCardProps {
   flashcard: Flashcard;
@@ -57,7 +58,13 @@ export default function PublicFlashcardCard({
       <div className="p-5">
         <div className="flex justify-between">
           <div>
-            <h3 className="text-xl font-medium text-gray-900">{flashcard.question.length > 40 ? flashcard.question.substring(0, 40) + '...' : flashcard.question}</h3>
+            <h3 className="text-xl font-medium text-gray-900">
+              <div className="prose prose-sm">
+                <ReactMarkdown>
+                  {flashcard.question.length > 40 ? flashcard.question.substring(0, 40) + '...' : flashcard.question}
+                </ReactMarkdown>
+              </div>
+            </h3>
             <p className="text-sm text-gray-500 mt-1">
               Created by <span className="text-primary-600 font-medium">{username}</span>
             </p>
@@ -89,9 +96,11 @@ export default function PublicFlashcardCard({
             </span>
           ))}
         </div>
-        <p className="mt-3 text-gray-700">
-          {flashcard.answer.length > 100 ? flashcard.answer.substring(0, 100) + '...' : flashcard.answer}
-        </p>
+        <div className="mt-3 text-gray-700 prose prose-sm max-w-none">
+          <ReactMarkdown>
+            {flashcard.answer.length > 100 ? flashcard.answer.substring(0, 100) + '...' : flashcard.answer}
+          </ReactMarkdown>
+        </div>
         <div className="mt-4 flex justify-between items-center">
           <Button variant="link" className="text-sm text-primary-600 hover:text-primary-800 font-medium p-0">
             <i className="ri-eye-line mr-1"></i> Preview
