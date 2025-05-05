@@ -727,61 +727,71 @@ export default function MyFlashcards() {
 
           <Separator className="my-6" />
           
-          {/* Flashcards grid - Compact view */}
-          <h2 className="text-xl font-semibold mb-4">Not Kartları</h2>
-          
-          {isFlashcardsLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
-              ))}
+          {/* Content grid - Yapılacaklar Listesi ve Not Kartları */}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            {/* Sol taraf - Yapılacaklar Listesi */}
+            <div className="lg:col-span-1">
+              <TodoList />
             </div>
-          ) : filteredFlashcards.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {filteredFlashcards.map((flashcard: FlashcardType) => (
-                <div key={flashcard.id} className="relative group">
-                  <CompactFlashcard 
-                    flashcard={flashcard} 
-                    onClick={() => handleEditCard(flashcard)}
-                  />
-                  <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEditCard(flashcard);
-                      }}
-                    >
-                      <i className="ri-pencil-line text-xs"></i>
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteCard(flashcard.id);
-                      }}
-                    >
-                      <i className="ri-delete-bin-line text-xs text-red-500"></i>
-                    </Button>
-                  </div>
+            
+            {/* Sağ taraf - Not Kartları */}
+            <div className="lg:col-span-3">
+              <h2 className="text-xl font-semibold mb-4">Not Kartları</h2>
+              
+              {isFlashcardsLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
+                  ))}
                 </div>
-              ))}
+              ) : filteredFlashcards.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {filteredFlashcards.map((flashcard: FlashcardType) => (
+                    <div key={flashcard.id} className="relative group">
+                      <CompactFlashcard 
+                        flashcard={flashcard} 
+                        onClick={() => handleEditCard(flashcard)}
+                      />
+                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditCard(flashcard);
+                          }}
+                        >
+                          <i className="ri-pencil-line text-xs"></i>
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCard(flashcard.id);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-20">
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Not kartı bulunamadı</h3>
+                  <p className="text-gray-500 mb-6">
+                    Bu konuya ait henüz not kartı eklenmemiş.
+                  </p>
+                  <Button onClick={handleCreateFlashcard}>
+                    <i className="ri-add-line mr-1"></i> İlk Kartını Oluştur
+                  </Button>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="text-center py-20">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Not kartı bulunamadı</h3>
-              <p className="text-gray-500 mb-6">
-                Bu konuya ait henüz not kartı eklenmemiş.
-              </p>
-              <Button onClick={handleCreateFlashcard}>
-                <i className="ri-add-line mr-1"></i> İlk Kartını Oluştur
-              </Button>
-            </div>
-          )}
+          </div>
         </TabsContent>
         
         <TabsContent value="practice" className="space-y-4">
