@@ -396,10 +396,8 @@ export default function MyFlashcards() {
         setCurrentRandomIndex(0);
         
         // Kullanıcıya bildir
-        toast({
-          title: "Çalışmaya Devam",
-          description: `Hala ${sortedRemainingCards.length} adet tam olarak öğrenmediğiniz kart var. Çalışmaya devam ediyoruz.`
-        });
+        // Kullanıcıya bildirim göndermeyi tamamen kaldırdık
+        console.log(`Çalışmaya devam: ${sortedRemainingCards.length} adet öğrenilmemiş kart.`);
       }
     }
   };
