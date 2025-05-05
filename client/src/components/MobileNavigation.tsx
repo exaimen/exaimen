@@ -9,6 +9,16 @@ export default function MobileNavigation() {
     setSelectedTab(tab);
     setLocation(path);
   };
+  
+  // Flashcards sayfasına tıklandığında ana konular sayfasına gitsin
+  const navigateToFlashcards = () => {
+    setSelectedTab("my-flashcards");
+    setLocation("/");
+    // AppContext'teki resetParentStack fonksiyonunu burada doğrudan çağıramıyoruz
+    // Ancak sayfa yüklendiğinde MyFlashcards bileşeni bu durumu kontrol edecek
+    // Ana sayfa yüklenirken, gizli bir veri değişikliği ile ana sayfaya dönüşü tetikleyebiliriz
+    localStorage.setItem("navigate_to_home", "true");
+  };
 
   return (
     <div className="block md:hidden bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-10">
@@ -19,7 +29,7 @@ export default function MobileNavigation() {
               ? "text-primary border-t-2 border-primary"
               : "text-gray-500 hover:text-gray-900"
           }`}
-          onClick={() => handleTabChange("my-flashcards", "/")}
+          onClick={navigateToFlashcards}
         >
           <i className="ri-file-list-line text-xl mb-1"></i>
           <span>My Notes</span>

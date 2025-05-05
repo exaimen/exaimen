@@ -34,6 +34,7 @@ import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReview";
 import CompactFlashcard from "@/components/CompactFlashcard";
+import TodoList from "@/components/TodoList";
 import { useAppContext } from "@/context/AppContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
@@ -51,6 +52,17 @@ export default function MyFlashcards() {
     studyMode,
     setStudyMode
   } = useAppContext();
+  
+  // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
+  useEffect(() => {
+    const shouldNavigateHome = localStorage.getItem("navigate_to_home");
+    if (shouldNavigateHome === "true") {
+      // Ana sayfaya git
+      resetParentStack();
+      // İşlem tamamlandı, localStorage'dan temizle
+      localStorage.removeItem("navigate_to_home");
+    }
+  }, [resetParentStack]);
 
   // State for flashcard operations
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
@@ -1106,8 +1118,18 @@ export default function MyFlashcards() {
                   className="w-24"
                   value={randomStudyCount.toString()}
                   onChange={(e) => {
-                    const value = parseInt(e.target.value);
+                    let value = parseInt(e.target.value);
                     if (!isNaN(value) && value > 0) {
+                      // Mevcut kart sayısından fazla olan bir değer girilirse, maksimum mevcut kart sayısını kullan
+                      const availableCardsCount = randomStudyTopic 
+                        ? flashcards.filter(card => card.topicId === randomStudyTopic).length 
+                        : flashcards.length;
+                      
+                      // Maksimum mevcut kart sayısını kontrol et
+                      if (value > availableCardsCount) {
+                        value = availableCardsCount;
+                      }
+                      
                       setRandomStudyCount(value);
                     }
                   }}
