@@ -109,8 +109,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteTopic(id: number): Promise<boolean> {
-    const result = await db.delete(topics).where(eq(topics.id, id)).returning();
-    return result.length > 0;
+    try {
+      // Öncelikle tüm alt konuları bulalım
+      const childTopics = await this.getAllChildTopics(id);
+      
+      // Ana konuyu ve tüm alt konuların ID'lerini bir dizide toplayalım
+      const topicIdsToDelete = [id, ...childTopics.map(topic => topic.id)];
+      
+      // Her bir konu için, o konuya ait flashcardları silelim
+      for (const topicId of topicIdsToDelete) {
+        const topicFlashcards = await this.getFlashcardsByTopic(topicId);
+        for (const flashcard of topicFlashcards) {
+          await this.deleteFlashcard(flashcard.id);
+        }
+        
+        // Şimdi konuyu silelim
+        await db.delete(topics).where(eq(topics.id, topicId));
+      }
+      
+      return true;
+    } catch (error) {
+      console.error("Error deleting topic hierarchy:", error);
+      return false;
+    }
   }
 
   // Flashcard operations

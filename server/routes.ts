@@ -193,31 +193,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       setTimeout(async () => {
         try {
           // Silme işlemlerini async olarak gerçekleştir
-          // Check if topic has children
-          const children = await storage.getTopicsByParent(topicId);
+          // Bu satırı çıkardık çünkü artık getAllChildTopics metodumuzu kullanıyoruz
+          // ve storage.deleteTopic içinde tüm alt konular otomatik olarak bulunuyor.
           
-          // Delete children recursively
-          if (children.length > 0) {
-            for (const child of children) {
-              // First delete any flashcards in the child topic
-              const childFlashcards = await storage.getFlashcardsByTopic(child.id);
-              for (const flashcard of childFlashcards) {
-                await storage.deleteFlashcard(flashcard.id);
-              }
-              
-              // Then delete the child topic
-              await storage.deleteTopic(child.id);
-            }
+          // Konuyu ve tüm alt konuları içeren flashcardlar ile birlikte sil
+          // Geliştirilmiş storage.deleteTopic metodu şimdi tüm alt konuları ve flashcardları otomatik siliyor
+          const result = await storage.deleteTopic(topicId);
+          
+          if (result) {
+            console.log(`Topic ${topicId} and all its children deleted successfully`);
+          } else {
+            console.error(`Failed to delete topic ${topicId}`);
           }
-          
-          // Önce bu konuya ait tüm flashcard'ları sil
-          const topicFlashcards = await storage.getFlashcardsByTopic(topicId);
-          for (const flashcard of topicFlashcards) {
-            await storage.deleteFlashcard(flashcard.id);
-          }
-          
-          // Konuyu sil
-          await storage.deleteTopic(topicId);
           
           // İstatistik verilerini yenile
           await storage.getDifficultyStats(1);
