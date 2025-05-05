@@ -213,7 +213,8 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-md">
+        <div className="max-h-[80vh] overflow-y-auto pr-2">
         <DialogHeader>
           <DialogTitle>{flashcard ? "Kart Düzenle" : "Yeni Kart Oluştur"}</DialogTitle>
           <DialogDescription>
@@ -856,6 +857,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
             </DialogFooter>
           </form>
         )}
+        </div>
       </DialogContent>
     </Dialog>
   );

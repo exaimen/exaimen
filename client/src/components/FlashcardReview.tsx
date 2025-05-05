@@ -224,7 +224,7 @@ export default function FlashcardReview({
           </div>
         ) : (
           // Answer view
-          <div className="flex-grow flex flex-col p-6 overflow-y-auto overflow-x-hidden max-h-[60vh]">
+          <div className="flex-grow flex flex-col p-6 overflow-y-auto overflow-x-hidden max-h-[50vh]">
             <div className="w-full mx-auto">
               <div className="mb-6">
                 <p className="text-sm text-gray-400 mb-1">Soru:</p>
@@ -279,7 +279,7 @@ export default function FlashcardReview({
                     <img 
                       src={flashcard.answerImageUrl} 
                       alt="Cevap resmi" 
-                      className="max-h-48 max-w-full rounded object-contain"
+                      className="max-h-40 max-w-full rounded object-contain"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -324,7 +324,7 @@ export default function FlashcardReview({
             <button 
               disabled={isReviewing}
               onClick={() => handleReview("hard")}
-              className="py-3 bg-red-700 hover:bg-red-600 text-white border-none transition-colors disabled:opacity-50"
+              className="py-2 bg-red-700 hover:bg-red-600 text-white border-none transition-colors disabled:opacity-50"
             >
               <div className="flex flex-col items-center">
                 <span className="font-bold text-base">ZOR</span>
@@ -334,7 +334,7 @@ export default function FlashcardReview({
             <button 
               disabled={isReviewing}
               onClick={() => handleReview("medium")}
-              className="py-3 bg-yellow-600 hover:bg-yellow-500 text-white border-none transition-colors disabled:opacity-50"
+              className="py-2 bg-yellow-600 hover:bg-yellow-500 text-white border-none transition-colors disabled:opacity-50"
             >
               <div className="flex flex-col items-center">
                 <span className="font-bold text-base">ORTA</span>
@@ -344,7 +344,7 @@ export default function FlashcardReview({
             <button 
               disabled={isReviewing}
               onClick={() => handleReview("easy")}
-              className="py-3 bg-green-700 hover:bg-green-600 text-white border-none transition-colors disabled:opacity-50"
+              className="py-2 bg-green-700 hover:bg-green-600 text-white border-none transition-colors disabled:opacity-50"
             >
               <div className="flex flex-col items-center">
                 <span className="font-bold text-base">KOLAY</span>
