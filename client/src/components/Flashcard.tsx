@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from "@/context/AppContext";
+import ReactMarkdown from 'react-markdown';
 
 interface FlashcardProps {
   flashcard: FlashcardType;
@@ -115,7 +116,11 @@ export default function Flashcard({ flashcard, onEdit, onDelete, inStudyMode = f
             </div>
           </div>
           <div className="flex-1 flex flex-col items-center justify-center">
-            <h3 className="text-xl font-medium text-gray-900 text-center mb-2">{flashcard.question}</h3>
+            <div className="text-xl font-medium text-gray-900 text-center mb-2">
+              <div className="prose prose-sm max-w-none">
+                <ReactMarkdown>{flashcard.question}</ReactMarkdown>
+              </div>
+            </div>
             
             {/* Soru için medya içerikleri */}
             {flashcard.hasMedia && (
@@ -195,7 +200,11 @@ export default function Flashcard({ flashcard, onEdit, onDelete, inStudyMode = f
             </div>
           </div>
           <div className="flex-1 flex flex-col items-center justify-center">
-            <p className="text-gray-700 text-center mb-2">{flashcard.answer}</p>
+            <div className="text-gray-700 text-center mb-2">
+              <div className="prose prose-sm max-w-none">
+                <ReactMarkdown>{flashcard.answer}</ReactMarkdown>
+              </div>
+            </div>
             
             {/* Cevap için medya içerikleri */}
             {flashcard.hasMedia && (

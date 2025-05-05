@@ -270,7 +270,9 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
               </div>
               <div>
                 <h4 className="text-sm font-medium text-gray-500">Cevap:</h4>
-                <ReactMarkdown className="prose prose-sm max-w-none text-gray-900">{preview.answer}</ReactMarkdown>
+                <div className="prose prose-sm max-w-none text-gray-900">
+                  <ReactMarkdown>{preview.answer}</ReactMarkdown>
+                </div>
                 
                 {/* Cevap için medya önizlemeleri */}
                 {preview.answerImageUrl && (

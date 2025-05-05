@@ -7,6 +7,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
+import ReactMarkdown from 'react-markdown';
 
 // Difficulty types for flashcard reviews
 type Difficulty = "easy" | "medium" | "hard";
@@ -184,7 +185,11 @@ export default function FlashcardReview({
           // Question view
           <div className="flex-grow flex flex-col items-center justify-center p-6">
             <div className="text-center max-w-lg mx-auto">
-              <h3 className="text-2xl font-medium mb-6">{flashcard.question}</h3>
+              <div className="text-2xl font-medium mb-6">
+                <div className="prose prose-invert max-w-none">
+                  <ReactMarkdown>{flashcard.question}</ReactMarkdown>
+                </div>
+              </div>
               
               {/* Soru için medya içerikleri */}
               {flashcard.hasMedia && (
@@ -223,7 +228,11 @@ export default function FlashcardReview({
             <div className="max-w-lg mx-auto w-full">
               <div className="mb-6">
                 <p className="text-sm text-gray-400 mb-1">Soru:</p>
-                <p className="text-lg font-medium">{flashcard.question}</p>
+                <div className="text-lg font-medium">
+                  <div className="prose prose-invert prose-sm max-w-none">
+                    <ReactMarkdown>{flashcard.question}</ReactMarkdown>
+                  </div>
+                </div>
                 
                 {/* Soru için medya içerikleri */}
                 {flashcard.hasMedia && flashcard.questionImageUrl && (
