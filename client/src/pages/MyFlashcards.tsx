@@ -1319,68 +1319,18 @@ export default function MyFlashcards() {
 
       {/* Random Study Mode */}
       {isRandomStudyActive && randomFlashcards.length > 0 && (
-        <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full max-h-[90vh] flex flex-col">
-            <div className="flex justify-between items-start p-4 border-b">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-lg">SM2 Tekrar Çalışması</h3>
-                  <span className="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded-full">
-                    Oturum Modu
-                  </span>
-                </div>
-                
-                <div className="text-sm text-gray-600 flex items-center gap-1 mt-1">
-                  <span className="font-medium">Kart {currentRandomIndex + 1}/{randomFlashcards.length}</span>
-                  <span className="mx-1">•</span>
-                  <Badge variant="outline">
-                    {getTopicNameById(randomFlashcards[currentRandomIndex].topicId)}
-                  </Badge>
-                </div>
-                
-                {/* SM2 İstatistikleri */}
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  <div className="bg-gray-100 rounded p-2 text-center">
-                    <p className="text-xs text-gray-500">Toplam Kart</p>
-                    <p className="font-bold text-lg">{randomFlashcards.length}</p>
-                  </div>
-                  <div className="bg-gray-100 rounded p-2 text-center">
-                    <p className="text-xs text-gray-500">Çalışılan</p>
-                    <p className="font-bold text-lg">{Object.keys(cardDifficultyHistory).length}</p>
-                  </div>
-                  <div className="bg-gray-100 rounded p-2 text-center">
-                    <p className="text-xs text-gray-500">Kalan</p>
-                    <p className="font-bold text-lg">{randomFlashcards.length - completedCards.length}</p>
-                  </div>
-                </div>
-                
-                <div className="mt-2 text-xs text-gray-500 flex flex-col gap-1">
-                  <p className="font-medium text-sm text-gray-700">SM2 Spaced Repetition</p>
-                  <div className="flex items-center gap-1">
-                    <i className="ri-information-line text-blue-500"></i>
-                    <span>Kolay → İlk seferde doğru → Tamamlandı</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <i className="ri-error-warning-line text-yellow-500"></i>
-                    <span>Orta → 1-2 kez yanlış → Kısa sürede tekrar</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <i className="ri-error-warning-line text-red-500"></i>
-                    <span>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</span>
-                  </div>
-                </div>
-              </div>
-              <Button 
-                variant="ghost" 
-                size="icon"
-                onClick={() => setIsRandomStudyActive(false)}
-              >
-                <i className="ri-close-line text-lg"></i>
-              </Button>
-            </div>
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          <div className="w-full h-full flex flex-col">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => setIsRandomStudyActive(false)}
+              className="absolute top-2 right-2 text-white z-10 hover:bg-gray-800"
+            >
+              <i className="ri-close-line text-lg"></i>
+            </Button>
             
-            <div className="flex-1 overflow-auto p-4">
-              <div className="max-w-xl mx-auto">
+            <div className="flex-1 overflow-hidden">
                 <FlashcardReview
                   flashcard={randomFlashcards[currentRandomIndex]}
                   onNextCard={handleNextRandomCard}
@@ -1388,7 +1338,6 @@ export default function MyFlashcards() {
                   onDifficultySelect={handleFlashcardReview}
                   difficultyHistory={cardDifficultyHistory}
                 />
-              </div>
             </div>
             
             {/* We now hide the bottom button since FlashcardReview component has its own buttons */}
