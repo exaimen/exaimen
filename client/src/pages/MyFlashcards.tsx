@@ -728,84 +728,111 @@ export default function MyFlashcards() {
 
           <Separator className="my-6" />
           
-          {/* Content grid - Not Kartları */}
-          <div className="grid grid-cols-1 gap-4">
+          {/* Ana sayfa'da sadece Yapılacaklar Listesi ve Konu Klasörleri */}
+          <div className="grid grid-cols-1 gap-6">
             {/* Sadece Ana Sayfa'da Yapılacaklar Listesini Göster */}
-            {parentTopicStack.length === 0 && (
-              <div className="mb-6">
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            {parentTopicStack.length === 0 ? (
+              <>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   {/* Sol taraf - Yapılacaklar Listesi */}
-                  <div className="lg:col-span-1">
+                  <div className="lg:col-span-2">
                     <TodoList />
                   </div>
                   
-                  {/* Sağ taraf - Açıklama */}
-                  <div className="lg:col-span-3 flex items-center">
-                    <div className="bg-blue-50 rounded-lg p-4 border border-blue-100 w-full">
-                      <h3 className="font-semibold text-blue-700 mb-2 flex items-center">
+                  {/* Sağ taraf - İstatistikler ve İpuçları */}
+                  <div className="lg:col-span-1">
+                    <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-5 border border-blue-100 h-full">
+                      <h3 className="font-semibold text-blue-700 mb-3 flex items-center text-lg">
                         <i className="ri-information-line mr-2"></i>
-                        Çalışmalarınızı Organize Edin
+                        Verimli Çalışma İpuçları
                       </h3>
-                      <p className="text-blue-600">
-                        Soldaki yapılacaklar listesini kullanarak çalışma planınızı organize edebilir, 
-                        aşağıdaki konu klasörlerini kullanarak notlarınızı düzenleyebilirsiniz.
-                      </p>
+                      
+                      <div className="space-y-4">
+                        <div className="bg-white/70 p-3 rounded-md">
+                          <div className="flex items-center space-x-2 text-blue-800 font-medium mb-1">
+                            <i className="ri-calendar-check-line"></i>
+                            <span>Günlük Plan Yapın</span>
+                          </div>
+                          <p className="text-sm text-blue-700">
+                            Her gün için yapılacaklar listenizi oluşturun ve öğrenme hedeflerinizi belirleyin.
+                          </p>
+                        </div>
+
+                        <div className="bg-white/70 p-3 rounded-md">
+                          <div className="flex items-center space-x-2 text-blue-800 font-medium mb-1">
+                            <i className="ri-time-line"></i>
+                            <span>Pomodoro Tekniği</span>
+                          </div>
+                          <p className="text-sm text-blue-700">
+                            25 dakika çalışma, 5 dakika mola vererek odaklanma sürenizi artırın.
+                          </p>
+                        </div>
+                        
+                        <div className="bg-white/70 p-3 rounded-md">
+                          <div className="flex items-center space-x-2 text-blue-800 font-medium mb-1">
+                            <i className="ri-refresh-line"></i>
+                            <span>Düzenli Tekrar</span>
+                          </div>
+                          <p className="text-sm text-blue-700">
+                            Öğrendiklerinizi hatırlamak için düzenli tekrar yapın ve kartlarınızı gözden geçirin.
+                          </p>
+                        </div>
+                        
+                        <Button variant="link" className="text-blue-600 pl-0 font-medium" size="sm">
+                          <i className="ri-arrow-right-line mr-1"></i>
+                          Daha Fazla İpucu
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-              
-            {/* Not Kartları Başlığı */}
-            <h2 className="text-xl font-semibold mb-4">Not Kartları</h2>
-              
-            {/* Not Kartları İçeriği */}
-            {isFlashcardsLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
-                ))}
-              </div>
-            ) : filteredFlashcards.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {filteredFlashcards.map((flashcard: FlashcardType) => (
-                  <div key={flashcard.id} className="relative group">
-                    <CompactFlashcard 
-                      flashcard={flashcard} 
-                      onClick={() => handleEditCard(flashcard)}
-                    />
-                    <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEditCard(flashcard);
-                        }}
-                      >
-                        <i className="ri-pencil-line text-xs"></i>
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteCard(flashcard.id);
-                        }}
-                      >
-                        <i className="ri-delete-bin-line text-xs text-red-500"></i>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              </>
             ) : (
-              <div className="flex justify-center">
-                <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
-                  <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
-                </Button>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {isFlashcardsLoading ? (
+                  [1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
+                  ))
+                ) : filteredFlashcards.length > 0 ? (
+                  filteredFlashcards.map((flashcard: FlashcardType) => (
+                    <div key={flashcard.id} className="relative group">
+                      <CompactFlashcard 
+                        flashcard={flashcard} 
+                        onClick={() => handleEditCard(flashcard)}
+                      />
+                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditCard(flashcard);
+                          }}
+                        >
+                          <i className="ri-pencil-line text-xs"></i>
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCard(flashcard.id);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="flex justify-center col-span-full">
+                    <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
+                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>
