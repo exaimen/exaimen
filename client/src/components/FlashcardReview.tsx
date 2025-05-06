@@ -125,113 +125,91 @@ export default function FlashcardReview({
     }
   };
 
-  // İçerik ölçeklendirme ve görünüm ayarları
+  // Sadece içerik yüksekliğini ayarlama
   useEffect(() => {
-    // İçerik boyut kontrolü ve kaydırma çubuğunu tamamen kaldırma
-    const checkContentOverflow = () => {
-      // İlgili DOM elementlerini seç
-      const contentElement = document.getElementById('flashcard-content');
-      const questionContent = document.getElementById('question-content');
-      const answerContent = document.getElementById('answer-content');
-      
-      // Değişken tanımları ve pencere bilgileri
-      const windowHeight = window.innerHeight;
-      const headerHeight = 48; // Toolbar'ın yüksekliği
-      const statsHeight = 36;  // İstatistik kısmının yüksekliği
-      const footerHeight = 60; // Butonların olduğu alt kısım 
-      const progressBarHeight = 4; // İlerleme çubuğu
-      const spaceBuffer = 30;  // Ekstra boşluk (daha yüksek değer)
-
-      // Önce temel viewport hesaplamalarını yap
-      if (contentElement) {
-        // Kullanılabilir içerik alanı (daha fazla marj bırakarak)
-        const availableHeight = windowHeight - headerHeight - statsHeight - footerHeight - progressBarHeight - spaceBuffer;
-        
-        // İçeriğin boyutu ayarla (maks 400 piksel, genelde 300-320 civarında olacak)
-        const maxContentHeight = Math.min(availableHeight, 400);
-        
-        // İçerik alanını sabitle
-        contentElement.style.height = `${maxContentHeight}px`;
-        
-        // Fontları ve içerik boyutları dinamik olarak ölçeklendirme
-        let scale = 1.0;
-        if (windowHeight < 600) {
-          scale = 0.85; // Küçük ekranlarda daha küçük fontlar
-        } else if (windowHeight < 750) {
-          scale = 0.9; // Orta boy ekranlarda az küçült
-        }
-        
-        // Ölçeklendirmeyi global state'e kaydet ve DOM'a uygula
-        setContentScale(scale);
-        
-        // İçerikleri kontrol ve ölçeklendirme
-        if (questionContent) {
-          questionContent.style.transform = `scale(${scale})`;
-          questionContent.style.maxHeight = `${maxContentHeight * 0.9}px`;
-        }
-        
-        if (answerContent) {
-          answerContent.style.transform = `scale(${scale})`;
-          answerContent.style.maxHeight = `${maxContentHeight * 0.9}px`;
-        }
-        
-        // Resimlerin maksimum boyutlarını ekran boyutuna göre ayarla
-        // Ekran boyutu küçüldükçe resim maksimum yüksekliği de azalır
-        const imageMaxHeight = Math.min(maxContentHeight * 0.35, 150);
-        const smallImageMaxHeight = Math.min(maxContentHeight * 0.15, 80);
-        
-        // Resimlerin maksimum yüksekliklerini ayarla
-        const questionImages = document.querySelectorAll('#question-image img') as NodeListOf<HTMLElement>;
-        const answerImages = document.querySelectorAll('#answer-image img') as NodeListOf<HTMLElement>;
-        
-        // Tüm soru resimlerini güncelle
-        questionImages.forEach(img => {
-          img.style.maxHeight = `${imageMaxHeight}px`;
-        });
-        
-        // Cevap görünümündeki küçültülmüş soru resimlerini güncelle
-        const smallQuestionImages = document.querySelectorAll('#small-question-image img') as NodeListOf<HTMLElement>;
-        smallQuestionImages.forEach(img => {
-          img.style.maxHeight = `${smallImageMaxHeight}px`;
-        });
-        
-        // Cevap resimlerini güncelle
-        answerImages.forEach(img => {
-          img.style.maxHeight = `${imageMaxHeight}px`;
-        });
-        
-        // Gizli element yöntemiyle içerik taşmasını algılama
-        if (isFlipped && answerContent) {
-          // İçerik taşıyor mu kontrol et
-          const contentHeight = answerContent.scrollHeight;
-          const containerHeight = answerContent.clientHeight;
+    // Kaydırma çubuğunu kesinlikle kaldırma
+    const enforceNoScrollbars = () => {
+      // Tüm stilleri doğrudan kontrol et ve kaydırma çubuklarını kaldır
+      const elements = document.querySelectorAll('*');
+      elements.forEach(el => {
+        if(el instanceof HTMLElement) {
+          // Ana konteyner elementleri için overflow: hidden zorunlu kıl
+          if (el.id === 'flashcard-content' || 
+              el.id === 'answer-content' || 
+              el.id === 'question-content') {
+            el.style.overflow = 'hidden';
+            el.style.overflowY = 'hidden';
+            el.style.overflowX = 'hidden';
+          }
           
-          // Eğer içerik taşıyorsa, scale değerini daha da düşür
-          if (contentHeight > containerHeight && scale > 0.75) {
-            const newScale = scale * 0.9;
-            answerContent.style.transform = `scale(${newScale})`;
+          // Uzun içerik kırpmayı etkinleştir
+          if (el.classList.contains('prose')) {
+            el.style.overflow = 'hidden';
+            el.style.textOverflow = 'ellipsis';
+            el.style.display = '-webkit-box';
+            el.style.webkitLineClamp = '10';
+            el.style.webkitBoxOrient = 'vertical';
           }
         }
+      });
+      
+      // Görünüm yüksekliğini hesapla
+      const flashcardContentEl = document.getElementById('flashcard-content');
+      if (flashcardContentEl) {
+        // Viewport yüksekliğinden diğer öğelerin yüksekliklerini çıkar
+        const viewportHeight = window.innerHeight;
+        const headerEl = document.querySelector('.bg-gray-800') as HTMLElement;
+        const statsEl = document.querySelector('.bg-gray-100') as HTMLElement;
+        const footerEl = document.querySelector('.border-t.border-gray-700') as HTMLElement;
+        const progressEl = document.querySelector('.h-1.bg-blue-500') as HTMLElement;
+        
+        // Yükseklik hesaplamaları
+        const headerHeight = headerEl?.offsetHeight || 48;
+        const statsHeight = statsEl?.offsetHeight || 36;
+        const footerHeight = footerEl?.offsetHeight || 64;
+        const progressHeight = progressEl?.offsetHeight || 4;
+        const padding = 30; // Ek güvenlik payı
+        
+        // Kaydırma olmayacak şekilde içerik alanına yükseklik ver
+        const availableHeight = viewportHeight - headerHeight - statsHeight - footerHeight - progressHeight - padding;
+        const contentHeight = Math.floor(Math.min(availableHeight, 350)); // 350px maksimum
+        
+        // Kesin yüksekliği ayarla
+        flashcardContentEl.style.height = `${contentHeight}px`;
+        flashcardContentEl.style.maxHeight = `${contentHeight}px`;
+        flashcardContentEl.style.minHeight = `${contentHeight}px`;
+        
+        // Görünür kenarları gizle - kesinlikle kaydırma çubuğu olmaması için
+        document.body.style.overflow = 'hidden';
+        
+        // Resimleri optimize et - boyut sabit tutulsun
+        const images = document.querySelectorAll('img');
+        images.forEach(img => {
+          img.style.maxHeight = '70px';
+          img.style.objectFit = 'contain';
+        });
       }
     };
     
-    // Sayfa yüklendiğinde çağrı yap
-    checkContentOverflow();
+    // Hem yüklendiğinde hem de değişikliklerde çalıştır
+    enforceNoScrollbars();
     
-    // windowResize olayını dinle
-    window.addEventListener('resize', checkContentOverflow);
+    // Pencere yeniden boyutlandığında da uygula
+    window.addEventListener('resize', enforceNoScrollbars);
     
-    // Resimler yüklendiğinde tekrar hesapla
-    const images = document.querySelectorAll('img');
-    images.forEach(img => {
-      img.onload = checkContentOverflow;
-    });
+    // İçerik değiştiğinde de uygula
+    const observer = new MutationObserver(enforceNoScrollbars);
+    const config = { attributes: true, childList: true, subtree: true };
+    if (cardRef.current) {
+      observer.observe(cardRef.current, config);
+    }
     
     // Cleanup fonksiyonu
     return () => {
-      window.removeEventListener('resize', checkContentOverflow);
+      window.removeEventListener('resize', enforceNoScrollbars);
+      observer.disconnect();
     };
-  }, [isFlipped, contentScale]); // isFlipped ve contentScale değiştiğinde tetikle
+  }, [isFlipped]); // Sadece kartın ön/arka yüzü değiştiğinde çalışsın
 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col min-h-[500px]">
@@ -330,89 +308,80 @@ export default function FlashcardReview({
             </div>
           </div>
         ) : (
-          // Cevap görünümü - Sabit görünüm, içerik otomatik boyutlanır (kaydırma çubuğu olmayan versiyon)
-          <div className="absolute inset-0 flex items-center justify-center p-4">
-            <div ref={contentRef} id="answer-content" className="transform-gpu w-full h-full transition-transform flex flex-col">
-              {/* Soru kısmı (daha da küçültülmüş görünüm - kaydırma çubuğu yok) */}
-              <div className="mb-2 flex-shrink-0">
-                <p className="text-xs text-gray-400 mb-0.5 font-medium">Soru:</p>
-                <div className="text-sm font-medium line-clamp-2">
-                  <div className="prose prose-invert prose-sm prose-p:my-0.5 prose-headings:m-0 max-w-none">
-                    <ReactMarkdown>
-                      {flashcard.question.length > 100 
-                        ? flashcard.question.substring(0, 100) + '...' 
-                        : flashcard.question}
-                    </ReactMarkdown>
-                  </div>
+          // Cevap görünümü - MUTLAK OLARAK KAYDIRMA ÇUBUĞU OLMAYAN SABİT VERSİYON
+          <div className="absolute inset-0 flex items-center justify-center p-0">
+            <div ref={cardRef} className="w-full h-full flex flex-col justify-between py-2 px-3" style={{overflow: 'hidden'}}>
+              {/* Üst kısım: Soru özeti - minimal boyutlu */}
+              <div className="flex-shrink-0 mb-1 text-xs" style={{maxHeight: '60px'}}>
+                <p className="text-xs text-gray-400 font-medium mb-0.5">Soru:</p>
+                <div className="text-xs line-clamp-2 font-medium">
+                  {flashcard.question.length > 70 
+                    ? flashcard.question.substring(0, 70) + '...' 
+                    : flashcard.question}
                 </div>
                 
-                {/* Soru için medya içerikleri - Çok daha küçük ölçekte */}
+                {/* Çok küçük soru resmi */}
                 {flashcard.hasMedia && flashcard.questionImageUrl && (
-                  <div id="small-question-image" className="mt-1 flex justify-center">
+                  <div id="small-question-image" className="mt-0.5 mb-0.5 flex justify-start">
                     <img 
                       src={flashcard.questionImageUrl} 
-                      alt="Soru resmi" 
-                      className="max-h-12 max-w-full rounded object-contain"
+                      alt=""
+                      className="h-8 w-auto rounded object-cover opacity-80"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
                     />
                   </div>
                 )}
+                
+                <div className="h-px bg-gray-700 w-full my-1"></div>
               </div>
               
-              <div className="h-px bg-gray-700 my-1 flex-shrink-0"></div>
-              
-              {/* Cevap kısmı (önemli, diğerlerinden daha fazla yer almalı) */}
-              <div className="flex-grow flex flex-col justify-center">
-                <p className="text-xs text-gray-400 mb-0.5 font-medium flex-shrink-0">Cevap:</p>
-                <div className="text-base font-medium">
-                  <div className="prose prose-invert prose-sm prose-p:my-0.5 prose-headings:mt-1 prose-headings:mb-0.5 max-w-none">
-                    <ReactMarkdown>{flashcard.answer}</ReactMarkdown>
-                  </div>
+              {/* Orta kısım: Cevap - ana içerik, en önemli kısım */}
+              <div ref={contentRef} className="flex-1 relative" style={{overflow: 'hidden', textOverflow: 'ellipsis'}}>
+                <p className="text-xs text-gray-400 font-medium sticky top-0 mb-0.5">Cevap:</p>
+                
+                <div className="text-sm font-medium" style={{
+                  maxHeight: 'calc(100% - 30px)',
+                  display: '-webkit-box',
+                  WebkitLineClamp: 8,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis'
+                }}>
+                  {flashcard.answer}
                 </div>
                 
-                {/* Cevap için medya içerikleri */}
+                {/* Resimleri inline olarak göster, sığmıyorsa gösterme */}
                 {flashcard.hasMedia && flashcard.answerImageUrl && (
-                  <div id="answer-image" className="mt-1 flex justify-center flex-shrink-0">
+                  <div className="mt-1 flex justify-start" style={{maxHeight: '80px', overflow: 'hidden'}}>
                     <img 
-                      ref={(el) => {
-                        // Resim yüklendiğinde otomatik olarak ölçeklendirme
-                        if (el) {
-                          el.onload = () => {
-                            if (el.naturalHeight > 0) {
-                              const scale = Math.min(1, 120 / el.naturalHeight);
-                              el.style.transform = `scale(${scale})`;
-                              el.style.transformOrigin = 'top center';
-                            }
-                          };
-                        }
-                      }}
                       src={flashcard.answerImageUrl} 
-                      alt="Cevap resmi" 
-                      className="rounded object-contain"
-                      style={{maxHeight: '120px', maxWidth: '100%'}}
+                      alt=""
+                      style={{
+                        height: '60px',
+                        width: 'auto',
+                        maxWidth: '100%',
+                        objectFit: 'contain',
+                        objectPosition: 'left',
+                        borderRadius: '4px'
+                      }}
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
                     />
                   </div>
                 )}
-                
-                {flashcard.hasMedia && flashcard.answerLink && (
-                  <div className="mt-1 text-center flex-shrink-0">
-                    <a 
-                      href={flashcard.answerLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-300 hover:text-blue-100 hover:underline text-xs"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Kaynak
-                    </a>
-                  </div>
-                )}
               </div>
+              
+              {/* Alt kısım: Kaynak bağlantısı */}
+              {flashcard.hasMedia && flashcard.answerLink && (
+                <div className="flex-shrink-0 text-center mt-1">
+                  <span className="inline-block text-[10px] text-blue-300 hover:text-blue-400">
+                    Kaynak: {new URL(flashcard.answerLink).hostname}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         )}
