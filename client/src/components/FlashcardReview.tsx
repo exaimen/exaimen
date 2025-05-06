@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,9 @@ export default function FlashcardReview({
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const [contentScale, setContentScale] = useState(1);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
@@ -122,81 +125,113 @@ export default function FlashcardReview({
     }
   };
 
-  // Ekran yüksekliğini dinamik olarak ayarlamak için referans
+  // İçerik ölçeklendirme ve görünüm ayarları
   useEffect(() => {
-    const updateContentHeight = () => {
+    // İçerik boyut kontrolü ve kaydırma çubuğunu tamamen kaldırma
+    const checkContentOverflow = () => {
+      // İlgili DOM elementlerini seç
       const contentElement = document.getElementById('flashcard-content');
       const questionContent = document.getElementById('question-content');
       const answerContent = document.getElementById('answer-content');
       
+      // Değişken tanımları ve pencere bilgileri
+      const windowHeight = window.innerHeight;
+      const headerHeight = 48; // Toolbar'ın yüksekliği
+      const statsHeight = 36;  // İstatistik kısmının yüksekliği
+      const footerHeight = 60; // Butonların olduğu alt kısım 
+      const progressBarHeight = 4; // İlerleme çubuğu
+      const spaceBuffer = 30;  // Ekstra boşluk (daha yüksek değer)
+
+      // Önce temel viewport hesaplamalarını yap
       if (contentElement) {
-        const windowHeight = window.innerHeight;
-        const headerHeight = 48; // Toolbar'ın yüksekliği
-        const statsHeight = 36;  // İstatistik kısmının yüksekliği
-        const footerHeight = 60; // Butonların olduğu alt kısım 
-        const progressBarHeight = 4; // İlerleme çubuğu
-        const spaceBuffer = 24;  // Ekstra boşluk payı
-        
-        // Kullanılabilir içerik alanı hesaplama (daha agresif sınırlandırma)
+        // Kullanılabilir içerik alanı (daha fazla marj bırakarak)
         const availableHeight = windowHeight - headerHeight - statsHeight - footerHeight - progressBarHeight - spaceBuffer;
         
-        // Minimum yükseklik ayarla - mobil cihazlar için
-        const minHeight = Math.min(250, availableHeight);
-        const contentHeight = Math.max(minHeight, availableHeight);
+        // İçeriğin boyutu ayarla (maks 400 piksel, genelde 300-320 civarında olacak)
+        const maxContentHeight = Math.min(availableHeight, 400);
         
-        // İçerik alanı yüksekliğini ayarla
-        contentElement.style.height = `${contentHeight}px`;
+        // İçerik alanını sabitle
+        contentElement.style.height = `${maxContentHeight}px`;
         
-        // Metin ve içerik boyutunu da ekran boyutuna göre ayarla
+        // Fontları ve içerik boyutları dinamik olarak ölçeklendirme
+        let scale = 1.0;
+        if (windowHeight < 600) {
+          scale = 0.85; // Küçük ekranlarda daha küçük fontlar
+        } else if (windowHeight < 750) {
+          scale = 0.9; // Orta boy ekranlarda az küçült
+        }
+        
+        // Ölçeklendirmeyi global state'e kaydet ve DOM'a uygula
+        setContentScale(scale);
+        
+        // İçerikleri kontrol ve ölçeklendirme
         if (questionContent) {
-          // Soru içeriği için ölçeklendirme
-          if (windowHeight < 600) {
-            questionContent.classList.add('scale-90');
-          } else {
-            questionContent.classList.remove('scale-90');
-          }
+          questionContent.style.transform = `scale(${scale})`;
+          questionContent.style.maxHeight = `${maxContentHeight * 0.9}px`;
         }
         
         if (answerContent) {
-          // Cevap içeriği için ölçeklendirme
-          if (windowHeight < 600) {
-            answerContent.classList.add('scale-90');
-          } else {
-            answerContent.classList.remove('scale-90');
-          }
+          answerContent.style.transform = `scale(${scale})`;
+          answerContent.style.maxHeight = `${maxContentHeight * 0.9}px`;
         }
         
-        // Resimlerin maksimum yüksekliklerini dinamik ayarla
-        const questionImage = document.querySelector('#question-image img') as HTMLElement;
-        const answerImage = document.querySelector('#answer-image img') as HTMLElement;
+        // Resimlerin maksimum boyutlarını ekran boyutuna göre ayarla
+        // Ekran boyutu küçüldükçe resim maksimum yüksekliği de azalır
+        const imageMaxHeight = Math.min(maxContentHeight * 0.35, 150);
+        const smallImageMaxHeight = Math.min(maxContentHeight * 0.15, 80);
         
-        if (questionImage) {
-          // Ekran küçükse resmi daha küçük göster
-          if (windowHeight < 700) {
-            questionImage.style.maxHeight = '120px';
-          } else {
-            questionImage.style.maxHeight = '180px';
-          }
-        }
+        // Resimlerin maksimum yüksekliklerini ayarla
+        const questionImages = document.querySelectorAll('#question-image img') as NodeListOf<HTMLElement>;
+        const answerImages = document.querySelectorAll('#answer-image img') as NodeListOf<HTMLElement>;
         
-        if (answerImage) {
-          if (windowHeight < 700) {
-            answerImage.style.maxHeight = '120px';
-          } else {
-            answerImage.style.maxHeight = '180px';
+        // Tüm soru resimlerini güncelle
+        questionImages.forEach(img => {
+          img.style.maxHeight = `${imageMaxHeight}px`;
+        });
+        
+        // Cevap görünümündeki küçültülmüş soru resimlerini güncelle
+        const smallQuestionImages = document.querySelectorAll('#small-question-image img') as NodeListOf<HTMLElement>;
+        smallQuestionImages.forEach(img => {
+          img.style.maxHeight = `${smallImageMaxHeight}px`;
+        });
+        
+        // Cevap resimlerini güncelle
+        answerImages.forEach(img => {
+          img.style.maxHeight = `${imageMaxHeight}px`;
+        });
+        
+        // Gizli element yöntemiyle içerik taşmasını algılama
+        if (isFlipped && answerContent) {
+          // İçerik taşıyor mu kontrol et
+          const contentHeight = answerContent.scrollHeight;
+          const containerHeight = answerContent.clientHeight;
+          
+          // Eğer içerik taşıyorsa, scale değerini daha da düşür
+          if (contentHeight > containerHeight && scale > 0.75) {
+            const newScale = scale * 0.9;
+            answerContent.style.transform = `scale(${newScale})`;
           }
         }
       }
     };
     
-    // Sayfa yüklendiğinde ve pencere boyutu değiştiğinde yüksekliği güncelle
-    updateContentHeight();
-    window.addEventListener('resize', updateContentHeight);
+    // Sayfa yüklendiğinde çağrı yap
+    checkContentOverflow();
     
+    // windowResize olayını dinle
+    window.addEventListener('resize', checkContentOverflow);
+    
+    // Resimler yüklendiğinde tekrar hesapla
+    const images = document.querySelectorAll('img');
+    images.forEach(img => {
+      img.onload = checkContentOverflow;
+    });
+    
+    // Cleanup fonksiyonu
     return () => {
-      window.removeEventListener('resize', updateContentHeight);
+      window.removeEventListener('resize', checkContentOverflow);
     };
-  }, [isFlipped]); // isFlipped değiştiğinde de yüksekliği güncelle
+  }, [isFlipped, contentScale]); // isFlipped ve contentScale değiştiğinde tetikle
 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col min-h-[500px]">
@@ -295,25 +330,29 @@ export default function FlashcardReview({
             </div>
           </div>
         ) : (
-          // Cevap görünümü - Sabit görünüm, içerik otomatik boyutlanır
+          // Cevap görünümü - Sabit görünüm, içerik otomatik boyutlanır (kaydırma çubuğu olmayan versiyon)
           <div className="absolute inset-0 flex items-center justify-center p-4">
-            <div id="answer-content" className="transform-gpu w-full overflow-hidden transition-transform">
-              {/* Soru kısmı (küçültülmüş görünüm) */}
-              <div className="mb-3">
-                <p className="text-xs text-gray-400 mb-1 font-medium">Soru:</p>
-                <div className="text-sm font-medium">
-                  <div className="prose prose-invert prose-sm prose-p:my-1 prose-headings:mt-1 prose-headings:mb-1 max-w-none">
-                    <ReactMarkdown>{flashcard.question}</ReactMarkdown>
+            <div ref={contentRef} id="answer-content" className="transform-gpu w-full h-full transition-transform flex flex-col">
+              {/* Soru kısmı (daha da küçültülmüş görünüm - kaydırma çubuğu yok) */}
+              <div className="mb-2 flex-shrink-0">
+                <p className="text-xs text-gray-400 mb-0.5 font-medium">Soru:</p>
+                <div className="text-sm font-medium line-clamp-2">
+                  <div className="prose prose-invert prose-sm prose-p:my-0.5 prose-headings:m-0 max-w-none">
+                    <ReactMarkdown>
+                      {flashcard.question.length > 100 
+                        ? flashcard.question.substring(0, 100) + '...' 
+                        : flashcard.question}
+                    </ReactMarkdown>
                   </div>
                 </div>
                 
-                {/* Soru için medya içerikleri - Boyutu küçültülmüş */}
+                {/* Soru için medya içerikleri - Çok daha küçük ölçekte */}
                 {flashcard.hasMedia && flashcard.questionImageUrl && (
-                  <div className="mt-1 flex justify-center">
+                  <div id="small-question-image" className="mt-1 flex justify-center">
                     <img 
                       src={flashcard.questionImageUrl} 
                       alt="Soru resmi" 
-                      className="max-h-16 max-w-full rounded object-contain"
+                      className="max-h-12 max-w-full rounded object-contain"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -322,24 +361,37 @@ export default function FlashcardReview({
                 )}
               </div>
               
-              <div className="h-px bg-gray-700 my-2"></div>
+              <div className="h-px bg-gray-700 my-1 flex-shrink-0"></div>
               
-              {/* Cevap kısmı (ana içerik) */}
-              <div className="mt-3">
-                <p className="text-xs text-gray-400 mb-1 font-medium">Cevap:</p>
+              {/* Cevap kısmı (önemli, diğerlerinden daha fazla yer almalı) */}
+              <div className="flex-grow flex flex-col justify-center">
+                <p className="text-xs text-gray-400 mb-0.5 font-medium flex-shrink-0">Cevap:</p>
                 <div className="text-base font-medium">
-                  <div className="prose prose-invert prose-sm prose-p:my-1 prose-headings:mt-2 prose-headings:mb-1 max-w-none">
+                  <div className="prose prose-invert prose-sm prose-p:my-0.5 prose-headings:mt-1 prose-headings:mb-0.5 max-w-none">
                     <ReactMarkdown>{flashcard.answer}</ReactMarkdown>
                   </div>
                 </div>
                 
                 {/* Cevap için medya içerikleri */}
                 {flashcard.hasMedia && flashcard.answerImageUrl && (
-                  <div id="answer-image" className="mt-2 flex justify-center">
+                  <div id="answer-image" className="mt-1 flex justify-center flex-shrink-0">
                     <img 
+                      ref={(el) => {
+                        // Resim yüklendiğinde otomatik olarak ölçeklendirme
+                        if (el) {
+                          el.onload = () => {
+                            if (el.naturalHeight > 0) {
+                              const scale = Math.min(1, 120 / el.naturalHeight);
+                              el.style.transform = `scale(${scale})`;
+                              el.style.transformOrigin = 'top center';
+                            }
+                          };
+                        }
+                      }}
                       src={flashcard.answerImageUrl} 
                       alt="Cevap resmi" 
-                      className="max-w-full rounded object-contain"
+                      className="rounded object-contain"
+                      style={{maxHeight: '120px', maxWidth: '100%'}}
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -348,7 +400,7 @@ export default function FlashcardReview({
                 )}
                 
                 {flashcard.hasMedia && flashcard.answerLink && (
-                  <div className="mt-1 text-center">
+                  <div className="mt-1 text-center flex-shrink-0">
                     <a 
                       href={flashcard.answerLink}
                       target="_blank"
