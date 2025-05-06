@@ -212,229 +212,171 @@ export default function FlashcardReview({
   }, [isFlipped]); // Sadece kartın ön/arka yüzü değiştiğinde çalışsın
 
 return (
-    <div className="w-full max-w-lg mx-auto flex flex-col relative" 
-         style={{
-            height: "fit-content", 
-            maxHeight: "90vh", 
-            overflow: "hidden",
-            border: "1px solid rgba(30, 41, 59, 0.25)",
-            borderRadius: "8px"
-         }}>
-      {/* Toolbar - daha kompakt */}
-      <div className="bg-gray-800 text-white flex items-center justify-between p-1 px-3 border-b border-gray-700 flex-shrink-0" style={{height: '36px'}}>
-        <div className="flex items-center gap-1">
-          <button className="p-1 hover:bg-gray-700 rounded">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <span className="text-sm font-medium">Çalışma Oturumu</span>
+    <div className="w-full max-w-xl mx-auto" style={{
+      overflow: 'hidden', 
+      borderRadius: '8px',
+      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
+    }}>
+      {/* Başlık ve üst bilgiler - Tek parça halinde */}
+      <div className="bg-gray-800 text-white p-2 border-b border-gray-700">
+        <div className="flex justify-between items-center mb-1">
+          <h3 className="text-base font-semibold">SM2 Tekrar Çalışması</h3>
+          <div className="bg-emerald-500 text-white text-xs font-medium px-2 py-0.5 rounded">Oturum Modu</div>
         </div>
-        <div className="flex items-center gap-1">
-          <button className="p-1 hover:bg-gray-700 rounded">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
-          </button>
+        
+        <div className="flex justify-between items-center text-xs mb-1">
+          <div className="flex items-center gap-1">
+            <span>Kart {flashcard.id || 1}/5</span>
+            <span className="mx-1">•</span>
+            <span className="text-gray-300">{flashcard.topic?.name || "İblis"}</span>
+          </div>
         </div>
-      </div>
-      
-      {/* İstatistikler - daha kompakt */}
-      <div className="px-3 py-1 bg-gray-100 border-b border-gray-300 flex justify-between items-center text-xs flex-shrink-0" style={{height: '24px'}}>
-        <div className="flex items-center gap-2">
-          {Object.keys(difficultyHistory).length > 0 ? (
-            <>
-              <span className="text-red-800 font-medium">Zor: {
-                Object.values(difficultyHistory).filter(history => 
-                  history.length > 0 && history[history.length - 1] === "hard"
-                ).length
-              }</span>
-              <span className="text-yellow-800 font-medium">Orta: {
-                Object.values(difficultyHistory).filter(history => 
-                  history.length > 0 && history[history.length - 1] === "medium"
-                ).length
-              }</span>
-              <span className="text-green-800 font-medium">Kolay: {
-                Object.values(difficultyHistory).filter(history => 
-                  history.length > 0 && history[history.length - 1] === "easy"
-                ).length
-              }</span>
-            </>
-          ) : (
-            <>
-              <span className="text-red-800 font-medium">Zor: 0</span>
-              <span className="text-yellow-800 font-medium">Orta: 0</span>
-              <span className="text-green-800 font-medium">Kolay: 0</span>
-            </>
-          )}
+        
+        {/* Kart istatistikleri */}
+        <div className="grid grid-cols-3 gap-2 mb-1 text-center">
+          <div className="bg-gray-700 rounded p-1 text-xs">
+            <div className="text-gray-300 text-[10px]">Toplam Kart</div>
+            <div className="font-semibold">5</div>
+          </div>
+          <div className="bg-gray-700 rounded p-1 text-xs">
+            <div className="text-gray-300 text-[10px]">Çalışılan</div>
+            <div className="font-semibold">0</div>
+          </div>
+          <div className="bg-gray-700 rounded p-1 text-xs">
+            <div className="text-gray-300 text-[10px]">Kalan</div>
+            <div className="font-semibold">5</div>
+          </div>
         </div>
-        <div className="text-gray-600 font-medium">
-          {sessionMode ? "Oturum Modu" : "Normal Mod"}
+        
+        {/* SM2 Algoritma bilgisi - Çok kompakt */}
+        <div className="text-[10px] bg-gray-700 p-1 rounded text-gray-300 mb-1">
+          <div className="font-semibold text-white text-[11px] mb-0.5">SM2 Spaced Repetition</div>
+          <div className="flex items-start mb-0.5">
+            <div className="text-green-400 mr-1">•</div>
+            <div>Kolay → İlk seferde doğru → Tamamlandı</div>
+          </div>
+          <div className="flex items-start mb-0.5">
+            <div className="text-yellow-400 mr-1">•</div>
+            <div>Orta → 1-2 kez yanlış → Kısa sürede tekrar</div>
+          </div>
+          <div className="flex items-start">
+            <div className="text-red-400 mr-1">•</div>
+            <div>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</div>
+          </div>
         </div>
       </div>
       
-      {/* Kart içeriği - DAHA KOMPAKT! */}
-      <div id="flashcard-content" className="bg-gray-900 text-white w-full relative flex-shrink-0" 
+      {/* Kart içeriği - Cevabı göster butonunu da içerir */}
+      <div className="bg-gray-900 text-white relative"
            style={{
-             height: '190px',   // Önceki: 240px, yeni daha kompakt: 190px
-             maxHeight: '190px',
-             minHeight: '190px',
+             minHeight: '180px',
+             maxHeight: '180px',
              overflow: 'hidden'
            }}>
         {!isFlipped ? (
-          // Soru görünümü - Tamamen ortalanmış
-          <div className="absolute inset-0 flex items-center justify-center p-3">
-            <div id="question-content" className="w-full h-full flex flex-col items-center justify-center text-center">
-              <div className="mb-2 text-lg font-medium">
-                <div className="prose prose-invert prose-headings:mt-1 prose-headings:mb-1 prose-p:my-0.5 max-w-none line-clamp-5">
+          // Soru görünümü - Cevabı göster butonu ile birlikte
+          <div className="flex flex-col h-full">
+            {/* Soru içeriği */}
+            <div className="flex-grow flex items-center justify-center p-3 text-center">
+              <div id="question-content" className="w-full">
+                <div className="prose prose-invert prose-sm max-w-none line-clamp-4 mb-2">
                   <ReactMarkdown>{flashcard.question}</ReactMarkdown>
                 </div>
-              </div>
-              
-              {/* Soru için medya içerikleri - daha küçük boyutlu */}
-              {flashcard.hasMedia && flashcard.questionImageUrl && (
-                <div className="w-full flex justify-center mb-2">
-                  <img 
-                    src={flashcard.questionImageUrl} 
-                    alt="Soru görseli" 
-                    className="rounded object-contain"
-                    style={{
-                      maxHeight: '80px',
-                      maxWidth: '80%',
-                      display: 'block',
-                      margin: '0 auto'
-                    }}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                </div>
-              )}
-              
-              {flashcard.hasMedia && flashcard.questionLink && (
-                <a 
-                  href={flashcard.questionLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-300 hover:text-blue-100 hover:underline text-xs"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  Kaynak
-                </a>
-              )}
-            </div>
-          </div>
-        ) : (
-          // Cevap görünümü - Kompakt ve temiz
-          <div className="absolute inset-0 flex items-stretch p-0">
-            <div ref={cardRef} className="w-full p-3 flex flex-col" style={{overflow: 'hidden'}}>
-              {/* Üst kısım: Çok daha kompakt soru özeti */}
-              <div className="flex-none" style={{height: '20px', overflow: 'hidden'}}>
-                <div className="text-xs line-clamp-1 opacity-70">
-                  <span className="text-xs text-gray-400 font-medium">Soru:</span> {
-                    flashcard.question.length > 60 
-                    ? flashcard.question.substring(0, 60) + '...' 
-                    : flashcard.question
-                  }
-                </div>
-              </div>
-              
-              <div className="h-px bg-gray-700 w-full my-1"></div>
-              
-              {/* Orta kısım: Cevap (ana içerik) */}
-              <div className="flex-1 overflow-hidden flex flex-col">
-                {/* Cevap başlığı */}
-                <p className="text-xs text-gray-400 mb-1 flex-none">Cevap:</p>
                 
-                {/* Cevap metni - yüksekliği sınırlı */}
-                <div className="text-center flex-1 overflow-hidden">
-                  <div className="text-base font-medium line-clamp-5">
-                    {flashcard.answer}
-                  </div>
-                </div>
-                
-                {/* Cevap resmi (kompakt) */}
-                {flashcard.hasMedia && flashcard.answerImageUrl && (
-                  <div className="mt-1 flex-none" style={{height: '50px', textAlign: 'center'}}>
+                {/* Soru resmi - varsa */}
+                {flashcard.hasMedia && flashcard.questionImageUrl && (
+                  <div className="flex justify-center mb-2">
                     <img 
-                      src={flashcard.answerImageUrl} 
-                      alt="Cevap görseli"
-                      style={{
-                        maxHeight: '50px',
-                        maxWidth: '80%',
-                        display: 'block',
-                        margin: '0 auto',
-                        objectFit: 'contain',
-                        borderRadius: '4px'
-                      }}
+                      src={flashcard.questionImageUrl} 
+                      alt="" 
+                      className="rounded object-contain"
+                      style={{maxHeight: '60px'}}
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
                     />
                   </div>
                 )}
-                
-                {/* Kaynak link */}
-                {flashcard.hasMedia && flashcard.answerLink && (
-                  <div className="text-center mt-1 flex-none">
-                    <span className="inline-block text-[10px] text-blue-300">
-                      Kaynak: {new URL(flashcard.answerLink).hostname}
-                    </span>
-                  </div>
-                )}
               </div>
+            </div>
+            
+            {/* Cevabı göster butonu - İçerik alanının altında sabit */}
+            <div className="p-2 border-t border-gray-800 bg-gray-800/80">
+              <button 
+                className="w-full py-1.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded transition-colors"
+                onClick={handleFlip}
+              >
+                Cevabı Göster
+              </button>
+            </div>
+          </div>
+        ) : (
+          // Cevap görünümü - Butonlarla birlikte
+          <div className="flex flex-col h-full">
+            {/* Soru & Cevap içeriği */}
+            <div className="flex-grow p-2 overflow-hidden">
+              <div ref={cardRef} className="h-full flex flex-col">
+                {/* Soru özeti - mini */}
+                <div className="flex-shrink-0 text-[10px] text-gray-400 line-clamp-1 mb-1">
+                  <span className="font-medium">Soru:</span> {flashcard.question}
+                </div>
+                
+                {/* Ayırıcı çizgi */}
+                <div className="h-px bg-gray-700 w-full mb-1"></div>
+                
+                {/* Cevap metni */}
+                <div className="flex-grow overflow-hidden">
+                  <div className="text-[11px] text-gray-400 font-medium mb-0.5">Cevap:</div>
+                  <div className="text-sm text-center line-clamp-3">{flashcard.answer}</div>
+                  
+                  {/* Cevap resmi - varsa */}
+                  {flashcard.hasMedia && flashcard.answerImageUrl && (
+                    <div className="mt-1 flex justify-center">
+                      <img 
+                        src={flashcard.answerImageUrl} 
+                        alt="" 
+                        className="rounded object-contain"
+                        style={{maxHeight: '40px'}}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            
+            {/* Zorluk butonları - İçerik alanının altında sabit */}
+            <div className="grid grid-cols-3 text-center border-t border-gray-800 bg-gray-800/80">
+              <button 
+                disabled={isReviewing}
+                onClick={() => handleReview("hard")}
+                className="py-1.5 bg-red-700 hover:bg-red-600 text-white transition-colors disabled:opacity-50"
+              >
+                <div className="text-xs font-semibold">ZOR</div>
+              </button>
+              <button 
+                disabled={isReviewing}
+                onClick={() => handleReview("medium")}
+                className="py-1.5 bg-yellow-600 hover:bg-yellow-500 text-white transition-colors disabled:opacity-50"
+              >
+                <div className="text-xs font-semibold">ORTA</div>
+              </button>
+              <button 
+                disabled={isReviewing}
+                onClick={() => handleReview("easy")}
+                className="py-1.5 bg-green-700 hover:bg-green-600 text-white transition-colors disabled:opacity-50"
+              >
+                <div className="text-xs font-semibold">KOLAY</div>
+              </button>
             </div>
           </div>
         )}
       </div>
-      
-      {/* Alt kısım butonlar - daha kompakt */}
-      <div className="bg-gray-800 border-t border-gray-700 flex-shrink-0" style={{height: '48px'}}>
-        {!isFlipped ? (
-          // Cevabı göster butonu
-          <div className="h-full p-1.5 flex items-center justify-center">
-            <button 
-              className="w-full py-1.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded transition-colors"
-              onClick={handleFlip}
-            >
-              Cevabı Göster
-            </button>
-          </div>
-        ) : (
-          // Zorluk butonları (kompakt)
-          <div className="grid grid-cols-3 gap-px h-full">
-            <button 
-              disabled={isReviewing}
-              onClick={() => handleReview("hard")}
-              className="h-full bg-red-700 hover:bg-red-600 text-white border-none transition-colors disabled:opacity-50"
-            >
-              <div className="flex flex-col items-center justify-center">
-                <span className="font-bold text-sm">ZOR</span>
-                <span className="text-xs text-gray-300">{sessionMode ? "1d" : "<1d"}</span>
-              </div>
-            </button>
-            <button 
-              disabled={isReviewing}
-              onClick={() => handleReview("medium")}
-              className="h-full bg-yellow-600 hover:bg-yellow-500 text-white border-none transition-colors disabled:opacity-50"
-            >
-              <div className="flex flex-col items-center justify-center">
-                <span className="font-bold text-sm">ORTA</span>
-                <span className="text-xs text-gray-300">{sessionMode ? "5d" : "10d"}</span>
-              </div>
-            </button>
-            <button 
-              disabled={isReviewing}
-              onClick={() => handleReview("easy")}
-              className="h-full bg-green-700 hover:bg-green-600 text-white border-none transition-colors disabled:opacity-50"
-            >
-              <div className="flex flex-col items-center justify-center">
-                <span className="font-bold text-sm">KOLAY</span>
-                <span className="text-xs text-gray-300">{sessionMode ? "30d" : "4g"}</span>
-              </div>
-            </button>
-          </div>
-        )}
-      </div>
-      
+
       {/* İlerleme çubuğu */}
-      <div className="h-1 bg-blue-500 flex-shrink-0"></div>
+      <div className="h-1 bg-blue-500"></div>
     </div>
   );
 }
