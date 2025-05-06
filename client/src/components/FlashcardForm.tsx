@@ -173,17 +173,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
           ? "Flashcard başarıyla güncellendi!" 
           : "Flashcard başarıyla oluşturuldu!",
       });
-      // İmmediately refresh to ensure UI updates
+      // Tek bir yenileme işlemi yap - birden fazla yenileme istemek performans sorunlarına neden olur
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
       
-      // 250ms sonra tekrar forceRefresh, ağ gecikmesine karşı önlem
-      forceRefresh();
-      
-      // Tam güvenlik için 500ms sonra bir daha yenileme
-      setTimeout(() => {
-        forceRefresh();
-      }, 500);
+      // Form kapatılmadan önce içeriği temizle
       resetForm();
       onClose();
     },

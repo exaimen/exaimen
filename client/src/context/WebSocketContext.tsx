@@ -133,33 +133,27 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     }
   }, [handleMessage]);
 
-  // Function to refresh all flashcard data - daha hızlı
+  // Function to refresh data (optimize edildi)
   const forceRefresh = useCallback(() => {
-    console.log('Veriler hızla yenileniyor...');
+    console.log('Veriler yenileniyor...');
     
     // Mevcut timeout'u temizle
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
     
-    // Tüm önbelleği geçersiz kıl ve hemen yenile
-    // Promise.all ile tüm sorguları paralel olarak çalıştır
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] }),
-      queryClient.invalidateQueries({ queryKey: ['/api/topics'] }),
-      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] })
-    ]).then(() => {
-      // Paralel fetch işlemleri - 3 sorgu da aynı anda yürütülecek
-      return Promise.all([
-        queryClient.refetchQueries({ queryKey: ['/api/flashcards'] }),
-        queryClient.refetchQueries({ queryKey: ['/api/topics'] }),
-        queryClient.refetchQueries({ queryKey: ['/api/stats/difficulty'] })
-      ]);
-    }).catch(err => {
-      console.error('Veri yenileme hatası:', err);
-    });
+    // Sadece flashcard verilerini yenile, diğer istekleri azalt
+    // Performans optimizasyonu için tüm API'leri çağırmıyoruz
+    queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
     
-    // Performans için ek bir yenileme isteği göndermeyelim
+    // İstatistik verilerini daha az sıklıkla yenile
+    if (Math.random() < 0.25) { // %25 ihtimalle diğer verileri de yenile
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
+    }
+    
+    // Fazladan yenileme yapmıyoruz - tek bir yenileme yeterli
   }, [queryClient]);
 
   // Function to send a message to the WebSocket server
@@ -194,18 +188,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     connectWebSocket();
     
-    // Beş saniyede bir veri yenileme
+    // 10 saniyede bir veri yenileme (intervali uzattık)
     const intervalId = setInterval(() => {
-      // Zorluk istatistiklerini düzenli aralıklarla güncelle
+      // Zorluk istatistiklerini sadece bir kez güncelle - refetch yapmıyoruz
       queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-      queryClient.refetchQueries({ queryKey: ['/api/stats/difficulty'] });
       
       // WebSocket bağlantısı kesilirse yeniden bağlan
       if (socketRef.current?.readyState !== WebSocket.OPEN) {
         console.log('Periyodik kontrol: WebSocket bağlantısı kesilmiş, yeniden bağlanıyor...');
         connectWebSocket();
       }
-    }, 5000);
+    }, 10000); // 5000 -> 10000 olarak değiştirildi
     
     // Sayfa yeniden yüklendiğinde veya odağa geldiğinde de yeniden bağlanmaya çalış
     const handleFocus = () => {
