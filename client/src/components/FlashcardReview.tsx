@@ -211,8 +211,12 @@ export default function FlashcardReview({
     };
   }, [isFlipped]); // Sadece kartın ön/arka yüzü değiştiğinde çalışsın
 
-  return (
-    <div className="w-full max-w-2xl mx-auto flex flex-col" style={{height: 'auto', maxHeight: '90vh', overflow: 'hidden'}}>
+return (
+    <div className="w-full max-w-2xl mx-auto flex flex-col" style={{
+      height: "367px", // Toplam sabit yükseklik (40 + 30 + 240 + 56 + 1 = 367px)
+      maxHeight: "367px",
+      overflow: "hidden"
+    }}>
       {/* Toolbar - sabit yükseklikte */}
       <div className="bg-gray-800 text-white flex items-center justify-between p-2 px-4 border-b border-gray-700 flex-shrink-0" style={{height: '40px'}}>
         <div className="flex items-center gap-2">
@@ -262,97 +266,95 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* Kart içeriği - Auto yükseklik, esnek ama maksimum boyutlu */}
-      <div id="flashcard-content" className="bg-gray-900 text-white w-full relative flex-grow" 
+      {/* Kart içeriği - MUTLAK sabit yükseklikte, içerik-buton hep görünür */}
+      <div id="flashcard-content" className="bg-gray-900 text-white w-full relative flex-shrink-0" 
            style={{
-             height: '240px', 
-             maxHeight: '240px', 
+             height: '240px',
+             maxHeight: '240px',
              minHeight: '240px',
              overflow: 'hidden'
            }}>
         {!isFlipped ? (
-          // Soru görünümü - Kaydırma çubuğu yok, içerik otomatik ölçeklendirilir
-          <div className="absolute inset-0 flex items-center justify-center p-4">
-            <div id="question-content" className="transform-gpu w-full flex flex-col items-center justify-center transition-transform">
-              <div className="text-center w-full flex flex-col items-center">
-                <div className="text-xl font-medium mb-2 max-w-full">
-                  <div className="prose prose-invert prose-headings:mt-1 prose-headings:mb-1 prose-p:my-1 max-w-none">
-                    <ReactMarkdown>{flashcard.question}</ReactMarkdown>
-                  </div>
+          // Soru görünümü - Tamamen ortalanmış ve temiz
+          <div className="absolute inset-0 flex items-center justify-center p-3">
+            <div id="question-content" className="w-full h-full flex flex-col items-center justify-center text-center">
+              <div className="mb-2 text-xl font-medium">
+                <div className="prose prose-invert prose-headings:mt-1 prose-headings:mb-1 prose-p:my-0.5 max-w-none line-clamp-6">
+                  <ReactMarkdown>{flashcard.question}</ReactMarkdown>
                 </div>
-                
-                {/* Soru için medya içerikleri - Sabit yükseklikte */}
-                {flashcard.hasMedia && (
-                  <div className="flex flex-col items-center space-y-1 mt-2">
-                    {flashcard.questionImageUrl && (
-                      <div id="question-image" className="w-full flex justify-center">
-                        <img 
-                          src={flashcard.questionImageUrl} 
-                          alt="Soru resmi" 
-                          className="rounded object-contain"
-                          style={{maxHeight: '100px', maxWidth: '100%'}}
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    )}
-                    
-                    {flashcard.questionLink && (
-                      <a 
-                        href={flashcard.questionLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-300 hover:text-blue-100 hover:underline text-xs"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        Kaynak
-                      </a>
-                    )}
-                  </div>
-                )}
               </div>
+              
+              {/* Soru için medya içerikleri - Minimal ve sınırlı boyutlu */}
+              {flashcard.hasMedia && flashcard.questionImageUrl && (
+                <div className="w-full flex justify-center mb-2">
+                  <img 
+                    src={flashcard.questionImageUrl} 
+                    alt="Soru görseli" 
+                    className="rounded object-contain"
+                    style={{
+                      maxHeight: '120px',
+                      maxWidth: '90%',
+                      display: 'block',
+                      margin: '0 auto'
+                    }}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+              )}
+              
+              {flashcard.hasMedia && flashcard.questionLink && (
+                <a 
+                  href={flashcard.questionLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-300 hover:text-blue-100 hover:underline text-xs"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Kaynak
+                </a>
+              )}
             </div>
           </div>
         ) : (
-          // Cevap görünümü - Kompakt boyutlu, sabit yerleşim
-          <div className="absolute inset-0 flex items-center justify-center p-0">
-            <div ref={cardRef} className="w-full h-full flex flex-col py-2 px-3" style={{overflow: 'hidden'}}>
-              {/* Üst kısım: Soru özeti - minimal boyutlu */}
-              <div className="flex-shrink-0 mb-1" style={{height: '40px', overflow: 'hidden'}}>
-                <p className="text-xs text-gray-400 font-medium mb-0.5">Soru:</p>
-                <div className="text-xs line-clamp-2 font-medium">
+          // Cevap görünümü - Net ve temiz yerleşim
+          <div className="absolute inset-0 flex items-stretch p-0">
+            <div ref={cardRef} className="w-full p-3 flex flex-col" style={{overflow: 'hidden'}}>
+              {/* Üst kısım: Soru özeti */}
+              <div className="flex-none" style={{maxHeight: '40px', overflow: 'hidden'}}>
+                <p className="text-xs text-gray-400 mb-0.5 font-medium">Soru:</p>
+                <div className="text-xs line-clamp-1">
                   {flashcard.question.length > 80 
                     ? flashcard.question.substring(0, 80) + '...' 
                     : flashcard.question}
                 </div>
-                <div className="h-px bg-gray-700 w-full mt-1"></div>
+                <div className="h-px bg-gray-700 w-full my-1"></div>
               </div>
               
-              {/* Orta kısım: Cevap - otomatik boyutlu */}
-              <div ref={contentRef} className="flex-1" style={{overflow: 'hidden', maxHeight: '160px'}}>
-                <p className="text-xs text-gray-400 font-medium mb-0.5">Cevap:</p>
+              {/* Orta kısım: Cevap (ana içerik) */}
+              <div className="flex-1 overflow-hidden flex flex-col">
+                {/* Cevap başlığı */}
+                <p className="text-xs text-gray-400 font-medium mb-1 flex-none">Cevap:</p>
                 
-                <div className="text-sm font-medium" style={{
-                  maxHeight: '140px',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 6,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis'
-                }}>
-                  {flashcard.answer}
+                {/* Cevap metni - yüksekliği sınırlı */}
+                <div className="text-center flex-1 overflow-hidden">
+                  <div className="text-base font-medium line-clamp-5">
+                    {flashcard.answer}
+                  </div>
                 </div>
                 
-                {/* Cevap resmi varsa göster */}
+                {/* Cevap resmi */}
                 {flashcard.hasMedia && flashcard.answerImageUrl && (
-                  <div className="mt-1 flex justify-center" style={{maxHeight: '70px', overflow: 'hidden'}}>
+                  <div className="mt-2 flex-none" style={{height: '60px', textAlign: 'center'}}>
                     <img 
                       src={flashcard.answerImageUrl} 
-                      alt=""
+                      alt="Cevap görseli"
                       style={{
-                        maxHeight: '70px',
-                        maxWidth: '100%',
+                        maxHeight: '60px',
+                        maxWidth: '90%',
+                        display: 'block',
+                        margin: '0 auto',
                         objectFit: 'contain',
                         borderRadius: '4px'
                       }}
@@ -362,16 +364,16 @@ export default function FlashcardReview({
                     />
                   </div>
                 )}
+                
+                {/* Kaynak link */}
+                {flashcard.hasMedia && flashcard.answerLink && (
+                  <div className="text-center mt-1 flex-none">
+                    <span className="inline-block text-[10px] text-blue-300">
+                      Kaynak: {new URL(flashcard.answerLink).hostname}
+                    </span>
+                  </div>
+                )}
               </div>
-              
-              {/* Kaynak bağlantısı - varsa göster */}
-              {flashcard.hasMedia && flashcard.answerLink && (
-                <div className="flex-shrink-0 text-center mt-1" style={{height: '16px'}}>
-                  <span className="inline-block text-[10px] text-blue-300">
-                    Kaynak: {new URL(flashcard.answerLink).hostname}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
         )}
@@ -380,7 +382,7 @@ export default function FlashcardReview({
       {/* Alt kısım butonlar - sabit yükseklikte */}
       <div className="bg-gray-800 border-t border-gray-700 flex-shrink-0" style={{height: '56px'}}>
         {!isFlipped ? (
-          // Cevabı göster butonu - sabit yükseklikte
+          // Cevabı göster butonu
           <div className="h-full p-2 flex items-center justify-center">
             <button 
               className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded transition-colors"
@@ -390,7 +392,7 @@ export default function FlashcardReview({
             </button>
           </div>
         ) : (
-          // Zorluk derecelendirme butonları - sabit yükseklikte
+          // Zorluk butonları
           <div className="grid grid-cols-3 gap-px h-full">
             <button 
               disabled={isReviewing}
