@@ -126,22 +126,66 @@ export default function FlashcardReview({
   useEffect(() => {
     const updateContentHeight = () => {
       const contentElement = document.getElementById('flashcard-content');
+      const questionContent = document.getElementById('question-content');
+      const answerContent = document.getElementById('answer-content');
+      
       if (contentElement) {
         const windowHeight = window.innerHeight;
         const headerHeight = 48; // Toolbar'ın yüksekliği
         const statsHeight = 36;  // İstatistik kısmının yüksekliği
         const footerHeight = 60; // Butonların olduğu alt kısım 
         const progressBarHeight = 4; // İlerleme çubuğu
+        const spaceBuffer = 24;  // Ekstra boşluk payı
         
-        // Kullanılabilir içerik alanı hesaplama
-        const availableHeight = windowHeight - headerHeight - statsHeight - footerHeight - progressBarHeight;
+        // Kullanılabilir içerik alanı hesaplama (daha agresif sınırlandırma)
+        const availableHeight = windowHeight - headerHeight - statsHeight - footerHeight - progressBarHeight - spaceBuffer;
         
-        // Minimum ve maksimum değerler belirleyerek aşırı küçük veya büyük olmasını engelle
-        const minHeight = 300;
-        const maxHeight = 600;
-        const contentHeight = Math.max(minHeight, Math.min(availableHeight, maxHeight));
+        // Minimum yükseklik ayarla - mobil cihazlar için
+        const minHeight = Math.min(250, availableHeight);
+        const contentHeight = Math.max(minHeight, availableHeight);
         
+        // İçerik alanı yüksekliğini ayarla
         contentElement.style.height = `${contentHeight}px`;
+        
+        // Metin ve içerik boyutunu da ekran boyutuna göre ayarla
+        if (questionContent) {
+          // Soru içeriği için ölçeklendirme
+          if (windowHeight < 600) {
+            questionContent.classList.add('scale-90');
+          } else {
+            questionContent.classList.remove('scale-90');
+          }
+        }
+        
+        if (answerContent) {
+          // Cevap içeriği için ölçeklendirme
+          if (windowHeight < 600) {
+            answerContent.classList.add('scale-90');
+          } else {
+            answerContent.classList.remove('scale-90');
+          }
+        }
+        
+        // Resimlerin maksimum yüksekliklerini dinamik ayarla
+        const questionImage = document.querySelector('#question-image img') as HTMLElement;
+        const answerImage = document.querySelector('#answer-image img') as HTMLElement;
+        
+        if (questionImage) {
+          // Ekran küçükse resmi daha küçük göster
+          if (windowHeight < 700) {
+            questionImage.style.maxHeight = '120px';
+          } else {
+            questionImage.style.maxHeight = '180px';
+          }
+        }
+        
+        if (answerImage) {
+          if (windowHeight < 700) {
+            answerImage.style.maxHeight = '120px';
+          } else {
+            answerImage.style.maxHeight = '180px';
+          }
+        }
       }
     };
     
@@ -205,28 +249,28 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* Kart içeriği - Sabit yükseklik ve otomatik boyutlandırma */}
+      {/* Kart içeriği - Sabit yükseklik ve otomatik boyutlandırma - Kaydırma çubuğu YOK */}
       <div id="flashcard-content" className="bg-gray-900 text-white w-full relative overflow-hidden">
         {!isFlipped ? (
-          // Soru görünümü
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
-            <div className="w-full max-w-full mx-auto overflow-auto h-full flex flex-col items-center justify-center">
-              <div className="text-center w-full">
-                <div className="text-2xl font-medium mb-4">
-                  <div className="prose prose-invert max-w-none">
+          // Soru görünümü - Kaydırma çubuğu yok, içerik otomatik ölçeklendirilir
+          <div className="absolute inset-0 flex items-center justify-center p-4">
+            <div id="question-content" className="transform-gpu w-full flex flex-col items-center justify-center transition-transform">
+              <div className="text-center w-full flex flex-col items-center">
+                <div className="text-xl font-medium mb-3 max-w-full">
+                  <div className="prose prose-invert prose-headings:mt-2 prose-headings:mb-2 prose-p:my-1 max-w-none">
                     <ReactMarkdown>{flashcard.question}</ReactMarkdown>
                   </div>
                 </div>
                 
-                {/* Soru için medya içerikleri - Boyut sınırlandırılmış */}
+                {/* Soru için medya içerikleri - Dinamik olarak ölçeklendirilmiş */}
                 {flashcard.hasMedia && (
-                  <div className="flex flex-col items-center space-y-2 my-4">
+                  <div className="flex flex-col items-center space-y-1 my-3">
                     {flashcard.questionImageUrl && (
-                      <div className="w-full flex justify-center">
+                      <div id="question-image" className="w-full flex justify-center">
                         <img 
                           src={flashcard.questionImageUrl} 
                           alt="Soru resmi" 
-                          className="max-h-48 max-w-full rounded object-contain"
+                          className="max-w-full rounded object-contain"
                           onError={(e) => {
                             (e.target as HTMLImageElement).style.display = 'none';
                           }}
@@ -239,10 +283,10 @@ export default function FlashcardReview({
                         href={flashcard.questionLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-300 hover:text-blue-100 hover:underline text-sm"
+                        className="text-blue-300 hover:text-blue-100 hover:underline text-xs"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        Kaynak bağlantısı
+                        Kaynak
                       </a>
                     )}
                   </div>
@@ -251,25 +295,25 @@ export default function FlashcardReview({
             </div>
           </div>
         ) : (
-          // Cevap görünümü
-          <div className="absolute inset-0 overflow-auto p-4">
-            <div className="w-full mx-auto">
+          // Cevap görünümü - Sabit görünüm, içerik otomatik boyutlanır
+          <div className="absolute inset-0 flex items-center justify-center p-4">
+            <div id="answer-content" className="transform-gpu w-full overflow-hidden transition-transform">
               {/* Soru kısmı (küçültülmüş görünüm) */}
-              <div className="mb-4">
-                <p className="text-sm text-gray-400 mb-1">Soru:</p>
-                <div className="text-base font-medium">
-                  <div className="prose prose-invert prose-sm max-w-none">
+              <div className="mb-3">
+                <p className="text-xs text-gray-400 mb-1 font-medium">Soru:</p>
+                <div className="text-sm font-medium">
+                  <div className="prose prose-invert prose-sm prose-p:my-1 prose-headings:mt-1 prose-headings:mb-1 max-w-none">
                     <ReactMarkdown>{flashcard.question}</ReactMarkdown>
                   </div>
                 </div>
                 
                 {/* Soru için medya içerikleri - Boyutu küçültülmüş */}
                 {flashcard.hasMedia && flashcard.questionImageUrl && (
-                  <div className="mt-2 flex justify-center">
+                  <div className="mt-1 flex justify-center">
                     <img 
                       src={flashcard.questionImageUrl} 
                       alt="Soru resmi" 
-                      className="max-h-24 max-w-full rounded object-contain"
+                      className="max-h-16 max-w-full rounded object-contain"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -278,24 +322,24 @@ export default function FlashcardReview({
                 )}
               </div>
               
-              <div className="h-px bg-gray-700 my-3"></div>
+              <div className="h-px bg-gray-700 my-2"></div>
               
               {/* Cevap kısmı (ana içerik) */}
-              <div className="mt-4">
-                <p className="text-sm text-gray-400 mb-1">Cevap:</p>
-                <div className="text-lg font-medium">
-                  <div className="prose prose-invert prose-sm max-w-none">
+              <div className="mt-3">
+                <p className="text-xs text-gray-400 mb-1 font-medium">Cevap:</p>
+                <div className="text-base font-medium">
+                  <div className="prose prose-invert prose-sm prose-p:my-1 prose-headings:mt-2 prose-headings:mb-1 max-w-none">
                     <ReactMarkdown>{flashcard.answer}</ReactMarkdown>
                   </div>
                 </div>
                 
                 {/* Cevap için medya içerikleri */}
                 {flashcard.hasMedia && flashcard.answerImageUrl && (
-                  <div className="mt-3 flex justify-center">
+                  <div id="answer-image" className="mt-2 flex justify-center">
                     <img 
                       src={flashcard.answerImageUrl} 
                       alt="Cevap resmi" 
-                      className="max-h-40 max-w-full rounded object-contain"
+                      className="max-w-full rounded object-contain"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -304,15 +348,15 @@ export default function FlashcardReview({
                 )}
                 
                 {flashcard.hasMedia && flashcard.answerLink && (
-                  <div className="mt-2 text-center">
+                  <div className="mt-1 text-center">
                     <a 
                       href={flashcard.answerLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-300 hover:text-blue-100 hover:underline text-sm"
+                      className="text-blue-300 hover:text-blue-100 hover:underline text-xs"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      Cevap kaynağı
+                      Kaynak
                     </a>
                   </div>
                 )}
