@@ -217,126 +217,82 @@ return (
       borderRadius: '8px',
       boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
     }}>
-      {/* Başlık ve üst bilgiler - Tek parça halinde */}
-      <div className="bg-gray-800 text-white p-2 border-b border-gray-700">
-        <div className="flex justify-between items-center mb-1">
-          <h3 className="text-base font-semibold">SM2 Tekrar Çalışması</h3>
-          <div className="bg-emerald-500 text-white text-xs font-medium px-2 py-0.5 rounded">Oturum Modu</div>
-        </div>
-        
-        <div className="flex justify-between items-center text-xs mb-1">
-          <div className="flex items-center gap-1">
-            <span>Kart {flashcard.id || 1}/5</span>
-            <span className="mx-1">•</span>
-            <span className="text-gray-300">{flashcard.topic?.name || "İblis"}</span>
+      {/* TÜM IÇERIK - Siyah arka planda */}
+      <div className="bg-gray-900 text-white">
+        {/* Başlık ve üst bilgiler - Siyah arka planda daha kompakt */}
+        <div className="px-3 py-2 border-b border-gray-800">
+          <div className="flex justify-between items-center mb-1">
+            <h3 className="text-sm font-semibold text-blue-300">SM2 Tekrar Çalışması</h3>
+            <div className="bg-blue-900 text-blue-200 text-[10px] font-medium px-2 py-0.5 rounded-sm">Oturum Modu</div>
+          </div>
+          
+          <div className="flex justify-between items-center text-[11px] mb-1 text-gray-400">
+            <div className="flex items-center gap-1">
+              <span>Kart {flashcard.id || 1}/5</span>
+              <span className="mx-1">•</span>
+              <span>{"İblis"}</span>
+            </div>
+          </div>
+          
+          {/* Kart istatistikleri - Daha kompakt */}
+          <div className="grid grid-cols-3 gap-1 mb-1 text-center">
+            <div className="bg-gray-800 rounded-sm p-0.5 text-[10px]">
+              <div className="text-gray-400 text-[9px]">Toplam Kart</div>
+              <div className="font-medium text-gray-200">5</div>
+            </div>
+            <div className="bg-gray-800 rounded-sm p-0.5 text-[10px]">
+              <div className="text-gray-400 text-[9px]">Çalışılan</div>
+              <div className="font-medium text-gray-200">0</div>
+            </div>
+            <div className="bg-gray-800 rounded-sm p-0.5 text-[10px]">
+              <div className="text-gray-400 text-[9px]">Kalan</div>
+              <div className="font-medium text-gray-200">5</div>
+            </div>
+          </div>
+          
+          {/* SM2 Algoritma bilgisi - Çok daha kompakt */}
+          <div className="text-[9px] bg-gray-800 p-1 rounded-sm text-gray-400 mb-1">
+            <div className="font-medium text-gray-300 text-[10px] mb-0.5">SM2 Spaced Repetition</div>
+            <div className="flex items-start">
+              <div className="text-green-400 mr-1">•</div>
+              <div>Kolay → İlk seferde doğru → Tamamlandı</div>
+            </div>
+            <div className="flex items-start">
+              <div className="text-yellow-400 mr-1">•</div>
+              <div>Orta → 1-2 kez yanlış → Kısa süre tekrar</div>
+            </div>
+            <div className="flex items-start">
+              <div className="text-red-400 mr-1">•</div>
+              <div>3 kez zor/orta → Kolay yetmez, doğrula</div>
+            </div>
           </div>
         </div>
         
-        {/* Kart istatistikleri */}
-        <div className="grid grid-cols-3 gap-2 mb-1 text-center">
-          <div className="bg-gray-700 rounded p-1 text-xs">
-            <div className="text-gray-300 text-[10px]">Toplam Kart</div>
-            <div className="font-semibold">5</div>
-          </div>
-          <div className="bg-gray-700 rounded p-1 text-xs">
-            <div className="text-gray-300 text-[10px]">Çalışılan</div>
-            <div className="font-semibold">0</div>
-          </div>
-          <div className="bg-gray-700 rounded p-1 text-xs">
-            <div className="text-gray-300 text-[10px]">Kalan</div>
-            <div className="font-semibold">5</div>
-          </div>
-        </div>
-        
-        {/* SM2 Algoritma bilgisi - Çok kompakt */}
-        <div className="text-[10px] bg-gray-700 p-1 rounded text-gray-300 mb-1">
-          <div className="font-semibold text-white text-[11px] mb-0.5">SM2 Spaced Repetition</div>
-          <div className="flex items-start mb-0.5">
-            <div className="text-green-400 mr-1">•</div>
-            <div>Kolay → İlk seferde doğru → Tamamlandı</div>
-          </div>
-          <div className="flex items-start mb-0.5">
-            <div className="text-yellow-400 mr-1">•</div>
-            <div>Orta → 1-2 kez yanlış → Kısa sürede tekrar</div>
-          </div>
-          <div className="flex items-start">
-            <div className="text-red-400 mr-1">•</div>
-            <div>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</div>
-          </div>
-        </div>
-      </div>
-      
-      {/* Kart içeriği - Cevabı göster butonunu da içerir */}
-      <div className="bg-gray-900 text-white relative"
-           style={{
-             minHeight: '180px',
-             maxHeight: '180px',
-             overflow: 'hidden'
-           }}>
-        {!isFlipped ? (
-          // Soru görünümü - Cevabı göster butonu ile birlikte
-          <div className="flex flex-col h-full">
-            {/* Soru içeriği */}
-            <div className="flex-grow flex items-center justify-center p-3 text-center">
-              <div id="question-content" className="w-full">
-                <div className="prose prose-invert prose-sm max-w-none line-clamp-4 mb-2">
-                  <ReactMarkdown>{flashcard.question}</ReactMarkdown>
-                </div>
-                
-                {/* Soru resmi - varsa */}
-                {flashcard.hasMedia && flashcard.questionImageUrl && (
-                  <div className="flex justify-center mb-2">
-                    <img 
-                      src={flashcard.questionImageUrl} 
-                      alt="" 
-                      className="rounded object-contain"
-                      style={{maxHeight: '60px'}}
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
-                      }}
-                    />
+        {/* Kart içeriği - Cevabı göster butonunu da içerir */}
+        <div className="relative border-t border-gray-800"
+             style={{
+               minHeight: '180px',
+               maxHeight: '180px',
+               overflow: 'hidden'
+             }}>
+          {!isFlipped ? (
+            // Soru görünümü - Cevabı göster butonu ile birlikte
+            <div className="flex flex-col h-full">
+              {/* Soru içeriği */}
+              <div className="flex-grow flex items-center justify-center p-3 text-center">
+                <div id="question-content" className="w-full">
+                  <div className="prose prose-invert prose-sm max-w-none line-clamp-4 mb-2">
+                    <ReactMarkdown>{flashcard.question}</ReactMarkdown>
                   </div>
-                )}
-              </div>
-            </div>
-            
-            {/* Cevabı göster butonu - İçerik alanının altında sabit */}
-            <div className="p-2 border-t border-gray-800 bg-gray-800/80">
-              <button 
-                className="w-full py-1.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded transition-colors"
-                onClick={handleFlip}
-              >
-                Cevabı Göster
-              </button>
-            </div>
-          </div>
-        ) : (
-          // Cevap görünümü - Butonlarla birlikte
-          <div className="flex flex-col h-full">
-            {/* Soru & Cevap içeriği */}
-            <div className="flex-grow p-2 overflow-hidden">
-              <div ref={cardRef} className="h-full flex flex-col">
-                {/* Soru özeti - mini */}
-                <div className="flex-shrink-0 text-[10px] text-gray-400 line-clamp-1 mb-1">
-                  <span className="font-medium">Soru:</span> {flashcard.question}
-                </div>
-                
-                {/* Ayırıcı çizgi */}
-                <div className="h-px bg-gray-700 w-full mb-1"></div>
-                
-                {/* Cevap metni */}
-                <div className="flex-grow overflow-hidden">
-                  <div className="text-[11px] text-gray-400 font-medium mb-0.5">Cevap:</div>
-                  <div className="text-sm text-center line-clamp-3">{flashcard.answer}</div>
                   
-                  {/* Cevap resmi - varsa */}
-                  {flashcard.hasMedia && flashcard.answerImageUrl && (
-                    <div className="mt-1 flex justify-center">
+                  {/* Soru resmi - varsa */}
+                  {flashcard.hasMedia && flashcard.questionImageUrl && (
+                    <div className="flex justify-center mb-2">
                       <img 
-                        src={flashcard.answerImageUrl} 
+                        src={flashcard.questionImageUrl} 
                         alt="" 
                         className="rounded object-contain"
-                        style={{maxHeight: '40px'}}
+                        style={{maxHeight: '60px'}}
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none';
                         }}
@@ -345,38 +301,85 @@ return (
                   )}
                 </div>
               </div>
+              
+              {/* Cevabı göster butonu - İçerik alanının altında sabit */}
+              <div className="p-2 border-t border-gray-800 bg-gray-800/80">
+                <button 
+                  className="w-full py-1.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded transition-colors"
+                  onClick={handleFlip}
+                >
+                  Cevabı Göster
+                </button>
+              </div>
             </div>
-            
-            {/* Zorluk butonları - İçerik alanının altında sabit */}
-            <div className="grid grid-cols-3 text-center border-t border-gray-800 bg-gray-800/80">
-              <button 
-                disabled={isReviewing}
-                onClick={() => handleReview("hard")}
-                className="py-1.5 bg-red-700 hover:bg-red-600 text-white transition-colors disabled:opacity-50"
-              >
-                <div className="text-xs font-semibold">ZOR</div>
-              </button>
-              <button 
-                disabled={isReviewing}
-                onClick={() => handleReview("medium")}
-                className="py-1.5 bg-yellow-600 hover:bg-yellow-500 text-white transition-colors disabled:opacity-50"
-              >
-                <div className="text-xs font-semibold">ORTA</div>
-              </button>
-              <button 
-                disabled={isReviewing}
-                onClick={() => handleReview("easy")}
-                className="py-1.5 bg-green-700 hover:bg-green-600 text-white transition-colors disabled:opacity-50"
-              >
-                <div className="text-xs font-semibold">KOLAY</div>
-              </button>
+          ) : (
+            // Cevap görünümü - Butonlarla birlikte
+            <div className="flex flex-col h-full">
+              {/* Soru & Cevap içeriği */}
+              <div className="flex-grow p-2 overflow-hidden">
+                <div ref={cardRef} className="h-full flex flex-col">
+                  {/* Soru özeti - mini */}
+                  <div className="flex-shrink-0 text-[10px] text-gray-400 line-clamp-1 mb-1">
+                    <span className="font-medium">Soru:</span> {flashcard.question}
+                  </div>
+                  
+                  {/* Ayırıcı çizgi */}
+                  <div className="h-px bg-gray-700 w-full mb-1"></div>
+                  
+                  {/* Cevap metni */}
+                  <div className="flex-grow overflow-hidden">
+                    <div className="text-[11px] text-gray-400 font-medium mb-0.5">Cevap:</div>
+                    <div className="text-sm text-center line-clamp-3">{flashcard.answer}</div>
+                    
+                    {/* Cevap resmi - varsa */}
+                    {flashcard.hasMedia && flashcard.answerImageUrl && (
+                      <div className="mt-1 flex justify-center">
+                        <img 
+                          src={flashcard.answerImageUrl} 
+                          alt="" 
+                          className="rounded object-contain"
+                          style={{maxHeight: '40px'}}
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Zorluk butonları - İçerik alanının altında sabit */}
+              <div className="grid grid-cols-3 text-center border-t border-gray-800 bg-gray-800/80">
+                <button 
+                  disabled={isReviewing}
+                  onClick={() => handleReview("hard")}
+                  className="py-1.5 bg-red-700 hover:bg-red-600 text-white transition-colors disabled:opacity-50"
+                >
+                  <div className="text-xs font-semibold">ZOR</div>
+                </button>
+                <button 
+                  disabled={isReviewing}
+                  onClick={() => handleReview("medium")}
+                  className="py-1.5 bg-yellow-600 hover:bg-yellow-500 text-white transition-colors disabled:opacity-50"
+                >
+                  <div className="text-xs font-semibold">ORTA</div>
+                </button>
+                <button 
+                  disabled={isReviewing}
+                  onClick={() => handleReview("easy")}
+                  className="py-1.5 bg-green-700 hover:bg-green-600 text-white transition-colors disabled:opacity-50"
+                >
+                  <div className="text-xs font-semibold">KOLAY</div>
+                </button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      {/* İlerleme çubuğu */}
-      <div className="h-1 bg-blue-500"></div>
+        {/* İlerleme çubuğu */}
+        <div className="h-1 bg-blue-500"></div>
+      </div>
     </div>
   );
 }
