@@ -733,55 +733,28 @@ export default function MyFlashcards() {
             {/* Sadece Ana Sayfa'da Yapılacaklar Listesini Göster */}
             {parentTopicStack.length === 0 ? (
               <>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                   {/* Sol taraf - Yapılacaklar Listesi */}
-                  <div className="lg:col-span-2">
+                  <div className="lg:col-span-1">
                     <TodoList />
                   </div>
                   
-                  {/* Sağ taraf - İstatistikler ve İpuçları */}
-                  <div className="lg:col-span-1">
-                    <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-5 border border-blue-100 h-full">
-                      <h3 className="font-semibold text-blue-700 mb-3 flex items-center text-lg">
-                        <i className="ri-information-line mr-2"></i>
-                        Verimli Çalışma İpuçları
-                      </h3>
+                  {/* Sağ taraf - Konu açıklaması */}
+                  <div className="lg:col-span-3">
+                    <div className="bg-gray-50 rounded-lg border p-5">
+                      <h3 className="text-xl font-semibold mb-3">Konu Klasörleri</h3>
+                      <p className="text-gray-600 mb-4">
+                        Aşağıdaki konu klasörleri, not kartlarınızı organize etmek için kullanılır. 
+                        Her bir klasöre tıklayarak içeriğini görebilir ve notlarınızı düzenleyebilirsiniz.
+                      </p>
                       
-                      <div className="space-y-4">
-                        <div className="bg-white/70 p-3 rounded-md">
-                          <div className="flex items-center space-x-2 text-blue-800 font-medium mb-1">
-                            <i className="ri-calendar-check-line"></i>
-                            <span>Günlük Plan Yapın</span>
-                          </div>
-                          <p className="text-sm text-blue-700">
-                            Her gün için yapılacaklar listenizi oluşturun ve öğrenme hedeflerinizi belirleyin.
-                          </p>
-                        </div>
-
-                        <div className="bg-white/70 p-3 rounded-md">
-                          <div className="flex items-center space-x-2 text-blue-800 font-medium mb-1">
-                            <i className="ri-time-line"></i>
-                            <span>Pomodoro Tekniği</span>
-                          </div>
-                          <p className="text-sm text-blue-700">
-                            25 dakika çalışma, 5 dakika mola vererek odaklanma sürenizi artırın.
-                          </p>
-                        </div>
-                        
-                        <div className="bg-white/70 p-3 rounded-md">
-                          <div className="flex items-center space-x-2 text-blue-800 font-medium mb-1">
-                            <i className="ri-refresh-line"></i>
-                            <span>Düzenli Tekrar</span>
-                          </div>
-                          <p className="text-sm text-blue-700">
-                            Öğrendiklerinizi hatırlamak için düzenli tekrar yapın ve kartlarınızı gözden geçirin.
-                          </p>
-                        </div>
-                        
-                        <Button variant="link" className="text-blue-600 pl-0 font-medium" size="sm">
-                          <i className="ri-arrow-right-line mr-1"></i>
-                          Daha Fazla İpucu
-                        </Button>
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant="outline" className="px-3 py-1 text-sm">
+                          <i className="ri-folders-line mr-1"></i> {activeTopics.length} adet klasör
+                        </Badge>
+                        <Badge variant="outline" className="px-3 py-1 text-sm">
+                          <i className="ri-file-list-line mr-1"></i> {flashcards.length} adet not kartı
+                        </Badge>
                       </div>
                     </div>
                   </div>
