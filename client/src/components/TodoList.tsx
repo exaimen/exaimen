@@ -6,8 +6,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { format, isSameDay, addDays, parseISO } from "date-fns";
+import { 
+  format, 
+  isSameDay, 
+  addDays, 
+  subDays, 
+  parseISO,
+  isToday,
+  isTomorrow,
+  isYesterday
+} from "date-fns";
 import { tr } from 'date-fns/locale';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Todo {
   id: number;
@@ -32,13 +42,29 @@ export default function TodoList() {
   });
   
   const [newTodo, setNewTodo] = useState("");
+  // Başlangıçta bugünün tarihini seç
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [datePickerVisible, setDatePickerVisible] = useState(false);
 
   // Todo'ları local storage'a kaydetme
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos]);
+
+  // Sonraki güne git
+  const goToNextDay = () => {
+    setSelectedDate(current => addDays(current, 1));
+  };
+
+  // Önceki güne git
+  const goToPreviousDay = () => {
+    setSelectedDate(current => subDays(current, 1));
+  };
+
+  // Bugüne git
+  const goToToday = () => {
+    setSelectedDate(new Date());
+  };
 
   // Yeni todo ekleme
   const handleAddTodo = () => {
@@ -72,17 +98,14 @@ export default function TodoList() {
     );
   };
 
-  // Todo silme
-  const deleteTodo = (id: number) => {
-    setTodos(todos.filter(todo => todo.id !== id));
+  // Todo silme - bu fonksiyonu siliyoruz, bunun yerine tamamlananları gizleme yapacağız
+  const hideCompletedTodos = () => {
+    // Bu sadece görüntüde gösterip göstermeme için bir state olacak
+    setShowCompleted(false);
   };
-
-  // Tamamlanan todo'ları silme
-  const clearCompleted = () => {
-    setTodos(todos.filter(todo => 
-      !todo.completed || !isSameDay(parseISO(todo.date), selectedDate)
-    ));
-  };
+  
+  // Tamamlananları göster/gizle
+  const [showCompleted, setShowCompleted] = useState(true);
   
   // Seçilen güne ait todoları filtreleme
   const filteredTodos = todos.filter(todo => 
@@ -96,27 +119,38 @@ export default function TodoList() {
   // İstatistik hesaplama
   const completionPercentage = totalTodos > 0 ? Math.round((completedTodos / totalTodos) * 100) : 0;
 
-  // Basit tarih seçimi için kısa yollar
-  const dateOptions = [
-    { label: "Bugün", date: new Date() },
-    { label: "Yarın", date: addDays(new Date(), 1) },
-    { label: "2 Gün Sonra", date: addDays(new Date(), 2) },
-    { label: "3 Gün Sonra", date: addDays(new Date(), 3) },
-    { label: "1 Hafta Sonra", date: addDays(new Date(), 7) }
-  ];
-
-  // Tarihler arasında ay-yıl formatında gruplandırma yapmak için
-  const getTodoCountByDate = () => {
-    const counts: Record<string, number> = {};
-    todos.forEach(todo => {
-      const todoDate = parseISO(todo.date);
-      const dateStr = todoDate.toISOString().split('T')[0];
-      counts[dateStr] = (counts[dateStr] || 0) + 1;
-    });
-    return counts;
+  // Tarih gösterimi için yardımcı fonksiyon  
+  const getDateDisplayText = (date: Date) => {
+    if (isToday(date)) {
+      return "Bugün";
+    } else if (isYesterday(date)) {
+      return "Dün";
+    } else if (isTomorrow(date)) {
+      return "Yarın";
+    }
+    return format(date, "d MMMM yyyy", { locale: tr });
   };
 
-  const todoCounts = getTodoCountByDate();
+  // Takvim açıldığında göstermek için tarih listesi
+  const getDateList = () => {
+    // Geçmiş 15 günü ve gelecek 15 günü göster
+    const dateList = [];
+    
+    for (let i = -15; i <= 15; i++) {
+      const date = addDays(new Date(), i);
+      
+      // Bu tarihte görev var mı?
+      const hasTodos = todos.some(todo => isSameDay(parseISO(todo.date), date));
+      
+      dateList.push({
+        date,
+        hasTodos,
+        isSelected: isSameDay(date, selectedDate)
+      });
+    }
+    
+    return dateList;
+  };
   
   return (
     <Card className="shadow-sm border h-full">
@@ -126,70 +160,105 @@ export default function TodoList() {
             <i className="ri-list-check text-primary mr-2"></i>
             Yapılacaklar Listesi
           </CardTitle>
-          <div className="text-sm text-gray-500">
-            <Button 
-              variant="outline" 
-              size="sm"
-              className="text-blue-600"
-              onClick={() => setShowDatePicker(!showDatePicker)}
-            >
-              <i className="ri-calendar-line mr-2"></i>
-              {format(selectedDate, "d MMMM yyyy", { locale: tr })}
-            </Button>
-          </div>
         </div>
+        
+        {/* Tarih Navigasyonu */}
+        <div className="flex items-center justify-between mt-2">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={goToPreviousDay}
+            className="h-8 w-8"
+          >
+            <i className="ri-arrow-left-s-line text-gray-500"></i>
+          </Button>
+          
+          <div className="flex items-center space-x-1">
+            <Button 
+              variant={isToday(selectedDate) ? "secondary" : "ghost"}
+              size="sm"
+              className="text-xs px-2 h-7"
+              onClick={goToToday}
+            >
+              Bugün
+            </Button>
+            
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    className="px-3 font-medium"
+                    size="sm"
+                    onClick={() => setDatePickerVisible(!datePickerVisible)}
+                  >
+                    <span className="flex items-center">
+                      <i className="ri-calendar-line mr-2 text-blue-500"></i>
+                      {getDateDisplayText(selectedDate)}
+                    </span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs">Görüntülemek istediğiniz tarihi seçin</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={goToNextDay}
+            className="h-8 w-8"
+          >
+            <i className="ri-arrow-right-s-line text-gray-500"></i>
+          </Button>
+        </div>
+        
         <CardDescription>
-          Çalışma öncesi ve sonrası yapılacaklarınızı organize edin
+          {isToday(selectedDate) ? (
+            "Bugünün görevlerini planlayın ve takip edin"
+          ) : (
+            `${format(selectedDate, "d MMMM", { locale: tr })} tarihine ait görevler`
+          )}
         </CardDescription>
       </CardHeader>
       
       <CardContent className="p-4 pt-2">
-        {showDatePicker && (
+        {/* Tarih Seçici */}
+        {datePickerVisible && (
           <div className="bg-gray-50 p-3 rounded-md mb-4 border">
-            <h4 className="text-sm font-medium mb-2">Tarih Seçimi:</h4>
-            <div className="flex flex-wrap gap-2 mb-3">
-              {dateOptions.map((option, index) => (
-                <Button
-                  key={index}
-                  variant="outline"
-                  size="sm"
-                  className={`text-xs ${isSameDay(selectedDate, option.date) ? 'bg-blue-50 border-blue-200 text-blue-700' : ''}`}
-                  onClick={() => {
-                    setSelectedDate(option.date);
-                    setShowDatePicker(false);
-                  }}
-                >
-                  {option.label}
-                </Button>
-              ))}
-            </div>
-            
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              {Object.entries(todoCounts).filter(([dateStr]) => {
-                const date = new Date(dateStr);
-                // Yalnızca gelecek tarihleri göster
-                return date >= new Date(new Date().setHours(0, 0, 0, 0));
-              }).sort().slice(0, 6).map(([dateStr, count]) => (
-                <Button 
-                  key={dateStr}
-                  variant="ghost"
-                  size="sm"
-                  className={`text-xs justify-start ${isSameDay(selectedDate, new Date(dateStr)) ? 'bg-blue-50 text-blue-700' : ''}`}
-                  onClick={() => {
-                    setSelectedDate(new Date(dateStr));
-                    setShowDatePicker(false);
-                  }}
-                >
-                  <div className="flex items-center">
-                    <div className="w-2 h-2 rounded-full bg-blue-500 mr-2" />
-                    {format(new Date(dateStr), "d MMM", { locale: tr })}
-                    <Badge variant="outline" className="ml-1 h-4 min-w-4 px-1">
-                      {count}
-                    </Badge>
-                  </div>
-                </Button>
-              ))}
-            </div>
+            <h4 className="text-sm font-medium mb-2">Takvim:</h4>
+            <ScrollArea className="h-[120px]">
+              <div className="space-y-1">
+                {getDateList().map((item, index) => (
+                  <Button 
+                    key={index}
+                    variant={item.isSelected ? "secondary" : "ghost"}
+                    size="sm"
+                    className="w-full justify-start text-left h-7"
+                    onClick={() => {
+                      setSelectedDate(item.date);
+                      setDatePickerVisible(false);
+                    }}
+                  >
+                    <div className="flex items-center w-full">
+                      <div className={`w-2 h-2 rounded-full mr-2 ${
+                        item.hasTodos ? "bg-blue-500" : "bg-gray-300"
+                      }`} />
+                      <span>
+                        {format(item.date, "EEEE, d MMMM", { locale: tr })}
+                      </span>
+                      {item.hasTodos && (
+                        <Badge variant="outline" className="ml-auto">
+                          Görev var
+                        </Badge>
+                      )}
+                    </div>
+                  </Button>
+                ))}
+              </div>
+            </ScrollArea>
           </div>
         )}
         
@@ -204,6 +273,18 @@ export default function TodoList() {
               </Badge>
             )}
           </div>
+          
+          {completedTodos > 0 && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-xs"
+              onClick={() => setShowCompleted(!showCompleted)}
+            >
+              <i className={`mr-1 ${showCompleted ? 'ri-eye-off-line' : 'ri-eye-line'}`}></i>
+              {showCompleted ? "Tamamlananları Gizle" : "Tamamlananları Göster"}
+            </Button>
+          )}
         </div>
         
         <div className="flex space-x-2 mb-4">
@@ -219,7 +300,7 @@ export default function TodoList() {
           </Button>
         </div>
         
-        <ScrollArea className={`${showDatePicker ? 'h-[200px]' : 'h-[280px]'} pr-4`}>
+        <ScrollArea className={`${datePickerVisible ? 'h-[180px]' : 'h-[280px]'} pr-4`}>
           {filteredTodos.length === 0 ? (
             <div className="text-center py-6 text-gray-500">
               <i className="ri-check-double-line text-2xl mb-2 block"></i>
@@ -227,51 +308,64 @@ export default function TodoList() {
             </div>
           ) : (
             <div className="space-y-2">
-              {filteredTodos.map(todo => (
-                <div 
-                  key={todo.id} 
-                  className="flex items-center justify-between p-2 rounded border border-gray-100 bg-gray-50 group"
-                >
-                  <div className="flex items-center space-x-2 flex-1">
-                    <Checkbox 
-                      id={`todo-${todo.id}`}
-                      checked={todo.completed}
-                      onCheckedChange={() => toggleTodo(todo.id)}
-                    />
-                    <Label 
-                      htmlFor={`todo-${todo.id}`}
-                      className={`cursor-pointer flex-1 ${todo.completed ? 'line-through text-gray-400' : ''}`}
-                    >
-                      {todo.text}
-                    </Label>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={() => deleteTodo(todo.id)}
+              {/* Önce tamamlanmamış görevleri göster */}
+              {filteredTodos
+                .filter(todo => !todo.completed)
+                .map(todo => (
+                  <div 
+                    key={todo.id} 
+                    className="flex items-center justify-between p-2 rounded border border-gray-100 bg-gray-50 group"
                   >
-                    <i className="ri-delete-bin-line text-xs text-red-500"></i>
-                  </Button>
-                </div>
-              ))}
+                    <div className="flex items-center space-x-2 flex-1">
+                      <Checkbox 
+                        id={`todo-${todo.id}`}
+                        checked={todo.completed}
+                        onCheckedChange={() => toggleTodo(todo.id)}
+                      />
+                      <Label 
+                        htmlFor={`todo-${todo.id}`}
+                        className="cursor-pointer flex-1"
+                      >
+                        {todo.text}
+                      </Label>
+                    </div>
+                  </div>
+                ))}
+                
+              {/* Sonra tamamlanmış görevleri göster veya gizle */}
+              {showCompleted && filteredTodos
+                .filter(todo => todo.completed)
+                .map(todo => (
+                  <div 
+                    key={todo.id} 
+                    className="flex items-center justify-between p-2 rounded border border-gray-100 bg-gray-50/50 group"
+                  >
+                    <div className="flex items-center space-x-2 flex-1">
+                      <Checkbox 
+                        id={`todo-${todo.id}`}
+                        checked={todo.completed}
+                        onCheckedChange={() => toggleTodo(todo.id)}
+                      />
+                      <Label 
+                        htmlFor={`todo-${todo.id}`}
+                        className="cursor-pointer flex-1 line-through text-gray-400"
+                      >
+                        {todo.text}
+                      </Label>
+                    </div>
+                  </div>
+                ))}
             </div>
           )}
         </ScrollArea>
       </CardContent>
       
-      {filteredTodos.some(todo => todo.completed) && (
-        <CardFooter className="pt-0 pb-4 px-4 justify-end">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="text-xs h-7"
-            onClick={clearCompleted}
-          >
-            Tamamlananları Temizle
-          </Button>
-        </CardFooter>
-      )}
+      <CardFooter className="pt-0 pb-4 px-4 justify-between text-xs text-gray-500">
+        <div className="flex items-center">
+          <i className="ri-information-line mr-1"></i>
+          Görevler hiçbir zaman silinmez, sadece tamamlandı olarak işaretlenir.
+        </div>
+      </CardFooter>
     </Card>
   );
 }
