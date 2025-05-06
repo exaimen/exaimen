@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { format, isSameDay, addDays, parseISO } from "date-fns";
 import { tr } from 'date-fns/locale';
 
 interface Todo {
@@ -32,8 +32,9 @@ export default function TodoList() {
   });
   
   const [newTodo, setNewTodo] = useState("");
-  const today = new Date();
-  
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
   // Todo'ları local storage'a kaydetme
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -48,7 +49,7 @@ export default function TodoList() {
           id: Date.now(), 
           text: newTodo.trim(), 
           completed: false,
-          date: new Date().toISOString()
+          date: selectedDate.toISOString()
         }
       ]);
       setNewTodo("");
@@ -78,16 +79,45 @@ export default function TodoList() {
 
   // Tamamlanan todo'ları silme
   const clearCompleted = () => {
-    setTodos(todos.filter(todo => !todo.completed));
+    setTodos(todos.filter(todo => 
+      !todo.completed || !isSameDay(parseISO(todo.date), selectedDate)
+    ));
   };
   
+  // Seçilen güne ait todoları filtreleme
+  const filteredTodos = todos.filter(todo => 
+    isSameDay(parseISO(todo.date), selectedDate)
+  );
+  
   // Tamamlanan ve toplam todo sayıları
-  const completedTodos = todos.filter(todo => todo.completed).length;
-  const totalTodos = todos.length;
+  const completedTodos = filteredTodos.filter(todo => todo.completed).length;
+  const totalTodos = filteredTodos.length;
     
   // İstatistik hesaplama
   const completionPercentage = totalTodos > 0 ? Math.round((completedTodos / totalTodos) * 100) : 0;
 
+  // Basit tarih seçimi için kısa yollar
+  const dateOptions = [
+    { label: "Bugün", date: new Date() },
+    { label: "Yarın", date: addDays(new Date(), 1) },
+    { label: "2 Gün Sonra", date: addDays(new Date(), 2) },
+    { label: "3 Gün Sonra", date: addDays(new Date(), 3) },
+    { label: "1 Hafta Sonra", date: addDays(new Date(), 7) }
+  ];
+
+  // Tarihler arasında ay-yıl formatında gruplandırma yapmak için
+  const getTodoCountByDate = () => {
+    const counts: Record<string, number> = {};
+    todos.forEach(todo => {
+      const todoDate = parseISO(todo.date);
+      const dateStr = todoDate.toISOString().split('T')[0];
+      counts[dateStr] = (counts[dateStr] || 0) + 1;
+    });
+    return counts;
+  };
+
+  const todoCounts = getTodoCountByDate();
+  
   return (
     <Card className="shadow-sm border h-full">
       <CardHeader className="pb-2">
@@ -97,7 +127,15 @@ export default function TodoList() {
             Yapılacaklar Listesi
           </CardTitle>
           <div className="text-sm text-gray-500">
-            {format(today, "d MMMM yyyy", { locale: tr })}
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="text-blue-600"
+              onClick={() => setShowDatePicker(!showDatePicker)}
+            >
+              <i className="ri-calendar-line mr-2"></i>
+              {format(selectedDate, "d MMMM yyyy", { locale: tr })}
+            </Button>
           </div>
         </div>
         <CardDescription>
@@ -106,6 +144,55 @@ export default function TodoList() {
       </CardHeader>
       
       <CardContent className="p-4 pt-2">
+        {showDatePicker && (
+          <div className="bg-gray-50 p-3 rounded-md mb-4 border">
+            <h4 className="text-sm font-medium mb-2">Tarih Seçimi:</h4>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {dateOptions.map((option, index) => (
+                <Button
+                  key={index}
+                  variant="outline"
+                  size="sm"
+                  className={`text-xs ${isSameDay(selectedDate, option.date) ? 'bg-blue-50 border-blue-200 text-blue-700' : ''}`}
+                  onClick={() => {
+                    setSelectedDate(option.date);
+                    setShowDatePicker(false);
+                  }}
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
+            
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              {Object.entries(todoCounts).filter(([dateStr]) => {
+                const date = new Date(dateStr);
+                // Yalnızca gelecek tarihleri göster
+                return date >= new Date(new Date().setHours(0, 0, 0, 0));
+              }).sort().slice(0, 6).map(([dateStr, count]) => (
+                <Button 
+                  key={dateStr}
+                  variant="ghost"
+                  size="sm"
+                  className={`text-xs justify-start ${isSameDay(selectedDate, new Date(dateStr)) ? 'bg-blue-50 text-blue-700' : ''}`}
+                  onClick={() => {
+                    setSelectedDate(new Date(dateStr));
+                    setShowDatePicker(false);
+                  }}
+                >
+                  <div className="flex items-center">
+                    <div className="w-2 h-2 rounded-full bg-blue-500 mr-2" />
+                    {format(new Date(dateStr), "d MMM", { locale: tr })}
+                    <Badge variant="outline" className="ml-1 h-4 min-w-4 px-1">
+                      {count}
+                    </Badge>
+                  </div>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+        
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
             <Badge variant="outline" className="bg-blue-50">
@@ -121,7 +208,7 @@ export default function TodoList() {
         
         <div className="flex space-x-2 mb-4">
           <Input
-            placeholder="Yeni görev ekle..."
+            placeholder={`${format(selectedDate, "d MMM")} için görev ekle...`}
             value={newTodo}
             onChange={(e) => setNewTodo(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -132,15 +219,15 @@ export default function TodoList() {
           </Button>
         </div>
         
-        <ScrollArea className="h-[300px] pr-4">
-          {todos.length === 0 ? (
+        <ScrollArea className={`${showDatePicker ? 'h-[200px]' : 'h-[280px]'} pr-4`}>
+          {filteredTodos.length === 0 ? (
             <div className="text-center py-6 text-gray-500">
               <i className="ri-check-double-line text-2xl mb-2 block"></i>
-              <p>Henüz görev eklenmemiş</p>
+              <p>{format(selectedDate, "d MMMM", { locale: tr })} için görev eklenmemiş</p>
             </div>
           ) : (
             <div className="space-y-2">
-              {todos.map(todo => (
+              {filteredTodos.map(todo => (
                 <div 
                   key={todo.id} 
                   className="flex items-center justify-between p-2 rounded border border-gray-100 bg-gray-50 group"
@@ -173,7 +260,7 @@ export default function TodoList() {
         </ScrollArea>
       </CardContent>
       
-      {todos.some(todo => todo.completed) && (
+      {filteredTodos.some(todo => todo.completed) && (
         <CardFooter className="pt-0 pb-4 px-4 justify-end">
           <Button 
             variant="ghost" 
