@@ -96,11 +96,11 @@ export default function MyFlashcards() {
   // Get current parent ID
   const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
   
-  // Fetch user's flashcards - Bu çözümün ana parçası!
+  // Fetch user's flashcards - İsteğe göre alt konulardan gelen kartları dahil et veya etme
   const requestParams = {
     userId: currentUser?.id,
     topicId: currentParentId, // Eğer bir konu seçilmişse, o konuya ait kartları getir
-    includeChildTopics: false // Sadece seçili konuya doğrudan ait kartları getir, alt konulardaki kartları getirme
+    includeChildTopics: true // Alt konulardaki kartları da getir
   };
   
   // Debug için API parametrelerini göster
@@ -112,10 +112,7 @@ export default function MyFlashcards() {
     // Use normal fetch behavior, no polling
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    refetchOnReconnect: true,
-    onSuccess: (data) => {
-      console.log("API yanıtı:", data);
-    }
+    refetchOnReconnect: true
   });
   
   // Fetch difficulty statistics
