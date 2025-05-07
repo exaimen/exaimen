@@ -96,11 +96,11 @@ export default function MyFlashcards() {
   // Get current parent ID
   const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
   
-  // Fetch user's flashcards - İsteğe göre alt konulardan gelen kartları dahil et veya etme
+  // Fetch user's flashcards
   const requestParams = {
     userId: currentUser?.id,
     topicId: currentParentId, // Eğer bir konu seçilmişse, o konuya ait kartları getir
-    includeChildTopics: true // Alt konulardaki kartları da getir
+    includeChildTopics: false // Sadece seçili konuya doğrudan ait kartları getir, alt konulardaki kartları getirme
   };
   
   // Debug için API parametrelerini göster
