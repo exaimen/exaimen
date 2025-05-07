@@ -712,12 +712,14 @@ export default function MyFlashcards() {
                   <div>
                     <h3 className="font-medium text-gray-900">{topic.name}</h3>
                     <p className="text-sm text-gray-500">
-                      <Badge variant="outline" className="mr-1 px-1.5 py-0 text-xs font-normal">
-                        <i className="ri-file-list-line mr-1"></i> {flashcards.filter(f => f.topicId === topic.id).length}
-                      </Badge>
-                      <Badge variant="outline" className="px-1.5 py-0 text-xs font-normal">
-                        <i className="ri-folder-line mr-1"></i> {topics.filter(t => t.parentId === topic.id).length}
-                      </Badge>
+                      {flashcards.filter(f => f.topicId === topic.id).length} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Toplam {flashcards.filter(f => 
+                        topics.filter(t => t.parentId === topic.id || t.id === topic.id)
+                          .map(t => t.id)
+                          .includes(f.topicId)
+                      ).length} kart (alt konularla)
                     </p>
                   </div>
                 </div>
@@ -888,7 +890,17 @@ export default function MyFlashcards() {
                     
                     <div className="space-y-2 mb-4">
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Kart Sayısı:</span>
+                        <span className="text-gray-500">Toplam Kart:</span>
+                        <span className="font-medium">
+                          {flashcards.filter(f => 
+                            topics.filter(t => t.parentId === topic.id || t.id === topic.id)
+                              .map(t => t.id)
+                              .includes(f.topicId)
+                          ).length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500">Bu Konudaki Kartlar:</span>
                         <span className="font-medium">
                           {flashcards.filter(f => f.topicId === topic.id).length}
                         </span>
