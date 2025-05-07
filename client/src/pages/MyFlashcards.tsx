@@ -93,9 +93,17 @@ export default function MyFlashcards() {
   // Real-time updates with polling
   const { forceRefresh } = useWebSocket();
 
-  // Fetch user's flashcards
+  // Get current parent ID
+  const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
+  
+  // Fetch user's flashcards - bu BÜYÜK değişiklik!
+  // Eğer bir konu seçilmişse, o konuya ait kartları doğrudan backendden iste
+  // Bu sayede alt konu kartlarını filtreleme işlemi backendde yapılacak
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: ["/api/flashcards", { userId: currentUser?.id }],
+    queryKey: ["/api/flashcards", { 
+      userId: currentUser?.id,
+      topicId: currentParentId // Eğer bir konu seçilmişse, o konuya ait kartları getir
+    }],
     enabled: !!currentUser,
     // Use normal fetch behavior, no polling
     refetchOnWindowFocus: true,
@@ -120,26 +128,9 @@ export default function MyFlashcards() {
     return parent?.name || "Konu";
   };
   
-  // Get current parent ID
-  const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
-  
-  // Filter flashcards by current parent or selected topic
-  const filteredFlashcards = flashcards.filter((flashcard) => {
-    // If we're at the root level, show only flashcards directly belonging to root topics
-    if (parentTopicStack.length === 0) {
-      const rootTopicIds = topics
-        .filter(topic => topic.parentId === null)
-        .map(topic => topic.id);
-      
-      // Sadece ana konuların doğrudan kendisine ait olan kartları göster
-      // Alt konuların kartlarını gösterme
-      return rootTopicIds.includes(flashcard.topicId);
-    }
-    
-    // Her kart sadece doğrudan ait olduğu konuda gösterilmeli
-    // Alt konu kartları üst konularda gösterilmemeli
-    return flashcard.topicId === currentParentId;
-  });
+  // Artık filtreleme backendde yapıldığı için, flashcards doğrudan kullanılabilir
+  // Backend topicId parametresine göre filtrelediği için burada ek filtreleme yapmaya gerek yok
+  const filteredFlashcards = flashcards;
   
   // Create new topic
   const createTopicMutation = useMutation({
