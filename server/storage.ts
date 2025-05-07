@@ -162,25 +162,32 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
-  async getFlashcardsByTopic(topicId: number): Promise<Flashcard[]> {
-    // 1. Get all flashcards directly in this topic
+  async getFlashcardsByTopic(topicId: number, includeChildTopics: boolean = false): Promise<Flashcard[]> {
+    // Get flashcards directly in this topic only
     const directFlashcards = await db.select().from(flashcards)
       .where(eq(flashcards.topicId, topicId));
+
+    // If we don't need child topics' flashcards, return just the direct ones
+    if (!includeChildTopics) {
+      return directFlashcards.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
     
-    // 2. Find all child topics (recursively)
+    // Otherwise, find all child topics (recursively)
     const childTopics = await this.getAllChildTopics(topicId);
     
-    // 3. If no child topics, just return the direct flashcards
+    // If no child topics, just return the direct flashcards
     if (childTopics.length === 0) {
       return directFlashcards;
     }
     
-    // 4. Get flashcards from all child topics
+    // Get flashcards from all child topics
     const childTopicIds = childTopics.map(t => t.id);
     const childFlashcards = await db.select().from(flashcards)
       .where(sql`${flashcards.topicId} IN (${childTopicIds.join(',')})`);
     
-    // 5. Combine and sort all flashcards
+    // Combine and sort all flashcards
     return [...directFlashcards, ...childFlashcards]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }

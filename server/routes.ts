@@ -234,7 +234,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else if (publicOnly) {
         flashcards = await storage.getPublicFlashcards();
       } else if (topicId) {
-        flashcards = await storage.getFlashcardsByTopic(topicId);
+        // includeChildTopics parametresi ile alt konuların kartlarını da getirip getirmeyeceğimizi belirleriz
+        const includeChildTopics = req.query.includeChildTopics === 'true';
+        flashcards = await storage.getFlashcardsByTopic(topicId, includeChildTopics);
       } else {
         // Get all flashcards for the user by default
         flashcards = await storage.getFlashcards(userId);

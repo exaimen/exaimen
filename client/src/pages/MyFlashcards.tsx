@@ -96,13 +96,13 @@ export default function MyFlashcards() {
   // Get current parent ID
   const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
   
-  // Fetch user's flashcards - bu BÜYÜK değişiklik!
-  // Eğer bir konu seçilmişse, o konuya ait kartları doğrudan backendden iste
-  // Bu sayede alt konu kartlarını filtreleme işlemi backendde yapılacak
+  // Fetch user's flashcards - Bu çözümün ana parçası!
+  // includeChildTopics=false parametresi ile sadece doğrudan o konuya ait kartları getir
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: ["/api/flashcards", { 
       userId: currentUser?.id,
-      topicId: currentParentId // Eğer bir konu seçilmişse, o konuya ait kartları getir
+      topicId: currentParentId, // Eğer bir konu seçilmişse, o konuya ait kartları getir
+      includeChildTopics: false // Sadece seçili konuya doğrudan ait kartları getir, alt konulardaki kartları getirme
     }],
     enabled: !!currentUser,
     // Use normal fetch behavior, no polling
