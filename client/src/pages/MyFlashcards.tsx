@@ -125,16 +125,19 @@ export default function MyFlashcards() {
   
   // Filter flashcards by current parent or selected topic
   const filteredFlashcards = flashcards.filter((flashcard) => {
-    // If we're at the root level, show flashcards with topicId matching any of the root topics
+    // If we're at the root level, show only flashcards directly belonging to root topics
     if (parentTopicStack.length === 0) {
       const rootTopicIds = topics
         .filter(topic => topic.parentId === null)
         .map(topic => topic.id);
+      
+      // Sadece ana konuların doğrudan kendisine ait olan kartları göster
+      // Alt konuların kartlarını gösterme
       return rootTopicIds.includes(flashcard.topicId);
     }
     
-    // Alt konulardaki not kartlarını gösterme problemi çözüldü
-    // Sadece şu anki konuya ait kartları göster - alt konuların kartlarını değil
+    // Her kart sadece doğrudan ait olduğu konuda gösterilmeli
+    // Alt konu kartları üst konularda gösterilmemeli
     return flashcard.topicId === currentParentId;
   });
   
