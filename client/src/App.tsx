@@ -36,23 +36,11 @@ function Home() {
 }
 
 function Router() {
-  const { user, isAuthenticated, isLoading } = useAuth();
-  console.log("Router isAuthenticated:", isAuthenticated);
-  console.log("Router user:", user);
-  console.log("Router isLoading:", isLoading);
-
+  // Use simple routing with explicit auth state handling
   return (
     <Switch>
       {/* Protected routes that require authentication */}
-      <Route path="/dashboard">
-        {isAuthenticated ? (
-          <MainLayout>
-            <MyFlashcards />
-          </MainLayout>
-        ) : (
-          <Redirect to="/auth" />
-        )}
-      </Route>
+      <ProtectedRoute path="/dashboard" component={MyFlashcards} />
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
       <ProtectedRoute path="/profile" component={Profile} />

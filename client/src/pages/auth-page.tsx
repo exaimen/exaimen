@@ -87,26 +87,24 @@ export default function AuthPage() {
   });
 
   // Redirect to dashboard using useEffect if authenticated
+  // Kullanıcı giriş yapmışsa dashboard'a yönlendir
   useEffect(() => {
     if (isAuthenticated) {
-      console.log("User is authenticated, redirecting to dashboard...");
-      // Delay to make sure all auth contexts are updated and use direct browser navigation
-      setTimeout(() => {
-        window.location.href = "/dashboard";
-      }, 100);
+      console.log("Auth page: User is authenticated, redirecting to dashboard...");
+      window.location.href = "/dashboard";
     }
   }, [isAuthenticated]);
 
+  // Basit login işlemi, oturum durumu useAuth hook tarafından yönetilecek
   const onLoginSubmit = (data: LoginFormData) => {
-    loginMutation.mutate(data, {
-      onSuccess: () => {
-        // Doğrudan tarayıcı yönlendirmesi kullan
-        window.location.href = "/dashboard";
-      },
-    });
+    console.log("Login submit with data:", data);
+    loginMutation.mutate(data);
   };
 
+  // Basit kayıt işlemi, oturum durumu useAuth hook tarafından yönetilecek
   const onRegisterSubmit = (data: RegisterFormData) => {
+    console.log("Register submit with data:", data);
+    
     // Create the registration data including passwordConfirm
     const registrationData = {
       ...data,
@@ -114,12 +112,7 @@ export default function AuthPage() {
       avatarUrl: data.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.username}`
     };
     
-    registerMutation.mutate(registrationData, {
-      onSuccess: () => {
-        // Doğrudan tarayıcı yönlendirmesi kullan
-        window.location.href = "/dashboard";
-      },
-    });
+    registerMutation.mutate(registrationData);
   };
 
   const containerVariants = {

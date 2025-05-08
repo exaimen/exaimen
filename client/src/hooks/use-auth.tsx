@@ -74,23 +74,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (response: any) => {
       console.log("Login success response:", response);
       
-      // API'den gelen kullanıcı bilgisini ve redirectUrl'i kullan
+      // Extract user data without redirectUrl
       const { redirectUrl, ...userData } = response;
       
-      // User bilgisini cache'e kaydet
+      // Update user data in cache to trigger auth state updates
       queryClient.setQueryData(["/api/user"], userData);
       
       toast({
         title: "Giriş başarılı",
         description: "Hoşgeldiniz! Panele yönlendiriliyorsunuz.",
-        duration: 3000, // 3 saniye sonra otomatik kapanır
+        duration: 3000,
       });
       
-      // redirectUrl varsa yönlendirme yap
-      if (redirectUrl) {
-        console.log("Redirecting to:", redirectUrl);
-        window.location.href = redirectUrl;
-      }
+      // Use direct browser redirection after a short delay
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 100);
     },
     onError: (error: Error) => {
       toast({
@@ -123,23 +122,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (response: any) => {
       console.log("Register success response:", response);
       
-      // API'den gelen kullanıcı bilgisini ve redirectUrl'i kullan
+      // Extract user data without redirectUrl
       const { redirectUrl, ...userData } = response;
       
-      // User bilgisini cache'e kaydet
+      // Update user data in cache to trigger auth state updates
       queryClient.setQueryData(["/api/user"], userData);
       
       toast({
         title: "Kayıt başarılı",
         description: "Hesabınız oluşturuldu ve giriş yapıldı.",
-        duration: 3000, // 3 saniye sonra otomatik kapanır
+        duration: 3000,
       });
       
-      // redirectUrl varsa yönlendirme yap
-      if (redirectUrl) {
-        console.log("Redirecting to:", redirectUrl);
-        window.location.href = redirectUrl;
-      }
+      // Use direct browser redirection after a short delay
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 100);
     },
     onError: (error: Error) => {
       toast({
@@ -156,16 +154,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await apiRequest("POST", "/api/logout");
     },
     onSuccess: () => {
+      // Clear the user from React Query cache
       queryClient.setQueryData(["/api/user"], null);
+      
       toast({
         title: "Çıkış yapıldı",
         description: "Başarıyla çıkış yaptınız.",
-        duration: 3000, // 3 saniye sonra otomatik kapanır
+        duration: 3000,
       });
-      // Giriş sayfasına yönlendir
+      
+      // Use direct browser redirection for consistency
       setTimeout(() => {
-        setLocation("/auth");
-      }, 500);
+        window.location.href = "/auth";
+      }, 100);
     },
     onError: (error: Error) => {
       toast({
@@ -227,10 +228,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (response: any) => {
       console.log("Social login success response:", response);
       
-      // API'den gelen kullanıcı bilgisini ve redirectUrl'i kullan
+      // Extract user data without redirectUrl
       const { redirectUrl, ...userData } = response;
       
-      // User bilgisini cache'e kaydet
+      // Update user data in cache to trigger auth state updates
       queryClient.setQueryData(["/api/user"], userData);
       
       toast({
@@ -239,14 +240,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
-      // redirectUrl varsa yönlendirme yap
-      if (redirectUrl) {
-        console.log("Redirecting to:", redirectUrl);
-        window.location.href = redirectUrl;
-      } else {
-        // Fallback
+      // Use direct browser redirection after a short delay
+      setTimeout(() => {
         window.location.href = "/dashboard";
-      }
+      }, 100);
     },
     onError: (error: Error) => {
       toast({
