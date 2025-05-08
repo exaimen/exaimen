@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,7 +35,7 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 export default function AuthPage() {
   const [activeTab, setActiveTab] = useState<string>("login");
   const { loginMutation, registerMutation, isAuthenticated } = useAuth();
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
 
   // React Hook Form for login
   const loginForm = useForm<LoginFormData>({
@@ -60,14 +60,14 @@ export default function AuthPage() {
 
   // If user is authenticated, redirect to dashboard
   if (isAuthenticated) {
-    navigate("/");
+    setLocation("/");
     return null;
   }
 
   const onLoginSubmit = (data: LoginFormData) => {
     loginMutation.mutate(data, {
       onSuccess: () => {
-        navigate("/");
+        setLocation("/");
       },
     });
   };
@@ -84,7 +84,7 @@ export default function AuthPage() {
     
     registerMutation.mutate(registrationData, {
       onSuccess: () => {
-        navigate("/");
+        setLocation("/");
       },
     });
   };

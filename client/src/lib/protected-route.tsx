@@ -1,15 +1,15 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
-import { Redirect, Route, RouteProps } from "wouter";
+import { Redirect, Route } from "wouter";
 
-interface ProtectedRouteProps extends RouteProps {
+interface ProtectedRouteProps {
+  path: string;
   component: React.ComponentType;
 }
 
 export function ProtectedRoute({
   path,
   component: Component,
-  ...rest
 }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -32,7 +32,7 @@ export function ProtectedRoute({
   }
 
   return (
-    <Route path={path} {...rest}>
+    <Route path={path}>
       <Component />
     </Route>
   );
@@ -41,7 +41,6 @@ export function ProtectedRoute({
 export function PublicOnlyRoute({
   path,
   component: Component,
-  ...rest
 }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -64,7 +63,7 @@ export function PublicOnlyRoute({
   }
 
   return (
-    <Route path={path} {...rest}>
+    <Route path={path}>
       <Component />
     </Route>
   );

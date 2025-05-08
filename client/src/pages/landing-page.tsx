@@ -1,18 +1,18 @@
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 import { MoveRight, BookOpen, BrainCircuit, Medal, Users } from "lucide-react";
 
 export default function LandingPage() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
   
   const handleGetStarted = () => {
     if (isAuthenticated) {
-      navigate("/dashboard");
+      setLocation("/");
     } else {
-      navigate("/auth");
+      setLocation("/auth");
     }
   };
 
@@ -75,7 +75,7 @@ export default function LandingPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => navigate("/features")}
+                  onClick={() => setLocation("/features")}
                   className="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-6 text-lg font-medium shadow-sm transition-colors hover:bg-muted/50 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                 >
                   Özellikleri Keşfet

@@ -47,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ["/api/user"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
+    initialData: null,
   });
 
   const loginMutation = useMutation({
