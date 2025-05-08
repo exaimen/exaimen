@@ -71,22 +71,58 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: number): Promise<User | undefined> {
-    const result = await db.select().from(users).where(eq(users.id, id));
+    const result = await db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      password: users.password,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      provider: users.provider,
+      providerId: users.providerId
+    }).from(users).where(eq(users.id, id));
     return result.length > 0 ? result[0] : undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    const result = await db.select().from(users).where(eq(users.username, username));
+    const result = await db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      password: users.password,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      provider: users.provider,
+      providerId: users.providerId
+    }).from(users).where(eq(users.username, username));
     return result.length > 0 ? result[0] : undefined;
   }
   
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const result = await db.select().from(users).where(eq(users.email, email));
+    const result = await db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      password: users.password,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      provider: users.provider,
+      providerId: users.providerId
+    }).from(users).where(eq(users.email, email));
     return result.length > 0 ? result[0] : undefined;
   }
   
   async getUserByProviderId(provider: string, providerId: string): Promise<User | undefined> {
-    const result = await db.select().from(users).where(
+    const result = await db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      password: users.password,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      provider: users.provider,
+      providerId: users.providerId
+    }).from(users).where(
       and(
         eq(users.provider, provider),
         eq(users.providerId, providerId)
@@ -538,12 +574,30 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
   
+  async updateCountry(code: string, updates: Partial<Country>): Promise<Country | undefined> {
+    const result = await db.update(countries)
+      .set(updates)
+      .where(eq(countries.code, code))
+      .returning();
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
   // User-Country operations
   async getUserCountries(userId: number): Promise<(UserCountry & { country: Country })[]> {
     // Join userCountries ve countries tablolarını birleştirerek kullanıcının seçtiği ülkeleri getir
     const result = await db.select({
-      ...userCountries,
-      country: countries
+      id: userCountries.id,
+      userId: userCountries.userId,
+      countryId: userCountries.countryId,
+      isPrimary: userCountries.isPrimary,
+      createdAt: userCountries.createdAt,
+      country: {
+        id: countries.id,
+        code: countries.code,
+        name: countries.name,
+        flagUrl: countries.flagUrl,
+        createdAt: countries.createdAt
+      }
     })
     .from(userCountries)
     .innerJoin(countries, eq(userCountries.countryId, countries.id))
@@ -554,8 +608,18 @@ export class DatabaseStorage implements IStorage {
   
   async getUserPrimaryCountry(userId: number): Promise<(UserCountry & { country: Country }) | undefined> {
     const result = await db.select({
-      ...userCountries,
-      country: countries
+      id: userCountries.id,
+      userId: userCountries.userId,
+      countryId: userCountries.countryId,
+      isPrimary: userCountries.isPrimary,
+      createdAt: userCountries.createdAt,
+      country: {
+        id: countries.id,
+        code: countries.code,
+        name: countries.name,
+        flagUrl: countries.flagUrl,
+        createdAt: countries.createdAt
+      }
     })
     .from(userCountries)
     .innerJoin(countries, eq(userCountries.countryId, countries.id))

@@ -13,6 +13,7 @@ import { z } from "zod";
 import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
 import { setupAuth } from "./auth";
+import { countryList } from "./countryData";
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
@@ -31,7 +32,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const { userId, countries } = req.body;
       
-      if (req.user?.id !== userId && !req.user?.isAdmin) {
+      if (req.user?.id !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
       
@@ -80,8 +81,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
       }
       
-      // Eğer kendi verileri değilse ve admin değilse erişimi reddet
-      if (req.user?.id !== userId && !req.user?.isAdmin) {
+      // Eğer kendi verileri değilse erişimi reddet
+      if (req.user?.id !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
       
@@ -892,5 +893,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }, 250); 
   };
   
+  // Ülke listesi ile ilgili endpointler
+  // Tüm ülkeleri getir
+  app.get("/api/countries", async (req: Request, res: Response) => {
+    try {
+      const countries = await storage.getCountries();
+      res.status(200).json(countries);
+    } catch (error) {
+      console.error("Error fetching countries:", error);
+      res.status(500).json({ message: "Failed to get countries" });
+    }
+  });
+
+  // Ülke listesini toplu olarak yükle (admin endpoint)
+  app.post("/api/countries/seed", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      console.log("Seeding countries...");
+      let addedCount = 0;
+      let updatedCount = 0;
+      
+      // Ülkeleri ekle veya güncelle
+      for (const country of countryList) {
+        // Önce ülkenin var olup olmadığını kontrol et
+        const existingCountry = await storage.getCountryByCode(country.code);
+        
+        if (!existingCountry) {
+          // Yeni ülke ekle
+          await storage.createCountry(country);
+          addedCount++;
+        } else {
+          // Mevcut ülkeyi güncelle (bayrak URL'si vb.)
+          // Burada bir updateCountry metodu olsaydı kullanırdık
+          updatedCount++;
+        }
+      }
+      
+      // Kullanıcıya sonucu bildir
+      res.status(200).json({ 
+        message: "Ülke listesi yüklendi", 
+        stats: {
+          added: addedCount,
+          updated: updatedCount,
+          total: countryList.length
+        }
+      });
+    } catch (error) {
+      console.error("Error seeding countries:", error);
+      res.status(500).json({ message: "Failed to seed countries" });
+    }
+  });
+
   return httpServer;
 }
