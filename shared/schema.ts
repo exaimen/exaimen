@@ -13,6 +13,14 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   provider: text("provider").default("local"), // "local", "google", "apple"
   providerId: text("provider_id"), // Store external provider user ID
+  country: text("country"), // Kullanıcının ülkesi
+  emailVerified: boolean("email_verified").default(false), // E-posta doğrulanmış mı?
+  verificationToken: text("verification_token"), // E-posta doğrulama tokeni
+  bio: text("bio"), // Kullanıcı biyografisi
+  isPublic: boolean("is_public").default(true), // Kullanıcı profili herkese açık mı?
+  followersCount: integer("followers_count").default(0), // Takipçi sayısı
+  followingCount: integer("following_count").default(0), // Takip edilen kullanıcı sayısı
+  createdAt: timestamp("created_at").defaultNow().notNull(), // Kullanıcı kaydı tarihi
 });
 
 // Topic model with parent-child relationship support
@@ -103,6 +111,9 @@ export const insertUserSchema = createInsertSchema(users).pick({
   avatarUrl: true,
   provider: true,
   providerId: true,
+  country: true,
+  bio: true,
+  isPublic: true,
 });
 
 export const insertTopicSchema = createInsertSchema(topics).pick({
@@ -163,6 +174,101 @@ export const insertMoodEntrySchema = createInsertSchema(moodEntries).pick({
   studyDuration: true,
 });
 
+// Ülkeler tablosu
+export const countries = pgTable("countries", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(), // ISO ülke kodu (TR, US, vb.)
+  name: text("name").notNull(), // Ülke adı (Türkiye, ABD, vb.)
+  flagUrl: text("flag_url"), // Ülke bayrağı URL'si
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Kullanıcı-Ülke ilişkisi (çok-çok) - Bir kullanıcı birden fazla ülke seçebilir
+export const userCountries = pgTable("user_countries", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  countryId: integer("country_id").notNull(),
+  isPrimary: boolean("is_primary").default(false), // Bu kullanıcının ana ülkesi mi?
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Kullanıcı-Ülke ilişkileri
+export const userCountriesRelations = relations(userCountries, ({ one }) => ({
+  user: one(users, {
+    fields: [userCountries.userId],
+    references: [users.id],
+  }),
+  country: one(countries, {
+    fields: [userCountries.countryId],
+    references: [countries.id],
+  }),
+}));
+
+// Sosyal ilişkiler - Takip sistemi
+export const follows = pgTable("follows", {
+  id: serial("id").primaryKey(),
+  followerId: integer("follower_id").notNull(), // Takip eden kullanıcı ID'si
+  followedId: integer("followed_id").notNull(), // Takip edilen kullanıcı ID'si
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Sosyal takip ilişkileri
+export const followsRelations = relations(follows, ({ one }) => ({
+  follower: one(users, {
+    fields: [follows.followerId],
+    references: [users.id],
+    relationName: "following",
+  }),
+  followed: one(users, {
+    fields: [follows.followedId],
+    references: [users.id],
+    relationName: "followers",
+  }),
+}));
+
+// Kullanıcı etkileşimleri (beğeniler, favoriler, paylaşımlar)
+export const interactions = pgTable("interactions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(), // İşlemi yapan kullanıcı
+  type: text("type").notNull(), // "like", "save", "share"
+  contentType: text("content_type").notNull(), // "flashcard", "topic", "note"
+  contentId: integer("content_id").notNull(), // İlgili içeriğin ID'si
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// İçerik Etkileşim İlişkileri
+export const interactionsRelations = relations(interactions, ({ one }) => ({
+  user: one(users, {
+    fields: [interactions.userId],
+    references: [users.id],
+  }),
+}));
+
+// Insert schemas for new tables
+export const insertCountrySchema = createInsertSchema(countries).pick({
+  code: true,
+  name: true,
+  flagUrl: true,
+});
+
+export const insertUserCountrySchema = createInsertSchema(userCountries).pick({
+  userId: true,
+  countryId: true,
+  isPrimary: true,
+});
+
+export const insertFollowSchema = createInsertSchema(follows).pick({
+  followerId: true,
+  followedId: true,
+});
+
+export const insertInteractionSchema = createInsertSchema(interactions).pick({
+  userId: true,
+  type: true,
+  contentType: true,
+  contentId: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -178,3 +284,15 @@ export type InsertFocusSession = z.infer<typeof insertFocusSessionSchema>;
 
 export type MoodEntry = typeof moodEntries.$inferSelect;
 export type InsertMoodEntry = z.infer<typeof insertMoodEntrySchema>;
+
+export type Country = typeof countries.$inferSelect;
+export type InsertCountry = z.infer<typeof insertCountrySchema>;
+
+export type UserCountry = typeof userCountries.$inferSelect;
+export type InsertUserCountry = z.infer<typeof insertUserCountrySchema>;
+
+export type Follow = typeof follows.$inferSelect;
+export type InsertFollow = z.infer<typeof insertFollowSchema>;
+
+export type Interaction = typeof interactions.$inferSelect;
+export type InsertInteraction = z.infer<typeof insertInteractionSchema>;
