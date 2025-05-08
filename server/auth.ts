@@ -94,11 +94,11 @@ export function setupAuth(app: Express) {
     try {
       console.log("Register request body:", req.body);
       
-      const { username, password, displayName, avatarUrl } = req.body;
+      const { username, email, password, displayName, avatarUrl } = req.body;
       
-      if (!username || !password) {
+      if (!username || !password || !email) {
         return res.status(400).json({ 
-          message: "Kullanıcı adı ve şifre gereklidir", 
+          message: "Kullanıcı adı, e-posta ve şifre gereklidir", 
           success: false 
         });
       }
@@ -111,6 +111,15 @@ export function setupAuth(app: Express) {
           success: false 
         });
       }
+      
+      // Check if email already exists
+      const existingEmail = await storage.getUserByEmail(email);
+      if (existingEmail) {
+        return res.status(400).json({ 
+          message: "Bu e-posta adresi zaten kullanılıyor", 
+          success: false 
+        });
+      }
 
       // Hash the password before storing
       const hashedPassword = await hashPassword(password);
@@ -118,9 +127,12 @@ export function setupAuth(app: Express) {
       // Create the user
       const user = await storage.createUser({
         username,
+        email,
         password: hashedPassword,
         displayName: displayName || username,
         avatarUrl: avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+        provider: "local",
+        providerId: null,
       });
 
       // Log the user in
@@ -230,5 +242,135 @@ export function setupAuth(app: Express) {
       ...userWithoutPassword,
       success: true
     });
+  });
+  
+  // Social login endpoint
+  app.post("/api/social-login", async (req, res, next) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
+    try {
+      const { provider, providerId, email, username, displayName, avatarUrl } = req.body;
+      
+      if (!provider || !providerId || !email) {
+        return res.status(400).json({ 
+          message: "Provider, providerId ve email gereklidir", 
+          success: false 
+        });
+      }
+      
+      // First check if we have a user with this providerId
+      let user = await storage.getUserByProviderId(provider, providerId);
+      
+      // If not, check if we have a user with this email
+      if (!user) {
+        user = await storage.getUserByEmail(email);
+        
+        // If we have a user with this email but different provider, reject
+        if (user && user.provider !== provider) {
+          return res.status(400).json({ 
+            message: `Bu e-posta adresi zaten ${user.provider} hesabıyla ilişkilendirilmiş`, 
+            success: false 
+          });
+        }
+      }
+      
+      // Create a new user if we don't have one
+      if (!user) {
+        // Generate a unique username if not provided
+        let finalUsername = username;
+        if (!finalUsername) {
+          // Extract the first part of the email
+          const emailParts = email.split('@');
+          finalUsername = emailParts[0];
+          
+          // Check if username exists and add random numbers if it does
+          let userExists = await storage.getUserByUsername(finalUsername);
+          if (userExists) {
+            finalUsername = `${finalUsername}${Math.floor(Math.random() * 10000)}`;
+          }
+        }
+        
+        // Create the user
+        user = await storage.createUser({
+          username: finalUsername,
+          email,
+          // Use a secure random password they'll never need
+          password: await hashPassword(randomBytes(32).toString('hex')),
+          displayName: displayName || finalUsername,
+          avatarUrl: avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${finalUsername}`,
+          provider,
+          providerId,
+        });
+      }
+      
+      // Log the user in
+      req.login(user, (err) => {
+        if (err) {
+          console.error("Login error after social login:", err);
+          return res.status(500).json({ 
+            message: "Sosyal giriş başarılı ancak oturum açılamadı", 
+            success: false 
+          });
+        }
+        
+        // Don't return the password
+        const { password, ...userWithoutPassword } = user;
+        res.status(200).json({
+          ...userWithoutPassword,
+          success: true
+        });
+      });
+    } catch (error) {
+      console.error("Social login error:", error);
+      res.status(500).json({ 
+        message: "Sosyal giriş sırasında bir hata oluştu", 
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
+  // Password reset request
+  app.post("/api/reset-password-request", async (req, res) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ 
+          message: "E-posta adresi gereklidir", 
+          success: false 
+        });
+      }
+      
+      // Check if a user with this email exists
+      const user = await storage.getUserByEmail(email);
+      
+      // For security, always return success even if user doesn't exist
+      // This prevents email enumeration attacks
+      if (!user) {
+        return res.status(200).json({ 
+          message: "Eğer bu e-posta adresi sistemimizde kayıtlıysa, şifre sıfırlama bağlantısı gönderilecektir.", 
+          success: true 
+        });
+      }
+      
+      // In a real app, generate a token and send an email
+      // For now, we'll just simulate success
+      res.status(200).json({ 
+        message: "Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.", 
+        success: true 
+      });
+    } catch (error) {
+      console.error("Password reset request error:", error);
+      res.status(500).json({ 
+        message: "Şifre sıfırlama isteği sırasında bir hata oluştu", 
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
   });
 }

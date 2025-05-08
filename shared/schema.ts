@@ -7,9 +7,12 @@ import { relations } from "drizzle-orm";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
+  email: text("email").notNull().unique(),
   password: text("password").notNull(),
   displayName: text("display_name").notNull(),
   avatarUrl: text("avatar_url"),
+  provider: text("provider").default("local"), // "local", "google", "apple"
+  providerId: text("provider_id"), // Store external provider user ID
 });
 
 // Topic model with parent-child relationship support
@@ -94,9 +97,12 @@ export const focusSessionsRelations = relations(focusSessions, ({ one }) => ({
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
+  email: true,
   password: true,
   displayName: true,
   avatarUrl: true,
+  provider: true,
+  providerId: true,
 });
 
 export const insertTopicSchema = createInsertSchema(topics).pick({
