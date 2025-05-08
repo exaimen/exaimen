@@ -224,17 +224,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       return data;
     },
-    onSuccess: (userData: User) => {
+    onSuccess: (response: any) => {
+      console.log("Social login success response:", response);
+      
+      // API'den gelen kullanıcı bilgisini ve redirectUrl'i kullan
+      const { redirectUrl, ...userData } = response;
+      
+      // User bilgisini cache'e kaydet
       queryClient.setQueryData(["/api/user"], userData);
+      
       toast({
         title: "Giriş başarılı",
         description: "Sosyal hesabınızla giriş yaptınız.",
         duration: 3000,
       });
-      // Kontrol paneline yönlendir - doğrudan tarayıcı yönlendirmesi kullan
-      setTimeout(() => {
+      
+      // redirectUrl varsa yönlendirme yap
+      if (redirectUrl) {
+        console.log("Redirecting to:", redirectUrl);
+        window.location.href = redirectUrl;
+      } else {
+        // Fallback
         window.location.href = "/dashboard";
-      }, 500);
+      }
     },
     onError: (error: Error) => {
       toast({

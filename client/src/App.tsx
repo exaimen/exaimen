@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import NotFound from "@/pages/not-found";
 import MainLayout from "./layouts/MainLayout";
 import MyFlashcards from "./pages/MyFlashcards";
@@ -36,10 +36,23 @@ function Home() {
 }
 
 function Router() {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  console.log("Router isAuthenticated:", isAuthenticated);
+  console.log("Router user:", user);
+  console.log("Router isLoading:", isLoading);
+
   return (
     <Switch>
       {/* Protected routes that require authentication */}
-      <ProtectedRoute path="/dashboard" component={MyFlashcards} />
+      <Route path="/dashboard">
+        {isAuthenticated ? (
+          <MainLayout>
+            <MyFlashcards />
+          </MainLayout>
+        ) : (
+          <Redirect to="/auth" />
+        )}
+      </Route>
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
       <ProtectedRoute path="/profile" component={Profile} />
