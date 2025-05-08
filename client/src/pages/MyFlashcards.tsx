@@ -492,32 +492,18 @@ export default function MyFlashcards() {
     return topics.filter(topic => topic.parentId === currentParentId);
   };
   
-  // Çalışma sekmesi için kart filtresi - alt konuları da içerir
+  // Çalışma sekmesi için kart filtresi - "Notlarım" kısmındaki gibi sadece seçili konuya ait kartları gösterir
   const getFilteredFlashcardsForPractice = (): FlashcardType[] => {
     const currentPracticeTopicId = getPracticeCurrentParentId();
     
     if (!currentPracticeTopicId) {
-      // Ana konuları görüntülerken, hepsine ait kartları göstermeyelim
+      // Ana konuları görüntülerken, hiçbir kartı göstermeyelim
       return [];
     }
     
-    // Önce geçerli konuya ait tüm alt konuları (recursively) bulalım
-    const getAllChildTopicIds = (parentId: number): number[] => {
-      const directChildren = topics.filter(t => t.parentId === parentId).map(t => t.id);
-      const allChildren = [...directChildren];
-      
-      directChildren.forEach(childId => {
-        allChildren.push(...getAllChildTopicIds(childId));
-      });
-      
-      return allChildren;
-    };
-    
-    // Geçerli konunun ve tüm alt konularının ID'leri
-    const relevantTopicIds = [currentPracticeTopicId, ...getAllChildTopicIds(currentPracticeTopicId)];
-    
-    // Bu konulara ait tüm flashcardları filtrele
-    return flashcards.filter(card => relevantTopicIds.includes(card.topicId));
+    // ÖNEMLİ DEĞİŞİKLİK: Artık sadece seçili konuya ait kartları gösteriyoruz (alt konuları değil)
+    // Bu değişiklik, "Notlarım" kısmındaki gibi tam olarak sadece o konuya ait kartları gösterir
+    return flashcards.filter(card => card.topicId === currentPracticeTopicId);
   };
   
   // Start study with a specific topic
