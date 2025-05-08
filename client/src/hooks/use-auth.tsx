@@ -8,6 +8,7 @@ import { User, insertUserSchema } from "@shared/schema";
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
+import { useLocation } from "wouter";
 
 type AuthContextType = {
   user: User | null;
@@ -42,6 +43,7 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const {
     data: user,
     error,
@@ -78,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       // Kontrol paneline yönlendir
       setTimeout(() => {
-        window.location.href = "/dashboard";
+        setLocation("/dashboard");
       }, 500);
     },
     onError: (error: Error) => {
@@ -118,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       // Kontrol paneline yönlendir
       setTimeout(() => {
-        window.location.href = "/dashboard";
+        setLocation("/dashboard");
       }, 500);
     },
     onError: (error: Error) => {
@@ -213,7 +215,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       // Kontrol paneline yönlendir
       setTimeout(() => {
-        window.location.href = "/dashboard";
+        setLocation("/dashboard");
       }, 500);
     },
     onError: (error: Error) => {

@@ -88,14 +88,14 @@ export default function AuthPage() {
 
   // If user is authenticated, redirect to dashboard
   if (isAuthenticated) {
-    setLocation("/");
+    setLocation("/dashboard");
     return null;
   }
 
   const onLoginSubmit = (data: LoginFormData) => {
     loginMutation.mutate(data, {
       onSuccess: () => {
-        setLocation("/");
+        setLocation("/dashboard");
       },
     });
   };
@@ -110,7 +110,7 @@ export default function AuthPage() {
     
     registerMutation.mutate(registrationData, {
       onSuccess: () => {
-        setLocation("/");
+        setLocation("/dashboard");
       },
     });
   };
