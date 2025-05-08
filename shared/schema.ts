@@ -200,6 +200,80 @@ export const userCountriesRelations = relations(userCountries, ({ one }) => ({
   }),
 }));
 
+// Kişisel Notlar
+export const notes = pgTable("notes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  topicId: integer("topic_id"), // İsteğe bağlı olarak bir konuyla ilişkilendirilebilir
+  isPublic: boolean("is_public").default(false), // Not paylaşıma açık mı?
+  imageUrl: text("image_url"), // Not için opsiyonel görsel
+  tags: text("tags").array(), // Etiketler
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Sosyal paylaşımlar (gönderiler)
+export const posts = pgTable("posts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  type: text("type").notNull(), // "note", "stats", "image" vb.
+  title: text("title").notNull(),
+  content: text("content"), // İçerik (isteğe bağlı)
+  imageUrl: text("image_url"), // Görsel URL (isteğe bağlı)
+  contentReferenceId: integer("content_reference_id"), // İçerik ID (not, flashcard vb.)
+  contentReferenceType: text("content_reference_type"), // İçerik tipi ("note", "flashcard" vb.)
+  likeCount: integer("like_count").default(0),
+  commentCount: integer("comment_count").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Notlar için ilişkiler
+export const notesRelations = relations(notes, ({ one }) => ({
+  user: one(users, {
+    fields: [notes.userId],
+    references: [users.id],
+  }),
+  topic: one(topics, {
+    fields: [notes.topicId],
+    references: [topics.id],
+  }),
+}));
+
+// Paylaşımlar (gönderiler) için ilişkiler
+export const postsRelations = relations(posts, ({ one, many }) => ({
+  user: one(users, {
+    fields: [posts.userId],
+    references: [users.id],
+  }),
+  comments: many(comments),
+}));
+
+// Yorumlar
+export const comments = pgTable("comments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  postId: integer("post_id").notNull(),
+  content: text("content").notNull(),
+  likeCount: integer("like_count").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Yorumlar için ilişkiler
+export const commentsRelations = relations(comments, ({ one }) => ({
+  user: one(users, {
+    fields: [comments.userId],
+    references: [users.id],
+  }),
+  post: one(posts, {
+    fields: [comments.postId],
+    references: [posts.id],
+  }),
+}));
+
 // Sosyal ilişkiler - Takip sistemi
 export const follows = pgTable("follows", {
   id: serial("id").primaryKey(),
@@ -241,6 +315,32 @@ export const interactionsRelations = relations(interactions, ({ one }) => ({
 }));
 
 // Insert schemas for new tables
+export const insertNoteSchema = createInsertSchema(notes).pick({
+  userId: true,
+  title: true,
+  content: true,
+  topicId: true,
+  isPublic: true,
+  imageUrl: true,
+  tags: true,
+});
+
+export const insertPostSchema = createInsertSchema(posts).pick({
+  userId: true,
+  type: true,
+  title: true,
+  content: true,
+  imageUrl: true,
+  contentReferenceId: true,
+  contentReferenceType: true,
+});
+
+export const insertCommentSchema = createInsertSchema(comments).pick({
+  userId: true,
+  postId: true,
+  content: true,
+});
+
 export const insertCountrySchema = createInsertSchema(countries).pick({
   code: true,
   name: true,
@@ -292,3 +392,12 @@ export type InsertFollow = z.infer<typeof insertFollowSchema>;
 
 export type Interaction = typeof interactions.$inferSelect;
 export type InsertInteraction = z.infer<typeof insertInteractionSchema>;
+
+export type Note = typeof notes.$inferSelect;
+export type InsertNote = z.infer<typeof insertNoteSchema>;
+
+export type Post = typeof posts.$inferSelect;
+export type InsertPost = z.infer<typeof insertPostSchema>;
+
+export type Comment = typeof comments.$inferSelect;
+export type InsertComment = z.infer<typeof insertCommentSchema>;
