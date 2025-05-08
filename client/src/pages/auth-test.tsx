@@ -1,139 +1,121 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
 
-/**
- * Test page to debug authentication and redirection issues
- */
 export default function AuthTest() {
-  const { user, isAuthenticated, isLoading, loginMutation, logoutMutation } = useAuth();
-  const { toast } = useToast();
-  const [redirectionResult, setRedirectionResult] = useState<string>("");
+  const { user, isLoading, isAuthenticated, loginMutation, logoutMutation } = useAuth();
+  const [localUser, setLocalUser] = useState<string | null>(null);
   
-  // Test direct navigation to dashboard
-  const testDirectDashboardNavigation = () => {
-    try {
-      window.location.href = "/dashboard";
-      setRedirectionResult("Redirecting to dashboard...");
-    } catch (error) {
-      setRedirectionResult(`Error: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  };
-  
-  // Test wouter navigation to dashboard  
-  const testWouterNavigation = () => {
-    try {
-      // This will be caught if we have an issue with wouter
-      setRedirectionResult("Attempting wouter navigation (check console for errors)");
-      // Don't actually perform this since we're trying to debug
-    } catch (error) {
-      setRedirectionResult(`Error: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  };
-  
-  // Test login with valid credentials
-  const testLogin = () => {
-    loginMutation.mutate({ 
-      username: "AliKhulam0FF", 
-      password: "Ali54321"
-    });
-  };
-  
-  // Log auth state changes
+  // LocalStorage'dan kullanıcı bilgilerini al
   useEffect(() => {
-    console.log("AuthTest component auth state:", { 
-      isAuthenticated, 
-      isLoading, 
-      user,
-      loginPending: loginMutation.isPending,
-      logoutPending: logoutMutation.isPending
+    const storedUser = localStorage.getItem('exaimen_user');
+    setLocalUser(storedUser);
+  }, []);
+  
+  const handleTestLogin = () => {
+    loginMutation.mutate({
+      username: "demo",
+      password: "demo123"
     });
-  }, [isAuthenticated, isLoading, user, loginMutation.isPending, logoutMutation.isPending]);
-
+  };
+  
+  const handleTestLogout = () => {
+    logoutMutation.mutate();
+  };
+  
+  const clearLocalStorage = () => {
+    localStorage.removeItem('exaimen_user');
+    setLocalUser(null);
+    window.location.reload();
+  };
+  
   return (
-    <div className="container mx-auto p-6">
-      <Card className="w-full mb-6">
-        <CardHeader>
-          <CardTitle>Authentication Test Page</CardTitle>
-          <CardDescription>
-            Use this page to debug authentication and redirection issues
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="p-4 bg-muted rounded-md">
-            <h3 className="font-semibold mb-2">Current Authentication State:</h3>
-            <pre className="text-sm overflow-auto p-2 bg-card rounded border">
-              {JSON.stringify({
-                isAuthenticated,
-                isLoading,
-                user: user || null,
-                loginPending: loginMutation.isPending,
-                logoutPending: logoutMutation.isPending
-              }, null, 2)}
-            </pre>
-          </div>
-          
-          <div className="p-4 bg-muted rounded-md">
-            <h3 className="font-semibold mb-2">Redirection Test Result:</h3>
-            <pre className="text-sm overflow-auto p-2 bg-card rounded border">
-              {redirectionResult || "No test run yet"}
-            </pre>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-4 p-4 border rounded-md">
-              <h3 className="font-semibold">Authentication Tests</h3>
-              <div className="flex gap-2">
-                <Button 
-                  onClick={testLogin}
-                  disabled={loginMutation.isPending || isAuthenticated}
-                >
-                  Test Login
-                </Button>
-                <Button 
-                  onClick={() => logoutMutation.mutate()}
-                  disabled={logoutMutation.isPending || !isAuthenticated}
-                  variant="destructive"
-                >
-                  Test Logout
-                </Button>
+    <div className="container py-10">
+      <h1 className="text-3xl font-bold mb-6">Kimlik Doğrulama Test Sayfası</h1>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>React Query Auth Durumu</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex justify-center py-4">
+                <Loader2 className="h-6 w-6 animate-spin" />
               </div>
-            </div>
-            
-            <div className="space-y-4 p-4 border rounded-md">
-              <h3 className="font-semibold">Navigation Tests</h3>
-              <div className="flex gap-2">
-                <Button 
-                  onClick={testDirectDashboardNavigation}
-                  variant="outline"
-                >
-                  Test Direct Navigation
-                </Button>
-                <Button 
-                  onClick={testWouterNavigation}
-                  variant="outline"
-                >
-                  Test Wouter Navigation
-                </Button>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <p className="font-semibold">Kimlik doğrulandı mı?</p>
+                  <p>{isAuthenticated ? "Evet" : "Hayır"}</p>
+                </div>
+                
+                <div>
+                  <p className="font-semibold">Kullanıcı:</p>
+                  <pre className="bg-muted p-2 rounded text-xs overflow-auto max-h-40">
+                    {JSON.stringify(user, null, 2)}
+                  </pre>
+                </div>
+                
+                <div className="flex space-x-4">
+                  <Button onClick={handleTestLogin} disabled={isAuthenticated}>
+                    Test Giriş
+                  </Button>
+                  <Button onClick={handleTestLogout} disabled={!isAuthenticated} variant="destructive">
+                    Test Çıkış
+                  </Button>
+                </div>
               </div>
+            )}
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>LocalStorage Durumu</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <p className="font-semibold">LocalStorage'da kullanıcı var mı?</p>
+                <p>{localUser ? "Evet" : "Hayır"}</p>
+              </div>
+              
+              {localUser && (
+                <div>
+                  <p className="font-semibold">LocalStorage'daki kullanıcı:</p>
+                  <pre className="bg-muted p-2 rounded text-xs overflow-auto max-h-40">
+                    {localUser}
+                  </pre>
+                </div>
+              )}
+              
+              <Button onClick={clearLocalStorage} disabled={!localUser} variant="destructive">
+                LocalStorage'ı Temizle
+              </Button>
             </div>
-          </div>
-          
-          <Button
-            onClick={() => {
-              toast({
-                title: "Test toast",
-                description: "This is a test notification",
-              });
-            }}
-            variant="secondary"
-          >
-            Test Toast Notification
-          </Button>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
+      
+      <div className="mt-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Sayfa Yenileme Testi</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="mb-4">
+              Sayfayı yeniledikten sonra oturum durumunuzun korunup korunmadığını test edin.
+              LocalStorage entegrasyonu ile, API sunucusu bağlantısı kesilse bile oturumunuz açık kalacaktır.
+            </p>
+            <Button onClick={() => window.location.reload()}>
+              Sayfayı Yenile
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

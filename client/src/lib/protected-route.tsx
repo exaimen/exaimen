@@ -2,6 +2,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
 import MainLayout from "../layouts/MainLayout";
+import { useEffect, useState } from "react";
 
 interface ProtectedRouteProps {
   path: string;
@@ -13,8 +14,28 @@ export function ProtectedRoute({
   component: Component,
 }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuth();
+  const [isLocalStorageChecked, setIsLocalStorageChecked] = useState(false);
+  const [hasLocalStorageUser, setHasLocalStorageUser] = useState(false);
+  
+  // LocalStorage'da kullanıcı kaydı varsa, oturum açık olarak kabul et
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem('exaimen_user');
+      if (storedUser) {
+        setHasLocalStorageUser(true);
+        console.log("LocalStorage'dan kullanıcı verisi bulundu");
+      } else {
+        console.log("LocalStorage'da kullanıcı verisi bulunamadı");
+      }
+    } catch (error) {
+      console.error("LocalStorage kontrolü sırasında hata:", error);
+    } finally {
+      setIsLocalStorageChecked(true);
+    }
+  }, []);
 
-  if (isLoading) {
+  // API ve LocalStorage kontrolleri tamamlanana kadar yükleniyor göster
+  if (isLoading || !isLocalStorageChecked) {
     return (
       <Route path={path}>
         <div className="flex items-center justify-center min-h-screen">
@@ -24,7 +45,8 @@ export function ProtectedRoute({
     );
   }
 
-  if (!isAuthenticated) {
+  // Eğer API'den isAuthenticated false VE localStorage'da kullanıcı yoksa, giriş sayfasına yönlendir
+  if (!isAuthenticated && !hasLocalStorageUser) {
     // ACİL YÖNLENDİRME KULLAN - window.location.replace
     console.log("Protected Route: Kullanıcı giriş yapmamış, ACİL YÖNLENDİRME: /auth");
     window.location.replace("/auth");
@@ -46,8 +68,28 @@ export function PublicOnlyRoute({
   component: Component,
 }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuth();
-
-  if (isLoading) {
+  const [isLocalStorageChecked, setIsLocalStorageChecked] = useState(false);
+  const [hasLocalStorageUser, setHasLocalStorageUser] = useState(false);
+  
+  // LocalStorage'da kullanıcı kaydı varsa, oturum açık olarak kabul et
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem('exaimen_user');
+      if (storedUser) {
+        setHasLocalStorageUser(true);
+        console.log("PublicOnlyRoute: LocalStorage'da kullanıcı verisi bulundu");
+      } else {
+        console.log("PublicOnlyRoute: LocalStorage'da kullanıcı verisi bulunamadı");
+      }
+    } catch (error) {
+      console.error("LocalStorage kontrolü sırasında hata:", error);
+    } finally {
+      setIsLocalStorageChecked(true);
+    }
+  }, []);
+  
+  // API ve LocalStorage kontrolleri tamamlanana kadar yükleniyor göster
+  if (isLoading || !isLocalStorageChecked) {
     return (
       <Route path={path}>
         <div className="flex items-center justify-center min-h-screen">
@@ -57,7 +99,8 @@ export function PublicOnlyRoute({
     );
   }
 
-  if (isAuthenticated) {
+  // Eğer API'den isAuthenticated true VEYA localStorage'da kullanıcı varsa, dashboard'a yönlendir
+  if (isAuthenticated || hasLocalStorageUser) {
     // ACİL YÖNLENDİRME KULLAN - window.location.replace
     console.log("PublicOnlyRoute: Kullanıcı zaten giriş yapmış, ACİL YÖNLENDİRME: /dashboard");
     window.location.replace("/dashboard");

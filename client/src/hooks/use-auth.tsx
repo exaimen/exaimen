@@ -104,6 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Update user data in cache
       queryClient.setQueryData(["/api/user"], userData);
       
+      // Kullanıcı verilerini localStorage'a kaydet
+      localStorage.setItem('exaimen_user', JSON.stringify(userData));
+      console.log("Kullanıcı bilgileri localStorage'a kaydedildi:", userData.username);
+      
       toast({
         title: "Giriş başarılı",
         description: "Hoşgeldiniz! Panele yönlendiriliyorsunuz.",
@@ -151,6 +155,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Update user data in cache to trigger auth state updates
       queryClient.setQueryData(["/api/user"], userData);
       
+      // Kullanıcı verilerini localStorage'a kaydet
+      localStorage.setItem('exaimen_user', JSON.stringify(userData));
+      console.log("Yeni kaydolan kullanıcı bilgileri localStorage'a kaydedildi:", userData.username);
+      
       toast({
         title: "Kayıt başarılı",
         description: "Hesabınız oluşturuldu ve giriş yapıldı.",
@@ -178,6 +186,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: () => {
       // Clear the user from React Query cache
       queryClient.setQueryData(["/api/user"], null);
+      
+      // LocalStorage'dan kullanıcı verisini temizle
+      localStorage.removeItem('exaimen_user');
+      console.log("LocalStorage'dan kullanıcı bilgileri temizlendi");
       
       toast({
         title: "Çıkış yapıldı",
@@ -254,6 +266,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       // Update user data in cache to trigger auth state updates
       queryClient.setQueryData(["/api/user"], userData);
+      
+      // Kullanıcı verilerini localStorage'a kaydet
+      localStorage.setItem('exaimen_user', JSON.stringify(userData));
+      console.log("Sosyal giriş yapan kullanıcı bilgileri localStorage'a kaydedildi:", userData.email);
       
       toast({
         title: "Giriş başarılı",
