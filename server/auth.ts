@@ -88,13 +88,28 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/register", async (req, res, next) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
     try {
+      console.log("Register request body:", req.body);
+      
       const { username, password, displayName, avatarUrl } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ 
+          message: "Kullanıcı adı ve şifre gereklidir", 
+          success: false 
+        });
+      }
       
       // Check if username already exists
       const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
-        return res.status(400).json({ message: "Bu kullanıcı adı zaten kullanılıyor" });
+        return res.status(400).json({ 
+          message: "Bu kullanıcı adı zaten kullanılıyor", 
+          success: false 
+        });
       }
 
       // Hash the password before storing
@@ -110,49 +125,110 @@ export function setupAuth(app: Express) {
 
       // Log the user in
       req.login(user, (err) => {
-        if (err) return next(err);
+        if (err) {
+          console.error("Login error after registration:", err);
+          return res.status(500).json({ 
+            message: "Kullanıcı oluşturuldu ancak oturum açılamadı", 
+            success: false 
+          });
+        }
         
         // Don't return the password
         const { password, ...userWithoutPassword } = user;
-        res.status(201).json(userWithoutPassword);
+        res.status(201).json({
+          ...userWithoutPassword,
+          success: true
+        });
       });
     } catch (error) {
       console.error("Registration error:", error);
-      res.status(500).json({ message: "Kayıt sırasında bir hata oluştu" });
+      res.status(500).json({ 
+        message: "Kayıt sırasında bir hata oluştu", 
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
   app.post("/api/login", (req, res, next) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
+    console.log("Login request body:", req.body);
+    
     passport.authenticate("local", (err: Error | null, user: Express.User | false, info: { message: string } | undefined) => {
-      if (err) return next(err);
+      if (err) {
+        console.error("Login authentication error:", err);
+        return res.status(500).json({ 
+          message: "Giriş sırasında bir hata oluştu", 
+          success: false,
+          error: err.message 
+        });
+      }
+      
       if (!user) {
-        return res.status(401).json({ message: info?.message || "Giriş başarısız" });
+        return res.status(401).json({ 
+          message: info?.message || "Giriş başarısız", 
+          success: false 
+        });
       }
       
       req.login(user, (err) => {
-        if (err) return next(err);
+        if (err) {
+          console.error("Login session error:", err);
+          return res.status(500).json({ 
+            message: "Oturum başlatılamadı", 
+            success: false,
+            error: err.message 
+          });
+        }
         
         // Don't return the password
         const { password, ...userWithoutPassword } = user as any; // Type assertion needed here
-        res.status(200).json(userWithoutPassword);
+        res.status(200).json({
+          ...userWithoutPassword,
+          success: true
+        });
       });
     })(req, res, next);
   });
 
   app.post("/api/logout", (req, res, next) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
     req.logout((err) => {
-      if (err) return next(err);
-      res.status(200).json({ message: "Başarıyla çıkış yapıldı" });
+      if (err) {
+        console.error("Logout error:", err);
+        return res.status(500).json({ 
+          message: "Çıkış yapılırken bir hata oluştu", 
+          success: false,
+          error: err.message 
+        });
+      }
+      res.status(200).json({ 
+        message: "Başarıyla çıkış yapıldı",
+        success: true 
+      });
     });
   });
 
   app.get("/api/user", (req, res) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
     if (!req.isAuthenticated()) {
-      return res.status(401).json({ message: "Yetkilendirme gerekli" });
+      return res.status(401).json({ 
+        message: "Yetkilendirme gerekli", 
+        success: false 
+      });
     }
     
     // Don't return the password
     const { password, ...userWithoutPassword } = req.user as SelectUser;
-    res.json(userWithoutPassword);
+    res.json({
+      ...userWithoutPassword,
+      success: true
+    });
   });
 }
