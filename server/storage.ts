@@ -19,7 +19,11 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByProviderId(provider: string, providerId: string): Promise<User | undefined>;
+  getUserByVerificationToken(token: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserVerificationToken(userId: number, token: string, expiresAt: Date): Promise<boolean>;
+  updateUserVerificationStatus(userId: number, verified: boolean): Promise<boolean>;
+  clearUserVerificationToken(userId: number): Promise<boolean>;
   
   // Topic operations
   getTopics(): Promise<Topic[]>;
@@ -79,7 +83,11 @@ export class DatabaseStorage implements IStorage {
       displayName: users.displayName,
       avatarUrl: users.avatarUrl,
       provider: users.provider,
-      providerId: users.providerId
+      providerId: users.providerId,
+      verified: users.verified,
+      verificationToken: users.verificationToken,
+      verificationTokenExpires: users.verificationTokenExpires,
+      createdAt: users.createdAt
     }).from(users).where(eq(users.id, id));
     return result.length > 0 ? result[0] : undefined;
   }
@@ -93,7 +101,11 @@ export class DatabaseStorage implements IStorage {
       displayName: users.displayName,
       avatarUrl: users.avatarUrl,
       provider: users.provider,
-      providerId: users.providerId
+      providerId: users.providerId,
+      verified: users.verified,
+      verificationToken: users.verificationToken,
+      verificationTokenExpires: users.verificationTokenExpires,
+      createdAt: users.createdAt
     }).from(users).where(eq(users.username, username));
     return result.length > 0 ? result[0] : undefined;
   }
@@ -107,7 +119,11 @@ export class DatabaseStorage implements IStorage {
       displayName: users.displayName,
       avatarUrl: users.avatarUrl,
       provider: users.provider,
-      providerId: users.providerId
+      providerId: users.providerId,
+      verified: users.verified,
+      verificationToken: users.verificationToken,
+      verificationTokenExpires: users.verificationTokenExpires,
+      createdAt: users.createdAt
     }).from(users).where(eq(users.email, email));
     return result.length > 0 ? result[0] : undefined;
   }
@@ -121,7 +137,11 @@ export class DatabaseStorage implements IStorage {
       displayName: users.displayName,
       avatarUrl: users.avatarUrl,
       provider: users.provider,
-      providerId: users.providerId
+      providerId: users.providerId,
+      verified: users.verified,
+      verificationToken: users.verificationToken,
+      verificationTokenExpires: users.verificationTokenExpires,
+      createdAt: users.createdAt
     }).from(users).where(
       and(
         eq(users.provider, provider),
@@ -130,10 +150,70 @@ export class DatabaseStorage implements IStorage {
     );
     return result.length > 0 ? result[0] : undefined;
   }
+  
+  async getUserByVerificationToken(token: string): Promise<User | undefined> {
+    const result = await db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      password: users.password,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      provider: users.provider,
+      providerId: users.providerId,
+      verified: users.verified,
+      verificationToken: users.verificationToken,
+      verificationTokenExpires: users.verificationTokenExpires,
+      createdAt: users.createdAt
+    }).from(users).where(eq(users.verificationToken, token));
+    return result.length > 0 ? result[0] : undefined;
+  }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values(insertUser).returning();
     return result[0];
+  }
+  
+  async updateUserVerificationToken(userId: number, token: string, expiresAt: Date): Promise<boolean> {
+    try {
+      await db.update(users)
+        .set({ 
+          verificationToken: token,
+          verificationTokenExpires: expiresAt
+        })
+        .where(eq(users.id, userId));
+      return true;
+    } catch (error) {
+      console.error("Error updating verification token:", error);
+      return false;
+    }
+  }
+  
+  async updateUserVerificationStatus(userId: number, verified: boolean): Promise<boolean> {
+    try {
+      await db.update(users)
+        .set({ verified })
+        .where(eq(users.id, userId));
+      return true;
+    } catch (error) {
+      console.error("Error updating verification status:", error);
+      return false;
+    }
+  }
+  
+  async clearUserVerificationToken(userId: number): Promise<boolean> {
+    try {
+      await db.update(users)
+        .set({ 
+          verificationToken: null,
+          verificationTokenExpires: null
+        })
+        .where(eq(users.id, userId));
+      return true;
+    } catch (error) {
+      console.error("Error clearing verification token:", error);
+      return false;
+    }
   }
 
   // Topic operations

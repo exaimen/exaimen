@@ -13,6 +13,10 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   provider: text("provider").default("local"), // "local", "google", "apple"
   providerId: text("provider_id"), // Store external provider user ID
+  verified: boolean("verified").default(false), // E-posta doğrulama durumu
+  verificationToken: text("verification_token"), // E-posta doğrulama token'ı
+  verificationTokenExpires: timestamp("verification_token_expires"), // Token geçerlilik süresi
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // Topic model with parent-child relationship support

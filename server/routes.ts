@@ -13,6 +13,7 @@ import { z } from "zod";
 import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
 import { setupAuth } from "./auth";
+import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, initializeEmailService } from "./email";
 import { countryList } from "./countryData";
 
 // Schema for flashcard review updates
