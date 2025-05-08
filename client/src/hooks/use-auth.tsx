@@ -146,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       // Giriş sayfasına yönlendir
       setTimeout(() => {
-        window.location.href = "/auth";
+        setLocation("/auth");
       }, 500);
     },
     onError: (error: Error) => {

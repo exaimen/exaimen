@@ -61,7 +61,7 @@ export function PublicOnlyRoute({
   if (isAuthenticated) {
     return (
       <Route path={path}>
-        <Redirect to="/" />
+        <Redirect to="/dashboard" />
       </Route>
     );
   }
