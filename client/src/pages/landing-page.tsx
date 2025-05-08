@@ -5,14 +5,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { MoveRight, BookOpen, BrainCircuit, Medal, Users } from "lucide-react";
 
 export default function LandingPage() {
-  const [, setLocation] = useLocation();
+  const [, navigate] = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
   
   const handleGetStarted = () => {
     if (isAuthenticated) {
-      setLocation("/");
+      navigate("/");
     } else {
-      setLocation("/auth");
+      navigate("/auth");
     }
   };
 
@@ -75,7 +75,7 @@ export default function LandingPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => setLocation("/features")}
+                  onClick={() => navigate("/features")}
                   className="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-6 text-lg font-medium shadow-sm transition-colors hover:bg-muted/50 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                 >
                   Özellikleri Keşfet

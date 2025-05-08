@@ -34,6 +34,7 @@ const registerSchema = insertUserSchema.extend({
 
 type LoginData = z.infer<typeof loginSchema>;
 type RegisterData = z.infer<typeof registerSchema>;
+type RegisterDataInput = Omit<RegisterData, 'passwordConfirm'> & { passwordConfirm?: string };
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
