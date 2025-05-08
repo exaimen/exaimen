@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   provider: text("provider").default("local"), // "local", "google", "apple"
   providerId: text("provider_id"), // Store external provider user ID
+  country: text("country"), // Kullanıcının ülkesi
 });
 
 // Topic model with parent-child relationship support
@@ -103,6 +104,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   avatarUrl: true,
   provider: true,
   providerId: true,
+  country: true,
 });
 
 export const insertTopicSchema = createInsertSchema(topics).pick({
