@@ -896,37 +896,37 @@ export class DatabaseStorage implements IStorage {
   
   // Takipçileri ve takip edilenleri getir
   async getFollowers(userId: number): Promise<User[]> {
-    const result = await db.select({
-      id: users.id,
-      username: users.username,
-      email: users.email,
-      displayName: users.displayName,
-      avatarUrl: users.avatarUrl,
-      provider: users.provider,
-      verified: users.verified,
-      createdAt: users.createdAt
+    // Takip eden kullanıcı ID'lerini al
+    const followerIds = await db.select({
+      followerId: follows.followerId
     })
     .from(follows)
-    .innerJoin(users, eq(follows.followerId, users.id))
     .where(eq(follows.followedId, userId));
+    
+    if (followerIds.length === 0) {
+      return [];
+    }
+    
+    // Bu ID'lere sahip kullanıcıları getir
+    const result = await db.select()
+      .from(users)
+      .where(inArray(users.id, followerIds.map(f => f.followerId)));
     
     return result;
   }
   
   async getFollowing(userId: number): Promise<User[]> {
-    const result = await db.select({
-      id: users.id,
-      username: users.username,
-      email: users.email,
-      displayName: users.displayName,
-      avatarUrl: users.avatarUrl,
-      provider: users.provider,
-      verified: users.verified,
-      createdAt: users.createdAt
-    })
-    .from(follows)
-    .innerJoin(users, eq(follows.followedId, users.id))
-    .where(eq(follows.followerId, userId));
+    // Takip edilen kullanıcı ID'lerini al
+    const followingIds = await this.getFollowingIds(userId);
+    
+    if (followingIds.length === 0) {
+      return [];
+    }
+    
+    // Bu ID'lere sahip kullanıcıları getir
+    const result = await db.select()
+      .from(users)
+      .where(inArray(users.id, followingIds));
     
     return result;
   }

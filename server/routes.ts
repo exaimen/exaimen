@@ -1,6 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
 import { 
   insertFlashcardSchema, 
   insertUserSchema, 
@@ -12,6 +13,7 @@ import {
   insertCommentSchema,
   insertFollowSchema,
   insertInteractionSchema,
+  comments,
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
@@ -20,6 +22,7 @@ import WebSocket from 'ws';
 import { setupAuth } from "./auth";
 import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, initializeEmailService } from "./email";
 import { countryList } from "./countryData";
+import { eq } from "drizzle-orm";
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
@@ -1394,22 +1397,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Geçersiz yorum ID" });
       }
       
-      const comment = await storage.getComments(commentId);
-      if (!comment || comment.length === 0) {
+      // Yorum bilgilerini getir
+      const comments = await storage.getComments(commentId);
+      if (!comments || comments.length === 0) {
         return res.status(404).json({ message: "Yorum bulunamadı" });
       }
       
+      const comment = comments[0];
+      
       // Sadece yorum sahibi silebilir
-      if (comment[0].userId !== req.user.id) {
+      if (comment.userId !== req.user.id) {
         return res.status(403).json({ message: "Bu yorumu silme yetkiniz yok" });
       }
       
+      const postId = comment.postId;
+      
+      // Yorumu sil
       await storage.deleteComment(commentId);
       
       // WebSocket ile bildirim gönder
       (wss as any).broadcast({ 
         type: 'comment_deleted', 
-        payload: { id: commentId, postId: comment[0].postId } 
+        payload: { id: commentId, postId } 
       });
       
       res.status(200).json({ success: true, message: "Yorum başarıyla silindi" });
