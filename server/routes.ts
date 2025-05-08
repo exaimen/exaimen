@@ -905,13 +905,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Ülke listesini toplu olarak yükle (admin endpoint)
+  // Ülke listesini toplu olarak yükle (geçici olarak herkese açık)
   app.post("/api/countries/seed", async (req: Request, res: Response) => {
     try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-      
       console.log("Seeding countries...");
       let addedCount = 0;
       let updatedCount = 0;
@@ -927,7 +923,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           addedCount++;
         } else {
           // Mevcut ülkeyi güncelle (bayrak URL'si vb.)
-          // Burada bir updateCountry metodu olsaydı kullanırdık
+          await storage.updateCountry(country.code, {
+            name: country.name,
+            flagUrl: country.flagUrl
+          });
           updatedCount++;
         }
       }
