@@ -25,8 +25,9 @@ export function ProtectedRoute({
   }
 
   if (!isAuthenticated) {
-    // Doğrudan tarayıcı yönlendirmesi kullan
-    window.location.href = "/auth";
+    // ACİL YÖNLENDİRME KULLAN - window.location.replace
+    console.log("Protected Route: Kullanıcı giriş yapmamış, ACİL YÖNLENDİRME: /auth");
+    window.location.replace("/auth");
     return null;
   }
 
@@ -57,8 +58,9 @@ export function PublicOnlyRoute({
   }
 
   if (isAuthenticated) {
-    // Doğrudan tarayıcı yönlendirmesi kullan
-    window.location.href = "/dashboard";
+    // ACİL YÖNLENDİRME KULLAN - window.location.replace
+    console.log("PublicOnlyRoute: Kullanıcı zaten giriş yapmış, ACİL YÖNLENDİRME: /dashboard");
+    window.location.replace("/dashboard");
     return null;
   }
 

@@ -32,8 +32,8 @@ function Home() {
   
   // Redirect authenticated users directly to dashboard
   if (isAuthenticated) {
-    console.log("Home: User is authenticated, redirecting to dashboard...");
-    window.location.href = "/dashboard";
+    console.log("Home: User is authenticated, ACİL YÖNLENDİRME: /dashboard");
+    window.location.replace("/dashboard");
     return null;
   }
   
@@ -71,8 +71,8 @@ function Router() {
           }
           
           if (isAuthenticated) {
-            console.log("/ route redirecting to /dashboard");
-            window.location.href = "/dashboard";
+            console.log("/ route ACİL YÖNLENDİRME: /dashboard");
+            window.location.replace("/dashboard");
             return null;
           }
           

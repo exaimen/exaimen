@@ -74,10 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (response: any) => {
       console.log("Login success response:", response);
       
-      // Extract user data without redirectUrl
+      // Extract user data
       const { redirectUrl, ...userData } = response;
       
-      // Update user data in cache to trigger auth state updates
+      // Update user data in cache
       queryClient.setQueryData(["/api/user"], userData);
       
       toast({
@@ -86,10 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
-      // Use direct browser redirection after a short delay
-      setTimeout(() => {
-        window.location.href = "/dashboard";
-      }, 100);
+      // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
+      console.log("ACİL YÖNLENDİRME: /dashboard");
+      window.location.replace("/dashboard");
     },
     onError: (error: Error) => {
       toast({
@@ -134,10 +133,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
-      // Use direct browser redirection after a short delay
-      setTimeout(() => {
-        window.location.href = "/dashboard";
-      }, 100);
+      // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
+      console.log("ACİL YÖNLENDİRME: /dashboard");
+      window.location.replace("/dashboard");
     },
     onError: (error: Error) => {
       toast({
@@ -163,10 +161,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
-      // Use direct browser redirection for consistency
-      setTimeout(() => {
-        window.location.href = "/auth";
-      }, 100);
+      // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
+      console.log("ACİL YÖNLENDİRME: /auth");
+      window.location.replace("/auth");
     },
     onError: (error: Error) => {
       toast({
@@ -240,10 +237,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
-      // Use direct browser redirection after a short delay
-      setTimeout(() => {
-        window.location.href = "/dashboard";
-      }, 100);
+      // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
+      console.log("ACİL YÖNLENDİRME: /dashboard");
+      window.location.replace("/dashboard");
     },
     onError: (error: Error) => {
       toast({
