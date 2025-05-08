@@ -517,6 +517,70 @@ export class DatabaseStorage implements IStorage {
       });
     }
   }
+  
+  // Country operations
+  async getCountries(): Promise<Country[]> {
+    return await db.select().from(countries);
+  }
+  
+  async getCountryByCode(code: string): Promise<Country | undefined> {
+    const result = await db.select().from(countries).where(eq(countries.code, code));
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async getCountry(id: number): Promise<Country | undefined> {
+    const result = await db.select().from(countries).where(eq(countries.id, id));
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async createCountry(insertCountry: InsertCountry): Promise<Country> {
+    const result = await db.insert(countries).values(insertCountry).returning();
+    return result[0];
+  }
+  
+  // User-Country operations
+  async getUserCountries(userId: number): Promise<(UserCountry & { country: Country })[]> {
+    // Join userCountries ve countries tablolarını birleştirerek kullanıcının seçtiği ülkeleri getir
+    const result = await db.select({
+      ...userCountries,
+      country: countries
+    })
+    .from(userCountries)
+    .innerJoin(countries, eq(userCountries.countryId, countries.id))
+    .where(eq(userCountries.userId, userId));
+    
+    return result as unknown as (UserCountry & { country: Country })[];
+  }
+  
+  async getUserPrimaryCountry(userId: number): Promise<(UserCountry & { country: Country }) | undefined> {
+    const result = await db.select({
+      ...userCountries,
+      country: countries
+    })
+    .from(userCountries)
+    .innerJoin(countries, eq(userCountries.countryId, countries.id))
+    .where(and(
+      eq(userCountries.userId, userId),
+      eq(userCountries.isPrimary, true)
+    ));
+    
+    return result.length > 0 ? result[0] as unknown as (UserCountry & { country: Country }) : undefined;
+  }
+  
+  async createUserCountry(insertUserCountry: InsertUserCountry): Promise<UserCountry> {
+    const result = await db.insert(userCountries).values(insertUserCountry).returning();
+    return result[0];
+  }
+  
+  async clearUserCountries(userId: number): Promise<boolean> {
+    try {
+      await db.delete(userCountries).where(eq(userCountries.userId, userId));
+      return true;
+    } catch (error) {
+      console.error("Error clearing user countries:", error);
+      return false;
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();

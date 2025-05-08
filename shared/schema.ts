@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   provider: text("provider").default("local"), // "local", "google", "apple"
   providerId: text("provider_id"), // Store external provider user ID
+  isAdmin: boolean("is_admin").default(false), // Admin user flag
 });
 
 // Topic model with parent-child relationship support
