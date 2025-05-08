@@ -25,11 +25,9 @@ export function ProtectedRoute({
   }
 
   if (!isAuthenticated) {
-    return (
-      <Route path={path}>
-        <Redirect to="/auth" />
-      </Route>
-    );
+    // Doğrudan tarayıcı yönlendirmesi kullan
+    window.location.href = "/auth";
+    return null;
   }
 
   // Wrap protected routes with MainLayout
@@ -59,11 +57,9 @@ export function PublicOnlyRoute({
   }
 
   if (isAuthenticated) {
-    return (
-      <Route path={path}>
-        <Redirect to="/dashboard" />
-      </Route>
-    );
+    // Doğrudan tarayıcı yönlendirmesi kullan
+    window.location.href = "/dashboard";
+    return null;
   }
 
   return (

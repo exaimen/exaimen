@@ -90,17 +90,18 @@ export default function AuthPage() {
   useEffect(() => {
     if (isAuthenticated) {
       console.log("User is authenticated, redirecting to dashboard...");
-      // Delay to make sure all auth contexts are updated
+      // Delay to make sure all auth contexts are updated and use direct browser navigation
       setTimeout(() => {
-        setLocation("/dashboard");
+        window.location.href = "/dashboard";
       }, 100);
     }
-  }, [isAuthenticated, setLocation]);
+  }, [isAuthenticated]);
 
   const onLoginSubmit = (data: LoginFormData) => {
     loginMutation.mutate(data, {
       onSuccess: () => {
-        setLocation("/dashboard");
+        // Doğrudan tarayıcı yönlendirmesi kullan
+        window.location.href = "/dashboard";
       },
     });
   };
@@ -115,7 +116,8 @@ export default function AuthPage() {
     
     registerMutation.mutate(registrationData, {
       onSuccess: () => {
-        setLocation("/dashboard");
+        // Doğrudan tarayıcı yönlendirmesi kullan
+        window.location.href = "/dashboard";
       },
     });
   };

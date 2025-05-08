@@ -213,9 +213,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "Sosyal hesabınızla giriş yaptınız.",
         duration: 3000,
       });
-      // Kontrol paneline yönlendir
+      // Kontrol paneline yönlendir - doğrudan tarayıcı yönlendirmesi kullan
       setTimeout(() => {
-        setLocation("/dashboard");
+        window.location.href = "/dashboard";
       }, 500);
     },
     onError: (error: Error) => {
