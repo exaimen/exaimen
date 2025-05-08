@@ -23,8 +23,69 @@ const reviewSchema = z.object({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // E-posta servisini başlat
+  await initializeEmailService();
+  
   // Set up authentication routes (/api/register, /api/login, /api/logout, /api/user)
   setupAuth(app);
+  
+  // E-posta doğrulama endpointleri
+  app.post("/api/send-verification", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const user = req.user;
+      
+      // Kullanıcı zaten doğrulanmış mı kontrol et
+      if (user.verified) {
+        return res.status(400).json({ message: "E-posta zaten doğrulanmış" });
+      }
+      
+      // Doğrulama token'ı oluştur
+      const token = generateVerificationToken();
+      
+      // E-posta gönder
+      const result = await sendVerificationEmail(user.email, token, user.id);
+      
+      if (result.success) {
+        res.status(200).json({ 
+          message: "Doğrulama e-postası gönderildi",
+          previewUrl: result.previewUrl // Sadece geliştirme ortamında
+        });
+      } else {
+        res.status(500).json({ message: "E-posta gönderilemedi" });
+      }
+    } catch (error) {
+      console.error("E-posta doğrulama hatası:", error);
+      res.status(500).json({ message: "E-posta doğrulama işlemi başarısız oldu" });
+    }
+  });
+  
+  app.get("/api/verify-email", async (req: Request, res: Response) => {
+    try {
+      const token = req.query.token as string;
+      
+      if (!token) {
+        return res.status(400).json({ message: "Token gerekli" });
+      }
+      
+      // Token'ı doğrula
+      const result = await verifyEmailToken(token);
+      
+      if (result.success) {
+        // Başarıyla doğrulandı - ana sayfaya yönlendir
+        res.redirect('/?verified=true');
+      } else {
+        // Doğrulama hatası - hata sayfasına yönlendir
+        res.redirect('/auth?error=verification_failed');
+      }
+    } catch (error) {
+      console.error("E-posta doğrulama hatası:", error);
+      res.status(500).json({ message: "E-posta doğrulama işlemi başarısız oldu" });
+    }
+  });
   
   // Kullanıcı-ülke ilişkisi için API endpoint'leri
   app.post("/api/user-countries", async (req: Request, res: Response) => {

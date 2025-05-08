@@ -91,11 +91,18 @@ export async function sendVerificationEmail(email: string, token: string, userId
     const info = await transporter.sendMail(mailOptions);
     
     // Geliştirme ortamında ethereal.email URL'sini döndür
-    const previewUrl = nodemailer.getTestMessageUrl(info);
+    let previewUrl = undefined;
+    if (process.env.NODE_ENV !== 'production') {
+      // @ts-ignore - nodemailer getTestMessageUrl tipini geçiyoruz
+      const testUrl = nodemailer.getTestMessageUrl(info);
+      if (testUrl && typeof testUrl === 'string') {
+        previewUrl = testUrl;
+      }
+    }
     
     return { 
       success: true, 
-      previewUrl: process.env.NODE_ENV !== 'production' ? previewUrl : undefined 
+      previewUrl
     };
   } catch (error) {
     console.error('E-posta gönderme hatası:', error);

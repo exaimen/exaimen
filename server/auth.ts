@@ -5,6 +5,7 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
+import { generateVerificationToken, sendVerificationEmail } from "./email";
 import { User as SelectUser } from "@shared/schema";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
@@ -69,6 +70,12 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: "Kullanıcı adı veya şifre hatalı" });
         }
         
+        // E-posta doğrulaması kontrol edilebilir (isteğe bağlı)
+        // Şimdilik doğrulama olmasa da giriş yapabilsin diye yorum satırı olarak bırakıyorum
+        // if (!user.verified) {
+        //   return done(null, false, { message: "Lütfen önce e-posta adresinizi doğrulayın" });
+        // }
+        
         return done(null, user);
       } catch (error) {
         return done(error);
@@ -126,6 +133,13 @@ export function setupAuth(app: Express) {
       // Hash the password before storing
       const hashedPassword = await hashPassword(password);
       
+      // Doğrulama token'ı oluştur
+      const verificationToken = generateVerificationToken();
+      
+      // Token için geçerlilik süresi belirle (24 saat)
+      const tokenExpires = new Date();
+      tokenExpires.setHours(tokenExpires.getHours() + 24);
+      
       // Create the user
       const user = await storage.createUser({
         username,
@@ -135,7 +149,13 @@ export function setupAuth(app: Express) {
         avatarUrl: avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
         provider: "local",
         providerId: null,
+        verificationToken: verificationToken,
+        verificationTokenExpires: tokenExpires,
+        verified: false,
       });
+      
+      // E-posta doğrulama e-postası gönder
+      await sendVerificationEmail(email, verificationToken, user.id);
 
       // Log the user in
       req.login(user, (err) => {
