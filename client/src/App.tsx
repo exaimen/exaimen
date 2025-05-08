@@ -16,8 +16,11 @@ import { Loader2 } from "lucide-react";
 
 // Home component to conditionally render content based on auth status
 function Home() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   
+  console.log("Home component: auth state", { isAuthenticated, isLoading, user });
+  
+  // Show loading state while checking authentication
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -26,13 +29,15 @@ function Home() {
     );
   }
   
-  return isAuthenticated ? (
-    <MainLayout>
-      <MyFlashcards />
-    </MainLayout>
-  ) : (
-    <LandingPage />
-  );
+  // Redirect authenticated users directly to dashboard
+  if (isAuthenticated) {
+    console.log("Home: User is authenticated, redirecting to dashboard...");
+    window.location.href = "/dashboard";
+    return null;
+  }
+  
+  // Show landing page for non-authenticated users
+  return <LandingPage />;
 }
 
 function Router() {
@@ -49,8 +54,29 @@ function Router() {
       {/* Public routes */}
       <PublicOnlyRoute path="/auth" component={AuthPage} />
       
-      {/* Root path - automatically handles auth state */}
-      <Route path="/" component={Home} />
+      {/* Root path - directly checks auth state and redirects as needed */}
+      <Route path="/">
+        {() => {
+          const { isAuthenticated, isLoading } = useAuth();
+          console.log("Route / mounted with auth state:", { isAuthenticated, isLoading });
+          
+          if (isLoading) {
+            return (
+              <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin text-border" />
+              </div>
+            );
+          }
+          
+          if (isAuthenticated) {
+            console.log("/ route redirecting to /dashboard");
+            window.location.href = "/dashboard";
+            return null;
+          }
+          
+          return <LandingPage />;
+        }}
+      </Route>
       
       {/* 404 route */}
       <Route component={NotFound} />
