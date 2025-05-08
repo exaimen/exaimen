@@ -227,6 +227,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const publicOnly = req.query.public === 'true';
       const dueOnly = req.query.due === 'true';
       
+      console.log(`Flashcard request params: userId=${userId}, topicId=${topicId}, public=${publicOnly}, due=${dueOnly}`);
+      
       let flashcards;
       
       if (dueOnly) {
@@ -236,6 +238,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else if (topicId) {
         // includeChildTopics parametresi ile alt konuların kartlarını da getirip getirmeyeceğimizi belirleriz
         const includeChildTopics = req.query.includeChildTopics === 'true';
+        console.log(`Getting flashcards for topic ${topicId}, includeChildTopics=${includeChildTopics}`);
         flashcards = await storage.getFlashcardsByTopic(topicId, includeChildTopics);
       } else {
         // Get all flashcards for the user by default

@@ -7,7 +7,7 @@ import {
   type MoodEntry, type InsertMoodEntry
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, asc, isNull, sql } from "drizzle-orm";
+import { eq, and, desc, asc, isNull, sql, inArray } from "drizzle-orm";
 import { addDays } from "date-fns";
 
 export interface IStorage {
@@ -185,11 +185,15 @@ export class DatabaseStorage implements IStorage {
     // Get flashcards from all child topics
     const childTopicIds = childTopics.map(t => t.id);
     
-    // Fix: use the inArray function for proper SQL parameters
+    // Process child topic flashcards if there are any
     let childFlashcards: Flashcard[] = [];
     if (childTopicIds.length > 0) {
-      childFlashcards = await db.select().from(flashcards)
-        .where(inArray(flashcards.topicId, childTopicIds));
+      // Use a safer approach with multiple queries if needed
+      for (const childId of childTopicIds) {
+        const childCards = await db.select().from(flashcards)
+          .where(eq(flashcards.topicId, childId));
+        childFlashcards = [...childFlashcards, ...childCards];
+      }
     }
     
     // Combine and sort all flashcards
