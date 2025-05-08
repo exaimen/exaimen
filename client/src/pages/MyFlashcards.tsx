@@ -666,13 +666,19 @@ export default function MyFlashcards() {
           </div>
           
           {/* Action buttons */}
-          <div className="flex gap-2 mb-6">
-            <Button onClick={handleCreateTopic}>
-              <i className="ri-folder-add-line mr-1"></i> Yeni Konu
-            </Button>
-            <Button onClick={handleCreateFlashcard} variant="outline">
-              <i className="ri-add-line mr-1"></i> Yeni Kart
-            </Button>
+          <div className="flex justify-between items-center mb-6">
+            <div className="flex gap-2">
+              <Button onClick={handleCreateTopic}>
+                <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+              </Button>
+              <Button onClick={handleCreateFlashcard} variant="outline">
+                <i className="ri-add-line mr-1"></i> Yeni Kart
+              </Button>
+            </div>
+            
+            {parentTopicStack.length > 0 && (
+              <BackToTopicsButton size="sm" />
+            )}
           </div>
           
           {/* Topics grid */}
@@ -824,41 +830,47 @@ export default function MyFlashcards() {
           </div>
           
           {/* Practice mode breadcrumb - İyileştirilmiş tam yolu gösteren breadcrumb */}
-          <div className="flex items-center text-sm mb-4 flex-wrap">
-            <Button 
-              variant="ghost" 
-              className="h-8 px-2 text-gray-500 hover:text-gray-900"
-              onClick={handleResetPracticeNavigation}
-            >
-              Ana Konular
-            </Button>
+          <div className="flex justify-between items-center text-sm mb-4 flex-wrap">
+            <div className="flex items-center flex-wrap">
+              <Button 
+                variant="ghost" 
+                className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                onClick={handleResetPracticeNavigation}
+              >
+                Ana Konular
+              </Button>
             
-            {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
-            {Array.from(new Set(practiceParentTopicStack)).map((topicId, index) => {
-              // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
-              const lastIndexOfTopic = practiceParentTopicStack.lastIndexOf(topicId);
-              // Eğer bu, konunun son görünümü değilse atlayalım
-              if (lastIndexOfTopic !== practiceParentTopicStack.indexOf(topicId, index)) {
-                return null; // Tekrarlanan konuyu atlayalım
-              }
-              
-              return (
-                <div key={`breadcrumb-practice-${topicId}-${index}`} className="flex items-center">
-                  <span className="mx-1 text-gray-400">/</span>
-                  <Button
-                    variant="ghost"
-                    className="h-8 px-2 text-gray-500 hover:text-gray-900"
-                    onClick={() => {
-                      // Bu konuma git (sonraki klasörleri kaldır)
-                      const topicIndex = practiceParentTopicStack.indexOf(topicId);
-                      setPracticeParentTopicStack(practiceParentTopicStack.slice(0, topicIndex + 1));
-                    }}
-                  >
-                    {getTopicNameById(topicId)}
-                  </Button>
-                </div>
-              );
-            })}
+              {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
+              {Array.from(new Set(practiceParentTopicStack)).map((topicId, index) => {
+                // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
+                const lastIndexOfTopic = practiceParentTopicStack.lastIndexOf(topicId);
+                // Eğer bu, konunun son görünümü değilse atlayalım
+                if (lastIndexOfTopic !== practiceParentTopicStack.indexOf(topicId, index)) {
+                  return null; // Tekrarlanan konuyu atlayalım
+                }
+                
+                return (
+                  <div key={`breadcrumb-practice-${topicId}-${index}`} className="flex items-center">
+                    <span className="mx-1 text-gray-400">/</span>
+                    <Button
+                      variant="ghost"
+                      className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                      onClick={() => {
+                        // Bu konuma git (sonraki klasörleri kaldır)
+                        const topicIndex = practiceParentTopicStack.indexOf(topicId);
+                        setPracticeParentTopicStack(practiceParentTopicStack.slice(0, topicIndex + 1));
+                      }}
+                    >
+                      {getTopicNameById(topicId)}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {practiceParentTopicStack.length > 0 && (
+              <BackToTopicsButton size="sm" />
+            )}
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
