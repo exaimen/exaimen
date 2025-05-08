@@ -76,9 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "Hoşgeldiniz! Panele yönlendiriliyorsunuz.",
         duration: 3000, // 3 saniye sonra otomatik kapanır
       });
-      // Anasayfaya yönlendir
+      // Kontrol paneline yönlendir
       setTimeout(() => {
-        window.location.href = "/";
+        window.location.href = "/dashboard";
       }, 500);
     },
     onError: (error: Error) => {
@@ -116,9 +116,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "Hesabınız oluşturuldu ve giriş yapıldı.",
         duration: 3000, // 3 saniye sonra otomatik kapanır
       });
-      // Anasayfaya yönlendir
+      // Kontrol paneline yönlendir
       setTimeout(() => {
-        window.location.href = "/";
+        window.location.href = "/dashboard";
       }, 500);
     },
     onError: (error: Error) => {
@@ -211,9 +211,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "Sosyal hesabınızla giriş yaptınız.",
         duration: 3000,
       });
-      // Anasayfaya yönlendir
+      // Kontrol paneline yönlendir
       setTimeout(() => {
-        window.location.href = "/";
+        window.location.href = "/dashboard";
       }, 500);
     },
     onError: (error: Error) => {
