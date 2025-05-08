@@ -54,7 +54,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
       const res = await apiRequest("POST", "/api/login", credentials);
-      return await res.json();
+      
+      // Handle potential HTML responses or invalid JSON
+      try {
+        const contentType = res.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+          return await res.json();
+        }
+        // If not JSON, throw a more user-friendly error
+        throw new Error("Sunucu yanıtı geçersiz");
+      } catch (error) {
+        throw new Error("Giriş işlemi başarısız");
+      }
     },
     onSuccess: (user: User) => {
       queryClient.setQueryData(["/api/user"], user);
@@ -77,7 +88,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Destructure to remove passwordConfirm before sending
       const { passwordConfirm, ...userData } = credentials;
       const res = await apiRequest("POST", "/api/register", userData);
-      return await res.json();
+      
+      // Handle potential HTML responses or invalid JSON
+      try {
+        const contentType = res.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+          return await res.json();
+        }
+        // If not JSON, throw a more user-friendly error
+        throw new Error("Sunucu yanıtı geçersiz");
+      } catch (error) {
+        throw new Error("Kayıt işlemi başarısız");
+      }
     },
     onSuccess: (user: User) => {
       queryClient.setQueryData(["/api/user"], user);

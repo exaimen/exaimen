@@ -11,19 +11,47 @@ import AuthPage from "./pages/auth-page";
 import { AppProvider } from "./context/AppContext";
 import { WebSocketProvider } from "./context/WebSocketContext";
 import { ProtectedRoute, PublicOnlyRoute } from "./lib/protected-route";
-import { AuthProvider } from "./hooks/use-auth";
+import { AuthProvider, useAuth } from "./hooks/use-auth";
+import { Loader2 } from "lucide-react";
+
+// Home component to conditionally render content based on auth status
+function Home() {
+  const { isAuthenticated, isLoading } = useAuth();
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-border" />
+      </div>
+    );
+  }
+  
+  return isAuthenticated ? (
+    <MainLayout>
+      <MyFlashcards />
+    </MainLayout>
+  ) : (
+    <LandingPage />
+  );
+}
 
 function Router() {
   return (
     <Switch>
-      <ProtectedRoute path="/" component={MyFlashcards} />
+      {/* Protected routes that require authentication */}
+      <ProtectedRoute path="/dashboard" component={MyFlashcards} />
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
-      <PublicOnlyRoute path="/landing" component={LandingPage} />
+      
+      {/* Public routes */}
       <PublicOnlyRoute path="/auth" component={AuthPage} />
-      <Route path="/" component={LandingPage} /> {/* Default route for unregistered visitors */}
+      
+      {/* Root path - automatically handles auth state */}
+      <Route path="/" component={Home} />
+      
+      {/* 404 route */}
       <Route component={NotFound} />
     </Switch>
   );
