@@ -611,9 +611,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!existingUser) {
         const demoUser: InsertUser = {
           username: "demo",
+          email: "demo@exaimen.com",
           password: "demo",
           displayName: "Demo User",
-          avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=demo"
+          avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=demo",
+          provider: "local",
+          providerId: null
         };
         const user = await storage.createUser(demoUser);
         
