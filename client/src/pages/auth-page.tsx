@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -86,11 +86,16 @@ export default function AuthPage() {
     },
   });
 
-  // If user is authenticated, redirect to dashboard
-  if (isAuthenticated) {
-    setLocation("/dashboard");
-    return null;
-  }
+  // Redirect to dashboard using useEffect if authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      console.log("User is authenticated, redirecting to dashboard...");
+      // Delay to make sure all auth contexts are updated
+      setTimeout(() => {
+        setLocation("/dashboard");
+      }, 100);
+    }
+  }, [isAuthenticated, setLocation]);
 
   const onLoginSubmit = (data: LoginFormData) => {
     loginMutation.mutate(data, {
