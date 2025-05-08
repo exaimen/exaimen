@@ -33,11 +33,11 @@ export default function AuthTest() {
     }
   };
   
-  // Test login with test credentials
+  // Test login with valid credentials
   const testLogin = () => {
     loginMutation.mutate({ 
-      username: "testuser", 
-      password: "password123"
+      username: "AliKhulam0FF", 
+      password: "Ali54321"
     });
   };
   
