@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
@@ -12,6 +12,7 @@ import {
 import { z } from "zod";
 import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
+import { setupAuth } from "./auth";
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
