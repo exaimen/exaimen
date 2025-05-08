@@ -40,12 +40,14 @@ export function setupAuth(app: Express) {
 
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "exaimen-development-secret",
-    resave: false,
-    saveUninitialized: false,
+    resave: true,
+    saveUninitialized: true,
     store: sessionStore,
     cookie: {
       maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
-      secure: process.env.NODE_ENV === "production",
+      secure: false, // Geliştirme ortamında HTTPS olmadığı için false
+      httpOnly: false, // JavaScript ile erişilebilmesi için false
+      sameSite: 'lax' // CORS sorunlarını önlemek için lax
     }
   };
 

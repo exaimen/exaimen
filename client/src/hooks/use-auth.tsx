@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useState, useEffect } from "react";
 import {
   useQuery,
   useMutation,
@@ -44,16 +44,40 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  
+  // LocalStorage'den başlangıç kullanıcı verisini yükle
+  const [localStorageUser, setLocalStorageUser] = useState<User | null>(() => {
+    try {
+      const storedUser = localStorage.getItem('exaimen_user');
+      return storedUser ? JSON.parse(storedUser) : null;
+    } catch (error) {
+      console.error("LocalStorage'den kullanıcı yüklenirken hata:", error);
+      return null;
+    }
+  });
+
   const {
     data: user,
     error,
     isLoading,
+    refetch
   } = useQuery<User | null, Error>({
     queryKey: ["/api/user"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
-    initialData: null,
+    initialData: localStorageUser,
   });
+  
+  // Kullanıcı verisi değiştiğinde localStorage'ı güncelle
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem('exaimen_user', JSON.stringify(user));
+      console.log("Kullanıcı bilgileri localStorage'a kaydedildi:", user.username);
+    } else {
+      localStorage.removeItem('exaimen_user');
+      console.log("LocalStorage'dan kullanıcı bilgileri temizlendi");
+    }
+  }, [user]);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
