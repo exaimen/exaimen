@@ -508,12 +508,10 @@ export default function MyFlashcards() {
   
   // Start study with a specific topic
   const startStudyWithTopic = (topic: Topic) => {
-    // Get flashcards for this topic (including from child topics)
+    // Get flashcards for this topic ONLY (to match the UI filtering approach)
     const topicFlashcards = flashcards.filter(card => {
-      // Get all child topics recursively
-      const childTopicIds = getAllChildTopicIds(topic.id);
-      // Include the current topic and all child topics
-      return card.topicId === topic.id || childTopicIds.includes(card.topicId);
+      // Only include cards from the exact topic (not from child topics)
+      return card.topicId === topic.id;
     });
     
     if (topicFlashcards.length === 0) {
