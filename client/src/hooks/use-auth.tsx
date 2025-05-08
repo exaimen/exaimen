@@ -162,8 +162,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Şifre sıfırlama mutasyonu
   const resetPasswordMutation = useMutation({
     mutationFn: async ({ email }: { email: string }) => {
-      // Burada API'ye şifre sıfırlama isteği gönderilecek
-      await apiRequest("POST", "/api/reset-password", { email });
+      const res = await apiRequest("POST", "/api/reset-password-request", { email });
+      const data = await res.json();
+      
+      if (!data.success) {
+        throw new Error(data.message || "İstek başarısız oldu");
+      }
     },
     onSuccess: () => {
       toast({
@@ -182,7 +186,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  // Sosyal giriş fonksiyonu
+  // Sosyal giriş mutasyonu
+  const socialLoginMutation = useMutation({
+    mutationFn: async (socialData: { 
+      provider: string; 
+      providerId: string;
+      email: string;
+      displayName?: string;
+      avatarUrl?: string;
+    }) => {
+      const res = await apiRequest("POST", "/api/social-login", socialData);
+      const data = await res.json();
+      
+      if (!data.success) {
+        throw new Error(data.message || "Sosyal giriş başarısız oldu");
+      }
+      
+      return data;
+    },
+    onSuccess: (userData: User) => {
+      queryClient.setQueryData(["/api/user"], userData);
+      toast({
+        title: "Giriş başarılı",
+        description: "Sosyal hesabınızla giriş yaptınız.",
+        duration: 3000,
+      });
+      // Anasayfaya yönlendir
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 500);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Sosyal giriş başarısız",
+        description: error.message || "Giriş sırasında bir hata oluştu.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    },
+  });
+  
+  // Sosyal giriş fonksiyonu (Google ve Apple için)
   const socialLogin = (provider: string) => {
     toast({
       title: "Sosyal giriş",
@@ -190,15 +234,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       duration: 3000,
     });
     
-    // Bu özellik gelecekte uygulanacak
-    // Şu anda bildiriyoruz
-    setTimeout(() => {
-      toast({
-        title: "Yakında",
-        description: `${provider} ile giriş yakında aktif olacak.`,
-        duration: 5000,
-      });
-    }, 1500);
+    // Gerçek uygulamada, OAuth sağlayıcılarının kimlik doğrulama 
+    // sayfalarına yönlendirme veya popuplar kullanılacak.
+    // Bu örnek için, sosyal giriş sürecini simüle ediyoruz.
+    
+    // Google ve Apple için farklı demo kullanıcılar
+    const socialUserData = {
+      provider: provider.toLowerCase(),
+      providerId: `demo_${provider.toLowerCase()}_id_${Math.floor(Math.random() * 1000)}`,
+      email: `demo_${provider.toLowerCase()}@exaimen.com`,
+      displayName: `Demo ${provider} User`,
+      avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${provider}_demo`
+    };
+    
+    // Sosyal giriş mutasyonunu çağır
+    socialLoginMutation.mutate(socialUserData);
   };
 
   return (
