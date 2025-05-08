@@ -1,13 +1,18 @@
 import { 
   users, topics, flashcards, focusSessions, moodEntries,
-  countries, userCountries,
+  countries, userCountries, notes, posts, comments, follows, interactions,
   type User, type InsertUser,
   type Topic, type InsertTopic,
   type Flashcard, type InsertFlashcard,
   type FocusSession, type InsertFocusSession,
   type MoodEntry, type InsertMoodEntry,
   type Country, type InsertCountry,
-  type UserCountry, type InsertUserCountry
+  type UserCountry, type InsertUserCountry,
+  type Note, type InsertNote,
+  type Post, type InsertPost,
+  type Comment, type InsertComment,
+  type Follow, type InsertFollow,
+  type Interaction, type InsertInteraction
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql, inArray } from "drizzle-orm";
@@ -58,6 +63,34 @@ export interface IStorage {
   createMoodEntry(entry: InsertMoodEntry): Promise<MoodEntry>;
   updateMoodEntry(id: number, entry: Partial<MoodEntry>): Promise<MoodEntry | undefined>;
   deleteMoodEntry(id: number): Promise<boolean>;
+  
+  // Note operations
+  getNotes(userId: number): Promise<Note[]>;
+  getNotesByTopic(topicId: number): Promise<Note[]>;
+  getPublicNotes(): Promise<Note[]>;
+  getNote(id: number): Promise<Note | undefined>;
+  createNote(note: InsertNote): Promise<Note>;
+  updateNote(id: number, note: Partial<Note>): Promise<Note | undefined>;
+  deleteNote(id: number): Promise<boolean>;
+  
+  // Social media operations
+  getPosts(userId?: number): Promise<Post[]>;
+  getPostsByUser(userId: number): Promise<Post[]>;
+  getPost(id: number): Promise<Post | undefined>;
+  createPost(post: InsertPost): Promise<Post>;
+  updatePost(id: number, post: Partial<Post>): Promise<Post | undefined>;
+  deletePost(id: number): Promise<boolean>;
+  getComments(postId: number): Promise<Comment[]>;
+  createComment(comment: InsertComment): Promise<Comment>;
+  deleteComment(id: number): Promise<boolean>;
+  getFollowers(userId: number): Promise<User[]>;
+  getFollowing(userId: number): Promise<User[]>;
+  followUser(followerId: number, followedId: number): Promise<Follow>;
+  unfollowUser(followerId: number, followedId: number): Promise<boolean>;
+  isFollowing(followerId: number, followedId: number): Promise<boolean>;
+  likeContent(userId: number, contentType: string, contentId: number): Promise<Interaction>;
+  unlikeContent(userId: number, contentType: string, contentId: number): Promise<boolean>;
+  isLiked(userId: number, contentType: string, contentId: number): Promise<boolean>;
   
   // Country operations
   getCountries(): Promise<Country[]>;
@@ -724,6 +757,328 @@ export class DatabaseStorage implements IStorage {
       console.error("Error clearing user countries:", error);
       return false;
     }
+  }
+  
+  // Not işlemleri
+  async getNotes(userId: number): Promise<Note[]> {
+    return await db.select().from(notes)
+      .where(eq(notes.userId, userId))
+      .orderBy(desc(notes.createdAt));
+  }
+  
+  async getNotesByTopic(topicId: number): Promise<Note[]> {
+    return await db.select().from(notes)
+      .where(eq(notes.topicId, topicId))
+      .orderBy(desc(notes.createdAt));
+  }
+  
+  async getPublicNotes(): Promise<Note[]> {
+    return await db.select().from(notes)
+      .where(eq(notes.isPublic, true))
+      .orderBy(desc(notes.createdAt));
+  }
+  
+  async getNote(id: number): Promise<Note | undefined> {
+    const result = await db.select().from(notes).where(eq(notes.id, id));
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async createNote(insertNote: InsertNote): Promise<Note> {
+    const result = await db.insert(notes).values(insertNote).returning();
+    return result[0];
+  }
+  
+  async updateNote(id: number, noteUpdates: Partial<Note>): Promise<Note | undefined> {
+    const result = await db.update(notes)
+      .set({
+        ...noteUpdates,
+        updatedAt: new Date(),
+      })
+      .where(eq(notes.id, id))
+      .returning();
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async deleteNote(id: number): Promise<boolean> {
+    await db.delete(notes).where(eq(notes.id, id));
+    return true;
+  }
+  
+  // Sosyal medya işlemleri
+  async getPosts(userId?: number): Promise<Post[]> {
+    if (userId) {
+      // Belirli bir kullanıcının paylaşımlarını ve takip ettiği kullanıcıların paylaşımlarını getir
+      const followedUserIds = await this.getFollowingIds(userId);
+      const userIds = [userId, ...followedUserIds];
+      
+      return await db.select().from(posts)
+        .where(inArray(posts.userId, userIds))
+        .orderBy(desc(posts.createdAt));
+    } else {
+      // Tüm paylaşımları getir (genel keşfet akışı için)
+      return await db.select().from(posts)
+        .orderBy(desc(posts.createdAt));
+    }
+  }
+  
+  async getPostsByUser(userId: number): Promise<Post[]> {
+    return await db.select().from(posts)
+      .where(eq(posts.userId, userId))
+      .orderBy(desc(posts.createdAt));
+  }
+  
+  async getPost(id: number): Promise<Post | undefined> {
+    const result = await db.select().from(posts).where(eq(posts.id, id));
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async createPost(insertPost: InsertPost): Promise<Post> {
+    const result = await db.insert(posts).values(insertPost).returning();
+    return result[0];
+  }
+  
+  async updatePost(id: number, postUpdates: Partial<Post>): Promise<Post | undefined> {
+    const result = await db.update(posts)
+      .set({
+        ...postUpdates,
+        updatedAt: new Date(),
+      })
+      .where(eq(posts.id, id))
+      .returning();
+    return result.length > 0 ? result[0] : undefined;
+  }
+  
+  async deletePost(id: number): Promise<boolean> {
+    // Önce bu posta ait tüm yorumları sil
+    await db.delete(comments).where(eq(comments.postId, id));
+    
+    // Sonra postu sil
+    await db.delete(posts).where(eq(posts.id, id));
+    return true;
+  }
+  
+  async getComments(postId: number): Promise<Comment[]> {
+    return await db.select().from(comments)
+      .where(eq(comments.postId, postId))
+      .orderBy(asc(comments.createdAt)); // Yorumları kronolojik sırayla getir
+  }
+  
+  async createComment(insertComment: InsertComment): Promise<Comment> {
+    const result = await db.insert(comments).values(insertComment).returning();
+    
+    // Yorum sayısını güncelle
+    await db.update(posts)
+      .set({
+        commentCount: sql`${posts.commentCount} + 1`
+      })
+      .where(eq(posts.id, insertComment.postId));
+    
+    return result[0];
+  }
+  
+  async deleteComment(id: number): Promise<boolean> {
+    // Önce yorumu bul
+    const comment = await db.select().from(comments).where(eq(comments.id, id));
+    if (comment.length === 0) return false;
+    
+    // Yorumu sil
+    await db.delete(comments).where(eq(comments.id, id));
+    
+    // Yorum sayısını güncelle
+    await db.update(posts)
+      .set({
+        commentCount: sql`${posts.commentCount} - 1`
+      })
+      .where(eq(posts.id, comment[0].postId));
+    
+    return true;
+  }
+  
+  // Takipçileri ve takip edilenleri getir
+  async getFollowers(userId: number): Promise<User[]> {
+    const result = await db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      provider: users.provider,
+      verified: users.verified,
+      createdAt: users.createdAt
+    })
+    .from(follows)
+    .innerJoin(users, eq(follows.followerId, users.id))
+    .where(eq(follows.followedId, userId));
+    
+    return result;
+  }
+  
+  async getFollowing(userId: number): Promise<User[]> {
+    const result = await db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      provider: users.provider,
+      verified: users.verified,
+      createdAt: users.createdAt
+    })
+    .from(follows)
+    .innerJoin(users, eq(follows.followedId, users.id))
+    .where(eq(follows.followerId, userId));
+    
+    return result;
+  }
+  
+  // Takip edilen kullanıcıların ID'lerini getir (iç işlev)
+  private async getFollowingIds(userId: number): Promise<number[]> {
+    const result = await db.select({
+      followedId: follows.followedId
+    })
+    .from(follows)
+    .where(eq(follows.followerId, userId));
+    
+    return result.map(r => r.followedId);
+  }
+  
+  async followUser(followerId: number, followedId: number): Promise<Follow> {
+    // Takip ilişkisi zaten varsa tekrar ekleme
+    const existingFollow = await db.select()
+      .from(follows)
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followedId, followedId)
+        )
+      );
+    
+    if (existingFollow.length > 0) {
+      return existingFollow[0];
+    }
+    
+    const result = await db.insert(follows)
+      .values({
+        followerId,
+        followedId
+      })
+      .returning();
+    
+    return result[0];
+  }
+  
+  async unfollowUser(followerId: number, followedId: number): Promise<boolean> {
+    await db.delete(follows)
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followedId, followedId)
+        )
+      );
+    
+    return true;
+  }
+  
+  async isFollowing(followerId: number, followedId: number): Promise<boolean> {
+    const result = await db.select()
+      .from(follows)
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followedId, followedId)
+        )
+      );
+    
+    return result.length > 0;
+  }
+  
+  // Beğeni işlemleri
+  async likeContent(userId: number, contentType: string, contentId: number): Promise<Interaction> {
+    // Beğeni zaten varsa tekrar ekleme
+    const existingLike = await db.select()
+      .from(interactions)
+      .where(
+        and(
+          eq(interactions.userId, userId),
+          eq(interactions.type, "like"),
+          eq(interactions.contentType, contentType),
+          eq(interactions.contentId, contentId)
+        )
+      );
+    
+    if (existingLike.length > 0) {
+      return existingLike[0];
+    }
+    
+    const result = await db.insert(interactions)
+      .values({
+        userId,
+        type: "like",
+        contentType,
+        contentId
+      })
+      .returning();
+    
+    // Eğer içerik bir post ise beğeni sayısını güncelle
+    if (contentType === "post") {
+      await db.update(posts)
+        .set({
+          likeCount: sql`${posts.likeCount} + 1`
+        })
+        .where(eq(posts.id, contentId));
+    } else if (contentType === "comment") {
+      await db.update(comments)
+        .set({
+          likeCount: sql`${comments.likeCount} + 1`
+        })
+        .where(eq(comments.id, contentId));
+    }
+    
+    return result[0];
+  }
+  
+  async unlikeContent(userId: number, contentType: string, contentId: number): Promise<boolean> {
+    await db.delete(interactions)
+      .where(
+        and(
+          eq(interactions.userId, userId),
+          eq(interactions.type, "like"),
+          eq(interactions.contentType, contentType),
+          eq(interactions.contentId, contentId)
+        )
+      );
+    
+    // Eğer içerik bir post ise beğeni sayısını güncelle
+    if (contentType === "post") {
+      await db.update(posts)
+        .set({
+          likeCount: sql`GREATEST(${posts.likeCount} - 1, 0)`
+        })
+        .where(eq(posts.id, contentId));
+    } else if (contentType === "comment") {
+      await db.update(comments)
+        .set({
+          likeCount: sql`GREATEST(${comments.likeCount} - 1, 0)`
+        })
+        .where(eq(comments.id, contentId));
+    }
+    
+    return true;
+  }
+  
+  async isLiked(userId: number, contentType: string, contentId: number): Promise<boolean> {
+    const result = await db.select()
+      .from(interactions)
+      .where(
+        and(
+          eq(interactions.userId, userId),
+          eq(interactions.type, "like"),
+          eq(interactions.contentType, contentType),
+          eq(interactions.contentId, contentId)
+        )
+      );
+    
+    return result.length > 0;
   }
 }
 
