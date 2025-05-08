@@ -21,6 +21,8 @@ const reviewSchema = z.object({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up authentication routes (/api/register, /api/login, /api/logout, /api/user)
+  setupAuth(app);
   // Users
   app.post("/api/users", async (req: Request, res: Response) => {
     try {
