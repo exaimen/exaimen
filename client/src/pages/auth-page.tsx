@@ -17,6 +17,7 @@ import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
+import CountrySelector from "@/components/CountrySelector";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Kullanıcı adı en az 3 karakter olmalıdır"),
@@ -49,6 +50,7 @@ type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 export default function AuthPage() {
   const [activeTab, setActiveTab] = useState<string>("login");
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const [selectedCountries, setSelectedCountries] = useState<{value: string, label: string, flag: string}[]>([]);
   const { loginMutation, registerMutation, resetPasswordMutation, socialLogin, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
