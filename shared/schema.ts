@@ -107,6 +107,9 @@ export const insertUserSchema = createInsertSchema(users).pick({
   avatarUrl: true,
   provider: true,
   providerId: true,
+  verified: true,
+  verificationToken: true,
+  verificationTokenExpires: true,
 });
 
 export const insertTopicSchema = createInsertSchema(topics).pick({
