@@ -184,8 +184,13 @@ export class DatabaseStorage implements IStorage {
     
     // Get flashcards from all child topics
     const childTopicIds = childTopics.map(t => t.id);
-    const childFlashcards = await db.select().from(flashcards)
-      .where(sql`${flashcards.topicId} IN (${childTopicIds.join(',')})`);
+    
+    // Fix: use the inArray function for proper SQL parameters
+    let childFlashcards: Flashcard[] = [];
+    if (childTopicIds.length > 0) {
+      childFlashcards = await db.select().from(flashcards)
+        .where(inArray(flashcards.topicId, childTopicIds));
+    }
     
     // Combine and sort all flashcards
     return [...directFlashcards, ...childFlashcards]
