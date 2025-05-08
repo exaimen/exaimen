@@ -106,15 +106,22 @@ export default function AuthPage() {
   // Basit kayıt işlemi, oturum durumu useAuth hook tarafından yönetilecek
   const onRegisterSubmit = (data: RegisterFormData) => {
     console.log("Register submit with data:", data);
+    console.log("Selected countries:", selectedCountries);
     
     // Create the registration data including passwordConfirm
     const registrationData = {
       ...data,
       // Default avatar if not provided
-      avatarUrl: data.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.username}`
+      avatarUrl: data.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.username}`,
+      // Ülke seçimlerini ekle - ileride apiye gönderilecek
+      selectedCountries
     };
     
     registerMutation.mutate(registrationData);
+    
+    // Kayıt işlemi tamamlandıktan sonra ülke verilerini kaydetmek için API çağrısı
+    // EKLEME: Kullanıcı oluşturulduktan sonra ülke-kullanıcı ilişkisini kaydetme
+    // /api/user-countries endpointi oluşturulacak
   };
 
   const containerVariants = {
@@ -424,6 +431,18 @@ export default function AuthPage() {
                             </FormItem>
                           )}
                         />
+                        
+                        <FormItem>
+                          <FormLabel>Eğitim Sistemi Ülkeleri</FormLabel>
+                          <FormDescription>
+                            Görüntülemek istediğiniz ülkelerin eğitim sistemlerini seçin. Birden fazla ülke seçebilirsiniz.
+                          </FormDescription>
+                          <CountrySelector 
+                            onSelect={setSelectedCountries}
+                            maxSelections={5}
+                            placeholder="Ülke seçin"
+                          />
+                        </FormItem>
                         
                         <Button 
                           type="submit" 

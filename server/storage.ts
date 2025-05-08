@@ -1,10 +1,13 @@
 import { 
   users, topics, flashcards, focusSessions, moodEntries,
+  countries, userCountries,
   type User, type InsertUser,
   type Topic, type InsertTopic,
   type Flashcard, type InsertFlashcard,
   type FocusSession, type InsertFocusSession,
-  type MoodEntry, type InsertMoodEntry
+  type MoodEntry, type InsertMoodEntry,
+  type Country, type InsertCountry,
+  type UserCountry, type InsertUserCountry
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql, inArray } from "drizzle-orm";
@@ -51,6 +54,18 @@ export interface IStorage {
   createMoodEntry(entry: InsertMoodEntry): Promise<MoodEntry>;
   updateMoodEntry(id: number, entry: Partial<MoodEntry>): Promise<MoodEntry | undefined>;
   deleteMoodEntry(id: number): Promise<boolean>;
+  
+  // Country operations
+  getCountries(): Promise<Country[]>;
+  getCountryByCode(code: string): Promise<Country | undefined>;
+  getCountry(id: number): Promise<Country | undefined>;
+  createCountry(country: InsertCountry): Promise<Country>;
+  
+  // User-Country operations
+  getUserCountries(userId: number): Promise<(UserCountry & { country: Country })[]>;
+  getUserPrimaryCountry(userId: number): Promise<(UserCountry & { country: Country }) | undefined>;
+  createUserCountry(userCountry: InsertUserCountry): Promise<UserCountry>;
+  clearUserCountries(userId: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {

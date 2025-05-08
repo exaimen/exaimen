@@ -23,6 +23,75 @@ const reviewSchema = z.object({
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes (/api/register, /api/login, /api/logout, /api/user)
   setupAuth(app);
+  
+  // Kullanıcı-ülke ilişkisi için API endpoint'leri
+  app.post("/api/user-countries", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+      
+      const { userId, countries } = req.body;
+      
+      if (req.user?.id !== userId && !req.user?.isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      
+      // Önce mevcut ülke ilişkilerini temizle
+      await storage.clearUserCountries(userId);
+      
+      // Ülke kayıtlarını kontrol et veya oluştur, ardından kullanıcı-ülke ilişkilerini oluştur
+      const userCountries = [];
+      
+      for (const country of countries) {
+        // Ülke varsa kullan, yoksa oluştur
+        let countryRecord = await storage.getCountryByCode(country.value);
+        
+        if (!countryRecord) {
+          countryRecord = await storage.createCountry({
+            code: country.value,
+            name: country.label,
+            flagUrl: country.flag
+          });
+        }
+        
+        // Kullanıcı-ülke ilişkisini oluştur
+        const isPrimary = countries.indexOf(country) === 0; // İlk ülke ana ülke olsun
+        
+        const userCountry = await storage.createUserCountry({
+          userId,
+          countryId: countryRecord.id,
+          isPrimary
+        });
+        
+        userCountries.push(userCountry);
+      }
+      
+      res.status(200).json(userCountries);
+    } catch (error) {
+      console.error("Kullanıcı ülke kaydı oluşturma hatası:", error);
+      res.status(500).json({ message: "Ülke kaydı oluşturulurken bir hata oluştu" });
+    }
+  });
+  
+  app.get("/api/user-countries/:userId", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+      
+      // Eğer kendi verileri değilse ve admin değilse erişimi reddet
+      if (req.user?.id !== userId && !req.user?.isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      
+      const userCountries = await storage.getUserCountries(userId);
+      res.status(200).json(userCountries);
+    } catch (error) {
+      console.error("Kullanıcı ülke verileri getirme hatası:", error);
+      res.status(500).json({ message: "Kullanıcı ülke verileri alınırken bir hata oluştu" });
+    }
+  });
   // Users
   app.post("/api/users", async (req: Request, res: Response) => {
     try {
