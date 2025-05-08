@@ -147,10 +147,17 @@ export function setupAuth(app: Express) {
         
         // Don't return the password
         const { password, ...userWithoutPassword } = user;
-        res.status(201).json({
+        
+        // URL'yi kayıt cevabında ekle, client tarafı bunu kullanarak yönlendirme yapabilir
+        const responseData = {
           ...userWithoutPassword,
-          success: true
-        });
+          success: true,
+          redirectUrl: "/dashboard"
+        };
+        
+        console.log("Register response:", responseData);
+        
+        res.status(201).json(responseData);
       });
     } catch (error) {
       console.error("Registration error:", error);
@@ -197,10 +204,17 @@ export function setupAuth(app: Express) {
         
         // Don't return the password
         const { password, ...userWithoutPassword } = user as any; // Type assertion needed here
-        res.status(200).json({
+        
+        // URL'yi giriş cevabında ekle, client tarafı bunu kullanarak yönlendirme yapabilir
+        const responseData = {
           ...userWithoutPassword,
-          success: true
-        });
+          success: true,
+          redirectUrl: "/dashboard"
+        };
+        
+        console.log("Login response:", responseData);
+        
+        res.status(200).json(responseData);
       });
     })(req, res, next);
   });
@@ -316,10 +330,17 @@ export function setupAuth(app: Express) {
         
         // Don't return the password
         const { password, ...userWithoutPassword } = user;
-        res.status(200).json({
+        
+        // URL'yi sosyal giriş cevabında ekle, client tarafı bunu kullanarak yönlendirme yapabilir
+        const responseData = {
           ...userWithoutPassword,
-          success: true
-        });
+          success: true,
+          redirectUrl: "/dashboard"
+        };
+        
+        console.log("Social login response:", responseData);
+        
+        res.status(200).json(responseData);
       });
     } catch (error) {
       console.error("Social login error:", error);

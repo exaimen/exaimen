@@ -71,17 +71,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error("Giriş işlemi başarısız");
       }
     },
-    onSuccess: (user: User) => {
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: (response: any) => {
+      console.log("Login success response:", response);
+      
+      // API'den gelen kullanıcı bilgisini ve redirectUrl'i kullan
+      const { redirectUrl, ...userData } = response;
+      
+      // User bilgisini cache'e kaydet
+      queryClient.setQueryData(["/api/user"], userData);
+      
       toast({
         title: "Giriş başarılı",
         description: "Hoşgeldiniz! Panele yönlendiriliyorsunuz.",
         duration: 3000, // 3 saniye sonra otomatik kapanır
       });
-      // Kontrol paneline yönlendir
-      setTimeout(() => {
-        setLocation("/dashboard");
-      }, 500);
+      
+      // redirectUrl varsa yönlendirme yap
+      if (redirectUrl) {
+        console.log("Redirecting to:", redirectUrl);
+        window.location.href = redirectUrl;
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -111,17 +120,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error("Kayıt işlemi başarısız");
       }
     },
-    onSuccess: (user: User) => {
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: (response: any) => {
+      console.log("Register success response:", response);
+      
+      // API'den gelen kullanıcı bilgisini ve redirectUrl'i kullan
+      const { redirectUrl, ...userData } = response;
+      
+      // User bilgisini cache'e kaydet
+      queryClient.setQueryData(["/api/user"], userData);
+      
       toast({
         title: "Kayıt başarılı",
         description: "Hesabınız oluşturuldu ve giriş yapıldı.",
         duration: 3000, // 3 saniye sonra otomatik kapanır
       });
-      // Kontrol paneline yönlendir
-      setTimeout(() => {
-        setLocation("/dashboard");
-      }, 500);
+      
+      // redirectUrl varsa yönlendirme yap
+      if (redirectUrl) {
+        console.log("Redirecting to:", redirectUrl);
+        window.location.href = redirectUrl;
+      }
     },
     onError: (error: Error) => {
       toast({
