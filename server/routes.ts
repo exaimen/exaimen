@@ -14,6 +14,7 @@ import {
   insertFollowSchema,
   insertInteractionSchema,
   comments,
+  users,
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
@@ -1187,7 +1188,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Giriş yapmamışsa, tüm genel gönderileri getir
       const posts = await storage.getPosts(userId);
       
-      res.json(posts || []);
+      // Gönderi sahiplerinin kullanıcı bilgilerini ekle
+      const postsWithUsers = await Promise.all(posts.map(async (post) => {
+        const user = await storage.getUser(post.userId);
+        return {
+          ...post,
+          user: user ? {
+            id: user.id,
+            username: user.username,
+            displayName: user.displayName,
+            avatarUrl: user.avatarUrl
+          } : null
+        };
+      }));
+      
+      res.json(postsWithUsers || []);
     } catch (error) {
       console.error("Gönderileri getirme hatası:", error);
       res.status(500).json({ message: "Gönderiler alınırken bir hata oluştu" });
@@ -1342,7 +1357,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const comments = await storage.getComments(postId);
       
-      res.json(comments || []);
+      // Yorum yazarlarının bilgilerini ekle
+      const commentsWithUsers = await Promise.all(comments.map(async (comment) => {
+        const user = await storage.getUser(comment.userId);
+        return {
+          ...comment,
+          user: user ? {
+            id: user.id,
+            username: user.username,
+            displayName: user.displayName,
+            avatarUrl: user.avatarUrl
+          } : null
+        };
+      }));
+      
+      res.json(commentsWithUsers || []);
     } catch (error) {
       console.error("Yorumları getirme hatası:", error);
       res.status(500).json({ message: "Yorumlar alınırken bir hata oluştu" });
@@ -1658,6 +1687,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Beğeni durumu kontrolü hatası:", error);
       res.status(500).json({ message: "Beğeni durumu kontrol edilirken bir hata oluştu" });
+    }
+  });
+  
+  // Sosyal Medya: Öne Çıkan Kullanıcılar
+  app.get("/api/users/featured", async (req: Request, res: Response) => {
+    try {
+      // Varsayılan olarak en aktif 10 kullanıcıyı getir
+      const limit = parseInt(req.query.limit as string) || 10;
+      
+      // Aktif kullanıcı sayısı az olabilir, bu yüzden tüm kullanıcıları getirelim
+      let featuredUsers = await storage.getUsers(limit);
+      
+      // Kullanıcıların takipçi ve kart sayılarını ekle
+      const usersWithStats = await Promise.all(featuredUsers.map(async (user) => {
+        // Her kullanıcı için bazı istatistikler ekleyebiliriz
+        // Örneğin: kart sayısı, takipçi sayısı, vb.
+        const followers = await storage.getFollowers(user.id);
+        const flashcards = await storage.getFlashcards(user.id);
+        
+        // Parola gibi hassas bilgileri çıkar
+        const { password, verificationToken, verificationTokenExpires, ...safeUser } = user;
+        
+        return {
+          ...safeUser,
+          followerCount: followers.length,
+          flashcardCount: flashcards.length
+        };
+      }));
+      
+      res.json(usersWithStats);
+    } catch (error) {
+      console.error("Öne çıkan kullanıcıları getirme hatası:", error);
+      res.status(500).json({ message: "Kullanıcılar getirilirken bir hata oluştu" });
+    }
+  });
+  
+  // Sosyal Medya: Halka Açık Notlar
+  app.get("/api/notes/public", async (req: Request, res: Response) => {
+    try {
+      const publicNotes = await storage.getPublicNotes();
+      
+      // Not yazarlarının bilgilerini getir
+      const notesWithUsers = await Promise.all(publicNotes.map(async (note) => {
+        const user = await storage.getUser(note.userId);
+        return {
+          ...note,
+          user: user ? {
+            id: user.id,
+            username: user.username,
+            displayName: user.displayName,
+            avatarUrl: user.avatarUrl
+          } : null
+        };
+      }));
+      
+      res.json(notesWithUsers);
+    } catch (error) {
+      console.error("Halka açık notları getirme hatası:", error);
+      res.status(500).json({ message: "Notlar getirilirken bir hata oluştu" });
     }
   });
 
