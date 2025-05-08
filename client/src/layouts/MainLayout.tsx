@@ -15,6 +15,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
   // Sync location with tab state
   const pathToTabMap: Record<string, string> = {
     "/": "my-flashcards",
+    "/dashboard": "my-flashcards", // Dashboard da Flashcard sayfasına yönlendirir
     "/explore": "explore",
     "/focus": "focus",
     "/mood": "mood",
@@ -41,27 +42,27 @@ export default function MainLayout({ children }: MainLayoutProps) {
           <div className="border-b border-gray-200 mb-6">
             <nav className="tab-navigation flex space-x-8 justify-center">
               <TabButton 
-                label="My Flashcards" 
+                label="Notlarım" 
                 isActive={selectedTab === "my-flashcards"} 
                 onClick={() => handleTabClick("/", "my-flashcards")} 
               />
               <TabButton 
-                label="Explore" 
+                label="Keşfet" 
                 isActive={selectedTab === "explore"}
                 onClick={() => handleTabClick("/explore", "explore")} 
               />
               <TabButton 
-                label="Focus Mode" 
+                label="Çalışma Modu" 
                 isActive={selectedTab === "focus"}
                 onClick={() => handleTabClick("/focus", "focus")} 
               />
               <TabButton 
-                label="Mood Tracker" 
+                label="Duygu Takibi" 
                 isActive={selectedTab === "mood"}
                 onClick={() => handleTabClick("/mood", "mood")} 
               />
               <TabButton 
-                label="Profile" 
+                label="Profil" 
                 isActive={selectedTab === "profile"}
                 onClick={() => handleTabClick("/profile", "profile")} 
               />
