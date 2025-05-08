@@ -45,8 +45,10 @@ type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
 export default function AuthPage() {
   const [activeTab, setActiveTab] = useState<string>("login");
-  const { loginMutation, registerMutation, isAuthenticated } = useAuth();
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const { loginMutation, registerMutation, resetPasswordMutation, socialLogin, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   // React Hook Form for login
   const loginForm = useForm<LoginFormData>({
@@ -54,6 +56,15 @@ export default function AuthPage() {
     defaultValues: {
       username: "",
       password: "",
+      rememberMe: false,
+    },
+  });
+  
+  // React Hook Form for password reset
+  const resetPasswordForm = useForm<ResetPasswordFormData>({
+    resolver: zodResolver(resetPasswordSchema),
+    defaultValues: {
+      email: "",
     },
   });
 
@@ -156,7 +167,10 @@ export default function AuthPage() {
                             <FormItem>
                               <FormLabel>Kullanıcı Adı</FormLabel>
                               <FormControl>
-                                <Input placeholder="kullaniciadi" {...field} />
+                                <div className="relative">
+                                  <User className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                  <Input className="pl-9" placeholder="kullaniciadi" {...field} />
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -168,11 +182,93 @@ export default function AuthPage() {
                           name="password"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Şifre</FormLabel>
+                              <div className="flex items-center justify-between">
+                                <FormLabel>Şifre</FormLabel>
+                                <Dialog open={resetPasswordOpen} onOpenChange={setResetPasswordOpen}>
+                                  <DialogTrigger asChild>
+                                    <Button variant="link" className="p-0 h-auto text-xs">Şifremi Unuttum</Button>
+                                  </DialogTrigger>
+                                  <DialogContent>
+                                    <DialogHeader>
+                                      <DialogTitle>Şifre Sıfırlama</DialogTitle>
+                                      <DialogDescription>
+                                        E-posta adresinizi girin, size şifre sıfırlama bağlantısı göndereceğiz.
+                                      </DialogDescription>
+                                    </DialogHeader>
+                                    <Form {...resetPasswordForm}>
+                                      <form 
+                                        onSubmit={resetPasswordForm.handleSubmit((data) => {
+                                          resetPasswordMutation.mutate(data);
+                                          setResetPasswordOpen(false);
+                                          resetPasswordForm.reset();
+                                        })} 
+                                        className="space-y-4"
+                                      >
+                                        <FormField
+                                          control={resetPasswordForm.control}
+                                          name="email"
+                                          render={({ field }) => (
+                                            <FormItem>
+                                              <FormLabel>E-posta Adresi</FormLabel>
+                                              <FormControl>
+                                                <div className="relative">
+                                                  <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                                  <Input className="pl-9" placeholder="ornek@email.com" {...field} />
+                                                </div>
+                                              </FormControl>
+                                              <FormMessage />
+                                            </FormItem>
+                                          )}
+                                        />
+                                        <Button 
+                                          type="submit" 
+                                          className="w-full"
+                                          disabled={resetPasswordMutation.isPending}
+                                        >
+                                          {resetPasswordMutation.isPending ? (
+                                            <>
+                                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                              İşleniyor...
+                                            </>
+                                          ) : (
+                                            "Sıfırlama Bağlantısı Gönder"
+                                          )}
+                                        </Button>
+                                      </form>
+                                    </Form>
+                                  </DialogContent>
+                                </Dialog>
+                              </div>
                               <FormControl>
-                                <Input type="password" placeholder="••••••" {...field} />
+                                <div className="relative">
+                                  <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                  <Input className="pl-9" type="password" placeholder="••••••" {...field} />
+                                </div>
                               </FormControl>
                               <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={loginForm.control}
+                          name="rememberMe"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md p-4 bg-muted/40">
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                              <div className="space-y-1 leading-none">
+                                <FormLabel className="text-sm font-normal">
+                                  Beni hatırla
+                                </FormLabel>
+                                <FormDescription className="text-xs">
+                                  30 gün boyunca oturumunuz açık kalır
+                                </FormDescription>
+                              </div>
                             </FormItem>
                           )}
                         />
@@ -191,6 +287,38 @@ export default function AuthPage() {
                             "Giriş Yap"
                           )}
                         </Button>
+                        
+                        <div className="relative my-4">
+                          <div className="absolute inset-0 flex items-center">
+                            <Separator className="w-full" />
+                          </div>
+                          <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-background px-2 text-muted-foreground">
+                              Veya şununla devam et
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            onClick={() => socialLogin("Google")}
+                            className="flex items-center justify-center gap-2"
+                          >
+                            <FcGoogle className="h-5 w-5" />
+                            <span>Google</span>
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline"
+                            onClick={() => socialLogin("Apple")}
+                            className="flex items-center justify-center gap-2"
+                          >
+                            <SiApple className="h-5 w-5" />
+                            <span>Apple</span>
+                          </Button>
+                        </div>
                       </form>
                     </Form>
                   </TabsContent>
@@ -205,7 +333,10 @@ export default function AuthPage() {
                             <FormItem>
                               <FormLabel>Kullanıcı Adı</FormLabel>
                               <FormControl>
-                                <Input placeholder="kullaniciadi" {...field} />
+                                <div className="relative">
+                                  <User className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                  <Input className="pl-9" placeholder="kullaniciadi" {...field} />
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -219,7 +350,10 @@ export default function AuthPage() {
                             <FormItem>
                               <FormLabel>Görünen Ad</FormLabel>
                               <FormControl>
-                                <Input placeholder="Ad Soyad" {...field} />
+                                <div className="relative">
+                                  <User className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                  <Input className="pl-9" placeholder="Ad Soyad" {...field} />
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -233,8 +367,14 @@ export default function AuthPage() {
                             <FormItem>
                               <FormLabel>Şifre</FormLabel>
                               <FormControl>
-                                <Input type="password" placeholder="••••••" {...field} />
+                                <div className="relative">
+                                  <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                  <Input className="pl-9" type="password" placeholder="••••••" {...field} />
+                                </div>
                               </FormControl>
+                              <FormDescription className="text-xs">
+                                En az 6 karakter uzunluğunda olmalıdır
+                              </FormDescription>
                               <FormMessage />
                             </FormItem>
                           )}
@@ -247,7 +387,10 @@ export default function AuthPage() {
                             <FormItem>
                               <FormLabel>Şifre Tekrar</FormLabel>
                               <FormControl>
-                                <Input type="password" placeholder="••••••" {...field} />
+                                <div className="relative">
+                                  <Key className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                  <Input className="pl-9" type="password" placeholder="••••••" {...field} />
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -268,6 +411,38 @@ export default function AuthPage() {
                             "Kayıt Ol"
                           )}
                         </Button>
+                        
+                        <div className="relative my-4">
+                          <div className="absolute inset-0 flex items-center">
+                            <Separator className="w-full" />
+                          </div>
+                          <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-background px-2 text-muted-foreground">
+                              Veya şununla kayıt ol
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            onClick={() => socialLogin("Google")}
+                            className="flex items-center justify-center gap-2"
+                          >
+                            <FcGoogle className="h-5 w-5" />
+                            <span>Google</span>
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline"
+                            onClick={() => socialLogin("Apple")}
+                            className="flex items-center justify-center gap-2"
+                          >
+                            <SiApple className="h-5 w-5" />
+                            <span>Apple</span>
+                          </Button>
+                        </div>
                       </form>
                     </Form>
                   </TabsContent>

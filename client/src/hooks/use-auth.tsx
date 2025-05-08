@@ -16,6 +16,8 @@ type AuthContextType = {
   loginMutation: UseMutationResult<User, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
   registerMutation: UseMutationResult<User, Error, RegisterDataInput>;
+  resetPasswordMutation: UseMutationResult<void, Error, {email: string}>;
+  socialLogin: (provider: string) => void;
   isAuthenticated: boolean;
 };
 
@@ -157,6 +159,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isAuthenticated = !!user;
 
+  // Şifre sıfırlama mutasyonu
+  const resetPasswordMutation = useMutation({
+    mutationFn: async ({ email }: { email: string }) => {
+      // Burada API'ye şifre sıfırlama isteği gönderilecek
+      await apiRequest("POST", "/api/reset-password", { email });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Şifre sıfırlama isteği gönderildi",
+        description: "E-posta adresinize şifre sıfırlama bağlantısı gönderildi.",
+        duration: 5000,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Şifre sıfırlama başarısız",
+        description: error.message || "İstek sırasında bir hata oluştu.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    },
+  });
+
+  // Sosyal giriş fonksiyonu
+  const socialLogin = (provider: string) => {
+    toast({
+      title: "Sosyal giriş",
+      description: `${provider} ile giriş bağlantısı kurulmaya çalışılıyor...`,
+      duration: 3000,
+    });
+    
+    // Bu özellik gelecekte uygulanacak
+    // Şu anda bildiriyoruz
+    setTimeout(() => {
+      toast({
+        title: "Yakında",
+        description: `${provider} ile giriş yakında aktif olacak.`,
+        duration: 5000,
+      });
+    }, 1500);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -166,6 +210,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginMutation,
         logoutMutation,
         registerMutation,
+        resetPasswordMutation,
+        socialLogin,
         isAuthenticated,
       }}
     >
