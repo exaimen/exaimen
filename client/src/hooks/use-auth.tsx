@@ -72,13 +72,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast({
         title: "Giriş başarılı",
         description: "Hoşgeldiniz! Panele yönlendiriliyorsunuz.",
+        duration: 3000, // 3 saniye sonra otomatik kapanır
       });
+      // Anasayfaya yönlendir
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 500);
     },
     onError: (error: Error) => {
       toast({
         title: "Giriş başarısız",
         description: error.message || "Kullanıcı adı veya şifre hatalı.",
         variant: "destructive",
+        duration: 5000, // 5 saniye sonra otomatik kapanır
       });
     },
   });
@@ -106,13 +112,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast({
         title: "Kayıt başarılı",
         description: "Hesabınız oluşturuldu ve giriş yapıldı.",
+        duration: 3000, // 3 saniye sonra otomatik kapanır
       });
+      // Anasayfaya yönlendir
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 500);
     },
     onError: (error: Error) => {
       toast({
         title: "Kayıt başarısız",
         description: error.message || "Kayıt sırasında bir hata oluştu.",
         variant: "destructive",
+        duration: 5000, // 5 saniye sonra otomatik kapanır
       });
     },
   });
@@ -126,13 +138,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast({
         title: "Çıkış yapıldı",
         description: "Başarıyla çıkış yaptınız.",
+        duration: 3000, // 3 saniye sonra otomatik kapanır
       });
+      // Giriş sayfasına yönlendir
+      setTimeout(() => {
+        window.location.href = "/auth";
+      }, 500);
     },
     onError: (error: Error) => {
       toast({
         title: "Çıkış yapılamadı",
         description: error.message,
         variant: "destructive",
+        duration: 5000, // 5 saniye sonra otomatik kapanır
       });
     },
   });
