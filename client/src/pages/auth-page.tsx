@@ -73,14 +73,12 @@ export default function AuthPage() {
   };
 
   const onRegisterSubmit = (data: RegisterFormData) => {
-    // Remove passwordConfirm as it's not needed in the backend
-    const { passwordConfirm, ...registrationData } = data;
-    
-    // Set a default avatar if not provided
-    if (!registrationData.avatarUrl) {
-      registrationData.avatarUrl = 
-        `https://api.dicebear.com/7.x/avataaars/svg?seed=${registrationData.username}`;
-    }
+    // Create the registration data including passwordConfirm
+    const registrationData = {
+      ...data,
+      // Default avatar if not provided
+      avatarUrl: data.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.username}`
+    };
     
     registerMutation.mutate(registrationData, {
       onSuccess: () => {

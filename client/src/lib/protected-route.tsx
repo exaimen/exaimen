@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
+import MainLayout from "../layouts/MainLayout";
 
 interface ProtectedRouteProps {
   path: string;
@@ -31,9 +32,12 @@ export function ProtectedRoute({
     );
   }
 
+  // Wrap protected routes with MainLayout
   return (
     <Route path={path}>
-      <Component />
+      <MainLayout>
+        <Component />
+      </MainLayout>
     </Route>
   );
 }

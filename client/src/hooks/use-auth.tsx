@@ -15,7 +15,7 @@ type AuthContextType = {
   error: Error | null;
   loginMutation: UseMutationResult<User, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
-  registerMutation: UseMutationResult<User, Error, RegisterData>;
+  registerMutation: UseMutationResult<User, Error, RegisterDataInput>;
   isAuthenticated: boolean;
 };
 
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const registerMutation = useMutation({
-    mutationFn: async (credentials: RegisterData) => {
+    mutationFn: async (credentials: RegisterDataInput) => {
       // Destructure to remove passwordConfirm before sending
       const { passwordConfirm, ...userData } = credentials;
       const res = await apiRequest("POST", "/api/register", userData);
