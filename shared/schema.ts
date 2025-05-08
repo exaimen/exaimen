@@ -13,14 +13,6 @@ export const users = pgTable("users", {
   avatarUrl: text("avatar_url"),
   provider: text("provider").default("local"), // "local", "google", "apple"
   providerId: text("provider_id"), // Store external provider user ID
-  country: text("country"), // Kullanıcının ülkesi
-  emailVerified: boolean("email_verified").default(false), // E-posta doğrulanmış mı?
-  verificationToken: text("verification_token"), // E-posta doğrulama tokeni
-  bio: text("bio"), // Kullanıcı biyografisi
-  isPublic: boolean("is_public").default(true), // Kullanıcı profili herkese açık mı?
-  followersCount: integer("followers_count").default(0), // Takipçi sayısı
-  followingCount: integer("following_count").default(0), // Takip edilen kullanıcı sayısı
-  createdAt: timestamp("created_at").defaultNow().notNull(), // Kullanıcı kaydı tarihi
 });
 
 // Topic model with parent-child relationship support
@@ -111,9 +103,6 @@ export const insertUserSchema = createInsertSchema(users).pick({
   avatarUrl: true,
   provider: true,
   providerId: true,
-  country: true,
-  bio: true,
-  isPublic: true,
 });
 
 export const insertTopicSchema = createInsertSchema(topics).pick({
