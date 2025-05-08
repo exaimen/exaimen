@@ -7,6 +7,11 @@ import {
   insertTopicSchema,
   insertFocusSessionSchema,
   insertMoodEntrySchema,
+  insertNoteSchema,
+  insertPostSchema,
+  insertCommentSchema,
+  insertFollowSchema,
+  insertInteractionSchema,
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
@@ -1005,6 +1010,645 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error seeding countries:", error);
       res.status(500).json({ message: "Failed to seed countries" });
+    }
+  });
+  
+  // Notlar (Notes)
+  app.get("/api/notes", async (req: Request, res: Response) => {
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
+      const publicOnly = req.query.public === 'true';
+      
+      let notes;
+      
+      if (publicOnly) {
+        notes = await storage.getPublicNotes();
+      } else if (topicId) {
+        notes = await storage.getNotesByTopic(topicId);
+      } else if (userId) {
+        // Kullanıcının kendi notlarını getir
+        notes = await storage.getNotes(userId);
+      } else {
+        return res.status(400).json({ message: "Kullanıcı ID veya konu ID gerekli" });
+      }
+      
+      res.json(notes || []);
+    } catch (error) {
+      console.error("Notları getirme hatası:", error);
+      res.status(500).json({ message: "Notlar alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.get("/api/notes/:id", async (req: Request, res: Response) => {
+    try {
+      const noteId = parseInt(req.params.id);
+      if (isNaN(noteId)) {
+        return res.status(400).json({ message: "Geçersiz not ID" });
+      }
+      
+      const note = await storage.getNote(noteId);
+      if (!note) {
+        return res.status(404).json({ message: "Not bulunamadı" });
+      }
+      
+      // Gizli notları sadece sahibi görebilir
+      if (!note.isPublic && (!req.user || req.user.id !== note.userId)) {
+        return res.status(403).json({ message: "Bu notu görüntüleme yetkiniz yok" });
+      }
+      
+      res.json(note);
+    } catch (error) {
+      console.error("Not getirme hatası:", error);
+      res.status(500).json({ message: "Not alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.post("/api/notes", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const noteData = insertNoteSchema.parse(req.body);
+      
+      // Kullanıcı sadece kendi adına not oluşturabilir
+      if (noteData.userId !== req.user.id) {
+        return res.status(403).json({ message: "Başka bir kullanıcı adına not oluşturamazsınız" });
+      }
+      
+      // Konu varsa kontrol et
+      if (noteData.topicId) {
+        const topic = await storage.getTopic(noteData.topicId);
+        if (!topic) {
+          return res.status(400).json({ message: "Belirtilen konu bulunamadı" });
+        }
+      }
+      
+      const note = await storage.createNote(noteData);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'note_created', 
+        payload: note 
+      });
+      
+      res.status(201).json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Geçersiz not verileri", errors: error.errors });
+      }
+      console.error("Not oluşturma hatası:", error);
+      res.status(500).json({ message: "Not oluşturulurken bir hata oluştu" });
+    }
+  });
+  
+  app.patch("/api/notes/:id", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const noteId = parseInt(req.params.id);
+      if (isNaN(noteId)) {
+        return res.status(400).json({ message: "Geçersiz not ID" });
+      }
+      
+      const note = await storage.getNote(noteId);
+      if (!note) {
+        return res.status(404).json({ message: "Not bulunamadı" });
+      }
+      
+      // Sadece not sahibi düzenleyebilir
+      if (note.userId !== req.user.id) {
+        return res.status(403).json({ message: "Bu notu düzenleme yetkiniz yok" });
+      }
+      
+      const updatedNote = await storage.updateNote(noteId, req.body);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'note_updated', 
+        payload: updatedNote 
+      });
+      
+      res.json(updatedNote);
+    } catch (error) {
+      console.error("Not güncelleme hatası:", error);
+      res.status(500).json({ message: "Not güncellenirken bir hata oluştu" });
+    }
+  });
+  
+  app.delete("/api/notes/:id", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const noteId = parseInt(req.params.id);
+      if (isNaN(noteId)) {
+        return res.status(400).json({ message: "Geçersiz not ID" });
+      }
+      
+      const note = await storage.getNote(noteId);
+      if (!note) {
+        return res.status(404).json({ message: "Not bulunamadı" });
+      }
+      
+      // Sadece not sahibi silebilir
+      if (note.userId !== req.user.id) {
+        return res.status(403).json({ message: "Bu notu silme yetkiniz yok" });
+      }
+      
+      await storage.deleteNote(noteId);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'note_deleted', 
+        payload: { id: noteId } 
+      });
+      
+      res.status(200).json({ success: true, message: "Not başarıyla silindi" });
+    } catch (error) {
+      console.error("Not silme hatası:", error);
+      res.status(500).json({ message: "Not silinirken bir hata oluştu" });
+    }
+  });
+  
+  // Sosyal Medya: Gönderiler (Posts)
+  app.get("/api/posts", async (req: Request, res: Response) => {
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      
+      // Kullanıcı giriş yapmışsa, kendi ve takip ettiği kullanıcıların gönderilerini getir
+      // Giriş yapmamışsa, tüm genel gönderileri getir
+      const posts = await storage.getPosts(userId);
+      
+      res.json(posts || []);
+    } catch (error) {
+      console.error("Gönderileri getirme hatası:", error);
+      res.status(500).json({ message: "Gönderiler alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.get("/api/posts/user/:userId", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+      
+      const posts = await storage.getPostsByUser(userId);
+      
+      res.json(posts || []);
+    } catch (error) {
+      console.error("Kullanıcı gönderilerini getirme hatası:", error);
+      res.status(500).json({ message: "Kullanıcı gönderileri alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.get("/api/posts/:id", async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.id);
+      if (isNaN(postId)) {
+        return res.status(400).json({ message: "Geçersiz gönderi ID" });
+      }
+      
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Gönderi bulunamadı" });
+      }
+      
+      res.json(post);
+    } catch (error) {
+      console.error("Gönderi getirme hatası:", error);
+      res.status(500).json({ message: "Gönderi alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.post("/api/posts", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const postData = insertPostSchema.parse(req.body);
+      
+      // Kullanıcı sadece kendi adına gönderi paylaşabilir
+      if (postData.userId !== req.user.id) {
+        return res.status(403).json({ message: "Başka bir kullanıcı adına gönderi paylaşamazsınız" });
+      }
+      
+      const post = await storage.createPost(postData);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'post_created', 
+        payload: post 
+      });
+      
+      res.status(201).json(post);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Geçersiz gönderi verileri", errors: error.errors });
+      }
+      console.error("Gönderi oluşturma hatası:", error);
+      res.status(500).json({ message: "Gönderi oluşturulurken bir hata oluştu" });
+    }
+  });
+  
+  app.patch("/api/posts/:id", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const postId = parseInt(req.params.id);
+      if (isNaN(postId)) {
+        return res.status(400).json({ message: "Geçersiz gönderi ID" });
+      }
+      
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Gönderi bulunamadı" });
+      }
+      
+      // Sadece gönderi sahibi düzenleyebilir
+      if (post.userId !== req.user.id) {
+        return res.status(403).json({ message: "Bu gönderiyi düzenleme yetkiniz yok" });
+      }
+      
+      const updatedPost = await storage.updatePost(postId, req.body);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'post_updated', 
+        payload: updatedPost 
+      });
+      
+      res.json(updatedPost);
+    } catch (error) {
+      console.error("Gönderi güncelleme hatası:", error);
+      res.status(500).json({ message: "Gönderi güncellenirken bir hata oluştu" });
+    }
+  });
+  
+  app.delete("/api/posts/:id", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const postId = parseInt(req.params.id);
+      if (isNaN(postId)) {
+        return res.status(400).json({ message: "Geçersiz gönderi ID" });
+      }
+      
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Gönderi bulunamadı" });
+      }
+      
+      // Sadece gönderi sahibi silebilir
+      if (post.userId !== req.user.id) {
+        return res.status(403).json({ message: "Bu gönderiyi silme yetkiniz yok" });
+      }
+      
+      await storage.deletePost(postId);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'post_deleted', 
+        payload: { id: postId } 
+      });
+      
+      res.status(200).json({ success: true, message: "Gönderi başarıyla silindi" });
+    } catch (error) {
+      console.error("Gönderi silme hatası:", error);
+      res.status(500).json({ message: "Gönderi silinirken bir hata oluştu" });
+    }
+  });
+  
+  // Sosyal Medya: Yorumlar (Comments)
+  app.get("/api/comments/:postId", async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.postId);
+      if (isNaN(postId)) {
+        return res.status(400).json({ message: "Geçersiz gönderi ID" });
+      }
+      
+      const comments = await storage.getComments(postId);
+      
+      res.json(comments || []);
+    } catch (error) {
+      console.error("Yorumları getirme hatası:", error);
+      res.status(500).json({ message: "Yorumlar alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.post("/api/comments", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const commentData = insertCommentSchema.parse(req.body);
+      
+      // Kullanıcı sadece kendi adına yorum yapabilir
+      if (commentData.userId !== req.user.id) {
+        return res.status(403).json({ message: "Başka bir kullanıcı adına yorum yapamazsınız" });
+      }
+      
+      // Gönderi var mı kontrol et
+      const post = await storage.getPost(commentData.postId);
+      if (!post) {
+        return res.status(404).json({ message: "Yorum yapılacak gönderi bulunamadı" });
+      }
+      
+      const comment = await storage.createComment(commentData);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'comment_created', 
+        payload: { comment, postId: commentData.postId } 
+      });
+      
+      res.status(201).json(comment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Geçersiz yorum verileri", errors: error.errors });
+      }
+      console.error("Yorum oluşturma hatası:", error);
+      res.status(500).json({ message: "Yorum oluşturulurken bir hata oluştu" });
+    }
+  });
+  
+  app.delete("/api/comments/:id", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const commentId = parseInt(req.params.id);
+      if (isNaN(commentId)) {
+        return res.status(400).json({ message: "Geçersiz yorum ID" });
+      }
+      
+      const comment = await storage.getComments(commentId);
+      if (!comment || comment.length === 0) {
+        return res.status(404).json({ message: "Yorum bulunamadı" });
+      }
+      
+      // Sadece yorum sahibi silebilir
+      if (comment[0].userId !== req.user.id) {
+        return res.status(403).json({ message: "Bu yorumu silme yetkiniz yok" });
+      }
+      
+      await storage.deleteComment(commentId);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'comment_deleted', 
+        payload: { id: commentId, postId: comment[0].postId } 
+      });
+      
+      res.status(200).json({ success: true, message: "Yorum başarıyla silindi" });
+    } catch (error) {
+      console.error("Yorum silme hatası:", error);
+      res.status(500).json({ message: "Yorum silinirken bir hata oluştu" });
+    }
+  });
+  
+  // Sosyal Medya: Takip İşlemleri (Follow)
+  app.get("/api/followers/:userId", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+      
+      const followers = await storage.getFollowers(userId);
+      
+      res.json(followers || []);
+    } catch (error) {
+      console.error("Takipçileri getirme hatası:", error);
+      res.status(500).json({ message: "Takipçiler alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.get("/api/following/:userId", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+      
+      const following = await storage.getFollowing(userId);
+      
+      res.json(following || []);
+    } catch (error) {
+      console.error("Takip edilenleri getirme hatası:", error);
+      res.status(500).json({ message: "Takip edilenler alınırken bir hata oluştu" });
+    }
+  });
+  
+  app.post("/api/follow", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const { followerId, followedId } = req.body;
+      
+      // Kullanıcı sadece kendisi adına takip edebilir
+      if (followerId !== req.user.id) {
+        return res.status(403).json({ message: "Başka bir kullanıcı adına takip işlemi yapamazsınız" });
+      }
+      
+      // Kendini takip edemez
+      if (followerId === followedId) {
+        return res.status(400).json({ message: "Kendinizi takip edemezsiniz" });
+      }
+      
+      // Takip edilecek kullanıcı var mı kontrol et
+      const followedUser = await storage.getUser(followedId);
+      if (!followedUser) {
+        return res.status(404).json({ message: "Takip edilecek kullanıcı bulunamadı" });
+      }
+      
+      const follow = await storage.followUser(followerId, followedId);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'user_followed', 
+        payload: { 
+          followerId,
+          followedId
+        } 
+      });
+      
+      res.status(201).json(follow);
+    } catch (error) {
+      console.error("Takip etme hatası:", error);
+      res.status(500).json({ message: "Takip işlemi sırasında bir hata oluştu" });
+    }
+  });
+  
+  app.delete("/api/unfollow/:followedId", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const followerId = req.user.id;
+      const followedId = parseInt(req.params.followedId);
+      
+      if (isNaN(followedId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+      
+      await storage.unfollowUser(followerId, followedId);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'user_unfollowed', 
+        payload: { 
+          followerId,
+          followedId
+        } 
+      });
+      
+      res.status(200).json({ success: true, message: "Takibi bırakma işlemi başarılı" });
+    } catch (error) {
+      console.error("Takipten çıkma hatası:", error);
+      res.status(500).json({ message: "Takibi bırakma işlemi sırasında bir hata oluştu" });
+    }
+  });
+  
+  app.get("/api/is-following/:followedId", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const followerId = req.user.id;
+      const followedId = parseInt(req.params.followedId);
+      
+      if (isNaN(followedId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+      
+      const isFollowing = await storage.isFollowing(followerId, followedId);
+      
+      res.json({ isFollowing });
+    } catch (error) {
+      console.error("Takip durumu kontrolü hatası:", error);
+      res.status(500).json({ message: "Takip durumu kontrol edilirken bir hata oluştu" });
+    }
+  });
+  
+  // Sosyal Medya: Beğeni İşlemleri (Like)
+  app.post("/api/like", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const { contentType, contentId } = req.body;
+      const userId = req.user.id;
+      
+      // İçerik türü ve ID'si kontrol et
+      if (!contentType || !contentId) {
+        return res.status(400).json({ message: "İçerik türü ve ID'si gerekli" });
+      }
+      
+      // İçeriğin var olduğunu kontrol et
+      let contentExists = false;
+      
+      if (contentType === "post") {
+        const post = await storage.getPost(contentId);
+        contentExists = !!post;
+      } else if (contentType === "comment") {
+        const comments = await storage.getComments(contentId);
+        contentExists = comments && comments.length > 0;
+      }
+      
+      if (!contentExists) {
+        return res.status(404).json({ message: "Beğenilecek içerik bulunamadı" });
+      }
+      
+      const like = await storage.likeContent(userId, contentType, contentId);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'content_liked', 
+        payload: { 
+          userId,
+          contentType,
+          contentId
+        } 
+      });
+      
+      res.status(201).json(like);
+    } catch (error) {
+      console.error("İçerik beğenme hatası:", error);
+      res.status(500).json({ message: "İçerik beğenilirken bir hata oluştu" });
+    }
+  });
+  
+  app.delete("/api/unlike", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const { contentType, contentId } = req.body;
+      const userId = req.user.id;
+      
+      // İçerik türü ve ID'si kontrol et
+      if (!contentType || !contentId) {
+        return res.status(400).json({ message: "İçerik türü ve ID'si gerekli" });
+      }
+      
+      await storage.unlikeContent(userId, contentType, contentId);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'content_unliked', 
+        payload: { 
+          userId,
+          contentType,
+          contentId
+        } 
+      });
+      
+      res.status(200).json({ success: true, message: "Beğeni kaldırıldı" });
+    } catch (error) {
+      console.error("Beğeni kaldırma hatası:", error);
+      res.status(500).json({ message: "Beğeni kaldırılırken bir hata oluştu" });
+    }
+  });
+  
+  app.get("/api/is-liked", async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const userId = req.user.id;
+      const contentType = req.query.contentType as string;
+      const contentId = parseInt(req.query.contentId as string);
+      
+      if (!contentType || isNaN(contentId)) {
+        return res.status(400).json({ message: "Geçerli içerik türü ve ID'si gerekli" });
+      }
+      
+      const isLiked = await storage.isLiked(userId, contentType, contentId);
+      
+      res.json({ isLiked });
+    } catch (error) {
+      console.error("Beğeni durumu kontrolü hatası:", error);
+      res.status(500).json({ message: "Beğeni durumu kontrol edilirken bir hata oluştu" });
     }
   });
 
