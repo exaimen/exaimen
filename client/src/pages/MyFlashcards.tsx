@@ -132,9 +132,17 @@ export default function MyFlashcards() {
     return parent?.name || "Konu";
   };
   
-  // Artık filtreleme backendde yapıldığı için, flashcards doğrudan kullanılabilir
-  // Backend topicId parametresine göre filtrelediği için burada ek filtreleme yapmaya gerek yok
-  const filteredFlashcards = flashcards;
+  // Backend filtreleme tam olarak çalışmıyor, client-side ek filtreleme yapalım
+  const filteredFlashcards = flashcards.filter(card => {
+    // Ana sayfa (Ana Konular) ise, tüm kartları göster
+    if (parentTopicStack.length === 0) {
+      return true;
+    }
+    
+    // Seçili konu varsa (örneğin Tesla'dayız), SADECE o konuya ait kartları göster
+    // Farklı konulara ait kartları GÖSTERMEYELİM (örneğin İblis kartlarını Tesla içinde göstermeyelim)
+    return card.topicId === currentParentId;
+  });
   
   // Create new topic
   const createTopicMutation = useMutation({
