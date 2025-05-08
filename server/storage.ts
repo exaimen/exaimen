@@ -493,9 +493,12 @@ export class DatabaseStorage implements IStorage {
     if (!demoUser) {
       await this.createUser({
         username: "demo",
+        email: "demo@exaimen.com",
         password: "demo", // This is just for demo, in production use proper password hashing
         displayName: "Demo User",
-        avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=demo"
+        avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=demo",
+        provider: "local",
+        providerId: null
       });
     }
   }

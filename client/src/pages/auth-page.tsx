@@ -26,10 +26,13 @@ const loginSchema = z.object({
 
 const registerSchema = z.object({
   username: z.string().min(3, "Kullanıcı adı en az 3 karakter olmalıdır"),
+  email: z.string().email("Geçerli bir e-posta adresi giriniz"),
   displayName: z.string().min(3, "Görünen ad en az 3 karakter olmalıdır"),
   password: z.string().min(6, "Şifre en az 6 karakter olmalıdır"),
   passwordConfirm: z.string(),
   avatarUrl: z.string().optional(),
+  provider: z.string().optional().default("local"),
+  providerId: z.string().optional().nullable(),
 }).refine(data => data.password === data.passwordConfirm, {
   message: "Şifreler eşleşmiyor",
   path: ["passwordConfirm"],
@@ -73,10 +76,13 @@ export default function AuthPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       username: "",
+      email: "",
       displayName: "",
       password: "",
       passwordConfirm: "",
       avatarUrl: "",
+      provider: "local",
+      providerId: null,
     },
   });
 
@@ -338,6 +344,26 @@ export default function AuthPage() {
                                   <Input className="pl-9" placeholder="kullaniciadi" {...field} />
                                 </div>
                               </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={registerForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>E-posta Adresi</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                  <Input className="pl-9" type="email" placeholder="ornek@email.com" {...field} />
+                                </div>
+                              </FormControl>
+                              <FormDescription className="text-xs">
+                                Şifre sıfırlama için gereklidir
+                              </FormDescription>
                               <FormMessage />
                             </FormItem>
                           )}
