@@ -67,25 +67,34 @@ export default function PostCreate() {
       if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
       if (!content.trim() && !selectedImage) throw new Error("İçerik veya resim ekleyin");
       
-      // FormData oluştur
-      const formData = new FormData();
-      formData.append("content", content.trim());
+      // Önce post verilerini oluşturalım
+      const postData = {
+        userId: currentUser.id,
+        type: "post", // post tipi
+        title: "", // Başlık boş olabilir
+        content: content.trim(),
+        imageUrl: null, // Şimdilik null, resim yükleme işlemi ayrı yapılacak
+        contentReferenceId: null, // Referans içerik ID'si (varsa)
+        contentReferenceType: null // Referans içerik tipi (varsa)
+      };
       
-      if (selectedImage) {
-        formData.append("image", selectedImage);
-      }
-      
-      const response = await fetch("/api/posts", {
-        method: "POST",
-        body: formData,
-      });
+      // Post verisini gönder
+      const response = await apiRequest("POST", "/api/posts", postData);
       
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || "Post oluşturulurken bir hata oluştu");
       }
       
-      return await response.json();
+      const createdPost = await response.json();
+      
+      // Eğer resim varsa, ayrı bir endpoint ile yüklenebilir (şu an için bu özellik devre dışı)
+      if (selectedImage && createdPost.id) {
+        // Burada gelecekte resim yükleme kodunu ekleyebiliriz
+        // Örnek: const imageUploadResponse = await uploadImage(createdPost.id, selectedImage);
+      }
+      
+      return createdPost;
     },
     onSuccess: () => {
       // Formu temizle

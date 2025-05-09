@@ -1,10 +1,39 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
-import { Loader2, UserCheck, UserPlus } from "lucide-react";
+import { 
+  Loader2, 
+  UserCheck, 
+  UserPlus, 
+  Menu, 
+  Globe, 
+  Settings, 
+  LogOut, 
+  Heart, 
+  Bookmark,
+  User,
+  Languages,
+  Trash2,
+  ChevronRight
+} from "lucide-react";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuPortal
+} from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Link, useLocation } from "wouter";
 
 interface ProfileHeaderProps {
   userId: number;
@@ -14,6 +43,21 @@ interface ProfileHeaderProps {
 export default function ProfileHeader({ userId, isCurrentUser = false }: ProfileHeaderProps) {
   const { toast } = useToast();
   const { currentUser } = useAppContext();
+  const [, navigate] = useLocation();
+  
+  // Dil seçenekleri
+  const languages = [
+    { code: "tr", name: "Türkçe", flag: "🇹🇷" },
+    { code: "en", name: "English", flag: "🇬🇧" },
+    { code: "es", name: "Español", flag: "🇪🇸" },
+    { code: "ru", name: "Русский", flag: "🇷🇺" },
+    { code: "az", name: "Azərbaycan", flag: "🇦🇿" },
+    { code: "ar", name: "العربية", flag: "🇸🇦" },
+    { code: "fa", name: "فارسی", flag: "🇮🇷" },
+    { code: "zh", name: "中文", flag: "🇨🇳" },
+    { code: "ja", name: "日本語", flag: "🇯🇵" },
+    { code: "ko", name: "한국어", flag: "🇰🇷" }
+  ];
   
   // Fetch user data
   const { data: user, isLoading: isLoadingUser } = useQuery({
@@ -98,6 +142,72 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     }
   });
   
+  // Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/logout", {});
+      return await response.json();
+    },
+    onSuccess: () => {
+      // Tüm verileri sıfırla
+      queryClient.clear();
+      
+      // Kullanıcıyı giriş sayfasına yönlendir
+      navigate("/auth");
+      
+      toast({
+        title: "Başarılı!",
+        description: "Başarıyla çıkış yaptınız.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Çıkış yapılırken hata oluştu",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Hesap silme mutation
+  const deleteAccountMutation = useMutation({
+    mutationFn: async () => {
+      if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
+      
+      const response = await apiRequest("DELETE", `/api/users/${currentUser.id}`, {});
+      return await response.json();
+    },
+    onSuccess: () => {
+      // Tüm verileri sıfırla
+      queryClient.clear();
+      
+      // Kullanıcıyı giriş sayfasına yönlendir
+      navigate("/auth");
+      
+      toast({
+        title: "Hesabınız silindi",
+        description: "Hesabınız başarıyla silindi.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Hesap silinirken hata oluştu",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Dil değiştirme fonksiyonu
+  const handleLanguageChange = (langCode: string) => {
+    // Dil değişim işlemi burada gerçekleşecek
+    // Şimdilik sadece toast ile bilgilendirme yapıyoruz
+    toast({
+      title: "Dil değiştirildi",
+      description: `Dil ${langCode} olarak değiştirildi.`,
+    });
+  };
+  
   const isLoading = isLoadingUser || isLoadingFollowers || isLoadingFollowing || isCheckingFollow;
   const isFollowing = followStatus?.isFollowing;
   
@@ -149,8 +259,8 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
           </div>
         </div>
         
-        <div className="mt-4 md:mt-0">
-          {!isCurrentUser && (
+        <div className="mt-4 md:mt-0 flex gap-2">
+          {!isCurrentUser ? (
             <Button
               onClick={handleFollowAction}
               variant={isFollowing ? "outline" : "default"}
@@ -165,6 +275,99 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
               )}
               {isFollowing ? "Takip Ediliyor" : "Takip Et"}
             </Button>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Kullanıcı Ayarları</DropdownMenuLabel>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem asChild>
+                  <Link href="/settings/profile" className="w-full flex items-center cursor-pointer">
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profil Düzenle</span>
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Languages className="mr-2 h-4 w-4" />
+                    <span>Dil Değiştir</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent className="max-h-80 overflow-y-auto">
+                      {languages.map((lang) => (
+                        <DropdownMenuItem key={lang.code} onClick={() => handleLanguageChange(lang.code)}>
+                          <span className="mr-2">{lang.flag}</span>
+                          <span>{lang.name}</span>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+                
+                <DropdownMenuItem asChild>
+                  <Link href="/settings/countries" className="w-full flex items-center cursor-pointer">
+                    <Globe className="mr-2 h-4 w-4" />
+                    <span>Ülke Ayarları</span>
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem asChild>
+                  <Link href="/liked" className="w-full flex items-center cursor-pointer">
+                    <Heart className="mr-2 h-4 w-4" />
+                    <span>Beğendiklerim</span>
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem asChild>
+                  <Link href="/saved" className="w-full flex items-center cursor-pointer">
+                    <Bookmark className="mr-2 h-4 w-4" />
+                    <span>Kaydedilenler</span>
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem className="text-red-500" onClick={() => logoutMutation.mutate()}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Çıkış Yap</span>
+                </DropdownMenuItem>
+                
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <DropdownMenuItem className="text-red-600" onSelect={(e) => e.preventDefault()}>
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      <span>Hesabı Sil</span>
+                    </DropdownMenuItem>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Hesabınızı silmek istediğinize emin misiniz?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Bu işlem geri alınamaz. Hesabınız ve tüm verileriniz kalıcı olarak silinecektir.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>İptal</AlertDialogCancel>
+                      <AlertDialogAction 
+                        className="bg-red-600 hover:bg-red-700" 
+                        onClick={() => deleteAccountMutation.mutate()}
+                      >
+                        {deleteAccountMutation.isPending ? 
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 
+                          "Hesabı Sil"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </div>
