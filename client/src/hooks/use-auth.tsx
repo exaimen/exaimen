@@ -181,15 +181,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/logout");
+      const response = await apiRequest("POST", "/api/logout");
+      return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       // Clear the user from React Query cache
       queryClient.setQueryData(["/api/user"], null);
       
-      // LocalStorage'dan kullanıcı verisini temizle
-      localStorage.removeItem('exaimen_user');
-      console.log("LocalStorage'dan kullanıcı bilgileri temizlendi");
+      // LocalStorage'dan tüm kullanıcı verisini temizle
+      localStorage.clear();
+      console.log("LocalStorage tamamen temizlendi");
       
       toast({
         title: "Çıkış yapıldı",
@@ -197,13 +198,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
+      // Sunucudan gelen redirectUrl'i kullan (varsa)
+      const redirectUrl = data?.redirectUrl || "/auth";
+      
+      // Tüm çerezleri temizle
+      document.cookie.split(";").forEach((c) => {
+        document.cookie = c
+          .replace(/^ +/, "")
+          .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
+      
       // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
-      console.log("ACİL YÖNLENDİRME: /auth");
-      setTimeout(() => { 
-        // Tüm localStorage'ı temizle
-        localStorage.clear();
-        // Sayfayı tamamen yeniden yükle ve auth'a yönlendir
-        window.location.replace("/auth");
+      console.log(`ACİL YÖNLENDİRME: ${redirectUrl}`);
+      
+      // Sayfayı tamamen yeniden yükle ve auth'a yönlendir
+      setTimeout(() => {
+        window.location.href = redirectUrl;
+        
+        // Eğer yönlendirme çalışmazsa, zorla sayfayı yenile
+        setTimeout(() => {
+          window.location.replace(redirectUrl);
+        }, 500);
       }, 100);
     },
     onError: (error: Error) => {

@@ -146,20 +146,46 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   // Logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
+      // Önce localStorage'ı temizle
+      localStorage.clear();
+      console.log("ProfileHeader: localStorage tamamen temizlendi");
+      
+      // Tüm çerezleri temizle
+      document.cookie.split(";").forEach((c) => {
+        document.cookie = c
+          .replace(/^ +/, "")
+          .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
+      console.log("ProfileHeader: Tüm çerezler temizlendi");
+      
+      // Sunucuya çıkış isteği gönder
       const response = await apiRequest("POST", "/api/logout", {});
       return await response.json();
     },
-    onSuccess: () => {
-      // Tüm verileri sıfırla
+    onSuccess: (data) => {
+      // Tüm önbelleği temizle
       queryClient.clear();
+      console.log("ProfileHeader: Query önbelleği temizlendi");
       
-      // Kullanıcıyı giriş sayfasına yönlendir
-      navigate("/auth");
+      // Sunucudan gelen URL varsa kullan
+      const redirectUrl = data?.redirectUrl || "/auth";
+      console.log(`ProfileHeader: Şu sayfaya yönlendiriliyorsunuz: ${redirectUrl}`);
       
       toast({
         title: "Başarılı!",
         description: "Başarıyla çıkış yaptınız.",
+        duration: 2000,
       });
+      
+      // Sayfayı tamamen yeniden yükle ve auth'a yönlendir
+      setTimeout(() => {
+        window.location.href = redirectUrl;
+        
+        // Eğer yönlendirme çalışmazsa, zorla sayfayı yenile
+        setTimeout(() => {
+          window.location.replace(redirectUrl);
+        }, 500);
+      }, 100);
     },
     onError: (error: Error) => {
       toast({

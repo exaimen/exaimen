@@ -245,18 +245,36 @@ export function setupAuth(app: Express) {
     // Set content type to ensure JSON response
     res.setHeader('Content-Type', 'application/json');
     
-    req.logout((err) => {
+    // Session'ı temizle
+    req.session.destroy((err) => {
       if (err) {
-        console.error("Logout error:", err);
+        console.error("Session destroy error:", err);
         return res.status(500).json({ 
-          message: "Çıkış yapılırken bir hata oluştu", 
+          message: "Oturum kapatılırken bir hata oluştu", 
           success: false,
-          error: err.message 
+          error: err instanceof Error ? err.message : String(err)
         });
       }
-      res.status(200).json({ 
-        message: "Başarıyla çıkış yapıldı",
-        success: true 
+      
+      // Passport logout
+      req.logout((err) => {
+        if (err) {
+          console.error("Logout error:", err);
+          return res.status(500).json({ 
+            message: "Çıkış yapılırken bir hata oluştu", 
+            success: false,
+            error: err.message 
+          });
+        }
+        
+        // Çerezleri temizle
+        res.clearCookie('connect.sid');
+        
+        res.status(200).json({ 
+          message: "Başarıyla çıkış yapıldı",
+          success: true,
+          redirectUrl: "/auth"  // Client'a yönlendirme URL'sini bildir
+        });
       });
     });
   });
