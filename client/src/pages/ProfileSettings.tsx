@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ export default function ProfileSettings() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { currentUser } = useAppContext();
+  const { t } = useLanguage(); // Dil çevirisi için
   const [isAvatarChanged, setIsAvatarChanged] = useState(false);
   
   // Kullanıcı bilgilerini getir
@@ -132,7 +134,7 @@ export default function ProfileSettings() {
           <Button variant="ghost" size="icon" onClick={() => navigate("/profile")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-2xl font-bold">Profil Ayarları</h1>
+          <h1 className="text-2xl font-bold">{t("profile.settings")}</h1>
         </div>
       </div>
       
@@ -151,7 +153,7 @@ export default function ProfileSettings() {
             onClick={generateRandomAvatar}
             className="mt-2"
           >
-            Random Avatar Oluştur
+            {t("profile.generate.avatar")}
           </Button>
         </div>
         
@@ -164,9 +166,9 @@ export default function ProfileSettings() {
               name="displayName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Ad Soyad</FormLabel>
+                  <FormLabel>{t("auth.name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ad Soyad" {...field} />
+                    <Input placeholder={t("auth.name")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -178,9 +180,9 @@ export default function ProfileSettings() {
               name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Kullanıcı Adı</FormLabel>
+                  <FormLabel>{t("auth.username")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Kullanıcı Adı" {...field} />
+                    <Input placeholder={t("auth.username")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
