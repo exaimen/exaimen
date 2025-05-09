@@ -28,7 +28,7 @@ export default function PostCard({ post }: PostCardProps) {
   const formattedDate = format(new Date(post.createdAt), "d MMMM yyyy, HH:mm", { locale: tr });
   
   // Yorumları getir
-  const { data: comments = [], isLoading: isLoadingComments } = useQuery({
+  const { data: comments = [], isLoading: isLoadingComments } = useQuery<(Comment & { user: User })[]>({
     queryKey: [`/api/comments/${post.id}`],
     enabled: showComments,
   });
