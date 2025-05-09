@@ -82,19 +82,64 @@ function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [topicsData, parentTopicStack]);
 
-  // Initialize with demo user for testing
+  // Oturum açıldığında kullanıcı verilerini localStorage'dan almak ve güncel tutmak
   useEffect(() => {
-    const fetchDemoUser = async () => {
+    // Kullanıcı verilerini localStorage'dan al
+    const loadUserFromLocalStorage = () => {
       try {
-        const response = await apiRequest("GET", "/api/users/1");
-        const userData = await response.json();
-        setCurrentUser(userData);
+        const userData = localStorage.getItem('exaimen_user');
+        if (userData) {
+          console.log("AppContext: localStorage'dan kullanıcı verileri yüklendi");
+          return JSON.parse(userData);
+        }
+        return null;
       } catch (error) {
-        console.error("Failed to fetch demo user:", error);
+        console.error("AppContext: localStorage'dan kullanıcı verileri yüklenirken hata oluştu:", error);
+        return null;
       }
     };
 
-    fetchDemoUser();
+    // Önce localStorage kontrolü
+    const localUser = loadUserFromLocalStorage();
+    if (localUser) {
+      console.log("AppContext: localStorage'dan kullanıcı verileri ayarlandı:", localUser.username || localUser.email);
+      setCurrentUser(localUser);
+    }
+
+    // Sunucudan en güncel kullanıcı verilerini al
+    const fetchCurrentUser = async () => {
+      try {
+        // localStorage'da kullanıcı yoksa kullanıcı ID'si 1'i kullan (Demo kullanıcı)
+        // localStorage'da kullanıcı varsa o kullanıcının ID'sini kullan
+        const userId = localUser?.id || (localUser ? null : 1);
+        
+        if (!userId) {
+          console.log("AppContext: Kullanıcı ID'si bulunamadı, istek gönderilmiyor");
+          return;
+        }
+
+        console.log(`AppContext: Kullanıcı bilgileri için sunucuya istek gönderiliyor, ID: ${userId}`);
+        const response = await apiRequest("GET", `/api/users/${userId}`);
+        
+        if (response.status === 200) {
+          const userData = await response.json();
+          console.log("AppContext: Sunucudan kullanıcı verileri alındı:", userData.username || userData.email);
+          setCurrentUser(userData);
+          
+          // Eğer localStorage'daki kullanıcı ile sunucudan gelen kullanıcı aynı ise, localStorage'ı güncelle
+          if (localUser?.id === userData.id) {
+            localStorage.setItem('exaimen_user', JSON.stringify(userData));
+            console.log("AppContext: localStorage kullanıcı verileri güncellendi");
+          }
+        } else {
+          console.error(`AppContext: Kullanıcı verileri alınamadı, HTTP durum kodu: ${response.status}`);
+        }
+      } catch (error) {
+        console.error("AppContext: Sunucudan kullanıcı verileri alınırken hata oluştu:", error);
+      }
+    };
+
+    fetchCurrentUser();
   }, []);
 
   const openModal = () => setIsModalOpen(true);
