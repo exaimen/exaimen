@@ -200,7 +200,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
       console.log("ACİL YÖNLENDİRME: /auth");
       setTimeout(() => { 
-        window.location.href = "/auth"
+        // Tüm localStorage'ı temizle
+        localStorage.clear();
+        // Sayfayı tamamen yeniden yükle ve auth'a yönlendir
+        window.location.replace("/auth");
       }, 100);
     },
     onError: (error: Error) => {
