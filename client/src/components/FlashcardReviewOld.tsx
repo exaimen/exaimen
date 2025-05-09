@@ -143,8 +143,8 @@ export default function FlashcardReviewOld({
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black p-4">
-      <div className="relative w-full max-w-4xl">
+    <div className="fixed inset-0 flex flex-col z-50 bg-black p-4">
+      <div className="relative w-full max-w-4xl mx-auto">
         {/* Kapatma butonu */}
         {onClose && (
           <button 
@@ -157,40 +157,40 @@ export default function FlashcardReviewOld({
         )}
         
         {/* Kart başlığı */}
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-start mb-2">
           <div>
             <h2 className="text-white text-xl font-semibold">SM2 Tekrar Çalışması</h2>
-            <div className="text-gray-400">
+            <div className="text-gray-400 text-sm">
               Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1} • {flashcard.topicName || "Konu"}
             </div>
           </div>
           <div>
-            <span className="bg-green-600 text-white px-3 py-1 rounded-md">Oturum Modu</span>
+            <span className="bg-green-600 text-white text-xs px-3 py-1 rounded-md">Oturum Modu</span>
           </div>
         </div>
         
         {/* SM2 Açıklamaları */}
-        <div className="text-gray-400 text-sm mb-6">
+        <div className="text-gray-400 text-xs mb-2">
           <div>SM2 Spaced Repetition</div>
-          <ul className="list-disc ml-5 mt-1 space-y-1">
+          <ul className="list-disc ml-5 mt-0.5 space-y-0.5">
             <li>Kolay → İlk seferde doğru → Tamamlandı</li>
             <li>Orta → 1-2 kez yanlış → Kısa sürede tekrar</li>
             <li>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</li>
           </ul>
         </div>
         
-        {/* Kart bilgileri - Kutucuklar */}
-        <div className="flex justify-between mb-10">
-          <div className="bg-[#1e293b] text-center px-6 py-3 rounded-sm w-1/4">
-            <div className="text-gray-400 text-sm mb-1">Kart No</div>
-            <div className="text-white text-lg">
+        {/* Kart bilgileri - Kutucuklar - Daha küçük */}
+        <div className="flex justify-between mb-4">
+          <div className="bg-[#1e293b] text-center px-4 py-2 rounded-sm w-1/4">
+            <div className="text-gray-400 text-xs">Kart No</div>
+            <div className="text-white">
               {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}
             </div>
           </div>
           
-          <div className="bg-[#1e293b] text-center px-6 py-3 rounded-sm w-1/3">
-            <div className="text-gray-400 text-sm mb-1">Zorluk</div>
-            <div className="text-white text-lg">
+          <div className="bg-[#1e293b] text-center px-4 py-2 rounded-sm w-1/3">
+            <div className="text-gray-400 text-xs">Zorluk</div>
+            <div className="text-white">
               {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
               {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
               {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
@@ -198,9 +198,9 @@ export default function FlashcardReviewOld({
             </div>
           </div>
           
-          <div className="bg-[#1e293b] text-center px-6 py-3 rounded-sm w-1/4">
-            <div className="text-gray-400 text-sm mb-1">Tekrar</div>
-            <div className="text-white text-lg">
+          <div className="bg-[#1e293b] text-center px-4 py-2 rounded-sm w-1/4">
+            <div className="text-gray-400 text-xs">Tekrar</div>
+            <div className="text-white">
               {flashcard.reviewCount || 0}
             </div>
           </div>
@@ -208,15 +208,15 @@ export default function FlashcardReviewOld({
         
         {!isFlipped ? (
           <>
-            {/* Soru içeriği - Ortalanmış */}
-            <div className="text-center mb-6">
-              <h3 className="text-white text-3xl mb-6">
+            {/* Soru içeriği - Ortalanmış, ama daha çok boşluk bırakarak */}
+            <div className="flex flex-col items-center justify-center flex-grow text-center p-4">
+              <h3 className="text-white text-4xl mb-10 mt-8">
                 {flashcard.question || "Soru içeriği"}
               </h3>
               
               {/* Soru resmi */}
               {flashcard.questionImageUrl && (
-                <div className="flex justify-center mb-6">
+                <div className="flex justify-center mb-10">
                   <LazyLoadImage
                     className="rounded-md max-h-[40vh] max-w-full object-contain"
                     effect="blur"
@@ -246,21 +246,21 @@ export default function FlashcardReviewOld({
           </>
         ) : (
           <>
-            {/* Soru ve Cevap içeriği - Ortalanmış */}
-            <div className="text-center mb-6">
+            {/* Soru ve Cevap içeriği - Ortalanmış, Daha fazla boşluklu */}
+            <div className="flex flex-col items-center justify-center flex-grow text-center p-4">
               {/* Soru - gri olarak göster */}
-              <div className="px-4 py-3 bg-gray-800 rounded-md mb-6 inline-block min-w-[50%]">
+              <div className="px-4 py-3 bg-gray-800 rounded-md mb-8 inline-block min-w-[50%]">
                 <div className="text-white">{flashcard.question}</div>
               </div>
               
               {/* Cevap */}
-              <h3 className="text-green-400 text-3xl mb-6">
+              <h3 className="text-green-400 text-4xl mb-8 mt-4">
                 {flashcard.answer || "Cevap içeriği"}
               </h3>
               
               {/* Cevap resmi */}
               {flashcard.answerImageUrl && (
-                <div className="flex justify-center mb-6">
+                <div className="flex justify-center mb-8">
                   <LazyLoadImage
                     className="rounded-md max-h-[40vh] max-w-full object-contain"
                     effect="blur"
@@ -279,25 +279,25 @@ export default function FlashcardReviewOld({
               )}
               
               {/* Zorluk değerlendirme düğmeleri */}
-              <div className="flex space-x-4 justify-center mt-6">
+              <div className="flex space-x-8 justify-center mt-6">
                 <Button
                   onClick={() => handleReview("hard")}
                   disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 w-24"
+                  className="bg-red-600 hover:bg-red-700 text-white px-6 w-28 h-12"
                 >
                   Zor
                 </Button>
                 <Button
                   onClick={() => handleReview("medium")}
                   disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 w-24"
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 w-28 h-12"
                 >
                   Orta
                 </Button>
                 <Button
                   onClick={() => handleReview("easy")}
                   disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white px-6 w-24"
+                  className="bg-green-600 hover:bg-green-700 text-white px-6 w-28 h-12"
                 >
                   Kolay
                 </Button>
