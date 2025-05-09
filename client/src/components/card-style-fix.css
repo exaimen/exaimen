@@ -1,0 +1,37 @@
+/* Flashcard Review Stil Düzeltmeleri */
+
+/* Kart bilgileri için düzeltmeler */
+.bg-gray-800.text-xs.text-center.px-3.py-1.rounded-sm {
+  padding: 8px !important;
+  min-width: 80px !important;
+  min-height: 65px !important;
+}
+
+/* Başlıklar için düzeltmeler */
+.text-gray-400.text-\[10px\] {
+  font-size: 11px !important;
+  margin-bottom: 4px !important;
+}
+
+/* Zorluk ve değerler için düzeltmeler */
+.bg-gray-800 .text-xs, 
+.bg-gray-800 .font-medium {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+/* Zorluk renkleri */
+.text-red-400, .text-yellow-400, .text-green-400, .text-blue-400 {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+/* Ekstra boşluk problemi düzeltme */
+.w-full.max-w-lg.text-center.mt-2.flex-grow.flex.flex-col.justify-center {
+  margin-top: 12px !important;
+}
+
+/* Tekrar değeri kutusundaki gereksiz boşluğu azalt */
+.text-xs:empty {
+  display: none !important;
+}
