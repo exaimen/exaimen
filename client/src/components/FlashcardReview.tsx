@@ -275,13 +275,13 @@ export default function FlashcardReview({
     };
     
     // İlk yüklemede ve kart değişimlerinde çalıştır
-    enforceNoScrollbars();
+    optimizeVisuals();
     
     // Pencere yeniden boyutlandığında da uygula
-    window.addEventListener('resize', enforceNoScrollbars);
+    window.addEventListener('resize', optimizeVisuals);
     
     // İçerik değiştiğinde de uygula
-    const observer = new MutationObserver(enforceNoScrollbars);
+    const observer = new MutationObserver(optimizeVisuals);
     const config = { attributes: true, childList: true, subtree: true };
     if (cardRef.current) {
       observer.observe(cardRef.current, config);
@@ -289,11 +289,23 @@ export default function FlashcardReview({
     
     // Cleanup fonksiyonu
     return () => {
-      window.removeEventListener('resize', enforceNoScrollbars);
+      window.removeEventListener('resize', optimizeVisuals);
       observer.disconnect();
       
       // Normale döndür
       document.body.style.overflow = '';
+      document.body.style.height = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.left = '';
+      document.body.style.top = '';
+      
+      // HTML elementini de normale döndür
+      const htmlElement = document.documentElement;
+      htmlElement.style.overflow = '';
+      htmlElement.style.position = '';
+      htmlElement.style.width = '';
+      htmlElement.style.height = '';
     };
   }, [isFlipped, sessionMode]); // Kart çevrildiğinde ve oturum modu değiştiğinde çalıştır
 
