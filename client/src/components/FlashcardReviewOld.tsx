@@ -208,17 +208,13 @@ export default function FlashcardReviewOld({
         
         {!isFlipped ? (
           <>
-            {/* Soru içeriği - Ortalanmış, ama daha çok boşluk bırakarak */}
+            {/* Soru içeriği - Sadece görsel gösteriliyor, başlık yok */}
             <div className="flex flex-col items-center justify-center flex-grow text-center p-4">
-              <h3 className="text-white text-4xl mb-10 mt-8">
-                {flashcard.question || "Soru içeriği"}
-              </h3>
-              
-              {/* Soru resmi */}
+              {/* Soru resmi - başa alındı, metinden önce gösteriliyor */}
               {flashcard.questionImageUrl && (
-                <div className="flex justify-center mb-10">
+                <div className="flex justify-center mb-8 mt-8">
                   <LazyLoadImage
-                    className="rounded-md max-h-[40vh] max-w-full object-contain"
+                    className="rounded-md max-h-[50vh] max-w-full object-contain"
                     effect="blur"
                     src={flashcard.questionImageUrl}
                     alt="Soru resmi"
@@ -234,11 +230,18 @@ export default function FlashcardReviewOld({
                 </div>
               )}
               
+              {/* Eğer görsel yoksa soruyu göster */}
+              {!flashcard.questionImageUrl && (
+                <h3 className="text-white text-4xl mb-10 mt-8">
+                  {flashcard.question || "Soru içeriği"}
+                </h3>
+              )}
+              
               {/* Cevabı göster butonu */}
               <Button 
                 onClick={handleFlip}
                 variant="outline" 
-                className="mt-4 w-1/3 bg-gray-700 hover:bg-gray-600 mx-auto"
+                className="mt-8 w-1/3 bg-gray-700 hover:bg-gray-600 mx-auto"
               >
                 Cevabı Göster
               </Button>
@@ -248,21 +251,11 @@ export default function FlashcardReviewOld({
           <>
             {/* Soru ve Cevap içeriği - Ortalanmış, Daha fazla boşluklu */}
             <div className="flex flex-col items-center justify-center flex-grow text-center p-4">
-              {/* Soru - gri olarak göster */}
-              <div className="px-4 py-3 bg-gray-800 rounded-md mb-8 inline-block min-w-[50%]">
-                <div className="text-white">{flashcard.question}</div>
-              </div>
-              
-              {/* Cevap */}
-              <h3 className="text-green-400 text-4xl mb-8 mt-4">
-                {flashcard.answer || "Cevap içeriği"}
-              </h3>
-              
-              {/* Cevap resmi */}
+              {/* Cevap resmi - başa alındı */}
               {flashcard.answerImageUrl && (
-                <div className="flex justify-center mb-8">
+                <div className="flex justify-center mb-8 mt-8">
                   <LazyLoadImage
-                    className="rounded-md max-h-[40vh] max-w-full object-contain"
+                    className="rounded-md max-h-[50vh] max-w-full object-contain"
                     effect="blur"
                     src={flashcard.answerImageUrl}
                     alt="Cevap resmi"
@@ -275,6 +268,24 @@ export default function FlashcardReviewOld({
                       });
                     }}
                   />
+                </div>
+              )}
+              
+              {/* Soru - gri olarak göster, sadece görsel yoksa */}
+              {!flashcard.answerImageUrl && (
+                <div className="px-4 py-3 bg-gray-800 rounded-md mb-8 inline-block min-w-[50%]">
+                  <div className="text-white">{flashcard.question}</div>
+                </div>
+              )}
+              
+              {/* Cevap - görsel yoksa daha büyük göster */}
+              {!flashcard.answerImageUrl ? (
+                <h3 className="text-green-400 text-4xl mb-8 mt-4">
+                  {flashcard.answer || "Cevap içeriği"}
+                </h3>
+              ) : (
+                <div className="sr-only">
+                  {flashcard.answer || "Cevap içeriği"}
                 </div>
               )}
               
