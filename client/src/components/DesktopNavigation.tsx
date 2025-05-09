@@ -29,13 +29,13 @@ export default function DesktopNavigation() {
   };
 
   return (
-    <div className="hidden sm:block sm:mb-6">
-      <nav className="flex justify-center border-b border-gray-200 pb-1">
-        <div className="flex space-x-6">
+    <div className="hidden md:block border-b border-gray-200 mb-6">
+      <nav className="flex justify-center pb-1">
+        <div className="flex space-x-8">
           <button 
-            className={`px-4 py-2 text-sm font-medium ${
+            className={`px-3 py-4 text-sm font-medium ${
               selectedTab === "my-flashcards"
-                ? "text-primary border-b-2 border-primary -mb-[9px]"
+                ? "text-primary border-b-2 border-primary -mb-[1px]"
                 : "text-gray-500 hover:text-gray-800"
             }`}
             onClick={navigateToFlashcards}
@@ -43,9 +43,9 @@ export default function DesktopNavigation() {
             {t("nav.flashcards")}
           </button>
           <button 
-            className={`px-4 py-2 text-sm font-medium ${
+            className={`px-3 py-4 text-sm font-medium ${
               selectedTab === "explore"
-                ? "text-primary border-b-2 border-primary -mb-[9px]"
+                ? "text-primary border-b-2 border-primary -mb-[1px]"
                 : "text-gray-500 hover:text-gray-800"
             }`}
             onClick={() => handleTabChange("explore", "/explore")}
@@ -53,9 +53,9 @@ export default function DesktopNavigation() {
             {t("nav.explore")}
           </button>
           <button 
-            className={`px-4 py-2 text-sm font-medium ${
+            className={`px-3 py-4 text-sm font-medium ${
               selectedTab === "focus"
-                ? "text-primary border-b-2 border-primary -mb-[9px]"
+                ? "text-primary border-b-2 border-primary -mb-[1px]"
                 : "text-gray-500 hover:text-gray-800"
             }`}
             onClick={() => handleTabChange("focus", "/focus")}
@@ -63,9 +63,9 @@ export default function DesktopNavigation() {
             {t("nav.focus")}
           </button>
           <button 
-            className={`px-4 py-2 text-sm font-medium ${
+            className={`px-3 py-4 text-sm font-medium ${
               selectedTab === "stats"
-                ? "text-primary border-b-2 border-primary -mb-[9px]"
+                ? "text-primary border-b-2 border-primary -mb-[1px]"
                 : "text-gray-500 hover:text-gray-800"
             }`}
             onClick={() => handleTabChange("stats", "/statistics")}
@@ -73,9 +73,9 @@ export default function DesktopNavigation() {
             {t("nav.stats")}
           </button>
           <button 
-            className={`px-4 py-2 text-sm font-medium ${
+            className={`px-3 py-4 text-sm font-medium ${
               selectedTab === "profile"
-                ? "text-primary border-b-2 border-primary -mb-[9px]"
+                ? "text-primary border-b-2 border-primary -mb-[1px]"
                 : "text-gray-500 hover:text-gray-800"
             }`}
             onClick={() => handleTabChange("profile", "/profile")}
