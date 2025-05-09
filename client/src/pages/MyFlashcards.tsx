@@ -1356,7 +1356,12 @@ export default function MyFlashcards() {
             
             <div className="flex-1 overflow-hidden">
                 <FlashcardReview
-                  flashcard={randomFlashcards[currentRandomIndex]}
+                  flashcard={{
+                    ...randomFlashcards[currentRandomIndex],
+                    currentIndex: currentRandomIndex,
+                    totalCards: randomFlashcards.length,
+                    topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
+                  }}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
                   onDifficultySelect={handleFlashcardReview}

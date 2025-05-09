@@ -17,6 +17,7 @@ interface FlashcardReviewProps {
     // Oturum bilgileri için genişletilmiş tip
     currentIndex?: number;
     totalCards?: number;
+    topicName?: string;
   };
   onNextCard: () => void;
   sessionMode?: boolean;
@@ -329,9 +330,10 @@ return (
                   <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
                 <div className="flex items-center text-xs mb-1 text-gray-400">
-                  <span>Kart 7/7</span>
+                  {/* Dinamik kart bilgisi */}
+                  <span>Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</span>
                   <span className="mx-1.5">•</span>
-                  <span>İblis</span>
+                  <span>{flashcard.topicName || "Konu"}</span>
                 </div>
               </div>
               
@@ -352,19 +354,31 @@ return (
                 </div>
               </div>
               
-              {/* Kart Bilgileri - Küçük kutular */}
+              {/* Kart Bilgileri - Dinamik Verilerle */}
               <div className="flex justify-between mb-4 w-full max-w-lg">
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                  <div className="text-gray-400 text-[10px]">Toplam Kart</div>
-                  <div className="font-medium">7</div>
+                  <div className="text-gray-400 text-[10px]">Kart No</div>
+                  <div className="font-medium">
+                    {/* Oturum modunda kart numarası ve toplam kart sayısı */}
+                    {sessionMode && (
+                      <>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</>
+                    )}
+                    {/* Normal modda tekil kart */}
+                    {!sessionMode && '1/1'}
+                  </div>
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                  <div className="text-gray-400 text-[10px]">Çalışılan</div>
-                  <div className="font-medium">6</div>
+                  <div className="text-gray-400 text-[10px]">Zorluk</div>
+                  <div className="font-medium">
+                    {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
+                    {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
+                    {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
+                    {flashcard.difficulty === 'new' && (<span className="text-blue-400">Yeni</span>)}
+                  </div>
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                  <div className="text-gray-400 text-[10px]">Kalan</div>
-                  <div className="font-medium">2</div>
+                  <div className="text-gray-400 text-[10px]">Tekrar</div>
+                  <div className="font-medium">{flashcard.reviewCount || 0}</div>
                 </div>
               </div>
               
@@ -386,171 +400,213 @@ return (
                     <div className="w-full bg-black rounded-b-lg border border-gray-700 flex items-center justify-center">
                       <div className="relative w-full h-[40vh] flex items-center justify-center p-4">
                         <img 
-                          src={flashcard.questionImageUrl} 
-                          alt="Soru görseli" 
-                          className="max-w-full max-h-full object-contain"
+                          src={flashcard.questionImageUrl}
+                          alt="Soru görseli"
+                          className="max-h-full max-w-full object-contain"
                           style={{
-                            width: 'auto',
-                            height: 'auto',
-                            maxWidth: '100%',
                             maxHeight: '100%',
                           }}
                           onError={(e) => {
                             (e.target as HTMLImageElement).style.display = 'none';
+                            toast({
+                              title: "Resim Yüklenemedi",
+                              description: "Görseli yüklerken bir hata oluştu.",
+                              variant: "destructive",
+                            });
                           }}
                         />
                       </div>
                     </div>
-                    
-                    {/* Soru metni tekrarı */}
-                    <div className="w-full text-center bg-black bg-opacity-90 p-2 rounded-b-lg border-t border-gray-700">
-                      <p className="text-white font-medium text-sm">{flashcard.question}</p>
-                    </div>
                   </div>
                 )}
+                
+                {/* Link varsa ve gösterilecekse */}
+                {flashcard.questionLink && (
+                  <div className="mt-2 mb-4">
+                    <a 
+                      href={flashcard.questionLink} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-400 hover:text-blue-300 underline"
+                    >
+                      <i className="ri-external-link-line mr-1"></i>
+                      İlgili bağlantı
+                    </a>
+                  </div>
+                )}
+              </div>
+              
+              {/* Göster Butonu - Altta */}
+              <div className="pb-6 w-full max-w-lg flex justify-center">
+                <Button
+                  onClick={handleFlip}
+                  variant="default"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md shadow transition-all"
+                >
+                  <i className="ri-eye-line mr-2"></i>
+                  Cevabı Göster
+                </Button>
               </div>
             </div>
           ) : (
             // Cevap görünümü
-            <div className="flex-grow flex flex-col justify-start items-center pt-2">
-              {/* Üst kısımda başlık - Siyah arka planda */}
+            <div ref={cardRef} className="flex-grow flex flex-col justify-start items-center pt-2">
+              {/* Üst kısımda başlık */}
               <div className="w-full max-w-lg mb-2">
                 <div className="flex justify-between items-center mb-1">
                   <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
                   <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
                 <div className="flex items-center text-xs mb-1 text-gray-400">
-                  <span>Kart 7/7</span>
+                  {/* Dinamik kart bilgisi */}
+                  <span>Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</span>
                   <span className="mx-1.5">•</span>
-                  <span>İblis</span>
+                  <span>{flashcard.topicName || "Konu"}</span>
                 </div>
               </div>
               
-              {/* SM2 Bilgisi - Küçük yazı - DAHA YUKARI TAŞINDI */}
-              <div className="text-[10px] text-gray-500 mb-2 w-full max-w-lg">
-                <div className="mb-0.5">SM2 Spaced Repetition</div>
-                <div className="flex items-center">
-                  <div className="text-blue-400 mr-1">•</div>
-                  <div>Kolay → İlk seferde doğru → Tamamlandı</div>
-                </div>
-                <div className="flex items-center">
-                  <div className="text-yellow-400 mr-1">•</div>
-                  <div>Orta → 1-2 kez yanlış → Kısa sürede tekrar</div>
-                </div>
-                <div className="flex items-center">
-                  <div className="text-red-400 mr-1">•</div>
-                  <div>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</div>
-                </div>
-              </div>
-              
-              {/* Kart Bilgileri - Küçük kutular */}
+              {/* Kart Bilgileri - Dinamik Verilerle */}
               <div className="flex justify-between mb-4 w-full max-w-lg">
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                  <div className="text-gray-400 text-[10px]">Toplam Kart</div>
-                  <div className="font-medium">7</div>
+                  <div className="text-gray-400 text-[10px]">Kart No</div>
+                  <div className="font-medium">
+                    {/* Oturum modunda kart numarası ve toplam kart sayısı */}
+                    {sessionMode && (
+                      <>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</>
+                    )}
+                    {/* Normal modda tekil kart */}
+                    {!sessionMode && '1/1'}
+                  </div>
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                  <div className="text-gray-400 text-[10px]">Çalışılan</div>
-                  <div className="font-medium">6</div>
+                  <div className="text-gray-400 text-[10px]">Zorluk</div>
+                  <div className="font-medium">
+                    {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
+                    {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
+                    {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
+                    {flashcard.difficulty === 'new' && (<span className="text-blue-400">Yeni</span>)}
+                  </div>
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                  <div className="text-gray-400 text-[10px]">Kalan</div>
-                  <div className="font-medium">2</div>
+                  <div className="text-gray-400 text-[10px]">Tekrar</div>
+                  <div className="font-medium">{flashcard.reviewCount || 0}</div>
                 </div>
               </div>
               
-              {/* Soru/Cevap içeriği - Merkezi olacak şekilde düzenleme */}
-              <div ref={cardRef} className="w-full max-w-lg mt-2 flex-grow flex flex-col justify-center">
-                <div className="text-center">
-                  {/* Soru özeti */}
-                  <div className="text-sm text-gray-500 mb-2">
-                    {flashcard.question || "Soru içeriği"}
+              {/* Soru ve Cevap içeriği - DAHA YUKARIDA KONUMLANDIRMA */}
+              <div className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col justify-center">
+                {/* Soru - gri olarak göster */}
+                <div className="px-4 py-3 bg-gray-800 rounded-md mb-4">
+                  <div className="text-sm text-gray-400 mb-1">Soru:</div>
+                  <div className="text-white">{flashcard.question}</div>
+                </div>
+                
+                {/* Cevap */}
+                <div className="mb-4">
+                  <div className="text-xl font-medium text-white mb-2">
+                    {/* Cevap içeriği */}
+                    <div className="prose prose-invert max-w-none">
+                      <ReactMarkdown>
+                        {flashcard.answer || "Cevap içeriği"}
+                      </ReactMarkdown>
+                    </div>
                   </div>
-                  
-                  {/* Ayırıcı çizgi */}
-                  <div className="h-px bg-gray-800 w-full mb-3"></div>
-                  
-                  {/* Cevap - Daha büyük */}
-                  <div className="text-xl font-medium mb-4">
-                    {flashcard.answer || "Cevap içeriği"}
-                  </div>
-                  
-                  {/* Cevap resmi - her cihazda tam formatta görünecek şekilde */}
-                  {flashcard.hasMedia && flashcard.answerImageUrl && (
-                    <div className="flex flex-col items-center justify-center rounded-lg overflow-hidden my-4 max-w-full">
-                      {/* Resim başlığı */}
-                      <div className="w-full bg-black bg-opacity-80 text-white py-2 px-3 text-center text-sm rounded-t-lg">
-                        Cevap Görseli
-                      </div>
-                      
-                      {/* Resim kapsayıcı - sabit boyut ve responsive davranış */}
-                      <div className="w-full bg-black rounded-b-lg border border-gray-700 flex items-center justify-center">
-                        <div className="relative w-full h-[40vh] flex items-center justify-center p-4">
-                          <img 
-                            src={flashcard.answerImageUrl} 
-                            alt="Cevap görseli" 
-                            className="max-w-full max-h-full object-contain"
-                            style={{
-                              width: 'auto',
-                              height: 'auto',
-                              maxWidth: '100%',
-                              maxHeight: '100%',
-                            }}
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                          />
-                        </div>
-                      </div>
-                      
-                      {/* Cevap metni tekrarı */}
-                      <div className="w-full text-center bg-black bg-opacity-90 p-2 rounded-b-lg border-t border-gray-700">
-                        <p className="text-white font-medium text-sm">{flashcard.answer}</p>
+                </div>
+                
+                {/* Cevap resmi */}
+                {flashcard.hasMedia && flashcard.answerImageUrl && (
+                  <div className="flex flex-col items-center justify-center rounded-lg overflow-hidden my-4 max-w-full">
+                    {/* Resim başlığı */}
+                    <div className="w-full bg-black bg-opacity-80 text-white py-2 px-3 text-center text-sm rounded-t-lg">
+                      Cevap Görseli
+                    </div>
+                    
+                    {/* Resim kapsayıcı */}
+                    <div className="w-full bg-black rounded-b-lg border border-gray-700 flex items-center justify-center">
+                      <div className="relative w-full h-[40vh] flex items-center justify-center p-4">
+                        <img 
+                          src={flashcard.answerImageUrl}
+                          alt="Cevap görseli"
+                          className="max-h-full max-w-full object-contain"
+                          style={{
+                            maxHeight: '100%',
+                          }}
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                            toast({
+                              title: "Resim Yüklenemedi",
+                              description: "Görseli yüklerken bir hata oluştu.",
+                              variant: "destructive",
+                            });
+                          }}
+                        />
                       </div>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
+                
+                {/* Link varsa ve gösterilecekse */}
+                {flashcard.answerLink && (
+                  <div className="mt-2 mb-4">
+                    <a 
+                      href={flashcard.answerLink} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-400 hover:text-blue-300 underline"
+                    >
+                      <i className="ri-external-link-line mr-1"></i>
+                      İlgili bağlantı
+                    </a>
+                  </div>
+                )}
               </div>
-            </div>
-          )}
-        </div>
-        
-        {/* Alt kısım - Butonlar */}
-        <div className="mt-auto">
-          {!isFlipped ? (
-            // Cevabı göster butonu
-            <div className="p-4">
-              <button 
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded transition-colors"
-                onClick={handleFlip}
-              >
-                Cevabı Göster
-              </button>
-            </div>
-          ) : (
-            // Zorluk butonları
-            <div className="grid grid-cols-3 border-t border-gray-800">
-              <button 
-                disabled={isReviewing}
-                onClick={() => handleReview("hard")}
-                className="py-4 bg-red-700 hover:bg-red-600 text-white transition-colors disabled:opacity-50"
-              >
-                <div className="text-sm font-medium">ZOR</div>
-              </button>
-              <button 
-                disabled={isReviewing}
-                onClick={() => handleReview("medium")}
-                className="py-4 bg-yellow-600 hover:bg-yellow-500 text-white transition-colors disabled:opacity-50 border-x border-gray-800"
-              >
-                <div className="text-sm font-medium">ORTA</div>
-              </button>
-              <button 
-                disabled={isReviewing}
-                onClick={() => handleReview("easy")}
-                className="py-4 bg-green-700 hover:bg-green-600 text-white transition-colors disabled:opacity-50"
-              >
-                <div className="text-sm font-medium">KOLAY</div>
-              </button>
+              
+              {/* Zorluk değerlendirme düğmeleri - responsive tasarım */}
+              <div className="pb-6 w-full max-w-lg">
+                <div className="text-center mb-2 text-white text-sm">
+                  Bu kartı ne kadar iyi biliyorsunuz?
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <Button
+                    onClick={() => handleReview("hard")}
+                    disabled={isReviewing}
+                    variant="destructive"
+                    className="bg-red-600 hover:bg-red-700 w-full"
+                  >
+                    Zor
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("medium")}
+                    disabled={isReviewing}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white w-full"
+                  >
+                    Orta
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("easy")}
+                    disabled={isReviewing}
+                    className="bg-green-600 hover:bg-green-700 text-white w-full"
+                  >
+                    Kolay
+                  </Button>
+                </div>
+                
+                {/* Geçmiş zorluk bilgisi */}
+                {difficultyHistory && difficultyHistory[flashcard.id] && difficultyHistory[flashcard.id].length > 0 && (
+                  <div className="mt-2 text-xs text-gray-400 text-center">
+                    Önceki değerlendirmeler: {difficultyHistory[flashcard.id].map((d, i) => (
+                      <span key={i} className={`
+                        ${d === 'easy' ? 'text-green-400' : ''}
+                        ${d === 'medium' ? 'text-yellow-400' : ''}
+                        ${d === 'hard' ? 'text-red-400' : ''}
+                      `}>
+                        {d === 'easy' ? 'Kolay' : d === 'medium' ? 'Orta' : 'Zor'}
+                        {i < difficultyHistory[flashcard.id].length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
