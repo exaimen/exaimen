@@ -13,7 +13,11 @@ import ReactMarkdown from 'react-markdown';
 type Difficulty = "easy" | "medium" | "hard";
 
 interface FlashcardReviewProps {
-  flashcard: Flashcard;
+  flashcard: Flashcard & {
+    // Oturum bilgileri için genişletilmiş tip
+    currentIndex?: number;
+    totalCards?: number;
+  };
   onNextCard: () => void;
   sessionMode?: boolean;
   onDifficultySelect?: (cardId: number, difficulty: string) => void;
