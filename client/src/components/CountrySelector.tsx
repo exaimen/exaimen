@@ -20,6 +20,7 @@ import { ScrollArea } from "./ui/scroll-area";
 // Ülke listesi örnekleri
 const COUNTRIES = [
   { value: "tr", label: "Türkiye", flag: "🇹🇷" },
+  { value: "az", label: "Azerbaycan", flag: "🇦🇿" },
   { value: "us", label: "Amerika Birleşik Devletleri", flag: "🇺🇸" },
   { value: "gb", label: "Birleşik Krallık", flag: "🇬🇧" },
   { value: "de", label: "Almanya", flag: "🇩🇪" },

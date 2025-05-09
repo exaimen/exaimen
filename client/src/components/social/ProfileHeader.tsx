@@ -60,6 +60,12 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     { code: "ko", name: "한국어", flag: "🇰🇷" }
   ];
   
+  // Kullanıcının seçtiği ülkeleri getir
+  const { data: userCountries = [], isLoading: isLoadingUserCountries } = useQuery({
+    queryKey: [`/api/user-countries/${userId}`],
+    enabled: !!userId,
+  });
+  
   // Fetch user data
   const { data: user, isLoading: isLoadingUser } = useQuery({
     queryKey: [`/api/users/${userId}`],
@@ -287,6 +293,20 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
               <span className="text-gray-500">Gönderiler</span>
             </div>
           </div>
+          
+          {/* Seçilmiş ülkeler gösterimi */}
+          {userCountries.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-4 justify-center md:justify-start">
+              {userCountries.map((country: any) => (
+                <div key={country.countryId} className="flex items-center gap-1 bg-secondary/20 px-2 py-1 rounded-full text-sm">
+                  <span>{country.flagUrl}</span> {country.name}
+                  {country.isPrimary && (
+                    <span className="ml-1 bg-primary/20 text-primary text-xs px-1.5 py-0.5 rounded-full">Ana</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         
         <div className="mt-4 md:mt-0 flex gap-2">
