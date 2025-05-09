@@ -1,10 +1,52 @@
 /* Flashcard Review Stil Düzeltmeleri */
 
-/* Kart bilgileri için düzeltmeler */
-.bg-gray-800.text-xs.text-center.px-3.py-1.rounded-sm {
+/* Özel düzenleme - ekran görüntüsüne göre metin düzeni düzeltme */
+.flex.justify-between.mb-4.w-full.max-w-lg {
+  display: grid !important;
+  grid-template-columns: 90px 90px 1fr !important; /* Kart No, Zorluk ve Tekrar için üç sütun */
+  grid-gap: 6px !important;
+  max-width: 100% !important;
+}
+
+/* Kart No düzeni */
+.flex.justify-between.mb-4.w-full.max-w-lg > div:first-child {
+  min-width: 80px;
+  height: 65px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+}
+
+/* Zorluk düzeni - DİKEY değil YATAY görünüm için */
+.flex.justify-between.mb-4.w-full.max-w-lg > div:nth-child(2) {
+  min-width: 80px;
+  height: 65px;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  text-align: center !important;
   padding: 8px !important;
-  min-width: 80px !important;
-  min-height: 65px !important;
+}
+
+/* Zorluğu dikey yerine yatay göstermek için diğer stil düzeltmeleri */
+.flex.justify-between.mb-4.w-full.max-w-lg > div:nth-child(2) div {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  width: auto !important;
+}
+
+/* Tekrar düzeni - Daha küçük, içerik merkezli */
+.flex.justify-between.mb-4.w-full.max-w-lg > div:nth-child(3) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  width: auto !important; 
+  max-width: 120px !important;
 }
 
 /* Başlıklar için düzeltmeler */
@@ -20,18 +62,7 @@
   font-weight: 500 !important;
 }
 
-/* Zorluk renkleri */
-.text-red-400, .text-yellow-400, .text-green-400, .text-blue-400 {
-  font-size: 14px !important;
-  font-weight: 500 !important;
-}
-
-/* Ekstra boşluk problemi düzeltme */
-.w-full.max-w-lg.text-center.mt-2.flex-grow.flex.flex-col.justify-center {
-  margin-top: 12px !important;
-}
-
-/* Tekrar değeri kutusundaki gereksiz boşluğu azalt */
-.text-xs:empty {
-  display: none !important;
+/* Tekrar değeri düzeltme - altta değil ortaya hizala */
+.flex.justify-between.mb-4.w-full.max-w-lg > div:nth-child(3) > div:last-child {
+  margin-top: 4px;
 }
