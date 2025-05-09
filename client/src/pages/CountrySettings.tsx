@@ -116,12 +116,12 @@ export default function CountrySettings() {
   // Kullanıcı ülke tercihlerini kaydetme
   const saveUserCountriesMutation = useMutation({
     mutationFn: async () => {
-      if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
+      if (!user) throw new Error("Oturum açmanız gerekiyor");
       
       // Ülke verilerini oluştur
       const countryData = selectedCountries.map(countryId => ({
         countryId,
-        userId: currentUser.id,
+        userId: user.id,
         isPrimary: countryId === primaryCountryId
       }));
       
@@ -129,7 +129,7 @@ export default function CountrySettings() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/user-countries/${currentUser?.id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/user-countries/${user?.id}`] });
       
       toast({
         title: "Başarılı!",

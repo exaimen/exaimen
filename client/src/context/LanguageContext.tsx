@@ -76,6 +76,7 @@ export const translations: Record<string, Record<string, string>> = {
     "common.saving": "Kaydediliyor...",
     "common.success": "Başarılı!",
     "common.error": "Hata",
+    "common.select.language": "Uygulamanın dilini seçin",
     "auth.login.required": "Oturum açmanız gerekiyor",
     
     // Paylaşım
@@ -176,6 +177,7 @@ export const translations: Record<string, Record<string, string>> = {
     "common.saving": "Saving...",
     "common.success": "Success!",
     "common.error": "Error",
+    "common.select.language": "Select the language for the application",
     "auth.login.required": "You must be logged in",
     
     // Sharing

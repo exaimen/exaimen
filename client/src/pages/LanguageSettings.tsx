@@ -19,8 +19,10 @@ export default function LanguageSettings() {
       description: "Dil değiştirildi / Language changed",
     });
     
-    // Force a page reload to ensure all components update
-    window.location.reload();
+    // Force a page reload to ensure all components update after a short delay
+    setTimeout(() => {
+      window.location.reload();
+    }, 500);
   };
 
   return (
