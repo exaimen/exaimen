@@ -124,6 +124,23 @@ export default function MyFlashcards() {
     refetchOnWindowFocus: true,
     refetchOnMount: true
   });
+  
+  // Rekursif olarak bir konuya ve alt konularına ait toplam kart sayısını hesapla
+  const getTotalCardsInTopicAndSubtopics = (topicId: number): number => {
+    // Bu konuya doğrudan ait kartların sayısı
+    const directCards = flashcards.filter(f => f.topicId === topicId).length;
+    
+    // Alt konuları bul
+    const childTopics = topics.filter(t => t.parentId === topicId);
+    
+    // Alt konulardaki kartları rekursif olarak say
+    const childCards = childTopics.reduce((total, childTopic) => {
+      return total + getTotalCardsInTopicAndSubtopics(childTopic.id);
+    }, 0);
+    
+    // Toplam kartlar (doğrudan kartlar + alt konulardaki kartlar)
+    return directCards + childCards;
+  };
 
   // Get current parent name for breadcrumb
   const getCurrentParentName = (): string => {
@@ -902,11 +919,7 @@ export default function MyFlashcards() {
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-500">Toplam Kart:</span>
                         <span className="font-medium">
-                          {flashcards.filter(f => 
-                            topics.filter(t => t.parentId === topic.id || t.id === topic.id)
-                              .map(t => t.id)
-                              .includes(f.topicId)
-                          ).length}
+                          {getTotalCardsInTopicAndSubtopics(topic.id)}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
