@@ -1,6 +1,7 @@
 import React, { ReactNode, useEffect } from "react";
 import Header from "@/components/Header";
 import MobileNavigation from "@/components/MobileNavigation";
+import DesktopNavigation from "@/components/DesktopNavigation";
 import { useLocation } from "wouter";
 import { useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -47,7 +48,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
               <HomeButton showText={true} />
               <span className="text-sm text-muted-foreground">{t("nav.home.hint")}</span>
             </div>
-            <nav className="tab-navigation flex space-x-8 justify-center">
+            <DesktopNavigation />
+            <nav className="hidden tab-navigation md:flex space-x-8 justify-center">
               <TabButton 
                 label={t("nav.flashcards")} 
                 isActive={selectedTab === "my-flashcards"} 

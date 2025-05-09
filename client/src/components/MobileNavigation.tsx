@@ -1,11 +1,11 @@
 import { useAppContext } from "@/context/AppContext";
 import { useLocation } from "wouter";
-import { useTranslation } from "@/hooks/useTranslation";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function MobileNavigation() {
   const { selectedTab, setSelectedTab } = useAppContext();
   const [_, setLocation] = useLocation();
-  const { t } = useTranslation();
+  const { t } = useLanguage();
 
   const handleTabChange = (tab: string, path: string) => {
     setSelectedTab(tab);
