@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -37,18 +37,17 @@ export default function PostCard({ post }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   
   // API'den like durumunu al
-  useQuery({
+  const { data: likeData } = useQuery({
     queryKey: [`/api/is-liked`, { contentType: "post", contentId: post.id }],
     enabled: !!currentUser,
-    onSuccess: (data) => {
-      if (data && typeof data.isLiked === 'boolean') {
-        setIsLiked(data.isLiked);
-      }
-    },
-    onError: (error) => {
-      console.error("Beğeni durumu kontrolü hatası:", error);
-    }
   });
+  
+  // likeData değiştiğinde isLiked state'ini güncelle
+  useEffect(() => {
+    if (likeData && typeof likeData.isLiked === 'boolean') {
+      setIsLiked(likeData.isLiked);
+    }
+  }, [likeData]);
   
   // Beğeni mutation
   const likeMutation = useMutation({
@@ -133,10 +132,14 @@ export default function PostCard({ post }: PostCardProps) {
   });
   
   const toggleLike = () => {
-    if (likeStatus?.isLiked) {
+    if (isLiked) {
       unlikeMutation.mutate();
+      // Optimistic update - beğeniyi hemen kaldır
+      setIsLiked(false);
     } else {
       likeMutation.mutate();
+      // Optimistic update - hemen beğeni ekle
+      setIsLiked(true);
     }
   };
   
@@ -202,11 +205,11 @@ export default function PostCard({ post }: PostCardProps) {
           <Button
             variant="ghost"
             size="sm"
-            className={`flex-1 ${likeStatus?.isLiked ? 'text-red-500' : ''}`}
+            className={`flex-1 ${isLiked ? 'text-red-500' : ''}`}
             onClick={toggleLike}
             disabled={likeMutation.isPending || unlikeMutation.isPending}
           >
-            <Heart className={`mr-2 h-4 w-4 ${likeStatus?.isLiked ? 'fill-red-500' : ''}`} />
+            <Heart className={`mr-2 h-4 w-4 ${isLiked ? 'fill-red-500' : ''}`} />
             Beğen
           </Button>
           
