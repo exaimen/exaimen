@@ -29,7 +29,7 @@ export default function MobileNavigation() {
   };
 
   return (
-    <div className="block md:hidden bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-10">
+    <div className="md:hidden bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-10">
       <nav className="flex justify-between">
         <button 
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${

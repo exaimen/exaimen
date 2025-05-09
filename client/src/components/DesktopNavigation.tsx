@@ -29,7 +29,7 @@ export default function DesktopNavigation() {
   };
 
   return (
-    <div className="hidden md:block border-b border-gray-200 mb-6">
+    <div className="block border-b border-gray-200 mb-6">
       <nav className="flex justify-center pb-1">
         <div className="flex space-x-8">
           <button 
