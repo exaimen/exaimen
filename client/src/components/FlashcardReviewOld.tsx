@@ -119,18 +119,14 @@ export default function FlashcardReviewOld({
         }
       }
       
-      // Bildirim göster
-      toast({
-        title: "Değerlendirme Kaydedildi",
-        description: message,
-      });
+      // Bildirim göstermeyi kaldırdık, kullanıcının isteği üzerine
       
       // Sonraki karta geç
       setIsFlipped(false);
       setTimeout(() => {
         setIsReviewing(false);
         onNextCard();
-      }, 500);
+      }, 300); // Biraz daha hızlı geçiş için süreyi kısalttık
     } catch (err) {
       console.error("Review error:", err);
       setIsReviewing(false);
@@ -208,15 +204,14 @@ export default function FlashcardReviewOld({
         
         {!isFlipped ? (
           <>
-            {/* Soru yukarıda, buton ortada olacak şekilde düzenlenmiş soru içeriği */}
-            <div className="flex flex-col items-center justify-start h-[calc(100vh-250px)] min-h-[400px] p-4">
-              {/* Soru içeriği - yukarıya yakın olarak konumlandırıldı */}
-              <div className="flex items-center justify-center w-full mt-4 mb-4" style={{ height: '45%' }}>
-                {/* Soru resmi - daha yukarıda konumlandırılmış */}
+            {/* Soru içeriği - başlığın altına düzgün şekilde yerleştirilmiş */}
+            <div className="flex flex-col items-center justify-start h-[calc(100vh-250px)] min-h-[400px] p-4 mt-2">
+              <div className="flex flex-col items-center w-full space-y-6">
+                {/* Soru resmi - üst üçte birlik alanda */}
                 {flashcard.questionImageUrl ? (
-                  <div className="flex items-center justify-center w-full h-full">
+                  <div className="flex items-center justify-center max-h-[30vh] w-full"> 
                     <LazyLoadImage
-                      className="rounded-md max-h-[50vh] max-w-full object-contain"
+                      className="rounded-md max-h-[30vh] max-w-[90%] object-contain"
                       effect="blur"
                       src={flashcard.questionImageUrl}
                       alt="Soru resmi"
@@ -231,38 +226,39 @@ export default function FlashcardReviewOld({
                     />
                   </div>
                 ) : (
-                  <h3 className="text-white text-4xl">
-                    {flashcard.question || "Soru içeriği"}
-                  </h3>
+                  <div className="flex items-center justify-center h-[30vh]">
+                    <h3 className="text-white text-4xl">
+                      {flashcard.question || "Soru içeriği"}
+                    </h3>
+                  </div>
                 )}
+                
+                {/* Cevabı göster butonu - görselin altında */}
+                <div className="w-full flex justify-center mt-4">
+                  <Button 
+                    onClick={handleFlip}
+                    variant="outline" 
+                    className="w-1/3 bg-gray-700 hover:bg-gray-600 py-3 text-lg"
+                  >
+                    Cevabı Göster
+                  </Button>
+                </div>
               </div>
               
-              {/* Cevabı göster butonu - ortada */}
-              <div className="w-full flex justify-center my-8">
-                <Button 
-                  onClick={handleFlip}
-                  variant="outline" 
-                  className="w-1/3 bg-gray-700 hover:bg-gray-600 py-3 text-lg"
-                >
-                  Cevabı Göster
-                </Button>
-              </div>
-              
-              {/* Alt kısmı boş bırakarak butonun daha yukarıda görünmesini sağlıyoruz */}
-              <div style={{ height: '25%' }}></div>
+              {/* Alt kısımda boşluk bırakarak düzenli görünüm sağlanır */}
+              <div className="flex-grow"></div>
             </div>
           </>
         ) : (
           <>
-            {/* Cevap içeriği - Tam ortalanmış şekilde */}
-            <div className="flex flex-col items-center justify-start h-[calc(100vh-250px)] min-h-[400px] p-4">
-              {/* Cevap içeriği - merkeze konumlandırıldı */}
-              <div className="flex items-center justify-center w-full mt-8" style={{ height: '55%' }}>
-                {/* Cevap resmi - merkezi */}
+            {/* Cevap içeriği - Aynı stilde düzenlenmiş */}
+            <div className="flex flex-col items-center justify-start h-[calc(100vh-250px)] min-h-[400px] p-4 mt-2">
+              <div className="flex flex-col items-center w-full space-y-6">
+                {/* Cevap resmi - Tam merkezde */}
                 {flashcard.answerImageUrl ? (
-                  <div className="flex items-center justify-center h-full w-full">
+                  <div className="flex items-center justify-center max-h-[40vh] w-full">
                     <LazyLoadImage
-                      className="rounded-md max-h-[55vh] max-w-full object-contain"
+                      className="rounded-md max-h-[40vh] max-w-[90%] object-contain"
                       effect="blur"
                       src={flashcard.answerImageUrl}
                       alt="Cevap resmi"
@@ -277,46 +273,46 @@ export default function FlashcardReviewOld({
                     />
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center">
+                  <div className="flex flex-col items-center max-w-[90%]">
                     {/* Metin kartları için soru ve cevap gösterimi */}
-                    <div className="px-4 py-3 bg-gray-800 rounded-md mb-8 inline-block min-w-[50%]">
+                    <div className="px-4 py-3 bg-gray-800 rounded-md mb-4 inline-block min-w-[50%]">
                       <div className="text-white">{flashcard.question}</div>
                     </div>
                     
-                    <h3 className="text-green-400 text-4xl mb-8 mt-4">
+                    <h3 className="text-green-400 text-4xl mb-4">
                       {flashcard.answer || "Cevap içeriği"}
                     </h3>
                   </div>
                 )}
+                
+                {/* Zorluk değerlendirme düğmeleri - görselin altında */}
+                <div className="w-full flex space-x-8 justify-center mt-4">
+                  <Button
+                    onClick={() => handleReview("hard")}
+                    disabled={isReviewing}
+                    className="bg-red-600 hover:bg-red-700 text-white px-6 w-28 h-12"
+                  >
+                    Zor
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("medium")}
+                    disabled={isReviewing}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 w-28 h-12"
+                  >
+                    Orta
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("easy")}
+                    disabled={isReviewing}
+                    className="bg-green-600 hover:bg-green-700 text-white px-6 w-28 h-12"
+                  >
+                    Kolay
+                  </Button>
+                </div>
               </div>
               
-              {/* Zorluk değerlendirme düğmeleri - daha yukarıya konumlandırıldı */}
-              <div className="w-full flex space-x-8 justify-center mt-4 mb-2">
-                <Button
-                  onClick={() => handleReview("hard")}
-                  disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white px-6 w-28 h-12"
-                >
-                  Zor
-                </Button>
-                <Button
-                  onClick={() => handleReview("medium")}
-                  disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 w-28 h-12"
-                >
-                  Orta
-                </Button>
-                <Button
-                  onClick={() => handleReview("easy")}
-                  disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white px-6 w-28 h-12"
-                >
-                  Kolay
-                </Button>
-              </div>
-              
-              {/* Alt kısmı boş bırakarak butonların daha yukarıda görünmesini sağlıyoruz */}
-              <div style={{ height: '15%' }}></div>
+              {/* Alt kısımda boşluk bırakarak düzenli görünüm sağlanır */}
+              <div className="flex-grow"></div>
             </div>
           </>
         )}
