@@ -226,16 +226,50 @@ export default function ProfileSettings() {
               name="avatarUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("profile.avatar.url")}</FormLabel>
+                  <FormLabel>Profil Fotoğrafı</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder={t("profile.avatar.url")} 
-                      {...field} 
-                      onChange={(e) => {
-                        field.onChange(e);
-                        setIsAvatarChanged(true);
-                      }}
-                    />
+                    <div className="grid gap-4">
+                      {/* Mevcut URL giriş alanı */}
+                      <Input 
+                        placeholder="Profil resmi URL'si" 
+                        {...field} 
+                        onChange={(e) => {
+                          field.onChange(e);
+                          setIsAvatarChanged(true);
+                        }}
+                      />
+                      
+                      {/* Dosya yükleme alanı */}
+                      <div className="border rounded-lg p-4">
+                        <Label htmlFor="avatar-upload" className="block text-sm font-medium mb-2">
+                          Dosyadan Yükle
+                        </Label>
+                        <div className="flex items-center gap-4">
+                          <Input
+                            id="avatar-upload"
+                            type="file"
+                            accept="image/*"
+                            className="flex-1"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                // Dosyayı Base64'e çevir
+                                const reader = new FileReader();
+                                reader.onloadend = () => {
+                                  const base64String = reader.result as string;
+                                  field.onChange(base64String);
+                                  setIsAvatarChanged(true);
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          JPG, PNG veya GIF formatında dosya yükleyebilirsiniz (maks. 2MB)
+                        </p>
+                      </div>
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

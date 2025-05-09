@@ -120,8 +120,13 @@ export default function CountrySettings() {
       
       // Ülkeleri bul
       const countryObjects = selectedCountries.map(countryCode => {
-        const country = countryOptions.find(c => c.value === countryCode);
-        return country || { value: countryCode, label: countryCode, flag: "" };
+        // Ülkeyi mevcut ülke listesinden bul
+        const country = countries.find(c => c.id === countryCode);
+        return { 
+          value: country?.code || String(countryCode), 
+          label: country?.name || String(countryCode), 
+          flag: country?.flagUrl || ""
+        };
       });
       
       // Ülke verilerini API'nin beklediği formatta oluştur

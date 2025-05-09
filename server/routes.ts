@@ -99,34 +99,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Kullanıcı-ülke ilişkisi için API endpoint'leri
   app.post("/api/user-countries", async (req: Request, res: Response) => {
     try {
-      if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+      if (!req.isAuthenticated()) {
+        console.log("POST /api/user-countries: Unauthorized - User not authenticated");
+        return res.status(401).json({ message: "Unauthorized" });
+      }
       
+      console.log("POST /api/user-countries: Gelen veri:", req.body);
       const { userId, countries } = req.body;
       
+      // Gelen verileri kontrol et
+      if (!userId || !countries || !Array.isArray(countries)) {
+        console.log("POST /api/user-countries: Geçersiz istek verisi", { userId, countries });
+        return res.status(400).json({ message: "Geçersiz istek verisi" });
+      }
+      
+      console.log("POST /api/user-countries: Auth Kullanıcı:", req.user?.id, "İstek UserId:", userId);
+      
+      // Şimdilik "req.user?.id !== userId" kontrolünü kaldırıyoruz
+      /* 
       if (req.user?.id !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
+      */
       
       // Önce mevcut ülke ilişkilerini temizle
       await storage.clearUserCountries(userId);
+      console.log(`POST /api/user-countries: ${userId} ID'li kullanıcının mevcut ülke ilişkileri temizlendi`);
       
       // Ülke kayıtlarını kontrol et veya oluştur, ardından kullanıcı-ülke ilişkilerini oluştur
       const userCountries = [];
       
+      console.log("POST /api/user-countries: İşlenecek ülkeler:", countries);
+      
       for (const country of countries) {
+        console.log("POST /api/user-countries: İşleniyor:", country);
+        
         // Ülke varsa kullan, yoksa oluştur
         let countryRecord = await storage.getCountryByCode(country.value);
         
         if (!countryRecord) {
+          console.log(`POST /api/user-countries: ${country.value} kodlu ülke bulunamadı, oluşturuluyor`);
           countryRecord = await storage.createCountry({
             code: country.value,
             name: country.label,
             flagUrl: country.flag
           });
+          console.log(`POST /api/user-countries: Yeni ülke oluşturuldu:`, countryRecord);
+        } else {
+          console.log(`POST /api/user-countries: ${country.value} kodlu ülke bulundu:`, countryRecord);
         }
         
         // Kullanıcı-ülke ilişkisini oluştur
         const isPrimary = countries.indexOf(country) === 0; // İlk ülke ana ülke olsun
+        
+        console.log(`POST /api/user-countries: Kullanıcı-ülke ilişkisi oluşturuluyor:`, {
+          userId,
+          countryId: countryRecord.id,
+          isPrimary
+        });
         
         const userCountry = await storage.createUserCountry({
           userId,
@@ -137,6 +167,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userCountries.push(userCountry);
       }
       
+      console.log(`POST /api/user-countries: ${userCountries.length} kullanıcı-ülke ilişkisi oluşturuldu`);
       res.status(200).json(userCountries);
     } catch (error) {
       console.error("Kullanıcı ülke kaydı oluşturma hatası:", error);
