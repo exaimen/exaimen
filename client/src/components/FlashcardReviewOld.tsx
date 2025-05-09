@@ -208,89 +208,87 @@ export default function FlashcardReviewOld({
         
         {!isFlipped ? (
           <>
-            {/* Soru içeriği - Sadece görsel gösteriliyor, başlık yok */}
-            <div className="flex flex-col items-center justify-center flex-grow text-center p-4">
-              {/* Soru resmi - başa alındı, metinden önce gösteriliyor */}
-              {flashcard.questionImageUrl && (
-                <div className="flex justify-center mb-8 mt-8">
-                  <LazyLoadImage
-                    className="rounded-md max-h-[50vh] max-w-full object-contain"
-                    effect="blur"
-                    src={flashcard.questionImageUrl}
-                    alt="Soru resmi"
-                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                      toast({
-                        title: "Resim Yüklenemedi",
-                        description: "Görseli yüklerken bir hata oluştu.",
-                        variant: "destructive",
-                      });
-                    }}
-                  />
-                </div>
-              )}
+            {/* Tam ekran görüntüleme için düzenlenmiş soru içeriği */}
+            <div className="flex flex-col items-center justify-between h-[calc(100vh-250px)] min-h-[400px] p-4">
+              {/* Ortada soru içeriği */}
+              <div className="flex-grow flex items-center justify-center w-full">
+                {/* Soru resmi - ortalanmış ve tam boyutlu */}
+                {flashcard.questionImageUrl ? (
+                  <div className="flex items-center justify-center h-full w-full">
+                    <LazyLoadImage
+                      className="rounded-md max-h-[60vh] max-w-full object-contain"
+                      effect="blur"
+                      src={flashcard.questionImageUrl}
+                      alt="Soru resmi"
+                      onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                        toast({
+                          title: "Resim Yüklenemedi",
+                          description: "Görseli yüklerken bir hata oluştu.",
+                          variant: "destructive",
+                        });
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <h3 className="text-white text-4xl">
+                    {flashcard.question || "Soru içeriği"}
+                  </h3>
+                )}
+              </div>
               
-              {/* Eğer görsel yoksa soruyu göster */}
-              {!flashcard.questionImageUrl && (
-                <h3 className="text-white text-4xl mb-10 mt-8">
-                  {flashcard.question || "Soru içeriği"}
-                </h3>
-              )}
-              
-              {/* Cevabı göster butonu */}
-              <Button 
-                onClick={handleFlip}
-                variant="outline" 
-                className="mt-8 w-1/3 bg-gray-700 hover:bg-gray-600 mx-auto"
-              >
-                Cevabı Göster
-              </Button>
+              {/* Alt kısımda her zaman görünür cevabı göster butonu */}
+              <div className="w-full flex justify-center mt-4 pb-4">
+                <Button 
+                  onClick={handleFlip}
+                  variant="outline" 
+                  className="w-1/3 bg-gray-700 hover:bg-gray-600 py-3 text-lg"
+                >
+                  Cevabı Göster
+                </Button>
+              </div>
             </div>
           </>
         ) : (
           <>
-            {/* Soru ve Cevap içeriği - Ortalanmış, Daha fazla boşluklu */}
-            <div className="flex flex-col items-center justify-center flex-grow text-center p-4">
-              {/* Cevap resmi - başa alındı */}
-              {flashcard.answerImageUrl && (
-                <div className="flex justify-center mb-8 mt-8">
-                  <LazyLoadImage
-                    className="rounded-md max-h-[50vh] max-w-full object-contain"
-                    effect="blur"
-                    src={flashcard.answerImageUrl}
-                    alt="Cevap resmi"
-                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                      toast({
-                        title: "Resim Yüklenemedi",
-                        description: "Görseli yüklerken bir hata oluştu.",
-                        variant: "destructive",
-                      });
-                    }}
-                  />
-                </div>
-              )}
+            {/* Cevap içeriği - Tam ekran için düzenlenmiş */}
+            <div className="flex flex-col items-center justify-between h-[calc(100vh-250px)] min-h-[400px] p-4">
+              {/* Ortada cevap içeriği */}
+              <div className="flex-grow flex items-center justify-center w-full">
+                {/* Cevap resmi - ortalanmış ve tam boyutlu */}
+                {flashcard.answerImageUrl ? (
+                  <div className="flex items-center justify-center h-full w-full">
+                    <LazyLoadImage
+                      className="rounded-md max-h-[60vh] max-w-full object-contain"
+                      effect="blur"
+                      src={flashcard.answerImageUrl}
+                      alt="Cevap resmi"
+                      onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                        toast({
+                          title: "Resim Yüklenemedi",
+                          description: "Görseli yüklerken bir hata oluştu.",
+                          variant: "destructive",
+                        });
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center">
+                    {/* Metin kartları için soru ve cevap gösterimi */}
+                    <div className="px-4 py-3 bg-gray-800 rounded-md mb-8 inline-block min-w-[50%]">
+                      <div className="text-white">{flashcard.question}</div>
+                    </div>
+                    
+                    <h3 className="text-green-400 text-4xl mb-8 mt-4">
+                      {flashcard.answer || "Cevap içeriği"}
+                    </h3>
+                  </div>
+                )}
+              </div>
               
-              {/* Soru - gri olarak göster, sadece görsel yoksa */}
-              {!flashcard.answerImageUrl && (
-                <div className="px-4 py-3 bg-gray-800 rounded-md mb-8 inline-block min-w-[50%]">
-                  <div className="text-white">{flashcard.question}</div>
-                </div>
-              )}
-              
-              {/* Cevap - görsel yoksa daha büyük göster */}
-              {!flashcard.answerImageUrl ? (
-                <h3 className="text-green-400 text-4xl mb-8 mt-4">
-                  {flashcard.answer || "Cevap içeriği"}
-                </h3>
-              ) : (
-                <div className="sr-only">
-                  {flashcard.answer || "Cevap içeriği"}
-                </div>
-              )}
-              
-              {/* Zorluk değerlendirme düğmeleri */}
-              <div className="flex space-x-8 justify-center mt-6">
+              {/* Alt kısımda zorluk değerlendirme düğmeleri */}
+              <div className="w-full flex space-x-8 justify-center mt-4 pb-4">
                 <Button
                   onClick={() => handleReview("hard")}
                   disabled={isReviewing}
