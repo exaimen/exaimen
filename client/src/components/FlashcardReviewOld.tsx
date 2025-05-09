@@ -193,11 +193,11 @@ export default function FlashcardReviewOld({
             <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-250px)] p-0 relative">
               {/* Soru içeriği - ortada konumlandırıldı */}
               <div className="flex-grow flex items-center justify-center w-full py-4">
-                {/* Soru resmi - full size */}
+                {/* Soru resmi - sınırlı boyutta (30vh) */}
                 {flashcard.questionImageUrl ? (
-                  <div className="flex items-center justify-center w-full h-full max-h-[calc(100vh-350px)]"> 
+                  <div className="flex items-center justify-center w-full"> 
                     <LazyLoadImage
-                      className="rounded-md object-contain max-h-full max-w-full"
+                      className="rounded-md object-contain max-h-[30vh] max-w-[90%]"
                       effect="blur"
                       src={flashcard.questionImageUrl}
                       alt="Soru resmi"
@@ -238,11 +238,11 @@ export default function FlashcardReviewOld({
             <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-250px)] p-0 relative">
               {/* Cevap içeriği - ortada konumlandırıldı */}
               <div className="flex-grow flex items-center justify-center w-full py-4">
-                {/* Cevap resmi - full size */}
+                {/* Cevap resmi - sınırlı boyutta (40vh) */}
                 {flashcard.answerImageUrl ? (
-                  <div className="flex items-center justify-center w-full h-full max-h-[calc(100vh-350px)]"> 
+                  <div className="flex items-center justify-center w-full"> 
                     <LazyLoadImage
-                      className="rounded-md object-contain max-h-full max-w-full"
+                      className="rounded-md object-contain max-h-[40vh] max-w-[90%]"
                       effect="blur"
                       src={flashcard.answerImageUrl}
                       alt="Cevap resmi"
