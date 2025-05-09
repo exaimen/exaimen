@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/context-menu";
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
-import FlashcardReview from "@/components/FlashcardReviewNew";
+import FlashcardReview from "@/components/FlashcardReviewCopy";
 import CompactFlashcard from "@/components/CompactFlashcard";
 
 import { useAppContext } from "@/context/AppContext";
