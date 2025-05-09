@@ -125,66 +125,151 @@ export default function FlashcardReview({
     }
   };
 
-  // Kaydırma çubuklarını tamamen kaldıran ve içerik pozisyonunu optimize eden useEffect
+  // Kaydırma çubuklarını tamamen kaldıran ve görsel içeriği her cihazda optimize eden useEffect
   useEffect(() => {
-    // Kaydırma çubuğunu tamamen kaldırma
-    const enforceNoScrollbars = () => {
-      // Tüm stilleri doğrudan kontrol et ve kaydırma çubuklarını kaldır
+    // Kaydırma çubuklarını kaldırma ve görsel optimizasyonu
+    const optimizeVisuals = () => {
+      // Önce body için kaydırma çubuklarını kaldır ve tam ekran sağla
       document.body.style.overflow = 'hidden';
+      document.body.style.height = '100vh';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
+      document.body.style.left = '0';
+      document.body.style.top = '0';
+      
+      // Tüm sayfanın kaydırma çubuklarını kaldırmak için kök elementi düzenle
+      const htmlElement = document.documentElement;
+      htmlElement.style.overflow = 'hidden';
+      htmlElement.style.position = 'fixed';
+      htmlElement.style.width = '100%';
+      htmlElement.style.height = '100%';
       
       // Oturum modunda tüm elementler için kaydırma çubuklarını kapat
       if (sessionMode) {
-        const elements = document.querySelectorAll('*');
-        elements.forEach(el => {
+        // Ana kapsayıcılar için kaydırma çubuklarını kaldır
+        const mainContainers = document.querySelectorAll('.flex-grow, .flex-col, .h-screen, .w-full');
+        mainContainers.forEach(el => {
           if(el instanceof HTMLElement) {
-            // Tüm kaydırma çubuklarını kaldır
             el.style.overflow = 'hidden';
             el.style.overflowX = 'hidden';
             el.style.overflowY = 'hidden';
-            
-            // Resim gösterme alanlarında resimlerin tam görünmesini sağla
-            if (el.classList.contains('flex') && el.classList.contains('justify-center')) {
-              el.style.height = 'auto';
-              el.style.maxHeight = '200px';
-            }
           }
         });
       }
       
-      // Resimleri optimize et - boyut daha da artırıldı
+      // Resimleri optimize et - tüm cihazlarda doğru görüntülenmesini sağla
       const images = document.querySelectorAll('img');
       images.forEach(img => {
-        img.style.maxHeight = '300px'; // Çok daha büyük göster
-        img.style.maxWidth = '100%';
-        img.style.objectFit = 'contain';
-        img.style.margin = '0 auto'; // Merkezleme
-        img.style.width = 'auto'; // Tam genişlik
-        // Resmin görünürlüğünü iyileştirmek için ek stiller
-        img.style.display = 'block';
+        // Temel görüntüleme ayarları
+        img.style.maxHeight = 'calc(40vh - 40px)'; // Cihazın %40'ı kadar yükseklik (boşluk da bırak)
+        img.style.maxWidth = 'calc(100% - 40px)'; // Genişlik 100% eksi boşluklar
+        img.style.objectFit = 'contain'; // Resmi orantılı şekilde sığdır
+        img.style.margin = '0 auto'; // Yatayda merkezle
+        img.style.display = 'block'; // Blok olarak görüntüle
+        img.style.backgroundColor = 'black'; // Siyah arkaplan
+        img.style.borderRadius = '8px'; // Yuvarlatılmış köşeler
+        img.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.3)'; // Belirgin gölge
+        
+        // Resim yüklendiğinde görünümünü optimize et
+        img.onload = function() {
+          const container = img.parentElement;
+          if (container && container instanceof HTMLElement) {
+            // Konteyner yüksekliğini ayarla
+            container.style.minHeight = '40vh';
+            container.style.display = 'flex';
+            container.style.alignItems = 'center';
+            container.style.justifyContent = 'center';
+          }
+          
+          // Oranları kontrol et ve boyutu ayarla 
+          const aspectRatio = img.naturalWidth / img.naturalHeight;
+          
+          // Görselimiz yatay mı dikey mi?
+          if (aspectRatio > 1.2) {
+            // Geniş yatay görsel - genişlik max
+            img.style.maxWidth = 'calc(100% - 32px)'; 
+            img.style.width = 'auto';
+            img.style.height = 'auto';
+          } else if (aspectRatio < 0.8) {
+            // Uzun dikey görsel - yükseklik max
+            img.style.maxHeight = 'calc(40vh - 32px)';
+            img.style.width = 'auto';
+            img.style.height = 'auto';
+          } else {
+            // Neredeyse kare görsel  
+            img.style.maxWidth = 'min(calc(100% - 32px), calc(40vh - 32px))';
+            img.style.maxHeight = 'min(calc(100% - 32px), calc(40vh - 32px))'; 
+          }
+        };
       });
       
-      // Soru ve cevapları optimize et
-      const questionEl = document.querySelector('.text-xl.font-medium');
-      if (questionEl && questionEl instanceof HTMLElement) {
-        questionEl.style.fontSize = '1.5rem';
-        questionEl.style.lineHeight = '1.75rem';
-        questionEl.style.fontWeight = '500';
-      }
+      // Resim konteynerları için optimize et
+      const imageContainers = document.querySelectorAll('.flex.flex-col.items-center.justify-center.rounded-lg');
+      imageContainers.forEach(container => {
+        if (container instanceof HTMLElement) {
+          container.style.width = '100%';
+          container.style.maxWidth = '100%';
+          container.style.minHeight = '40vh';
+          container.style.maxHeight = '50vh';
+          container.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+          container.style.border = '1px solid #333';
+          container.style.overflow = 'hidden';
+        }
+      });
       
-      // Butonları optimize et - özellikle cevabı göster butonunu göze çarpan şekilde ayarla
+      // Resim kapsayıcılarını özel olarak ayarla
+      const flexContainers = document.querySelectorAll('.w-full.bg-black.rounded-b-lg');
+      flexContainers.forEach(container => {
+        if (container instanceof HTMLElement) {
+          container.style.height = '40vh';
+          container.style.display = 'flex';
+          container.style.alignItems = 'center';
+          container.style.justifyContent = 'center';
+          container.style.overflow = 'hidden';
+        }
+      });
+      
+      // Metin başlıkları ve açıklamaları
+      const captionBoxes = document.querySelectorAll('.w-full.text-center.bg-black');
+      captionBoxes.forEach(box => {
+        if (box instanceof HTMLElement) {
+          box.style.backgroundColor = 'rgba(0, 0, 0, 0.9)';
+          box.style.padding = '10px';
+          box.style.borderTop = '1px solid #444';
+          box.style.fontSize = '0.9rem';
+        }
+      });
+      
+      // Soru ve cevap metinlerini optimize et
+      const textElements = document.querySelectorAll('.text-xl.font-medium');
+      textElements.forEach(el => {
+        if (el instanceof HTMLElement) {
+          el.style.fontSize = '1.5rem';
+          el.style.lineHeight = '1.75rem';
+          el.style.fontWeight = '500';
+          el.style.wordBreak = 'break-word';
+          el.style.maxWidth = '100%';
+          el.style.whiteSpace = 'pre-wrap';
+        }
+      });
+      
+      // Butonları optimize et
       const showAnswerBtn = document.querySelector('button.bg-blue-600');
       if (showAnswerBtn && showAnswerBtn instanceof HTMLElement) {
         showAnswerBtn.style.fontSize = '1.125rem';
         showAnswerBtn.style.padding = '0.75rem 1rem';
         showAnswerBtn.style.fontWeight = '600';
+        showAnswerBtn.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+        showAnswerBtn.style.border = 'none';
       }
       
-      // Zorluk butonları için daha belirgin renkler
+      // Zorluk butonları için daha belirgin stil
       const difficultyBtns = document.querySelectorAll('.grid.grid-cols-3 button');
       difficultyBtns.forEach(btn => {
         if (btn instanceof HTMLElement) {
           btn.style.fontWeight = '600';
           btn.style.fontSize = '1rem';
+          btn.style.border = 'none';
         }
       });
     };
@@ -273,17 +358,38 @@ return (
                   {flashcard.question || "Soru içeriği"}
                 </div>
                 
-                {/* Soru resmi - varsa, çok daha büyük gösterme */}
+                {/* Soru resmi - her cihazda tam formatta görünecek şekilde */}
                 {flashcard.hasMedia && flashcard.questionImageUrl && (
-                  <div className="flex justify-center my-4">
-                    <img 
-                      src={flashcard.questionImageUrl} 
-                      alt="" 
-                      className="max-h-[300px] object-contain w-full" 
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
-                      }}
-                    />
+                  <div className="flex flex-col items-center justify-center rounded-lg overflow-hidden my-4 max-w-full">
+                    {/* Resim başlığı */}
+                    <div className="w-full bg-black bg-opacity-80 text-white py-2 px-3 text-center text-sm rounded-t-lg">
+                      Soru Görseli
+                    </div>
+                    
+                    {/* Resim kapsayıcı - sabit boyut ve responsive davranış */}
+                    <div className="w-full bg-black rounded-b-lg border border-gray-700 flex items-center justify-center">
+                      <div className="relative w-full h-[40vh] flex items-center justify-center p-4">
+                        <img 
+                          src={flashcard.questionImageUrl} 
+                          alt="Soru görseli" 
+                          className="max-w-full max-h-full object-contain"
+                          style={{
+                            width: 'auto',
+                            height: 'auto',
+                            maxWidth: '100%',
+                            maxHeight: '100%',
+                          }}
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* Soru metni tekrarı */}
+                    <div className="w-full text-center bg-black bg-opacity-90 p-2 rounded-b-lg border-t border-gray-700">
+                      <p className="text-white font-medium text-sm">{flashcard.question}</p>
+                    </div>
                   </div>
                 )}
               </div>
@@ -353,17 +459,38 @@ return (
                     {flashcard.answer || "Cevap içeriği"}
                   </div>
                   
-                  {/* Cevap resmi - varsa, çok daha büyük gösterme */}
+                  {/* Cevap resmi - her cihazda tam formatta görünecek şekilde */}
                   {flashcard.hasMedia && flashcard.answerImageUrl && (
-                    <div className="flex justify-center my-4">
-                      <img 
-                        src={flashcard.answerImageUrl} 
-                        alt="" 
-                        className="max-h-[300px] object-contain w-full"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
+                    <div className="flex flex-col items-center justify-center rounded-lg overflow-hidden my-4 max-w-full">
+                      {/* Resim başlığı */}
+                      <div className="w-full bg-black bg-opacity-80 text-white py-2 px-3 text-center text-sm rounded-t-lg">
+                        Cevap Görseli
+                      </div>
+                      
+                      {/* Resim kapsayıcı - sabit boyut ve responsive davranış */}
+                      <div className="w-full bg-black rounded-b-lg border border-gray-700 flex items-center justify-center">
+                        <div className="relative w-full h-[40vh] flex items-center justify-center p-4">
+                          <img 
+                            src={flashcard.answerImageUrl} 
+                            alt="Cevap görseli" 
+                            className="max-w-full max-h-full object-contain"
+                            style={{
+                              width: 'auto',
+                              height: 'auto',
+                              maxWidth: '100%',
+                              maxHeight: '100%',
+                            }}
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                        </div>
+                      </div>
+                      
+                      {/* Cevap metni tekrarı */}
+                      <div className="w-full text-center bg-black bg-opacity-90 p-2 rounded-b-lg border-t border-gray-700">
+                        <p className="text-white font-medium text-sm">{flashcard.answer}</p>
+                      </div>
                     </div>
                   )}
                 </div>
