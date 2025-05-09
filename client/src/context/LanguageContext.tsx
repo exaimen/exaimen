@@ -224,8 +224,108 @@ export const translations: Record<string, Record<string, string>> = {
   }
 };
 
+// Rusça çeviriler
+translations["ru"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "Первая в мире платформа социального обучения",
+  
+  // Navigation
+  "nav.home": "Главная",
+  "nav.topics": "Темы",
+  "nav.flashcards": "Карточки",
+  "nav.notes": "Заметки",
+  "nav.focus": "Фокус",
+  "nav.explore": "Исследовать",
+  "nav.profile": "Профиль",
+  "nav.stats": "Статистика",
+  
+  // Profile
+  "profile.followers": "Подписчики",
+  "profile.following": "Подписки",
+  "profile.posts": "Посты",
+  "profile.follow": "Подписаться",
+  "profile.following.button": "Подписан",
+  "profile.edit": "Редактировать профиль",
+  "profile.settings": "Настройки пользователя",
+  "profile.language": "Изменить язык",
+  "profile.countries": "Настройки страны",
+  "profile.likes": "Понравившиеся",
+  "profile.saved": "Сохраненные",
+  "profile.logout": "Выйти",
+  "profile.delete": "Удалить аккаунт",
+  "profile.generate.avatar": "Сгенерировать случайный аватар",
+  "profile.avatar.url": "URL изображения профиля",
+  "profile.password.change": "Пароль (Оставьте пустым, если не хотите менять)",
+  "profile.new.password": "Новый пароль",
+  "profile.update.success": "Ваш профиль успешно обновлен.",
+  
+  // Forms
+  "form.save": "Сохранить",
+  "form.cancel": "Отмена",
+  "form.delete": "Удалить",
+  "form.create": "Создать",
+  "form.edit": "Редактировать",
+  "form.search": "Поиск",
+  
+  // Notifications
+  "toast.success": "Успешно!",
+  "toast.error": "Ошибка",
+  "toast.warning": "Предупреждение",
+  "toast.info": "Информация",
+  
+  // Common
+  "common.save": "Сохранить",
+  "common.saving": "Сохранение...",
+  "common.success": "Успешно!",
+  "common.error": "Ошибка",
+  "common.select.language": "Выберите язык приложения",
+  "auth.login.required": "Вы должны войти в систему",
+  
+  // Sharing
+  "post.create": "Опубликовать",
+  "post.placeholder": "О чем вы думаете? Поделитесь своими темами или карточками...",
+  "post.add.image": "Добавить изображение",
+  "post.sharing": "Публикация...",
+  
+  // Flashcards
+  "card.question": "Вопрос",
+  "card.answer": "Ответ",
+  "card.show.answer": "Показать ответ",
+  "card.next": "Следующий",
+  "card.easy": "Легко",
+  "card.medium": "Средне",
+  "card.hard": "Сложно",
+  
+  // Topics
+  "topic.new": "Новая тема",
+  "topic.subtopic": "Подтема",
+  "topic.edit": "Редактировать тему",
+  "topic.delete": "Удалить тему",
+  
+  // Auth
+  "auth.login": "Войти",
+  "auth.register": "Регистрация",
+  "auth.logout": "Выйти",
+  "auth.username": "Имя пользователя",
+  "auth.password": "Пароль",
+  "auth.email": "Эл. почта",
+  "auth.name": "Полное имя",
+  
+  // Country settings
+  "country.title": "Настройки страны",
+  "country.description": "Выберите образовательный контент из стран, за которыми хотите следить.",
+  "country.primary": "Основная страна",
+  
+  // Confirmations
+  "confirm.delete.title": "Вы уверены, что хотите удалить?",
+  "confirm.delete.description": "Это действие нельзя отменить.",
+  "confirm.logout.title": "Вы уверены, что хотите выйти?",
+  "confirm.delete.account.title": "Вы уверены, что хотите удалить свой аккаунт?",
+  "confirm.delete.account.description": "Это действие нельзя отменить. Ваш аккаунт и все ваши данные будут удалены навсегда."
+};
+
 // Diğer diller için çeviriler burada eklenebilir
-// Şimdilik sadece Türkçe ve İngilizce ekledim, diğerleri istendiğinde eklenebilir
 
 type LanguageContextType = {
   currentLanguage: Language;
@@ -253,10 +353,27 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLanguage = (code: string) => {
     const lang = languages.find(l => l.code === code);
     if (lang) {
+      // Dili değiştir ve localStorage'a kaydet
       setCurrentLanguage(lang);
       localStorage.setItem("language", code);
-      // Diğer bileşenlerin değişikliği farketmesi için burada bir event tetikleyebiliriz
+      
+      // Diğer bileşenlerin değişikliği farketmesi için event tetikle
       document.dispatchEvent(new Event('languageChanged'));
+      
+      // Dil değişikliğinin tüm uygulamada etkili olması için küçük bir gecikme ile
+      // sayfanın yeniden render'lanmasını sağla. Bu özellikle React'in derin ağaçlarında
+      // çevirilerin doğru güncellenmesi için önemli.
+      setTimeout(() => {
+        // Tüm uygulamadaki mevcut route'u koruyarak yenile
+        const currentPath = window.location.pathname;
+        window.history.pushState({}, '', currentPath);
+        
+        // Ek olarak, komponentin yeniden render'lanmasını zorlayan bir durum değişikliği
+        setCurrentLanguage(prevLang => {
+          // Aynı dil nesnesini döndürüyoruz, ama React bu durumda bile yeniden render'lama yapacak
+          return {...prevLang};
+        });
+      }, 100);
     }
   };
   

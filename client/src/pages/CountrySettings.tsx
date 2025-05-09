@@ -118,14 +118,21 @@ export default function CountrySettings() {
     mutationFn: async () => {
       if (!user) throw new Error("Oturum açmanız gerekiyor");
       
-      // Ülke verilerini oluştur
-      const countryData = selectedCountries.map(countryId => ({
-        countryId,
-        userId: user.id,
-        isPrimary: countryId === primaryCountryId
-      }));
+      // Ülkeleri bul
+      const countryObjects = selectedCountries.map(countryCode => {
+        const country = countryOptions.find(c => c.value === countryCode);
+        return country || { value: countryCode, label: countryCode, flag: "" };
+      });
       
-      const response = await apiRequest("POST", "/api/user-countries", countryData);
+      // Ülke verilerini API'nin beklediği formatta oluştur
+      const payload = {
+        userId: user.id,
+        countries: countryObjects
+      };
+      
+      console.log("Gönderilen ülke verileri:", payload);
+      
+      const response = await apiRequest("POST", "/api/user-countries", payload);
       return await response.json();
     },
     onSuccess: () => {

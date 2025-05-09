@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -8,7 +8,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Upload, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -17,10 +17,13 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
 
 // Form validation schema - Bu şema oluşturulduğunda t fonksiyonu mevcut olmadığı için
 // dinamik çeviri yapamıyoruz. Statik mesajlar kullanıyoruz.
@@ -29,7 +32,7 @@ const profileSchema = z.object({
   displayName: z.string().min(1, "Name is required").max(50),
   email: z.string().email("Please enter a valid email"),
   password: z.string().min(6, "Password must be at least 6 characters").max(100).optional().or(z.literal("")),
-  avatarUrl: z.string().url("Please enter a valid URL").optional().or(z.literal(""))
+  avatarUrl: z.string().optional().or(z.literal(""))
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
