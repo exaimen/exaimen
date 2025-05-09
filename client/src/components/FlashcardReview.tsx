@@ -125,73 +125,68 @@ export default function FlashcardReview({
     }
   };
 
-  // Sadece içerik yüksekliğini ayarlama
+  // Kaydırma çubuklarını tamamen kaldıran ve içerik pozisyonunu optimize eden useEffect
   useEffect(() => {
-    // Kaydırma çubuğunu kesinlikle kaldırma
+    // Kaydırma çubuğunu tamamen kaldırma
     const enforceNoScrollbars = () => {
       // Tüm stilleri doğrudan kontrol et ve kaydırma çubuklarını kaldır
-      const elements = document.querySelectorAll('*');
-      elements.forEach(el => {
-        if(el instanceof HTMLElement) {
-          // Ana konteyner elementleri için overflow: hidden zorunlu kıl
-          if (el.id === 'flashcard-content' || 
-              el.id === 'answer-content' || 
-              el.id === 'question-content') {
-            el.style.overflow = 'hidden';
-            el.style.overflowY = 'hidden';
-            el.style.overflowX = 'hidden';
-          }
-          
-          // Uzun içerik kırpmayı etkinleştir
-          if (el.classList.contains('prose')) {
-            el.style.overflow = 'hidden';
-            el.style.textOverflow = 'ellipsis';
-            el.style.display = '-webkit-box';
-            el.style.webkitLineClamp = '10';
-            el.style.webkitBoxOrient = 'vertical';
-          }
-        }
-      });
+      document.body.style.overflow = 'hidden';
       
-      // Görünüm yüksekliğini hesapla
-      const flashcardContentEl = document.getElementById('flashcard-content');
-      if (flashcardContentEl) {
-        // Viewport yüksekliğinden diğer öğelerin yüksekliklerini çıkar
-        const viewportHeight = window.innerHeight;
-        const headerEl = document.querySelector('.bg-gray-800') as HTMLElement;
-        const statsEl = document.querySelector('.bg-gray-100') as HTMLElement;
-        const footerEl = document.querySelector('.border-t.border-gray-700') as HTMLElement;
-        const progressEl = document.querySelector('.h-1.bg-blue-500') as HTMLElement;
-        
-        // Yükseklik hesaplamaları
-        const headerHeight = headerEl?.offsetHeight || 48;
-        const statsHeight = statsEl?.offsetHeight || 36;
-        const footerHeight = footerEl?.offsetHeight || 64;
-        const progressHeight = progressEl?.offsetHeight || 4;
-        const padding = 30; // Ek güvenlik payı
-        
-        // Kaydırma olmayacak şekilde içerik alanına yükseklik ver
-        const availableHeight = viewportHeight - headerHeight - statsHeight - footerHeight - progressHeight - padding;
-        const contentHeight = Math.floor(Math.min(availableHeight, 350)); // 350px maksimum
-        
-        // Kesin yüksekliği ayarla
-        flashcardContentEl.style.height = `${contentHeight}px`;
-        flashcardContentEl.style.maxHeight = `${contentHeight}px`;
-        flashcardContentEl.style.minHeight = `${contentHeight}px`;
-        
-        // Görünür kenarları gizle - kesinlikle kaydırma çubuğu olmaması için
-        document.body.style.overflow = 'hidden';
-        
-        // Resimleri optimize et - boyut sabit tutulsun
-        const images = document.querySelectorAll('img');
-        images.forEach(img => {
-          img.style.maxHeight = '70px';
-          img.style.objectFit = 'contain';
+      // Oturum modunda tüm elementler için kaydırma çubuklarını kapat
+      if (sessionMode) {
+        const elements = document.querySelectorAll('*');
+        elements.forEach(el => {
+          if(el instanceof HTMLElement) {
+            // Tüm kaydırma çubuklarını kaldır
+            el.style.overflow = 'hidden';
+            el.style.overflowX = 'hidden';
+            el.style.overflowY = 'hidden';
+            
+            // Resim gösterme alanlarında resimlerin tam görünmesini sağla
+            if (el.classList.contains('flex') && el.classList.contains('justify-center')) {
+              el.style.height = 'auto';
+              el.style.maxHeight = '200px';
+            }
+          }
         });
       }
+      
+      // Resimleri optimize et - boyut artırıldı
+      const images = document.querySelectorAll('img');
+      images.forEach(img => {
+        img.style.maxHeight = '200px'; // Daha büyük göster
+        img.style.maxWidth = '100%';
+        img.style.objectFit = 'contain';
+        img.style.margin = '0 auto'; // Merkezleme
+      });
+      
+      // Soru ve cevapları optimize et
+      const questionEl = document.querySelector('.text-xl.font-medium');
+      if (questionEl && questionEl instanceof HTMLElement) {
+        questionEl.style.fontSize = '1.5rem';
+        questionEl.style.lineHeight = '1.75rem';
+        questionEl.style.fontWeight = '500';
+      }
+      
+      // Butonları optimize et - özellikle cevabı göster butonunu göze çarpan şekilde ayarla
+      const showAnswerBtn = document.querySelector('button.bg-blue-600');
+      if (showAnswerBtn && showAnswerBtn instanceof HTMLElement) {
+        showAnswerBtn.style.fontSize = '1.125rem';
+        showAnswerBtn.style.padding = '0.75rem 1rem';
+        showAnswerBtn.style.fontWeight = '600';
+      }
+      
+      // Zorluk butonları için daha belirgin renkler
+      const difficultyBtns = document.querySelectorAll('.grid.grid-cols-3 button');
+      difficultyBtns.forEach(btn => {
+        if (btn instanceof HTMLElement) {
+          btn.style.fontWeight = '600';
+          btn.style.fontSize = '1rem';
+        }
+      });
     };
     
-    // Hem yüklendiğinde hem de değişikliklerde çalıştır
+    // İlk yüklemede ve kart değişimlerinde çalıştır
     enforceNoScrollbars();
     
     // Pencere yeniden boyutlandığında da uygula
@@ -208,8 +203,11 @@ export default function FlashcardReview({
     return () => {
       window.removeEventListener('resize', enforceNoScrollbars);
       observer.disconnect();
+      
+      // Normale döndür
+      document.body.style.overflow = '';
     };
-  }, [isFlipped]); // Sadece kartın ön/arka yüzü değiştiğinde çalışsın
+  }, [isFlipped, sessionMode]); // Kart çevrildiğinde ve oturum modu değiştiğinde çalıştır
 
 return (
     <div className="w-full h-screen bg-black text-white flex flex-col justify-between">
@@ -219,66 +217,66 @@ return (
         <div className="flex-grow flex flex-col relative px-4 pt-6">
           {!isFlipped ? (
             // Soru görünümü
-            <div className="flex-grow flex flex-col justify-center items-center">
-              {/* Üst kısımda bilgiler - Siyah arka planda */}
-              <div className="w-full max-w-lg mb-6">
-                <div className="flex justify-between items-center mb-2">
+            <div className="flex-grow flex flex-col justify-start items-center pt-2">
+              {/* Üst kısımda başlık - Siyah arka planda */}
+              <div className="w-full max-w-lg mb-2">
+                <div className="flex justify-between items-center mb-1">
                   <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
                   <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
-                <div className="flex items-center text-xs mb-2 text-gray-400">
+                <div className="flex items-center text-xs mb-1 text-gray-400">
                   <span>Kart 7/7</span>
                   <span className="mx-1.5">•</span>
                   <span>İblis</span>
                 </div>
-
-                {/* Kart Bilgileri - Küçük kutular */}
-                <div className="flex justify-between mb-2">
-                  <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                    <div className="text-gray-400 text-[10px]">Toplam Kart</div>
-                    <div className="font-medium">7</div>
-                  </div>
-                  <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                    <div className="text-gray-400 text-[10px]">Çalışılan</div>
-                    <div className="font-medium">6</div>
-                  </div>
-                  <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                    <div className="text-gray-400 text-[10px]">Kalan</div>
-                    <div className="font-medium">2</div>
-                  </div>
+              </div>
+              
+              {/* SM2 Bilgisi - Küçük yazı - DAHA YUKARI TAŞINDI */}
+              <div className="text-[10px] text-gray-500 mb-2 w-full max-w-lg">
+                <div className="mb-0.5">SM2 Spaced Repetition</div>
+                <div className="flex items-center">
+                  <div className="text-blue-400 mr-1">•</div>
+                  <div>Kolay → İlk seferde doğru → Tamamlandı</div>
                 </div>
-                
-                {/* SM2 Bilgisi - Küçük yazı */}
-                <div className="text-[10px] text-gray-500 mb-6">
-                  <div className="mb-0.5">SM2 Spaced Repetition</div>
-                  <div className="flex items-center">
-                    <div className="text-blue-400 mr-1">•</div>
-                    <div>Kolay → İlk seferde doğru → Tamamlandı</div>
-                  </div>
-                  <div className="flex items-center">
-                    <div className="text-yellow-400 mr-1">•</div>
-                    <div>Orta → 1-2 kez yanlış → Kısa sürede tekrar</div>
-                  </div>
-                  <div className="flex items-center">
-                    <div className="text-red-400 mr-1">•</div>
-                    <div>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</div>
-                  </div>
+                <div className="flex items-center">
+                  <div className="text-yellow-400 mr-1">•</div>
+                  <div>Orta → 1-2 kez yanlış → Kısa sürede tekrar</div>
+                </div>
+                <div className="flex items-center">
+                  <div className="text-red-400 mr-1">•</div>
+                  <div>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</div>
                 </div>
               </div>
               
-              {/* Soru içeriği */}
-              <div className="w-full max-w-lg text-center">
-                <div className="text-xl font-medium mb-3">
+              {/* Kart Bilgileri - Küçük kutular */}
+              <div className="flex justify-between mb-4 w-full max-w-lg">
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Toplam Kart</div>
+                  <div className="font-medium">7</div>
+                </div>
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Çalışılan</div>
+                  <div className="font-medium">6</div>
+                </div>
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Kalan</div>
+                  <div className="font-medium">2</div>
+                </div>
+              </div>
+              
+              {/* Soru içeriği - DAHA YUKARIDA KONUMLANDIRMA */}
+              <div className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col justify-center">
+                <div className="text-xl font-medium mb-4">
                   {flashcard.question || "Soru içeriği"}
                 </div>
                 
-                {/* Soru resmi - varsa */}
+                {/* Soru resmi - varsa, daha büyük gösterme */}
                 {flashcard.hasMedia && flashcard.questionImageUrl && (
                   <div className="flex justify-center my-4">
                     <img 
                       src={flashcard.questionImageUrl} 
                       alt="" 
-                      className="max-h-[150px] object-contain"
+                      className="max-h-[200px] object-contain" 
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -289,56 +287,56 @@ return (
             </div>
           ) : (
             // Cevap görünümü
-            <div className="flex-grow flex flex-col justify-center">
-              {/* Üst kısımda bilgiler */}
-              <div className="w-full max-w-lg mb-6">
-                <div className="flex justify-between items-center mb-2">
+            <div className="flex-grow flex flex-col justify-start items-center pt-2">
+              {/* Üst kısımda başlık - Siyah arka planda */}
+              <div className="w-full max-w-lg mb-2">
+                <div className="flex justify-between items-center mb-1">
                   <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
                   <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
-                <div className="flex items-center text-xs mb-2 text-gray-400">
+                <div className="flex items-center text-xs mb-1 text-gray-400">
                   <span>Kart 7/7</span>
                   <span className="mx-1.5">•</span>
                   <span>İblis</span>
                 </div>
-
-                {/* Kart Bilgileri - Küçük kutular */}
-                <div className="flex justify-between mb-2">
-                  <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                    <div className="text-gray-400 text-[10px]">Toplam Kart</div>
-                    <div className="font-medium">7</div>
-                  </div>
-                  <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                    <div className="text-gray-400 text-[10px]">Çalışılan</div>
-                    <div className="font-medium">6</div>
-                  </div>
-                  <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
-                    <div className="text-gray-400 text-[10px]">Kalan</div>
-                    <div className="font-medium">2</div>
-                  </div>
+              </div>
+              
+              {/* SM2 Bilgisi - Küçük yazı - DAHA YUKARI TAŞINDI */}
+              <div className="text-[10px] text-gray-500 mb-2 w-full max-w-lg">
+                <div className="mb-0.5">SM2 Spaced Repetition</div>
+                <div className="flex items-center">
+                  <div className="text-blue-400 mr-1">•</div>
+                  <div>Kolay → İlk seferde doğru → Tamamlandı</div>
                 </div>
-                
-                {/* SM2 Bilgisi - Küçük yazı */}
-                <div className="text-[10px] text-gray-500 mb-6">
-                  <div className="mb-0.5">SM2 Spaced Repetition</div>
-                  <div className="flex items-center">
-                    <div className="text-blue-400 mr-1">•</div>
-                    <div>Kolay → İlk seferde doğru → Tamamlandı</div>
-                  </div>
-                  <div className="flex items-center">
-                    <div className="text-yellow-400 mr-1">•</div>
-                    <div>Orta → 1-2 kez yanlış → Kısa sürede tekrar</div>
-                  </div>
-                  <div className="flex items-center">
-                    <div className="text-red-400 mr-1">•</div>
-                    <div>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</div>
-                  </div>
+                <div className="flex items-center">
+                  <div className="text-yellow-400 mr-1">•</div>
+                  <div>Orta → 1-2 kez yanlış → Kısa sürede tekrar</div>
+                </div>
+                <div className="flex items-center">
+                  <div className="text-red-400 mr-1">•</div>
+                  <div>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</div>
                 </div>
               </div>
               
-              {/* Soru/Cevap içeriği */}
-              <div className="w-full max-w-lg">
-                <div ref={cardRef} className="text-center">
+              {/* Kart Bilgileri - Küçük kutular */}
+              <div className="flex justify-between mb-4 w-full max-w-lg">
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Toplam Kart</div>
+                  <div className="font-medium">7</div>
+                </div>
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Çalışılan</div>
+                  <div className="font-medium">6</div>
+                </div>
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Kalan</div>
+                  <div className="font-medium">2</div>
+                </div>
+              </div>
+              
+              {/* Soru/Cevap içeriği - Merkezi olacak şekilde düzenleme */}
+              <div ref={cardRef} className="w-full max-w-lg mt-2 flex-grow flex flex-col justify-center">
+                <div className="text-center">
                   {/* Soru özeti */}
                   <div className="text-sm text-gray-500 mb-2">
                     {flashcard.question || "Soru içeriği"}
@@ -347,18 +345,18 @@ return (
                   {/* Ayırıcı çizgi */}
                   <div className="h-px bg-gray-800 w-full mb-3"></div>
                   
-                  {/* Cevap */}
-                  <div className="text-xl font-medium mb-2">
+                  {/* Cevap - Daha büyük */}
+                  <div className="text-xl font-medium mb-4">
                     {flashcard.answer || "Cevap içeriği"}
                   </div>
                   
-                  {/* Cevap resmi - varsa */}
+                  {/* Cevap resmi - varsa, daha büyük gösterme */}
                   {flashcard.hasMedia && flashcard.answerImageUrl && (
                     <div className="flex justify-center my-4">
                       <img 
                         src={flashcard.answerImageUrl} 
                         alt="" 
-                        className="max-h-[150px] object-contain"
+                        className="max-h-[200px] object-contain"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none';
                         }}
