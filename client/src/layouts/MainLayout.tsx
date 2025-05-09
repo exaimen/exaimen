@@ -49,33 +49,6 @@ export default function MainLayout({ children }: MainLayoutProps) {
               <span className="text-sm text-muted-foreground">{t("nav.home.hint")}</span>
             </div>
             <DesktopNavigation />
-            <nav className="hidden tab-navigation md:flex space-x-8 justify-center">
-              <TabButton 
-                label={t("nav.flashcards")} 
-                isActive={selectedTab === "my-flashcards"} 
-                onClick={() => handleTabClick("/", "my-flashcards")} 
-              />
-              <TabButton 
-                label={t("nav.explore")} 
-                isActive={selectedTab === "explore"}
-                onClick={() => handleTabClick("/explore", "explore")} 
-              />
-              <TabButton 
-                label={t("nav.focus")} 
-                isActive={selectedTab === "focus"}
-                onClick={() => handleTabClick("/focus", "focus")} 
-              />
-              <TabButton 
-                label={t("nav.stats")} 
-                isActive={selectedTab === "mood"}
-                onClick={() => handleTabClick("/mood", "mood")} 
-              />
-              <TabButton 
-                label={t("nav.profile")} 
-                isActive={selectedTab === "profile"}
-                onClick={() => handleTabClick("/profile", "profile")} 
-              />
-            </nav>
           </div>
           {children}
         </div>
