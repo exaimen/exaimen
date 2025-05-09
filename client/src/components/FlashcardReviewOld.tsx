@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import 'react-lazy-load-image-component/src/effects/blur.css';
-import { X } from "lucide-react";
+import { X, ChevronDown } from "lucide-react";
 
 // Difficulty types for flashcard reviews
 type Difficulty = "easy" | "medium" | "hard";
@@ -36,6 +36,7 @@ export default function FlashcardReviewOld({
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const [showAlgorithm, setShowAlgorithm] = useState(false);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
@@ -185,7 +186,48 @@ export default function FlashcardReviewOld({
           </div>
         </div>
         
-        {/* SM2 Açıklamaları - skipped / removed for clean look */}
+        {/* Kartların çalışma durumu bilgisi ve algoritma açıklaması */}
+        <div className="absolute top-16 left-0 right-0 flex justify-between px-4 z-10">
+          <div className="bg-black/40 text-white px-3 py-2 rounded-lg backdrop-blur-sm text-xs flex items-center space-x-3">
+            <div>
+              <span className="text-green-400">Tamamlanan:</span> {(flashcard.currentIndex || 0)}
+            </div>
+            <div>|</div>
+            <div>
+              <span className="text-yellow-400">Kalan:</span> {((flashcard.totalCards || 1) - (flashcard.currentIndex || 0)) - 1}
+            </div>
+            <div>|</div>
+            <div>
+              <span className="text-blue-400">Toplam:</span> {flashcard.totalCards || 1}
+            </div>
+          </div>
+          
+          <div 
+            onClick={() => setShowAlgorithm(!showAlgorithm)} 
+            className="bg-black/40 text-white px-3 py-2 rounded-lg backdrop-blur-sm text-xs cursor-pointer hover:bg-black/60"
+          >
+            SM2 Algoritması <ChevronDown className="h-3 w-3 inline ml-1" />
+          </div>
+        </div>
+        
+        {/* SM2 algoritması açıklaması - Tıklandığında gösterilir */}
+        {showAlgorithm && (
+          <div className="absolute top-28 right-4 bg-black/80 text-white p-3 rounded-lg backdrop-blur-md text-xs z-20 max-w-xs shadow-lg">
+            <h3 className="font-semibold mb-1">SM2 Spaced Repetition</h3>
+            <ul className="list-disc ml-4 space-y-1">
+              <li><span className="text-green-400">Kolay</span> → İlk seferde doğru → Tamamlandı</li>
+              <li><span className="text-yellow-400">Orta</span> → 1-2 kez yanlış → Kısa sürede tekrar</li>
+              <li><span className="text-red-400">Zor</span> → Birkaç kez yanlış → Daha sık tekrar</li>
+              <li>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</li>
+            </ul>
+            <div 
+              onClick={() => setShowAlgorithm(false)}
+              className="absolute top-1 right-1 p-1 cursor-pointer hover:bg-gray-700 rounded-full"
+            >
+              <X className="h-3 w-3" />
+            </div>
+          </div>
+        )}
         
         {!isFlipped ? (
           <>
