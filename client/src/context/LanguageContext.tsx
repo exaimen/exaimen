@@ -4,19 +4,20 @@ export type Language = {
   code: string;
   name: string;
   flag: string;
+  nativeName: string;
 };
 
 export const languages: Language[] = [
-  { code: "tr", name: "Türkçe", flag: "🇹🇷" },
-  { code: "en", name: "English", flag: "🇬🇧" },
-  { code: "es", name: "Español", flag: "🇪🇸" },
-  { code: "ru", name: "Русский", flag: "🇷🇺" },
-  { code: "az", name: "Azərbaycan", flag: "🇦🇿" },
-  { code: "ar", name: "العربية", flag: "🇸🇦" },
-  { code: "fa", name: "فارسی", flag: "🇮🇷" },
-  { code: "zh", name: "中文", flag: "🇨🇳" },
-  { code: "ja", name: "日本語", flag: "🇯🇵" },
-  { code: "ko", name: "한국어", flag: "🇰🇷" }
+  { code: "tr", name: "Turkish", flag: "🇹🇷", nativeName: "Türkçe" },
+  { code: "en", name: "English", flag: "🇬🇧", nativeName: "English" },
+  { code: "es", name: "Spanish", flag: "🇪🇸", nativeName: "Español" },
+  { code: "ru", name: "Russian", flag: "🇷🇺", nativeName: "Русский" },
+  { code: "az", name: "Azerbaijani", flag: "🇦🇿", nativeName: "Azərbaycan" },
+  { code: "ar", name: "Arabic", flag: "🇸🇦", nativeName: "العربية" },
+  { code: "fa", name: "Persian", flag: "🇮🇷", nativeName: "فارسی" },
+  { code: "zh", name: "Chinese", flag: "🇨🇳", nativeName: "中文" },
+  { code: "ja", name: "Japanese", flag: "🇯🇵", nativeName: "日本語" },
+  { code: "ko", name: "Korean", flag: "🇰🇷", nativeName: "한국어" }
 ];
 
 // TR dili için çeviriler
@@ -252,6 +253,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (lang) {
       setCurrentLanguage(lang);
       localStorage.setItem("language", code);
+      // Diğer bileşenlerin değişikliği farketmesi için burada bir event tetikleyebiliriz
+      document.dispatchEvent(new Event('languageChanged'));
     }
   };
   
