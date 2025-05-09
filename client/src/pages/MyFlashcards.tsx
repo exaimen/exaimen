@@ -625,11 +625,11 @@ export default function MyFlashcards() {
             }
           }
         }}>
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <h1 className="text-2xl font-heading font-bold text-gray-900">Flashcardlarım</h1>
-          <TabsList>
-            <TabsTrigger value="notes">Notlarım</TabsTrigger>
-            <TabsTrigger value="practice">Çalışma</TabsTrigger>
+          <TabsList className="w-full sm:w-auto">
+            <TabsTrigger value="notes" className="flex-1 sm:flex-auto">Notlarım</TabsTrigger>
+            <TabsTrigger value="practice" className="flex-1 sm:flex-auto">Çalışma</TabsTrigger>
           </TabsList>
         </div>
         

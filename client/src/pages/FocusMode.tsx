@@ -68,11 +68,11 @@ export default function FocusMode() {
   return (
     <MainLayout>
       <div className="container max-w-4xl mx-auto px-4 py-8">
-        <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6">
-          <h1 className="text-3xl font-bold text-gradient mb-4 md:mb-0">Build Your City</h1>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
+          <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Build Your City</h1>
           <Button 
             onClick={handleToggleTimer}
-            className={`${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
+            className={`w-full sm:w-auto ${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
           >
             {isTimerActive ? (
               <>
@@ -98,7 +98,7 @@ export default function FocusMode() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-indigo-50 p-4 rounded-lg text-center">
                   <h3 className="text-lg font-medium text-indigo-800">{totalSessions}</h3>
                   <p className="text-xs text-indigo-600">Buildings Built</p>
