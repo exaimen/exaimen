@@ -208,15 +208,15 @@ export default function FlashcardReviewOld({
         
         {!isFlipped ? (
           <>
-            {/* Tam ekran görüntüleme için düzenlenmiş soru içeriği */}
-            <div className="flex flex-col items-center justify-between h-[calc(100vh-250px)] min-h-[400px] p-4">
-              {/* Ortada soru içeriği */}
-              <div className="flex-grow flex items-center justify-center w-full">
-                {/* Soru resmi - ortalanmış ve tam boyutlu */}
+            {/* Soru yukarıda, buton ortada olacak şekilde düzenlenmiş soru içeriği */}
+            <div className="flex flex-col items-center justify-start h-[calc(100vh-250px)] min-h-[400px] p-4">
+              {/* Soru içeriği - yukarıya yakın olarak konumlandırıldı */}
+              <div className="flex items-center justify-center w-full mt-4 mb-4" style={{ height: '45%' }}>
+                {/* Soru resmi - daha yukarıda konumlandırılmış */}
                 {flashcard.questionImageUrl ? (
-                  <div className="flex items-center justify-center h-full w-full">
+                  <div className="flex items-center justify-center w-full h-full">
                     <LazyLoadImage
-                      className="rounded-md max-h-[60vh] max-w-full object-contain"
+                      className="rounded-md max-h-[50vh] max-w-full object-contain"
                       effect="blur"
                       src={flashcard.questionImageUrl}
                       alt="Soru resmi"
@@ -237,8 +237,8 @@ export default function FlashcardReviewOld({
                 )}
               </div>
               
-              {/* Alt kısımda her zaman görünür cevabı göster butonu */}
-              <div className="w-full flex justify-center mt-4 pb-4">
+              {/* Cevabı göster butonu - ortada */}
+              <div className="w-full flex justify-center my-8">
                 <Button 
                   onClick={handleFlip}
                   variant="outline" 
@@ -247,19 +247,22 @@ export default function FlashcardReviewOld({
                   Cevabı Göster
                 </Button>
               </div>
+              
+              {/* Alt kısmı boş bırakarak butonun daha yukarıda görünmesini sağlıyoruz */}
+              <div style={{ height: '25%' }}></div>
             </div>
           </>
         ) : (
           <>
-            {/* Cevap içeriği - Tam ekran için düzenlenmiş */}
-            <div className="flex flex-col items-center justify-between h-[calc(100vh-250px)] min-h-[400px] p-4">
-              {/* Ortada cevap içeriği */}
-              <div className="flex-grow flex items-center justify-center w-full">
-                {/* Cevap resmi - ortalanmış ve tam boyutlu */}
+            {/* Cevap içeriği - Tam ortalanmış şekilde */}
+            <div className="flex flex-col items-center justify-start h-[calc(100vh-250px)] min-h-[400px] p-4">
+              {/* Cevap içeriği - merkeze konumlandırıldı */}
+              <div className="flex items-center justify-center w-full mt-8" style={{ height: '55%' }}>
+                {/* Cevap resmi - merkezi */}
                 {flashcard.answerImageUrl ? (
                   <div className="flex items-center justify-center h-full w-full">
                     <LazyLoadImage
-                      className="rounded-md max-h-[60vh] max-w-full object-contain"
+                      className="rounded-md max-h-[55vh] max-w-full object-contain"
                       effect="blur"
                       src={flashcard.answerImageUrl}
                       alt="Cevap resmi"
@@ -287,8 +290,8 @@ export default function FlashcardReviewOld({
                 )}
               </div>
               
-              {/* Alt kısımda zorluk değerlendirme düğmeleri */}
-              <div className="w-full flex space-x-8 justify-center mt-4 pb-4">
+              {/* Zorluk değerlendirme düğmeleri - daha yukarıya konumlandırıldı */}
+              <div className="w-full flex space-x-8 justify-center mt-4 mb-2">
                 <Button
                   onClick={() => handleReview("hard")}
                   disabled={isReviewing}
@@ -311,6 +314,9 @@ export default function FlashcardReviewOld({
                   Kolay
                 </Button>
               </div>
+              
+              {/* Alt kısmı boş bırakarak butonların daha yukarıda görünmesini sağlıyoruz */}
+              <div style={{ height: '15%' }}></div>
             </div>
           </>
         )}
