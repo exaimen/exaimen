@@ -22,13 +22,14 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 
-// Form validation schema
+// Form validation schema - Bu şema oluşturulduğunda t fonksiyonu mevcut olmadığı için
+// dinamik çeviri yapamıyoruz. Statik mesajlar kullanıyoruz.
 const profileSchema = z.object({
-  username: z.string().min(3, "Kullanıcı adı en az 3 karakter olmalıdır").max(30),
-  displayName: z.string().min(1, "İsim boş olamaz").max(50),
-  email: z.string().email("Geçerli bir e-posta adresi girin"),
-  password: z.string().min(6, "Şifre en az 6 karakter olmalıdır").max(100).optional().or(z.literal("")),
-  avatarUrl: z.string().url("Geçerli bir URL girin").optional().or(z.literal(""))
+  username: z.string().min(3, "Username must be at least 3 characters").max(30),
+  displayName: z.string().min(1, "Name is required").max(50),
+  email: z.string().email("Please enter a valid email"),
+  password: z.string().min(6, "Password must be at least 6 characters").max(100).optional().or(z.literal("")),
+  avatarUrl: z.string().url("Please enter a valid URL").optional().or(z.literal(""))
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -85,7 +86,7 @@ export default function ProfileSettings() {
   // Profil güncelleme
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileFormValues) => {
-      if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
+      if (!currentUser) throw new Error(t("auth.login.required"));
       
       // Boş şifreyi gönderme
       const updateData = { ...data };
@@ -101,13 +102,13 @@ export default function ProfileSettings() {
       queryClient.invalidateQueries({ queryKey: [`/api/users/${currentUser?.id}`] });
       
       toast({
-        title: "Başarılı!",
-        description: "Profil bilgileriniz güncellendi.",
+        title: t("common.success"),
+        description: t("profile.update.success"),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "Hata",
+        title: t("common.error"),
         description: error.message,
         variant: "destructive",
       });
@@ -194,9 +195,9 @@ export default function ProfileSettings() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>E-posta</FormLabel>
+                  <FormLabel>{t("auth.email")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="E-posta" {...field} />
+                    <Input placeholder={t("auth.email")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -208,9 +209,9 @@ export default function ProfileSettings() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Şifre (Değiştirmek istemiyorsanız boş bırakın)</FormLabel>
+                  <FormLabel>{t("profile.password.change")}</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="Yeni Şifre" {...field} />
+                    <Input type="password" placeholder={t("profile.new.password")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -222,10 +223,10 @@ export default function ProfileSettings() {
               name="avatarUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Profil Resmi URL'si</FormLabel>
+                  <FormLabel>{t("profile.avatar.url")}</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder="URL" 
+                      placeholder={t("profile.avatar.url")} 
                       {...field} 
                       onChange={(e) => {
                         field.onChange(e);
@@ -246,10 +247,10 @@ export default function ProfileSettings() {
                 {updateProfileMutation.isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Kaydediliyor...
+                    {t("common.saving")}
                   </>
                 ) : (
-                  "Kaydet"
+                  t("common.save")
                 )}
               </Button>
             </div>

@@ -50,6 +50,11 @@ export const translations: Record<string, Record<string, string>> = {
     "profile.saved": "Kaydedilenler",
     "profile.logout": "Çıkış Yap",
     "profile.delete": "Hesabı Sil",
+    "profile.generate.avatar": "Random Avatar Oluştur",
+    "profile.avatar.url": "Profil Resmi URL'si",
+    "profile.password.change": "Şifre (Değiştirmek istemiyorsanız boş bırakın)",
+    "profile.new.password": "Yeni Şifre",
+    "profile.update.success": "Profil bilgileriniz güncellendi.",
     
     // Formlar
     "form.save": "Kaydet",
