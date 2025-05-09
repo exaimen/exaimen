@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import MobileNavigation from "@/components/MobileNavigation";
 import { useLocation } from "wouter";
 import { useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { HomeButton } from "@/components/HomeButton";
 
 interface MainLayoutProps {
@@ -12,6 +13,7 @@ interface MainLayoutProps {
 export default function MainLayout({ children }: MainLayoutProps) {
   const [location, setLocation] = useLocation();
   const { selectedTab, setSelectedTab } = useAppContext();
+  const { t } = useLanguage(); // Dil çevirisi için
 
   // Sync location with tab state
   const pathToTabMap: Record<string, string> = {
@@ -43,31 +45,31 @@ export default function MainLayout({ children }: MainLayoutProps) {
           <div className="border-b border-gray-200 mb-6">
             <div className="flex justify-between items-center mb-2">
               <HomeButton showText={true} />
-              <span className="text-sm text-muted-foreground">Ana Konulara gitmek için tıklayın</span>
+              <span className="text-sm text-muted-foreground">{t("nav.home.hint")}</span>
             </div>
             <nav className="tab-navigation flex space-x-8 justify-center">
               <TabButton 
-                label="Notlarım" 
+                label={t("nav.flashcards")} 
                 isActive={selectedTab === "my-flashcards"} 
                 onClick={() => handleTabClick("/", "my-flashcards")} 
               />
               <TabButton 
-                label="Keşfet" 
+                label={t("nav.explore")} 
                 isActive={selectedTab === "explore"}
                 onClick={() => handleTabClick("/explore", "explore")} 
               />
               <TabButton 
-                label="Çalışma Modu" 
+                label={t("nav.focus")} 
                 isActive={selectedTab === "focus"}
                 onClick={() => handleTabClick("/focus", "focus")} 
               />
               <TabButton 
-                label="Duygu Takibi" 
+                label={t("nav.stats")} 
                 isActive={selectedTab === "mood"}
                 onClick={() => handleTabClick("/mood", "mood")} 
               />
               <TabButton 
-                label="Profil" 
+                label={t("nav.profile")} 
                 isActive={selectedTab === "profile"}
                 onClick={() => handleTabClick("/profile", "profile")} 
               />

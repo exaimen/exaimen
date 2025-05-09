@@ -31,7 +31,7 @@ type UserCountry = {
 };
 
 export default function CountrySettings() {
-  const [, navigate] = useNavigate();
+  const [, navigate] = useLocation();
   const { toast } = useToast();
   const { currentUser } = useAppContext();
   const [selectedCountries, setSelectedCountries] = useState<number[]>([]);

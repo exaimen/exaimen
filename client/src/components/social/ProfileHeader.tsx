@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { 
   Loader2, 
   UserCheck, 
@@ -198,10 +199,13 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     }
   });
   
-  // Dil değiştirme fonksiyonu
+  // Dil değiştirme fonksiyonu için LanguageContext'i kullanalım
+  const { setLanguage } = useLanguage();
+  
   const handleLanguageChange = (langCode: string) => {
-    // Dil değişim işlemi burada gerçekleşecek
-    // Şimdilik sadece toast ile bilgilendirme yapıyoruz
+    // Dil değişimini LanguageContext üzerinden yapıyoruz
+    setLanguage(langCode);
+    
     toast({
       title: "Dil değiştirildi",
       description: `Dil ${langCode} olarak değiştirildi.`,
@@ -288,7 +292,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                 <DropdownMenuSeparator />
                 
                 <DropdownMenuItem asChild>
-                  <Link href="/settings/profile" className="w-full flex items-center cursor-pointer">
+                  <Link to="/settings/profile" className="w-full flex items-center cursor-pointer">
                     <User className="mr-2 h-4 w-4" />
                     <span>Profil Düzenle</span>
                   </Link>
@@ -312,21 +316,21 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                 </DropdownMenuSub>
                 
                 <DropdownMenuItem asChild>
-                  <Link href="/settings/countries" className="w-full flex items-center cursor-pointer">
+                  <Link to="/settings/countries" className="w-full flex items-center cursor-pointer">
                     <Globe className="mr-2 h-4 w-4" />
                     <span>Ülke Ayarları</span>
                   </Link>
                 </DropdownMenuItem>
                 
                 <DropdownMenuItem asChild>
-                  <Link href="/liked" className="w-full flex items-center cursor-pointer">
+                  <Link to="/liked" className="w-full flex items-center cursor-pointer">
                     <Heart className="mr-2 h-4 w-4" />
                     <span>Beğendiklerim</span>
                   </Link>
                 </DropdownMenuItem>
                 
                 <DropdownMenuItem asChild>
-                  <Link href="/saved" className="w-full flex items-center cursor-pointer">
+                  <Link to="/saved" className="w-full flex items-center cursor-pointer">
                     <Bookmark className="mr-2 h-4 w-4" />
                     <span>Kaydedilenler</span>
                   </Link>
