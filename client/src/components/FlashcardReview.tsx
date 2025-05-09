@@ -358,7 +358,7 @@ return (
               <div className="flex justify-between mb-4 w-full max-w-lg">
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
                   <div className="text-gray-400 text-[10px]">Kart No</div>
-                  <div className="font-medium">
+                  <div className="text-xs">
                     {/* Oturum modunda kart numarası ve toplam kart sayısı */}
                     {sessionMode && (
                       <>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</>
@@ -369,7 +369,7 @@ return (
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
                   <div className="text-gray-400 text-[10px]">Zorluk</div>
-                  <div className="font-medium">
+                  <div className="text-xs">
                     {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
                     {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
                     {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
@@ -378,7 +378,7 @@ return (
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
                   <div className="text-gray-400 text-[10px]">Tekrar</div>
-                  <div className="font-medium">{flashcard.reviewCount || 0}</div>
+                  <div className="text-xs">{flashcard.reviewCount || 0}</div>
                 </div>
               </div>
               
@@ -469,7 +469,7 @@ return (
               <div className="flex justify-between mb-4 w-full max-w-lg">
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
                   <div className="text-gray-400 text-[10px]">Kart No</div>
-                  <div className="font-medium">
+                  <div className="text-xs">
                     {/* Oturum modunda kart numarası ve toplam kart sayısı */}
                     {sessionMode && (
                       <>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</>
@@ -480,7 +480,7 @@ return (
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
                   <div className="text-gray-400 text-[10px]">Zorluk</div>
-                  <div className="font-medium">
+                  <div className="text-xs">
                     {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
                     {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
                     {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
@@ -489,7 +489,7 @@ return (
                 </div>
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
                   <div className="text-gray-400 text-[10px]">Tekrar</div>
-                  <div className="font-medium">{flashcard.reviewCount || 0}</div>
+                  <div className="text-xs">{flashcard.reviewCount || 0}</div>
                 </div>
               </div>
               
