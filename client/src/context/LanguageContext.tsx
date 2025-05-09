@@ -70,6 +70,13 @@ export const translations: Record<string, Record<string, string>> = {
     "toast.warning": "Uyarı",
     "toast.info": "Bilgi",
     
+    // Genel
+    "common.save": "Kaydet",
+    "common.saving": "Kaydediliyor...",
+    "common.success": "Başarılı!",
+    "common.error": "Hata",
+    "auth.login.required": "Oturum açmanız gerekiyor",
+    
     // Paylaşım
     "post.create": "Paylaş",
     "post.placeholder": "Ne düşünüyorsun? Konularını veya kartlarını paylaşabilirsin...",
@@ -143,6 +150,11 @@ export const translations: Record<string, Record<string, string>> = {
     "profile.saved": "Saved",
     "profile.logout": "Log Out",
     "profile.delete": "Delete Account",
+    "profile.generate.avatar": "Generate Random Avatar",
+    "profile.avatar.url": "Profile Picture URL",
+    "profile.password.change": "Password (Leave empty if you don't want to change)",
+    "profile.new.password": "New Password",
+    "profile.update.success": "Your profile has been updated successfully.",
     
     // Forms
     "form.save": "Save",
@@ -157,6 +169,13 @@ export const translations: Record<string, Record<string, string>> = {
     "toast.error": "Error",
     "toast.warning": "Warning",
     "toast.info": "Info",
+    
+    // Common
+    "common.save": "Save",
+    "common.saving": "Saving...",
+    "common.success": "Success!",
+    "common.error": "Error",
+    "auth.login.required": "You must be logged in",
     
     // Sharing
     "post.create": "Post",
