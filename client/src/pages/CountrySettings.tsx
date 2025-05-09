@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Check, Globe, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,32 @@ type Country = {
   code: string;
   name: string;
   flagUrl: string;
+  flag?: string;
+};
+
+// Ülke kodu ile bayrak emoji'si oluştur
+const getFlagEmoji = (countryCode: string) => {
+  if (!countryCode) return "";
+  
+  // Ülke kodları için bayrak emoji'leri
+  const flagMap: Record<string, string> = {
+    'TR': '🇹🇷',
+    'AZ': '🇦🇿',
+    'US': '🇺🇸',
+    'GB': '🇬🇧',
+    'DE': '🇩🇪',
+    'FR': '🇫🇷',
+    'IT': '🇮🇹',
+    'ES': '🇪🇸',
+    'RU': '🇷🇺',
+    'CN': '🇨🇳',
+    'JP': '🇯🇵',
+    'KR': '🇰🇷',
+    'SA': '🇸🇦',
+    'IR': '🇮🇷',
+  };
+  
+  return flagMap[countryCode] || countryCode;
 };
 
 type UserCountry = {
@@ -34,6 +61,7 @@ export default function CountrySettings() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { currentUser } = useAppContext();
+  const { user } = useAuth(); // Auth context'den kullanıcıyı al
   const [selectedCountries, setSelectedCountries] = useState<number[]>([]);
   const [primaryCountryId, setPrimaryCountryId] = useState<number | null>(null);
   
@@ -44,8 +72,8 @@ export default function CountrySettings() {
   
   // Kullanıcının seçtiği ülkeleri getir
   const { data: userCountries = [], isLoading: isLoadingUserCountries } = useQuery<UserCountry[]>({
-    queryKey: [`/api/user-countries/${currentUser?.id}`],
-    enabled: !!currentUser?.id,
+    queryKey: [`/api/user-countries/${user?.id}`],
+    enabled: !!user?.id,
   });
   
   // Kullanıcının zaten seçmiş olduğu ülkeleri state'e yükle
@@ -189,7 +217,7 @@ export default function CountrySettings() {
                         onCheckedChange={() => handleCountryToggle(country.id)}
                       />
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">{country.flagUrl}</span>
+                        <span className="text-lg">{getFlagEmoji(country.code)}</span>
                         <label 
                           htmlFor={`country-${country.id}`}
                           className="text-sm font-medium leading-none cursor-pointer"

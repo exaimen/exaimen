@@ -199,7 +199,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
       console.log("ACİL YÖNLENDİRME: /auth");
-      window.location.replace("/auth");
+      setTimeout(() => { 
+        window.location.href = "/auth"
+      }, 100);
     },
     onError: (error: Error) => {
       toast({
