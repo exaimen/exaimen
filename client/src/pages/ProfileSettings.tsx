@@ -1,0 +1,259 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useAppContext } from "@/context/AppContext";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+
+// Form validation schema
+const profileSchema = z.object({
+  username: z.string().min(3, "Kullanıcı adı en az 3 karakter olmalıdır").max(30),
+  displayName: z.string().min(1, "İsim boş olamaz").max(50),
+  email: z.string().email("Geçerli bir e-posta adresi girin"),
+  password: z.string().min(6, "Şifre en az 6 karakter olmalıdır").max(100).optional().or(z.literal("")),
+  avatarUrl: z.string().url("Geçerli bir URL girin").optional().or(z.literal(""))
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
+
+export default function ProfileSettings() {
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const { currentUser } = useAppContext();
+  const [isAvatarChanged, setIsAvatarChanged] = useState(false);
+  
+  // Kullanıcı bilgilerini getir
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["/api/user"],
+    enabled: !!currentUser
+  });
+  
+  // Form oluştur
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      username: "",
+      displayName: "",
+      email: "",
+      password: "",
+      avatarUrl: ""
+    }
+  });
+  
+  // Kullanıcı bilgilerini forma doldur
+  useEffect(() => {
+    if (user) {
+      form.reset({
+        username: user.username || "",
+        displayName: user.displayName || "",
+        email: user.email || "",
+        password: "",
+        avatarUrl: user.avatarUrl || ""
+      });
+    }
+  }, [user, form]);
+  
+  // Avatar önizleme
+  const avatarPreview = form.watch("avatarUrl") || user?.avatarUrl || "";
+  
+  // Random avatar oluştur
+  const generateRandomAvatar = () => {
+    const seed = Math.random().toString(36).substring(2, 8);
+    const newAvatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${seed}`;
+    form.setValue("avatarUrl", newAvatarUrl);
+    setIsAvatarChanged(true);
+  };
+  
+  // Profil güncelleme
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: ProfileFormValues) => {
+      if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
+      
+      // Boş şifreyi gönderme
+      const updateData = { ...data };
+      if (!updateData.password) {
+        delete updateData.password;
+      }
+      
+      const response = await apiRequest("PATCH", `/api/users/${currentUser.id}`, updateData);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${currentUser?.id}`] });
+      
+      toast({
+        title: "Başarılı!",
+        description: "Profil bilgileriniz güncellendi.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Hata",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Form gönderimi
+  const onSubmit = (data: ProfileFormValues) => {
+    updateProfileMutation.mutate(data);
+  };
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+  
+  return (
+    <div className="container max-w-2xl py-6">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={() => navigate("/profile")}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="text-2xl font-bold">Profil Ayarları</h1>
+        </div>
+      </div>
+      
+      <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="flex flex-col items-center mb-6">
+          <Avatar className="h-24 w-24 mb-3 border-2 border-primary/20">
+            <AvatarImage src={avatarPreview} />
+            <AvatarFallback>
+              {user?.displayName?.[0] || user?.username?.[0] || "U"}
+            </AvatarFallback>
+          </Avatar>
+          
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={generateRandomAvatar}
+            className="mt-2"
+          >
+            Random Avatar Oluştur
+          </Button>
+        </div>
+        
+        <Separator className="my-4" />
+        
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="displayName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Ad Soyad</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ad Soyad" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="username"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Kullanıcı Adı</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Kullanıcı Adı" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>E-posta</FormLabel>
+                  <FormControl>
+                    <Input placeholder="E-posta" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Şifre (Değiştirmek istemiyorsanız boş bırakın)</FormLabel>
+                  <FormControl>
+                    <Input type="password" placeholder="Yeni Şifre" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="avatarUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Profil Resmi URL'si</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="URL" 
+                      {...field} 
+                      onChange={(e) => {
+                        field.onChange(e);
+                        setIsAvatarChanged(true);
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <div className="pt-4 flex justify-end">
+              <Button 
+                type="submit" 
+                disabled={updateProfileMutation.isPending}
+              >
+                {updateProfileMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Kaydediliyor...
+                  </>
+                ) : (
+                  "Kaydet"
+                )}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </div>
+    </div>
+  );
+}

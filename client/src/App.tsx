@@ -5,12 +5,15 @@ import MyFlashcards from "./pages/MyFlashcards";
 import Explore from "./pages/Explore";
 import FocusMode from "./pages/FocusMode";
 import Profile from "./pages/Profile";
+import ProfileSettings from "./pages/ProfileSettings";
+import CountrySettings from "./pages/CountrySettings";
 import MoodTracker from "./pages/MoodTracker";
 import LandingPage from "./pages/landing-page";
 import AuthPage from "./pages/auth-page";
 import AuthTest from "./pages/auth-test";
 import { AppProvider } from "./context/AppContext";
 import { WebSocketProvider } from "./context/WebSocketContext";
+import { LanguageProvider } from "./context/LanguageContext";
 import { ProtectedRoute, PublicOnlyRoute } from "./lib/protected-route";
 import { AuthProvider, useAuth } from "./hooks/use-auth";
 import { Loader2 } from "lucide-react";
@@ -51,6 +54,10 @@ function Router() {
       <ProtectedRoute path="/focus" component={FocusMode} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
+      <ProtectedRoute path="/settings/profile" component={ProfileSettings} />
+      <ProtectedRoute path="/settings/countries" component={CountrySettings} />
+      <ProtectedRoute path="/liked" component={() => <Redirect to="/profile" />} />
+      <ProtectedRoute path="/saved" component={() => <Redirect to="/profile" />} />
       
       {/* Public routes */}
       <PublicOnlyRoute path="/auth" component={AuthPage} />
@@ -89,11 +96,13 @@ function Router() {
 function App() {
   return (
     <AuthProvider>
-      <AppProvider>
-        <WebSocketProvider>
-          <Router />
-        </WebSocketProvider>
-      </AppProvider>
+      <LanguageProvider>
+        <AppProvider>
+          <WebSocketProvider>
+            <Router />
+          </WebSocketProvider>
+        </AppProvider>
+      </LanguageProvider>
     </AuthProvider>
   );
 }
