@@ -88,13 +88,13 @@ export default function Explore() {
   
   return (
     <div className="animate-fadeIn">
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <h1 className="text-2xl font-heading font-bold text-gray-900">Keşfet</h1>
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Input
             type="text"
             placeholder="Arama yap..."
-            className="w-64 pl-10"
+            className="w-full sm:w-64 pl-10"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
