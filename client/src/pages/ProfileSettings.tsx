@@ -256,9 +256,69 @@ export default function ProfileSettings() {
                                 // Dosyayı Base64'e çevir
                                 const reader = new FileReader();
                                 reader.onloadend = () => {
-                                  const base64String = reader.result as string;
-                                  field.onChange(base64String);
-                                  setIsAvatarChanged(true);
+                                  try {
+                                    const base64String = reader.result as string;
+                                    // Base64 formatındaki resmi küçült
+                                    const img = new Image();
+                                    img.onload = () => {
+                                      try {
+                                        const canvas = document.createElement('canvas');
+                                        // Maksimum boyut 800x800 olarak sınırlandır
+                                        const MAX_WIDTH = 800;
+                                        const MAX_HEIGHT = 800;
+                                        let width = img.width;
+                                        let height = img.height;
+                                        
+                                        // Boyut hesaplamaları
+                                        if (width > height) {
+                                          if (width > MAX_WIDTH) {
+                                            height *= MAX_WIDTH / width;
+                                            width = MAX_WIDTH;
+                                          }
+                                        } else {
+                                          if (height > MAX_HEIGHT) {
+                                            width *= MAX_HEIGHT / height;
+                                            height = MAX_HEIGHT;
+                                          }
+                                        }
+                                        
+                                        canvas.width = width;
+                                        canvas.height = height;
+                                        const ctx = canvas.getContext('2d');
+                                        if (ctx) {
+                                          ctx.drawImage(img, 0, 0, width, height);
+                                          // .8 kalite ile JPEG formatında sıkıştır
+                                          const resizedImage = canvas.toDataURL('image/jpeg', 0.8);
+                                          field.onChange(resizedImage);
+                                          setIsAvatarChanged(true);
+                                        } else {
+                                          // Canvas context oluşturulamazsa orijinal görüntüyü kullan
+                                          field.onChange(base64String);
+                                          setIsAvatarChanged(true);
+                                        }
+                                      } catch (err) {
+                                        console.error("Resim yeniden boyutlandırılırken hata:", err);
+                                        // Hata olursa orijinal resmi kullan
+                                        field.onChange(base64String);
+                                        setIsAvatarChanged(true);
+                                      }
+                                    };
+                                    img.onerror = () => {
+                                      console.error("Resim yüklenirken hata oluştu");
+                                      field.onChange(base64String);
+                                      setIsAvatarChanged(true);
+                                    };
+                                    img.src = base64String;
+                                  } catch (err) {
+                                    console.error("Base64 dönüşümünde hata:", err);
+                                    // Hata olursa random avatar kullan
+                                    generateRandomAvatar();
+                                  }
+                                };
+                                reader.onerror = () => {
+                                  console.error("Dosya okuma hatası");
+                                  // Hata olursa random avatar kullan
+                                  generateRandomAvatar();
                                 };
                                 reader.readAsDataURL(file);
                               }

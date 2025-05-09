@@ -34,9 +34,20 @@ export default function PostCard({ post }: PostCardProps) {
   });
   
   // Kullanıcının beğenip beğenmediğini kontrol et
-  const { data: likeStatus, isLoading: isCheckingLike } = useQuery({
+  const [isLiked, setIsLiked] = useState(false);
+  
+  // API'den like durumunu al
+  useQuery({
     queryKey: [`/api/is-liked`, { contentType: "post", contentId: post.id }],
     enabled: !!currentUser,
+    onSuccess: (data) => {
+      if (data && typeof data.isLiked === 'boolean') {
+        setIsLiked(data.isLiked);
+      }
+    },
+    onError: (error) => {
+      console.error("Beğeni durumu kontrolü hatası:", error);
+    }
   });
   
   // Beğeni mutation
