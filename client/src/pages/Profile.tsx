@@ -51,10 +51,10 @@ export default function Profile() {
       
       {/* Sekmeler */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-        <TabsList className="grid grid-cols-3">
-          <TabsTrigger value="posts">Paylaşımlar</TabsTrigger>
-          <TabsTrigger value="topics">Konular</TabsTrigger>
-          <TabsTrigger value="stats">İstatistikler</TabsTrigger>
+        <TabsList className="grid grid-cols-3 w-full sm:w-auto">
+          <TabsTrigger value="posts" className="px-2 sm:px-4">Paylaşımlar</TabsTrigger>
+          <TabsTrigger value="topics" className="px-2 sm:px-4">Konular</TabsTrigger>
+          <TabsTrigger value="stats" className="px-2 sm:px-4">İstatistikler</TabsTrigger>
         </TabsList>
         
         {/* Paylaşımlar Sekmesi */}
@@ -98,7 +98,7 @@ export default function Profile() {
         
         {/* İstatistikler Sekmesi */}
         <TabsContent value="stats" className="mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-gray-500">Toplam Çalışma Süresi</CardTitle>
@@ -117,7 +117,7 @@ export default function Profile() {
               </CardContent>
             </Card>
             
-            <Card>
+            <Card className="sm:col-span-2 md:col-span-1">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-gray-500">Oluşturulan Kartlar</CardTitle>
               </CardHeader>
@@ -127,13 +127,13 @@ export default function Profile() {
             </Card>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             <Card>
               <CardHeader>
                 <CardTitle>Son Aktivite</CardTitle>
               </CardHeader>
               <CardContent>
-                {focusSessions.length > 0 ? (
+                {(focusSessions as FocusSession[]).length > 0 ? (
                   <div className="space-y-4">
                     {(focusSessions as FocusSession[]).slice(0, 5).map((session, index) => (
                       <div key={index} className="flex justify-between border-b border-gray-100 pb-2 last:border-0">
@@ -146,7 +146,7 @@ export default function Profile() {
                         <div className="text-right">
                           <p className="font-medium text-secondary-600">{session.duration} dk</p>
                           <p className="text-sm text-gray-500">
-                            {session.flashcardIds.length} kart
+                            {(session.flashcardIds as number[]).length} kart
                           </p>
                         </div>
                       </div>
