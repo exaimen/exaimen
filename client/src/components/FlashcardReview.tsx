@@ -151,13 +151,16 @@ export default function FlashcardReview({
         });
       }
       
-      // Resimleri optimize et - boyut artırıldı
+      // Resimleri optimize et - boyut daha da artırıldı
       const images = document.querySelectorAll('img');
       images.forEach(img => {
-        img.style.maxHeight = '200px'; // Daha büyük göster
+        img.style.maxHeight = '300px'; // Çok daha büyük göster
         img.style.maxWidth = '100%';
         img.style.objectFit = 'contain';
         img.style.margin = '0 auto'; // Merkezleme
+        img.style.width = 'auto'; // Tam genişlik
+        // Resmin görünürlüğünü iyileştirmek için ek stiller
+        img.style.display = 'block';
       });
       
       // Soru ve cevapları optimize et
@@ -270,13 +273,13 @@ return (
                   {flashcard.question || "Soru içeriği"}
                 </div>
                 
-                {/* Soru resmi - varsa, daha büyük gösterme */}
+                {/* Soru resmi - varsa, çok daha büyük gösterme */}
                 {flashcard.hasMedia && flashcard.questionImageUrl && (
                   <div className="flex justify-center my-4">
                     <img 
                       src={flashcard.questionImageUrl} 
                       alt="" 
-                      className="max-h-[200px] object-contain" 
+                      className="max-h-[300px] object-contain w-full" 
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -350,13 +353,13 @@ return (
                     {flashcard.answer || "Cevap içeriği"}
                   </div>
                   
-                  {/* Cevap resmi - varsa, daha büyük gösterme */}
+                  {/* Cevap resmi - varsa, çok daha büyük gösterme */}
                   {flashcard.hasMedia && flashcard.answerImageUrl && (
                     <div className="flex justify-center my-4">
                       <img 
                         src={flashcard.answerImageUrl} 
                         alt="" 
-                        className="max-h-[200px] object-contain"
+                        className="max-h-[300px] object-contain w-full"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none';
                         }}
