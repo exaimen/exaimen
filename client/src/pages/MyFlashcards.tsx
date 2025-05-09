@@ -400,12 +400,6 @@ export default function MyFlashcards() {
         
         // Zorluk istatistiklerini sıfırla
         queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
-        
-        // Tamamlandı mesajı göster
-        toast({
-          title: "Çalışma Tamamlandı",
-          description: "Tebrikler! Tüm kartları öğrendiniz ve çalışma seansınız başarıyla tamamlandı."
-        });
       } else {
         // Hala öğrenilmemiş kartlar var, onları tekrar göster
         
