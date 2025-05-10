@@ -73,11 +73,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             avatarUrl: avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
             provider,
             providerId,
-            emailVerified: true, // Sosyal girişte e-posta zaten doğrulanmış kabul ediliyor
+            verified: true, // Sosyal girişte e-posta zaten doğrulanmış kabul ediliyor
           };
           
           user = await storage.createUser(newUser);
         }
+      }
+      
+      // Kullanıcı yoksa hata döndür
+      if (!user) {
+        return res.status(500).json({ 
+          success: false, 
+          message: "Kullanıcı oluşturulamadı veya güncellenemedi" 
+        });
       }
       
       // Kullanıcı oturumunu oluştur

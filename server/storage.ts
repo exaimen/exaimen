@@ -24,9 +24,11 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByProviderId(provider: string, providerId: string): Promise<User | undefined>;
+  getUserByExternalProvider(provider: string, providerId: string): Promise<User | undefined>;
   getUserByVerificationToken(token: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
+  updateUserExternalProvider(userId: number, provider: string, providerId: string): Promise<User | undefined>;
   updateUserVerificationToken(userId: number, token: string, expiresAt: Date): Promise<boolean>;
   updateUserVerificationStatus(userId: number, verified: boolean): Promise<boolean>;
   clearUserVerificationToken(userId: number): Promise<boolean>;
@@ -183,6 +185,30 @@ export class DatabaseStorage implements IStorage {
       )
     );
     return result.length > 0 ? result[0] : undefined;
+  }
+  
+  // External provider (sosyal giriş) ile kullanıcı sorgulama
+  async getUserByExternalProvider(provider: string, providerId: string): Promise<User | undefined> {
+    return this.getUserByProviderId(provider, providerId);
+  }
+  
+  // Kullanıcıya sosyal giriş bilgisi ekleme/güncelleme
+  async updateUserExternalProvider(userId: number, provider: string, providerId: string): Promise<User | undefined> {
+    try {
+      const result = await db.update(users)
+        .set({ 
+          provider: provider,
+          providerId: providerId,
+          verified: true // Sosyal giriş kullanıcıları otomatik olarak doğrulanmış sayılır
+        })
+        .where(eq(users.id, userId))
+        .returning();
+      
+      return result.length > 0 ? result[0] : undefined;
+    } catch (error) {
+      console.error("Error updating user external provider:", error);
+      return undefined;
+    }
   }
   
   async getUserByVerificationToken(token: string): Promise<User | undefined> {
