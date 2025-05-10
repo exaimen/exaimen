@@ -170,11 +170,11 @@ export function setupAuth(app: Express) {
         // Don't return the password
         const { password, ...userWithoutPassword } = user;
         
-        // URL'yi kayıt cevabında ekle, client tarafı bunu kullanarak yönlendirme yapabilir
+        // URL'yi kayıt cevabında ekle, kullanıcıyı doğrulama mesajı sayfasına yönlendir
         const responseData = {
           ...userWithoutPassword,
           success: true,
-          redirectUrl: "/dashboard"
+          redirectUrl: "/verify-email?registered=true&email=" + encodeURIComponent(email)
         };
         
         console.log("Register response:", responseData);
@@ -211,6 +211,16 @@ export function setupAuth(app: Express) {
         return res.status(401).json({ 
           message: info?.message || "Giriş başarısız", 
           success: false 
+        });
+      }
+      
+      // E-posta doğrulaması kontrolü
+      if (!user.verified && user.provider === "local") {
+        return res.status(403).json({
+          message: "Lütfen hesabınızı doğrulamak için e-posta adresinize gönderilen bağlantıya tıklayın.",
+          needsVerification: true,
+          email: user.email,
+          success: false
         });
       }
       

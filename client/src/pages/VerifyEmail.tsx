@@ -22,12 +22,38 @@ export default function VerifyEmail() {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
 
+  const [userEmail, setUserEmail] = useState<string>("");
+  const [isNewRegistration, setIsNewRegistration] = useState<boolean>(false);
+  
   // URL'den parametreleri al
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const tokenParam = searchParams.get("token");
     const successParam = searchParams.get("success");
     const errorParam = searchParams.get("error");
+    const registeredParam = searchParams.get("registered");
+    const emailParam = searchParams.get("email");
+    
+    // E-posta parametresi varsa kaydet
+    if (emailParam) {
+      setUserEmail(emailParam);
+    }
+    
+    // Yeni kayıt durumunu kontrol et
+    if (registeredParam === "true") {
+      setIsNewRegistration(true);
+      
+      // Yeni kayıt mesajını göster, ancak token doğrulaması yapma
+      setVerificationStatus("loading");
+      setErrorMessage("");
+      
+      toast({
+        title: "Kayıt Başarılı!",
+        description: "Lütfen e-posta kutunuzu kontrol edin ve hesabınızı doğrulayın.",
+      });
+      
+      return;
+    }
     
     // Başarı parametresi varsa, doğrulama zaten başarılı
     if (successParam === "true") {
@@ -67,7 +93,8 @@ export default function VerifyEmail() {
     if (tokenParam) {
       setToken(tokenParam);
       verifyToken(tokenParam);
-    } else {
+    } else if (!registeredParam) {
+      // Eğer kayıt sayfasından yönlendirilmediyse ve token yoksa hata göster
       setVerificationStatus("error");
       setErrorMessage("Doğrulama token'ı bulunamadı.");
     }
