@@ -161,11 +161,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await verifyEmailToken(token);
       
       if (result.success) {
-        // Başarıyla doğrulandı - ana sayfaya yönlendir
-        res.redirect('/?verified=true');
+        // Başarıyla doğrulandı - doğrulama sayfasına başarı durumuyla yönlendir
+        res.redirect('/verify-email?success=true');
       } else {
-        // Doğrulama hatası - hata sayfasına yönlendir
-        res.redirect('/auth?error=verification_failed');
+        // Doğrulama hatası - doğrulama sayfasına hata durumuyla yönlendir
+        res.redirect('/verify-email?error=verification_failed');
       }
     } catch (error) {
       console.error("E-posta doğrulama hatası:", error);

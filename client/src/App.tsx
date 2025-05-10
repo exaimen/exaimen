@@ -12,6 +12,7 @@ import MoodTracker from "./pages/MoodTracker";
 import LandingPage from "./pages/landing-page";
 import AuthPage from "./pages/auth-page";
 import AuthTest from "./pages/auth-test";
+import VerifyEmail from "./pages/VerifyEmail";
 import { AppProvider } from "./context/AppContext";
 import { WebSocketProvider } from "./context/WebSocketContext";
 import { LanguageProvider } from "./context/LanguageContext";
@@ -68,6 +69,7 @@ function Router() {
         </React.Suspense>
       </Route>
       <Route path="/auth-test" component={AuthTest} />
+      <Route path="/verify-email" component={VerifyEmail} />
       
       {/* Root path - directly checks auth state and redirects as needed */}
       <Route path="/">

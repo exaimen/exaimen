@@ -22,11 +22,48 @@ export default function VerifyEmail() {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
 
-  // URL'den token parametresini al
+  // URL'den parametreleri al
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const tokenParam = searchParams.get("token");
+    const successParam = searchParams.get("success");
+    const errorParam = searchParams.get("error");
     
+    // Başarı parametresi varsa, doğrulama zaten başarılı
+    if (successParam === "true") {
+      setVerificationStatus("success");
+      
+      // Kullanıcı bilgilerini yeniden getir
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      
+      toast({
+        title: "Başarılı!",
+        description: "E-posta adresiniz başarıyla doğrulandı.",
+      });
+      
+      return;
+    }
+    
+    // Hata parametresi varsa, doğrulama başarısız
+    if (errorParam) {
+      setVerificationStatus("error");
+      
+      if (errorParam === "verification_failed") {
+        setErrorMessage("Doğrulama işlemi başarısız oldu. Token geçersiz veya süresi dolmuş olabilir.");
+      } else {
+        setErrorMessage("Doğrulama sırasında bir hata oluştu.");
+      }
+      
+      toast({
+        title: "Hata",
+        description: "E-posta doğrulanamadı.",
+        variant: "destructive",
+      });
+      
+      return;
+    }
+    
+    // Token parametresi varsa, doğrulamayı yap
     if (tokenParam) {
       setToken(tokenParam);
       verifyToken(tokenParam);
@@ -39,14 +76,14 @@ export default function VerifyEmail() {
   // Token'ı doğrula
   const verifyToken = async (token: string) => {
     try {
+      // Doğrulama isteği gönder
       const response = await fetch(`/api/verify-email?token=${token}`, {
         method: "GET",
         credentials: "include",
       });
 
-      if (response.redirected) {
-        // Başarılı olursa, sunucu yönlendiriyor olacak
-        // Ana sayfaya yönlendirileceksiniz
+      // API'den yanıt başarılı mı kontrol et
+      if (response.ok || response.redirected) {
         setVerificationStatus("success");
         
         // Kullanıcı bilgilerini yeniden getir
@@ -62,10 +99,17 @@ export default function VerifyEmail() {
           navigate("/");
         }, 3000);
       } else {
-        // Sunucudan hata yanıtı alındı
-        const data = await response.json();
-        setVerificationStatus("error");
-        setErrorMessage(data.message || "Doğrulama işlemi başarısız oldu.");
+        // Yanıt JSON formatında mı kontrol et
+        const contentType = response.headers.get("content-type");
+        
+        if (contentType && contentType.includes("application/json")) {
+          const data = await response.json();
+          setVerificationStatus("error");
+          setErrorMessage(data.message || "Doğrulama işlemi başarısız oldu.");
+        } else {
+          setVerificationStatus("error");
+          setErrorMessage("Doğrulama sırasında beklenmeyen bir hata oluştu.");
+        }
         
         toast({
           title: "Hata",
