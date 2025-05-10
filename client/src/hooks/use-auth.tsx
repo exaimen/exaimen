@@ -98,6 +98,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (response: any) => {
       console.log("Login success response:", response);
       
+      // Başarı kontrolü - sunucu tarafında verification check sonucu
+      if (!response.success) {
+        // E-posta doğrulaması gerekiyorsa
+        if (response.needsVerification) {
+          toast({
+            title: "Doğrulama gerekli",
+            description: "Lütfen hesabınızı doğrulamak için e-posta adresinize gönderilen bağlantıya tıklayın.",
+            variant: "destructive",
+            duration: 5000,
+          });
+          
+          // Verify email sayfasına yönlendir
+          window.location.replace(`/verify-email?email=${encodeURIComponent(response.email)}`);
+          return;
+        }
+        
+        // Diğer başarısız durumlar
+        toast({
+          title: "Giriş başarısız",
+          description: response.message || "Giriş sırasında bir hata oluştu.",
+          variant: "destructive",
+          duration: 5000,
+        });
+        return;
+      }
+      
+      // Başarılı giriş - normal akış
       // Extract user data
       const { redirectUrl, ...userData } = response;
       
@@ -165,9 +192,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
-      // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
-      console.log("ACİL YÖNLENDİRME: /dashboard");
-      window.location.replace("/dashboard");
+      // Sunucudan gelen yönlendirme URL'sine git (VerifyEmail sayfası veya Dashboard)
+      console.log("YÖNLENDİRME: " + (redirectUrl || "/dashboard"));
+      window.location.replace(redirectUrl || "/dashboard");
     },
     onError: (error: Error) => {
       toast({

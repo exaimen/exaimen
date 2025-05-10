@@ -6,7 +6,8 @@ import {
   ShieldCheck, 
   ShieldAlert, 
   Loader2, 
-  ArrowLeft 
+  ArrowLeft,
+  Mail
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -184,7 +185,32 @@ export default function VerifyEmail() {
         </CardHeader>
         
         <CardContent className="text-center">
-          {verificationStatus === "loading" && (
+          {isNewRegistration && (
+            <div className="space-y-4">
+              <div className="h-12 w-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
+                <Mail className="h-6 w-6" />
+              </div>
+              <h3 className="text-lg font-medium">Kayıt İşlemi Başarılı</h3>
+              <p>Hesabınız oluşturuldu ve e-posta adresinize bir doğrulama bağlantısı gönderildi.</p>
+              
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <p className="font-medium text-blue-800">Lütfen şu adrese gönderilen e-postayı kontrol edin:</p>
+                <p className="mt-1 font-bold text-blue-900">{userEmail}</p>
+                <p className="mt-3 text-sm text-blue-700">E-postadaki doğrulama bağlantısına tıkladıktan sonra hesabınıza erişebileceksiniz.</p>
+              </div>
+              
+              <div className="text-sm text-muted-foreground mt-4">
+                <p>E-postayı bulamıyor musunuz?</p>
+                <ul className="list-disc pl-5 text-left mt-2">
+                  <li>Spam veya Önemsiz klasörünü kontrol edin</li>
+                  <li>Birkaç dakika bekleyin, e-posta birazdan gelebilir</li>
+                  <li>Doğru e-posta adresini girdiğinizden emin olun</li>
+                </ul>
+              </div>
+            </div>
+          )}
+          
+          {!isNewRegistration && verificationStatus === "loading" && (
             <div className="flex flex-col items-center justify-center gap-4">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
               <p>E-posta adresiniz doğrulanıyor, lütfen bekleyin...</p>
@@ -202,7 +228,7 @@ export default function VerifyEmail() {
             </div>
           )}
           
-          {verificationStatus === "error" && (
+          {!isNewRegistration && verificationStatus === "error" && (
             <div className="space-y-4">
               <div className="h-12 w-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
                 <ShieldAlert className="h-6 w-6" />
