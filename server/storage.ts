@@ -203,9 +203,47 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0 ? result[0] : undefined;
   }
 
+  // Yeni kullanıcılar için varsayılan konuları oluştur
+  async createDefaultTopics(userId: number): Promise<void> {
+    console.log(`Kullanıcı ID=${userId} için varsayılan ana konular oluşturuluyor`);
+    
+    // Varsayılan ana konular ve renkler
+    const defaultTopics = [
+      { name: "Fizik", color: "#10B981" }, // Yeşil
+      { name: "Biyoloji", color: "#F97316" }, // Turuncu
+      { name: "Tarih", color: "#EF4444" }, // Kırmızı
+      { name: "Bilgisayar Bilimi", color: "#3B82F6" }, // Mavi
+      { name: "Matematik", color: "#8B5CF6" }, // Mor
+      { name: "Kimya", color: "#EC4899" }, // Pembe
+    ];
+    
+    try {
+      for (const topic of defaultTopics) {
+        // Her varsayılan konuyu oluştur
+        await this.createTopic({
+          name: topic.name,
+          color: topic.color,
+          userId: userId,
+          parentId: null,
+          path: topic.name,
+        });
+        
+        console.log(`"${topic.name}" konusu ${userId} kullanıcısı için oluşturuldu`);
+      }
+      console.log(`Tüm varsayılan konular ${userId} kullanıcısı için başarıyla oluşturuldu`);
+    } catch (error) {
+      console.error(`Varsayılan konuları oluştururken hata:`, error);
+    }
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values(insertUser).returning();
-    return result[0];
+    const newUser = result[0];
+    
+    // Yeni kullanıcıya varsayılan konuları ekle
+    await this.createDefaultTopics(newUser.id);
+    
+    return newUser;
   }
   
   async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {

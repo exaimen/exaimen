@@ -1,20 +1,37 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import PublicFlashcardCard from "@/components/PublicFlashcardCard";
 import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
-import { type Flashcard, type Post, type User } from "@shared/schema";
-import { Loader2, Search } from "lucide-react";
+import { type Flashcard, type Post, type User, type Topic } from "@shared/schema";
+import { Loader2, Search, ChevronRight, ChevronDown } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
+import { Badge } from "@/components/ui/badge"; 
+
+interface TopicNode {
+  id: number;
+  name: string;
+  color: string;
+  parentId: number | null;
+  path: string;
+  children: TopicNode[];
+}
 
 export default function Explore() {
-  const { topics, currentUser } = useAppContext();
+  const { topics: allTopics, currentUser } = useAppContext();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopicIds, setSelectedTopicIds] = useState<number[]>([]);
   const [activeTab, setActiveTab] = useState("posts");
+  const [expandedTopics, setExpandedTopics] = useState<number[]>([]);
+  const [organizedTopics, setOrganizedTopics] = useState<TopicNode[]>([]);
+  
+  // Sadece aktif kullanıcıya ait konuları al
+  const userTopics = currentUser 
+    ? allTopics.filter(topic => topic.userId === currentUser.id)
+    : [];
   
   // Tüm paylaşımları getir
   const { 
@@ -52,6 +69,64 @@ export default function Explore() {
     enabled: activeTab === "notes",
   });
   
+  // Konuları hiyerarşik olarak organize et
+  useEffect(() => {
+    if (userTopics.length === 0) return;
+    
+    const buildTopicTree = () => {
+      // Konuları ID'ye göre hızlı erişim için map oluştur
+      const topicMap = new Map<number, TopicNode>();
+      
+      // Tüm konuları önce düz bir listeye dönüştür
+      userTopics.forEach(topic => {
+        topicMap.set(topic.id, {
+          ...topic,
+          children: []
+        });
+      });
+      
+      // Kök düğümleri ve alt düğümleri organize et
+      const rootNodes: TopicNode[] = [];
+      
+      topicMap.forEach(topic => {
+        if (topic.parentId === null) {
+          // Bu bir ana konudur
+          rootNodes.push(topic);
+        } else {
+          // Bu bir alt konudur
+          const parent = topicMap.get(topic.parentId);
+          if (parent) {
+            parent.children.push(topic);
+          }
+        }
+      });
+      
+      // Konuları isimlerine göre alfabetik olarak sırala
+      const sortNodesByName = (nodes: TopicNode[]) => {
+        nodes.sort((a, b) => a.name.localeCompare(b.name));
+        nodes.forEach(node => {
+          if (node.children.length > 0) {
+            sortNodesByName(node.children);
+          }
+        });
+      };
+      
+      sortNodesByName(rootNodes);
+      return rootNodes;
+    };
+    
+    setOrganizedTopics(buildTopicTree());
+  }, [userTopics]);
+  
+  // Topic tıklama olayı - genişletme/daraltma
+  const toggleTopicExpansion = (topicId: number) => {
+    setExpandedTopics(prev => 
+      prev.includes(topicId)
+        ? prev.filter(id => id !== topicId)
+        : [...prev, topicId]
+    );
+  };
+  
   // Arama ve konu filtreleme için filtreleme
   const filteredFlashcards = useMemo(() => {
     return (publicFlashcards as Flashcard[]).filter(flashcard => {
@@ -86,6 +161,46 @@ export default function Explore() {
     );
   };
   
+  // Alt konuları da dahil olmak üzere tüm seçilen konuları hesapla
+  const getAllChildTopicIds = (topicId: number): number[] => {
+    const result: number[] = [topicId];
+    
+    const findChildren = (id: number) => {
+      userTopics.forEach(topic => {
+        if (topic.parentId === id) {
+          result.push(topic.id);
+          findChildren(topic.id);
+        }
+      });
+    };
+    
+    findChildren(topicId);
+    return result;
+  };
+  
+  // Toplu konu seçimi - bir ana konu seçildiğinde tüm alt konuları da seç
+  const toggleTopicWithChildren = (topicId: number) => {
+    const allIds = getAllChildTopicIds(topicId);
+    
+    if (selectedTopicIds.includes(topicId)) {
+      // Konu ve tüm alt konularını kaldır
+      setSelectedTopicIds(prev => 
+        prev.filter(id => !allIds.includes(id))
+      );
+    } else {
+      // Konu ve tüm alt konularını ekle
+      setSelectedTopicIds(prev => {
+        const newSelection = [...prev];
+        allIds.forEach(id => {
+          if (!newSelection.includes(id)) {
+            newSelection.push(id);
+          }
+        });
+        return newSelection;
+      });
+    }
+  };
+  
   return (
     <div className="animate-fadeIn">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -104,25 +219,79 @@ export default function Explore() {
         </div>
       </div>
 
-      {/* Konular */}
+      {/* Konular (Hiyerarşik gösterim) */}
       <div className="mb-8">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">Popüler Konular</h2>
-        <div className="flex flex-wrap gap-2">
-          {topics.map((topic) => (
-            <button
-              key={topic.id}
-              className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors`}
-              style={{
-                backgroundColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}10`,
-                color: selectedTopicIds.includes(topic.id) ? 'white' : topic.color,
-                borderColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}30`,
-              }}
-              onClick={() => toggleTopicSelection(topic.id)}
-            >
-              {topic.name}
-            </button>
-          ))}
-        </div>
+        <h2 className="text-lg font-medium text-gray-900 mb-4">Konular</h2>
+        
+        {organizedTopics.length === 0 ? (
+          <div className="text-gray-500 text-sm">Henüz konu bulunmuyor.</div>
+        ) : (
+          <div className="flex flex-col gap-2 pl-2">
+            {organizedTopics.map((topic) => (
+              <div key={topic.id} className="topic-tree">
+                {/* Ana Konu Başlığı */}
+                <div className="flex items-center mb-2">
+                  <button
+                    className="p-1 text-gray-500 hover:text-gray-900"
+                    onClick={() => toggleTopicExpansion(topic.id)}
+                  >
+                    {topic.children.length > 0 ? (
+                      expandedTopics.includes(topic.id) ? (
+                        <ChevronDown className="h-4 w-4" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4" />
+                      )
+                    ) : (
+                      <div className="w-4" />
+                    )}
+                  </button>
+                  
+                  <button
+                    className={`ml-1 px-4 py-2 rounded-full border text-sm font-medium transition-colors flex items-center`}
+                    style={{
+                      backgroundColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}10`,
+                      color: selectedTopicIds.includes(topic.id) ? 'white' : topic.color,
+                      borderColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}30`,
+                    }}
+                    onClick={() => toggleTopicWithChildren(topic.id)}
+                  >
+                    {topic.name}
+                    {topic.children.length > 0 && (
+                      <Badge 
+                        variant="secondary" 
+                        className="ml-2 text-xs" 
+                        style={{ backgroundColor: selectedTopicIds.includes(topic.id) ? 'rgba(255,255,255,0.2)' : `${topic.color}20` }}
+                      >
+                        {topic.children.length}
+                      </Badge>
+                    )}
+                  </button>
+                </div>
+                
+                {/* Alt Konular (genişletildiğinde göster) */}
+                {expandedTopics.includes(topic.id) && topic.children.length > 0 && (
+                  <div className="pl-8 mt-1 mb-2 space-y-2">
+                    {topic.children.map((child) => (
+                      <div key={child.id} className="flex items-center">
+                        <button
+                          className={`px-3 py-1 rounded-full border text-xs font-medium transition-colors`}
+                          style={{
+                            backgroundColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}10`,
+                            color: selectedTopicIds.includes(child.id) ? 'white' : child.color,
+                            borderColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}30`,
+                          }}
+                          onClick={() => toggleTopicSelection(child.id)}
+                        >
+                          {child.name}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Sekme İçerikleri */}
