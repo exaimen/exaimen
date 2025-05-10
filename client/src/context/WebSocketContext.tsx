@@ -34,8 +34,40 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       console.log('WebSocket mesaj alındı:', message);
       
       // Mesaj tipine göre işlem yap
-      if (message.type === 'post_created' || message.type === 'post_updated' || message.type === 'post_deleted') {
-        console.log('Gönderi bilgisi değişti, postları yeniliyorum!', message.type);
+      if (message.type === 'post_created') {
+        console.log('Yeni gönderi oluşturuldu!', message.payload);
+        
+        // Yeni oluşturulan gönderiyi direkt olarak mevcut verilere ekleyelim
+        // Böylece sayfa yenilemeden yeni gönderileri görebileceğiz
+        queryClient.setQueryData(['/api/posts'], (oldData: any) => {
+          // Eğer payload içinde user bilgisi yoksa, yenileme yapalım
+          if (!message.payload.user) {
+            console.log('Gönderi payload içinde user bilgisi yok, sadece sorgular yenileniyor');
+            // Sorgular yenilenecek
+            setTimeout(() => {
+              queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+            }, 100);
+            return oldData;
+          }
+          
+          // Yeni gönderiyi başa ekle (en yeni gönderi en üstte olmalı)
+          if (Array.isArray(oldData)) {
+            // Gönderi zaten varsa ekleme (aynı ID'ye sahip)
+            const postExists = oldData.some((post: any) => post.id === message.payload.id);
+            if (postExists) {
+              console.log('Bu gönderi zaten listede mevcut, ekleme yapılmadı');
+              return oldData;
+            }
+            
+            console.log('Gönderi başarıyla mevcut verilere eklendi!');
+            return [message.payload, ...oldData];
+          }
+          
+          return oldData;
+        });
+      }
+      else if (message.type === 'post_updated' || message.type === 'post_deleted') {
+        console.log('Gönderi güncellendi veya silindi, postları yeniliyorum!', message.type);
         // Gönderi verileri değişti, postları yenile
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
       }

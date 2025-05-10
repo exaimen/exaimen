@@ -1619,19 +1619,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
       }
       
-      const postData = insertPostSchema.parse(req.body);
+      // Base64 görsellerin boyutu çok büyük olabilir, bu yüzden standart gövde ayrıştırma limitlerini aşabilir
+      // Görsel işleme ve doğrulama
+      let postData;
+      
+      try {
+        postData = insertPostSchema.parse(req.body);
+      } catch (err) {
+        if (err instanceof z.ZodError) {
+          return res.status(400).json({ message: "Geçersiz gönderi verileri", errors: err.errors });
+        }
+        throw err;
+      }
       
       // Kullanıcı sadece kendi adına gönderi paylaşabilir
       if (postData.userId !== req.user.id) {
         return res.status(403).json({ message: "Başka bir kullanıcı adına gönderi paylaşamazsınız" });
       }
       
+      // Base64 görsel işleme
+      if (postData.imageUrl && postData.imageUrl.startsWith('data:image')) {
+        try {
+          console.log("Base64 resim algılandı, işleniyor...");
+          // Şu anda görsel doğrudan imageUrl'de saklanıyor (production'da URL olarak saklanacak)
+        } catch (err) {
+          console.error("Görsel işlenirken hata:", err);
+          return res.status(400).json({ message: "Görsel işlenirken bir hata oluştu" });
+        }
+      }
+      
+      // Gönderiyi oluştur
       const post = await storage.createPost(postData);
       
-      // WebSocket ile bildirim gönder
+      // WebSocket mesajında kullanıcı bilgilerini ekle
+      const postWithUser = {
+        ...post,
+        user: req.user
+      };
+      
+      // WebSocket ile bildirim gönder (kullanıcı bilgisi dahil)
       (wss as any).broadcast({ 
         type: 'post_created', 
-        payload: post 
+        payload: postWithUser 
       });
       
       res.status(201).json(post);
