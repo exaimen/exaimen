@@ -21,17 +21,26 @@ interface TopicNode {
 }
 
 export default function Explore() {
-  const { topics: allTopics, currentUser } = useAppContext();
+  const { topics: allTopics, currentUser, activeTopics } = useAppContext();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopicIds, setSelectedTopicIds] = useState<number[]>([]);
   const [activeTab, setActiveTab] = useState("posts");
   const [expandedTopics, setExpandedTopics] = useState<number[]>([]);
   const [organizedTopics, setOrganizedTopics] = useState<TopicNode[]>([]);
   
-  // Sadece aktif kullanıcıya ait konuları al
-  const userTopics = currentUser 
-    ? allTopics.filter(topic => topic.userId === currentUser.id)
-    : [];
+  // Kullanıcıya ait ve daha önce eklenmeyen veya silinmeyen konuları filtrele
+  const userTopics = useMemo(() => {
+    if (!currentUser) return [];
+    
+    // Aktif kullanıcıya ait konuları al
+    const userOwnedTopics = allTopics.filter(topic => topic.userId === currentUser.id);
+    
+    // Kullanıcının zaten eklediği konuların ID'lerini topla
+    const activeTopicIds = new Set(activeTopics.map(t => t.id));
+    
+    // Sadece zaten eklenmeyen veya silinmeyen konuları dahil et
+    return userOwnedTopics.filter(topic => !activeTopicIds.has(topic.id));
+  }, [currentUser, allTopics, activeTopics]);
   
   // Tüm paylaşımları getir
   const { 

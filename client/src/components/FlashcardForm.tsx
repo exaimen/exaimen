@@ -52,9 +52,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
     answerLink?: string
   } | null>(null);
   
-  // Reset form when flashcard prop changes
+  // Form açıldığında veya flashcard değiştiğinde çalışacak
   useEffect(() => {
     if (flashcard) {
+      // Mevcut kart düzenleniyorsa, verilerini doldur
       setTopicId(flashcard.topicId.toString());
       setQuestion(flashcard.question);
       setAnswer(flashcard.answer);
@@ -65,13 +66,29 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       setHasMedia(flashcard.hasMedia || false);
       setIsPublic(flashcard.isPublic);
     } else {
-      // If we're in a subfolder, preselect the current topic
+      // Yeni kart oluşturuluyorsa
       if (parentTopicStack.length > 0) {
+        // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
         const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-        setTopicId(currentParentId.toString());
+        
+        // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
+        const currentTopic = topics.find(t => 
+          t.id === currentParentId && 
+          t.userId === currentUser?.id
+        );
+        
+        if (currentTopic) {
+          console.log("Otomatik konu seçildi:", currentTopic.name);
+          setTopicId(currentParentId.toString());
+        } else {
+          // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
+          setTopicId("");
+        }
       } else {
         setTopicId("");
       }
+      
+      // Diğer form alanlarını temizle
       setQuestion("");
       setAnswer("");
       setQuestionImageUrl("");
@@ -81,8 +98,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       setHasMedia(false);
       setIsPublic(false);
     }
+    
+    // Önizlemeyi kapat
     setPreview(null);
-  }, [flashcard, isOpen, parentTopicStack]);
+  }, [flashcard, isOpen, parentTopicStack, topics, currentUser]);
   
   // Show preview
   const handlePreview = () => {
@@ -159,24 +178,43 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       console.log("Kart verisi gönderiliyor:", data);
       
       if (flashcard) {
-        // Update existing flashcard
+        // Mevcut flashcard'ı güncelle
         return apiRequest("PATCH", `/api/flashcards/${flashcard.id}`, data);
       } else {
-        // Create new flashcard
+        // Yeni flashcard oluştur
         return apiRequest("POST", "/api/flashcards", data);
       }
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
+      // Başarı mesajı göster
       toast({
         title: "Başarılı",
         description: flashcard 
-          ? "Flashcard başarıyla güncellendi!" 
-          : "Flashcard başarıyla oluşturuldu!",
+          ? "Kart başarıyla güncellendi!" 
+          : "Kart başarıyla oluşturuldu!",
       });
-      // Tek bir yenileme işlemi yap - birden fazla yenileme istemek performans sorunlarına neden olur
-      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       
-      // Form kapatılmadan önce içeriği temizle
+      // Performans optimizasyonu: 
+      // 1. Sunucu yanıtını direkt olarak önbelleğe ekle
+      if (!flashcard) {
+        // Yeni oluşturulan kartı alın (varsa)
+        response.json().then(newCard => {
+          // Mevcut verileri getir
+          const existingData = queryClient.getQueryData(["/api/flashcards"]) || [];
+          
+          // Yeni kartı listeye ekle ve önbelleği güncelle
+          queryClient.setQueryData(["/api/flashcards"], [newCard, ...(Array.isArray(existingData) ? existingData : [])]);
+        }).catch(err => {
+          console.error("Kart yanıtını ayrıştırırken hata:", err);
+          // Hata durumunda, listeyi tamamen yenile
+          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        });
+      } else {
+        // Güncelleme durumunda, listeyi tamamen yenile
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      }
+      
+      // Formu kapat ve temizle
       resetForm();
       onClose();
     },
