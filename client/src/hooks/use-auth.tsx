@@ -181,8 +181,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/logout");
-      return await response.json();
+      try {
+        // Önce API isteği gönder
+        const response = await apiRequest("POST", "/api/logout");
+        
+        // Yanıtı ayrıştırmaya çalış
+        try {
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            return await response.json();
+          }
+          
+          // JSON olmayan yanıt durumunda varsayılan değerleri döndür
+          return {
+            success: true,
+            message: "Çıkış başarılı",
+            redirectUrl: "/"
+          };
+        } catch (error) {
+          console.error("Logout response parse error:", error);
+          // JSON parse hatası durumunda varsayılan değerleri döndür
+          return {
+            success: true,
+            message: "Çıkış başarılı",
+            redirectUrl: "/"
+          };
+        }
+      } catch (error) {
+        console.error("Logout API error:", error);
+        // API isteği başarısız olsa bile çıkış işlemini client tarafında tamamla
+        return {
+          success: true,
+          message: "Çıkış başarılı (offline)",
+          redirectUrl: "/"
+        };
+      }
     },
     onSuccess: (data) => {
       // Clear the user from React Query cache
@@ -198,8 +231,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         duration: 3000,
       });
       
-      // Sunucudan gelen redirectUrl'i kullan (varsa)
-      const redirectUrl = data?.redirectUrl || "/auth";
+      // Sunucudan gelen redirectUrl'i kullan (varsa), yoksa ana sayfaya yönlendir
+      const redirectUrl = data?.redirectUrl || "/";
       
       // Tüm çerezleri temizle
       document.cookie.split(";").forEach((c) => {
@@ -208,18 +241,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
       });
       
-      // DOĞRUDAN YÖNLENDİRME - ANINDA VE KESİN
-      console.log(`ACİL YÖNLENDİRME: ${redirectUrl}`);
+      console.log(`Yönlendiriliyor: ${redirectUrl}`);
       
-      // Sayfayı tamamen yeniden yükle ve auth'a yönlendir
-      setTimeout(() => {
-        window.location.href = redirectUrl;
-        
-        // Eğer yönlendirme çalışmazsa, zorla sayfayı yenile
-        setTimeout(() => {
-          window.location.replace(redirectUrl);
-        }, 500);
-      }, 100);
+      // Ana sayfaya yönlendir - kullanıcının istediği gibi
+      window.location.href = redirectUrl;
     },
     onError: (error: Error) => {
       toast({
