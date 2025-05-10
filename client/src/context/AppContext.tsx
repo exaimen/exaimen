@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { type User, type Topic } from "@shared/schema";
+import { useWebSocket } from "./WebSocketContext";
 
 interface AppContextType {
   currentUser: User | null;
@@ -21,6 +22,7 @@ interface AppContextType {
   resetParentStack: () => void;
   studyMode: "notes" | "practice";
   setStudyMode: (mode: "notes" | "practice") => void;
+  updateUserData: (userData: Partial<User>) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -44,6 +46,9 @@ function AppProvider({ children }: { children: ReactNode }) {
   const [activeTopics, setActiveTopics] = useState<Topic[]>([]);
   const [parentTopicStack, setParentTopicStack] = useState<number[]>([]);
   const [studyMode, setStudyMode] = useState<"notes" | "practice">("notes");
+  
+  // WebSocket bağlantısına abone ol
+  const { lastMessage } = useWebSocket();
 
   // Add parent topic ID to stack
   const addToParentStack = (id: number) => {
@@ -81,6 +86,44 @@ function AppProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [topicsData, parentTopicStack]);
+  
+  // WebSocket mesajlarını dinle ve kullanıcı verilerini güncelle
+  useEffect(() => {
+    if (lastMessage && lastMessage.type === 'user_updated') {
+      const updatedUserData = lastMessage.payload;
+      
+      // Eğer güncellenen kullanıcı mevcut kullanıcı ise güncelle
+      if (currentUser && updatedUserData.id === currentUser.id) {
+        console.log("AppContext: WebSocket üzerinden kullanıcı verisi güncellendi", updatedUserData);
+        
+        // Mevcut kullanıcı verilerini güncelle (tüm objeyi değiştirmeden)
+        setCurrentUser(prevUser => {
+          if (!prevUser) return null;
+          const newUser = { ...prevUser, ...updatedUserData };
+          
+          // Ayrıca localStorage'ı da güncelle
+          localStorage.setItem('exaimen_user', JSON.stringify(newUser));
+          console.log("AppContext: localStorage kullanıcı verileri WebSocket sonrası güncellendi");
+          
+          return newUser;
+        });
+      }
+    }
+  }, [lastMessage, currentUser]);
+  
+  // Diğer bileşenlerden kullanıcı verilerini güncellemek için kullanılacak fonksiyon
+  const updateUserData = useCallback((userData: Partial<User>) => {
+    setCurrentUser(prevUser => {
+      if (!prevUser) return null;
+      
+      const newUser = { ...prevUser, ...userData };
+      // localStorage'ı güncelle
+      localStorage.setItem('exaimen_user', JSON.stringify(newUser));
+      console.log("AppContext: updateUserData ile localStorage güncellendi");
+      
+      return newUser;
+    });
+  }, []);
 
   // Oturum açıldığında kullanıcı verilerini localStorage'dan almak ve güncel tutmak
   useEffect(() => {
@@ -165,6 +208,7 @@ function AppProvider({ children }: { children: ReactNode }) {
         resetParentStack,
         studyMode,
         setStudyMode,
+        updateUserData,
       }}
     >
       {children}

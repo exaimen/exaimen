@@ -34,7 +34,21 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       console.log('WebSocket mesaj alındı:', message);
       
       // Mesaj tipine göre işlem yap
-      if (message.type === 'topic_deleted') {
+      if (message.type === 'post_created' || message.type === 'post_updated' || message.type === 'post_deleted') {
+        console.log('Gönderi bilgisi değişti, postları yeniliyorum!', message.type);
+        // Gönderi verileri değişti, postları yenile
+        queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      }
+      else if (message.type === 'content_liked') {
+        console.log('Beğeni olayı gerçekleşti:', message.payload);
+        // Beğeni olayı, ilgili içeriğin beğeni durumunu yenile
+        const { contentType, contentId } = message.payload;
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/is-liked`, { contentType, contentId }] 
+        });
+        queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      }
+      else if (message.type === 'topic_deleted') {
         console.log('Konu silindi, hemen yenile!', message.payload);
         
         // Topic silindi - UI'da hemen kaldıralım ve verilerimizi HEMEN yenileyelim
