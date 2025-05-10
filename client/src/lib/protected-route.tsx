@@ -45,11 +45,19 @@ export function ProtectedRoute({
     );
   }
 
-  // Eğer API'den isAuthenticated false VE localStorage'da kullanıcı yoksa, giriş sayfasına yönlendir
+  // Kullanıcı oturum açmamış mı kontrolü
   if (!isAuthenticated && !hasLocalStorageUser) {
     // ACİL YÖNLENDİRME KULLAN - window.location.replace
     console.log("Protected Route: Kullanıcı giriş yapmamış, ACİL YÖNLENDİRME: /auth");
     window.location.replace("/auth");
+    return null;
+  }
+  
+  // Kullanıcı doğrulanmamış ve giriş yapmış ve doğrulama sayfasında değil mi?
+  const isVerificationPage = window.location.pathname.includes('verify-email');
+  if (user && user.provider === 'local' && !user.verified && !isVerificationPage) {
+    console.log("Protected Route: Kullanıcı doğrulanmamış, ACİL YÖNLENDİRME: /verify-email");
+    window.location.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
     return null;
   }
 
