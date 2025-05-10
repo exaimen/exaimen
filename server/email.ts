@@ -1,8 +1,14 @@
 import nodemailer from 'nodemailer';
 import { randomBytes } from 'crypto';
 import { storage } from './storage';
+import sgMail from '@sendgrid/mail';
 
-// Nodemailer transporter oluştur
+// SendGrid API anahtarını ayarla
+if (process.env.SENDGRID_API_KEY) {
+  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+}
+
+// Nodemailer transporter oluştur (geliştirme ortamı için)
 let transporter: nodemailer.Transporter;
 
 // E-posta gönderimi için güvenli bir geliştirme ortamı sağlar
@@ -22,23 +28,27 @@ async function createDevTransporter() {
   });
 }
 
-// Gerçek SMTP sunucusu ayarları
-function createProductionTransporter() {
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: parseInt(process.env.SMTP_PORT || "587"),
-    secure: process.env.SMTP_SECURE === "true",
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASSWORD,
-    },
-  });
+// SendGrid e-posta servisini kullan (production modu)
+async function sendWithSendGrid(mailOptions: any): Promise<any> {
+  try {
+    const response = await sgMail.send({
+      to: mailOptions.to,
+      from: mailOptions.from || '"Exaimen" <noreply@exaimen.app>',
+      subject: mailOptions.subject,
+      text: mailOptions.text,
+      html: mailOptions.html,
+    });
+    
+    return response;
+  } catch (error) {
+    console.error('SendGrid gönderim hatası:', error);
+    throw error;
+  }
 }
 
 export async function initializeEmailService() {
-  if (process.env.NODE_ENV === 'production' && process.env.SMTP_HOST) {
-    transporter = createProductionTransporter();
-    console.log('E-posta servisi production modunda başlatıldı');
+  if (process.env.NODE_ENV === 'production' && process.env.SENDGRID_API_KEY) {
+    console.log('E-posta servisi production modunda başlatıldı (SendGrid)');
   } else {
     transporter = await createDevTransporter();
     console.log('E-posta servisi geliştirme modunda başlatıldı. E-postalar Ethereal.email üzerinde görüntülenebilir.');
@@ -53,10 +63,6 @@ export function generateVerificationToken(): string {
 // Doğrulama e-postası gönder
 export async function sendVerificationEmail(email: string, token: string, userId: number): Promise<{ success: boolean, previewUrl?: string }> {
   try {
-    if (!transporter) {
-      await initializeEmailService();
-    }
-    
     // Token için son kullanma tarihi oluştur (24 saat)
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 24);
@@ -64,12 +70,13 @@ export async function sendVerificationEmail(email: string, token: string, userId
     // Token'ı veritabanına kaydet
     await storage.updateUserVerificationToken(userId, token, expiresAt);
     
-    // Doğrulama URL'sini oluştur
-    const verifyUrl = `${process.env.APP_URL || 'http://localhost:5000'}/api/verify-email?token=${token}`;
+    // Doğrulama URL'sini oluştur - dinamik olarak uygulama URL'sini al
+    const frontendUrl = process.env.APP_URL || 'http://localhost:5000';
+    const verifyUrl = `${frontendUrl}/verify-email?token=${token}`;
     
     // E-posta içeriği
     const mailOptions = {
-      from: process.env.SMTP_FROM || '"Exaimen" <noreply@exaimen.app>',
+      from: process.env.EMAIL_FROM || '"Exaimen" <noreply@exaimen.app>',
       to: email,
       subject: 'Exaimen - E-posta Adresinizi Doğrulayın',
       text: `Merhaba!\n\nExaimen hesabınızı tamamlamak için lütfen e-posta adresinizi doğrulayın.\n\nDoğrulama Linki: ${verifyUrl}\n\nBu link 24 saat sonra geçerliliğini yitirecektir.\n\nTeşekkürler,\nExaimen Ekibi`,
@@ -87,16 +94,28 @@ export async function sendVerificationEmail(email: string, token: string, userId
       `,
     };
     
-    // E-postayı gönder
-    const info = await transporter.sendMail(mailOptions);
-    
-    // Geliştirme ortamında ethereal.email URL'sini döndür
     let previewUrl = undefined;
-    if (process.env.NODE_ENV !== 'production') {
+    
+    // Production ortamında SendGrid kullan, aksi takdirde Ethereal test hesabını kullan
+    if (process.env.NODE_ENV === 'production' && process.env.SENDGRID_API_KEY) {
+      // SendGrid ile e-posta gönder
+      await sendWithSendGrid(mailOptions);
+      console.log(`SendGrid ile doğrulama e-postası gönderildi: ${email}`);
+    } else {
+      // Geliştirme modunda test maili gönder
+      if (!transporter) {
+        await initializeEmailService();
+      }
+      
+      // E-postayı gönder
+      const info = await transporter.sendMail(mailOptions);
+      
+      // Geliştirme ortamında ethereal.email URL'sini döndür
       // @ts-ignore - nodemailer getTestMessageUrl tipini geçiyoruz
       const testUrl = nodemailer.getTestMessageUrl(info);
       if (testUrl && typeof testUrl === 'string') {
         previewUrl = testUrl;
+        console.log(`Doğrulama e-postası test ortamında gönderildi. Önizleme: ${previewUrl}`);
       }
     }
     
