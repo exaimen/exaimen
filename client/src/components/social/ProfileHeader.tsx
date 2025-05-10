@@ -207,20 +207,33 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     mutationFn: async () => {
       if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
       
+      // Önce localStorage'dan verileri temizle
+      localStorage.clear();
+      console.log("Hesap silme: localStorage tamamen temizlendi");
+      
+      // Tüm çerezleri temizle
+      document.cookie.split(";").forEach((c) => {
+        document.cookie = c
+          .replace(/^ +/, "")
+          .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
+      console.log("Hesap silme: Tüm çerezler temizlendi");
+      
       const response = await apiRequest("DELETE", `/api/users/${currentUser.id}`, {});
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       // Tüm verileri sıfırla
       queryClient.clear();
-      
-      // Kullanıcıyı giriş sayfasına yönlendir
-      navigate("/auth");
       
       toast({
         title: "Hesabınız silindi",
         description: "Hesabınız başarıyla silindi.",
       });
+      
+      // Kullanıcıyı ana sayfaya yönlendir (kullanıcı isteğine göre)
+      console.log("Hesap silme sonrası yönlendirme: /");
+      window.location.href = "/";
     },
     onError: (error: Error) => {
       toast({
