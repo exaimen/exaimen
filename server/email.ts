@@ -35,7 +35,7 @@ async function sendWithSendGrid(mailOptions: any): Promise<any> {
     
     const response = await sgMail.send({
       to: mailOptions.to,
-      from: mailOptions.from || '"Exaimen" <noreply@exaimen.app>',
+      from: mailOptions.from || 'test@example.com', // Doğrulanmış e-posta
       subject: mailOptions.subject,
       text: mailOptions.text,
       html: mailOptions.html,
@@ -91,7 +91,7 @@ export async function sendVerificationEmail(email: string, token: string, userId
     
     // E-posta içeriği
     const mailOptions = {
-      from: process.env.EMAIL_FROM || '"Exaimen" <noreply@exaimen.app>',
+      from: 'test@example.com', // SendGrid'de doğrulanmış bir e-posta adresi kullanın
       to: email,
       subject: 'Exaimen - E-posta Adresinizi Doğrulayın',
       text: `Merhaba!\n\nExaimen hesabınızı tamamlamak için lütfen e-posta adresinizi doğrulayın.\n\nDoğrulama Linki: ${verifyUrl}\n\nBu link 24 saat sonra geçerliliğini yitirecektir.\n\nTeşekkürler,\nExaimen Ekibi`,

@@ -163,17 +163,23 @@ export default function VerifyEmail() {
   const handleDevVerification = async () => {
     try {
       setIsLoadingDevToken(true);
+      console.log("Geliştirme doğrulama token'ı alınıyor...");
       
       // Geliştirme API'sinden token al
       const response = await fetch("/api/dev/verification-token");
       
+      console.log("Dev token yanıt:", response.status, response.statusText);
+      
       if (!response.ok) {
-        throw new Error("Token alınamadı");
+        const errorText = await response.text();
+        console.error("Dev token yanıt içeriği:", errorText);
+        throw new Error(`Token alınamadı: ${response.status} ${response.statusText}`);
       }
       
       const data = await response.json();
+      console.log("Dev token data:", data);
       
-      if (!data.token || !data.verifyUrl) {
+      if (!data.token) {
         throw new Error("Token bilgisi alınamadı");
       }
       
@@ -184,7 +190,13 @@ export default function VerifyEmail() {
       });
       
       // Doğrulama sayfasına yönlendir
-      window.location.href = `/api/verify-email?token=${data.token}`;
+      const verifyUrl = `/api/verify-email?token=${data.token}`;
+      console.log("Doğrulama URL'si:", verifyUrl);
+      
+      // 1 saniye bekle ve yönlendir
+      setTimeout(() => {
+        window.location.href = verifyUrl;
+      }, 1000);
     } catch (error) {
       console.error("Dev verification error:", error);
       toast({

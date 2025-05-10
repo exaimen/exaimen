@@ -38,6 +38,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes (/api/register, /api/login, /api/logout, /api/user)
   setupAuth(app);
   
+  // Önceki middleware kaldırıldı, doğrulama kontrolü client tarafında yapılacak
+  
   // Sosyal giriş API uç noktası
   app.post("/api/social-login", async (req: Request, res: Response) => {
     try {
