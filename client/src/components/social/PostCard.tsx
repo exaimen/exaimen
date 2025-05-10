@@ -183,7 +183,25 @@ export default function PostCard({ post }: PostCardProps) {
             <img 
               src={post.imageUrl} 
               alt="Post görseli" 
-              className="w-full object-cover max-h-96"
+              className="w-full object-contain max-h-96 bg-gray-50"
+              onError={(e) => {
+                // Görsel yüklenemezse hata mesajı göster
+                const target = e.target as HTMLImageElement;
+                console.error("Görsel yüklenemedi:", target.src);
+                target.onerror = null; // Sonsuz döngüye girmemek için
+                target.src = ""; // Boş görsel
+                target.alt = "Görsel yüklenemedi";
+                target.style.height = "100px"; 
+                target.style.display = "flex";
+                target.style.alignItems = "center";
+                target.style.justifyContent = "center";
+                target.style.backgroundColor = "#f5f5f5";
+                target.style.color = "#666";
+                target.style.fontSize = "14px";
+                target.style.padding = "20px";
+                target.style.textAlign = "center";
+                target.style.borderRadius = "4px";
+              }}
             />
           </div>
         )}
