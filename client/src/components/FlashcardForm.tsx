@@ -347,11 +347,13 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       </>
                     )}
                     
-                    {/* Tüm konuları listeleyelim */}
-                    {topics.map((topic) => (
-                      <SelectItem key={topic.id} value={topic.id.toString()}>
-                        {topic.path || topic.name}
-                      </SelectItem>
+                    {/* Sadece kullanıcıya ait aktif konuları listeleyelim */}
+                    {topics
+                      .filter(topic => topic.userId === currentUser?.id) // Sadece kullanıcının kendi konuları
+                      .map((topic) => (
+                        <SelectItem key={topic.id} value={topic.id.toString()}>
+                          {topic.path || topic.name}
+                        </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
