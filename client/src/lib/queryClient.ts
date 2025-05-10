@@ -15,9 +15,37 @@ export async function apiRequest(
   console.log(`API Request: ${method} ${url}`, data);
   
   try {
+    // Ensure we're sending the current user's authentication in the headers
+    const userData = localStorage.getItem('exaimen_user');
+    let authHeaders = {};
+    
+    if (userData) {
+      try {
+        const user = JSON.parse(userData);
+        // Add user ID as a query parameter for better authentication
+        if (user && user.id && !url.includes('userId=')) {
+          url = url.includes('?') 
+            ? `${url}&userId=${user.id}` 
+            : `${url}?userId=${user.id}`;
+        }
+        
+        // Log the parameters for debugging
+        console.log("API isteği parametreleri:", {
+          userId: user?.id,
+          topicId: new URLSearchParams(url.split('?')[1] || '').get('topicId'),
+          includeChildTopics: new URLSearchParams(url.split('?')[1] || '').get('includeChildTopics') === 'true'
+        });
+      } catch (e) {
+        console.error("Failed to parse user data from localStorage", e);
+      }
+    }
+    
     const res = await fetch(url, {
       method,
-      headers: data ? { "Content-Type": "application/json" } : {},
+      headers: {
+        ...(data ? { "Content-Type": "application/json" } : {}),
+        ...authHeaders
+      },
       body: data ? JSON.stringify(data) : undefined,
       credentials: "include",
     });

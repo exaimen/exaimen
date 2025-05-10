@@ -1736,10 +1736,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const limit = parseInt(req.query.limit as string) || 10;
       
       // Aktif kullanıcı sayısı az olabilir, bu yüzden tüm kullanıcıları getirelim
-      let featuredUsers = await storage.getUsers(limit);
+      // Kullanıcıları ID'sine göre getir
+      let featuredUsers = [];
+      const allUsers = await db.select().from(users).limit(limit);
       
       // Kullanıcıların takipçi ve kart sayılarını ekle
-      const usersWithStats = await Promise.all(featuredUsers.map(async (user) => {
+      const usersWithStats = await Promise.all(allUsers.map(async (user) => {
         // Her kullanıcı için bazı istatistikler ekleyebiliriz
         // Örneğin: kart sayısı, takipçi sayısı, vb.
         const followers = await storage.getFollowers(user.id);
