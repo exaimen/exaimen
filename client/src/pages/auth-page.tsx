@@ -123,6 +123,8 @@ export default function AuthPage() {
     // EKLEME: Kullanıcı oluşturulduktan sonra ülke-kullanıcı ilişkisini kaydetme
     // /api/user-countries endpointi oluşturulacak
   };
+  
+  // Bu satır ve aşağısında yapılan değişiklikler kaldırıldı
 
   const containerVariants = {
     hidden: { opacity: 0 },

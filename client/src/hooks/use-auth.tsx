@@ -338,6 +338,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   // Sosyal giriş fonksiyonu (Google ve Apple için)
   const socialLogin = async (provider: string) => {
+    // Apple ile giriş henüz aktif değil, bilgilendirme göster
+    if (provider.toLowerCase() === "apple") {
+      toast({
+        title: "Apple Giriş Desteği",
+        description: "Apple ile giriş şu anda yapılandırılıyor ve yakında aktif olacak.",
+        variant: "default"
+      });
+      return;
+    }
+
     toast({
       title: "Sosyal giriş",
       description: `${provider} ile giriş bağlantısı kurulmaya çalışılıyor...`,
@@ -349,7 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
       
       // Hangi sosyal giriş yöntemini kullanacağımızı kontrol et
-      if (["google", "apple"].includes(provider.toLowerCase())) {
+      if (provider.toLowerCase() === "google") {
         try {
           // Seçilen sağlayıcı için Firebase entegrasyonu kullanıyoruz
           console.log(`${provider} girişi için Firebase entegrasyonu kullanılıyor`);
