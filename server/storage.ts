@@ -766,10 +766,44 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(notes.createdAt));
   }
   
-  async getNotesByTopic(topicId: number): Promise<Note[]> {
-    return await db.select().from(notes)
+  async getNotesByTopic(topicId: number, includeChildTopics: boolean = false): Promise<Note[]> {
+    // Get notes directly in this topic only
+    const directNotes = await db.select().from(notes)
       .where(eq(notes.topicId, topicId))
       .orderBy(desc(notes.createdAt));
+
+    // If we don't need child topics' notes, return just the direct ones
+    if (!includeChildTopics) {
+      return directNotes;
+    }
+    
+    // Otherwise, find all child topics (recursively)
+    const childTopics = await this.getAllChildTopics(topicId);
+    
+    // If no child topics, just return the direct notes
+    if (childTopics.length === 0) {
+      return directNotes;
+    }
+    
+    // Get notes from all child topics
+    const childTopicIds = childTopics.map(t => t.id);
+    
+    // Process child topic notes if there are any
+    let childNotes: Note[] = [];
+    if (childTopicIds.length > 0) {
+      // Get notes for each child topic
+      for (const childId of childTopicIds) {
+        const childTopicNotes = await db.select().from(notes)
+          .where(eq(notes.topicId, childId));
+        childNotes = [...childNotes, ...childTopicNotes];
+      }
+    }
+    
+    // Combine direct notes and child notes, sort by creation date (newest first)
+    const allNotes = [...directNotes, ...childNotes];
+    return allNotes.sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
   }
   
   async getPublicNotes(): Promise<Note[]> {

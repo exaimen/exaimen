@@ -1059,13 +1059,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
       const publicOnly = req.query.public === 'true';
+      const includeChildTopics = req.query.includeChildTopics === 'true';
+      
+      console.log(`Notes request params: userId=${userId}, topicId=${topicId}, public=${publicOnly}, includeChildTopics=${includeChildTopics}`);
       
       let notes;
       
       if (publicOnly) {
         notes = await storage.getPublicNotes();
       } else if (topicId) {
-        notes = await storage.getNotesByTopic(topicId);
+        notes = await storage.getNotesByTopic(topicId, includeChildTopics);
       } else if (userId) {
         // Kullanıcının kendi notlarını getir
         notes = await storage.getNotes(userId);
