@@ -283,6 +283,9 @@ export default function Explore() {
                     </div>
                     <div className="ml-2">
                       <h3 className="font-medium text-gray-900 truncate max-w-[120px]">{topic.name}</h3>
+                      <div className="mt-1 text-xs text-gray-500 truncate max-w-[150px]">
+                        {topic.path || `Ana Konular/${topic.name}`}
+                      </div>
                     </div>
                   </div>
                   
@@ -331,7 +334,10 @@ export default function Explore() {
                         style={{ backgroundColor: topic.color }}
                       />
                       <div className="text-sm font-medium text-gray-700">
-                        {topic.name} Alt Konuları:
+                        <span>{topic.name}</span>
+                        <span className="ml-2 text-xs text-gray-500">
+                          ({topic.path || `Ana Konular/${topic.name}`})
+                        </span>
                       </div>
                     </div>
                     <div className="pl-8 mt-1 mb-2 space-y-2">
@@ -372,21 +378,26 @@ export default function Explore() {
                           {expandedTopics.includes(child.id) && child.children.length > 0 && (
                             <div className="pl-6 border-l border-gray-200 ml-3 mt-2 space-y-2">
                               {child.children.map(subChild => (
-                                <div key={subChild.id} className="flex items-center">
+                                <div key={subChild.id} className="flex items-start">
                                   <div 
-                                    className="h-2 w-2 rounded-full mr-2"
+                                    className="h-2 w-2 rounded-full mr-2 mt-1.5"
                                     style={{ backgroundColor: subChild.color }}
                                   />
-                                  <button
-                                    className={`px-2 py-1 text-xs font-medium transition-colors border-b`}
-                                    style={{
-                                      borderColor: selectedTopicIds.includes(subChild.id) ? subChild.color : 'transparent',
-                                      color: selectedTopicIds.includes(subChild.id) ? subChild.color : 'inherit',
-                                    }}
-                                    onClick={() => toggleTopicSelection(subChild.id)}
-                                  >
-                                    {subChild.name}
-                                  </button>
+                                  <div className="flex flex-col">
+                                    <button
+                                      className={`px-2 py-1 text-xs font-medium transition-colors border-b`}
+                                      style={{
+                                        borderColor: selectedTopicIds.includes(subChild.id) ? subChild.color : 'transparent',
+                                        color: selectedTopicIds.includes(subChild.id) ? subChild.color : 'inherit',
+                                      }}
+                                      onClick={() => toggleTopicSelection(subChild.id)}
+                                    >
+                                      {subChild.name}
+                                    </button>
+                                    <span className="text-[10px] text-gray-400 ml-1 mt-0.5 max-w-[180px] truncate">
+                                      {subChild.path}
+                                    </span>
+                                  </div>
                                   
                                   {/* 3. seviye genişletme düğmesi */}
                                   {subChild.children.length > 0 && (
@@ -409,21 +420,28 @@ export default function Explore() {
                                   {expandedTopics.includes(subChild.id) && subChild.children.length > 0 && (
                                     <div className="pl-4 border-l border-dotted border-gray-200 ml-2 mt-1 mb-1">
                                       {subChild.children.map(grandChild => (
-                                        <div key={grandChild.id} className="flex items-center py-1">
-                                          <div 
-                                            className="h-1 w-1 rounded-full mr-1"
-                                            style={{ backgroundColor: grandChild.color }}
-                                          />
-                                          <button
-                                            className={`px-1 text-xs transition-colors`}
-                                            style={{
-                                              color: selectedTopicIds.includes(grandChild.id) ? grandChild.color : 'inherit',
-                                              fontWeight: selectedTopicIds.includes(grandChild.id) ? 'bold' : 'normal',
-                                            }}
-                                            onClick={() => toggleTopicSelection(grandChild.id)}
-                                          >
-                                            {grandChild.name}
-                                          </button>
+                                        <div key={grandChild.id} className="flex flex-col py-1">
+                                          <div className="flex items-center">
+                                            <div 
+                                              className="h-1 w-1 rounded-full mr-1 mt-1"
+                                              style={{ backgroundColor: grandChild.color }}
+                                            />
+                                            <button
+                                              className={`px-1 text-xs transition-colors`}
+                                              style={{
+                                                color: selectedTopicIds.includes(grandChild.id) ? grandChild.color : 'inherit',
+                                                fontWeight: selectedTopicIds.includes(grandChild.id) ? 'bold' : 'normal',
+                                              }}
+                                              onClick={() => toggleTopicSelection(grandChild.id)}
+                                            >
+                                              {grandChild.name}
+                                            </button>
+                                          </div>
+                                          {grandChild.path && (
+                                            <div className="text-[9px] text-gray-400 ml-2 mt-0.5 max-w-[150px] truncate">
+                                              {grandChild.path}
+                                            </div>
+                                          )}
                                         </div>
                                       ))}
                                     </div>
@@ -530,7 +548,7 @@ export default function Explore() {
                 <div key={i} className="bg-gray-50 animate-pulse rounded-lg h-24"></div>
               ))
             ) : featuredUsers.length > 0 ? (
-              (featuredUsers as User[]).map((user) => (
+              featuredUsers.map((user) => (
                 <div key={user.id} className="flex items-start p-4 rounded-lg border bg-background">
                   <Avatar className="mr-4 h-12 w-12">
                     <AvatarImage src={user.avatarUrl || ""} alt={user.displayName || user.username || "Kullanıcı"} />
