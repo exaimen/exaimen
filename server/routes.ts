@@ -1375,9 +1375,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
       
-      // Kullanıcı giriş yapmışsa, kendi ve takip ettiği kullanıcıların gönderilerini getir
-      // Giriş yapmamışsa, tüm genel gönderileri getir
-      const posts = await storage.getPosts(userId);
+      let posts;
+      // Profil sayfasından bir kullanıcıya ait gönderiler isteniyorsa
+      if (userId) {
+        console.log(`GET /api/posts: Kullanıcı ID=${userId} için gönderiler getiriliyor`);
+        // Bu durumda sadece belirtilen kullanıcının gönderilerini getir
+        posts = await storage.getPostsByUser(userId);
+      } else if (req.isAuthenticated()) {
+        // Kullanıcı giriş yapmışsa ve spesifik bir kullanıcı belirtilmemişse,
+        // ana sayfada gösterilecek gönderileri getir (kendi ve takip ettikleri)
+        console.log(`GET /api/posts: Oturum açmış kullanıcı (ID=${req.user.id}) için genel gönderiler getiriliyor`);
+        posts = await storage.getPosts(req.user.id);
+      } else {
+        // Kullanıcı giriş yapmamışsa, yalnızca popüler gönderileri getir
+        console.log(`GET /api/posts: Giriş yapmamış kullanıcı için popüler gönderiler getiriliyor`);
+        posts = await storage.getPosts(undefined);
+      }
       
       // Gönderi sahiplerinin kullanıcı bilgilerini ekle
       const postsWithUsers = await Promise.all(posts.map(async (post) => {
@@ -1393,6 +1406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }));
       
+      console.log(`GET /api/posts: ${postsWithUsers.length} gönderi başarıyla getirildi`);
       res.json(postsWithUsers || []);
     } catch (error) {
       console.error("Gönderileri getirme hatası:", error);
