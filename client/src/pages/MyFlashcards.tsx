@@ -102,7 +102,7 @@ export default function MyFlashcards() {
   const requestParams = {
     userId: currentUser?.id,
     topicId: currentParentId, // Eğer bir konu seçilmişse, o konuya ait kartları getir
-    includeChildTopics: false // Sadece seçili konuya doğrudan ait kartları getir, alt konulardaki kartları getirme
+    includeChildTopics: true // Ana konuyla birlikte alt konulardaki kartları da getir
   };
   
   // Debug için API parametrelerini göster
