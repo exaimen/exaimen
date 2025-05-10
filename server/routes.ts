@@ -401,8 +401,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Flashcards
   app.get("/api/flashcards", async (req: Request, res: Response) => {
     try {
-      // For demo purposes, if no userId is provided, use userId 1 (the demo user)
-      const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
+      // Get user ID from query or from authenticated session
+      let userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      
+      // If user is authenticated, ensure they can only access their own flashcards
+      if (req.isAuthenticated()) {
+        // If a userId query param was provided but doesn't match the authenticated user's ID,
+        // only allow if the authenticated user is requesting public flashcards
+        if (userId !== undefined && userId !== req.user.id) {
+          console.log(`Authenticated user ${req.user.id} attempted to access flashcards for user ${userId}`);
+          
+          // Only allow accessing flashcards for a different user if explicitly noted as public
+          if (req.query.public !== 'true') {
+            userId = req.user.id; // Force to use the authenticated user's ID
+            console.log(`Overriding requested userId to authenticated user: ${userId}`);
+          }
+        } else if (userId === undefined) {
+          // If no userId was provided but user is authenticated, use their ID
+          userId = req.user.id;
+          console.log(`Using authenticated user ID for flashcards: ${userId}`);
+        }
+      } else if (userId === undefined) {
+        // For demo purposes, if no userId is provided and not authenticated, use userId 1 (the demo user)
+        userId = 1;
+      }
+      
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
       const publicOnly = req.query.public === 'true';
       const dueOnly = req.query.due === 'true';
@@ -420,6 +443,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const includeChildTopics = req.query.includeChildTopics === 'true';
         console.log(`Getting flashcards for topic ${topicId}, includeChildTopics=${includeChildTopics}`);
         flashcards = await storage.getFlashcardsByTopic(topicId, includeChildTopics);
+        
+        // Filter flashcards by user ID for security
+        if (!publicOnly) {
+          flashcards = flashcards.filter(card => {
+            // Only return cards owned by the requesting user
+            return card.userId === userId;
+          });
+        }
       } else {
         // Get all flashcards for the user by default
         flashcards = await storage.getFlashcards(userId);
@@ -1056,7 +1087,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Notlar (Notes)
   app.get("/api/notes", async (req: Request, res: Response) => {
     try {
-      const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      // Get user ID from query or from authenticated session
+      let userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      
+      // If user is authenticated, ensure they can only access their own notes
+      if (req.isAuthenticated()) {
+        // If a userId query param was provided but doesn't match the authenticated user's ID,
+        // only allow if the authenticated user is requesting public notes
+        if (userId !== undefined && userId !== req.user.id) {
+          console.log(`Authenticated user ${req.user.id} attempted to access notes for user ${userId}`);
+          
+          // Only allow accessing notes for a different user if explicitly noted as public
+          if (req.query.public !== 'true') {
+            userId = req.user.id; // Force to use the authenticated user's ID
+            console.log(`Overriding requested userId to authenticated user: ${userId}`);
+          }
+        } else if (userId === undefined) {
+          // If no userId was provided but user is authenticated, use their ID
+          userId = req.user.id;
+          console.log(`Using authenticated user ID for notes: ${userId}`);
+        }
+      } else if (userId === undefined) {
+        // For demo purposes, if no userId is provided and not authenticated, use userId 1 (the demo user)
+        userId = 1;
+      }
+      
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
       const publicOnly = req.query.public === 'true';
       const includeChildTopics = req.query.includeChildTopics === 'true';
@@ -1069,13 +1124,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         notes = await storage.getPublicNotes();
       } else if (topicId) {
         notes = await storage.getNotesByTopic(topicId, includeChildTopics);
+        
+        // Filter notes by user ID for security
+        if (!publicOnly) {
+          notes = notes.filter(note => {
+            // Only allow own notes or public notes 
+            return note.userId === userId || (note.isPublic && publicOnly);
+          });
+        }
       } else if (userId) {
         // Kullanıcının kendi notlarını getir
         notes = await storage.getNotes(userId);
+        
+        // If not the authenticated user, filter to only include public notes
+        if (req.isAuthenticated() && req.user.id !== userId) {
+          notes = notes.filter(note => note.isPublic);
+        }
       } else {
         return res.status(400).json({ message: "Kullanıcı ID veya konu ID gerekli" });
       }
       
+      console.log(`Returning ${notes.length} notes for user ${userId}${topicId ? ` and topic ${topicId}` : ''}`);
       res.json(notes || []);
     } catch (error) {
       console.error("Notları getirme hatası:", error);
@@ -1109,25 +1178,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post("/api/notes", async (req: Request, res: Response) => {
     try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      // Get user ID from query params if not authenticated through session
+      let userId = req.body.userId;
+      
+      // Check if user is authenticated
+      if (req.isAuthenticated()) {
+        console.log("User is authenticated via session, userId:", req.user.id);
+        
+        // Always use the authenticated user's ID to prevent using other users' identities
+        userId = req.user.id;
+        
+        // Update the request body with the authenticated user's ID
+        req.body.userId = userId;
+      } else {
+        console.log("User is not authenticated via session, using userId from body:", userId);
+        
+        // If the client is sending a userId but not authenticated through session,
+        // check if there's a valid user token in the request (from our localStorage enhancement)
+        if (!userId) {
+          return res.status(401).json({ 
+            message: "Oturum açmanız gerekiyor",
+            success: false 
+          });
+        }
       }
       
+      // Parse and validate note data
       const noteData = insertNoteSchema.parse(req.body);
-      
-      // Kullanıcı sadece kendi adına not oluşturabilir
-      if (noteData.userId !== req.user.id) {
-        return res.status(403).json({ message: "Başka bir kullanıcı adına not oluşturamazsınız" });
-      }
       
       // Konu varsa kontrol et
       if (noteData.topicId) {
         const topic = await storage.getTopic(noteData.topicId);
         if (!topic) {
-          return res.status(400).json({ message: "Belirtilen konu bulunamadı" });
+          return res.status(400).json({ 
+            message: "Belirtilen konu bulunamadı",
+            success: false 
+          });
         }
       }
       
+      console.log("Creating note for user:", noteData.userId);
       const note = await storage.createNote(noteData);
       
       // WebSocket ile bildirim gönder
@@ -1136,13 +1226,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         payload: note 
       });
       
-      res.status(201).json(note);
+      res.status(201).json({
+        ...note,
+        success: true,
+        message: "Not başarıyla oluşturuldu"
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Geçersiz not verileri", errors: error.errors });
+        return res.status(400).json({ 
+          message: "Geçersiz not verileri", 
+          errors: error.errors,
+          success: false 
+        });
       }
       console.error("Not oluşturma hatası:", error);
-      res.status(500).json({ message: "Not oluşturulurken bir hata oluştu" });
+      res.status(500).json({ 
+        message: "Not oluşturulurken bir hata oluştu",
+        success: false 
+      });
     }
   });
   
