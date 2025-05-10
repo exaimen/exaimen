@@ -316,7 +316,7 @@ export default function VerifyEmail() {
           <div className="flex justify-center gap-3">
             <Button 
               variant="default" 
-              onClick={() => navigate("/")}
+              onClick={() => window.location.href = "/"}
             >
               Ana Sayfaya Dön
             </Button>
@@ -324,7 +324,7 @@ export default function VerifyEmail() {
             {verificationStatus === "error" && (
               <Button 
                 variant="outline" 
-                onClick={() => navigate("/profile/settings")}
+                onClick={() => window.location.href = "/profile/settings"}
               >
                 Profil Ayarlarına Git
               </Button>
