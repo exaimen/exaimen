@@ -692,55 +692,108 @@ export default function MyFlashcards() {
             )}
           </div>
           
-          {/* Topics grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-            {activeTopics.map((topic) => (
-              <div 
-                key={topic.id}
-                className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
-              >
-                <div 
-                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-gray-500 hover:text-red-500"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteTopic(topic);
-                    }}
-                  >
-                    <i className="ri-delete-bin-line"></i>
-                  </Button>
-                </div>
-                <div 
-                  className="flex items-center gap-2"
-                  onClick={() => handleOpenTopic(topic)}
-                >
-                  <div 
-                    className="h-10 w-10 rounded-md flex items-center justify-center"
-                    style={{ backgroundColor: `${topic.color}` }}
-                  >
-                    <i className="ri-folder-fill text-white text-xl"></i>
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-gray-900">{topic.name}</h3>
-                    <p className="text-sm text-gray-500">
-                      {flashcards.filter(f => f.topicId === topic.id).length} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Toplam {flashcards.filter(f => 
-                        topics.filter(t => t.parentId === topic.id || t.id === topic.id)
-                          .map(t => t.id)
-                          .includes(f.topicId)
-                      ).length} kart (alt konularla)
-                    </p>
-                  </div>
-                </div>
+          {/* Ana konular & Alt konular - Ana sayfa */}
+          {parentTopicStack.length === 0 ? (
+            // Ana konular - ana sayfada yatay görünüm
+            <div className="mb-8">
+              <h3 className="text-lg font-semibold mb-4">Ana Konular</h3>
+              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4">
+                {activeTopics
+                  .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
+                  .map((topic) => (
+                    <div 
+                      key={topic.id}
+                      className="group relative bg-white min-w-[180px] max-w-[240px] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+                    >
+                      <div 
+                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-gray-500 hover:text-red-500"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteTopic(topic);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line"></i>
+                        </Button>
+                      </div>
+                      <div 
+                        className="flex items-center gap-2"
+                        onClick={() => handleOpenTopic(topic)}
+                      >
+                        <div 
+                          className="h-10 w-10 rounded-md flex items-center justify-center"
+                          style={{ backgroundColor: `${topic.color}` }}
+                        >
+                          <i className="ri-folder-fill text-white text-xl"></i>
+                        </div>
+                        <div>
+                          <h3 className="font-medium text-gray-900">{topic.name}</h3>
+                          <p className="text-sm text-gray-500">
+                            {flashcards.filter(f => f.topicId === topic.id).length} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ) : (
+            // Alt konular - hiyerarşik görünüm
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+              {activeTopics
+                .filter(topic => topic.userId === currentUser?.id)
+                .map((topic) => (
+                  <div 
+                    key={topic.id}
+                    className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+                  >
+                    <div 
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-gray-500 hover:text-red-500"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteTopic(topic);
+                        }}
+                      >
+                        <i className="ri-delete-bin-line"></i>
+                      </Button>
+                    </div>
+                    <div 
+                      className="flex items-center gap-2"
+                      onClick={() => handleOpenTopic(topic)}
+                    >
+                      <div 
+                        className="h-10 w-10 rounded-md flex items-center justify-center"
+                        style={{ backgroundColor: `${topic.color}` }}
+                      >
+                        <i className="ri-folder-fill text-white text-xl"></i>
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-gray-900">{topic.name}</h3>
+                        <p className="text-sm text-gray-500">
+                          {flashcards.filter(f => f.topicId === topic.id).length} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          Toplam {flashcards.filter(f => 
+                            topics.filter(t => t.parentId === topic.id || t.id === topic.id)
+                              .map(t => t.id)
+                              .includes(f.topicId)
+                          ).length} kart (alt konularla)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
 
           <Separator className="my-6" />
           
