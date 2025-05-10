@@ -26,6 +26,7 @@ export interface IStorage {
   getUserByProviderId(provider: string, providerId: string): Promise<User | undefined>;
   getUserByVerificationToken(token: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
   updateUserVerificationToken(userId: number, token: string, expiresAt: Date): Promise<boolean>;
   updateUserVerificationStatus(userId: number, verified: boolean): Promise<boolean>;
   clearUserVerificationToken(userId: number): Promise<boolean>;
@@ -205,6 +206,23 @@ export class DatabaseStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values(insertUser).returning();
     return result[0];
+  }
+  
+  async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
+    try {
+      // Password alanını gizle, güncelleme için özel bir endpoint kullanılmalı
+      const { password, ...updatableFields } = userData;
+      
+      const result = await db.update(users)
+        .set(updatableFields)
+        .where(eq(users.id, id))
+        .returning();
+      
+      return result.length > 0 ? result[0] : undefined;
+    } catch (error) {
+      console.error("Error updating user:", error);
+      return undefined;
+    }
   }
   
   async updateUserVerificationToken(userId: number, token: string, expiresAt: Date): Promise<boolean> {

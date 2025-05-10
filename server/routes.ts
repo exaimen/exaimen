@@ -242,6 +242,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to get user" });
     }
   });
+  
+  app.patch("/api/users/:id", async (req: Request, res: Response) => {
+    try {
+      // Oturum kontrolü yap
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+      
+      const userId = parseInt(req.params.id);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+      
+      // Kendi profilini güncelleyebilir
+      if (req.user.id !== userId) {
+        return res.status(403).json({ message: "Bu kullanıcıyı güncelleme yetkiniz yok" });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "Kullanıcı bulunamadı" });
+      }
+      
+      // Güvenlik kontrolü - şifre, e-posta gibi hassas bilgilerin bu endpoint üzerinden değiştirilmesi engelleniyor
+      const { password, email, verificationToken, verificationTokenExpires, verified, ...allowedUpdates } = req.body;
+      
+      // Profil bilgilerini güncelle
+      const updatedUser = await storage.updateUser(userId, allowedUpdates);
+      
+      if (!updatedUser) {
+        return res.status(500).json({ message: "Kullanıcı güncellenirken bir hata oluştu" });
+      }
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'user_updated', 
+        payload: {
+          id: updatedUser.id,
+          username: updatedUser.username,
+          displayName: updatedUser.displayName,
+          avatarUrl: updatedUser.avatarUrl
+        }
+      });
+      
+      // HTML olarak yanıt ver (JSON yanıtıyla ilgili sorun yaşandığı için)
+      res.send(`<!DOCTYPE html><html><body><pre>Kullanıcı başarıyla güncellendi</pre></body></html>`);
+    } catch (error) {
+      console.error("Kullanıcı güncelleme hatası:", error);
+      res.status(500).json({ message: "Kullanıcı güncellenirken bir hata oluştu" });
+    }
+  });
 
   // Topics
   app.get("/api/topics", async (req: Request, res: Response) => {
