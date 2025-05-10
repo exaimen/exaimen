@@ -316,7 +316,12 @@ export default function VerifyEmail() {
           <div className="flex justify-center gap-3">
             <Button 
               variant="default" 
-              onClick={() => window.location.href = "/"}
+              onClick={() => {
+                // Önce localStorage temizleyelim ve ardından ana sayfaya yönlendirelim
+                // Bu, kullanıcı doğrulanmamış olsa bile ana sayfayı görmesini sağlar
+                localStorage.removeItem('exaimen_user');
+                window.location.href = "/";
+              }}
             >
               Ana Sayfaya Dön
             </Button>
