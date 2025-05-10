@@ -28,19 +28,19 @@ export default function Explore() {
   const [expandedTopics, setExpandedTopics] = useState<number[]>([]);
   const [organizedTopics, setOrganizedTopics] = useState<TopicNode[]>([]);
   
-  // Kullanıcıya ait ve daha önce eklenmeyen veya silinmeyen konuları filtrele
+  // Kullanıcıya ait ve görüntülenmeyen konuları filtrele
   const userTopics = useMemo(() => {
     if (!currentUser) return [];
     
-    // Aktif kullanıcıya ait konuları al
-    const userOwnedTopics = allTopics.filter(topic => topic.userId === currentUser.id);
+    // Tüm kullanıcıya ait konuları al
+    const availableTopics = allTopics.filter(topic => topic.userId === currentUser.id);
     
-    // Kullanıcının zaten eklediği konuların ID'lerini topla
-    const activeTopicIds = new Set(activeTopics.map(t => t.id));
+    // Keşfet sayfası için - tüm konuları göster, zaten eklenen/silinen konuları filtreleme YAPMA
+    // Not: Kullanıcının tüm konularını göstermek istiyoruz çünkü "keşfet" sayfasında
+    // kullanıcı tüm konularını görebilmeli
     
-    // Sadece zaten eklenmeyen veya silinmeyen konuları dahil et
-    return userOwnedTopics.filter(topic => !activeTopicIds.has(topic.id));
-  }, [currentUser, allTopics, activeTopics]);
+    return availableTopics;
+  }, [currentUser, allTopics]);
   
   // Tüm paylaşımları getir
   const { 

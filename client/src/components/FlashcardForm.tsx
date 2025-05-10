@@ -194,25 +194,8 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
           : "Kart başarıyla oluşturuldu!",
       });
       
-      // Performans optimizasyonu: 
-      // 1. Sunucu yanıtını direkt olarak önbelleğe ekle
-      if (!flashcard) {
-        // Yeni oluşturulan kartı alın (varsa)
-        response.json().then(newCard => {
-          // Mevcut verileri getir
-          const existingData = queryClient.getQueryData(["/api/flashcards"]) || [];
-          
-          // Yeni kartı listeye ekle ve önbelleği güncelle
-          queryClient.setQueryData(["/api/flashcards"], [newCard, ...(Array.isArray(existingData) ? existingData : [])]);
-        }).catch(err => {
-          console.error("Kart yanıtını ayrıştırırken hata:", err);
-          // Hata durumunda, listeyi tamamen yenile
-          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        });
-      } else {
-        // Güncelleme durumunda, listeyi tamamen yenile
-        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      }
+      // Tüm flashcard verilerini yenile - en güvenli yöntem
+      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       
       // Formu kapat ve temizle
       resetForm();
@@ -388,6 +371,8 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                     {/* Sadece kullanıcıya ait aktif konuları listeleyelim */}
                     {topics
                       .filter(topic => topic.userId === currentUser?.id) // Sadece kullanıcının kendi konuları
+                      .filter(topic => parentTopicStack.length === 0 || 
+                               topic.id !== parentTopicStack[parentTopicStack.length - 1]) // Mevcut konum zaten yukarıda gösterildiği için tekrarı önle
                       .map((topic) => (
                         <SelectItem key={topic.id} value={topic.id.toString()}>
                           {topic.path || topic.name}
