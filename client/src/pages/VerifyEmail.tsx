@@ -316,11 +316,33 @@ export default function VerifyEmail() {
           <div className="flex justify-center gap-3">
             <Button 
               variant="default" 
-              onClick={() => {
-                // Önce localStorage temizleyelim ve ardından ana sayfaya yönlendirelim
-                // Bu, kullanıcı doğrulanmamış olsa bile ana sayfayı görmesini sağlar
-                localStorage.removeItem('exaimen_user');
-                window.location.href = "/";
+              onClick={async () => {
+                try {
+                  // Önce sunucuda oturumu kapatalım
+                  await fetch('/api/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include'
+                  });
+                  
+                  // Sonra localStorage'ı temizleyelim
+                  localStorage.removeItem('exaimen_user');
+                  
+                  // Başarılı mesaj gösterelim
+                  toast({
+                    title: "Oturum kapatıldı",
+                    description: "Ana sayfaya yönlendiriliyorsunuz...",
+                  });
+                  
+                  // Biraz bekleyip ana sayfaya yönlendirelim
+                  setTimeout(() => {
+                    window.location.href = "/";
+                  }, 500);
+                } catch (error) {
+                  console.error("Oturum kapatma hatası:", error);
+                  // Hata olsa bile ana sayfaya yönlendir
+                  window.location.href = "/";
+                }
               }}
             >
               Ana Sayfaya Dön
@@ -329,7 +351,10 @@ export default function VerifyEmail() {
             {verificationStatus === "error" && (
               <Button 
                 variant="outline" 
-                onClick={() => window.location.href = "/profile/settings"}
+                onClick={() => {
+                // Profil ayarları sayfasına yönlendir (ama önce oturumu kapatma)
+                window.location.href = "/profile/settings";
+              }}
               >
                 Profil Ayarlarına Git
               </Button>
