@@ -1,6 +1,13 @@
 // Firebase Configuration
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "firebase/auth";
+import { 
+  getAuth, 
+  GoogleAuthProvider, 
+  OAuthProvider,
+  signInWithPopup, 
+  signInWithRedirect, 
+  getRedirectResult 
+} from "firebase/auth";
 import { useEffect } from "react";
 
 // Firebase konfigürasyonu
@@ -40,44 +47,76 @@ googleProvider.setCustomParameters({
   login_hint: 'Lütfen bir Google hesabı seçin'
 });
 
-// Kullanıcı giriş işlemleri
-export async function signInWithGoogle(redirect = false) {
+// Apple için provider oluştur ve yapılandır
+export const appleProvider = new OAuthProvider('apple.com');
+// Ek kimlik bilgileri ve kapsamlar ekle
+appleProvider.addScope('email'); // E-posta izni iste
+appleProvider.addScope('name'); // Ad bilgisi izni iste
+appleProvider.setCustomParameters({
+  // Yönlendirme sonrası dönülecek URL formatını belirle
+  locale: 'tr_TR'
+});
+
+// Sosyal giriş işlemleri için genel fonksiyon
+export async function signInWithProvider(provider: string, redirect = false) {
   try {
     // Firebase yapılandırmasını kontrol et
     const currentDomain = window.location.origin;
-    console.log("Mevcut uygulama domainimiz:", currentDomain);
+    console.log(`Mevcut uygulama domainimiz (${provider} için):`, currentDomain);
     
     // Dinamik olarak geri dönüş URL'sini belirle
     const redirectUrl = `${currentDomain}/auth-callback`;
-    console.log("Geri dönüş URL'si:", redirectUrl);
+    console.log(`Geri dönüş URL'si (${provider} için):`, redirectUrl);
     
-    // Auth provider'a özel parametreler ekle - her sefer yeni belirle
-    googleProvider.setCustomParameters({
-      // Login hint, google'a kullanıcı seçmesi gerektiğini belirtir
-      login_hint: 'Lütfen bir Google hesabı seçin',
-      // Her seferinde hesap seçiciyi göster (popup ve redirect için)
-      prompt: 'select_account',
-      // Redirect sonrası dönülecek URL
-      redirect_uri: redirectUrl
-    });
+    // Provider'ı belirle
+    let authProvider;
+    
+    if (provider.toLowerCase() === 'google') {
+      authProvider = googleProvider;
+      // Auth provider'a özel parametreler ekle - her sefer yeni belirle
+      googleProvider.setCustomParameters({
+        login_hint: 'Lütfen bir Google hesabı seçin',
+        prompt: 'select_account',
+        redirect_uri: redirectUrl
+      });
+    } else if (provider.toLowerCase() === 'apple') {
+      authProvider = appleProvider;
+      // Apple'a özel ayarlar
+      appleProvider.setCustomParameters({
+        locale: 'tr_TR',
+        redirect_uri: redirectUrl
+      });
+    } else {
+      throw new Error(`Desteklenmeyen giriş yöntemi: ${provider}`);
+    }
     
     if (redirect) {
       // Yönlendirme ile giriş yap (mobil için daha iyi)
-      console.log("Redirect ile giriş yapılıyor...");
-      await signInWithRedirect(auth, googleProvider);
+      console.log(`${provider} ile redirect giriş yapılıyor...`);
+      await signInWithRedirect(auth, authProvider);
       // signInWithRedirect aslında bir Promise<void> döndürür
       return null;
     } else {
       // Popup ile giriş yap (masaüstü için daha iyi)
-      console.log("Popup ile giriş yapılıyor...");
-      const result = await signInWithPopup(auth, googleProvider);
-      console.log("Popup sonucu alındı:", result);
+      console.log(`${provider} ile popup giriş yapılıyor...`);
+      const result = await signInWithPopup(auth, authProvider);
+      console.log(`${provider} popup sonucu alındı:`, result);
       return result;
     }
   } catch (error) {
-    console.error("Google girişi hatası:", error);
+    console.error(`${provider} girişi hatası:`, error);
     throw error;
   }
+}
+
+// Google girişi için kolaylık fonksiyonu
+export async function signInWithGoogle(redirect = false) {
+  return signInWithProvider('google', redirect);
+}
+
+// Apple girişi için kolaylık fonksiyonu
+export async function signInWithApple(redirect = false) {
+  return signInWithProvider('apple', redirect);
 }
 
 // Yönlendirmeden sonra sonucu kontrol etmek için

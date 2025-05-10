@@ -348,14 +348,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Cihaz türüne göre popup veya redirect kullan
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
       
-      if (provider.toLowerCase() === "google") {
-        // Google Firebase entegrasyonu ile giriş
+      // Hangi sosyal giriş yöntemini kullanacağımızı kontrol et
+      if (["google", "apple"].includes(provider.toLowerCase())) {
         try {
-          // Gerçek Firebase entegrasyonu kullanıyoruz
-          console.log("Google girişi için Firebase entegrasyonu kullanılıyor");
+          // Seçilen sağlayıcı için Firebase entegrasyonu kullanıyoruz
+          console.log(`${provider} girişi için Firebase entegrasyonu kullanılıyor`);
           
-          // Gerçek Firebase entegrasyonu - normal kullanım
-          const { signInWithGoogle, googleProvider } = await import("../lib/firebase");
+          // Provider'a göre uygun fonksiyonu import et
+          const { 
+            signInWithGoogle,  
+            signInWithApple,
+            signInWithProvider 
+          } = await import("../lib/firebase");
           
           // Firebase yönteminin çalışmadan önce kontrolleri yapma
           console.log("Firebase yapılandırması:", {
@@ -364,10 +368,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             appIdDefined: !!import.meta.env.VITE_FIREBASE_APP_ID
           });
           
-          // Google ile giriş yapma (hatayı yakalama ile)
-          console.log("Google ile giriş denemesi başlatılıyor, Mobil mi?", isMobile);
-          const result = await signInWithGoogle(isMobile);
-          console.log("Google ile giriş başarılı!", result);
+          // Provider'a göre uygun giriş fonksiyonunu çağır
+          console.log(`${provider} ile giriş denemesi başlatılıyor, Mobil mi?`, isMobile);
+          
+          let result;
+          if (provider.toLowerCase() === "google") {
+            result = await signInWithGoogle(isMobile);
+          } else if (provider.toLowerCase() === "apple") {
+            result = await signInWithApple(isMobile);
+          }
+          
+          console.log(`${provider} ile giriş başarılı!`, result);
           
           // Firebase sonucundan kullanıcı bilgilerini al
           if (result && result.user) {
