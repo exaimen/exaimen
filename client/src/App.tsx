@@ -1,3 +1,4 @@
+import React from "react";
 import { Switch, Route, Redirect } from "wouter";
 import NotFound from "@/pages/not-found";
 import MainLayout from "./layouts/MainLayout";
@@ -94,6 +95,61 @@ function Router() {
 }
 
 function App() {
+  // Firebase yönlendirme sonuçlarını kontrol et
+  React.useEffect(() => {
+    async function checkRedirectResult() {
+      try {
+        const { getAuthRedirectResult } = await import("./lib/firebase");
+        const result = await getAuthRedirectResult();
+        
+        // Firebase yönlendirme sonucunda kullanıcı varsa
+        if (result && result.user) {
+          console.log("Firebase yönlendirme sonucu alındı", result.user);
+          
+          // useAuth hookunu doğrudan kullanamadığımız için
+          // sosyal giriş için gerekli bilgileri backend'e gönderme işlemi
+          const user = result.user;
+          const socialUserData = {
+            provider: "google", // Sonuçtan providerID alınabilir
+            providerId: user.uid,
+            email: user.email || "",
+            displayName: user.displayName || "",
+            avatarUrl: user.photoURL || ""
+          };
+          
+          // API isteği gönder
+          fetch("/api/social-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(socialUserData),
+            credentials: "include"
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              console.log("Sosyal giriş başarılı, oturum açıldı");
+              // Kullanıcı verilerini localStorage'a kaydet
+              localStorage.setItem('exaimen_user', JSON.stringify(data));
+              
+              // Yönlendirme
+              console.log("ACİL YÖNLENDİRME: /dashboard");
+              window.location.replace("/dashboard");
+            } else {
+              console.error("Sosyal giriş başarısız:", data.message);
+            }
+          })
+          .catch(error => {
+            console.error("Sosyal giriş API hatası:", error);
+          });
+        }
+      } catch (error) {
+        console.error("Firebase yönlendirme sonucu kontrol edilirken hata:", error);
+      }
+    }
+    
+    checkRedirectResult();
+  }, []);
+  
   return (
     <AuthProvider>
       <LanguageProvider>
