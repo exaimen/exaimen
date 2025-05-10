@@ -57,8 +57,15 @@ export async function apiRequest(
       contentType: res.headers.get('content-type'),
     });
     
-    await throwIfResNotOk(res);
-    return res;
+    // Profil resmi yükleme gibi HTML yanıt dönen API'lar için kontrol
+    // 200-299 arası durum kodları başarılı sayılır
+    if (res.status >= 200 && res.status < 300) {
+      return res;
+    } else {
+      // Hata durumunda normal hata işleme
+      await throwIfResNotOk(res);
+      return res;
+    }
   } catch (error) {
     console.error(`API Error: ${method} ${url}`, error);
     throw error;
