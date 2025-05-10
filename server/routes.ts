@@ -190,36 +190,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // SADECE GELİŞTİRME ORTAMI: Test amaçlı son kayıt olan kullanıcının doğrulama token'ını getir
+  // SADECE GELİŞTİRME ORTAMI: Test amaçlı e-posta ile kullanıcının doğrulama token'ını getir
   if (process.env.NODE_ENV !== 'production') {
     app.get("/api/dev/verification-token", async (req: Request, res: Response) => {
       try {
-        // Son eklenen kullanıcıları getir
-        const users = await storage.getUsersForDev();
+        const { email } = req.query;
+        let targetUser;
         
-        if (!users || users.length === 0) {
-          return res.status(404).json({ message: "Kullanıcı bulunamadı" });
+        // E-posta belirtilmişse o kullanıcıyı al, yoksa son kaydolan kullanıcıyı al
+        if (email && typeof email === 'string') {
+          targetUser = await db.select()
+            .from(users)
+            .where(eq(users.email, email))
+            .limit(1);
+          
+          targetUser = targetUser?.[0];
+          
+          if (!targetUser) {
+            return res.status(404).json({ message: `${email} e-posta adresi ile kullanıcı bulunamadı` });
+          }
+        } else {
+          // Son eklenen kullanıcıları getir
+          const allUsers = await storage.getUsersForDev();
+          
+          if (!allUsers || allUsers.length === 0) {
+            return res.status(404).json({ message: "Kullanıcı bulunamadı" });
+          }
+          
+          // Son kullanıcıyı al
+          targetUser = allUsers[allUsers.length - 1];
         }
         
-        // Son kullanıcıyı al
-        const lastUser = users[users.length - 1];
-        
-        if (!lastUser.verificationToken) {
-          return res.status(404).json({ message: "Doğrulama token'ı bulunamadı" });
+        if (!targetUser.verificationToken) {
+          // Kullanıcının verificationToken'ı yoksa yeni bir token oluştur ve kaydet
+          const newToken = generateVerificationToken();
+          
+          await db.update(users)
+            .set({ 
+              verificationToken: newToken, 
+              verificationTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000) 
+            })
+            .where(eq(users.id, targetUser.id))
+            .execute();
+            
+          targetUser.verificationToken = newToken;
+          console.log(`${targetUser.email} için yeni token oluşturuldu: ${newToken}`);
         }
         
         // Doğrulama link bilgilerini gönder
         const frontendUrl = process.env.APP_URL || 'http://localhost:5000';
-        const verifyUrl = `${frontendUrl}/verify-email?token=${lastUser.verificationToken}`;
+        const verifyUrl = `${frontendUrl}/verify-email?token=${targetUser.verificationToken}`;
+        
+        console.log(`Doğrulama URL'si oluşturuldu: ${verifyUrl}`);
         
         res.status(200).json({ 
           user: {
-            id: lastUser.id,
-            username: lastUser.username,
-            email: lastUser.email,
-            verified: lastUser.verified
+            id: targetUser.id,
+            username: targetUser.username,
+            email: targetUser.email,
+            verified: targetUser.verified
           },
-          token: lastUser.verificationToken,
+          token: targetUser.verificationToken,
           verifyUrl: verifyUrl
         });
       } catch (error) {

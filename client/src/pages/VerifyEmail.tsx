@@ -118,14 +118,27 @@ export default function VerifyEmail() {
         // Kullanıcı bilgilerini yeniden getir
         queryClient.invalidateQueries({ queryKey: ["/api/user"] });
         
+        // LocalStorage'daki kullanıcı bilgilerini güncelle (sayfayı yenilemeye gerek kalmaması için)
+        try {
+          const storedUserData = localStorage.getItem('exaimen_user');
+          if (storedUserData) {
+            const userData = JSON.parse(storedUserData);
+            userData.verified = true; // Kullanıcıyı verified olarak işaretle
+            localStorage.setItem('exaimen_user', JSON.stringify(userData));
+            console.log('LocalStorage kullanıcı verisi güncellendi: verified=true');
+          }
+        } catch (error) {
+          console.error('LocalStorage güncelleme hatası:', error);
+        }
+        
         toast({
           title: "Başarılı!",
-          description: "E-posta adresiniz başarıyla doğrulandı.",
+          description: "E-posta adresiniz başarıyla doğrulandı. Ana sayfaya yönlendiriliyorsunuz...",
         });
         
         // Biraz bekledikten sonra ana sayfaya yönlendir
         setTimeout(() => {
-          navigate("/");
+          window.location.href = "/"; // ACİL YÖNLENDİRME ile çalıştır
         }, 3000);
       } else {
         // Yanıt JSON formatında mı kontrol et
