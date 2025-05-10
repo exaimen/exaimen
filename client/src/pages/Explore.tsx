@@ -214,6 +214,33 @@ export default function Explore() {
     }
   };
   
+  // Alt konu işleme fonksiyonu
+  const renderChildTopics = (children: TopicNode[]) => {
+    return children.map((child) => (
+      <div key={child.id} className="mb-2">
+        <div className="flex items-center">
+          <button
+            className={`px-3 py-1 rounded-full border text-xs font-medium transition-colors`}
+            style={{
+              backgroundColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}10`,
+              color: selectedTopicIds.includes(child.id) ? 'white' : child.color,
+              borderColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}30`,
+            }}
+            onClick={() => toggleTopicSelection(child.id)}
+          >
+            {child.name}
+          </button>
+        </div>
+        
+        {child.children.length > 0 && (
+          <div className="pl-4 border-l border-gray-200 ml-2 mt-2">
+            {renderChildTopics(child.children)}
+          </div>
+        )}
+      </div>
+    ));
+  };
+  
   return (
     <div className="animate-fadeIn">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -232,78 +259,103 @@ export default function Explore() {
         </div>
       </div>
 
-      {/* Konular (Hiyerarşik gösterim) */}
+      {/* Konular (Yatay Ana Konular) */}
       <div className="mb-8">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">Konular</h2>
+        <h2 className="text-lg font-medium text-gray-900 mb-4">Ana Konular</h2>
         
         {organizedTopics.length === 0 ? (
           <div className="text-gray-500 text-sm">Henüz konu bulunmuyor.</div>
         ) : (
-          <div className="flex flex-col gap-2 pl-2">
-            {organizedTopics.map((topic) => (
-              <div key={topic.id} className="topic-tree">
-                {/* Ana Konu Başlığı */}
-                <div className="flex items-center mb-2">
+          <>
+            {/* Ana Konular - Yatay Düzen */}
+            <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 mb-6">
+              {organizedTopics.map((topic) => (
+                <div 
+                  key={topic.id} 
+                  className="flex-shrink-0 min-w-[180px] max-w-[240px] bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+                >
+                  <div className="flex items-center mb-3">
+                    <div 
+                      className="h-10 w-10 rounded-md flex items-center justify-center"
+                      style={{ backgroundColor: topic.color }}
+                    >
+                      <i className="ri-folder-fill text-white text-xl"></i>
+                    </div>
+                    <div className="ml-2">
+                      <h3 className="font-medium text-gray-900 truncate max-w-[120px]">{topic.name}</h3>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-500">
+                      {topic.children.length} alt konu
+                    </span>
+                    
+                    <button
+                      className={`px-3 py-1 rounded-full border text-xs font-medium transition-colors`}
+                      style={{
+                        backgroundColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}10`,
+                        color: selectedTopicIds.includes(topic.id) ? 'white' : topic.color,
+                        borderColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}30`,
+                      }}
+                      onClick={() => toggleTopicWithChildren(topic.id)}
+                    >
+                      {selectedTopicIds.includes(topic.id) ? "Seçili" : "Seç"}
+                    </button>
+                  </div>
+                  
+                  {/* Genişletme düğmesi - Ana konu kartı içinde */}
                   <button
-                    className="p-1 text-gray-500 hover:text-gray-900"
+                    className="w-full mt-3 p-1 text-xs text-gray-500 hover:text-gray-700 flex items-center justify-center border border-gray-100 rounded"
                     onClick={() => toggleTopicExpansion(topic.id)}
                   >
-                    {topic.children.length > 0 ? (
-                      expandedTopics.includes(topic.id) ? (
-                        <ChevronDown className="h-4 w-4" />
-                      ) : (
-                        <ChevronRight className="h-4 w-4" />
-                      )
+                    {expandedTopics.includes(topic.id) ? (
+                      <>Daralt <ChevronDown className="h-3 w-3 ml-1" /></>
                     ) : (
-                      <div className="w-4" />
-                    )}
-                  </button>
-                  
-                  <button
-                    className={`ml-1 px-4 py-2 rounded-full border text-sm font-medium transition-colors flex items-center`}
-                    style={{
-                      backgroundColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}10`,
-                      color: selectedTopicIds.includes(topic.id) ? 'white' : topic.color,
-                      borderColor: selectedTopicIds.includes(topic.id) ? topic.color : `${topic.color}30`,
-                    }}
-                    onClick={() => toggleTopicWithChildren(topic.id)}
-                  >
-                    {topic.name}
-                    {topic.children.length > 0 && (
-                      <Badge 
-                        variant="secondary" 
-                        className="ml-2 text-xs" 
-                        style={{ backgroundColor: selectedTopicIds.includes(topic.id) ? 'rgba(255,255,255,0.2)' : `${topic.color}20` }}
-                      >
-                        {topic.children.length}
-                      </Badge>
+                      <>Genişlet <ChevronRight className="h-3 w-3 ml-1" /></>
                     )}
                   </button>
                 </div>
-                
-                {/* Alt Konular (genişletildiğinde göster) */}
-                {expandedTopics.includes(topic.id) && topic.children.length > 0 && (
-                  <div className="pl-8 mt-1 mb-2 space-y-2">
-                    {topic.children.map((child) => (
-                      <div key={child.id} className="flex items-center">
-                        <button
-                          className={`px-3 py-1 rounded-full border text-xs font-medium transition-colors`}
-                          style={{
-                            backgroundColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}10`,
-                            color: selectedTopicIds.includes(child.id) ? 'white' : child.color,
-                            borderColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}30`,
-                          }}
-                          onClick={() => toggleTopicSelection(child.id)}
-                        >
-                          {child.name}
-                        </button>
+              ))}
+            </div>
+            
+            {/* Alt Konular - Hiyerarşik Gösterim */}
+            <h2 className="text-lg font-medium text-gray-900 mb-4">Alt Konular</h2>
+            <div className="flex flex-col gap-2 pl-2">
+              {organizedTopics.map((topic) => (
+                expandedTopics.includes(topic.id) && topic.children.length > 0 && (
+                  <div key={`expanded-${topic.id}`} className="topic-tree mb-4">
+                    <div className="flex items-center mb-2">
+                      <div 
+                        className="h-3 w-3 rounded-sm mr-2"
+                        style={{ backgroundColor: topic.color }}
+                      />
+                      <div className="text-sm font-medium text-gray-700">
+                        {topic.name} Alt Konuları:
                       </div>
-                    ))}
+                    </div>
+                    <div className="pl-8 mt-1 mb-2 space-y-2">
+                      {topic.children.map((child) => (
+                        <div key={child.id} className="flex items-center">
+                          <button
+                            className={`px-3 py-1 rounded-full border text-xs font-medium transition-colors`}
+                            style={{
+                              backgroundColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}10`,
+                              color: selectedTopicIds.includes(child.id) ? 'white' : child.color,
+                              borderColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}30`,
+                            }}
+                            onClick={() => toggleTopicSelection(child.id)}
+                          >
+                            {child.name}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                )}
-              </div>
-            ))}
-          </div>
+                )
+              ))}
+            </div>
+          </>
         )}
       </div>
 
@@ -390,13 +442,13 @@ export default function Explore() {
         <TabsContent value="people" className="mt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {isLoadingUsers ? (
-              <div className="flex items-center justify-center py-10 col-span-3">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : featuredUsers && (featuredUsers as any[]).length > 0 ? (
-              (featuredUsers as any[]).map((user) => (
-                <div key={user.id} className="bg-white rounded-lg shadow-sm p-6 flex items-center space-x-4">
-                  <Avatar className="h-16 w-16">
+              Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="bg-gray-50 animate-pulse rounded-lg h-24"></div>
+              ))
+            ) : featuredUsers.length > 0 ? (
+              (featuredUsers as User[]).map((user) => (
+                <div key={user.id} className="flex items-start p-4 rounded-lg border bg-background">
+                  <Avatar className="mr-4 h-12 w-12">
                     <AvatarImage src={user.avatarUrl || ""} alt={user.displayName || user.username || "Kullanıcı"} />
                     <AvatarFallback>
                       {(user.displayName && user.displayName[0]) || (user.username && user.username[0]) || "U"}
