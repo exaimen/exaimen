@@ -156,22 +156,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const token = req.query.token as string;
       
       if (!token) {
-        return res.status(400).json({ message: "Token gerekli" });
+        return res.status(400).json({ success: false, message: "Token gerekli" });
       }
       
       // Token'ı doğrula
       const result = await verifyEmailToken(token);
       
-      if (result.success) {
-        // Başarıyla doğrulandı - doğrulama sayfasına başarı durumuyla yönlendir
-        res.redirect('/verify-email?success=true');
+      if (result.success && result.userId) {
+        // Kullanıcının verified alanını veritabanında güncelle
+        await db.update(users)
+          .set({ verified: true, verificationToken: null, verificationTokenExpires: null })
+          .where(eq(users.id, result.userId))
+          .execute();
+          
+        // Eğer kullanıcı oturum açıksa session'daki kullanıcıyı da güncelle
+        if (req.isAuthenticated() && req.user && req.user.id === result.userId) {
+          req.user.verified = true;
+        }
+          
+        return res.json({ success: true });
       } else {
-        // Doğrulama hatası - doğrulama sayfasına hata durumuyla yönlendir
-        res.redirect('/verify-email?error=verification_failed');
+        return res.status(400).json({ 
+          success: false, 
+          message: "Geçersiz veya süresi dolmuş token." 
+        });
       }
     } catch (error) {
       console.error("E-posta doğrulama hatası:", error);
-      res.status(500).json({ message: "E-posta doğrulama işlemi başarısız oldu" });
+      return res.status(500).json({ 
+        success: false, 
+        message: "Doğrulama sırasında bir hata oluştu." 
+      });
     }
   });
   

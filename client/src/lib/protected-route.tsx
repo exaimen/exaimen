@@ -13,7 +13,7 @@ export function ProtectedRoute({
   path,
   component: Component,
 }: ProtectedRouteProps) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user, isVerified } = useAuth();
   const [isLocalStorageChecked, setIsLocalStorageChecked] = useState(false);
   const [hasLocalStorageUser, setHasLocalStorageUser] = useState(false);
   
@@ -53,13 +53,15 @@ export function ProtectedRoute({
     return null;
   }
   
-  // Kullanıcı doğrulanmamış ve giriş yapmış ve doğrulama sayfasında değil mi?
+  // Kullanıcı doğrulama sayfasında mı kontrol et
   const isVerificationPage = window.location.pathname.includes('verify-email');
   
-  // localStorage'dan bilgileri kontrol et (doğrulanma durumu burada tutulmuyor olabilir)
-  if (hasLocalStorageUser && isAuthenticated && !isVerified && !isVerificationPage) {
+  // Eğer kullanıcı oturum açmışsa ve doğrulanmamışsa ve şu an doğrulama sayfasında değilse
+  // TypeScript error fix: user değişkeni doğrudan erişilebilir olmalı
+  const userData = user;
+  if (userData && userData.provider === 'local' && !userData.verified && !isVerificationPage) {
     console.log("Protected Route: Kullanıcı doğrulanmamış, ACİL YÖNLENDİRME: /verify-email");
-    window.location.replace('/verify-email');
+    window.location.replace(`/verify-email?email=${encodeURIComponent(userData.email)}`);
     return null;
   }
 
