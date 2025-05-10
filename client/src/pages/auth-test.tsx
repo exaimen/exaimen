@@ -1,121 +1,64 @@
-import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function AuthTest() {
-  const { user, isLoading, isAuthenticated, loginMutation, logoutMutation } = useAuth();
-  const [localUser, setLocalUser] = useState<string | null>(null);
+  const [domain, setDomain] = useState<string>('');
   
-  // LocalStorage'dan kullanıcı bilgilerini al
   useEffect(() => {
-    const storedUser = localStorage.getItem('exaimen_user');
-    setLocalUser(storedUser);
+    // Mevcut domain'i al
+    const currentDomain = window.location.origin;
+    setDomain(currentDomain);
+    
+    // Konsola domain bilgisini yaz
+    console.log("Uygulama domain bilgisi:", {
+      origin: window.location.origin,
+      host: window.location.host,
+      hostname: window.location.hostname,
+      fullUrl: window.location.href
+    });
   }, []);
   
-  const handleTestLogin = () => {
-    loginMutation.mutate({
-      username: "demo",
-      password: "demo123"
-    });
-  };
-  
-  const handleTestLogout = () => {
-    logoutMutation.mutate();
-  };
-  
-  const clearLocalStorage = () => {
-    localStorage.removeItem('exaimen_user');
-    setLocalUser(null);
-    window.location.reload();
-  };
-  
   return (
-    <div className="container py-10">
-      <h1 className="text-3xl font-bold mb-6">Kimlik Doğrulama Test Sayfası</h1>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>React Query Auth Durumu</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="flex justify-center py-4">
-                <Loader2 className="h-6 w-6 animate-spin" />
+    <div className="flex items-center justify-center min-h-screen p-4 bg-gray-50">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Domain Bilgisi</CardTitle>
+          <CardDescription>Firebase yetkili domainler listesine eklemek için</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-sm font-medium text-gray-500 mb-1">Domain (origin):</h3>
+              <div className="p-3 bg-gray-100 rounded-md break-all font-mono text-sm">
+                {domain}
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <p className="font-semibold">Kimlik doğrulandı mı?</p>
-                  <p>{isAuthenticated ? "Evet" : "Hayır"}</p>
-                </div>
-                
-                <div>
-                  <p className="font-semibold">Kullanıcı:</p>
-                  <pre className="bg-muted p-2 rounded text-xs overflow-auto max-h-40">
-                    {JSON.stringify(user, null, 2)}
-                  </pre>
-                </div>
-                
-                <div className="flex space-x-4">
-                  <Button onClick={handleTestLogin} disabled={isAuthenticated}>
-                    Test Giriş
-                  </Button>
-                  <Button onClick={handleTestLogout} disabled={!isAuthenticated} variant="destructive">
-                    Test Çıkış
-                  </Button>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle>LocalStorage Durumu</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <p className="font-semibold">LocalStorage'da kullanıcı var mı?</p>
-                <p>{localUser ? "Evet" : "Hayır"}</p>
-              </div>
-              
-              {localUser && (
-                <div>
-                  <p className="font-semibold">LocalStorage'daki kullanıcı:</p>
-                  <pre className="bg-muted p-2 rounded text-xs overflow-auto max-h-40">
-                    {localUser}
-                  </pre>
-                </div>
-              )}
-              
-              <Button onClick={clearLocalStorage} disabled={!localUser} variant="destructive">
-                LocalStorage'ı Temizle
-              </Button>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-      
-      <div className="mt-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sayfa Yenileme Testi</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-4">
-              Sayfayı yeniledikten sonra oturum durumunuzun korunup korunmadığını test edin.
-              LocalStorage entegrasyonu ile, API sunucusu bağlantısı kesilse bile oturumunuz açık kalacaktır.
-            </p>
-            <Button onClick={() => window.location.reload()}>
-              Sayfayı Yenile
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+            
+            <div>
+              <h3 className="text-sm font-medium text-gray-500 mb-1">Hostname:</h3>
+              <div className="p-3 bg-gray-100 rounded-md break-all font-mono text-sm">
+                {window.location.hostname}
+              </div>
+            </div>
+            
+            <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+              <h3 className="text-sm font-medium text-yellow-800 mb-1">Firebase Yapılandırma İçin:</h3>
+              <p className="text-sm text-yellow-700">
+                Bu domain'i Firebase konsolunda Authentication &gt; Settings &gt; Authorized domains alanına ekleyin.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Button variant="outline" onClick={() => {
+            navigator.clipboard.writeText(domain);
+            alert("Domain kopyalandı!");
+          }} className="w-full">
+            Domaini Kopyala
+          </Button>
+        </CardFooter>
+      </Card>
     </div>
   );
 }
