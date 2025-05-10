@@ -246,37 +246,35 @@ export function setupAuth(app: Express) {
     res.setHeader('Content-Type', 'application/json');
     
     // Session'ı temizle
-    req.session.destroy((err) => {
-      if (err) {
-        console.error("Session destroy error:", err);
-        return res.status(500).json({ 
-          message: "Oturum kapatılırken bir hata oluştu", 
-          success: false,
-          error: err instanceof Error ? err.message : String(err)
-        });
-      }
-      
-      // Passport logout
-      req.logout((err) => {
+    if (req.session) {
+      req.session.destroy((err) => {
         if (err) {
-          console.error("Logout error:", err);
+          console.error("Session destroy error:", err);
           return res.status(500).json({ 
-            message: "Çıkış yapılırken bir hata oluştu", 
+            message: "Oturum kapatılırken bir hata oluştu", 
             success: false,
-            error: err.message 
+            error: err instanceof Error ? err.message : String(err)
           });
         }
         
         // Çerezleri temizle
         res.clearCookie('connect.sid');
         
+        // Başarılı yanıt döndür 
         res.status(200).json({ 
           message: "Başarıyla çıkış yapıldı",
           success: true,
-          redirectUrl: "/auth"  // Client'a yönlendirme URL'sini bildir
+          redirectUrl: "/"  // Ana sayfaya yönlendir
         });
       });
-    });
+    } else {
+      // Session yoksa da yine de başarılı yanıt döndür
+      res.status(200).json({ 
+        message: "Başarıyla çıkış yapıldı",
+        success: true,
+        redirectUrl: "/"  // Ana sayfaya yönlendir
+      });
+    }
   });
 
   app.get("/api/user", (req, res) => {
