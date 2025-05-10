@@ -20,6 +20,7 @@ type AuthContextType = {
   resetPasswordMutation: UseMutationResult<void, Error, {email: string}>;
   socialLogin: (provider: string) => void;
   isAuthenticated: boolean;
+  isVerified: boolean; // Kullanıcının e-posta doğrulaması yapılmış mı?
 };
 
 const loginSchema = z.object({
@@ -44,6 +45,7 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const [redirectingToVerify, setRedirectingToVerify] = useState<boolean>(false);
   
   // LocalStorage'den başlangıç kullanıcı verisini yükle
   const [localStorageUser, setLocalStorageUser] = useState<User | null>(() => {
@@ -68,16 +70,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initialData: localStorageUser,
   });
   
-  // Kullanıcı verisi değiştiğinde localStorage'ı güncelle
+  // Kullanıcı verisi değiştiğinde localStorage'ı güncelle ve doğrulama kontrolü yap
   useEffect(() => {
     if (user) {
+      // Doğrulanmamış local hesap kontrolü
+      if (!user.verified && user.provider === 'local' && !redirectingToVerify && window.location.pathname !== '/verify-email') {
+        setRedirectingToVerify(true);
+        toast({
+          title: "Doğrulanmamış Hesap",
+          description: "Lütfen e-posta adresinizi doğrulayın. Doğrulama sayfasına yönlendiriliyorsunuz.",
+          variant: "destructive",
+          duration: 5000,
+        });
+        
+        // Doğrulama sayfasına yönlendir
+        setTimeout(() => {
+          window.location.href = `/verify-email?email=${encodeURIComponent(user.email)}`;
+        }, 1500);
+        return;
+      }
+      
       localStorage.setItem('exaimen_user', JSON.stringify(user));
       console.log("Kullanıcı bilgileri localStorage'a kaydedildi:", user.username);
     } else {
       localStorage.removeItem('exaimen_user');
       console.log("LocalStorage'dan kullanıcı bilgileri temizlendi");
     }
-  }, [user]);
+  }, [user, redirectingToVerify, toast]);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
