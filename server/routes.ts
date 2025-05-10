@@ -173,6 +173,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // SADECE GELİŞTİRME ORTAMI: Test amaçlı son kayıt olan kullanıcının doğrulama token'ını getir
+  if (process.env.NODE_ENV !== 'production') {
+    app.get("/api/dev/verification-token", async (req: Request, res: Response) => {
+      try {
+        // Son eklenen kullanıcıları getir
+        const users = await storage.getUsersForDev();
+        
+        if (!users || users.length === 0) {
+          return res.status(404).json({ message: "Kullanıcı bulunamadı" });
+        }
+        
+        // Son kullanıcıyı al
+        const lastUser = users[users.length - 1];
+        
+        if (!lastUser.verificationToken) {
+          return res.status(404).json({ message: "Doğrulama token'ı bulunamadı" });
+        }
+        
+        // Doğrulama link bilgilerini gönder
+        const frontendUrl = process.env.APP_URL || 'http://localhost:5000';
+        const verifyUrl = `${frontendUrl}/verify-email?token=${lastUser.verificationToken}`;
+        
+        res.status(200).json({ 
+          user: {
+            id: lastUser.id,
+            username: lastUser.username,
+            email: lastUser.email,
+            verified: lastUser.verified
+          },
+          token: lastUser.verificationToken,
+          verifyUrl: verifyUrl
+        });
+      } catch (error) {
+        console.error("Token alınırken hata:", error);
+        res.status(500).json({ message: "Geliştirme token'ı alınamadı" });
+      }
+    });
+  }
+  
   // Kullanıcı-ülke ilişkisi için API endpoint'leri
   app.post("/api/user-countries", async (req: Request, res: Response) => {
     try {

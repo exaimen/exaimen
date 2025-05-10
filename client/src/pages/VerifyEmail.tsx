@@ -248,21 +248,43 @@ export default function VerifyEmail() {
           )}
         </CardContent>
         
-        <CardFooter className="flex justify-center gap-3">
-          <Button 
-            variant="default" 
-            onClick={() => navigate("/")}
-          >
-            Ana Sayfaya Dön
-          </Button>
-          
-          {verificationStatus === "error" && (
+        <CardFooter className="flex flex-col justify-center gap-3">
+          <div className="flex justify-center gap-3">
             <Button 
-              variant="outline" 
-              onClick={() => navigate("/profile/settings")}
+              variant="default" 
+              onClick={() => navigate("/")}
             >
-              Profil Ayarlarına Git
+              Ana Sayfaya Dön
             </Button>
+            
+            {verificationStatus === "error" && (
+              <Button 
+                variant="outline" 
+                onClick={() => navigate("/profile/settings")}
+              >
+                Profil Ayarlarına Git
+              </Button>
+            )}
+          </div>
+          
+          {/* Geliştirme modu - doğrulama token alma butonu */}
+          {isNewRegistration && process.env.NODE_ENV !== "production" && (
+            <div className="mt-4 p-3 border border-yellow-200 bg-yellow-50 rounded-md">
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium text-yellow-800">Geliştirme Modu Doğrulama</h3>
+                <p className="text-xs text-yellow-700">
+                  Gerçek e-posta alınamadığı durumlar için, kayıt olduğunuz hesabın doğrulama bağlantısını almak için butona tıklayın:
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-900"
+                  onClick={handleDevVerification}
+                >
+                  Token Al ve Doğrula
+                </Button>
+              </div>
+            </div>
           )}
         </CardFooter>
       </Card>

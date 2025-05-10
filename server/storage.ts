@@ -98,6 +98,9 @@ export interface IStorage {
   // Country operations
   getCountries(): Promise<Country[]>;
   getCountryByCode(code: string): Promise<Country | undefined>;
+  
+  // Geliştirme amaçlı araçlar (sadece test ortamında)
+  getUsersForDev(): Promise<User[]>;
   getCountry(id: number): Promise<Country | undefined>;
   createCountry(country: InsertCountry): Promise<Country>;
   
@@ -328,6 +331,22 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Error clearing verification token:", error);
       return false;
+    }
+  }
+  
+  // Geliştirme ortamı için tüm kullanıcıları getir
+  async getUsersForDev(): Promise<User[]> {
+    if (process.env.NODE_ENV === 'production') {
+      console.warn("getUsersForDev çağrısı production ortamında yapıldı!");
+      return [];
+    }
+    
+    try {
+      // En son kaydolan kullanıcıları önce getir (ID'ye göre sıralı)
+      return await db.select().from(users).orderBy(users.id);
+    } catch (error) {
+      console.error("Error getting users for dev:", error);
+      return [];
     }
   }
 
