@@ -39,14 +39,29 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Gönderi verileri değişti, postları yenile
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
       }
-      else if (message.type === 'content_liked') {
+      else if (message.type === 'content_liked' || message.type === 'content_unliked') {
         console.log('Beğeni olayı gerçekleşti:', message.payload);
         // Beğeni olayı, ilgili içeriğin beğeni durumunu yenile
         const { contentType, contentId } = message.payload;
+        
+        // İlgili içeriğe ait like durumunu yenile
         queryClient.invalidateQueries({ 
           queryKey: [`/api/is-liked`, { contentType, contentId }] 
         });
+        
+        // Tüm gönderileri de yenile
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      }
+      else if (message.type === 'user_updated') {
+        console.log('Kullanıcı bilgileri güncellendi:', message.payload);
+        
+        // Kullanıcı verilerini yenile
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/users/${message.payload.id}`] 
+        });
+        
+        // Kullanıcının kendisine ait bilgilerse /api/user endpoint'ini de yenile
+        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       }
       else if (message.type === 'topic_deleted') {
         console.log('Konu silindi, hemen yenile!', message.payload);

@@ -67,13 +67,21 @@ export default function PostCreate() {
       if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
       if (!content.trim() && !selectedImage) throw new Error("İçerik veya resim ekleyin");
       
-      // Önce post verilerini oluşturalım
+      // Eğer seçilen resim varsa, base64 formatına dönüştür
+      let imageUrlToSave = null;
+      
+      if (selectedImage) {
+        // Resim base64 formatında zaten imagePreview içinde var
+        imageUrlToSave = imagePreview;
+      }
+      
+      // Post verilerini oluştur
       const postData = {
         userId: currentUser.id,
         type: "post", // post tipi
         title: "", // Başlık boş olabilir
         content: content.trim(),
-        imageUrl: null, // Şimdilik null, resim yükleme işlemi ayrı yapılacak
+        imageUrl: imageUrlToSave, // Base64 formatında resim URL'si
         contentReferenceId: null, // Referans içerik ID'si (varsa)
         contentReferenceType: null // Referans içerik tipi (varsa)
       };
@@ -87,12 +95,6 @@ export default function PostCreate() {
       }
       
       const createdPost = await response.json();
-      
-      // Eğer resim varsa, ayrı bir endpoint ile yüklenebilir (şu an için bu özellik devre dışı)
-      if (selectedImage && createdPost.id) {
-        // Burada gelecekte resim yükleme kodunu ekleyebiliriz
-        // Örnek: const imageUploadResponse = await uploadImage(createdPost.id, selectedImage);
-      }
       
       return createdPost;
     },
