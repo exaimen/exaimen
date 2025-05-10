@@ -1,0 +1,174 @@
+import { useEffect, useState } from "react";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  Shield, 
+  ShieldCheck, 
+  ShieldAlert, 
+  Loader2, 
+  ArrowLeft 
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { useLanguage } from "@/context/LanguageContext";
+import { useQueryClient } from "@tanstack/react-query";
+
+export default function VerifyEmail() {
+  const [token, setToken] = useState<string | null>(null);
+  const [verificationStatus, setVerificationStatus] = useState<"loading" | "success" | "error">("loading");
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const { t } = useLanguage();
+  const queryClient = useQueryClient();
+
+  // URL'den token parametresini al
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const tokenParam = searchParams.get("token");
+    
+    if (tokenParam) {
+      setToken(tokenParam);
+      verifyToken(tokenParam);
+    } else {
+      setVerificationStatus("error");
+      setErrorMessage("Doğrulama token'ı bulunamadı.");
+    }
+  }, []);
+
+  // Token'ı doğrula
+  const verifyToken = async (token: string) => {
+    try {
+      const response = await fetch(`/api/verify-email?token=${token}`, {
+        method: "GET",
+        credentials: "include",
+      });
+
+      if (response.redirected) {
+        // Başarılı olursa, sunucu yönlendiriyor olacak
+        // Ana sayfaya yönlendirileceksiniz
+        setVerificationStatus("success");
+        
+        // Kullanıcı bilgilerini yeniden getir
+        queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+        
+        toast({
+          title: "Başarılı!",
+          description: "E-posta adresiniz başarıyla doğrulandı.",
+        });
+        
+        // Biraz bekledikten sonra ana sayfaya yönlendir
+        setTimeout(() => {
+          navigate("/");
+        }, 3000);
+      } else {
+        // Sunucudan hata yanıtı alındı
+        const data = await response.json();
+        setVerificationStatus("error");
+        setErrorMessage(data.message || "Doğrulama işlemi başarısız oldu.");
+        
+        toast({
+          title: "Hata",
+          description: "E-posta doğrulama işlemi başarısız oldu.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Token doğrulama hatası:", error);
+      setVerificationStatus("error");
+      setErrorMessage("Bir sorun oluştu. Lütfen daha sonra tekrar deneyin.");
+      
+      toast({
+        title: "Hata",
+        description: "E-posta doğrulama işlemi sırasında bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="container max-w-md py-12">
+      <Card className="w-full">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl flex justify-center items-center gap-2">
+            {verificationStatus === "loading" && (
+              <>
+                <Shield className="h-6 w-6 text-primary" />
+                E-posta Doğrulama
+              </>
+            )}
+            {verificationStatus === "success" && (
+              <>
+                <ShieldCheck className="h-6 w-6 text-green-600" />
+                E-posta Doğrulandı
+              </>
+            )}
+            {verificationStatus === "error" && (
+              <>
+                <ShieldAlert className="h-6 w-6 text-red-600" />
+                Doğrulama Hatası
+              </>
+            )}
+          </CardTitle>
+        </CardHeader>
+        
+        <CardContent className="text-center">
+          {verificationStatus === "loading" && (
+            <div className="flex flex-col items-center justify-center gap-4">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <p>E-posta adresiniz doğrulanıyor, lütfen bekleyin...</p>
+            </div>
+          )}
+          
+          {verificationStatus === "success" && (
+            <div className="space-y-4">
+              <div className="h-12 w-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto">
+                <ShieldCheck className="h-6 w-6" />
+              </div>
+              <h3 className="text-lg font-medium">Tebrikler!</h3>
+              <p>E-posta adresiniz başarıyla doğrulandı. Şimdi platformumuzun tüm özelliklerini kullanabilirsiniz.</p>
+              <p className="text-sm text-muted-foreground">Birazdan otomatik olarak ana sayfaya yönlendirileceksiniz...</p>
+            </div>
+          )}
+          
+          {verificationStatus === "error" && (
+            <div className="space-y-4">
+              <div className="h-12 w-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                <ShieldAlert className="h-6 w-6" />
+              </div>
+              <h3 className="text-lg font-medium">E-posta Doğrulanamadı</h3>
+              <p>E-posta adresinizi doğrularken bir sorun oluştu:</p>
+              <p className="text-sm font-medium text-red-600">{errorMessage}</p>
+              <div className="text-sm text-muted-foreground space-y-2">
+                <p>Olası nedenler:</p>
+                <ul className="list-disc pl-5 text-left">
+                  <li>Doğrulama bağlantısının süresi dolmuş olabilir (24 saat)</li>
+                  <li>Doğrulama bağlantısı zaten kullanılmış olabilir</li>
+                  <li>Doğrulama bağlantısı geçersiz veya bozuk olabilir</li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </CardContent>
+        
+        <CardFooter className="flex justify-center gap-3">
+          <Button 
+            variant="default" 
+            onClick={() => navigate("/")}
+          >
+            Ana Sayfaya Dön
+          </Button>
+          
+          {verificationStatus === "error" && (
+            <Button 
+              variant="outline" 
+              onClick={() => navigate("/profile/settings")}
+            >
+              Profil Ayarlarına Git
+            </Button>
+          )}
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}

@@ -8,7 +8,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Loader2, Upload, RefreshCw } from "lucide-react";
+import { ArrowLeft, Loader2, Upload, RefreshCw, Shield, ShieldCheck, ShieldAlert, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -24,6 +24,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 // Form validation schema - Bu şema oluşturulduğunda t fonksiyonu mevcut olmadığı için
 // dinamik çeviri yapamıyoruz. Statik mesajlar kullanıyoruz.
@@ -43,12 +45,57 @@ export default function ProfileSettings() {
   const { currentUser } = useAppContext();
   const { t } = useLanguage(); // Dil çevirisi için
   const [isAvatarChanged, setIsAvatarChanged] = useState(false);
+  const [isVerificationSending, setIsVerificationSending] = useState(false);
+  const [verificationResult, setVerificationResult] = useState<{
+    success: boolean;
+    message: string;
+    previewUrl?: string;
+  } | null>(null);
   
   // Kullanıcı bilgilerini getir
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading, refetch: refetchUser } = useQuery({
     queryKey: ["/api/user"],
     enabled: !!currentUser
   });
+  
+  // E-posta doğrulama e-postası gönderme
+  const sendVerificationEmail = async () => {
+    if (!user) return;
+    
+    setIsVerificationSending(true);
+    setVerificationResult(null);
+    
+    try {
+      const response = await apiRequest("POST", "/api/send-verification");
+      const data = await response.json();
+      
+      setVerificationResult({
+        success: true,
+        message: "Doğrulama e-postası gönderildi. Lütfen gelen kutunuzu kontrol edin.",
+        previewUrl: data.previewUrl
+      });
+      
+      toast({
+        title: "Başarılı",
+        description: "Doğrulama e-postası gönderildi",
+      });
+    } catch (error: any) {
+      console.error("Doğrulama e-postası gönderme hatası:", error);
+      
+      setVerificationResult({
+        success: false,
+        message: error.message || "Doğrulama e-postası gönderilirken bir hata oluştu."
+      });
+      
+      toast({
+        title: "Hata",
+        description: "Doğrulama e-postası gönderilemedi",
+        variant: "destructive",
+      });
+    } finally {
+      setIsVerificationSending(false);
+    }
+  };
   
   // Form oluştur
   const form = useForm<ProfileFormValues>({
@@ -369,6 +416,104 @@ export default function ProfileSettings() {
             </div>
           </form>
         </Form>
+        
+        {/* E-posta Doğrulama Bölümü */}
+        <Separator className="my-6" />
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <Shield className="h-5 w-5 text-primary" />
+            E-posta Doğrulama
+          </h2>
+          
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-medium">E-posta Adresi Durumu</h3>
+                    {user?.verified ? (
+                      <Badge variant="outline" className="bg-green-50 text-green-700 hover:bg-green-50 border-green-200 flex items-center gap-1">
+                        <ShieldCheck className="h-3 w-3" />
+                        Doğrulanmış
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="bg-amber-50 text-amber-700 hover:bg-amber-50 border-amber-200 flex items-center gap-1">
+                        <ShieldAlert className="h-3 w-3" />
+                        Doğrulanmamış
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {user?.verified 
+                      ? "E-posta adresiniz doğrulanmış. Tüm özelliklerimize erişebilirsiniz."
+                      : "E-posta adresinizi doğrulamanız önerilir. Bu sayede hesabınızı daha güvenli hale getirebilirsiniz."}
+                  </p>
+                </div>
+                
+                {!user?.verified && (
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    disabled={isVerificationSending}
+                    onClick={sendVerificationEmail}
+                    className="flex items-center gap-1 ml-2"
+                  >
+                    {isVerificationSending ? (
+                      <>
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Gönderiliyor...
+                      </>
+                    ) : (
+                      <>
+                        <Mail className="h-3 w-3" />
+                        Doğrulama E-postası Gönder
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
+              
+              {verificationResult && (
+                <Alert 
+                  className={`mt-4 ${verificationResult.success ? "border-green-200 text-green-800 bg-green-50" : "border-red-200 text-red-800 bg-red-50"}`}
+                >
+                  <AlertTitle className="flex items-center gap-2">
+                    {verificationResult.success ? (
+                      <>
+                        <ShieldCheck className="h-4 w-4" />
+                        Doğrulama E-postası Gönderildi
+                      </>
+                    ) : (
+                      <>
+                        <ShieldAlert className="h-4 w-4" />
+                        Hata
+                      </>
+                    )}
+                  </AlertTitle>
+                  <AlertDescription>
+                    {verificationResult.message}
+                    
+                    {verificationResult.previewUrl && (
+                      <div className="mt-2">
+                        <a 
+                          href={verificationResult.previewUrl} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline text-sm font-medium"
+                        >
+                          Test e-postasını görüntüle
+                        </a>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Not: Bu link sadece geliştirme ortamında görünür ve gerçek ortamda gösterilmez.
+                        </p>
+                      </div>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
