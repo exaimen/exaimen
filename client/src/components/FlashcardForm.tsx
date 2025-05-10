@@ -352,21 +352,31 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                     <SelectValue placeholder="Bir konu seçin" />
                   </SelectTrigger>
                   <SelectContent>
-                    {/* Mevcut konumda bulunabilecek konuları önce gösterelim */}
-                    {parentTopicStack.length > 0 && (
-                      <>
-                        <SelectItem value={parentTopicStack[parentTopicStack.length - 1].toString()}>
-                          <span className="font-bold">
-                            Mevcut Konum: {
-                              topics.find(t => t.id === parentTopicStack[parentTopicStack.length - 1])?.name || "Seçili Konu"
-                            }
-                          </span>
-                        </SelectItem>
-                        <SelectItem value="divider" disabled>
-                          <Separator className="my-1" />
-                        </SelectItem>
-                      </>
-                    )}
+                    {/* Mevcut konumu kontrollerle gösterelim */}
+                    {parentTopicStack.length > 0 && (() => {
+                      // Mevcut konumun ID'sini al
+                      const currentLocationId = parentTopicStack[parentTopicStack.length - 1];
+                      
+                      // Bu konu kullanıcıya ait ve hala mevcut mu kontrol et
+                      const currentTopic = topics.find(t => 
+                        t.id === currentLocationId && 
+                        t.userId === currentUser?.id
+                      );
+                      
+                      // Eğer konu mevcutsa göster
+                      return currentTopic ? (
+                        <>
+                          <SelectItem value={currentLocationId.toString()}>
+                            <span className="font-bold">
+                              Mevcut Konum: {currentTopic.name}
+                            </span>
+                          </SelectItem>
+                          <SelectItem value="divider" disabled>
+                            <Separator className="my-1" />
+                          </SelectItem>
+                        </>
+                      ) : null;
+                    })()}
                     
                     {/* Sadece kullanıcıya ait aktif konuları listeleyelim */}
                     {topics
