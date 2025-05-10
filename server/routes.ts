@@ -38,6 +38,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes (/api/register, /api/login, /api/logout, /api/user)
   setupAuth(app);
   
+  // Sosyal giriş API uç noktası
+  app.post("/api/social-login", async (req: Request, res: Response) => {
+    try {
+      const { provider, providerId, email, displayName = "", avatarUrl = "" } = req.body;
+      
+      if (!provider || !providerId || !email) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Geçersiz sosyal giriş bilgileri" 
+        });
+      }
+      
+      // Email ve providerId ile kullanıcı kontrolü
+      let user = await storage.getUserByExternalProvider(provider, providerId);
+      
+      // Kullanıcı yoksa yeni oluştur
+      if (!user) {
+        // Önce email ile kontrol et, varsa providerId eklemek için güncelle
+        const existingUser = await storage.getUserByEmail(email);
+        
+        if (existingUser) {
+          // Varolan kullanıcıya sosyal provider bilgilerini ekle
+          user = await storage.updateUserExternalProvider(existingUser.id, provider, providerId);
+        } else {
+          // Yeni kullanıcı oluştur
+          const username = email.split('@')[0] + '_' + Math.floor(Math.random() * 1000);
+          
+          const newUser: InsertUser = {
+            username,
+            email,
+            displayName: displayName || username,
+            password: "", // Sosyal girişte şifre yok
+            avatarUrl: avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+            provider,
+            providerId,
+            emailVerified: true, // Sosyal girişte e-posta zaten doğrulanmış kabul ediliyor
+          };
+          
+          user = await storage.createUser(newUser);
+        }
+      }
+      
+      // Kullanıcı oturumunu oluştur
+      req.login(user, (err) => {
+        if (err) {
+          console.error("Session creation error:", err);
+          return res.status(500).json({ 
+            success: false, 
+            message: "Oturum oluşturulurken hata oluştu" 
+          });
+        }
+        
+        // Başarılı yanıt
+        return res.status(200).json({
+          success: true,
+          message: "Sosyal giriş başarılı",
+          ...user,
+          redirectUrl: "/dashboard"
+        });
+      });
+    } catch (error: any) {
+      console.error("Social login error:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: error.message || "Sosyal giriş işlemi sırasında bir hata oluştu" 
+      });
+    }
+  });
+  
   // E-posta doğrulama endpointleri
   app.post("/api/send-verification", async (req: Request, res: Response) => {
     try {

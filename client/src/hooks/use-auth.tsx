@@ -337,28 +337,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   
   // Sosyal giriş fonksiyonu (Google ve Apple için)
-  const socialLogin = (provider: string) => {
+  const socialLogin = async (provider: string) => {
     toast({
       title: "Sosyal giriş",
       description: `${provider} ile giriş bağlantısı kurulmaya çalışılıyor...`,
       duration: 3000,
     });
     
-    // Gerçek uygulamada, OAuth sağlayıcılarının kimlik doğrulama 
-    // sayfalarına yönlendirme veya popuplar kullanılacak.
-    // Bu örnek için, sosyal giriş sürecini simüle ediyoruz.
-    
-    // Google ve Apple için farklı demo kullanıcılar
-    const socialUserData = {
-      provider: provider.toLowerCase(),
-      providerId: `demo_${provider.toLowerCase()}_id_${Math.floor(Math.random() * 1000)}`,
-      email: `demo_${provider.toLowerCase()}@exaimen.com`,
-      displayName: `Demo ${provider} User`,
-      avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${provider}_demo`
-    };
-    
-    // Sosyal giriş mutasyonunu çağır
-    socialLoginMutation.mutate(socialUserData);
+    try {
+      // Cihaz türüne göre popup veya redirect kullan
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      
+      if (provider.toLowerCase() === "google") {
+        // Google Firebase entegrasyonu ile giriş
+        const { signInWithGoogle } = await import("../lib/firebase");
+        const result = await signInWithGoogle(isMobile);
+        
+        // Firebase sonucundan kullanıcı bilgilerini al
+        if (result && result.user) {
+          const user = result.user;
+          
+          // Kullanıcı bilgilerini API'ye gönder
+          const socialUserData = {
+            provider: "google",
+            providerId: user.uid,
+            email: user.email || "",
+            displayName: user.displayName || "",
+            avatarUrl: user.photoURL || ""
+          };
+          
+          // Sosyal giriş mutasyonunu çağır
+          socialLoginMutation.mutate(socialUserData);
+        }
+      } 
+      else if (provider.toLowerCase() === "apple") {
+        // Apple için ileride eklenecek
+        toast({
+          title: "Bilgi",
+          description: "Apple ile giriş özelliği henüz geliştirilme aşamasındadır.",
+          duration: 3000,
+        });
+      }
+    } catch (error: any) {
+      console.error(`${provider} ile giriş hatası:`, error);
+      toast({
+        title: "Sosyal giriş başarısız",
+        description: error.message || `${provider} ile giriş yapılırken bir hata oluştu.`,
+        variant: "destructive",
+        duration: 5000,
+      });
+    }
   };
 
   return (

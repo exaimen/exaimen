@@ -1,7 +1,9 @@
+// Firebase Configuration
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, OAuthProvider, User } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "firebase/auth";
+import { useEffect } from "react";
 
-// Firebase yapılandırmasını çevre değişkenlerinden al
+// Firebase konfigürasyonu
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
@@ -10,37 +12,54 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-// Firebase'i başlat
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// Firebase uygulamasını başlat
+export const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
 
-// Google ile giriş fonksiyonu
-export async function signInWithGoogle(): Promise<User | null> {
+// Google için provider oluştur
+export const googleProvider = new GoogleAuthProvider();
+
+// Kullanıcı giriş işlemleri
+export async function signInWithGoogle(redirect = false) {
   try {
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
-    return result.user;
+    if (redirect) {
+      // Yönlendirme ile giriş yap (mobil için daha iyi)
+      return await signInWithRedirect(auth, googleProvider);
+    } else {
+      // Popup ile giriş yap (masaüstü için daha iyi)
+      const result = await signInWithPopup(auth, googleProvider);
+      return result;
+    }
   } catch (error) {
-    console.error("Google ile giriş hatası:", error);
-    return null;
+    console.error("Google girişi hatası:", error);
+    throw error;
   }
 }
 
-// Apple ile giriş fonksiyonu
-export async function signInWithApple(): Promise<User | null> {
+// Yönlendirmeden sonra sonucu kontrol etmek için
+export async function getAuthRedirectResult() {
   try {
-    const provider = new OAuthProvider('apple.com');
-    const result = await signInWithPopup(auth, provider);
-    return result.user;
+    const result = await getRedirectResult(auth);
+    return result;
   } catch (error) {
-    console.error("Apple ile giriş hatası:", error);
-    return null;
+    console.error("Yönlendirme sonucu hatası:", error);
+    throw error;
   }
 }
 
-// Firebase'den çıkış yap
-export async function signOut(): Promise<void> {
+// Çıkış yap
+export function signOut() {
   return auth.signOut();
 }
 
-export { auth };
+// Kullanıcı durumunu dinlemek için hook
+export function useFirebaseAuth(callback: (user: any) => void) {
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      callback(user);
+    });
+    
+    // Cleanup function
+    return () => unsubscribe();
+  }, [callback]);
+}
