@@ -16,30 +16,17 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
-// DEV MODU: Test ortamında ise, Firebase'i emanet modunda çalıştır
-// Bu, Firebase konsolunda yapılandırma gerektirmeden kimlik doğrulama işlemlerini test etmenizi sağlar
-if (import.meta.env.DEV) {
-  console.log("DEV MODU: Firebase Authentication test modunda çalışıyor");
-  
-  // localStorage'da test kullanıcısı oluştur
-  const createMockUser = () => {
-    return {
-      uid: 'mock-uid-123456',
-      email: 'test@example.com',
-      displayName: 'Test Kullanıcı',
-      photoURL: 'https://api.dicebear.com/7.x/avataaars/svg?seed=test-user',
-      providerId: 'google.com',
-    };
-  };
-  
-  // Mock auth işlemi
-  (window as any).mockGoogleSignIn = () => {
-    const mockUser = createMockUser();
-    // LocalStorage'a kullanıcı bilgilerini kaydet (gerçek Firebase'de olduğu gibi)
-    localStorage.setItem('mockFirebaseUser', JSON.stringify(mockUser));
-    return { user: mockUser };
-  };
-}
+// Firebase konfigürasyon gerçek mod
+console.log("Firebase konfigürasyonu:", {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY ? "Tanımlı" : "Eksik",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID ? "Tanımlı" : "Eksik",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID ? "Tanımlı" : "Eksik",
+});
+
+// API anahtarlarını tam olarak göster (debug amaçlı)
+console.log("Firebase API Anahtarı:", import.meta.env.VITE_FIREBASE_API_KEY);
+console.log("Firebase Project ID:", import.meta.env.VITE_FIREBASE_PROJECT_ID);
+console.log("Firebase App ID:", import.meta.env.VITE_FIREBASE_APP_ID);
 
 // Google için provider oluştur ve yapılandır
 export const googleProvider = new GoogleAuthProvider();

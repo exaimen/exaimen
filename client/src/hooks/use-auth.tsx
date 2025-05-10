@@ -351,25 +351,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (provider.toLowerCase() === "google") {
         // Google Firebase entegrasyonu ile giriş
         try {
-          // DEV MODU testi: Firebase konsolunda yapılandırma yapılmamışsa mock kullanıcı kullanır
-          const isDevEnvironment = import.meta.env.DEV === true;
-          const useMockUser = isDevEnvironment && (window as any).mockGoogleSignIn;
-          
-          // Eğer dev modundaysak ve mock fonksiyonu varsa, onu kullanalım
-          if (useMockUser) {
-            console.log("DEV MODU: Mock Google Sign In kullanılıyor");
-            const result = (window as any).mockGoogleSignIn();
-            console.log("Mock giriş sonucu:", result);
-            
-            // Firebase konsolunda yapılandırma olmadan mock kullanıcı ile devam et
-            return socialLoginMutation.mutate({
-              provider: "google",
-              providerId: result.user.uid,
-              email: result.user.email,
-              displayName: result.user.displayName,
-              avatarUrl: result.user.photoURL
-            });
-          }
+          // Gerçek Firebase entegrasyonu kullanıyoruz
+          console.log("Google girişi için Firebase entegrasyonu kullanılıyor");
           
           // Gerçek Firebase entegrasyonu - normal kullanım
           const { signInWithGoogle, googleProvider } = await import("../lib/firebase");
