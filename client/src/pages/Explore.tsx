@@ -62,9 +62,9 @@ export default function Explore() {
   
   // Öne çıkan kullanıcıları getir
   const { 
-    data: featuredUsers = [], 
+    data: featuredUsers = [] as User[], 
     isLoading: isLoadingUsers 
-  } = useQuery({
+  } = useQuery<User[]>({
     queryKey: ["/api/users/featured"],
     enabled: activeTab === "people",
   });
@@ -336,18 +336,102 @@ export default function Explore() {
                     </div>
                     <div className="pl-8 mt-1 mb-2 space-y-2">
                       {topic.children.map((child) => (
-                        <div key={child.id} className="flex items-center">
-                          <button
-                            className={`px-3 py-1 rounded-full border text-xs font-medium transition-colors`}
-                            style={{
-                              backgroundColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}10`,
-                              color: selectedTopicIds.includes(child.id) ? 'white' : child.color,
-                              borderColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}30`,
-                            }}
-                            onClick={() => toggleTopicSelection(child.id)}
-                          >
-                            {child.name}
-                          </button>
+                        <div key={child.id} className="mb-3">
+                          <div className="flex items-center">
+                            <button
+                              className={`px-3 py-1 rounded-full border text-xs font-medium transition-colors`}
+                              style={{
+                                backgroundColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}10`,
+                                color: selectedTopicIds.includes(child.id) ? 'white' : child.color,
+                                borderColor: selectedTopicIds.includes(child.id) ? child.color : `${child.color}30`,
+                              }}
+                              onClick={() => toggleTopicSelection(child.id)}
+                            >
+                              {child.name}
+                            </button>
+                            
+                            {/* Genişletme düğmesi (alt konunun alt konuları varsa) */}
+                            {child.children.length > 0 && (
+                              <button
+                                className="ml-2 p-1 text-xs text-gray-500 hover:text-gray-700 rounded-full"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleTopicExpansion(child.id);
+                                }}
+                              >
+                                {expandedTopics.includes(child.id) ? (
+                                  <ChevronDown className="h-3 w-3" />
+                                ) : (
+                                  <ChevronRight className="h-3 w-3" />
+                                )}
+                              </button>
+                            )}
+                          </div>
+                          
+                          {/* Alt konunun alt konuları (genişletilmişse) */}
+                          {expandedTopics.includes(child.id) && child.children.length > 0 && (
+                            <div className="pl-6 border-l border-gray-200 ml-3 mt-2 space-y-2">
+                              {child.children.map(subChild => (
+                                <div key={subChild.id} className="flex items-center">
+                                  <div 
+                                    className="h-2 w-2 rounded-full mr-2"
+                                    style={{ backgroundColor: subChild.color }}
+                                  />
+                                  <button
+                                    className={`px-2 py-1 text-xs font-medium transition-colors border-b`}
+                                    style={{
+                                      borderColor: selectedTopicIds.includes(subChild.id) ? subChild.color : 'transparent',
+                                      color: selectedTopicIds.includes(subChild.id) ? subChild.color : 'inherit',
+                                    }}
+                                    onClick={() => toggleTopicSelection(subChild.id)}
+                                  >
+                                    {subChild.name}
+                                  </button>
+                                  
+                                  {/* 3. seviye genişletme düğmesi */}
+                                  {subChild.children.length > 0 && (
+                                    <button
+                                      className="ml-1 p-1 text-xs text-gray-500 hover:text-gray-700 rounded-full"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleTopicExpansion(subChild.id);
+                                      }}
+                                    >
+                                      {expandedTopics.includes(subChild.id) ? (
+                                        <ChevronDown className="h-2 w-2" />
+                                      ) : (
+                                        <ChevronRight className="h-2 w-2" />
+                                      )}
+                                    </button>
+                                  )}
+                                  
+                                  {/* 4. seviye (ve daha derin) alt konular */}
+                                  {expandedTopics.includes(subChild.id) && subChild.children.length > 0 && (
+                                    <div className="pl-4 border-l border-dotted border-gray-200 ml-2 mt-1 mb-1">
+                                      {subChild.children.map(grandChild => (
+                                        <div key={grandChild.id} className="flex items-center py-1">
+                                          <div 
+                                            className="h-1 w-1 rounded-full mr-1"
+                                            style={{ backgroundColor: grandChild.color }}
+                                          />
+                                          <button
+                                            className={`px-1 text-xs transition-colors`}
+                                            style={{
+                                              color: selectedTopicIds.includes(grandChild.id) ? grandChild.color : 'inherit',
+                                              fontWeight: selectedTopicIds.includes(grandChild.id) ? 'bold' : 'normal',
+                                            }}
+                                            onClick={() => toggleTopicSelection(grandChild.id)}
+                                          >
+                                            {grandChild.name}
+                                          </button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
