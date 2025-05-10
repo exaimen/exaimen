@@ -18,6 +18,7 @@ export default function VerifyEmail() {
   const [token, setToken] = useState<string | null>(null);
   const [verificationStatus, setVerificationStatus] = useState<"loading" | "success" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const [isLoadingDevToken, setIsLoadingDevToken] = useState<boolean>(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -157,6 +158,44 @@ export default function VerifyEmail() {
       });
     }
   };
+  
+  // Geliştirme modu - doğrulama token'ını al ve kullan
+  const handleDevVerification = async () => {
+    try {
+      setIsLoadingDevToken(true);
+      
+      // Geliştirme API'sinden token al
+      const response = await fetch("/api/dev/verification-token");
+      
+      if (!response.ok) {
+        throw new Error("Token alınamadı");
+      }
+      
+      const data = await response.json();
+      
+      if (!data.token || !data.verifyUrl) {
+        throw new Error("Token bilgisi alınamadı");
+      }
+      
+      // Doğrulama URL'sini kullan
+      toast({
+        title: "Token Alındı",
+        description: "Doğrulama işlemi başlatılıyor...",
+      });
+      
+      // Doğrulama sayfasına yönlendir
+      window.location.href = `/api/verify-email?token=${data.token}`;
+    } catch (error) {
+      console.error("Dev verification error:", error);
+      toast({
+        title: "Hata",
+        description: "Doğrulama token'ı alınamadı veya doğrulama başarısız oldu.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingDevToken(false);
+    }
+  };
 
   return (
     <div className="container max-w-md py-12">
@@ -280,8 +319,16 @@ export default function VerifyEmail() {
                   size="sm"
                   className="bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-900"
                   onClick={handleDevVerification}
+                  disabled={isLoadingDevToken}
                 >
-                  Token Al ve Doğrula
+                  {isLoadingDevToken ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      İşleniyor...
+                    </>
+                  ) : (
+                    "Token Al ve Doğrula"
+                  )}
                 </Button>
               </div>
             </div>
