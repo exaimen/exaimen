@@ -302,8 +302,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  // Bu satır artık kullanılmıyor, isAuthenticated değeri daha aşağıda tanımlanıyor
-
   // Şifre sıfırlama mutasyonu
   const resetPasswordMutation = useMutation({
     mutationFn: async ({ email }: { email: string }) => {
@@ -512,7 +510,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Kullanıcı oturum açık mı
+  // Kullanıcı oturum açık mı ve doğrulama durumu
   const isAuthenticated = !!user;
   // Kullanıcı e-posta onayı yapılmış mı veya sosyal hesapla mı giriş yapmış
   const isVerified = !!user && (user.verified || user.provider !== 'local');

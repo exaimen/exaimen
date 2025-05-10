@@ -55,9 +55,11 @@ export function ProtectedRoute({
   
   // Kullanıcı doğrulanmamış ve giriş yapmış ve doğrulama sayfasında değil mi?
   const isVerificationPage = window.location.pathname.includes('verify-email');
-  if (user && user.provider === 'local' && !user.verified && !isVerificationPage) {
+  
+  // localStorage'dan bilgileri kontrol et (doğrulanma durumu burada tutulmuyor olabilir)
+  if (hasLocalStorageUser && isAuthenticated && !isVerified && !isVerificationPage) {
     console.log("Protected Route: Kullanıcı doğrulanmamış, ACİL YÖNLENDİRME: /verify-email");
-    window.location.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
+    window.location.replace('/verify-email');
     return null;
   }
 
