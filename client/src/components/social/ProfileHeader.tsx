@@ -173,8 +173,8 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       queryClient.clear();
       console.log("ProfileHeader: Query önbelleği temizlendi");
       
-      // Sunucudan gelen URL varsa kullan
-      const redirectUrl = data?.redirectUrl || "/auth";
+      // Sunucudan gelen URL varsa kullan, yoksa ana sayfaya yönlendir
+      const redirectUrl = data?.redirectUrl || "/";
       console.log(`ProfileHeader: Şu sayfaya yönlendiriliyorsunuz: ${redirectUrl}`);
       
       toast({
@@ -183,15 +183,11 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
         duration: 2000,
       });
       
-      // Sayfayı tamamen yeniden yükle ve auth'a yönlendir
-      setTimeout(() => {
-        window.location.href = redirectUrl;
-        
-        // Eğer yönlendirme çalışmazsa, zorla sayfayı yenile
-        setTimeout(() => {
-          window.location.replace(redirectUrl);
-        }, 500);
-      }, 100);
+      // Ana sayfaya yönlendir (kullanıcı isteğine göre)
+      console.log("Çıkış sonrası yeni yönlendirme: Ana Sayfa (/)");
+      
+      // Sayfayı tamamen yeniden yükle ve ana sayfaya yönlendir
+      window.location.href = "/";
     },
     onError: (error: Error) => {
       toast({
