@@ -350,24 +350,76 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       if (provider.toLowerCase() === "google") {
         // Google Firebase entegrasyonu ile giriş
-        const { signInWithGoogle } = await import("../lib/firebase");
-        const result = await signInWithGoogle(isMobile);
-        
-        // Firebase sonucundan kullanıcı bilgilerini al
-        if (result && result.user) {
-          const user = result.user;
+        try {
+          const { signInWithGoogle, googleProvider } = await import("../lib/firebase");
           
-          // Kullanıcı bilgilerini API'ye gönder
-          const socialUserData = {
-            provider: "google",
-            providerId: user.uid,
-            email: user.email || "",
-            displayName: user.displayName || "",
-            avatarUrl: user.photoURL || ""
-          };
+          // Firebase yönteminin çalışmadan önce kontrolleri yapma
+          console.log("Firebase yapılandırması:", {
+            apiKeyDefined: !!import.meta.env.VITE_FIREBASE_API_KEY,
+            projectIdDefined: !!import.meta.env.VITE_FIREBASE_PROJECT_ID,
+            appIdDefined: !!import.meta.env.VITE_FIREBASE_APP_ID
+          });
           
-          // Sosyal giriş mutasyonunu çağır
-          socialLoginMutation.mutate(socialUserData);
+          // Google ile giriş yapma (hatayı yakalama ile)
+          console.log("Google ile giriş denemesi başlatılıyor, Mobil mi?", isMobile);
+          const result = await signInWithGoogle(isMobile);
+          console.log("Google ile giriş başarılı!", result);
+          
+          // Firebase sonucundan kullanıcı bilgilerini al
+          if (result && result.user) {
+            const user = result.user;
+            console.log("Google giriş kullanıcı bilgileri:", {
+              uid: user.uid,
+              email: user.email,
+              displayName: user.displayName
+            });
+            
+            // Kullanıcı bilgilerini API'ye gönder
+            const socialUserData = {
+              provider: "google",
+              providerId: user.uid,
+              email: user.email || "",
+              displayName: user.displayName || "",
+              avatarUrl: user.photoURL || ""
+            };
+            
+            // Sosyal giriş mutasyonunu çağır
+            socialLoginMutation.mutate(socialUserData);
+          } else {
+            console.warn("Firebase giriş sonucu oluşturuldu ama kullanıcı bilgisi yok!");
+            toast({
+              title: "Giriş hatası",
+              description: "Google kullanıcı bilgileri alınamadı. Lütfen tekrar deneyin.",
+              variant: "destructive",
+              duration: 5000,
+            });
+          }
+        } catch (firebaseError: any) {
+          console.error("Google girişi hatası:", firebaseError);
+          
+          let errorMessage = "Google ile giriş yapılırken bir hata oluştu.";
+          
+          // Firebase hata kodlarını kontrol et ve daha açıklayıcı mesajlar göster
+          if (firebaseError.code === "auth/configuration-not-found") {
+            errorMessage = "Google giriş yapılandırması bulunamadı. Firebase konsolunda Google giriş sağlayıcısını etkinleştirmeniz ve projenize bu alan adını eklemeniz gerekiyor.";
+          } else if (firebaseError.code === "auth/popup-blocked") {
+            errorMessage = "Popup penceresi tarayıcınız tarafından engellendi. Lütfen popup izinlerini kontrol edin.";
+          } else if (firebaseError.code === "auth/popup-closed-by-user") {
+            errorMessage = "Giriş penceresi kapatıldı. Giriş yapmak için işlemi tamamlamanız gerekiyor.";
+          } else if (firebaseError.code === "auth/cancelled-popup-request") {
+            errorMessage = "Önceki bir popup isteği iptal edildi.";
+          } else if (firebaseError.code === "auth/network-request-failed") {
+            errorMessage = "Ağ hatası nedeniyle giriş başarısız oldu. Lütfen internet bağlantınızı kontrol edin.";
+          }
+          
+          toast({
+            title: "Google giriş hatası",
+            description: errorMessage,
+            variant: "destructive",
+            duration: 7000,
+          });
+          
+          throw firebaseError;
         }
       } 
       else if (provider.toLowerCase() === "apple") {

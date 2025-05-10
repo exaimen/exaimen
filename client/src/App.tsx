@@ -62,6 +62,11 @@ function Router() {
       
       {/* Public routes */}
       <PublicOnlyRoute path="/auth" component={AuthPage} />
+      <Route path="/auth-callback">
+        <React.Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+          {React.createElement(React.lazy(() => import("./pages/auth-callback")))}
+        </React.Suspense>
+      </Route>
       <Route path="/auth-test" component={AuthTest} />
       
       {/* Root path - directly checks auth state and redirects as needed */}

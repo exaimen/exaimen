@@ -16,18 +16,50 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
-// Google için provider oluştur
+// Google için provider oluştur ve yapılandır
 export const googleProvider = new GoogleAuthProvider();
+// Ek kimlik bilgileri ve kapsamlar ekle
+googleProvider.addScope('email'); // E-posta izni iste
+googleProvider.addScope('profile'); // Profil bilgisi izni iste
+googleProvider.setCustomParameters({
+  // Google'ın hesap seçiciyi her zaman göstermesini sağla
+  prompt: 'select_account',
+  // Firebase konsolunda yetkili alanlar listesinde bu alanın eklendiğinden emin olun
+  login_hint: 'Lütfen bir Google hesabı seçin'
+});
 
 // Kullanıcı giriş işlemleri
 export async function signInWithGoogle(redirect = false) {
   try {
+    // Firebase yapılandırmasını kontrol et
+    const currentDomain = window.location.origin;
+    console.log("Mevcut uygulama domainimiz:", currentDomain);
+    
+    // Dinamik olarak geri dönüş URL'sini belirle
+    const redirectUrl = `${currentDomain}/auth-callback`;
+    console.log("Geri dönüş URL'si:", redirectUrl);
+    
+    // Auth provider'a özel parametreler ekle - her sefer yeni belirle
+    googleProvider.setCustomParameters({
+      // Login hint, google'a kullanıcı seçmesi gerektiğini belirtir
+      login_hint: 'Lütfen bir Google hesabı seçin',
+      // Her seferinde hesap seçiciyi göster (popup ve redirect için)
+      prompt: 'select_account',
+      // Redirect sonrası dönülecek URL
+      redirect_uri: redirectUrl
+    });
+    
     if (redirect) {
       // Yönlendirme ile giriş yap (mobil için daha iyi)
-      return await signInWithRedirect(auth, googleProvider);
+      console.log("Redirect ile giriş yapılıyor...");
+      await signInWithRedirect(auth, googleProvider);
+      // signInWithRedirect aslında bir Promise<void> döndürür
+      return null;
     } else {
       // Popup ile giriş yap (masaüstü için daha iyi)
+      console.log("Popup ile giriş yapılıyor...");
       const result = await signInWithPopup(auth, googleProvider);
+      console.log("Popup sonucu alındı:", result);
       return result;
     }
   } catch (error) {
