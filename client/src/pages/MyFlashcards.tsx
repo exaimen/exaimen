@@ -692,6 +692,13 @@ export default function MyFlashcards() {
               <Button onClick={handleCreateFlashcard} variant="outline">
                 <i className="ri-add-line mr-1"></i> Yeni Kart
               </Button>
+              <Button 
+                onClick={handleCreateWithAI} 
+                variant="secondary"
+                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
+              >
+                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+              </Button>
             </div>
             
             {parentTopicStack.length > 0 && (
@@ -1433,6 +1440,12 @@ export default function MyFlashcards() {
         isOpen={isFlashcardFormOpen} 
         onClose={() => setIsFlashcardFormOpen(false)}
         flashcard={selectedFlashcard}
+      />
+      
+      {/* AI ile Kart Oluşturucu */}
+      <AIFlashcardGenerator
+        isOpen={isAIFlashcardGeneratorOpen}
+        onClose={() => setIsAIFlashcardGeneratorOpen(false)}
       />
     </div>
   );

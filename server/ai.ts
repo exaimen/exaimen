@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 
-// En yeni OpenAI modeli "gpt-4o" kullanılıyor (13 Mayıs 2024'te yayınlandı)
+// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
@@ -21,68 +21,54 @@ export async function generateFlashcardsFromContent(
   count: number = 5
 ): Promise<FlashcardGeneration[]> {
   try {
-    // Prompt hazırlanması
-    const prompt = `
-    Sen bir eğitim uzmanısın. Aşağıdaki metni okuyup, belirtilen adette soru-cevap çifti oluştur.
-    Önemli bilgilere odaklan ve soru-cevapları anlaşılır bir şekilde oluştur.
-    
-    Sorular:
-    - Açık ve net olmalı
-    - Özgün bilgileri sorgulamalı
-    - Ezbere dayanmayan, anlamaya dayalı olmalı
-    
-    Cevaplar:
-    - Kısa ve öz olmalı
-    - Tam bilgi içermeli
-    - Çok uzun olmamalı
-    
-    Oluşturulacak soru-cevap sayısı: ${count}
-    
-    METNE BAŞLA:
-    ${content}
-    METIN SONU
-    
-    Lütfen sadece aşağıdaki JSON formatında yanıt ver (başka açıklama veya ek olmadan):
-    [
-      {
-        "question": "Soru metni burada",
-        "answer": "Cevap metni burada"
-      },
-      ... diğer soru-cevaplar
-    ]
-    `;
-
-    const completion = await openai.chat.completions.create({
+    // OpenAI'ya prompt gönder
+    const response = await openai.chat.completions.create({
       model: "gpt-4o",
-      messages: [{ role: "user", content: prompt }],
+      messages: [
+        {
+          role: "system",
+          content: `Sen bir profesyonel eğitim uzmanısın. Verilen metin içeriğini analiz ederek, 
+          öğrencilerin öğrenmesine yardımcı olacak etkili soru-cevap çiftleri (flashcard) üretmekle
+          görevlisin. Her soru-cevap çifti, içeriğin önemli noktalarını kapsamalı.`
+        },
+        {
+          role: "user",
+          content: `Aşağıdaki metinden tam olarak ${count} adet soru-cevap çifti üret. 
+          Her çift, gerçekten öğretici olmalı ve içeriğin en önemli kısımlarını kapsamalı.
+          
+          Yanıtını JSON formatında, aşağıdaki gibi düzenle:
+          [
+            {
+              "question": "Soru 1",
+              "answer": "Cevap 1"
+            },
+            ...
+          ]
+          
+          İşte metin:
+          
+          ${content}`
+        }
+      ],
       response_format: { type: "json_object" },
+      temperature: 0.7,
+      max_tokens: 2000,
     });
 
-    // API yanıtı alındı
-    const responseContent = completion.choices[0].message.content;
+    // JSON çıktısını ayrıştır
+    const result = JSON.parse(response.choices[0].message.content);
     
-    if (!responseContent) {
-      throw new Error("OpenAI API boş yanıt döndürdü");
+    if (!result || !Array.isArray(result.flashcards)) {
+      throw new Error("AI yanıtı beklenen formatta değil");
     }
-
-    try {
-      // JSON yanıtı ayrıştır
-      const parsedResponse = JSON.parse(responseContent);
-      
-      // Flashcards dizisini döndür (yoksa veya hatalıysa boş dizi)
-      if (Array.isArray(parsedResponse.flashcards || parsedResponse)) {
-        return parsedResponse.flashcards || parsedResponse;
-      } else {
-        console.error("Beklenmedik API yanıtı formatı:", parsedResponse);
-        return [];
-      }
-    } catch (parseError) {
-      console.error("JSON ayrıştırma hatası:", parseError);
-      console.error("Ham API yanıtı:", responseContent);
-      throw new Error("API yanıtı JSON formatında değil");
-    }
+    
+    // Oluşturulan kartları döndür
+    return result.flashcards.map((card: any) => ({
+      question: card.question,
+      answer: card.answer
+    }));
   } catch (error) {
-    console.error("Flashcard oluşturma hatası:", error);
-    throw error;
+    console.error("AI kart üretimi hatası:", error);
+    throw new Error(`Kartlar üretilirken bir hata oluştu: ${error.message}`);
   }
 }
