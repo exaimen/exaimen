@@ -441,7 +441,11 @@ return (
                 <Button
                   onClick={handleFlip}
                   variant="default"
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md shadow transition-all"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-md shadow-lg transition-all text-lg font-bold"
+                  style={{ 
+                    boxShadow: '0 4px 14px rgba(59, 130, 246, 0.5)',
+                    border: '2px solid rgba(255, 255, 255, 0.1)'
+                  }}
                 >
                   <i className="ri-eye-line mr-2"></i>
                   Cevabı Göster
@@ -496,16 +500,28 @@ return (
               {/* Soru ve Cevap içeriği - DAHA YUKARIDA KONUMLANDIRMA */}
               <div className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col justify-center">
                 {/* Soru - gri olarak göster */}
-                <div className="px-4 py-3 bg-gray-800 rounded-md mb-4">
+                <div className="px-4 py-3 bg-gray-800 rounded-md mb-5">
                   <div className="text-sm text-gray-400 mb-1">Soru:</div>
-                  <div className="text-white">{flashcard.question}</div>
+                  <div className="text-white font-medium">{flashcard.question}</div>
                 </div>
                 
                 {/* Cevap */}
                 <div className="mb-4">
-                  <div className="text-xl font-medium text-white mb-2">
-                    {/* Cevap içeriği */}
-                    <div className="prose prose-invert max-w-none">
+                  <div className="text-lg font-medium text-green-400 mb-2">
+                    {/* Cevap içeriği - AI için daha küçük font */}
+                    <div 
+                      className="prose prose-invert max-w-none" 
+                      style={{ 
+                        fontSize: '0.85rem', 
+                        lineHeight: '1.25', 
+                        maxHeight: '35vh',
+                        overflow: 'auto',
+                        padding: '0.5rem',
+                        border: '1px solid rgba(74, 222, 128, 0.2)',
+                        borderRadius: '0.25rem',
+                        backgroundColor: 'rgba(74, 222, 128, 0.05)'
+                      }}
+                    >
                       <ReactMarkdown>
                         {flashcard.answer || "Cevap içeriği"}
                       </ReactMarkdown>
