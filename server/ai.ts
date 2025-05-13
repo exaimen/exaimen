@@ -94,20 +94,38 @@ export async function generateFlashcardsFromContent(
       throw new Error(errorMessage);
     }
 
-    // JSON çıktısını ayrıştır
-    const responseContent = responseData.choices[0]?.message?.content;
-    if (!responseContent) {
-      throw new Error("AI yanıtı boş");
-    }
+    // OpenRouter API yanıt yapısını kontrol et ve JSON çıktısını ayrıştır
+    console.log("OpenRouter API yanıtı:", JSON.stringify(responseData));
     
-    const result = JSON.parse(responseContent);
+    // OpenRouter API farklı modeller için farklı yanıt formatları kullanabilir
+    let flashcardsData;
     
-    if (!result || !Array.isArray(result.flashcards)) {
-      throw new Error("AI yanıtı beklenen formatta değil");
+    if (responseData.choices && responseData.choices.length > 0) {
+      // Normal OpenRouter yanıt formatı
+      const choice = responseData.choices[0];
+      
+      if (choice.message && choice.message.content) {
+        try {
+          // Content'i JSON olarak ayrıştırmayı dene
+          const parsed = JSON.parse(choice.message.content);
+          if (parsed && parsed.flashcards && Array.isArray(parsed.flashcards)) {
+            flashcardsData = parsed.flashcards;
+          } else {
+            throw new Error("JSON yanıtında flashcards dizisi bulunamadı");
+          }
+        } catch (jsonError) {
+          console.error("JSON ayrıştırma hatası:", jsonError);
+          throw new Error("AI yanıtı geçerli JSON formatında değil");
+        }
+      } else {
+        throw new Error("AI yanıtında message.content bulunamadı");
+      }
+    } else {
+      throw new Error("AI yanıtında choices dizisi bulunamadı veya boş");
     }
     
     // Flashcard'ları döndür
-    return result.flashcards.map((card: any) => ({
+    return flashcardsData.map((card: any) => ({
       question: card.question,
       answer: card.answer
     }));
