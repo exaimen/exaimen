@@ -1073,7 +1073,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // WebSocket ile değişiklik bildirimi gönder
-      sendChangeNotification({
+      (wss as any).broadcast({ 
         type: 'flashcards',
         action: 'create',
         data: savedFlashcards.map(card => ({ id: card.id }))

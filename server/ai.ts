@@ -56,7 +56,12 @@ export async function generateFlashcardsFromContent(
     });
 
     // JSON çıktısını ayrıştır
-    const result = JSON.parse(response.choices[0].message.content);
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new Error("AI yanıtı boş");
+    }
+    
+    const result = JSON.parse(content);
     
     if (!result || !Array.isArray(result.flashcards)) {
       throw new Error("AI yanıtı beklenen formatta değil");
@@ -67,8 +72,9 @@ export async function generateFlashcardsFromContent(
       question: card.question,
       answer: card.answer
     }));
-  } catch (error) {
+  } catch (error: any) {
     console.error("AI kart üretimi hatası:", error);
-    throw new Error(`Kartlar üretilirken bir hata oluştu: ${error.message}`);
+    const errorMessage = error.message || "Bilinmeyen hata";
+    throw new Error(`Kartlar üretilirken bir hata oluştu: ${errorMessage}`);
   }
 }
