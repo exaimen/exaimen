@@ -4,6 +4,23 @@ import fetch from 'node-fetch';
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
+// OpenRouter API yanıt tipleri
+interface OpenRouterMessage {
+  role: string;
+  content: string;
+}
+
+interface OpenRouterChoice {
+  message: OpenRouterMessage;
+  index: number;
+}
+
+interface OpenRouterResponse {
+  choices: OpenRouterChoice[];
+  model: string;
+  id: string;
+}
+
 interface FlashcardGeneration {
   question: string;
   answer: string;
@@ -30,7 +47,7 @@ export async function generateFlashcardsFromContent(
         'X-Title': 'Flashcard Generator'
       },
       body: JSON.stringify({
-        model: "anthropic/claude-3-haiku-20240307", // Uygun bir model
+        model: "openai/gpt-4", // OpenRouter'da geçerli model ID
         messages: [
           {
             role: "system",
@@ -66,15 +83,19 @@ export async function generateFlashcardsFromContent(
     });
 
     // Response'u JSON'a çevir
-    const responseData = await response.json();
+    const responseData = await response.json() as any;
     
     if (!response.ok) {
       console.error('OpenRouter API error:', responseData);
-      throw new Error(`OpenRouter API error: ${response.status} ${response.statusText}`);
+      // Daha detaylı hata mesajı sağlayalım
+      const errorMessage = responseData.error?.message 
+        ? `OpenRouter API error: ${responseData.error.message}` 
+        : `OpenRouter API error: ${response.status} ${response.statusText}`;
+      throw new Error(errorMessage);
     }
 
     // JSON çıktısını ayrıştır
-    const responseContent = responseData.choices[0].message.content;
+    const responseContent = responseData.choices[0]?.message?.content;
     if (!responseContent) {
       throw new Error("AI yanıtı boş");
     }
