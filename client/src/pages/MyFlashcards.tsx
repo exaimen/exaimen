@@ -36,6 +36,7 @@ import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReviewOld";
 import CompactFlashcard from "@/components/CompactFlashcard";
+import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
 
 import { useAppContext } from "@/context/AppContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
@@ -69,6 +70,7 @@ export default function MyFlashcards() {
 
   // State for flashcard operations
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
+  const [isAIFlashcardGeneratorOpen, setIsAIFlashcardGeneratorOpen] = useState(false);
   const [selectedFlashcard, setSelectedFlashcard] = useState<FlashcardType | undefined>(undefined);
   
   // State for topic operations
@@ -248,6 +250,11 @@ export default function MyFlashcards() {
   const handleCreateFlashcard = () => {
     setSelectedFlashcard(undefined);
     setIsFlashcardFormOpen(true);
+  };
+  
+  // Create flashcards with AI
+  const handleCreateWithAI = () => {
+    setIsAIFlashcardGeneratorOpen(true);
   };
   
   // Edit flashcard
