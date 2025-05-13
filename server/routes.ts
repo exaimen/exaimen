@@ -1027,6 +1027,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Yapay zeka ile not içeriğinden flashcard oluşturma endpoint'i
+  app.post("/api/flashcards/generate", async (req: Request, res: Response) => {
+    try {
+      const { content, count, topicId, userId } = req.body;
+      
+      // Parametreleri kontrol et
+      if (!content || typeof content !== 'string') {
+        return res.status(400).json({ message: "Not içeriği gerekli ve metin olmalıdır" });
+      }
+      
+      if (!topicId || isNaN(parseInt(topicId))) {
+        return res.status(400).json({ message: "Geçerli bir konu ID'si gereklidir" });
+      }
+      
+      // İçerik çok kısa ise hata döndür
+      if (content.length < 50) {
+        return res.status(400).json({ message: "Not içeriği çok kısa, en az 50 karakter olmalıdır" });
+      }
+      
+      // Yapay zeka ile kartları oluştur
+      const flashcardCount = count && !isNaN(parseInt(count)) ? parseInt(count) : 5;
+      const generatedFlashcards = await generateFlashcardsFromContent(content, flashcardCount);
+      
+      if (!generatedFlashcards || generatedFlashcards.length === 0) {
+        return res.status(500).json({ message: "Flashcard'lar oluşturulamadı" });
+      }
+      
+      // Oluşturulan flashcard'ları veritabanına kaydet
+      const savedFlashcards = [];
+      
+      for (const card of generatedFlashcards) {
+        const flashcardData = insertFlashcardSchema.parse({
+          question: card.question,
+          answer: card.answer,
+          topicId: parseInt(topicId),
+          userId: parseInt(userId),
+          difficulty: "new",
+          nextReviewDate: new Date(),
+          isPublic: false
+        });
+        
+        const savedCard = await storage.createFlashcard(flashcardData);
+        savedFlashcards.push(savedCard);
+      }
+      
+      // WebSocket ile değişiklik bildirimi gönder
+      sendChangeNotification({
+        type: 'flashcards',
+        action: 'create',
+        data: savedFlashcards.map(card => ({ id: card.id }))
+      });
+      
+      res.status(201).json(savedFlashcards);
+    } catch (error) {
+      console.error("AI flashcard oluşturma hatası:", error);
+      res.status(500).json({ 
+        message: "Flashcard'lar oluşturulurken hata oluştu", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
+    }
+  });
+  
   // Initialize database
   const initializeDb = async () => {
     try {
