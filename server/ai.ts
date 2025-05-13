@@ -1,9 +1,8 @@
-import OpenAI from "openai";
+import fetch from 'node-fetch';
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Use OpenRouter instead of OpenAI API
+const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
 interface FlashcardGeneration {
   question: string;
@@ -21,42 +20,61 @@ export async function generateFlashcardsFromContent(
   count: number = 5
 ): Promise<FlashcardGeneration[]> {
   try {
-    // OpenAI'ya prompt gönder
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        {
-          role: "system",
-          content: `Sen bir profesyonel eğitim uzmanısın. Verilen metin içeriğini analiz ederek, 
-          öğrencilerin öğrenmesine yardımcı olacak etkili soru-cevap çiftleri (flashcard) üretmekle
-          görevlisin. Her soru-cevap çifti, içeriğin önemli noktalarını kapsamalı.`
-        },
-        {
-          role: "user",
-          content: `Aşağıdaki metinden tam olarak ${count} adet soru-cevap çifti üret. 
-          Her çift, gerçekten öğretici olmalı ve içeriğin en önemli kısımlarını kapsamalı.
-          
-          Yanıtını JSON formatında, aşağıdaki gibi düzenle:
-          [
+    // OpenRouter'a request gönder
+    const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'HTTP-Referer': 'https://replit.com',
+        'X-Title': 'Flashcard Generator'
+      },
+      body: JSON.stringify({
+        model: "anthropic/claude-3-haiku-20240307", // Uygun bir model
+        messages: [
+          {
+            role: "system",
+            content: `Sen bir profesyonel eğitim uzmanısın. Verilen metin içeriğini analiz ederek, 
+            öğrencilerin öğrenmesine yardımcı olacak etkili soru-cevap çiftleri (flashcard) üretmekle
+            görevlisin. Her soru-cevap çifti, içeriğin önemli noktalarını kapsamalı.`
+          },
+          {
+            role: "user",
+            content: `Aşağıdaki metinden tam olarak ${count} adet soru-cevap çifti üret. 
+            Her çift, gerçekten öğretici olmalı ve içeriğin en önemli kısımlarını kapsamalı.
+            
+            Yanıtını JSON formatında, aşağıdaki gibi düzenle:
             {
-              "question": "Soru 1",
-              "answer": "Cevap 1"
-            },
-            ...
-          ]
-          
-          İşte metin:
-          
-          ${contentText}`
-        }
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.7,
-      max_tokens: 2000,
+              "flashcards": [
+                {
+                  "question": "Soru 1",
+                  "answer": "Cevap 1"
+                },
+                ...
+              ]
+            }
+            
+            İşte metin:
+            
+            ${contentText}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+        max_tokens: 2000,
+      })
     });
 
+    // Response'u JSON'a çevir
+    const responseData = await response.json();
+    
+    if (!response.ok) {
+      console.error('OpenRouter API error:', responseData);
+      throw new Error(`OpenRouter API error: ${response.status} ${response.statusText}`);
+    }
+
     // JSON çıktısını ayrıştır
-    const responseContent = response.choices[0].message.content;
+    const responseContent = responseData.choices[0].message.content;
     if (!responseContent) {
       throw new Error("AI yanıtı boş");
     }
@@ -67,7 +85,7 @@ export async function generateFlashcardsFromContent(
       throw new Error("AI yanıtı beklenen formatta değil");
     }
     
-    // Oluşturulan kartları döndür
+    // Flashcard'ları döndür
     return result.flashcards.map((card: any) => ({
       question: card.question,
       answer: card.answer
