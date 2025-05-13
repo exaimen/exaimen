@@ -39,14 +39,14 @@ export default function CompactFlashcard({ flashcard, onClick }: CompactFlashcar
   
   return (
     <Card 
-      className={`h-20 flex flex-col overflow-hidden hover:shadow-md transition-shadow cursor-pointer bg-white border ${getDifficultyBorderColor()} relative`}
+      className={`h-16 flex flex-col overflow-hidden hover:shadow-md transition-shadow cursor-pointer bg-white border ${getDifficultyBorderColor()} relative`}
       onClick={onClick}
     >
       {getDifficultyIcon()}
-      <CardContent className="p-3 flex-1 overflow-hidden">
+      <CardContent className="p-2 flex-1 overflow-hidden">
         {topic && (
           <Badge 
-            className="mb-1 px-2 py-0 h-5 text-xs font-normal"
+            className="mb-1 px-1.5 py-0 h-4 text-[10px] font-normal"
             style={{ 
               backgroundColor: `${topic.color}20`, // %20 opacity
               color: topic.color,
@@ -57,9 +57,9 @@ export default function CompactFlashcard({ flashcard, onClick }: CompactFlashcar
             {topic.name}
           </Badge>
         )}
-        <div className="w-full text-sm">
+        <div className="w-full text-xs">
           <div className="flex items-start">
-            <div className="line-clamp-2 text-gray-900 font-medium flex-1 prose prose-sm max-w-none">
+            <div className="line-clamp-2 text-gray-900 font-medium flex-1 prose prose-sm max-w-none text-xs" style={{ fontSize: '0.75rem' }}>
               <ReactMarkdown>{flashcard.question}</ReactMarkdown>
             </div>
             {flashcard.hasMedia && (
