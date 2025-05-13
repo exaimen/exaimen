@@ -17,7 +17,7 @@ interface FlashcardGeneration {
  * @returns Oluşturulan soru-cevap çiftleri
  */
 export async function generateFlashcardsFromContent(
-  content: string,
+  contentText: string,
   count: number = 5
 ): Promise<FlashcardGeneration[]> {
   try {
@@ -47,7 +47,7 @@ export async function generateFlashcardsFromContent(
           
           İşte metin:
           
-          ${content}`
+          ${contentText}`
         }
       ],
       response_format: { type: "json_object" },
@@ -56,12 +56,12 @@ export async function generateFlashcardsFromContent(
     });
 
     // JSON çıktısını ayrıştır
-    const content = response.choices[0].message.content;
-    if (!content) {
+    const responseContent = response.choices[0].message.content;
+    if (!responseContent) {
       throw new Error("AI yanıtı boş");
     }
     
-    const result = JSON.parse(content);
+    const result = JSON.parse(responseContent);
     
     if (!result || !Array.isArray(result.flashcards)) {
       throw new Error("AI yanıtı beklenen formatta değil");
