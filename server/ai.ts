@@ -47,7 +47,7 @@ export async function generateFlashcardsFromContent(
         'X-Title': 'Flashcard Generator'
       },
       body: JSON.stringify({
-        model: "openai/gpt-4", // OpenRouter'da geçerli model ID
+        model: "anthropic/claude-3-sonnet", // OpenRouter'da geçerli model ID - Claude desteği
         messages: [
           {
             role: "system",
@@ -60,7 +60,7 @@ export async function generateFlashcardsFromContent(
             content: `Aşağıdaki metinden tam olarak ${count} adet soru-cevap çifti üret. 
             Her çift, gerçekten öğretici olmalı ve içeriğin en önemli kısımlarını kapsamalı.
             
-            Yanıtını JSON formatında, aşağıdaki gibi düzenle:
+            YANIT FORMATI ÖNEMLİ: Sadece aşağıdaki JSON formatında yanıt ver ve hiçbir ek açıklama ekleme:
             {
               "flashcards": [
                 {
@@ -76,7 +76,6 @@ export async function generateFlashcardsFromContent(
             ${contentText}`
           }
         ],
-        response_format: { type: "json_object" },
         temperature: 0.7,
         max_tokens: 2000,
       })
