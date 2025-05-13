@@ -23,6 +23,7 @@ import WebSocket from 'ws';
 import { setupAuth } from "./auth";
 import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, initializeEmailService } from "./email";
 import { countryList } from "./countryData";
+import { generateFlashcardsFromContent } from "./ai";
 import { eq } from "drizzle-orm";
 
 // Schema for flashcard review updates
