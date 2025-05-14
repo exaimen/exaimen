@@ -316,10 +316,10 @@ export default function FlashcardReview({
 
 return (
     <div className="w-full h-screen bg-black text-white flex flex-col justify-between">
-      {/* TÜM İÇERİK SİYAH ARKA PLANDA */}
-      <div className="flex-grow flex flex-col">
-        {/* İçerik alanı - Soru/Cevap */}
-        <div className="flex-grow flex flex-col relative px-4 pt-6">
+      {/* TÜM İÇERİK SİYAH ARKA PLANDA - Yeniden düzenlendi */}
+      <div className="flex-grow flex flex-col overflow-hidden">
+        {/* İçerik alanı - Soru/Cevap - Taşma kontrolü eklendi */}
+        <div className="flex-grow flex flex-col relative px-4 pt-6 overflow-hidden">
           {!isFlipped ? (
             // Soru görünümü
             <div className="flex-grow flex flex-col justify-start items-center pt-2">
@@ -497,50 +497,52 @@ return (
                 </div>
               </div>
               
-              {/* Soru ve Cevap içeriği - DAHA YUKARIDA KONUMLANDIRMA */}
-              <div className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col justify-center">
+              {/* Soru ve Cevap içeriği - Daha iyi konumlandırma ve boyutlandırma */}
+              <div className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col" style={{ maxHeight: 'calc(80vh - 200px)' }}>
                 {/* Soru - gri olarak göster */}
-                <div className="px-4 py-3 bg-gray-800 rounded-md mb-5">
+                <div className="px-4 py-3 bg-gray-800 rounded-md mb-2">
                   <div className="text-sm text-gray-400 mb-1">Soru:</div>
                   <div className="text-white font-medium">{flashcard.question}</div>
                 </div>
                 
-                {/* Cevap */}
-                <div className="mb-4">
-                  <div className="text-lg font-medium text-green-400 mb-2">
-                    {/* Uzun cevapların boyutunu ölçmek için useRef kullanıyoruz */}
+                {/* Cevap - Maksimum yükseklik ile sınırlandırılmış */}
+                <div className="mb-2" style={{ 
+                  maxHeight: 'calc(50vh - 120px)', 
+                  overflow: 'auto',
+                  display: 'flex',
+                  flexDirection: 'column'
+                }}>
+                  <div className="text-lg font-medium text-green-400 mb-1">
+                    {/* Cevap içeriği - Sabit maksimum yükseklik ve küçültülmüş font */}
                     <div 
                       className="prose prose-invert max-w-none" 
                       style={{ 
-                        // Daha agresif küçültme - metin uzunluğuna göre 4 seviyeli dinamik boyutlandırma
+                        // Metin uzunluğuna göre font boyutu ayarla
                         fontSize: (() => {
                           if (!flashcard.answer) return '0.85rem';
                           const length = flashcard.answer.length;
-                          if (length > 1000) return '0.55rem'; // Aşırı uzun metinler için
-                          if (length > 800) return '0.6rem';   // Çok uzun metinler için
-                          if (length > 500) return '0.65rem';  // Uzun metinler için
+                          if (length > 1000) return '0.5rem';  // Aşırı uzun metinler için daha küçük font
+                          if (length > 800) return '0.55rem';  // Çok uzun metinler için
+                          if (length > 500) return '0.6rem';   // Uzun metinler için
+                          if (length > 300) return '0.7rem';   // Orta-uzun metinler için
                           if (length > 200) return '0.75rem';  // Orta uzunluktaki metinler için
-                          return '0.85rem';                   // Normal metinler için
+                          return '0.85rem';                    // Normal metinler için
                         })(),
-                        // Font büyüklüğüne göre satır yüksekliğini ayarla
+                        // Font yüksekliği ayarla
                         lineHeight: (() => {
                           if (!flashcard.answer) return '1.25';
                           const length = flashcard.answer.length;
-                          if (length > 1000) return '1.1';     // Aşırı uzun metinler için
-                          if (length > 500) return '1.15';     // Uzun metinler için
-                          if (length > 200) return '1.2';      // Orta uzunluktaki metinler için
-                          return '1.25';                       // Normal metinler için
+                          if (length > 800) return '1.1';
+                          if (length > 500) return '1.15';
+                          if (length > 200) return '1.2';
+                          return '1.25';
                         })(),
                         padding: '0.5rem',
                         border: '1px solid rgba(74, 222, 128, 0.2)',
                         borderRadius: '0.25rem',
                         backgroundColor: 'rgba(74, 222, 128, 0.05)',
-                        // Çok uzun içerikler için, ekranın en fazla %60'ını kullan 
-                        // böylece zorluk düğmeleri her zaman görünür kalır
-                        maxHeight: flashcard.answer && flashcard.answer.length > 800 ? 'calc(60vh - 180px)' : 'none',
-                        overflow: flashcard.answer && flashcard.answer.length > 800 ? 'auto' : 'visible',
-                        wordBreak: 'break-word', // Uzun kelimelerin satırları bozmasını engeller
-                        whiteSpace: 'pre-line', // Satır sonlarını korur
+                        wordBreak: 'break-word',
+                        whiteSpace: 'pre-line',
                         display: 'block'
                       }}
                     >
@@ -599,8 +601,8 @@ return (
                 )}
               </div>
               
-              {/* Zorluk değerlendirme düğmeleri - responsive tasarım */}
-              <div className="pb-6 w-full max-w-lg">
+              {/* Zorluk değerlendirme düğmeleri - Sabit konumlandırılmış */}
+              <div className="pb-4 pt-2 w-full max-w-lg" style={{ marginTop: 'auto' }}>
                 <div className="text-center mb-2 text-white text-sm">
                   Bu kartı ne kadar iyi biliyorsunuz?
                 </div>
