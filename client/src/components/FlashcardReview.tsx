@@ -508,18 +508,40 @@ return (
                 {/* Cevap */}
                 <div className="mb-4">
                   <div className="text-lg font-medium text-green-400 mb-2">
-                    {/* Cevap içeriği - AI için daha küçük font */}
+                    {/* Uzun cevapların boyutunu ölçmek için useRef kullanıyoruz */}
                     <div 
                       className="prose prose-invert max-w-none" 
                       style={{ 
-                        fontSize: '0.85rem', 
-                        lineHeight: '1.25', 
-                        maxHeight: '35vh',
-                        overflow: 'auto',
+                        // Daha agresif küçültme - metin uzunluğuna göre 4 seviyeli dinamik boyutlandırma
+                        fontSize: (() => {
+                          if (!flashcard.answer) return '0.85rem';
+                          const length = flashcard.answer.length;
+                          if (length > 1000) return '0.55rem'; // Aşırı uzun metinler için
+                          if (length > 800) return '0.6rem';   // Çok uzun metinler için
+                          if (length > 500) return '0.65rem';  // Uzun metinler için
+                          if (length > 200) return '0.75rem';  // Orta uzunluktaki metinler için
+                          return '0.85rem';                   // Normal metinler için
+                        })(),
+                        // Font büyüklüğüne göre satır yüksekliğini ayarla
+                        lineHeight: (() => {
+                          if (!flashcard.answer) return '1.25';
+                          const length = flashcard.answer.length;
+                          if (length > 1000) return '1.1';     // Aşırı uzun metinler için
+                          if (length > 500) return '1.15';     // Uzun metinler için
+                          if (length > 200) return '1.2';      // Orta uzunluktaki metinler için
+                          return '1.25';                       // Normal metinler için
+                        })(),
                         padding: '0.5rem',
                         border: '1px solid rgba(74, 222, 128, 0.2)',
                         borderRadius: '0.25rem',
-                        backgroundColor: 'rgba(74, 222, 128, 0.05)'
+                        backgroundColor: 'rgba(74, 222, 128, 0.05)',
+                        // Çok uzun içerikler için, ekranın en fazla %60'ını kullan 
+                        // böylece zorluk düğmeleri her zaman görünür kalır
+                        maxHeight: flashcard.answer && flashcard.answer.length > 800 ? 'calc(60vh - 180px)' : 'none',
+                        overflow: flashcard.answer && flashcard.answer.length > 800 ? 'auto' : 'visible',
+                        wordBreak: 'break-word', // Uzun kelimelerin satırları bozmasını engeller
+                        whiteSpace: 'pre-line', // Satır sonlarını korur
+                        display: 'block'
                       }}
                     >
                       <ReactMarkdown>
