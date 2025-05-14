@@ -150,10 +150,8 @@ export default function FlashcardReview({
 
   return (
     <div className="w-full h-screen bg-black text-white flex flex-col overflow-hidden">
-      {/* 3 BÖLÜMLÜ SABİT TASARIM: Üst Başlık, Orta İçerik, Alt Butonlar */}
-      
-      {/* 1. ÜST PANEL - Sabit başlık (yükseklik: 60px) */}
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2" style={{ height: '60px', minHeight: '60px' }}>
+      {/* Üst Başlık Bölümü */}
+      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2">
         <div className="w-full max-w-lg mx-auto">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
@@ -167,8 +165,11 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* 2. ORTA PANEL - Kaydırılabilir içerik alanı (esnek yükseklik) */}
-      <div className="flex-1 overflow-auto px-4 py-4" style={{ height: 'calc(100vh - 160px)' }}>
+      {/* Orta İçerik Alanı - Oturum modunda daha sınırlı */}
+      <div className="flex-grow overflow-auto px-4 py-4" style={{ 
+        height: sessionMode ? 'calc(100vh - 200px)' : 'calc(100vh - 100px)',
+        maxHeight: sessionMode ? 'calc(100vh - 200px)' : 'calc(100vh - 100px)' 
+      }}>
         <div className="w-full max-w-lg mx-auto">
           {!isFlipped ? (
             // SORU GÖRÜNÜMÜ
@@ -278,7 +279,10 @@ export default function FlashcardReview({
               <div 
                 ref={contentRef}
                 className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col" 
-                style={{ maxHeight: 'calc(80vh - 200px)' }}
+                style={{ 
+                  maxHeight: sessionMode ? 'calc(60vh - 160px)' : 'calc(80vh - 200px)',
+                  overflow: 'auto'
+                }}
               >
                 {/* Soru - gri olarak göster */}
                 <div className="px-4 py-3 bg-gray-800 rounded-md mb-2">
@@ -312,9 +316,31 @@ export default function FlashcardReview({
                   }}
                 >
                   {flashcard.answer ? (
-                    <ReactMarkdown className="prose prose-sm prose-invert max-w-none">
-                      {processMarkdown(flashcard.answer)}
-                    </ReactMarkdown>
+                    <div className={`prose prose-invert max-w-none ${sessionMode ? 'prose-xs' : 'prose-sm'}`} 
+                         style={{
+                           fontSize: (() => {
+                             const length = flashcard.answer?.length || 0;
+                             if (sessionMode) {
+                               if (length > 1000) return '0.75rem';  // Çok uzun metinler için daha küçük
+                               if (length > 500) return '0.85rem';   // Uzun metinler için küçük
+                               return '0.9rem';  // Normal metinler için
+                             }
+                             return '';  // Session mode değilse varsayılan
+                           })(),
+                         }}>
+                      <ReactMarkdown components={{
+                        // ReactMarkdown'ın className özelliğini desteklemediğinden burada component'leri özelleştiriyoruz
+                        p: ({node, ...props}) => <p className="mb-2" style={{margin: '0.5rem 0'}} {...props} />,
+                        ul: ({node, ...props}) => <ul className="pl-5 list-disc mb-3" {...props} />,
+                        ol: ({node, ...props}) => <ol className="pl-5 list-decimal mb-3" {...props} />,
+                        li: ({node, ...props}) => <li className="mb-1" {...props} />,
+                        h1: ({node, ...props}) => <h1 className="text-xl font-bold mt-3 mb-2" {...props} />,
+                        h2: ({node, ...props}) => <h2 className="text-lg font-bold mt-3 mb-2" {...props} />,
+                        h3: ({node, ...props}) => <h3 className="text-md font-bold mt-2 mb-1" {...props} />,
+                      }}>
+                        {processMarkdown(flashcard.answer)}
+                      </ReactMarkdown>
+                    </div>
                   ) : (
                     <span className="text-gray-400 italic">Cevap içeriği girilmemiş</span>
                   )}
@@ -351,8 +377,8 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* 3. ALT PANEL - Sabit butonlar (yükseklik: 100px) */}
-      <div className="bg-gray-900 border-t border-gray-800 px-4 py-4" style={{ height: '100px', minHeight: '100px' }}>
+      {/* Alt Panel - İşlem Butonları */}
+      <div className="bg-gray-900 border-t border-gray-800 px-4 py-4 sticky bottom-0 left-0 right-0">
         <div className="w-full max-w-lg mx-auto">
           {!isFlipped ? (
             // Cevabı Göster Butonu
