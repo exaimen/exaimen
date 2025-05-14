@@ -315,25 +315,53 @@ export default function FlashcardReview({
   }, [isFlipped, sessionMode]); // Kart çevrildiğinde ve oturum modu değiştiğinde çalıştır
 
 return (
-    <div className="w-full h-screen bg-black text-white flex flex-col justify-between">
-      {/* TÜM İÇERİK SİYAH ARKA PLANDA - Yeniden düzenlendi */}
-      <div className="flex-grow flex flex-col overflow-hidden">
-        {/* İçerik alanı - Soru/Cevap - Taşma kontrolü eklendi */}
-        <div className="flex-grow flex flex-col relative px-4 pt-6 overflow-hidden">
+    <div className="w-full h-screen bg-black text-white flex flex-col">
+      {/* TAMAMEN YENİDEN YAPILANDIRILMIŞ KART DÜZENİ - 3 BÖLÜMLÜ SABIT LAYOUT */}
+      
+      {/* ÜST PANEL - Sabit başlık kısmı */}
+      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2">
+        <div className="w-full max-w-lg mx-auto">
+          <div className="flex justify-between items-center">
+            <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
+            <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
+          </div>
+          <div className="flex items-center text-xs text-gray-400">
+            <span>Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</span>
+            <span className="mx-1.5">•</span>
+            <span>{flashcard.topicName || "Konu"}</span>
+          </div>
+        </div>
+      </div>
+      
+      {/* ORTA PANEL - Kaydırılabilir içerik alanı */}
+      <div className="flex-grow overflow-auto px-4 py-4">
+        <div className="w-full max-w-lg mx-auto">
           {!isFlipped ? (
-            // Soru görünümü
-            <div className="flex-grow flex flex-col justify-start items-center pt-2">
-              {/* Üst kısımda başlık - Siyah arka planda */}
-              <div className="w-full max-w-lg mb-2">
-                <div className="flex justify-between items-center mb-1">
-                  <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
-                  <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
+            // SORU GÖRÜNÜMÜ
+            <div className="space-y-4">
+              {/* Kart Bilgileri */}
+              <div className="flex justify-between">
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Kart No</div>
+                  <div className="text-xs">
+                    {sessionMode ? 
+                      `${(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/${flashcard.totalCards || 1}` : 
+                      '1/1'
+                    }
+                  </div>
                 </div>
-                <div className="flex items-center text-xs mb-1 text-gray-400">
-                  {/* Dinamik kart bilgisi */}
-                  <span>Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</span>
-                  <span className="mx-1.5">•</span>
-                  <span>{flashcard.topicName || "Konu"}</span>
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Zorluk</div>
+                  <div className="text-xs">
+                    {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
+                    {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
+                    {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
+                    {flashcard.difficulty === 'new' && (<span className="text-blue-400">Yeni</span>)}
+                  </div>
+                </div>
+                <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
+                  <div className="text-gray-400 text-[10px]">Tekrar</div>
+                  <div className="text-xs">{flashcard.reviewCount || 0}</div>
                 </div>
               </div>
               
