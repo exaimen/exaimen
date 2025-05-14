@@ -436,15 +436,17 @@ return (
                 )}
               </div>
               
-              {/* Göster Butonu - Altta */}
-              <div className="pb-6 w-full max-w-lg flex justify-center">
+              {/* Göster Butonu - Sabit konumlandırma */}
+              <div className="pb-4 pt-2 w-full max-w-lg flex justify-center" style={{ marginTop: 'auto' }}>
                 <Button
                   onClick={handleFlip}
                   variant="default"
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-md shadow-lg transition-all text-lg font-bold"
                   style={{ 
                     boxShadow: '0 4px 14px rgba(59, 130, 246, 0.5)',
-                    border: '2px solid rgba(255, 255, 255, 0.1)'
+                    border: '2px solid rgba(255, 255, 255, 0.1)',
+                    position: 'relative',
+                    zIndex: 10 // Cevap göster butonunu her zaman görünür yapar
                   }}
                 >
                   <i className="ri-eye-line mr-2"></i>
