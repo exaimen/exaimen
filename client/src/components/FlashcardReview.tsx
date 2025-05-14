@@ -315,11 +315,11 @@ export default function FlashcardReview({
   }, [isFlipped, sessionMode]); // Kart çevrildiğinde ve oturum modu değiştiğinde çalıştır
 
 return (
-    <div className="w-full h-screen bg-black text-white flex flex-col">
-      {/* TAMAMEN YENİDEN YAPILANDIRILMIŞ KART DÜZENİ - 3 BÖLÜMLÜ SABIT LAYOUT */}
+    <div className="w-full h-screen bg-black text-white flex flex-col overflow-hidden">
+      {/* 3 BÖLÜMLÜ SABİT TASARIM: Üst Başlık, Orta İçerik, Alt Butonlar */}
       
-      {/* ÜST PANEL - Sabit başlık kısmı */}
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2">
+      {/* 1. ÜST PANEL - Sabit başlık (yükseklik: 60px) */}
+      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2" style={{ height: '60px', minHeight: '60px' }}>
         <div className="w-full max-w-lg mx-auto">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
@@ -333,14 +333,14 @@ return (
         </div>
       </div>
       
-      {/* ORTA PANEL - Kaydırılabilir içerik alanı */}
-      <div className="flex-grow overflow-auto px-4 py-4">
+      {/* 2. ORTA PANEL - Kaydırılabilir içerik alanı (esnek yükseklik) */}
+      <div className="flex-1 overflow-auto px-4 py-4" style={{ height: 'calc(100vh - 160px)' }}>
         <div className="w-full max-w-lg mx-auto">
           {!isFlipped ? (
             // SORU GÖRÜNÜMÜ
             <div className="space-y-4">
               {/* Kart Bilgileri */}
-              <div className="flex justify-between">
+              <div className="flex justify-between mb-4">
                 <div className="bg-gray-800 text-xs text-center px-3 py-1 rounded-sm">
                   <div className="text-gray-400 text-[10px]">Kart No</div>
                   <div className="text-xs">
@@ -631,35 +631,7 @@ return (
                 )}
               </div>
               
-              {/* Zorluk değerlendirme düğmeleri - Sabit konumlandırılmış */}
-              <div className="pb-4 pt-2 w-full max-w-lg" style={{ marginTop: 'auto' }}>
-                <div className="text-center mb-2 text-white text-sm">
-                  Bu kartı ne kadar iyi biliyorsunuz?
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <Button
-                    onClick={() => handleReview("hard")}
-                    disabled={isReviewing}
-                    variant="destructive"
-                    className="bg-red-600 hover:bg-red-700 w-full"
-                  >
-                    Zor
-                  </Button>
-                  <Button
-                    onClick={() => handleReview("medium")}
-                    disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white w-full"
-                  >
-                    Orta
-                  </Button>
-                  <Button
-                    onClick={() => handleReview("easy")}
-                    disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 text-white w-full"
-                  >
-                    Kolay
-                  </Button>
-                </div>
+              {/* Zorluk değerlendirme butonları artık sabit alt panel'e taşındı */}
                 
                 {/* Geçmiş zorluk bilgisi */}
                 {difficultyHistory && difficultyHistory[flashcard.id] && difficultyHistory[flashcard.id].length > 0 && (
@@ -676,6 +648,53 @@ return (
                     ))}
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      {/* 3. ALT PANEL - Sabit butonlar (yükseklik: 100px) */}
+      <div className="bg-gray-900 border-t border-gray-800 px-4 py-4" style={{ height: '100px', minHeight: '100px' }}>
+        <div className="w-full max-w-lg mx-auto">
+          {!isFlipped ? (
+            // Cevabı Göster Butonu
+            <Button
+              onClick={handleFlip}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3"
+            >
+              <i className="ri-eye-line mr-2"></i>
+              Cevabı Göster
+            </Button>
+          ) : (
+            // Zorluk Değerlendirme Butonları
+            <div>
+              <div className="text-center mb-2 text-white text-sm">
+                Bu kartı ne kadar iyi biliyorsunuz?
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <Button
+                  onClick={() => handleReview("hard")}
+                  disabled={isReviewing}
+                  variant="destructive"
+                  className="bg-red-600 hover:bg-red-700 w-full"
+                >
+                  Zor
+                </Button>
+                <Button
+                  onClick={() => handleReview("medium")}
+                  disabled={isReviewing}
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white w-full"
+                >
+                  Orta
+                </Button>
+                <Button
+                  onClick={() => handleReview("easy")}
+                  disabled={isReviewing}
+                  className="bg-green-600 hover:bg-green-700 text-white w-full"
+                >
+                  Kolay
+                </Button>
               </div>
             </div>
           )}
