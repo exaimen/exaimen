@@ -93,6 +93,15 @@ export default function FlashcardReview({
     return content.trim();
   };
   
+  // İçerik uzunluğu analizi yapan yardımcı fonksiyon
+  const truncateIfNeeded = (text: string | undefined, maxLength = 3000): string => {
+    if (!text) return '';
+    if (text.length > maxLength) {
+      return text.substring(0, maxLength) + '...';
+    }
+    return text;
+  };
+  
   // Dinamik font boyutlandırma mantığı
   useEffect(() => {
     if (isFlipped && contentRef.current && containerRef.current) {
@@ -111,14 +120,19 @@ export default function FlashcardReview({
         if (contentHeight > availableHeight) {
           // İçerik uzunluğuna ve taşma miktarına göre font boyutunu küçült
           const ratio = availableHeight / contentHeight;
-          fontSize = Math.max(0.5, fontSize * ratio); // Minimum 0.5rem
           
-          if (answerLength > 1500) {
-            fontSize = Math.min(fontSize, 0.6); // Çok uzun içerikler için maximum 0.6rem
+          // Daha agresif bir küçültme algoritması
+          fontSize = Math.max(0.45, fontSize * (ratio * 0.9)); // Daha küçük minimum 0.45rem
+          
+          // Uzun içerikler için çok daha agresif boyutlandırma
+          if (answerLength > 2000) {
+            fontSize = Math.min(fontSize, 0.45); // Aşırı uzun
+          } else if (answerLength > 1500) {
+            fontSize = Math.min(fontSize, 0.5);  // Çok çok uzun
           } else if (answerLength > 1000) {
-            fontSize = Math.min(fontSize, 0.65);
+            fontSize = Math.min(fontSize, 0.55); // Çok uzun
           } else if (answerLength > 600) {
-            fontSize = Math.min(fontSize, 0.7);
+            fontSize = Math.min(fontSize, 0.65); // Orta uzun
           }
         }
         
@@ -222,16 +236,19 @@ export default function FlashcardReview({
                 style={{
                   fontSize: dynamicFontSize,
                   lineHeight: '1.25',
-                  maxHeight: "calc(100vh - 300px)",     // Alt butonlar için daha fazla yer
-                  marginBottom: "140px",                // Alt butonlarla çakışmaması için
+                  maxHeight: "calc(100vh - 360px)",     // Alt butonlar için çok daha fazla yer
+                  marginBottom: "180px",                // Alt butonlarla kesinlikle çakışmaması için
+                  paddingBottom: "20px",                // İçerik ile alt sınır arası ek boşluk
                   overflow: "auto",
-                  transition: "font-size 0.1s ease-in-out" // Yumuşak geçiş
+                  transition: "font-size 0.1s ease-in-out", // Yumuşak geçiş
+                  position: "relative",                 // Alt kısımdaki gölgeli kenar için
+                  zIndex: 1                             // Button panelinin altında kalmasını sağlar
                 }}
               >
                 {flashcard.answer ? (
                   <div className="prose prose-invert prose-sm max-w-none">
                     <ReactMarkdown>
-                      {processMarkdown(flashcard.answer)}
+                      {processMarkdown(truncateIfNeeded(flashcard.answer))}
                     </ReactMarkdown>
                   </div>
                 ) : (
@@ -257,15 +274,15 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* ALT PANEL - HER ZAMAN SABİT GÖRÜNÜRLÜK (Kesinlikle en altta, zorluk butonları için) */}
+      {/* ALT PANEL - MUTLAK KONUMLANDIRMA İLE HER ZAMAN EN ALTTA */}
       <div className="bg-gray-900 border-t border-gray-800 p-4" style={{ 
-        flexShrink: 0, 
         position: 'fixed',
         bottom: 0,
         left: 0,
         right: 0,
         width: '100%',
-        zIndex: 999
+        zIndex: 9999,
+        boxShadow: '0 -4px 10px rgba(0, 0, 0, 0.5)'
       }}>
         <div className="max-w-xl mx-auto">
           {!isFlipped ? (
