@@ -91,9 +91,9 @@ export default function FlashcardReview({
   };
 
   return (
-    <div className="w-full h-screen bg-gray-950 text-white flex flex-col">
-      {/* ÜST BAŞLIK */}
-      <div className="bg-gray-900 px-4 py-3 border-b border-gray-800">
+    <div className="w-full h-screen bg-black text-white flex flex-col">
+      {/* ÜST BAŞLIK - Sabit */}
+      <div className="bg-gray-900 px-4 py-3 border-b border-gray-800" style={{ flexShrink: 0 }}>
         <div className="flex justify-between items-center">
           <div>
             <h3 className="text-white font-medium text-sm">Çalışma Oturumu</h3>
@@ -105,8 +105,12 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* ORTA İÇERİK - Sabit Yükseklikli (Alt butonlar için daha fazla alan bırakılıyor) */}
-      <div className="overflow-auto p-4" style={{ height: "calc(100vh - 210px)" }}>
+      {/* ORTA İÇERİK - Esnek ama yüksekliği sınırlı */}
+      <div className="overflow-auto p-4" style={{ 
+        flex: "1 1 auto", 
+        minHeight: 0, 
+        maxHeight: "calc(100vh - 200px)" 
+      }}>
         <div className="max-w-xl mx-auto">
           {!isFlipped ? (
             // SORU YÜZÜ
@@ -162,14 +166,15 @@ export default function FlashcardReview({
                 style={{
                   fontSize: (() => {
                     const length = flashcard.answer?.length || 0;
-                    // Daha agresif küçültme (ZORLUK DÜĞMELERİ gözüksün diye)
-                    if (length > 1000) return '0.65rem'; // Çok çok uzun
-                    if (length > 800) return '0.7rem';  // Çok uzun
-                    if (length > 400) return '0.8rem';  // Orta uzun
-                    return '0.9rem';                    // Normal
+                    // Çok daha agresif küçültme (ZORLUK DÜĞMELERİ kesinlikle gözüksün diye)
+                    if (length > 1200) return '0.6rem';   // Çok çok uzun
+                    if (length > 800) return '0.65rem';   // Çok uzun
+                    if (length > 400) return '0.75rem';   // Orta uzun
+                    return '0.85rem';                     // Normal
                   })(),
-                  lineHeight: '1.3',
-                  maxHeight: "calc(100vh - 380px)", // Daha fazla alan ayır
+                  lineHeight: '1.25',
+                  maxHeight: "calc(100vh - 300px)",      // Alt butonlar için daha fazla yer
+                  marginBottom: "140px",                 // Alt butonlarla çakışmaması için
                   overflow: "auto"
                 }}
               >
@@ -202,8 +207,16 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* ALT PANEL - HER ZAMAN SABİT GÖRÜNÜRLÜK - Kesinlikle görünür kalması için */}
-      <div className="bg-gray-900 border-t border-gray-800 p-4 mt-auto sticky bottom-0 left-0 right-0" style={{ minHeight: "120px" }}>
+      {/* ALT PANEL - HER ZAMAN SABİT GÖRÜNÜRLÜK (Kesinlikle en altta, zorluk butonları için) */}
+      <div className="bg-gray-900 border-t border-gray-800 p-4" style={{ 
+        flexShrink: 0, 
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        width: '100%',
+        zIndex: 999
+      }}>
         <div className="max-w-xl mx-auto">
           {!isFlipped ? (
             // Cevabı Göster Butonu
