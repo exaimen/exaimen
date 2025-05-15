@@ -102,56 +102,12 @@ export default function FlashcardReview({
     return text;
   };
   
-  // Gelişmiş dinamik font boyutlandırma mantığı
+  // TAMAMEN DEVRE DIŞI - ÖNCEKİ DİNAMİK FONT BOYUTLANDIRMA MANTIK
   useEffect(() => {
-    if (isFlipped && containerRef.current) {
-      // İçerik gösterildiğinde boyutlandırma yap
-      const shrinkToFit = () => {
-        const container = containerRef.current;
-        if (!container) return;
-        
-        // Metni sığdırmak için çok daha iyi dinamik font hesaplama
-        const answerLength = flashcard.answer?.length || 0;
-        
-        // Süper hassas dinamik boyutlandırma
-        let fontSize;
-        
-        if (answerLength > 1000) {
-          // Çok uzun metinler için çok küçük font (problemli olanlar gibi)
-          fontSize = Math.max(0.4 - (answerLength / 10000), 0.25);
-        } else if (answerLength > 500) {
-          // Orta uzunluktaki metinler için biraz daha büyük
-          fontSize = 0.5;
-        } else if (answerLength > 200) {
-          // Kısa-orta metinler
-          fontSize = 0.65;
-        } else {
-          // Kısa metinler
-          fontSize = 0.75;
-        }
-        
-        // Sorunlu kartların cevapları için ekstra kontrol
-        if (flashcard.answer && flashcard.answer.includes("Sovet İttifaqı") || 
-            flashcard.answer && flashcard.answer.includes("Mixail Qorbaçov")) {
-          // Problemi bilinen kart için özel düzeltme
-          fontSize = 0.25; // Ekstra küçük
-        }
-        
-        // Font boyutunu ayarla
-        setDynamicFontSize(`${fontSize}rem`);
-      };
-      
-      // İlk yükleme ve her cevap gösterildiğinde çalıştır
-      shrinkToFit();
-      
-      // Ekran boyutu değiştiğinde yeniden hesapla
-      window.addEventListener('resize', shrinkToFit);
-      
-      return () => {
-        window.removeEventListener('resize', shrinkToFit);
-      };
-    }
-  }, [isFlipped, flashcard.answer]);
+    // Bu önceki useEffect devre dışı bırakıldı, bunun yerine direkt olarak JSX içinde
+    // sabit değerlerle font boyutlandırma yapıyoruz.
+    // Bu eski kod uyguladığımız değişikliklerin üzerine yazıyor olabilir.
+  }, [isFlipped]);
 
   return (
     <div className="w-full bg-black text-white pb-10 min-h-screen">
@@ -276,19 +232,15 @@ export default function FlashcardReview({
                     overflow: 'hidden' /* Taşma olmayacak */
                   }}
                 >
-                  {/* DİNAMİK FONT BOYUTU - 200+ KARAKTER İÇİN ÇOK KÜÇÜK */}
+                  {/* SABİT FONT BOYUTLARI İLE DENEME - ESKİ DİNAMİK YERİNE */}
                   <div 
                     dangerouslySetInnerHTML={{ 
                       __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      /* 200+ karakter için ULTRA KÜÇÜK font */
-                      fontSize: `${
-                        flashcard.answer.length > 200
-                          ? Math.max(1, Math.min(3, Math.floor(75 / Math.sqrt(flashcard.answer.length))))
-                          : Math.max(4, Math.min(12, Math.floor(300 / Math.sqrt(flashcard.answer.length))))
-                      }px`,
+                      /* 200+ karakterler için sabit ve çok küçük font */
+                      fontSize: flashcard.answer.length > 200 ? '2px' : '10px',
                       color: '#aaffaa',
                       lineHeight: '1.0',
                       fontFamily: 'monospace',
