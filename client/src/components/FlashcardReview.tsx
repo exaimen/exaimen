@@ -184,8 +184,8 @@ export default function FlashcardReview({
               <div className="text-white text-sm">{flashcard.question}</div>
             </div>
             
-            {/* SADECE 200+ KARAKTERLİ KARTLAR İÇİN DÜĞMELER ÜSTTE GÖRÜNECEK */}
-            {flashcard.answer && flashcard.answer.length > 200 ? (
+            {/* SADECE 200+ KARAKTERLİ KARTLAR İÇİN DÜĞMELER ÜSTTE GÖRÜNECEK - OTURUM MODUNDA DEĞİLSE */}
+            {!sessionMode && flashcard.answer && flashcard.answer.length > 200 ? (
               <div className="mb-2">
                 <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
                 <div className="grid grid-cols-3 gap-2 mt-0">
@@ -214,9 +214,40 @@ export default function FlashcardReview({
               </div>
             ) : null}
             
-            {/* TAMAMEN YENIDEN DÜZENLENMİŞ CEVAP ALANI - OTURUM MODU UYUMLU */}
+            {/* TAMAMEN YENIDEN DÜZENLENMİŞ CEVAP ALANI - OTURUM MODU UYUMLU - BAĞLANTILARI DÜZELTILDI */}
             <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
+              
+              {/* OTURUM MODU İÇİN DÜĞMELER - UZUN CEVAPLARDAN ÖNCE GÖSTERİLİR */}
+              {sessionMode && flashcard.answer && flashcard.answer.length > 200 && (
+                <div className="mb-3 mt-1">
+                  <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+                  <div className="grid grid-cols-3 gap-2 mt-0">
+                    <Button
+                      onClick={() => handleReview("hard")}
+                      disabled={isReviewing}
+                      className="bg-red-600 hover:bg-red-700 text-white py-1 text-xs font-semibold h-8"
+                    >
+                      Zor
+                    </Button>
+                    <Button
+                      onClick={() => handleReview("medium")}
+                      disabled={isReviewing}
+                      className="bg-yellow-600 hover:bg-yellow-700 text-white py-1 text-xs font-semibold h-8"
+                    >
+                      Orta
+                    </Button>
+                    <Button
+                      onClick={() => handleReview("easy")}
+                      disabled={isReviewing}
+                      className="bg-green-600 hover:bg-green-700 text-white py-1 text-xs font-semibold h-8"
+                    >
+                      Kolay
+                    </Button>
+                  </div>
+                </div>
+              )}
+              
               {/* SABİT KONTEYNER - TÜM KARTLAR İÇİN */}
               {flashcard.answer ? (
                 <div 
@@ -226,10 +257,10 @@ export default function FlashcardReview({
                     height: sessionMode ? '80px' : '120px', // OTURUM MODUNDA DAHA KISA!
                     maxHeight: sessionMode ? '80px' : '120px', 
                     display: 'block',
-                    border: '3px solid #4080FF', // Görünür mavi sınır
-                    backgroundColor: 'rgba(0, 0, 0, 0.2)', // Hafif koyu arka plan
+                    border: sessionMode ? '1px solid #4080FF' : 'none', // Oturum modunda hafif sınır
+                    backgroundColor: 'rgba(0, 0, 0, 0.1)', // Çok hafif koyu arka plan 
                     borderRadius: '4px',
-                    marginBottom: '10px', // Daha kısa margin
+                    marginBottom: '10px', // Kısa margin
                     overflow: 'auto', // Otomatik scrollbar
                     position: 'relative'
                   }}
@@ -240,13 +271,13 @@ export default function FlashcardReview({
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      fontSize: sessionMode ? '11px' : '12px', // Oturum modunda daha küçük font
-                      color: '#aaffaa',
-                      lineHeight: '1.2',
-                      fontFamily: 'monospace',
+                      fontSize: sessionMode ? '11px' : '14px', // Oturum modunda daha küçük font
+                      color: '#eeffee',
+                      lineHeight: '1.3',
+                      fontFamily: sessionMode ? 'system-ui, -apple-system, sans-serif' : 'inherit',
                       margin: '0 auto',
-                      padding: '8px',
-                      textAlign: 'center'
+                      padding: sessionMode ? '6px' : '8px',
+                      textAlign: sessionMode ? 'left' : 'center'
                     }}
                   />
                 </div>
