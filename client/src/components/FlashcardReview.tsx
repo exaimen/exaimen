@@ -237,9 +237,11 @@ export default function FlashcardReview({
                   ref={containerRef}
                   style={{
                     fontSize: dynamicFontSize,
-                    maxHeight: '220px',
+                    maxHeight: '170px', // Daha da küçük yükseklik (düğmeleri daha yukarıda tutmak için)
                     overflow: 'auto',
-                    paddingBottom: '10px'
+                    paddingBottom: '10px',
+                    border: '1px solid rgba(100, 100, 100, 0.2)', // Çerçeve ekledim
+                    borderRadius: '4px' // Yuvarlak köşeler
                   }}
                 >
                   <ReactMarkdown>
@@ -265,28 +267,31 @@ export default function FlashcardReview({
               </div>
             )}
             
-            {/* ZORLUK DEĞERLENDİRME DÜĞMELERİ */}
-            <div className="pt-2">
-              <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
-              <div className="grid grid-cols-3 gap-2">
+            {/* ZORLUK DEĞERLENDİRME DÜĞMELERİ - ARTIK DAHA BÜYÜK */}
+            <div className="pt-4">
+              <div className="text-center mb-2 text-sm font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+              <div className="grid grid-cols-3 gap-3">
                 <Button
                   onClick={() => handleReview("hard")}
                   disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white py-2 text-xs"
+                  className="bg-red-600 hover:bg-red-700 text-white py-4 text-base font-semibold"
+                  size="lg"
                 >
                   Zor
                 </Button>
                 <Button
                   onClick={() => handleReview("medium")}
                   disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-xs"
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-base font-semibold"
+                  size="lg"
                 >
                   Orta
                 </Button>
                 <Button
                   onClick={() => handleReview("easy")}
                   disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white py-2 text-xs"
+                  className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-semibold"
+                  size="lg"
                 >
                   Kolay
                 </Button>
