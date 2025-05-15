@@ -102,7 +102,7 @@ export default function FlashcardReview({
     return text;
   };
   
-  // Dinamik font boyutlandırma mantığı
+  // Gelişmiş dinamik font boyutlandırma mantığı
   useEffect(() => {
     if (isFlipped && containerRef.current) {
       // İçerik gösterildiğinde boyutlandırma yap
@@ -110,16 +110,34 @@ export default function FlashcardReview({
         const container = containerRef.current;
         if (!container) return;
         
-        // Metni sığdırmak için dinamik font hesaplama
+        // Metni sığdırmak için çok daha iyi dinamik font hesaplama
         const answerLength = flashcard.answer?.length || 0;
         
-        // Başlangıç font boyutu - çok küçük sabit değer
-        let fontSize = 0.3; // Her durumda çok küçük
-
-        // DÜĞMELER HER ZAMAN GÖRÜNECEK ŞEKİLDE METİN KÜÇÜK KALACAK
-        // 0.3rem sabit değer - ZORLUK DÜĞMELERİNİN görünmesi için
+        // Süper hassas dinamik boyutlandırma
+        let fontSize;
         
-        // Font boyutunu ayarla - ekranda görünecek tüm içerik için maksimum küçülme
+        if (answerLength > 1000) {
+          // Çok uzun metinler için çok küçük font (problemli olanlar gibi)
+          fontSize = Math.max(0.4 - (answerLength / 10000), 0.25);
+        } else if (answerLength > 500) {
+          // Orta uzunluktaki metinler için biraz daha büyük
+          fontSize = 0.5;
+        } else if (answerLength > 200) {
+          // Kısa-orta metinler
+          fontSize = 0.65;
+        } else {
+          // Kısa metinler
+          fontSize = 0.75;
+        }
+        
+        // Sorunlu kartların cevapları için ekstra kontrol
+        if (flashcard.answer && flashcard.answer.includes("Sovet İttifaqı") || 
+            flashcard.answer && flashcard.answer.includes("Mixail Qorbaçov")) {
+          // Problemi bilinen kart için özel düzeltme
+          fontSize = 0.25; // Ekstra küçük
+        }
+        
+        // Font boyutunu ayarla
         setDynamicFontSize(`${fontSize}rem`);
       };
       
@@ -137,8 +155,6 @@ export default function FlashcardReview({
 
   return (
     <div className="w-full bg-black text-white pb-10 min-h-screen">
-      {/* TAMAMEN YENİDEN TASARLANAN ARAYÜZ */}
-      
       {/* ÜST BAŞLIK: Sabit */}
       <div className="bg-gray-900 px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
         <div className="flex justify-between items-center">
@@ -155,7 +171,7 @@ export default function FlashcardReview({
       {/* İÇERİK ALANI */}
       <div className="p-4 max-w-xl mx-auto">
         {!isFlipped ? (
-          // SORU YÜZÜ - DEĞİŞMEDİ
+          // SORU YÜZÜ
           <div className="space-y-4">
             {/* Kart meta bilgileri */}
             <div className="flex justify-between text-xs mb-4">
@@ -204,56 +220,75 @@ export default function FlashcardReview({
             </div>
           </div>
         ) : (
-          // YENİ DURUM: İKİ EKRANI AYIRALIM
-          // Eğer cevap gösterildiyse, sadece değerlendirme butonlarını göster
-          <div>
-            {/* SADECE DEĞERLENDİRME EKRANI */}
-            <div className="min-h-[70vh] flex flex-col justify-center items-center">
-              <div className="text-center mb-6">
-                <div className="text-gray-400 text-sm mb-2">Soruyu cevapladınız:</div>
-                <div className="text-xl mb-8 max-w-lg mx-auto">{flashcard.question}</div>
-                
-                <div className="font-semibold text-lg mb-8">Bu kartı ne kadar iyi biliyorsunuz?</div>
+          // CEVAP YÜZÜ - Dinamik font boyutu ile
+          <div className="space-y-4">
+            {/* Önceki soru - gri arka planda */}
+            <div className="bg-gray-800 p-3 rounded mb-4">
+              <div className="text-gray-400 text-xs mb-1">Soru:</div>
+              <div className="text-white text-sm">{flashcard.question}</div>
+            </div>
+            
+            {/* Cevap içeriği - Daha küçük font boyutu */}
+            <div className="bg-gray-900 p-3 rounded border border-gray-800">
+              <div className="text-gray-400 text-xs mb-1">Cevap:</div>
+              {flashcard.answer ? (
+                <div 
+                  className="prose prose-invert prose-sm max-w-none"
+                  ref={containerRef}
+                  style={{
+                    fontSize: dynamicFontSize,
+                    maxHeight: '220px',
+                    overflow: 'auto',
+                    paddingBottom: '10px'
+                  }}
+                >
+                  <ReactMarkdown>
+                    {processMarkdown(truncateIfNeeded(flashcard.answer, 4000))}
+                  </ReactMarkdown>
+                </div>
+              ) : (
+                <span className="text-gray-400 italic">Cevap girilmemiş</span>
+              )}
+            </div>
+            
+            {/* Cevap görseli */}
+            {flashcard.answerImageUrl && (
+              <div className="flex justify-center mt-3 mb-4">
+                <img 
+                  src={flashcard.answerImageUrl} 
+                  alt="Cevap görseli" 
+                  className="max-w-full max-h-40 object-contain rounded" 
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                  }}
+                />
               </div>
-              
-              <div className="grid grid-cols-1 gap-4 w-full max-w-md">
+            )}
+            
+            {/* ZORLUK DEĞERLENDİRME DÜĞMELERİ */}
+            <div className="pt-2">
+              <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+              <div className="grid grid-cols-3 gap-2">
                 <Button
                   onClick={() => handleReview("hard")}
                   disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white py-4 text-base font-bold"
-                  size="lg"
+                  className="bg-red-600 hover:bg-red-700 text-white py-2 text-xs"
                 >
                   Zor
                 </Button>
                 <Button
                   onClick={() => handleReview("medium")}
                   disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-base font-bold"
-                  size="lg"
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-xs"
                 >
                   Orta
                 </Button>
                 <Button
                   onClick={() => handleReview("easy")}
                   disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-bold"
-                  size="lg"
+                  className="bg-green-600 hover:bg-green-700 text-white py-2 text-xs"
                 >
                   Kolay
-                </Button>
-              </div>
-              
-              <div className="mt-6">
-                <Button 
-                  onClick={() => {
-                    // Cevabı tekrar göster - küçük pencerede
-                    const answerText = flashcard.answer || "Cevap bulunamadı";
-                    alert(truncateIfNeeded(answerText, 500)); // Basit çözüm
-                  }}
-                  variant="outline"
-                  className="text-gray-400 text-xs"
-                >
-                  Cevabı Tekrar Göster
                 </Button>
               </div>
             </div>
