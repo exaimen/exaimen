@@ -351,10 +351,28 @@ export default function FlashcardReview({
                   <div className="text-white">{flashcard.question}</div>
                 </div>
                 
-                {/* Cevap */}
+                {/* Cevap - DÜZELTME: SABİT YÜKSEKLİKLİ SCROLLABLE KONTEYNER */}
                 <div className="mb-4">
-                  <div className="text-xl font-medium text-green-400 mb-2">
-                    {flashcard.answer || "Cevap içeriği"}
+                  <div className="text-sm text-gray-400 mb-2">Cevap:</div>
+                  <div 
+                    className="bg-gray-800 rounded-md p-3 mb-4"
+                    style={{
+                      height: '120px',
+                      maxHeight: '120px',
+                      overflow: 'auto',
+                      position: 'relative'
+                    }}
+                  >
+                    <div 
+                      className="text-white font-medium text-base" 
+                      style={{ 
+                        fontSize: '13px',
+                        lineHeight: '1.4',
+                        textAlign: 'left'
+                      }}
+                    >
+                      {flashcard.answer || "Cevap içeriği"}
+                    </div>
                   </div>
                   
                   {/* Cevap resmi - her cihazda tam formatta görünecek şekilde */}
