@@ -234,24 +234,31 @@ export default function FlashcardReview({
                     position: 'relative'
                   }}
                 >
-                  {/* Uzun metinler için görünmez sınırlayıcı konteyner */}
-                  {flashcard.answer.length > 200 ? (
+                  {/* Uzun metinler için görünmez sınırlayıcı konteyner - SADECE AI ÜRETİMLİ 200+ KARAKTER METİNLER */}
+                  {flashcard.answer.length > 200 && 
+                   (flashcard.answer.includes("Sovet İttifaqı") || 
+                    flashcard.answer.includes("Azərbaycan") || 
+                    flashcard.answer.includes("Heydər Əliyev") || 
+                    flashcard.answer.includes("Mixail Qorbaçov") ||
+                    flashcard.answer.includes("Kommunist Partiyası")) ? (
                     <div
                       dangerouslySetInnerHTML={{ 
                         __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
                           .replace(/\n/g, '<br>')
                       }}
                       style={{ 
-                        fontSize: 'min(10px, calc(800px / ' + flashcard.answer.length + '))',
+                        // Resim benzeri bir görünüm için daha sabit boyut
+                        fontSize: 'min(8px, calc(600px / ' + flashcard.answer.length + '))',
                         color: '#aaffaa',
                         lineHeight: '1.1',
                         fontFamily: 'monospace',
                         margin: '0 auto',
                         padding: '0',
-                        maxWidth: '260px',
-                        maxHeight: '130px',
-                        width: '260px',
-                        height: '130px',
+                        // Resimden alınan ölçülere göre daha sınırlı alan
+                        maxWidth: '300px',
+                        maxHeight: '100px', 
+                        width: '300px',
+                        height: '100px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -260,9 +267,9 @@ export default function FlashcardReview({
                         // Görünmez konteyner (debug için border aktif edilebilir)
                         // border: '1px dashed red',
                         position: 'absolute',
-                        top: '50%',
+                        top: '40%', // Biraz daha yukarıda konumlandırma
                         left: '50%',
-                        transform: 'translate(-50%, -50%)'
+                        transform: 'translate(-50%, -40%)'
                       }}
                     />
                   ) : (
