@@ -236,17 +236,26 @@ export default function FlashcardReview({
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    fontSize: dynamicFontSize,
-                    maxHeight: '170px', // Daha da küçük yükseklik (düğmeleri daha yukarıda tutmak için)
+                    maxHeight: '120px', // Çok daha küçük yükseklik (düğmeleri daha yukarıda tutmak için)
                     overflow: 'auto',
                     paddingBottom: '10px',
-                    border: '1px solid rgba(100, 100, 100, 0.2)', // Çerçeve ekledim
-                    borderRadius: '4px' // Yuvarlak köşeler
+                    border: '1px solid rgba(100, 100, 100, 0.2)', 
+                    borderRadius: '4px'
                   }}
                 >
-                  <ReactMarkdown>
-                    {processMarkdown(truncateIfNeeded(flashcard.answer, 4000))}
-                  </ReactMarkdown>
+                  {/* Tamamen normal plain text ekranı, maximum 10px font */}
+                  <div 
+                    dangerouslySetInnerHTML={{ 
+                      __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
+                        .replace(/\n/g, '<br>')
+                    }}
+                    style={{ 
+                      fontSize: '10px',
+                      color: '#aaffaa',
+                      lineHeight: '1.2',
+                      fontFamily: 'monospace'
+                    }}
+                  />
                 </div>
               ) : (
                 <span className="text-gray-400 italic">Cevap girilmemiş</span>
