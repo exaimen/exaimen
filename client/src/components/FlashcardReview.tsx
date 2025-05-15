@@ -155,29 +155,32 @@ export default function FlashcardReview({
 
   return (
     <div className="w-full h-screen bg-black text-white">
-      {/* YENİ TASARIM: İki bölümlü yapı */}
+      {/* YENİ TASARIM: Üç bölümlü yapı - sabit başlık, kaydırılabilir içerik ve sabit alt panel */}
       <div className="flex flex-col h-screen">
       
-        {/* ÜST ALAN: Başlık ve İçerik Bölümü - Yüksekliği sınırlandırılmış */}
+        {/* ÜST BAŞLIK: Sabit */}
+        <div className="bg-gray-900 px-4 py-3 border-b border-gray-800 sticky top-0 z-50">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-white font-medium text-sm">Çalışma Oturumu</h3>
+              <div className="text-xs text-gray-400">
+                {flashcard.topicName || "Genel Konu"} • Kart {flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1}/{flashcard.totalCards || 1}
+              </div>
+            </div>
+            <Badge variant="outline" className="bg-green-900/60 text-green-400 border-green-700">Oturum Modu</Badge>
+          </div>
+        </div>
+        
+        {/* ORTA İÇERİK ALANI: Kaydırılabilir, alt alanı geçmez */}
         <div 
-          className="flex flex-col"
+          className="flex-1 overflow-auto"
           style={{ 
-            height: "calc(100vh - 120px)", // Alt buton alanına uygun olarak güncellendi
-            overflowY: "auto"
+            maxHeight: "calc(100vh - 180px)", // Üst başlık ve alt butonlar için yer bırakılıyor
+            paddingBottom: "10px"
           }}
         >
           {/* Üst başlık */}
-          <div className="bg-gray-900 px-4 py-3 border-b border-gray-800 sticky top-0 z-10">
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="text-white font-medium text-sm">Çalışma Oturumu</h3>
-                <div className="text-xs text-gray-400">
-                  {flashcard.topicName || "Genel Konu"} • Kart {flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1}/{flashcard.totalCards || 1}
-                </div>
-              </div>
-              <Badge variant="outline" className="bg-green-900/60 text-green-400 border-green-700">Oturum Modu</Badge>
-            </div>
-          </div>
+          {/* İçerik alanı */}
           
           {/* Kart İçeriği - Kaydırılabilir alan */}
           <div className="flex-1 overflow-y-auto p-4 pb-24">
@@ -242,13 +245,11 @@ export default function FlashcardReview({
                     }}
                   >
                     {flashcard.answer ? (
-                      <div className="prose prose-invert prose-sm max-w-none" style={{ 
-                        maxHeight: '500px', 
-                        overflow: 'auto', 
-                        fontSize: flashcard.answer && flashcard.answer.length > 200 ? '0.6rem' : '1rem',
-                        transform: flashcard.answer && flashcard.answer.length > 200 ? 'scale(0.6)' : 'none',
-                        transformOrigin: 'top center'
-                      }}>
+                      <div className="prose prose-invert prose-sm max-w-none" 
+                        style={{
+                          fontSize: flashcard.answer.length > 300 ? '0.5rem' : '1rem', 
+                          maxHeight: '50vh'
+                        }}>
                         <ReactMarkdown>
                           {processMarkdown(truncateIfNeeded(flashcard.answer, 8000))}
                         </ReactMarkdown>
@@ -278,43 +279,43 @@ export default function FlashcardReview({
         </div>
         
         {/* ALT ALAN: Butonlar - Her zaman en altta sabit */}
-        <div className="w-full bg-gray-900 border-t border-gray-800 p-4 absolute bottom-0 left-0 right-0" 
+        <div className="w-full bg-gray-900 border-t border-gray-800 p-4 fixed bottom-0 left-0 right-0" 
           style={{
-            height: "120px",
-            zIndex: 1000
+            height: "100px",
+            zIndex: 9999
           }}>
           <div className="max-w-xl mx-auto">
             {!isFlipped ? (
               // Cevabı Göster Butonu
               <Button 
                 onClick={handleFlip}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 text-lg font-medium"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 text-sm font-medium"
               >
                 Cevabı Göster
               </Button>
             ) : (
               // Zorluk Değerlendirme Butonları
               <div>
-                <div className="text-center mb-3 text-sm">Bu kartı ne kadar iyi biliyorsunuz?</div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="text-center mb-1 text-xs">Bu kartı ne kadar iyi biliyorsunuz?</div>
+                <div className="grid grid-cols-3 gap-2">
                   <Button
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
-                    className="bg-red-600 hover:bg-red-700 text-white py-4"
+                    className="bg-red-600 hover:bg-red-700 text-white py-2 text-sm"
                   >
                     Zor
                   </Button>
                   <Button
                     onClick={() => handleReview("medium")}
                     disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-4"
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-sm"
                   >
                     Orta
                   </Button>
                   <Button
                     onClick={() => handleReview("easy")}
                     disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 text-white py-4"
+                    className="bg-green-600 hover:bg-green-700 text-white py-2 text-sm"
                   >
                     Kolay
                   </Button>
