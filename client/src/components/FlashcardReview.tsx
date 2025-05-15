@@ -214,7 +214,7 @@ export default function FlashcardReview({
               </div>
             ) : null}
             
-            {/* TAMAMEN YENIDEN DÜZENLENMİŞ CEVAP ALANI */}
+            {/* TAMAMEN YENIDEN DÜZENLENMİŞ CEVAP ALANI - OTURUM MODU UYUMLU */}
             <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
               {/* SABİT KONTEYNER - TÜM KARTLAR İÇİN */}
@@ -223,10 +223,10 @@ export default function FlashcardReview({
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    height: '120px', // KISA KONTEYNER!
-                    maxHeight: '120px', 
+                    height: sessionMode ? '80px' : '120px', // OTURUM MODUNDA DAHA KISA!
+                    maxHeight: sessionMode ? '80px' : '120px', 
                     display: 'block',
-                    border: '3px solid #FF5555', // Görünür kırmızı sınır
+                    border: '3px solid #4080FF', // Görünür mavi sınır
                     backgroundColor: 'rgba(0, 0, 0, 0.2)', // Hafif koyu arka plan
                     borderRadius: '4px',
                     marginBottom: '10px', // Daha kısa margin
@@ -240,12 +240,12 @@ export default function FlashcardReview({
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      fontSize: '12px',
+                      fontSize: sessionMode ? '11px' : '12px', // Oturum modunda daha küçük font
                       color: '#aaffaa',
                       lineHeight: '1.2',
                       fontFamily: 'monospace',
                       margin: '0 auto',
-                      padding: '10px',
+                      padding: '8px',
                       textAlign: 'center'
                     }}
                   />
