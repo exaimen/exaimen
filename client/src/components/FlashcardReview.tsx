@@ -34,6 +34,9 @@ export default function FlashcardReview({
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const [dynamicFontSize, setDynamicFontSize] = useState('0.85rem');
+  const contentRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
@@ -89,6 +92,54 @@ export default function FlashcardReview({
     if (!content) return '';
     return content.trim();
   };
+  
+  // Dinamik font boyutlandırma mantığı
+  useEffect(() => {
+    if (isFlipped && contentRef.current && containerRef.current) {
+      // İçerik gösterildiğinde boyutlandırma yap
+      const calculateOptimalFontSize = () => {
+        const containerHeight = containerRef.current?.clientHeight || 0;
+        const contentHeight = contentRef.current?.scrollHeight || 0;
+        const availableHeight = window.innerHeight - 300; // 300px, alt butonlar ve üst başlık için
+        
+        const answerLength = flashcard.answer?.length || 0;
+        
+        // Başlangıç font boyutu
+        let fontSize = 0.85;
+        
+        // İçerik düğmelerden taşıyorsa font boyutunu küçült
+        if (contentHeight > availableHeight) {
+          // İçerik uzunluğuna ve taşma miktarına göre font boyutunu küçült
+          const ratio = availableHeight / contentHeight;
+          fontSize = Math.max(0.5, fontSize * ratio); // Minimum 0.5rem
+          
+          if (answerLength > 1500) {
+            fontSize = Math.min(fontSize, 0.6); // Çok uzun içerikler için maximum 0.6rem
+          } else if (answerLength > 1000) {
+            fontSize = Math.min(fontSize, 0.65);
+          } else if (answerLength > 600) {
+            fontSize = Math.min(fontSize, 0.7);
+          }
+        }
+        
+        setDynamicFontSize(`${fontSize}rem`);
+      };
+      
+      // İlk hesaplama
+      calculateOptimalFontSize();
+      
+      // Pencere boyutu değiştiğinde tekrar hesapla
+      const handleResize = () => {
+        calculateOptimalFontSize();
+      };
+      
+      window.addEventListener('resize', handleResize);
+      
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
+    }
+  }, [isFlipped, flashcard.answer]);
 
   return (
     <div className="w-full h-screen bg-black text-white flex flex-col">
@@ -106,11 +157,15 @@ export default function FlashcardReview({
       </div>
       
       {/* ORTA İÇERİK - Esnek ama yüksekliği sınırlı */}
-      <div className="overflow-auto p-4" style={{ 
-        flex: "1 1 auto", 
-        minHeight: 0, 
-        maxHeight: "calc(100vh - 200px)" 
-      }}>
+      <div 
+        ref={containerRef}
+        className="overflow-auto p-4" 
+        style={{ 
+          flex: "1 1 auto", 
+          minHeight: 0, 
+          maxHeight: "calc(100vh - 200px)"
+        }}
+      >
         <div className="max-w-xl mx-auto">
           {!isFlipped ? (
             // SORU YÜZÜ
@@ -160,22 +215,17 @@ export default function FlashcardReview({
                 <div className="text-white text-sm">{flashcard.question}</div>
               </div>
               
-              {/* Cevap içeriği */}
+              {/* Cevap içeriği - Dinamik boyutlandırma */}
               <div 
+                ref={contentRef}
                 className="bg-gray-900 p-4 rounded border border-gray-800"
                 style={{
-                  fontSize: (() => {
-                    const length = flashcard.answer?.length || 0;
-                    // Çok daha agresif küçültme (ZORLUK DÜĞMELERİ kesinlikle gözüksün diye)
-                    if (length > 1200) return '0.6rem';   // Çok çok uzun
-                    if (length > 800) return '0.65rem';   // Çok uzun
-                    if (length > 400) return '0.75rem';   // Orta uzun
-                    return '0.85rem';                     // Normal
-                  })(),
+                  fontSize: dynamicFontSize,
                   lineHeight: '1.25',
-                  maxHeight: "calc(100vh - 300px)",      // Alt butonlar için daha fazla yer
-                  marginBottom: "140px",                 // Alt butonlarla çakışmaması için
-                  overflow: "auto"
+                  maxHeight: "calc(100vh - 300px)",     // Alt butonlar için daha fazla yer
+                  marginBottom: "140px",                // Alt butonlarla çakışmaması için
+                  overflow: "auto",
+                  transition: "font-size 0.1s ease-in-out" // Yumuşak geçiş
                 }}
               >
                 {flashcard.answer ? (
