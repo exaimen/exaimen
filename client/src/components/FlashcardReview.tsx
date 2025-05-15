@@ -40,6 +40,13 @@ export default function FlashcardReview({
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
+  // Oturum modu için konsola debug çıktısı
+  useEffect(() => {
+    if (sessionMode) {
+      console.log("Oturum modu aktif. Kart cevap uzunluğu:", flashcard.answer?.length);
+    }
+  }, [sessionMode, flashcard]);
+  
   // API'den istatistik almak için
   const { refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty"],
@@ -109,6 +116,138 @@ export default function FlashcardReview({
     // Bu eski kod uyguladığımız değişikliklerin üzerine yazıyor olabilir.
   }, [isFlipped]);
 
+  // Oturum modunda farklı bir layout kullanacağız
+  if (sessionMode) {
+    return (
+      <div className="w-full bg-black text-white min-h-screen flex flex-col">
+        {/* BAŞLIK: Sabit */}
+        <div className="bg-gray-900 px-4 py-3 border-b border-gray-800 sticky top-0 z-50 flex-shrink-0">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-white font-medium text-sm">Çalışma Oturumu</h3>
+              <div className="text-xs text-gray-400">
+                {flashcard.topicName || "Genel Konu"} • Kart {flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1}/{flashcard.totalCards || 1}
+              </div>
+            </div>
+            <Badge variant="outline" className="bg-green-900/60 text-green-400 border-green-700">Oturum Modu</Badge>
+          </div>
+        </div>
+        
+        {/* ANA İÇERİK */}
+        <div className="flex-1 overflow-hidden flex flex-col">
+          <div className="p-4 flex-1 overflow-y-auto">
+            {!isFlipped ? (
+              // SORU KARŞISI - OTURUM MODU
+              <div className="flex flex-col items-center justify-center h-full">
+                <div className="max-w-md w-full">
+                  <div className="text-xl font-medium text-center pt-6 pb-10">
+                    {flashcard.question}
+                  </div>
+                  
+                  {flashcard.questionImageUrl && (
+                    <div className="flex justify-center mt-4 mb-6">
+                      <img 
+                        src={flashcard.questionImageUrl} 
+                        alt="Soru görseli" 
+                        className="max-w-full max-h-60 object-contain rounded"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+                  
+                  <Button 
+                    onClick={handleFlip}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 text-sm font-medium mt-4"
+                  >
+                    Cevabı Göster
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              // CEVAP KARŞISI - OTURUM MODU
+              <div className="flex flex-col h-full">
+                {/* İlk önce zorluk düğmeleri */}
+                <div className="mb-4 mt-0">
+                  <div className="text-center mb-2 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+                  <div className="grid grid-cols-3 gap-2 mt-0">
+                    <Button
+                      onClick={() => handleReview("hard")}
+                      disabled={isReviewing}
+                      className="bg-red-600 hover:bg-red-700 text-white py-1 text-xs font-semibold h-8"
+                    >
+                      Zor
+                    </Button>
+                    <Button
+                      onClick={() => handleReview("medium")}
+                      disabled={isReviewing}
+                      className="bg-yellow-600 hover:bg-yellow-700 text-white py-1 text-xs font-semibold h-8"
+                    >
+                      Orta
+                    </Button>
+                    <Button
+                      onClick={() => handleReview("easy")}
+                      disabled={isReviewing}
+                      className="bg-green-600 hover:bg-green-700 text-white py-1 text-xs font-semibold h-8"
+                    >
+                      Kolay
+                    </Button>
+                  </div>
+                </div>
+                
+                {/* Önceki soru - gri arka planda */}
+                <div className="bg-gray-800 p-3 rounded mb-4">
+                  <div className="text-gray-400 text-xs mb-1">Soru:</div>
+                  <div className="text-white text-sm">{flashcard.question}</div>
+                </div>
+                
+                {/* Cevap - sınırlı yükseklikte scrollable */}
+                <div className="bg-gray-900 p-2 rounded border border-gray-800 mb-4">
+                  <div className="text-gray-400 text-xs mb-1">Cevap:</div>
+                  {flashcard.answer ? (
+                    <div 
+                      className="prose prose-invert prose-sm max-w-none"
+                      style={{
+                        height: '120px',
+                        maxHeight: '120px', 
+                        overflow: 'auto',
+                        padding: '6px',
+                        backgroundColor: 'rgba(0, 0, 0, 0.1)',
+                        borderRadius: '4px'
+                      }}
+                    >
+                      <div 
+                        dangerouslySetInnerHTML={{ 
+                          __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
+                            .replace(/\n/g, '<br>')
+                        }}
+                        style={{ 
+                          fontSize: '12px',
+                          lineHeight: '1.4',
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-gray-500 italic">Bu kart için cevap belirtilmemiş.</div>
+                  )}
+                </div>
+                
+                {/* Geçmiş değerlendirmeler */}
+                {difficultyHistory && difficultyHistory[flashcard.id] && (
+                  <div className="text-xs text-gray-400 mb-2">
+                    Son değerlendirmeler: {difficultyHistory[flashcard.id].join(', ')}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  
+  // Normal mod için orijinal layout
   return (
     <div className="w-full bg-black text-white pb-10 min-h-screen">
       {/* ÜST BAŞLIK: Sabit */}
@@ -120,7 +259,7 @@ export default function FlashcardReview({
               {flashcard.topicName || "Genel Konu"} • Kart {flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1}/{flashcard.totalCards || 1}
             </div>
           </div>
-          <Badge variant="outline" className="bg-green-900/60 text-green-400 border-green-700">Oturum Modu</Badge>
+          <Badge variant="outline" className="bg-blue-900/60 text-blue-400 border-blue-700">Normal Mod</Badge>
         </div>
       </div>
       
