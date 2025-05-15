@@ -217,41 +217,78 @@ export default function FlashcardReview({
             {/* SABİT YÜKSEKLİKLİ CEVAP ALANI */}
             <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
-              {flashcard.answer ? (
-                <div 
-                  className="prose prose-invert prose-sm max-w-none"
-                  ref={containerRef}
-                  style={{
-                    height: flashcard.answer.length > 200 ? '90px' : '120px', /* UZUN METINLER İÇİN DAHA KÜÇÜK YÜKSEKLİK */
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px solid rgba(100, 100, 100, 0.2)', 
-                    borderRadius: '4px',
-                    marginBottom: '0',
-                    overflow: 'hidden' /* Taşma olmayacak */
-                  }}
-                >
-                  {/* SABİT FONT BOYUTLARI İLE DENEME - ESKİ DİNAMİK YERİNE */}
+              {/* KARAKTER SAYISINA BAĞLI OLARAK FARKLI STİL KULLAN - 200+ VS NORMAL */}
+              {flashcard.answer ? 
+                flashcard.answer.length > 200 ? (
                   <div 
-                    dangerouslySetInnerHTML={{ 
-                      __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
-                        .replace(/\n/g, '<br>')
-                    }}
-                    style={{ 
-                      /* 200+ karakterler için sabit ve çok küçük font */
-                      fontSize: flashcard.answer.length > 200 ? '2px' : '10px',
-                      color: '#aaffaa',
-                      lineHeight: '1.0',
-                      fontFamily: 'monospace',
+                    className="prose prose-invert prose-sm max-w-none"
+                    ref={containerRef}
+                    style={{
+                      height: '60px', 
+                      width: '200px',
                       margin: '0 auto',
-                      padding: '2px',
-                      maxWidth: '98%',
-                      textAlign: 'center'
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: '1px solid rgba(100, 100, 100, 0.2)', 
+                      borderRadius: '4px',
+                      marginBottom: '5px',
+                      overflow: 'hidden'
                     }}
-                  />
-                </div>
-              ) : (
+                  >
+                    <div 
+                      dangerouslySetInnerHTML={{ 
+                        __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
+                          .replace(/\n/g, '<br>')
+                      }}
+                      style={{ 
+                        fontSize: '1px',
+                        color: '#aaffaa',
+                        lineHeight: '0.9',
+                        letterSpacing: '-0.05em',
+                        fontFamily: 'monospace',
+                        margin: '0 auto',
+                        padding: '0',
+                        maxWidth: '180px',
+                        maxHeight: '50px',
+                        textAlign: 'center'
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div 
+                    className="prose prose-invert prose-sm max-w-none"
+                    ref={containerRef}
+                    style={{
+                      height: '120px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: '1px solid rgba(100, 100, 100, 0.2)', 
+                      borderRadius: '4px',
+                      marginBottom: '0',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    <div 
+                      dangerouslySetInnerHTML={{ 
+                        __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
+                          .replace(/\n/g, '<br>')
+                      }}
+                      style={{ 
+                        fontSize: '10px',
+                        color: '#aaffaa',
+                        lineHeight: '1.1',
+                        fontFamily: 'monospace',
+                        margin: '0 auto',
+                        padding: '5px',
+                        maxWidth: '95%',
+                        textAlign: 'center'
+                      }}
+                    />
+                  </div>
+                )
+              : (
                 <span className="text-gray-400 italic">Cevap girilmemiş</span>
               )}
             </div>
