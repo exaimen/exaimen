@@ -218,7 +218,7 @@ export default function FlashcardReview({
           </div>
         ) : (
           // CEVAP YÜZÜ
-          <div className="space-y-4">
+          <div className="space-y-4" style={{ paddingBottom: '120px' }}> {/* Alt kısımda butonlara boşluk */}
             {/* Önceki soru - gri arka planda */}
             <div className="bg-gray-800 p-3 rounded mb-4">
               <div className="text-gray-400 text-xs mb-1">Soru:</div>
@@ -234,7 +234,7 @@ export default function FlashcardReview({
                   ref={containerRef}
                   style={{
                     fontSize: dynamicFontSize,
-                    maxHeight: '350px', // Sabit bir yükseklik sınırı
+                    maxHeight: '250px', // Daha küçük yükseklik 
                     overflow: 'auto',
                     paddingBottom: '20px'
                   }}
@@ -261,33 +261,33 @@ export default function FlashcardReview({
                 />
               </div>
             )}
-            
-            {/* BUTONLAR: DOĞRUDAN İÇERİK ALANINDA */}
-            <div className="sticky bottom-0 bg-black pt-2 pb-2">
-              <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
-              <div className="grid grid-cols-3 gap-2">
-                <Button
-                  onClick={() => handleReview("hard")}
-                  disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white py-2 text-xs"
-                >
-                  Zor
-                </Button>
-                <Button
-                  onClick={() => handleReview("medium")}
-                  disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-xs"
-                >
-                  Orta
-                </Button>
-                <Button
-                  onClick={() => handleReview("easy")}
-                  disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white py-2 text-xs"
-                >
-                  Kolay
-                </Button>
-              </div>
+          </div>
+          
+          {/* SABİT ALT BUTONLAR - EKRANIN EN ALTINDA */}
+          <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 px-4 py-3 z-50">
+            <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+            <div className="grid grid-cols-3 gap-2 max-w-xl mx-auto">
+              <Button
+                onClick={() => handleReview("hard")}
+                disabled={isReviewing}
+                className="bg-red-600 hover:bg-red-700 text-white py-2 text-xs"
+              >
+                Zor
+              </Button>
+              <Button
+                onClick={() => handleReview("medium")}
+                disabled={isReviewing}
+                className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-xs"
+              >
+                Orta
+              </Button>
+              <Button
+                onClick={() => handleReview("easy")}
+                disabled={isReviewing}
+                className="bg-green-600 hover:bg-green-700 text-white py-2 text-xs"
+              >
+                Kolay
+              </Button>
             </div>
           </div>
         )}
