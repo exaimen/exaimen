@@ -250,7 +250,7 @@ export default function FlashcardReview({
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      fontSize: `${Math.max(5, 10 - Math.floor(flashcard.answer?.length / 100))}px`, /* Dinamik küçültme: 100 karakter başına 1px azalt, minimum 5px */
+                      fontSize: `${(flashcard.answer && flashcard.answer.length > 100) ? '5px' : '10px'}`, /* 100 karakterden fazlaysa 5px, değilse 10px */
                       color: '#aaffaa',
                       lineHeight: '1.0',
                       fontFamily: 'monospace',
