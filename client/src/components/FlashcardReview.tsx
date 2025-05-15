@@ -217,59 +217,55 @@ export default function FlashcardReview({
             {/* SABİT YÜKSEKLİKLİ CEVAP ALANI */}
             <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
-              {/* KARAKTER SAYISINA BAĞLI OLARAK FARKLI STİL KULLAN - 200+ VS NORMAL */}
-              {flashcard.answer ? 
-                flashcard.answer.length > 200 ? (
-                  <div 
-                    className="prose prose-invert prose-sm max-w-none"
-                    ref={containerRef}
-                    style={{
-                      height: '60px', 
-                      width: '200px',
-                      margin: '0 auto',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '1px solid rgba(100, 100, 100, 0.2)', 
-                      borderRadius: '4px',
-                      marginBottom: '5px',
-                      overflow: 'hidden'
-                    }}
-                  >
-                    <div 
+              {/* GÖRÜNMEZ SABIT KONTEYNER UYGULA - SADECE 200+ KARAKTERLI METINLERDE */}
+              {flashcard.answer ? (
+                <div 
+                  className="prose prose-invert prose-sm max-w-none"
+                  ref={containerRef}
+                  style={{
+                    height: '160px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1px solid rgba(100, 100, 100, 0.2)', 
+                    borderRadius: '4px',
+                    marginBottom: '0',
+                    overflow: 'hidden',
+                    position: 'relative'
+                  }}
+                >
+                  {/* Uzun metinler için görünmez sınırlayıcı konteyner */}
+                  {flashcard.answer.length > 200 ? (
+                    <div
                       dangerouslySetInnerHTML={{ 
                         __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
                           .replace(/\n/g, '<br>')
                       }}
                       style={{ 
-                        fontSize: '1px',
+                        fontSize: 'min(10px, calc(800px / ' + flashcard.answer.length + '))',
                         color: '#aaffaa',
-                        lineHeight: '0.9',
-                        letterSpacing: '-0.05em',
+                        lineHeight: '1.1',
                         fontFamily: 'monospace',
                         margin: '0 auto',
                         padding: '0',
-                        maxWidth: '180px',
-                        maxHeight: '50px',
-                        textAlign: 'center'
+                        maxWidth: '260px',
+                        maxHeight: '130px',
+                        width: '260px',
+                        height: '130px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        textAlign: 'center',
+                        overflow: 'hidden',
+                        // Görünmez konteyner (debug için border aktif edilebilir)
+                        // border: '1px dashed red',
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)'
                       }}
                     />
-                  </div>
-                ) : (
-                  <div 
-                    className="prose prose-invert prose-sm max-w-none"
-                    ref={containerRef}
-                    style={{
-                      height: '120px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '1px solid rgba(100, 100, 100, 0.2)', 
-                      borderRadius: '4px',
-                      marginBottom: '0',
-                      overflow: 'hidden'
-                    }}
-                  >
+                  ) : (
                     <div 
                       dangerouslySetInnerHTML={{ 
                         __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
@@ -286,8 +282,9 @@ export default function FlashcardReview({
                         textAlign: 'center'
                       }}
                     />
-                  </div>
-                )
+                  )}
+                </div>
+              )
               : (
                 <span className="text-gray-400 italic">Cevap girilmemiş</span>
               )}
