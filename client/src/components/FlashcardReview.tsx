@@ -214,7 +214,7 @@ export default function FlashcardReview({
               </div>
             ) : null}
             
-            {/* TAMAMEN YENİDEN DÜZENLENMİŞ SABİT YÜKSEKLİKLİ CEVAP ALANI */}
+            {/* TAMAMEN YENIDEN DÜZENLENMİŞ CEVAP ALANI */}
             <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
               {/* SABİT KONTEYNER - TÜM KARTLAR İÇİN */}
@@ -223,13 +223,14 @@ export default function FlashcardReview({
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    height: '160px', // Görselden alınan kesin ölçü
-                    maxHeight: '160px',
+                    height: '120px', // KISA KONTEYNER!
+                    maxHeight: '120px', 
                     display: 'block',
-                    border: '1px solid rgba(100, 100, 100, 0.2)', 
+                    border: '3px solid #FF5555', // Görünür kırmızı sınır
+                    backgroundColor: 'rgba(0, 0, 0, 0.2)', // Hafif koyu arka plan
                     borderRadius: '4px',
-                    marginBottom: '10px',
-                    overflow: 'hidden',
+                    marginBottom: '10px', // Daha kısa margin
+                    overflow: 'auto', // Otomatik scrollbar
                     position: 'relative'
                   }}
                 >
@@ -245,11 +246,9 @@ export default function FlashcardReview({
                       fontFamily: 'monospace',
                       margin: '0 auto',
                       padding: '10px',
-                      textAlign: 'center',
-                      maxHeight: '140px',
-                      overflow: 'auto'
+                      textAlign: 'center'
                     }}
-                  )}
+                  />
                 </div>
               )
               : (
@@ -271,8 +270,8 @@ export default function FlashcardReview({
               </div>
             )}
             
-            {/* NORMAL KARTLAR İÇİN DÜĞMELER AŞAĞIDA */}
-            {flashcard.answer && flashcard.answer.length <= 200 && (
+            {/* TÜM KARTLAR İÇİN DÜĞMELER */}
+            {flashcard.answer && (
               <div className="pt-2">
                 <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
                 <div className="grid grid-cols-3 gap-2 mt-0">
