@@ -164,7 +164,7 @@ export default function FlashcardReview({
         <div 
           className="flex flex-col"
           style={{ 
-            height: "calc(100vh - 170px)", // Alttaki buton alanı için 170px ayırıyoruz
+            height: "calc(100vh - 120px)", // Alt buton alanına uygun olarak güncellendi
             overflowY: "auto"
           }}
         >
@@ -244,9 +244,13 @@ export default function FlashcardReview({
                     }}
                   >
                     {flashcard.answer ? (
-                      <div className="prose prose-invert prose-sm max-w-none">
+                      <div className="prose prose-invert prose-sm max-w-none" style={{ 
+                        maxHeight: '400px', 
+                        overflow: 'auto', 
+                        fontSize: '0.65rem'
+                      }}>
                         <ReactMarkdown>
-                          {processMarkdown(truncateIfNeeded(flashcard.answer, 5000))}
+                          {processMarkdown(truncateIfNeeded(flashcard.answer, 2000))}
                         </ReactMarkdown>
                       </div>
                     ) : (
@@ -276,7 +280,7 @@ export default function FlashcardReview({
         {/* ALT ALAN: Butonlar - Her zaman en altta sabit */}
         <div className="w-full bg-gray-900 border-t border-gray-800 p-4 absolute bottom-0 left-0 right-0" 
           style={{
-            height: "170px",
+            height: "120px",
             zIndex: 1000
           }}>
           <div className="max-w-xl mx-auto">
