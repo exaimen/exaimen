@@ -105,8 +105,8 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* ORTA İÇERİK - Sabit Yükseklikli */}
-      <div className="overflow-auto p-4" style={{ height: "calc(100vh - 180px)" }}>
+      {/* ORTA İÇERİK - Sabit Yükseklikli (Alt butonlar için daha fazla alan bırakılıyor) */}
+      <div className="overflow-auto p-4" style={{ height: "calc(100vh - 210px)" }}>
         <div className="max-w-xl mx-auto">
           {!isFlipped ? (
             // SORU YÜZÜ
@@ -162,12 +162,14 @@ export default function FlashcardReview({
                 style={{
                   fontSize: (() => {
                     const length = flashcard.answer?.length || 0;
-                    if (length > 800) return '0.75rem'; // Çok uzun
-                    if (length > 400) return '0.85rem'; // Orta uzun
-                    return '0.9rem'; // Normal
+                    // Daha agresif küçültme (ZORLUK DÜĞMELERİ gözüksün diye)
+                    if (length > 1000) return '0.65rem'; // Çok çok uzun
+                    if (length > 800) return '0.7rem';  // Çok uzun
+                    if (length > 400) return '0.8rem';  // Orta uzun
+                    return '0.9rem';                    // Normal
                   })(),
-                  lineHeight: '1.4',
-                  maxHeight: "calc(100vh - 370px)", // ÖNEMLİ: BUTONLAR İÇİN YER BIRAKIYOR
+                  lineHeight: '1.3',
+                  maxHeight: "calc(100vh - 380px)", // Daha fazla alan ayır
                   overflow: "auto"
                 }}
               >
@@ -200,8 +202,8 @@ export default function FlashcardReview({
         </div>
       </div>
       
-      {/* ALT PANEL - HER ZAMAN SABİT GÖRÜNÜRLÜK */}
-      <div className="bg-gray-900 border-t border-gray-800 p-4 mt-auto">
+      {/* ALT PANEL - HER ZAMAN SABİT GÖRÜNÜRLÜK - Kesinlikle görünür kalması için */}
+      <div className="bg-gray-900 border-t border-gray-800 p-4 mt-auto sticky bottom-0 left-0 right-0" style={{ minHeight: "120px" }}>
         <div className="max-w-xl mx-auto">
           {!isFlipped ? (
             // Cevabı Göster Butonu
