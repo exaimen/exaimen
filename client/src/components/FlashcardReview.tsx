@@ -228,7 +228,37 @@ export default function FlashcardReview({
               <div className="text-white text-sm">{flashcard.question}</div>
             </div>
             
-            {/* SABİT YÜKSEKLİKLİ CEVAP ALANI - ARTIK SCROLL YOK */}
+            {/* SADECE 200+ KARAKTERLİ KARTLAR İÇİN DÜĞMELER ÜSTTE GÖRÜNECEK */}
+            {flashcard.answer && flashcard.answer.length > 200 ? (
+              <div className="mb-2">
+                <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+                <div className="grid grid-cols-3 gap-2 mt-0">
+                  <Button
+                    onClick={() => handleReview("hard")}
+                    disabled={isReviewing}
+                    className="bg-red-600 hover:bg-red-700 text-white py-1 text-xs font-semibold h-10"
+                  >
+                    Zor
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("medium")}
+                    disabled={isReviewing}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-1 text-xs font-semibold h-10"
+                  >
+                    Orta
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("easy")}
+                    disabled={isReviewing}
+                    className="bg-green-600 hover:bg-green-700 text-white py-1 text-xs font-semibold h-10"
+                  >
+                    Kolay
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+            
+            {/* SABİT YÜKSEKLİKLİ CEVAP ALANI */}
             <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
               {flashcard.answer ? (
@@ -236,35 +266,35 @@ export default function FlashcardReview({
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    height: '120px', /* SABİT yükseklik - kaydırma çubuğu yok */
+                    height: flashcard.answer.length > 200 ? '90px' : '120px', /* UZUN METINLER İÇİN DAHA KÜÇÜK YÜKSEKLİK */
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     border: '1px solid rgba(100, 100, 100, 0.2)', 
                     borderRadius: '4px',
-                    marginBottom: '5px',
+                    marginBottom: '0',
                     overflow: 'hidden' /* Taşma olmayacak */
                   }}
                 >
-                  {/* DİNAMİK FONT BOYUTU - İÇERİĞE GÖRE OTOMATİK AYARLANIR */}
+                  {/* DİNAMİK FONT BOYUTU - 200+ KARAKTER İÇİN ÇOK KÜÇÜK */}
                   <div 
                     dangerouslySetInnerHTML={{ 
                       __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      /* 200+ karakter için daha küçük font, 2 kat daha küçük */
+                      /* 200+ karakter için ULTRA KÜÇÜK font */
                       fontSize: `${
                         flashcard.answer.length > 200
-                          ? Math.max(2, Math.min(6, Math.floor(150 / Math.sqrt(flashcard.answer.length))))
+                          ? Math.max(1, Math.min(3, Math.floor(75 / Math.sqrt(flashcard.answer.length))))
                           : Math.max(4, Math.min(12, Math.floor(300 / Math.sqrt(flashcard.answer.length))))
                       }px`,
                       color: '#aaffaa',
-                      lineHeight: '1.1',
+                      lineHeight: '1.0',
                       fontFamily: 'monospace',
                       margin: '0 auto',
-                      padding: '5px',
-                      maxWidth: '95%',
+                      padding: '2px',
+                      maxWidth: '98%',
                       textAlign: 'center'
                     }}
                   />
@@ -276,7 +306,7 @@ export default function FlashcardReview({
             
             {/* Cevap görseli */}
             {flashcard.answerImageUrl && (
-              <div className="flex justify-center mt-3 mb-4">
+              <div className="flex justify-center mt-3 mb-2">
                 <img 
                   src={flashcard.answerImageUrl} 
                   alt="Cevap görseli" 
@@ -288,33 +318,35 @@ export default function FlashcardReview({
               </div>
             )}
             
-            {/* ZORLUK DEĞERLENDİRME DÜĞMELERİ - ÖZEL POZISYON */}
-            <div className="pt-2">
-              <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
-              <div className="grid grid-cols-3 gap-2 mt-0">
-                <Button
-                  onClick={() => handleReview("hard")}
-                  disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-semibold h-16"
-                >
-                  Zor
-                </Button>
-                <Button
-                  onClick={() => handleReview("medium")}
-                  disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-xs font-semibold h-16"
-                >
-                  Orta
-                </Button>
-                <Button
-                  onClick={() => handleReview("easy")}
-                  disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white py-2 text-xs font-semibold h-16"
-                >
-                  Kolay
-                </Button>
+            {/* NORMAL KARTLAR İÇİN DÜĞMELER AŞAĞIDA */}
+            {flashcard.answer && flashcard.answer.length <= 200 && (
+              <div className="pt-2">
+                <div className="text-center mb-1 text-xs font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+                <div className="grid grid-cols-3 gap-2 mt-0">
+                  <Button
+                    onClick={() => handleReview("hard")}
+                    disabled={isReviewing}
+                    className="bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-semibold h-16"
+                  >
+                    Zor
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("medium")}
+                    disabled={isReviewing}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-xs font-semibold h-16"
+                  >
+                    Orta
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("easy")}
+                    disabled={isReviewing}
+                    className="bg-green-600 hover:bg-green-700 text-white py-2 text-xs font-semibold h-16"
+                  >
+                    Kolay
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
       </div>
