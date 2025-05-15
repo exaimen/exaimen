@@ -228,35 +228,39 @@ export default function FlashcardReview({
               <div className="text-white text-sm">{flashcard.question}</div>
             </div>
             
-            {/* Cevap içeriği - Daha küçük font boyutu */}
-            <div className="bg-gray-900 p-3 rounded border border-gray-800">
+            {/* SABİT YÜKSEKLİKLİ CEVAP ALANI - ARTIK SCROLL YOK */}
+            <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
               {flashcard.answer ? (
                 <div 
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    maxHeight: '90px', /* Daha az yükseklik */
-                    overflow: 'auto',
-                    paddingBottom: '5px',
+                    height: '120px', /* SABİT yükseklik - kaydırma çubuğu yok */
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     border: '1px solid rgba(100, 100, 100, 0.2)', 
                     borderRadius: '4px',
-                    marginBottom: '5px' /* Düğmelere daha fazla yer */
+                    marginBottom: '5px',
+                    overflow: 'hidden' /* Taşma olmayacak */
                   }}
                 >
-                  {/* ULTRA KÜÇÜK METİN - 5px */}
+                  {/* DİNAMİK FONT BOYUTU - İÇERİĞE GÖRE OTOMATİK AYARLANIR */}
                   <div 
                     dangerouslySetInnerHTML={{ 
                       __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      fontSize: `${(flashcard.answer && flashcard.answer.length > 100) ? '5px' : '10px'}`, /* 100 karakterden fazlaysa 5px, değilse 10px */
+                      /* İçerik uzunluğuna göre daha dinamik boyutlandırma */
+                      fontSize: `${Math.max(4, Math.min(12, Math.floor(300 / Math.sqrt(flashcard.answer.length))))}px`,
                       color: '#aaffaa',
-                      lineHeight: '1.0',
+                      lineHeight: '1.1',
                       fontFamily: 'monospace',
-                      letterSpacing: '-0.5px',
-                      wordSpacing: '-1px',
+                      margin: '0 auto',
+                      padding: '5px',
+                      maxWidth: '95%',
                       textAlign: 'center'
                     }}
                   />
