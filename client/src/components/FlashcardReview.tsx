@@ -245,7 +245,9 @@ export default function FlashcardReview({
                       <div className="prose prose-invert prose-sm max-w-none" style={{ 
                         maxHeight: '500px', 
                         overflow: 'auto', 
-                        fontSize: flashcard.answer && flashcard.answer.length > 300 ? '0.5rem' : '1rem'
+                        fontSize: flashcard.answer && flashcard.answer.length > 200 ? '0.6rem' : '1rem',
+                        transform: flashcard.answer && flashcard.answer.length > 200 ? 'scale(0.6)' : 'none',
+                        transformOrigin: 'top center'
                       }}>
                         <ReactMarkdown>
                           {processMarkdown(truncateIfNeeded(flashcard.answer, 8000))}
