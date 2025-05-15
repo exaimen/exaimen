@@ -107,32 +107,30 @@ export default function FlashcardReview({
     if (isFlipped && contentRef.current && containerRef.current) {
       // İçerik gösterildiğinde boyutlandırma yap
       const calculateOptimalFontSize = () => {
-        const containerHeight = containerRef.current?.clientHeight || 0;
         const contentHeight = contentRef.current?.scrollHeight || 0;
-        const availableHeight = window.innerHeight - 300; // 300px, alt butonlar ve üst başlık için
+        const availableHeight = window.innerHeight - 160; // 120px butonlar + biraz daha ek alan için
         
+        // Cevap metni uzunluğu
         const answerLength = flashcard.answer?.length || 0;
         
-        // Başlangıç font boyutu
-        let fontSize = 0.85;
+        // Normal durum - varsayılan değer
+        let fontSize = 1.0;
         
-        // İçerik düğmelerden taşıyorsa font boyutunu küçült
-        if (contentHeight > availableHeight) {
-          // İçerik uzunluğuna ve taşma miktarına göre font boyutunu küçült
-          const ratio = availableHeight / contentHeight;
-          
-          // Daha agresif bir küçültme algoritması
-          fontSize = Math.max(0.45, fontSize * (ratio * 0.9)); // Daha küçük minimum 0.45rem
-          
-          // Uzun içerikler için çok daha agresif boyutlandırma
-          if (answerLength > 2000) {
-            fontSize = Math.min(fontSize, 0.45); // Aşırı uzun
+        // SADECE uzun metinleri işle - çok uzunsa küçült, ama normal metinlere dokunma
+        if (contentHeight > availableHeight || answerLength > 500) {
+          // Çok uzun içerikler için agresif küçültme
+          if (answerLength > 4000) {
+            fontSize = 0.45;  // Aşırı uzun metinler
+          } else if (answerLength > 2500) {
+            fontSize = 0.55;  // Çok uzun metinler
           } else if (answerLength > 1500) {
-            fontSize = Math.min(fontSize, 0.5);  // Çok çok uzun
-          } else if (answerLength > 1000) {
-            fontSize = Math.min(fontSize, 0.55); // Çok uzun
-          } else if (answerLength > 600) {
-            fontSize = Math.min(fontSize, 0.65); // Orta uzun
+            fontSize = 0.6;   // Uzun metinler
+          } else if (answerLength > 800) {
+            fontSize = 0.7;   // Orta uzun metinler
+          } else if (contentHeight > availableHeight) {
+            // Metinden bağımsız olarak, içerik görünür alandan taşıyorsa küçültme
+            const ratio = Math.min(0.9, availableHeight / contentHeight);
+            fontSize = Math.max(0.55, fontSize * ratio);
           }
         }
         
@@ -245,12 +243,12 @@ export default function FlashcardReview({
                   >
                     {flashcard.answer ? (
                       <div className="prose prose-invert prose-sm max-w-none" style={{ 
-                        maxHeight: '400px', 
+                        maxHeight: '500px', 
                         overflow: 'auto', 
-                        fontSize: '0.65rem'
+                        fontSize: dynamicFontSize
                       }}>
                         <ReactMarkdown>
-                          {processMarkdown(truncateIfNeeded(flashcard.answer, 2000))}
+                          {processMarkdown(truncateIfNeeded(flashcard.answer, 8000))}
                         </ReactMarkdown>
                       </div>
                     ) : (
