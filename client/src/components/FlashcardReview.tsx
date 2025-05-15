@@ -34,7 +34,7 @@ export default function FlashcardReview({
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
-  const [dynamicFontSize, setDynamicFontSize] = useState('0.85rem');
+  const [dynamicFontSize, setDynamicFontSize] = useState('0.5rem'); // Daha küçük başlangıç değeri (0.85 yerine 0.5)
   const contentRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -113,24 +113,11 @@ export default function FlashcardReview({
         // Metni sığdırmak için dinamik font hesaplama
         const answerLength = flashcard.answer?.length || 0;
         
-        // Başlangıç font boyutu - her durumda daha küçük
-        let fontSize = 0.75;
-        
-        // Metin uzunluğuna göre başlangıç değerini belirle - daha agresif
-        if (answerLength > 3000) {
-          fontSize = 0.4; // Çok uzun metin
-        } else if (answerLength > 2000) {
-          fontSize = 0.45; // 2000+ karakter için
-        } else if (answerLength > 1000) {
-          fontSize = 0.5; // 1000-2000 karakter için
-        } else if (answerLength > 500) {
-          fontSize = 0.6; // 500-1000 karakter için
-        } else if (answerLength > 200) {
-          fontSize = 0.65; // 200-500 karakter için
-        }
-        
-        // Güvenlik için minimum boyut
-        fontSize = Math.max(0.3, fontSize);
+        // Başlangıç font boyutu - çok küçük sabit değer
+        let fontSize = 0.3; // Her durumda çok küçük
+
+        // DÜĞMELER HER ZAMAN GÖRÜNECEK ŞEKİLDE METİN KÜÇÜK KALACAK
+        // 0.3rem sabit değer - ZORLUK DÜĞMELERİNİN görünmesi için
         
         // Font boyutunu ayarla - ekranda görünecek tüm içerik için maksimum küçülme
         setDynamicFontSize(`${fontSize}rem`);
