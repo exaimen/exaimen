@@ -236,24 +236,27 @@ export default function FlashcardReview({
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    maxHeight: '120px', // Çok daha küçük yükseklik (düğmeleri daha yukarıda tutmak için)
+                    maxHeight: '120px',
                     overflow: 'auto',
                     paddingBottom: '10px',
                     border: '1px solid rgba(100, 100, 100, 0.2)', 
                     borderRadius: '4px'
                   }}
                 >
-                  {/* Tamamen normal plain text ekranı, maximum 10px font */}
+                  {/* ULTRA KÜÇÜK METİN - 5px */}
                   <div 
                     dangerouslySetInnerHTML={{ 
                       __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      fontSize: '10px',
+                      fontSize: `${Math.max(5, 10 - Math.floor(flashcard.answer?.length / 100))}px`, /* Dinamik küçültme: 100 karakter başına 1px azalt, minimum 5px */
                       color: '#aaffaa',
-                      lineHeight: '1.2',
-                      fontFamily: 'monospace'
+                      lineHeight: '1.0',
+                      fontFamily: 'monospace',
+                      letterSpacing: '-0.5px',
+                      wordSpacing: '-1px',
+                      textAlign: 'center'
                     }}
                   />
                 </div>
