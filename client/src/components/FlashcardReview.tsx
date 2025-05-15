@@ -175,7 +175,7 @@ export default function FlashcardReview({
         <div 
           className="flex-1 overflow-auto"
           style={{ 
-            maxHeight: "calc(100vh - 180px)", // Üst başlık ve alt butonlar için yer bırakılıyor
+            maxHeight: "calc(100vh - 140px)", // Üst başlık ve alt butonlar için yer bırakılıyor (küçültüldü)
             paddingBottom: "10px"
           }}
         >
@@ -247,11 +247,14 @@ export default function FlashcardReview({
                     {flashcard.answer ? (
                       <div className="prose prose-invert prose-sm max-w-none" 
                         style={{
-                          fontSize: flashcard.answer.length > 300 ? '0.5rem' : '1rem', 
-                          maxHeight: '50vh'
+                          fontSize: '0.4rem', // Her durumda çok küçük font
+                          maxHeight: '40vh', // İçerik yüksekliğini azaltıyoruz
+                          marginBottom: '20px', // Alt tarafta daha fazla boşluk 
+                          transform: 'scale(0.4)', // İçeriği %40 oranında küçült
+                          transformOrigin: 'top center' // Yukarıdan başla küçültmeye
                         }}>
                         <ReactMarkdown>
-                          {processMarkdown(truncateIfNeeded(flashcard.answer, 8000))}
+                          {processMarkdown(truncateIfNeeded(flashcard.answer, 5000))}
                         </ReactMarkdown>
                       </div>
                     ) : (
@@ -279,10 +282,11 @@ export default function FlashcardReview({
         </div>
         
         {/* ALT ALAN: Butonlar - Her zaman en altta sabit */}
-        <div className="w-full bg-gray-900 border-t border-gray-800 p-4 fixed bottom-0 left-0 right-0" 
+        <div className="w-full bg-gray-900 border-t border-gray-800 p-2 fixed bottom-0 left-0 right-0" 
           style={{
-            height: "100px",
-            zIndex: 9999
+            height: "80px",
+            zIndex: 9999,
+            padding: "5px"
           }}>
           <div className="max-w-xl mx-auto">
             {!isFlipped ? (
@@ -296,26 +300,29 @@ export default function FlashcardReview({
             ) : (
               // Zorluk Değerlendirme Butonları
               <div>
-                <div className="text-center mb-1 text-xs">Bu kartı ne kadar iyi biliyorsunuz?</div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="text-center mb-0 text-[10px] font-bold text-gray-300">Bu kartı ne kadar iyi biliyorsunuz?</div>
+                <div className="grid grid-cols-3 gap-1 mt-1">
                   <Button
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
-                    className="bg-red-600 hover:bg-red-700 text-white py-2 text-sm"
+                    className="bg-red-600 hover:bg-red-700 text-white py-1 text-xs h-7 min-h-0"
+                    style={{ minHeight: "28px" }}
                   >
                     Zor
                   </Button>
                   <Button
                     onClick={() => handleReview("medium")}
                     disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-2 text-sm"
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-1 text-xs h-7 min-h-0"
+                    style={{ minHeight: "28px" }}
                   >
                     Orta
                   </Button>
                   <Button
                     onClick={() => handleReview("easy")}
                     disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 text-white py-2 text-sm"
+                    className="bg-green-600 hover:bg-green-700 text-white py-1 text-xs h-7 min-h-0"
+                    style={{ minHeight: "28px" }}
                   >
                     Kolay
                   </Button>
