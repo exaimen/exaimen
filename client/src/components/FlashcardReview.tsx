@@ -253,8 +253,12 @@ export default function FlashcardReview({
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      /* İçerik uzunluğuna göre daha dinamik boyutlandırma */
-                      fontSize: `${Math.max(4, Math.min(12, Math.floor(300 / Math.sqrt(flashcard.answer.length))))}px`,
+                      /* 200+ karakter için daha küçük font, 2 kat daha küçük */
+                      fontSize: `${
+                        flashcard.answer.length > 200
+                          ? Math.max(2, Math.min(6, Math.floor(150 / Math.sqrt(flashcard.answer.length))))
+                          : Math.max(4, Math.min(12, Math.floor(300 / Math.sqrt(flashcard.answer.length))))
+                      }px`,
                       color: '#aaffaa',
                       lineHeight: '1.1',
                       fontFamily: 'monospace',
