@@ -214,81 +214,41 @@ export default function FlashcardReview({
               </div>
             ) : null}
             
-            {/* SABİT YÜKSEKLİKLİ CEVAP ALANI */}
+            {/* TAMAMEN YENİDEN DÜZENLENMİŞ SABİT YÜKSEKLİKLİ CEVAP ALANI */}
             <div className="bg-gray-900 p-2 rounded border border-gray-800">
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
-              {/* GÖRÜNMEZ SABIT KONTEYNER UYGULA - SADECE 200+ KARAKTERLI METINLERDE */}
+              {/* SABİT KONTEYNER - TÜM KARTLAR İÇİN */}
               {flashcard.answer ? (
                 <div 
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    height: '160px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    height: '160px', // Görselden alınan kesin ölçü
+                    maxHeight: '160px',
+                    display: 'block',
                     border: '1px solid rgba(100, 100, 100, 0.2)', 
                     borderRadius: '4px',
-                    marginBottom: '0',
+                    marginBottom: '10px',
                     overflow: 'hidden',
                     position: 'relative'
                   }}
                 >
-                  {/* Uzun metinler için görünmez sınırlayıcı konteyner - SADECE AI ÜRETİMLİ 200+ KARAKTER METİNLER */}
-                  {flashcard.answer.length > 200 && 
-                   (flashcard.answer.includes("Sovet İttifaqı") || 
-                    flashcard.answer.includes("Azərbaycan") || 
-                    flashcard.answer.includes("Heydər Əliyev") || 
-                    flashcard.answer.includes("Mixail Qorbaçov") ||
-                    flashcard.answer.includes("Kommunist Partiyası")) ? (
-                    <div
-                      dangerouslySetInnerHTML={{ 
-                        __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
-                          .replace(/\n/g, '<br>')
-                      }}
-                      style={{ 
-                        // Resim benzeri bir görünüm için daha sabit boyut
-                        fontSize: 'min(8px, calc(600px / ' + flashcard.answer.length + '))',
-                        color: '#aaffaa',
-                        lineHeight: '1.1',
-                        fontFamily: 'monospace',
-                        margin: '0 auto',
-                        padding: '0',
-                        // Resimden alınan ölçülere göre daha sınırlı alan
-                        maxWidth: '300px',
-                        maxHeight: '100px', 
-                        width: '300px',
-                        height: '100px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        textAlign: 'center',
-                        overflow: 'hidden',
-                        // Görünmez konteyner (debug için border aktif edilebilir)
-                        // border: '1px dashed red',
-                        position: 'absolute',
-                        top: '40%', // Biraz daha yukarıda konumlandırma
-                        left: '50%',
-                        transform: 'translate(-50%, -40%)'
-                      }}
-                    />
-                  ) : (
-                    <div 
-                      dangerouslySetInnerHTML={{ 
-                        __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
-                          .replace(/\n/g, '<br>')
-                      }}
-                      style={{ 
-                        fontSize: '10px',
-                        color: '#aaffaa',
-                        lineHeight: '1.1',
-                        fontFamily: 'monospace',
-                        margin: '0 auto',
-                        padding: '5px',
-                        maxWidth: '95%',
-                        textAlign: 'center'
-                      }}
-                    />
+                  <div 
+                    dangerouslySetInnerHTML={{ 
+                      __html: processMarkdown(truncateIfNeeded(flashcard.answer, 4000))
+                        .replace(/\n/g, '<br>')
+                    }}
+                    style={{ 
+                      fontSize: '12px',
+                      color: '#aaffaa',
+                      lineHeight: '1.2',
+                      fontFamily: 'monospace',
+                      margin: '0 auto',
+                      padding: '10px',
+                      textAlign: 'center',
+                      maxHeight: '140px',
+                      overflow: 'auto'
+                    }}
                   )}
                 </div>
               )
