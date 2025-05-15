@@ -104,51 +104,44 @@ export default function FlashcardReview({
   
   // Dinamik font boyutlandırma mantığı
   useEffect(() => {
-    if (isFlipped && contentRef.current && containerRef.current) {
+    if (isFlipped && containerRef.current) {
       // İçerik gösterildiğinde boyutlandırma yap
-      const calculateOptimalFontSize = () => {
-        const contentHeight = contentRef.current?.scrollHeight || 0;
-        const availableHeight = window.innerHeight - 160; // 120px butonlar + biraz daha ek alan için
+      const shrinkToFit = () => {
+        const container = containerRef.current;
+        if (!container) return;
         
-        // Cevap metni uzunluğu
+        // Metni sığdırmak için dinamik font hesaplama
         const answerLength = flashcard.answer?.length || 0;
         
-        // Normal durum - varsayılan değer
+        // Başlangıç font boyutu 
         let fontSize = 1.0;
         
-        // SADECE uzun metinleri işle - çok uzunsa küçült, ama normal metinlere dokunma
-        if (contentHeight > availableHeight || answerLength > 500) {
-          // Çok uzun içerikler için agresif küçültme
-          if (answerLength > 4000) {
-            fontSize = 0.45;  // Aşırı uzun metinler
-          } else if (answerLength > 2500) {
-            fontSize = 0.55;  // Çok uzun metinler
-          } else if (answerLength > 1500) {
-            fontSize = 0.6;   // Uzun metinler
-          } else if (answerLength > 800) {
-            fontSize = 0.7;   // Orta uzun metinler
-          } else if (contentHeight > availableHeight) {
-            // Metinden bağımsız olarak, içerik görünür alandan taşıyorsa küçültme
-            const ratio = Math.min(0.9, availableHeight / contentHeight);
-            fontSize = Math.max(0.55, fontSize * ratio);
-          }
+        // Metin uzunluğuna göre başlangıç değerini belirle
+        if (answerLength > 2000) {
+          fontSize = 0.5; // 2000+ karakter için
+        } else if (answerLength > 1000) {
+          fontSize = 0.6; // 1000-2000 karakter için
+        } else if (answerLength > 500) {
+          fontSize = 0.7; // 500-1000 karakter için
+        } else if (answerLength > 200) {
+          fontSize = 0.8; // 200-500 karakter için
         }
         
+        // Güvenlik için minimum boyut
+        fontSize = Math.max(0.3, fontSize);
+        
+        // Font boyutunu ayarla - ekranda görünecek tüm içerik için maksimum küçülme
         setDynamicFontSize(`${fontSize}rem`);
       };
       
-      // İlk hesaplama
-      calculateOptimalFontSize();
+      // İlk yükleme ve her cevap gösterildiğinde çalıştır
+      shrinkToFit();
       
-      // Pencere boyutu değiştiğinde tekrar hesapla
-      const handleResize = () => {
-        calculateOptimalFontSize();
-      };
-      
-      window.addEventListener('resize', handleResize);
+      // Ekran boyutu değiştiğinde yeniden hesapla
+      window.addEventListener('resize', shrinkToFit);
       
       return () => {
-        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('resize', shrinkToFit);
       };
     }
   }, [isFlipped, flashcard.answer]);
@@ -235,24 +228,25 @@ export default function FlashcardReview({
                   
                   {/* Cevap içeriği - Otomatik küçültme */}
                   <div 
-                    ref={contentRef}
-                    className="bg-gray-900 p-4 rounded border border-gray-800"
+                    className="bg-gray-900 p-3 rounded border border-gray-800"
                     style={{
-                      fontSize: dynamicFontSize,
                       lineHeight: '1.3',
                       overflow: "visible",
-                      marginBottom: "30px" // Alt boşluk
+                      marginBottom: "30px", // Alt boşluk
+                      paddingBottom: "30px" // Butonlar için ekstra alt boşluk
                     }}
                   >
                     {flashcard.answer ? (
-                      <div className="prose prose-invert prose-sm max-w-none" 
+                      <div 
+                        className="prose prose-invert prose-sm max-w-none"
+                        ref={containerRef}
                         style={{
-                          fontSize: '0.4rem', // Her durumda çok küçük font
-                          maxHeight: '40vh', // İçerik yüksekliğini azaltıyoruz
-                          marginBottom: '20px', // Alt tarafta daha fazla boşluk 
-                          transform: 'scale(0.4)', // İçeriği %40 oranında küçült
-                          transformOrigin: 'top center' // Yukarıdan başla küçültmeye
-                        }}>
+                          fontSize: dynamicFontSize,
+                          maxHeight: '38vh', // İçerik yüksekliğini sınırla
+                          overflow: 'auto', // Taşan içeriği kaydırılabilir yap
+                          marginBottom: '20px' // Alt boşluk
+                        }}
+                      >
                         <ReactMarkdown>
                           {processMarkdown(truncateIfNeeded(flashcard.answer, 5000))}
                         </ReactMarkdown>
