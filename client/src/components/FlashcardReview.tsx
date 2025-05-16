@@ -387,20 +387,20 @@ export default function FlashcardReview({
                 </div>
               )}
               
-              {/* SABİT KONTEYNER - TÜM KARTLAR İÇİN */}
+              {/* SABİT KONTEYNER - TÜM KARTLAR İÇİN - YENİDEN YAPILANDI, HEP SABIT YÜKSEKLİK */}
               {flashcard.answer ? (
                 <div 
                   className="prose prose-invert prose-sm max-w-none"
                   ref={containerRef}
                   style={{
-                    height: sessionMode ? '80px' : '120px', // OTURUM MODUNDA DAHA KISA!
-                    maxHeight: sessionMode ? '80px' : '120px', 
+                    height: '120px', // Sabit yükseklik - her durumda
+                    maxHeight: '120px',
                     display: 'block',
-                    border: sessionMode ? '1px solid #4080FF' : 'none', // Oturum modunda hafif sınır
-                    backgroundColor: 'rgba(0, 0, 0, 0.1)', // Çok hafif koyu arka plan 
+                    border: '1px solid rgba(59, 130, 246, 0.3)', // Hafif mavi kenarlık - görünürlük için
+                    backgroundColor: 'rgba(0, 0, 0, 0.15)', // Biraz daha belirgin arka plan
                     borderRadius: '4px',
-                    marginBottom: '10px', // Kısa margin
-                    overflow: 'auto', // Otomatik scrollbar
+                    marginBottom: '20px', // Butonlardan uzaklaştırmak için daha fazla boşluk
+                    overflow: 'auto', // Kaydırma çubuğu ekle
                     position: 'relative'
                   }}
                 >
@@ -410,13 +410,14 @@ export default function FlashcardReview({
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      fontSize: sessionMode ? '11px' : '14px', // Oturum modunda daha küçük font
+                      fontSize: '12px', // Her durumda küçük font
                       color: '#eeffee',
                       lineHeight: '1.3',
-                      fontFamily: sessionMode ? 'system-ui, -apple-system, sans-serif' : 'inherit',
+                      fontFamily: 'system-ui, -apple-system, sans-serif',
                       margin: '0 auto',
-                      padding: sessionMode ? '6px' : '8px',
-                      textAlign: sessionMode ? 'left' : 'center'
+                      padding: '10px',
+                      textAlign: 'left',
+                      maxWidth: '100%' // İçeriği sınırla
                     }}
                   />
                 </div>
