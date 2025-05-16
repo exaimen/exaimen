@@ -424,9 +424,9 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
     // Her hücre için benzersiz ve belirleyici bir ID
     const cellId = `cell-${x}-${y}`;
     
-    // Mars yüzeyi grid hücre boyutları
-    const cellSize = 30; // Büyük ve net hücre boyutu 
-    const cellSpacing = 32; // Hücreler arası daha net mesafe
+    // Tam olarak resimdeki gibi hücre boyutları
+    const cellSize = 32; // Resimdeki gibi büyük ve net hücre boyutu 
+    const cellSpacing = 33; // Birbirine yakın kareler, resimle tamamen aynı
 
     return (
       <div
@@ -616,24 +616,33 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
         
         {/* Mars Yüzeyi Benzeri İzometrik Grid - Gönderilen Resme Göre */}
         <div className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),550px)] sm:h-[450px] md:h-[500px] lg:h-[550px]">
-          {/* Mars Benzeri Arkaplan */}
-          <div className="absolute inset-0 bg-amber-600 overflow-hidden">
-            {/* Uzak Mars Dağları - Resimle Aynı */}
-            <div className="absolute inset-0" style={{
-              background: 'linear-gradient(to bottom, #d9a066 0%, #d9a066 20%, #c4733a 100%)'
+          {/* Tam Olarak Resimde Olduğu Gibi Mars Yüzeyi */}
+          <div className="absolute inset-0 overflow-hidden" style={{
+            background: '#d1813d' // Tam olarak resimdeki renk
+          }}>
+            {/* Ufuk Çizgisi Dağları - Resimde Olduğu Gibi */}
+            <div className="absolute top-0 left-0 right-0 h-[15%]" style={{
+              background: 'linear-gradient(to bottom, #e8a66b, transparent)',
+              opacity: 0.9
             }}>
-              {/* Uzak Dağlar */}
-              <div className="absolute top-0 left-0 right-0 h-[30%]" style={{
-                background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'1200\' height=\'100\' viewBox=\'0 0 1200 100\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0,100 L0,40 L50,60 L100,30 L150,50 L200,25 L250,45 L300,20 L350,50 L400,30 L450,60 L500,35 L550,55 L600,25 L650,45 L700,15 L750,35 L800,55 L850,25 L900,50 L950,30 L1000,60 L1050,40 L1100,20 L1150,40 L1200,30 L1200,100 Z\' fill=\'%23b06331\' opacity=\'0.7\'/%3E%3C/svg%3E") repeat-x center bottom',
-                backgroundSize: 'cover'
+              {/* İnce Uzak Dağlar - Basit ve Resme Benzer */}
+              <div className="absolute bottom-0 left-0 right-0 h-full" style={{
+                background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1200 60\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0,60 L0,40 L20,43 L40,38 L60,42 L80,36 L100,40 L120,35 L140,39 L160,33 L180,38 L200,35 L220,40 L240,36 L260,42 L280,38 L300,41 L320,37 L340,40 L360,36 L380,39 L400,35 L420,40 L440,38 L460,41 L480,36 L500,39 L520,37 L540,42 L560,38 L580,36 L600,40 L620,37 L640,42 L660,38 L680,35 L700,39 L720,36 L740,41 L760,38 L780,43 L800,39 L820,35 L840,38 L860,42 L880,39 L900,36 L920,39 L940,42 L960,37 L980,40 L1000,35 L1020,38 L1040,41 L1060,37 L1080,39 L1100,35 L1120,40 L1140,37 L1160,41 L1180,38 L1200,43 L1200,60 Z\' fill=\'%23c06a2f\' /%3E%3C/svg%3E") repeat-x center bottom',
+                backgroundSize: '100% 100%'
               }}></div>
             </div>
             
-            {/* Kayalık Yüzey Dokusu - Minimal SVG Çizimler */}
+            {/* Resimdeki Küçük Kayalıklar - Minimal ve Uyumlu */}
             <div className="absolute inset-0" style={{
-              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'300\' viewBox=\'0 0 300 300\'%3E%3Cpath d=\'M50,150 C60,140 70,145 75,135 C80,125 70,120 80,110 Z\' fill=\'%23b8682f\' opacity=\'0.2\'/%3E%3Cpath d=\'M150,200 C160,190 170,195 180,185 C190,170 180,165 195,155 Z\' fill=\'%23b8682f\' opacity=\'0.2\'/%3E%3Cpath d=\'M250,100 C260,90 270,95 280,85 C290,75 280,70 290,60 Z\' fill=\'%23b8682f\' opacity=\'0.2\'/%3E%3Cpath d=\'M70,250 C80,240 90,245 100,235 C110,225 100,220 110,210 Z\' fill=\'%23b8682f\' opacity=\'0.2\'/%3E%3Cpath d=\'M20,50 C30,40 40,45 50,35 C60,25 50,20 60,10 Z\' fill=\'%23b8682f\' opacity=\'0.2\'/%3E%3Cpath d=\'M200,50 C210,40 220,45 230,35 C240,25 230,20 240,10 Z\' fill=\'%23b8682f\' opacity=\'0.2\'/%3E%3C/svg%3E")',
-              backgroundSize: '300px 300px',
-              opacity: 0.7
+              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'600\' viewBox=\'0 0 800 600\'%3E%3Cpath d=\'M50,500 C55,495 58,490 60,495 C65,505 61,510 65,515 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M150,450 C155,445 158,440 160,445 C165,455 161,460 165,465 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M250,510 C255,505 258,500 260,505 C265,515 261,520 265,525 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M350,460 C355,455 358,450 360,455 C365,465 361,470 365,475 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M450,480 C455,475 458,470 460,475 C465,485 461,490 465,495 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M550,520 C555,515 558,510 560,515 C565,525 561,530 565,535 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M650,470 C655,465 658,460 660,465 C665,475 661,480 665,485 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M750,490 C755,485 758,480 760,485 C765,495 761,500 765,505 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M100,550 C105,545 108,540 110,545 C115,555 111,560 115,565 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M200,530 C205,525 208,520 210,525 C215,535 211,540 215,545 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M300,560 C305,555 308,550 310,555 C315,565 311,570 315,575 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M400,540 C405,535 408,530 410,535 C415,545 411,550 415,555 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M500,570 C505,565 508,560 510,565 C515,575 511,580 515,585 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M600,520 C605,515 608,510 610,515 C615,525 611,530 615,535 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3Cpath d=\'M700,550 C705,545 708,540 710,545 C715,555 711,560 715,565 Z\' fill=\'%23c06a2f\' opacity=\'0.3\'/%3E%3C/svg%3E")',
+              backgroundSize: 'cover',
+              opacity: 0.5
+            }}></div>
+            
+            {/* Tozlu Yüzey Dokusu */}
+            <div className="absolute inset-0" style={{ 
+              backgroundImage: `radial-gradient(circle at 50% 50%, #d1813d 0%, #c2753c 70%, #b86a35 100%)`,
+              opacity: 0.8
             }}></div>
           </div>
           
@@ -645,14 +654,15 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
               transformStyle: 'preserve-3d'
             }}
           >
-            {/* Grid Ana Konteyner - Tam Resme Göre */}
+            {/* Resimde olduğu gibi düz grid */}
             <div 
               ref={gridRef}
               className="absolute inset-0 flex items-center justify-center"
               style={{ 
-                transform: 'perspective(1500px) rotateX(45deg)',
+                transform: 'perspective(1500px) rotateX(45deg) translateY(50px)',
                 transformOrigin: 'center center',
-                transformStyle: 'preserve-3d'
+                transformStyle: 'preserve-3d',
+                padding: '20px'
               }}
             >
               {renderGrid()}
