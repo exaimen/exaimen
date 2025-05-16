@@ -410,14 +410,16 @@ export default function FlashcardReview({
                         .replace(/\n/g, '<br>')
                     }}
                     style={{ 
-                      fontSize: '12px', // Her durumda küçük font
+                      // Dinamik font boyutu - 200+ karakter içeren cevaplar için çok küçük
+                      fontSize: flashcard.answer && flashcard.answer.length > 200 ? '6px' : '10px',
                       color: '#eeffee',
-                      lineHeight: '1.3',
+                      lineHeight: '1.2',
                       fontFamily: 'system-ui, -apple-system, sans-serif',
                       margin: '0 auto',
-                      padding: '10px',
+                      padding: '5px',
                       textAlign: 'left',
-                      maxWidth: '100%' // İçeriği sınırla
+                      maxWidth: '100%', // İçeriği sınırla
+                      maxHeight: '110px' // Sabit maksimum yükseklik
                     }}
                   />
                 </div>
