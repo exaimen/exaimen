@@ -186,8 +186,14 @@ const FocusCityBuilder = ({ focusSessions, totalMinutes }) => {
   // Boş grid oluştur
   const initializeGrid = () => {
     const newGrid = [];
-    for (let y = 0; y < gridSize.height; y++) {
-      for (let x = 0; x < gridSize.width; x++) {
+    // 300 piksellik bir alan için 15x20 grid (her hücre 20x20 piksel)
+    const height = 15;
+    const width = 20;
+    
+    setGridSize({ width, height });
+    
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
         newGrid.push({ x, y, occupied: false });
       }
     }

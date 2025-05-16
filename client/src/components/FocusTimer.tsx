@@ -257,7 +257,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                   <Slider
                     defaultValue={[timerDuration / 60]}
                     min={5}
-                    max={60}
+                    max={180}
                     step={5}
                     onValueChange={handleDurationChange}
                   />

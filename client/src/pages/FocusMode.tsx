@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import FocusTimer from "@/components/FocusTimer";
-import FocusCityBuilder from "@/components/FocusCityBuilder";
+import SimCityBuilder from "@/components/SimCityBuilder";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -115,31 +115,12 @@ export default function FocusMode() {
               <div className="lg:w-1/3 mb-6 lg:mb-0">
                 <FocusTimer isActive={isTimerActive} />
                 
-                <Card className="mt-6">
-                  <CardHeader>
-                    <CardTitle className="flex items-center text-base">
-                      <Building className="mr-2 h-5 w-5 text-indigo-500" />
-                      İstatistikler
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-indigo-50 p-4 rounded-lg text-center">
-                        <h3 className="text-lg font-medium text-indigo-800">{totalSessions}</h3>
-                        <p className="text-xs text-indigo-600">Tamamlanan Seans</p>
-                      </div>
-                      <div className="bg-purple-50 p-4 rounded-lg text-center">
-                        <h3 className="text-lg font-medium text-purple-800">{totalMinutes}</h3>
-                        <p className="text-xs text-purple-600">Toplam Dakika</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+
               </div>
               
               {/* Sağ kolon - Şehir İnşacısı */}
               <div className="lg:w-2/3">
-                <FocusCityBuilder 
+                <SimCityBuilder 
                   focusSessions={focusSessions} 
                   totalMinutes={totalMinutes}
                 />

@@ -1,0 +1,621 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { Building, Clock, Home, Trees, Factory, LandPlot, Castle, Landmark } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+
+// Çağlar ve gerekli XP
+const ERAS = [
+  { id: "village", name: "Kənd dövrü", requiredXP: 0, color: "amber" },
+  { id: "medieval", name: "Orta əsrlər", requiredXP: 200, color: "emerald" },
+  { id: "industrial", name: "Sənaye", requiredXP: 500, color: "slate" },
+  { id: "modern", name: "Müasir", requiredXP: 1000, color: "blue" },
+  { id: "futuristic", name: "Futuristik", requiredXP: 2000, color: "violet" },
+  { id: "space", name: "Kosmik", requiredXP: 4000, color: "indigo" }
+];
+
+// Bina türleri
+const BUILDINGS = {
+  village: [
+    { id: "hut", name: "Daxma", width: 1, height: 1, time: 5, cost: 10, xp: 15, icon: Home, color: "bg-amber-700" },
+    { id: "farm", name: "Ferma", width: 2, height: 1, time: 10, cost: 25, xp: 30, icon: Trees, color: "bg-green-600" },
+    { id: "well", name: "Quyu", width: 1, height: 1, time: 8, cost: 15, xp: 20, icon: LandPlot, color: "bg-blue-500" }
+  ],
+  medieval: [
+    { id: "house", name: "Ev", width: 1, height: 1, time: 10, cost: 30, xp: 35, icon: Home, color: "bg-red-700" },
+    { id: "tower", name: "Qala", width: 1, height: 2, time: 15, cost: 50, xp: 60, icon: Castle, color: "bg-stone-700" },
+    { id: "market", name: "Bazar", width: 2, height: 1, time: 12, cost: 40, xp: 45, icon: LandPlot, color: "bg-amber-600" }
+  ],
+  industrial: [
+    { id: "factory", name: "Fabrik", width: 2, height: 2, time: 20, cost: 60, xp: 75, icon: Factory, color: "bg-gray-700" },
+    { id: "warehouse", name: "Anbar", width: 2, height: 1, time: 15, cost: 45, xp: 50, icon: LandPlot, color: "bg-stone-600" },
+    { id: "apartment", name: "Mənzil", width: 1, height: 2, time: 18, cost: 55, xp: 65, icon: Landmark, color: "bg-red-600" }
+  ],
+  modern: [
+    { id: "office", name: "Ofis", width: 1, height: 3, time: 25, cost: 80, xp: 90, icon: Landmark, color: "bg-blue-600" },
+    { id: "mall", name: "Ticarət mərkəzi", width: 3, height: 2, time: 35, cost: 100, xp: 120, icon: LandPlot, color: "bg-pink-600" },
+    { id: "park", name: "Park", width: 2, height: 2, time: 20, cost: 65, xp: 75, icon: Trees, color: "bg-green-500" }
+  ],
+  futuristic: [
+    { id: "skyscraper", name: "Göydələn", width: 1, height: 4, time: 40, cost: 120, xp: 150, icon: Landmark, color: "bg-indigo-600" },
+    { id: "dome", name: "Günbəz", width: 2, height: 2, time: 30, cost: 100, xp: 130, icon: Building, color: "bg-cyan-600" },
+    { id: "lab", name: "Laboratoriya", width: 2, height: 1, time: 25, cost: 85, xp: 100, icon: Factory, color: "bg-purple-500" }
+  ],
+  space: [
+    { id: "station", name: "Kosmik stansiya", width: 3, height: 3, time: 50, cost: 150, xp: 200, icon: Building, color: "bg-indigo-800" },
+    { id: "colony", name: "Koloniya", width: 2, height: 2, time: 35, cost: 120, xp: 170, icon: Home, color: "bg-violet-700" },
+    { id: "satellite", name: "Peyk", width: 1, height: 1, time: 20, cost: 70, xp: 90, icon: LandPlot, color: "bg-sky-500" }
+  ]
+};
+
+interface Position {
+  x: number;
+  y: number;
+}
+
+interface GridCell {
+  x: number;
+  y: number;
+  occupied: boolean;
+  buildingId?: string;
+}
+
+interface BuildingType {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  time: number;
+  cost: number;
+  xp: number;
+  icon: React.ComponentType<any>;
+  color: string;
+}
+
+interface CityBuilding {
+  id: string;
+  type: BuildingType;
+  position: Position;
+  placementTime: Date;
+  completed: boolean;
+  constructionEndTime?: Date;
+}
+
+interface SimCityBuilderProps {
+  focusSessions: any[];
+  totalMinutes: number;
+}
+
+const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMinutes }) => {
+  // Durum değişkenleri
+  const [currentEra, setCurrentEra] = useState(ERAS[0]);
+  const [gridSize, setGridSize] = useState({ width: 15, height: 15 });
+  const [grid, setGrid] = useState<GridCell[]>([]);
+  const [buildings, setBuildings] = useState<CityBuilding[]>([]);
+  const [selectedBuilding, setSelectedBuilding] = useState<BuildingType | null>(null);
+  const [isPlacingBuilding, setIsPlacingBuilding] = useState(false);
+  const [hoveredCell, setHoveredCell] = useState<Position | null>(null);
+  const [canPlaceAtCurrentPosition, setCanPlaceAtCurrentPosition] = useState(false);
+  const [xp, setXp] = useState(0);
+  const [virtualMoney, setVirtualMoney] = useState(100);
+  const [constructionInProgress, setConstructionInProgress] = useState(false);
+  const [constructionTimeLeft, setConstructionTimeLeft] = useState(0);
+  const [activeDragging, setActiveDragging] = useState<CityBuilding | null>(null);
+  
+  const { toast } = useToast();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Grid oluşturma
+  useEffect(() => {
+    initializeGrid();
+    
+    // Başlangıç XP ve para hesaplama
+    const earnedXp = (totalMinutes || 0) * 5;
+    setXp(earnedXp);
+    setVirtualMoney(earnedXp * 2);
+    
+    // Çağ belirleme
+    const era = getEraForXP(earnedXp);
+    setCurrentEra(era);
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [totalMinutes]);
+
+  // Grid oluşturma fonksiyonu
+  const initializeGrid = () => {
+    const cells: GridCell[] = [];
+    for (let y = 0; y < gridSize.height; y++) {
+      for (let x = 0; x < gridSize.width; x++) {
+        cells.push({ x, y, occupied: false });
+      }
+    }
+    setGrid(cells);
+  };
+
+  // XP'ye göre çağ belirleme
+  const getEraForXP = (experience: number) => {
+    return [...ERAS].reverse().find(era => experience >= era.requiredXP) || ERAS[0];
+  };
+
+  // Bina seçimi
+  const selectBuilding = (building: BuildingType) => {
+    if (constructionInProgress) {
+      toast({
+        title: "İnşaat devam ediyor",
+        description: "Şu anda başka bir inşaat sürmekte. Lütfen önce onu tamamlayın.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (virtualMoney < building.cost) {
+      toast({
+        title: "Yetersiz para",
+        description: `Bu bina için yeterli paranız yok. ${building.cost - virtualMoney} daha paraya ihtiyacınız var.`,
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setSelectedBuilding(building);
+    setIsPlacingBuilding(true);
+    
+    toast({
+      title: "Bina yerleştirme modu",
+      description: "Binayı yerleştirmek istediğiniz yere tıklayın.",
+    });
+  };
+
+  // Hücre üzerine gelme (hover) olayı
+  const handleCellHover = (x: number, y: number) => {
+    if (!isPlacingBuilding || !selectedBuilding) return;
+    
+    setHoveredCell({ x, y });
+    const canPlace = checkIfBuildingCanBePlaced(selectedBuilding, { x, y });
+    setCanPlaceAtCurrentPosition(canPlace);
+  };
+
+  // Hücre dışına çıkma olayı
+  const handleCellLeave = () => {
+    setHoveredCell(null);
+  };
+
+  // Bina yerleştirmek için tıklama
+  const handleCellClick = (x: number, y: number) => {
+    if (!isPlacingBuilding || !selectedBuilding) return;
+    
+    if (!checkIfBuildingCanBePlaced(selectedBuilding, { x, y })) {
+      toast({
+        title: "Buraya yerleştirilemez",
+        description: "Bu alan inşaat için uygun değil veya başka bir bina ile çakışıyor.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Binayı yerleştir
+    placeBuilding(selectedBuilding, { x, y });
+    
+    setIsPlacingBuilding(false);
+    setSelectedBuilding(null);
+    setHoveredCell(null);
+  };
+
+  // Binanın yerleştirilebilirliğini kontrol etme
+  const checkIfBuildingCanBePlaced = (building: BuildingType, position: Position): boolean => {
+    // Grid dışına taşmayı kontrol et
+    if (position.x + building.width > gridSize.width || 
+        position.y + building.height > gridSize.height) {
+      return false;
+    }
+    
+    // Diğer binalar ile çakışmayı kontrol et
+    for (let y = position.y; y < position.y + building.height; y++) {
+      for (let x = position.x; x < position.x + building.width; x++) {
+        const cell = grid.find(c => c.x === x && c.y === y);
+        if (cell && cell.occupied) {
+          return false;
+        }
+      }
+    }
+    
+    return true;
+  };
+
+  // Binayı yerleştirme
+  const placeBuilding = (building: BuildingType, position: Position) => {
+    // Para ve grid güncelleme
+    setVirtualMoney(prev => prev - building.cost);
+    
+    // Gridi güncelle
+    const newGrid = [...grid];
+    for (let y = position.y; y < position.y + building.height; y++) {
+      for (let x = position.x; x < position.x + building.width; x++) {
+        const cellIndex = newGrid.findIndex(c => c.x === x && c.y === y);
+        if (cellIndex !== -1) {
+          newGrid[cellIndex].occupied = true;
+        }
+      }
+    }
+    setGrid(newGrid);
+    
+    // Yeni binayı ekle
+    const buildingId = `building-${Date.now()}`;
+    const now = new Date();
+    const newBuilding: CityBuilding = {
+      id: buildingId,
+      type: building,
+      position,
+      placementTime: now,
+      completed: false,
+      constructionEndTime: new Date(now.getTime() + building.time * 60 * 1000) // dakika cinsinden süre
+    };
+    
+    setBuildings(prev => [...prev, newBuilding]);
+    
+    // İnşaat başlat
+    startConstruction(building.time);
+    
+    toast({
+      title: "İnşaat başladı",
+      description: `${building.name} inşaatı başladı ve ${building.time} dakika içinde tamamlanacak.`,
+    });
+  };
+
+  // İnşaat sayacını başlatma
+  const startConstruction = (minutes: number) => {
+    setConstructionInProgress(true);
+    setConstructionTimeLeft(minutes * 60); // saniye cinsinden
+    
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    
+    timerRef.current = setInterval(() => {
+      setConstructionTimeLeft(prev => {
+        if (prev <= 1) {
+          completeConstruction();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  // İnşaatı tamamlama
+  const completeConstruction = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    
+    const incompleteBuilding = buildings.find(b => !b.completed);
+    if (!incompleteBuilding) return;
+    
+    // Binayı tamamla
+    setBuildings(buildings.map(building => 
+      building.id === incompleteBuilding.id ? { ...building, completed: true } : building
+    ));
+    
+    // XP ekle
+    const earnedXp = incompleteBuilding.type.xp;
+    const newXp = xp + earnedXp;
+    setXp(newXp);
+    
+    // Çağ kontrolü
+    const newEra = getEraForXP(newXp);
+    if (newEra.id !== currentEra.id) {
+      setCurrentEra(newEra);
+      toast({
+        title: "Yeni Çağ!",
+        description: `Tebrikler! ${newEra.name} çağına geçtiniz. Yeni binalar açıldı!`,
+      });
+    } else {
+      toast({
+        title: "Bina tamamlandı",
+        description: `${incompleteBuilding.type.name} inşaatı tamamlandı ve ${earnedXp} XP kazandınız!`,
+      });
+    }
+    
+    setConstructionInProgress(false);
+    
+    // Sunucuya kaydet
+    saveCityProgress();
+  };
+
+  // İlerlemeleri sunucuya kaydetme
+  const saveCityProgress = async () => {
+    try {
+      await apiRequest("POST", "/api/focus-sessions/city", {
+        userId: 1, // Varsayılan kullanıcı
+        xp,
+        era: currentEra.id,
+        buildings: buildings.map(b => ({
+          id: b.id,
+          typeId: b.type.id,
+          position: b.position,
+          completed: b.completed
+        })),
+        virtualMoney
+      });
+    } catch (error) {
+      console.error("Şehir ilerlemesi kaydedilemedi:", error);
+    }
+  };
+
+  // Zaman formatlama
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Çağ ilerlemesi yüzdesi
+  const getEraProgressPercentage = () => {
+    const currentEraIndex = ERAS.findIndex(era => era.id === currentEra.id);
+    const nextEra = ERAS[currentEraIndex + 1];
+    
+    if (!nextEra) return 100; // Son çağdaysa %100
+    
+    const currentEraXP = currentEra.requiredXP;
+    const nextEraXP = nextEra.requiredXP;
+    const progress = ((xp - currentEraXP) / (nextEraXP - currentEraXP)) * 100;
+    
+    return Math.min(100, Math.max(0, progress));
+  };
+
+  // Grid hücresi render
+  const renderGridCell = (x: number, y: number) => {
+    const isHovered = hoveredCell && hoveredCell.x === x && hoveredCell.y === y;
+    const cell = grid.find(c => c.x === x && c.y === y);
+    
+    // Hücre üzerinde eğer bina yerleştirme modu aktif ve bu hücre hovered ise
+    // ve eğer seçili bina varsa, binanın kapladığı hücreleri göster
+    let isPartOfHoveredBuilding = false;
+    let canPlaceHere = true;
+    
+    if (isPlacingBuilding && selectedBuilding && hoveredCell) {
+      if (x >= hoveredCell.x && x < hoveredCell.x + selectedBuilding.width &&
+          y >= hoveredCell.y && y < hoveredCell.y + selectedBuilding.height) {
+        isPartOfHoveredBuilding = true;
+        
+        // Bu hücreye yerleştirilebilir mi?
+        if (cell && cell.occupied) {
+          canPlaceHere = false;
+        }
+        
+        // Grid dışına taşıyor mu?
+        if (hoveredCell.x + selectedBuilding.width > gridSize.width ||
+            hoveredCell.y + selectedBuilding.height > gridSize.height) {
+          canPlaceHere = false;
+        }
+      }
+    }
+
+    return (
+      <div
+        key={`cell-${x}-${y}`}
+        className={`w-5 h-5 border border-gray-200 transition-colors ${
+          cell?.occupied ? 'bg-transparent' : 'bg-transparent'
+        } ${
+          isPartOfHoveredBuilding 
+            ? canPlaceHere 
+              ? 'bg-green-200 border-green-400'
+              : 'bg-red-200 border-red-400'
+            : ''
+        }`}
+        onMouseEnter={() => handleCellHover(x, y)}
+        onMouseLeave={handleCellLeave}
+        onClick={() => handleCellClick(x, y)}
+      />
+    );
+  };
+
+  // Grid render
+  const renderGrid = () => {
+    const rows = [];
+    for (let y = 0; y < gridSize.height; y++) {
+      const cells = [];
+      for (let x = 0; x < gridSize.width; x++) {
+        cells.push(renderGridCell(x, y));
+      }
+      rows.push(
+        <div key={`row-${y}`} className="flex">
+          {cells}
+        </div>
+      );
+    }
+    return <div className="select-none">{rows}</div>;
+  };
+
+  // Binaları render et
+  const renderBuildings = () => {
+    return buildings.map(building => {
+      // İnşaat tamamlanmadıysa animasyon göster
+      const isConstructing = !building.completed;
+      
+      return (
+        <div
+          key={building.id}
+          className={`absolute transition-all duration-300 ${building.type.color} ${
+            isConstructing ? 'opacity-60' : ''
+          }`}
+          style={{
+            left: `${building.position.x * 20}px`,
+            top: `${building.position.y * 20}px`,
+            width: `${building.type.width * 20}px`,
+            height: `${building.type.height * 20}px`,
+            zIndex: 10
+          }}
+        >
+          {/* Bina içeriği */}
+          <div className="w-full h-full flex items-center justify-center">
+            {!isConstructing && (
+              <building.type.icon className="h-4 w-4 text-white" />
+            )}
+          </div>
+          
+          {/* İnşaat animasyonu */}
+          {isConstructing && (
+            <>
+              <div className="absolute inset-0 bg-grid-pattern bg-opacity-30"></div>
+              <div className="absolute -top-6 left-1/2 transform -translate-x-1/2">
+                <div className="w-1 h-6 bg-yellow-500 animate-bounce"></div>
+                <div className="w-4 h-2 bg-yellow-500 mx-auto -mt-2"></div>
+              </div>
+            </>
+          )}
+          
+          {/* Bina adı (hover olunca göster) */}
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity bg-black bg-opacity-50 text-white text-xs p-1">
+            {building.type.name}
+          </div>
+        </div>
+      );
+    });
+  };
+
+  return (
+    <Card className="w-full shadow-lg border-t-4 border-t-indigo-500">
+      <CardHeader className="bg-gradient-to-r from-indigo-50 to-purple-50">
+        <div className="flex justify-between items-center">
+          <CardTitle className="text-lg md:text-xl font-bold">
+            <Building className="inline-block mr-2 h-5 w-5 text-indigo-600" /> 
+            Şəhəriniz - {currentEra.name}
+          </CardTitle>
+          <div className="flex gap-2 text-sm">
+            <span className="px-2 py-1 bg-yellow-100 rounded-full flex items-center">
+              <span className="font-mono font-bold text-yellow-800">{virtualMoney}</span>
+              <span className="ml-1 text-yellow-600">💰</span>
+            </span>
+            <span className="px-2 py-1 bg-blue-100 rounded-full flex items-center">
+              <span className="font-mono font-bold text-blue-800">{xp}</span>
+              <span className="ml-1 text-blue-600">✨</span>
+            </span>
+          </div>
+        </div>
+        <CardDescription>
+          Her odaklanma seansı şehrinizi geliştirmenize yardımcı olur. Her çağda yeni binalar açılır.
+        </CardDescription>
+        
+        {/* İnşaat durumu */}
+        {constructionInProgress && (
+          <div className="mt-2">
+            <div className="flex justify-between text-xs text-gray-500 mb-1">
+              <span>İnşaat sürüyor</span>
+              <span>{formatTime(constructionTimeLeft)}</span>
+            </div>
+            <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-amber-500 transition-all"
+                style={{ 
+                  width: `${100 - (constructionTimeLeft / (buildings.find(b => !b.completed)?.type.time || 1) / 60) * 100}%` 
+                }}
+              ></div>
+            </div>
+          </div>
+        )}
+        
+        {/* Çağ ilerlemesi */}
+        <div className="mt-2">
+          <div className="flex justify-between text-xs text-gray-500 mb-1">
+            <span>{currentEra.name}</span>
+            {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
+              <span>{ERAS[ERAS.indexOf(currentEra) + 1].name}</span>
+            )}
+          </div>
+          <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
+              style={{ width: `${getEraProgressPercentage()}%` }}
+            ></div>
+          </div>
+        </div>
+      </CardHeader>
+      
+      <CardContent className="p-4">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          {/* Sol kolon: Bina seçimi */}
+          <div className="lg:col-span-1">
+            <h3 className="font-medium text-sm mb-2">İnşa Edilebilir Binalar</h3>
+            <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
+              {BUILDINGS[currentEra.id].map(building => (
+                <div 
+                  key={building.id}
+                  className={`p-2 border rounded-md cursor-pointer transition-all ${
+                    virtualMoney >= building.cost && !constructionInProgress
+                      ? 'hover:bg-indigo-50 hover:border-indigo-200' 
+                      : 'opacity-50 cursor-not-allowed'
+                  }`}
+                  onClick={() => selectBuilding(building)}
+                >
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium flex items-center">
+                      <building.icon className="h-4 w-4 mr-1" />
+                      {building.name}
+                    </span>
+                    <span className="text-yellow-600 font-mono">{building.cost}💰</span>
+                  </div>
+                  <div className="text-xs text-gray-500 mt-1 flex justify-between">
+                    <span>{building.width}x{building.height}</span>
+                    <span>{building.time} dəq</span>
+                    <span>+{building.xp} XP</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          {/* Sağ kolon: Şehir grid */}
+          <div className="lg:col-span-4">
+            <div className="relative bg-gradient-to-b from-sky-100 to-sky-50 rounded-lg p-4 overflow-hidden mb-2">
+              <div className="absolute inset-0 bg-gradient-to-b from-sky-200 to-blue-100 overflow-hidden"></div>
+              
+              {/* Zemin */}
+              <div className={`absolute bottom-0 left-0 right-0 h-[300px] bg-gradient-to-b from-${currentEra.color}-300 to-${currentEra.color}-700`}>
+                {/* Izgara grid */}
+                <div 
+                  ref={gridRef}
+                  className="relative w-full h-full"
+                >
+                  {renderGrid()}
+                  {renderBuildings()}
+                </div>
+              </div>
+              
+              {/* Durum bilgisi */}
+              {isPlacingBuilding && (
+                <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-full shadow-md text-sm">
+                  <span className="text-indigo-600 font-medium">
+                    {selectedBuilding?.name} yerleştiriliyor - İstediğiniz hücreye tıklayın
+                  </span>
+                </div>
+              )}
+              
+              {constructionInProgress && (
+                <div className="absolute top-2 right-2 bg-amber-100 px-2 py-1 rounded text-xs font-medium">
+                  <Clock className="inline-block h-3 w-3 mr-1 text-amber-600" />
+                  {buildings.find(b => !b.completed)?.type.name} inşa ediliyor: {formatTime(constructionTimeLeft)}
+                </div>
+              )}
+            </div>
+            
+            <div className="text-xs text-gray-500 text-center">
+              {isPlacingBuilding 
+                ? 'Binayı yerleştirmek için grid üzerinde bir yere tıklayın' 
+                : 'Yeni bir bina eklemek için soldaki listeden bir bina seçin'}
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default SimCityBuilder;
