@@ -311,7 +311,7 @@ export default function FlashcardReviewOld({
                       style={{ 
                         fontSize: '18px', /* Daha da büyük font boyutu */
                         lineHeight: '1.4',
-                        maxHeight: '140px',
+                        maxHeight: '200px',
                         overflow: 'auto',
                         border: '1px solid #444',
                         backgroundColor: 'rgba(0,0,0,0.4)',
