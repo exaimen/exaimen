@@ -542,85 +542,114 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
       </CardHeader>
       
       <CardContent className="p-4">
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          {/* Sol kolon: Bina seçimi */}
-          <div className="lg:col-span-1">
-            <h3 className="font-medium text-sm mb-2">
-              İnşa Edilebilir Binalar
-              {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
-                <span className="ml-2 text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">
-                  Sonraki çağ: {ERAS[ERAS.indexOf(currentEra) + 1].requiredXP - xp} XP gerekli
-                </span>
-              )}
-            </h3>
-            <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
-              {BUILDINGS[currentEra.id].map(building => (
-                <div 
-                  key={building.id}
-                  className={`p-2 border rounded-md cursor-pointer transition-all ${
-                    virtualMoney >= building.cost && !constructionInProgress
-                      ? 'hover:bg-indigo-50 hover:border-indigo-200' 
-                      : 'opacity-50 cursor-not-allowed'
-                  }`}
-                  onClick={() => selectBuilding(building)}
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium flex items-center">
-                      <building.icon className="h-4 w-4 mr-1" />
-                      {building.name}
-                    </span>
-                    <span className="text-yellow-600 font-mono">{building.cost}💰</span>
+        {/* Üst Bölüm: Bina seçimi */}
+        <div className="mb-4">
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="font-medium text-sm">İnşa Edilebilir Binalar</h3>
+            {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
+              <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">
+                Sonraki çağ: {ERAS[ERAS.indexOf(currentEra) + 1].requiredXP - xp} XP gerekli
+              </span>
+            )}
+          </div>
+          
+          <div className="flex gap-2 overflow-x-auto py-2 pb-3">
+            {BUILDINGS[currentEra.id].map(building => (
+              <div 
+                key={building.id}
+                className={`flex-shrink-0 p-2 border rounded-md cursor-pointer transition-all w-28 ${
+                  virtualMoney >= building.cost && !constructionInProgress
+                    ? 'hover:bg-indigo-50 hover:border-indigo-200 hover:shadow-md' 
+                    : 'opacity-50 cursor-not-allowed'
+                } ${selectedBuilding?.id === building.id ? 'bg-indigo-50 border-indigo-300 shadow-md' : 'bg-white'}`}
+                onClick={() => selectBuilding(building)}
+              >
+                <div className="flex flex-col items-center mb-1">
+                  <div className={`w-10 h-10 ${building.color} rounded-md flex items-center justify-center mb-1`}>
+                    <building.icon className="h-5 w-5 text-white" />
                   </div>
-                  <div className="text-xs text-gray-500 mt-1 flex justify-between">
-                    <span>{building.width}x{building.height}</span>
-                    <span>{building.time} dəq</span>
-                    <span>+{building.xp} XP</span>
-                  </div>
+                  <span className="font-medium text-sm text-center">{building.name}</span>
                 </div>
-              ))}
+                <div className="text-xs text-gray-600 flex justify-between">
+                  <span className="flex items-center">{building.cost}<span className="text-yellow-600 ml-0.5">💰</span></span>
+                  <span className="flex items-center">+{building.xp}<span className="text-blue-500 ml-0.5">✨</span></span>
+                </div>
+                <div className="text-xs text-gray-500 mt-0.5 text-center">
+                  {building.time} dəq | {building.width}x{building.height}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        
+        {/* Şehir 3D Görünüm */}
+        <div className="relative rounded-lg overflow-hidden" style={{ height: '400px' }}>
+          {/* Gökyüzü arka planı */}
+          <div className="absolute inset-0 bg-gradient-to-b from-blue-400 to-blue-200">
+            {/* Güneş */}
+            <div className="absolute top-8 right-20 w-16 h-16 rounded-full bg-gradient-to-br from-yellow-100 to-yellow-400 opacity-90 shadow-lg"></div>
+            
+            {/* Bulutlar */}
+            <div className="absolute top-12 left-1/4 w-20 h-6 bg-white rounded-full opacity-80"></div>
+            <div className="absolute top-24 left-2/5 w-32 h-8 bg-white rounded-full opacity-80"></div>
+            <div className="absolute top-10 right-1/4 w-24 h-5 bg-white rounded-full opacity-80"></div>
+          </div>
+          
+          {/* 3D Perspektifli Arka Plan - Uzak dağlar */}
+          <div className="absolute bottom-[220px] left-0 right-0 h-[60px] bg-indigo-900/20 skew-y-[-3deg] transform-gpu" 
+            style={{ transformOrigin: 'center bottom' }}>
+            <div className="absolute inset-0">
+              {/* Dağ silüeti */}
+              <div className="absolute bottom-0 left-[10%] w-[15%] h-[100%] bg-indigo-800/30 rounded-t-[50%]"></div>
+              <div className="absolute bottom-0 left-[30%] w-[20%] h-[80%] bg-indigo-800/30 rounded-t-[60%]"></div>
+              <div className="absolute bottom-0 left-[60%] w-[25%] h-[90%] bg-indigo-800/30 rounded-t-[40%]"></div>
             </div>
           </div>
           
-          {/* Sağ kolon: Şehir grid */}
-          <div className="lg:col-span-4">
-            <div className="relative rounded-lg p-4 overflow-hidden mb-2" style={{ height: '320px' }}>
-              <div className="absolute inset-0 bg-gradient-to-b from-sky-200 to-blue-100 overflow-hidden">
-                {/* Gökyüzü arka planı */}
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-blue-300 to-blue-100" style={{ opacity: 0.7 }}></div>
-                
-                {/* Bulutlar */}
-                <div className="absolute top-2 left-1/5 w-16 h-5 bg-white rounded-full opacity-80"></div>
-                <div className="absolute top-6 left-2/5 w-24 h-6 bg-white rounded-full opacity-80"></div>
-                <div className="absolute top-4 right-1/4 w-20 h-4 bg-white rounded-full opacity-80"></div>
-                
-                {/* Güneş */}
-                <div className="absolute top-3 right-6 w-10 h-10 rounded-full bg-gradient-to-br from-yellow-200 to-yellow-400 shadow-lg"></div>
-              </div>
-              
-              {/* Zemin */}
-              <div className={`absolute bottom-0 left-0 right-0 h-[300px]`} style={{ 
-                background: `linear-gradient(to bottom, ${currentEra.id === 'village' ? '#d4a276' : 
-                  currentEra.id === 'medieval' ? '#506c44' :
-                  currentEra.id === 'industrial' ? '#6b7280' :
-                  currentEra.id === 'modern' ? '#3b82f6' :
-                  currentEra.id === 'futuristic' ? '#8b5cf6' : '#4f46e5'
-                } 10%, ${
-                  currentEra.id === 'village' ? '#8b5e34' : 
-                  currentEra.id === 'medieval' ? '#2f403a' :
-                  currentEra.id === 'industrial' ? '#374151' :
-                  currentEra.id === 'modern' ? '#1e40af' :
-                  currentEra.id === 'futuristic' ? '#5b21b6' : '#312e81'
-                } 90%)`
-              }}>
-                {/* Izgara grid */}
-                <div 
-                  ref={gridRef}
-                  className="relative w-full h-full"
-                >
-                  {renderGrid()}
-                  {renderBuildings()}
-                </div>
-              </div>
+          {/* 3D Perspektifli Orta Plan - Yakın tepeler */}
+          <div className="absolute bottom-[160px] left-0 right-0 h-[80px] bg-indigo-800/20 skew-y-[-4deg] transform-gpu" 
+            style={{ transformOrigin: 'center bottom' }}>
+            <div className="absolute inset-0">
+              {/* Tepe silüeti */}
+              <div className="absolute bottom-0 left-[5%] w-[30%] h-[70%] bg-indigo-700/30 rounded-t-[80%]"></div>
+              <div className="absolute bottom-0 left-[40%] w-[35%] h-[90%] bg-indigo-700/30 rounded-t-[70%]"></div>
+              <div className="absolute bottom-0 left-[80%] w-[15%] h-[60%] bg-indigo-700/30 rounded-t-[90%]"></div>
+            </div>
+          </div>
+          
+          {/* 3D Perspektifli Zemin - Şehir düzlüğü */}
+          <div 
+            className="absolute bottom-0 left-0 right-0 h-[250px] transform-gpu"
+            style={{ 
+              background: `linear-gradient(to bottom, ${currentEra.id === 'village' ? '#d4a276' : 
+                currentEra.id === 'medieval' ? '#506c44' :
+                currentEra.id === 'industrial' ? '#6b7280' :
+                currentEra.id === 'modern' ? '#3b82f6' :
+                currentEra.id === 'futuristic' ? '#8b5cf6' : '#4f46e5'
+              } 10%, ${
+                currentEra.id === 'village' ? '#8b5e34' : 
+                currentEra.id === 'medieval' ? '#2f403a' :
+                currentEra.id === 'industrial' ? '#374151' :
+                currentEra.id === 'modern' ? '#1e40af' :
+                currentEra.id === 'futuristic' ? '#5b21b6' : '#312e81'
+              } 90%)`,
+              perspective: '1000px',
+              transformStyle: 'preserve-3d'
+            }}
+          >
+            {/* Izgara grid - 3D efekti için transform eklendi */}
+            <div 
+              ref={gridRef}
+              className="relative w-full h-full transform-gpu"
+              style={{ 
+                transform: 'rotateX(60deg) translateZ(-50px) scale(1.2)',
+                transformOrigin: 'center bottom'
+              }}
+            >
+              {renderGrid()}
+              {renderBuildings()}
+            </div>
+          </div>
               
               {/* Durum bilgisi */}
               {isPlacingBuilding && (
