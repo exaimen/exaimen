@@ -309,9 +309,9 @@ export default function FlashcardReviewOld({
                     <div 
                       className="text-white text-left p-1 mb-8"
                       style={{ 
-                        fontSize: '14px', /* Daha büyük font boyutu */
+                        fontSize: '18px', /* Daha da büyük font boyutu */
                         lineHeight: '1.4',
-                        maxHeight: '130px',
+                        maxHeight: '140px',
                         overflow: 'auto',
                         border: '1px solid #444',
                         backgroundColor: 'rgba(0,0,0,0.4)',
