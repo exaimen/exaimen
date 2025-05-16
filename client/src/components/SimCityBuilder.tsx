@@ -90,7 +90,7 @@ interface SimCityBuilderProps {
 const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMinutes }) => {
   // Durum değişkenleri
   const [currentEra, setCurrentEra] = useState(ERAS[0]);
-  const [gridSize, setGridSize] = useState({ width: 15, height: 15 });
+  const [gridSize, setGridSize] = useState({ width: 20, height: 15 }); // Toplam 300 kare olacak şekilde ayarlandı
   const [grid, setGrid] = useState<GridCell[]>([]);
   const [buildings, setBuildings] = useState<CityBuilding[]>([]);
   const [selectedBuilding, setSelectedBuilding] = useState<BuildingType | null>(null);
@@ -421,18 +421,28 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
       }
     }
 
+    // Her hücre için benzersiz ve belirleyici bir ID
+    const cellId = `cell-${x}-${y}`;
+
     return (
       <div
-        key={`cell-${x}-${y}`}
-        className={`w-5 h-5 border border-transparent transition-colors ${
-          cell?.occupied ? 'bg-transparent' : 'bg-transparent border-amber-800/30'
+        key={cellId}
+        id={cellId}
+        data-x={x}
+        data-y={y}
+        data-occupied={cell?.occupied ? 'true' : 'false'}
+        className={`w-4 h-4 border transition-colors ${
+          cell?.occupied ? 'bg-transparent border-transparent' : 'bg-transparent border-amber-800/20'
         } ${
           isPartOfHoveredBuilding 
             ? canPlaceHere 
-              ? 'bg-green-200/60 border-green-500'
-              : 'bg-red-200/60 border-red-500'
+              ? 'bg-green-500/40 border-green-600'
+              : 'bg-red-500/40 border-red-600'
             : ''
-        }`}
+        } hover:bg-yellow-500/10`}
+        style={{
+          transform: `translate(${x * 4}px, ${y * 4}px)`,
+        }}
         onMouseEnter={() => handleCellHover(x, y)}
         onMouseLeave={handleCellLeave}
         onClick={() => handleCellClick(x, y)}
@@ -589,21 +599,22 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
           
           {/* İzometrik görünüm için kızıl toprak zemin */}
           <div 
-            className="absolute bottom-0 left-0 right-0 h-[320px] transform-gpu"
+            className="absolute bottom-0 left-0 right-0 h-[400px] transform-gpu"
             style={{ 
-              background: `#d4a276`,
-              perspective: '800px',
-              transformStyle: 'preserve-3d'
+              background: `linear-gradient(to bottom, #c5753e, #a13b16)`,
+              perspective: '1200px',
+              transformStyle: 'preserve-3d',
+              boxShadow: 'inset 0 20px 40px rgba(0,0,0,0.2)'
             }}
           >
             {/* Izgara grid - İzometrik 3D efekti */}
             <div 
               ref={gridRef}
-              className="relative w-full h-full transform-gpu"
+              className="relative w-full h-full transform-gpu overflow-auto"
               style={{ 
-                transform: 'rotateX(45deg) rotateZ(-5deg) scale(1.1)',
+                transform: 'rotateX(55deg) rotateZ(-10deg) scale(0.9)',
                 transformOrigin: 'center center',
-                marginTop: '-20px'
+                marginTop: '-10px'
               }}
             >
               {renderGrid()}
