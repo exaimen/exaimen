@@ -35,10 +35,11 @@ export default function FocusMode() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header />
+        <div className="h-16 border-b flex items-center px-4">
+          <h2 className="text-2xl font-bold">Odaklan</h2>
+        </div>
         <main className="flex-1">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <DesktopNavigation />
+          <div className="container mx-auto p-4">
             <div className="flex flex-col items-center justify-center min-h-[500px]">
               <div className="animate-spin h-12 w-12 border-4 border-primary rounded-full border-t-transparent"></div>
               <p className="mt-4 text-muted-foreground">Loading your focus history...</p>
@@ -53,10 +54,11 @@ export default function FocusMode() {
   if (error) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header />
+        <div className="h-16 border-b flex items-center px-4">
+          <h2 className="text-2xl font-bold">Odaklan</h2>
+        </div>
         <main className="flex-1">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <DesktopNavigation />
+          <div className="container mx-auto p-4">
             <div className="text-center p-8">
               <CircleX className="mx-auto h-12 w-12 text-destructive" />
               <h2 className="mt-4 text-2xl font-bold">Error loading focus sessions</h2>
@@ -83,10 +85,11 @@ export default function FocusMode() {
   
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
+      <div className="h-16 border-b flex items-center px-4">
+        <h2 className="text-2xl font-bold">Odaklan</h2>
+      </div>
       <main className="flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <DesktopNavigation />
+        <div className="container mx-auto p-4">
           <div className="container max-w-4xl mx-auto px-4 py-8">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
               <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Build Your City</h1>
