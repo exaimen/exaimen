@@ -399,7 +399,7 @@ export default function FlashcardReview({
                     }}
                   >
                     <div 
-                      className="text-green-400 text-left p-1"
+                      className="text-white text-left p-1"
                       style={{ 
                         fontSize: '6px', /* Çok küçük font boyutu */
                         lineHeight: '1.2',
