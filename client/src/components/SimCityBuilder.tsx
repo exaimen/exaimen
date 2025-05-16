@@ -501,7 +501,9 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
           </div>
         </div>
         <CardDescription>
-          Her odaklanma seansı şehrinizi geliştirmenize yardımcı olur. Her çağda yeni binalar açılır.
+          {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
+            <>Sonraki çağa geçmek için gereken XP: <span className="font-semibold">{ERAS[ERAS.indexOf(currentEra) + 1].requiredXP - xp}</span></>
+          )}
         </CardDescription>
         
         {/* İnşaat durumu */}
@@ -543,7 +545,14 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
           {/* Sol kolon: Bina seçimi */}
           <div className="lg:col-span-1">
-            <h3 className="font-medium text-sm mb-2">İnşa Edilebilir Binalar</h3>
+            <h3 className="font-medium text-sm mb-2">
+              İnşa Edilebilir Binalar
+              {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
+                <span className="ml-2 text-xs bg-indigo-100 px-2 py-1 rounded-full">
+                  Sonraki çağ: {ERAS[ERAS.indexOf(currentEra) + 1].requiredXP - xp} XP gerekli
+                </span>
+              )}
+            </h3>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
               {BUILDINGS[currentEra.id].map(building => (
                 <div 
@@ -574,11 +583,35 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
           
           {/* Sağ kolon: Şehir grid */}
           <div className="lg:col-span-4">
-            <div className="relative bg-gradient-to-b from-sky-100 to-sky-50 rounded-lg p-4 overflow-hidden mb-2">
-              <div className="absolute inset-0 bg-gradient-to-b from-sky-200 to-blue-100 overflow-hidden"></div>
+            <div className="relative rounded-lg p-4 overflow-hidden mb-2" style={{ height: '320px' }}>
+              <div className="absolute inset-0 bg-gradient-to-b from-sky-200 to-blue-100 overflow-hidden">
+                {/* Gökyüzü arka planı */}
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-sky-300 to-blue-200" style={{ opacity: 0.7 }}></div>
+                
+                {/* Bulutlar */}
+                <div className="absolute top-4 left-1/4 w-20 h-6 bg-white rounded-full"></div>
+                <div className="absolute top-8 left-1/2 w-32 h-8 bg-white rounded-full"></div>
+                <div className="absolute top-12 right-1/4 w-24 h-5 bg-white rounded-full"></div>
+                
+                {/* Güneş */}
+                <div className="absolute top-4 right-8 w-12 h-12 bg-yellow-300 rounded-full"></div>
+              </div>
               
               {/* Zemin */}
-              <div className={`absolute bottom-0 left-0 right-0 h-[300px] bg-gradient-to-b from-${currentEra.color}-300 to-${currentEra.color}-700`}>
+              <div className={`absolute bottom-0 left-0 right-0 h-[300px]`} style={{ 
+                background: `linear-gradient(to bottom, ${currentEra.id === 'village' ? '#d4a276' : 
+                  currentEra.id === 'medieval' ? '#506c44' :
+                  currentEra.id === 'industrial' ? '#6b7280' :
+                  currentEra.id === 'modern' ? '#3b82f6' :
+                  currentEra.id === 'futuristic' ? '#8b5cf6' : '#4f46e5'
+                } 10%, ${
+                  currentEra.id === 'village' ? '#8b5e34' : 
+                  currentEra.id === 'medieval' ? '#2f403a' :
+                  currentEra.id === 'industrial' ? '#374151' :
+                  currentEra.id === 'modern' ? '#1e40af' :
+                  currentEra.id === 'futuristic' ? '#5b21b6' : '#312e81'
+                } 90%)`
+              }}>
                 {/* Izgara grid */}
                 <div 
                   ref={gridRef}
