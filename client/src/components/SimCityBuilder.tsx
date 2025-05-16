@@ -487,7 +487,7 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
         <div className="flex justify-between items-center">
           <CardTitle className="text-lg md:text-xl font-bold">
             <Building className="inline-block mr-2 h-5 w-5 text-indigo-600" /> 
-            Şəhəriniz - {currentEra.name}
+            {currentEra.name}
           </CardTitle>
           <div className="flex gap-2 text-sm">
             <span className="px-2 py-1 bg-yellow-100 rounded-full flex items-center">
@@ -548,7 +548,7 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             <h3 className="font-medium text-sm mb-2">
               İnşa Edilebilir Binalar
               {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
-                <span className="ml-2 text-xs bg-indigo-100 px-2 py-1 rounded-full">
+                <span className="ml-2 text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">
                   Sonraki çağ: {ERAS[ERAS.indexOf(currentEra) + 1].requiredXP - xp} XP gerekli
                 </span>
               )}
@@ -586,15 +586,15 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             <div className="relative rounded-lg p-4 overflow-hidden mb-2" style={{ height: '320px' }}>
               <div className="absolute inset-0 bg-gradient-to-b from-sky-200 to-blue-100 overflow-hidden">
                 {/* Gökyüzü arka planı */}
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-sky-300 to-blue-200" style={{ opacity: 0.7 }}></div>
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-blue-300 to-blue-100" style={{ opacity: 0.7 }}></div>
                 
                 {/* Bulutlar */}
-                <div className="absolute top-4 left-1/4 w-20 h-6 bg-white rounded-full"></div>
-                <div className="absolute top-8 left-1/2 w-32 h-8 bg-white rounded-full"></div>
-                <div className="absolute top-12 right-1/4 w-24 h-5 bg-white rounded-full"></div>
+                <div className="absolute top-2 left-1/5 w-16 h-5 bg-white rounded-full opacity-80"></div>
+                <div className="absolute top-6 left-2/5 w-24 h-6 bg-white rounded-full opacity-80"></div>
+                <div className="absolute top-4 right-1/4 w-20 h-4 bg-white rounded-full opacity-80"></div>
                 
                 {/* Güneş */}
-                <div className="absolute top-4 right-8 w-12 h-12 bg-yellow-300 rounded-full"></div>
+                <div className="absolute top-3 right-6 w-10 h-10 rounded-full bg-gradient-to-br from-yellow-200 to-yellow-400 shadow-lg"></div>
               </div>
               
               {/* Zemin */}
