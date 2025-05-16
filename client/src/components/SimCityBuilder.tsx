@@ -431,17 +431,25 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
         data-x={x}
         data-y={y}
         data-occupied={cell?.occupied ? 'true' : 'false'}
-        className={`w-4 h-4 border transition-colors ${
-          cell?.occupied ? 'bg-transparent border-transparent' : 'bg-transparent border-amber-800/20'
+        className={`absolute border transition-colors ${
+          cell?.occupied ? 'bg-transparent' : ''
         } ${
           isPartOfHoveredBuilding 
             ? canPlaceHere 
               ? 'bg-green-500/40 border-green-600'
               : 'bg-red-500/40 border-red-600'
-            : ''
-        } hover:bg-yellow-500/10`}
+            : 'border-amber-800'
+        } hover:bg-yellow-500/20`}
         style={{
-          transform: `translate(${x * 4}px, ${y * 4}px)`,
+          width: '24px',
+          height: '24px',
+          // İzometrik etki için pozisyonları çapraz yerleştir
+          left: `${x * 24 - y * 12}px`,
+          top: `${y * 12 + x * 6}px`,
+          // İzometrik diamond şeklinde
+          transform: 'rotateZ(45deg)',
+          // Sınırları daha belirgin yap
+          borderWidth: '1px',
         }}
         onMouseEnter={() => handleCellHover(x, y)}
         onMouseLeave={handleCellLeave}
@@ -452,19 +460,18 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
 
   // Grid render
   const renderGrid = () => {
-    const rows = [];
+    const cells = [];
+    // Tüm hücreleri tek bir konteyner içinde pozisyon vererek yerleştir
     for (let y = 0; y < gridSize.height; y++) {
-      const cells = [];
       for (let x = 0; x < gridSize.width; x++) {
         cells.push(renderGridCell(x, y));
       }
-      rows.push(
-        <div key={`row-${y}`} className="flex">
-          {cells}
-        </div>
-      );
     }
-    return <div className="select-none">{rows}</div>;
+    return (
+      <div className="select-none relative" style={{ width: '800px', height: '600px' }}>
+        {cells}
+      </div>
+    );
   };
 
   // Binaları render et
