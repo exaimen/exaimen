@@ -305,7 +305,7 @@ export default function FlashcardReviewOld({
                       <div 
                         className="text-white text-center" 
                         style={{
-                          fontSize: '20px',
+                          fontSize: '18px',
                           fontWeight: '500',
                           lineHeight: '1.5',
                           padding: '5px'
