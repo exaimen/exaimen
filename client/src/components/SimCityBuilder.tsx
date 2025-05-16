@@ -591,7 +591,8 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
         {/* Şehir 3D Görünüm */}
         <div className="relative rounded-lg overflow-hidden" style={{ height: '400px' }}>
           {/* Gökyüzü arka planı */}
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-400 to-blue-200">
+          {/* Gökyüzü ve Dağlı Arka Plan */}
+          <div className="absolute inset-0 bg-gradient-to-b from-sky-400 to-blue-200 overflow-hidden">
             {/* Güneş */}
             <div className="absolute top-8 right-20 w-16 h-16 rounded-full bg-gradient-to-br from-yellow-100 to-yellow-400 opacity-90 shadow-lg"></div>
             
@@ -599,23 +600,39 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             <div className="absolute top-12 left-1/4 w-20 h-6 bg-white rounded-full opacity-80"></div>
             <div className="absolute top-24 left-2/5 w-32 h-8 bg-white rounded-full opacity-80"></div>
             <div className="absolute top-10 right-1/4 w-24 h-5 bg-white rounded-full opacity-80"></div>
+            
+            {/* Uzaktaki Dağlar */}
+            <div className="absolute bottom-[400px] left-0 right-0">
+              <div className="absolute bottom-0 left-[10%] w-80 h-60 bg-stone-700 rounded-t-[100%]" style={{ opacity: 0.6 }}></div>
+              <div className="absolute bottom-0 left-[30%] w-96 h-80 bg-stone-600 rounded-t-[100%]" style={{ opacity: 0.7 }}></div>
+              <div className="absolute bottom-0 right-[20%] w-72 h-52 bg-stone-800 rounded-t-[100%]" style={{ opacity: 0.5 }}></div>
+            </div>
           </div>
           
-          {/* Düzgün izometrik toprak zemin */}
+          {/* Geliştirilmiş 3D izometrik toprak zemin */}
           <div 
-            className="absolute bottom-0 left-0 right-0 h-[400px]"
+            className="absolute bottom-0 left-0 right-0 h-[400px] overflow-hidden"
             style={{ 
-              background: `#c5753e`,
-              boxShadow: 'inset 0 20px 40px rgba(0,0,0,0.2)'
+              background: `linear-gradient(to bottom, #c5753e, #a13b16)`,
+              boxShadow: 'inset 0 20px 40px rgba(0,0,0,0.3)',
+              perspectiveOrigin: 'center bottom',
+              perspective: '1000px'
             }}
           >
-            {/* Izgara grid - Basit izometrik görünüm */}
+            {/* Kuru Otlar */}
+            <div className="absolute top-0 left-0 right-0 h-10" style={{ 
+              background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'20\' viewBox=\'0 0 100 20\'%3E%3Cpath d=\'M10,0 L8,20 M20,0 L22,20 M30,5 L28,20 M40,0 L43,20 M50,0 L48,20 M60,5 L58,20 M70,0 L73,20 M80,0 L78,20 M90,5 L88,20\' stroke=\'%23d4a276\' stroke-width=\'1\' fill=\'none\' /%3E%3C/svg%3E") repeat-x bottom left',
+              opacity: 0.7
+            }}></div>
+            
+            {/* Izgara grid - İzometrik 3D görünüm */}
             <div 
               ref={gridRef}
               className="relative w-full h-full"
               style={{ 
-                transform: 'rotateX(45deg)',
-                transformOrigin: 'center center'
+                transform: 'perspective(1200px) rotateX(45deg) rotateZ(-5deg) translateZ(20px)',
+                transformOrigin: 'center bottom',
+                transformStyle: 'preserve-3d'
               }}
             >
               {renderGrid()}
