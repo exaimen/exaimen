@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import FocusTimer from "@/components/FocusTimer";
+import FocusCityBuilder from "@/components/FocusCityBuilder";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -90,53 +91,59 @@ export default function FocusMode() {
       </div>
       <main className="flex-1">
         <div className="container mx-auto p-4">
-          <div className="container max-w-4xl mx-auto px-4 py-8">
+          <div className="container max-w-6xl mx-auto px-4 py-8">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
-              <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Build Your City</h1>
+              <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Şehrinizi İnşa Edin</h1>
               <Button 
                 onClick={handleToggleTimer}
                 className={`w-full sm:w-auto ${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
               >
                 {isTimerActive ? (
                   <>
-                    <Pause className="mr-2 h-4 w-4" /> Pause Session
+                    <Pause className="mr-2 h-4 w-4" /> Duraklatın
                   </>
                 ) : (
                   <>
-                    <Play className="mr-2 h-4 w-4" /> Start Building
+                    <Play className="mr-2 h-4 w-4" /> İnşaya Başlayın
                   </>
                 )}
               </Button>
             </div>
             
-            <div className="mb-8">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Building className="mr-2 h-5 w-5 text-indigo-500" />
-                    Your City Stats
-                  </CardTitle>
-                  <CardDescription>
-                    Track your productivity and watch your virtual city grow
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="bg-indigo-50 p-4 rounded-lg text-center">
-                      <h3 className="text-lg font-medium text-indigo-800">{totalSessions}</h3>
-                      <p className="text-xs text-indigo-600">Buildings Built</p>
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Sol kolon - Zamanlayıcı */}
+              <div className="lg:w-1/3 mb-6 lg:mb-0">
+                <FocusTimer isActive={isTimerActive} />
+                
+                <Card className="mt-6">
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-base">
+                      <Building className="mr-2 h-5 w-5 text-indigo-500" />
+                      İstatistikler
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-indigo-50 p-4 rounded-lg text-center">
+                        <h3 className="text-lg font-medium text-indigo-800">{totalSessions}</h3>
+                        <p className="text-xs text-indigo-600">Tamamlanan Seans</p>
+                      </div>
+                      <div className="bg-purple-50 p-4 rounded-lg text-center">
+                        <h3 className="text-lg font-medium text-purple-800">{totalMinutes}</h3>
+                        <p className="text-xs text-purple-600">Toplam Dakika</p>
+                      </div>
                     </div>
-                    <div className="bg-purple-50 p-4 rounded-lg text-center">
-                      <h3 className="text-lg font-medium text-purple-800">{totalMinutes}</h3>
-                      <p className="text-xs text-purple-600">Total Focus Minutes</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="flex justify-center py-4">
-              <FocusTimer isActive={isTimerActive} />
+                  </CardContent>
+                </Card>
+              </div>
+              
+              {/* Sağ kolon - Şehir İnşacısı */}
+              <div className="lg:w-2/3">
+                <FocusCityBuilder 
+                  focusSessions={focusSessions} 
+                  totalMinutes={totalMinutes}
+                />
+              </div>
             </div>
           </div>
         </div>
