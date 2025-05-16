@@ -431,24 +431,21 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
         data-x={x}
         data-y={y}
         data-occupied={cell?.occupied ? 'true' : 'false'}
-        className={`absolute border transition-colors ${
+        className={`border transition-colors ${
           cell?.occupied ? 'bg-transparent' : ''
         } ${
           isPartOfHoveredBuilding 
             ? canPlaceHere 
               ? 'bg-green-500/40 border-green-600'
               : 'bg-red-500/40 border-red-600'
-            : 'border-amber-800'
+            : 'border-amber-700'
         } hover:bg-yellow-500/20`}
         style={{
-          width: '24px',
-          height: '24px',
-          // İzometrik etki için pozisyonları çapraz yerleştir
-          left: `${x * 24 - y * 12}px`,
-          top: `${y * 12 + x * 6}px`,
-          // İzometrik diamond şeklinde
-          transform: 'rotateZ(45deg)',
-          // Sınırları daha belirgin yap
+          width: '30px',
+          height: '30px',
+          position: 'absolute',
+          left: `${x * 32}px`,
+          top: `${y * 32}px`,
           borderWidth: '1px',
         }}
         onMouseEnter={() => handleCellHover(x, y)}
@@ -604,24 +601,21 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             <div className="absolute top-10 right-1/4 w-24 h-5 bg-white rounded-full opacity-80"></div>
           </div>
           
-          {/* İzometrik görünüm için kızıl toprak zemin */}
+          {/* Düzgün izometrik toprak zemin */}
           <div 
-            className="absolute bottom-0 left-0 right-0 h-[400px] transform-gpu"
+            className="absolute bottom-0 left-0 right-0 h-[400px]"
             style={{ 
-              background: `linear-gradient(to bottom, #c5753e, #a13b16)`,
-              perspective: '1200px',
-              transformStyle: 'preserve-3d',
+              background: `#c5753e`,
               boxShadow: 'inset 0 20px 40px rgba(0,0,0,0.2)'
             }}
           >
-            {/* Izgara grid - İzometrik 3D efekti */}
+            {/* Izgara grid - Basit izometrik görünüm */}
             <div 
               ref={gridRef}
-              className="relative w-full h-full transform-gpu overflow-auto"
+              className="relative w-full h-full"
               style={{ 
-                transform: 'rotateX(55deg) rotateZ(-10deg) scale(0.9)',
-                transformOrigin: 'center center',
-                marginTop: '-10px'
+                transform: 'rotateX(45deg)',
+                transformOrigin: 'center center'
               }}
             >
               {renderGrid()}
