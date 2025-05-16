@@ -146,8 +146,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     if (buildings.length === 0) {
       return (
         <div className="w-full h-40 flex items-center justify-center bg-gray-100 rounded-lg">
-          <LandPlot className="h-16 w-16 text-gray-400" />
-          <p className="ml-4 text-gray-500">Odaklanma sürenizi başlatın</p>
+          <p className="text-gray-500">Odaklanma sürenizi başlatın</p>
         </div>
       );
     }
