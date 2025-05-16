@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Building, Clock, Home, Trees, Factory, LandPlot, Castle, Landmark } from "lucide-react";
+import { Building, Clock, Home, Trees, Factory, LandPlot, Castle, Landmark, CursorClick } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 // Çağlar ve gerekli XP
@@ -101,7 +101,7 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
   const [virtualMoney, setVirtualMoney] = useState(100);
   const [constructionInProgress, setConstructionInProgress] = useState(false);
   const [constructionTimeLeft, setConstructionTimeLeft] = useState(0);
-  const [activeDragging, setActiveDragging] = useState<CityBuilding | null>(null);
+  const [hoveredBuilding, setHoveredBuilding] = useState<CityBuilding | null>(null);
   
   const { toast } = useToast();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -184,6 +184,16 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
   // Hücre dışına çıkma olayı
   const handleCellLeave = () => {
     setHoveredCell(null);
+  };
+
+  // Bina üzerine gelme
+  const handleBuildingHover = (building: CityBuilding) => {
+    setHoveredBuilding(building);
+  };
+
+  // Bina dışına çıkma
+  const handleBuildingLeave = () => {
+    setHoveredBuilding(null);
   };
 
   // Bina yerleştirmek için tıklama
@@ -356,6 +366,19 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Tarih farkını formatla
+  const formatTimeDifference = (now: Date, past: Date) => {
+    const diffInMinutes = Math.floor((now.getTime() - past.getTime()) / (60 * 1000));
+    
+    if (diffInMinutes < 60) {
+      return `${diffInMinutes} dakika`;
+    } else if (diffInMinutes < 24 * 60) {
+      return `${Math.floor(diffInMinutes / 60)} saat`;
+    } else {
+      return `${Math.floor(diffInMinutes / (24 * 60))} gün`;
+    }
+  };
+
   // Çağ ilerlemesi yüzdesi
   const getEraProgressPercentage = () => {
     const currentEraIndex = ERAS.findIndex(era => era.id === currentEra.id);
@@ -453,6 +476,8 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             height: `${building.type.height * 20}px`,
             zIndex: 10
           }}
+          onMouseEnter={() => handleBuildingHover(building)}
+          onMouseLeave={handleBuildingLeave}
         >
           {/* Bina içeriği */}
           <div className="w-full h-full flex items-center justify-center">
@@ -471,11 +496,6 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
               </div>
             </>
           )}
-          
-          {/* Bina adı (hover olunca göster) */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity bg-black bg-opacity-50 text-white text-xs p-1">
-            {building.type.name}
-          </div>
         </div>
       );
     });
@@ -504,41 +524,13 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
           {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
             <>Sonraki çağa geçmek için gereken XP: <span className="font-semibold">{ERAS[ERAS.indexOf(currentEra) + 1].requiredXP - xp}</span></>
           )}
-        </CardDescription>
-        
-        {/* İnşaat durumu */}
-        {constructionInProgress && (
-          <div className="mt-2">
-            <div className="flex justify-between text-xs text-gray-500 mb-1">
-              <span>İnşaat sürüyor</span>
-              <span>{formatTime(constructionTimeLeft)}</span>
-            </div>
-            <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-amber-500 transition-all"
-                style={{ 
-                  width: `${100 - (constructionTimeLeft / (buildings.find(b => !b.completed)?.type.time || 1) / 60) * 100}%` 
-                }}
-              ></div>
-            </div>
-          </div>
-        )}
-        
-        {/* Çağ ilerlemesi */}
-        <div className="mt-2">
-          <div className="flex justify-between text-xs text-gray-500 mb-1">
-            <span>{currentEra.name}</span>
-            {ERAS.indexOf(currentEra) < ERAS.length - 1 && (
-              <span>{ERAS[ERAS.indexOf(currentEra) + 1].name}</span>
-            )}
-          </div>
           <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
             <div 
               className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
               style={{ width: `${getEraProgressPercentage()}%` }}
             ></div>
           </div>
-        </div>
+        </CardDescription>
       </CardHeader>
       
       <CardContent className="p-4">
@@ -650,30 +642,29 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
               {renderBuildings()}
             </div>
           </div>
-              
-              {/* Durum bilgisi */}
-              {isPlacingBuilding && (
-                <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-full shadow-md text-sm">
-                  <span className="text-indigo-600 font-medium">
-                    {selectedBuilding?.name} yerleştiriliyor - İstediğiniz hücreye tıklayın
-                  </span>
-                </div>
-              )}
-              
-              {constructionInProgress && (
-                <div className="absolute top-2 right-2 bg-amber-100 px-2 py-1 rounded text-xs font-medium">
-                  <Clock className="inline-block h-3 w-3 mr-1 text-amber-600" />
-                  {buildings.find(b => !b.completed)?.type.name} inşa ediliyor: {formatTime(constructionTimeLeft)}
-                </div>
-              )}
+          
+          {/* Durum bilgisi */}
+          {isPlacingBuilding && (
+            <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-full shadow-md text-sm">
+              <span className="text-indigo-600 font-medium flex items-center">
+                <CursorClick className="h-4 w-4 mr-1 text-indigo-500" />
+                {selectedBuilding?.name} yerleştiriliyor - İstediğiniz hücreye tıklayın
+              </span>
             </div>
-            
-            <div className="text-xs text-gray-500 text-center">
-              {isPlacingBuilding 
-                ? 'Binayı yerleştirmek için grid üzerinde bir yere tıklayın' 
-                : 'Yeni bir bina eklemek için soldaki listeden bir bina seçin'}
+          )}
+          
+          {constructionInProgress && (
+            <div className="absolute top-2 right-2 bg-amber-100 px-2 py-1 rounded text-xs font-medium">
+              <Clock className="inline-block h-3 w-3 mr-1 text-amber-600" />
+              {buildings.find(b => !b.completed)?.type.name} inşa ediliyor: {formatTime(constructionTimeLeft)}
             </div>
-          </div>
+          )}
+        </div>
+        
+        <div className="text-xs text-gray-500 text-center mt-2">
+          {isPlacingBuilding 
+            ? 'Binayı yerleştirmek için grid üzerinde bir yere tıklayın' 
+            : 'Yeni bir bina eklemek için yukarıdaki listeden bir bina seçin'}
         </div>
       </CardContent>
     </Card>
