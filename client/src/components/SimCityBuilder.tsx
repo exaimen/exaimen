@@ -424,9 +424,9 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
     // Her hücre için benzersiz ve belirleyici bir ID
     const cellId = `cell-${x}-${y}`;
     
-    // Responsive grid hücre boyutları
-    const cellSize = 28; // Baz hücre boyutu
-    const cellSpacing = 30; // Hücre aralığı
+    // Profesyonel grid hücre boyutları
+    const cellSize = 25; // Daha kompakt hücre boyutu
+    const cellSpacing = 27; // Hücreler arası mesafe
 
     return (
       <div
@@ -462,22 +462,29 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
     );
   };
 
-  // Grid render - Responsive tasarım
+  // Grid render - Profesyonel Responsive tasarım
   const renderGrid = () => {
     const cells = [];
-    // Tüm hücreleri tek bir konteyner içinde pozisyon vererek yerleştir
-    for (let y = 0; y < gridSize.height; y++) {
-      for (let x = 0; x < gridSize.width; x++) {
+    
+    // Grid boyutunu artırabilirsiniz - 300+ kare için
+    const gridWidth = 25; // daha fazla kare için genişlik: 25 x 15 = 375 kare
+    const gridHeight = 15;
+    
+    // Gridi oluştur
+    for (let y = 0; y < gridHeight; y++) {
+      for (let x = 0; x < gridWidth; x++) {
         cells.push(renderGridCell(x, y));
       }
     }
+    
     return (
       <div className="select-none relative" style={{ 
         width: '100%', 
         height: '100%',
-        maxWidth: '800px',
-        maxHeight: '600px',
-        margin: '0 auto'
+        maxWidth: '1000px', // Daha büyük grid için
+        maxHeight: '750px',
+        margin: '0 auto',
+        overflow: 'auto'
       }}>
         {cells}
       </div>
@@ -607,49 +614,58 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
           </div>
         </div>
         
-        {/* Şehir 3D Görünüm - Responsive */}
-        <div className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),500px)] sm:h-[400px] md:h-[450px] lg:h-[500px]">
-          {/* Gökyüzü ve Dağlı Arka Plan */}
-          <div className="absolute inset-0 bg-gradient-to-b from-sky-500 to-blue-300 overflow-hidden">
-            {/* Güneş - Responsive */}
-            <div className="absolute top-[5%] right-[10%] w-[8%] h-[8%] min-w-8 min-h-8 max-w-16 max-h-16 rounded-full bg-gradient-to-br from-yellow-100 to-yellow-400 opacity-90 shadow-lg"></div>
+        {/* Şehir 3D Görünüm - Profesyonel Responsive */}
+        <div className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),550px)] sm:h-[450px] md:h-[500px] lg:h-[550px]">
+          {/* Fotogerçekçi Gökyüzü ve Arka Plan */}
+          <div className="absolute inset-0 bg-gradient-to-b from-sky-700 via-blue-400 to-blue-200 overflow-hidden">
+            {/* Güneş - Gerçekçi */}
+            <div className="absolute top-[6%] right-[15%] w-[9%] h-[9%] min-w-10 min-h-10 rounded-full" 
+              style={{ 
+                background: 'radial-gradient(circle, rgba(255,236,173,1) 0%, rgba(255,195,77,1) 40%, rgba(240,135,34,0) 70%)',
+                boxShadow: '0 0 50px rgba(255, 195, 77, 0.8)'
+              }}>
+            </div>
             
-            {/* Bulutlar - Responsive */}
-            <div className="absolute top-[8%] left-[20%] w-[12%] h-[3%] min-h-4 min-w-12 bg-white rounded-full opacity-80"></div>
-            <div className="absolute top-[15%] left-[40%] w-[15%] h-[4%] min-h-4 min-w-16 bg-white rounded-full opacity-80"></div>
-            <div className="absolute top-[5%] right-[25%] w-[10%] h-[2.5%] min-h-3 min-w-10 bg-white rounded-full opacity-80"></div>
+            {/* Gerçekçi Bulutlar - SVG */}
+            <div className="absolute top-[7%] w-full h-[30%]" style={{
+              background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'700\' height=\'200\' viewBox=\'0 0 700 200\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M100,100 C120,70 150,90 170,80 C200,65 220,90 240,85 C280,75 300,110 330,100 C350,95 370,80 400,90 C440,105 460,75 480,85 C520,100 540,80 580,90\' stroke=\'%23ffffff\' stroke-width=\'30\' fill=\'%23ffffff\' opacity=\'0.8\' /%3E%3Cpath d=\'M50,130 C70,100 100,120 120,110 C150,95 170,120 190,115 C230,105 250,140 280,130 C300,125 320,110 350,120 C390,135 410,105 430,115 C470,130 490,110 530,120\' stroke=\'%23ffffff\' stroke-width=\'30\' fill=\'%23ffffff\' opacity=\'0.6\' /%3E%3C/svg%3E") repeat-x 0 0',
+              backgroundSize: 'cover',
+              opacity: 0.9
+            }}></div>
             
-            {/* Uzaktaki Dağlar - Responsive */}
-            <div className="absolute bottom-[30%] left-0 right-0 h-[30%]">
-              <div className="absolute bottom-0 left-[5%] w-[30%] h-[80%] bg-stone-700 rounded-t-[100%]" style={{ opacity: 0.6 }}></div>
-              <div className="absolute bottom-0 left-[25%] w-[40%] h-[100%] bg-stone-600 rounded-t-[100%]" style={{ opacity: 0.7 }}></div>
-              <div className="absolute bottom-0 right-[10%] w-[25%] h-[70%] bg-stone-800 rounded-t-[100%]" style={{ opacity: 0.5 }}></div>
+            {/* Gerçekçi Dağ Manzarası - SVG */}
+            <div className="absolute bottom-[30%] left-0 right-0 h-[40%]">
+              {/* Uzak Dağlar */}
+              <div className="absolute bottom-0 left-0 right-0 h-full" style={{
+                background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'1000\' height=\'300\' viewBox=\'0 0 1000 300\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0,300 L0,180 L80,220 L150,150 L200,190 L250,120 L300,180 L380,110 L450,190 L480,140 L520,170 L580,100 L650,180 L700,120 L780,200 L830,150 L900,220 L970,140 L1000,190 L1000,300 Z\' fill=\'%23404040\' /%3E%3Cpath d=\'M0,300 L0,200 L50,240 L100,180 L150,220 L200,150 L250,210 L320,140 L400,220 L450,160 L520,210 L580,130 L620,190 L680,140 L750,220 L800,170 L850,240 L920,160 L1000,210 L1000,300 Z\' fill=\'%23505050\' /%3E%3Cpath d=\'M0,300 L0,220 L40,250 L80,200 L130,240 L180,190 L220,230 L280,180 L320,240 L380,190 L450,240 L500,190 L550,230 L600,180 L660,240 L720,190 L780,250 L840,200 L900,250 L970,190 L1000,230 L1000,300 Z\' fill=\'%23606060\' /%3E%3C/svg%3E") no-repeat center bottom',
+                backgroundSize: 'cover'
+              }}></div>
             </div>
           </div>
           
-          {/* Geliştirilmiş 3D izometrik toprak zemin */}
+          {/* Profesyonel 3D izometrik toprak zemin */}
           <div 
             className="absolute bottom-0 left-0 right-0 h-[70%] overflow-hidden"
             style={{ 
-              background: `linear-gradient(to bottom, #c5753e, #a13b16)`,
-              boxShadow: 'inset 0 20px 40px rgba(0,0,0,0.3)',
+              background: 'linear-gradient(to bottom, #bf6e3a, #8a3413)',
+              boxShadow: 'inset 0 20px 60px rgba(0,0,0,0.4)',
               perspectiveOrigin: 'center bottom',
-              perspective: '1200px'
+              perspective: '1500px'
             }}
           >
-            {/* Kuru Otlar */}
-            <div className="absolute top-0 left-0 right-0 h-[8%]" style={{ 
-              background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'20\' viewBox=\'0 0 100 20\'%3E%3Cpath d=\'M10,0 L8,20 M20,0 L22,20 M30,5 L28,20 M40,0 L43,20 M50,0 L48,20 M60,5 L58,20 M70,0 L73,20 M80,0 L78,20 M90,5 L88,20\' stroke=\'%23d4a276\' stroke-width=\'1\' fill=\'none\' /%3E%3C/svg%3E") repeat-x bottom left',
-              backgroundSize: 'auto 100%',
-              opacity: 0.7
+            {/* Gerçekçi Kuru Otlar */}
+            <div className="absolute top-0 left-0 right-0 h-[15%]" style={{ 
+              background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'800\' height=\'100\' viewBox=\'0 0 800 100\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M10,0 C10,40 5,70 15,100 M30,0 C25,30 35,60 30,100 M50,0 C45,40 55,70 45,100 M70,0 C80,30 65,60 75,100 M90,0 C85,40 95,70 85,100 M110,0 C115,30 105,60 115,100 M130,0 C125,40 135,70 125,100 M150,0 C160,30 145,60 155,100 M170,0 C165,40 175,70 165,100 M190,0 C195,30 185,60 195,100 M210,0 C205,40 215,70 205,100 M230,0 C240,30 225,60 235,100 M250,0 C245,40 255,70 245,100 M270,0 C275,30 265,60 275,100 M290,0 C285,40 295,70 285,100 M310,0 C320,30 305,60 315,100 M330,0 C325,40 335,70 325,100 M350,0 C355,30 345,60 355,100 M370,0 C365,40 375,70 365,100 M390,0 C400,30 385,60 395,100 M410,0 C405,40 415,70 405,100 M430,0 C435,30 425,60 435,100 M450,0 C445,40 455,70 445,100 M470,0 C480,30 465,60 475,100 M490,0 C485,40 495,70 485,100 M510,0 C515,30 505,60 515,100 M530,0 C525,40 535,70 525,100 M550,0 C560,30 545,60 555,100 M570,0 C565,40 575,70 565,100 M590,0 C595,30 585,60 595,100 M610,0 C605,40 615,70 605,100 M630,0 C640,30 625,60 635,100 M650,0 C645,40 655,70 645,100 M670,0 C675,30 665,60 675,100 M690,0 C685,40 695,70 685,100 M710,0 C720,30 705,60 715,100 M730,0 C725,40 735,70 725,100 M750,0 C755,30 745,60 755,100 M770,0 C765,40 775,70 765,100 M790,0 C800,30 785,60 795,100\' stroke=\'%23ad6e42\' stroke-width=\'1\' fill=\'none\' stroke-opacity=\'0.8\'/%3E%3Cpath d=\'M0,100 L800,100 L800,75 C750,80 700,70 650,75 C600,80 550,70 500,75 C450,80 400,70 350,75 C300,80 250,70 200,75 C150,80 100,70 50,75 C25,77 0,74 0,76 Z\' fill=\'%238a3f17\' fill-opacity=\'0.6\'/%3E%3C/svg%3E") repeat-x bottom left',
+              backgroundSize: 'cover',
+              opacity: 0.9
             }}></div>
             
-            {/* Izgara grid - Geliştirilmiş İzometrik 3D görünüm */}
+            {/* Izgara grid - Profesyonel İzometrik 3D görünüm */}
             <div 
               ref={gridRef}
               className="relative w-full h-full"
               style={{ 
-                transform: 'perspective(1500px) rotateX(60deg) rotateZ(-15deg) translateZ(5px)',
+                transform: 'perspective(2000px) rotateX(55deg) rotateZ(-10deg)',
                 transformOrigin: 'center bottom',
                 transformStyle: 'preserve-3d'
               }}
