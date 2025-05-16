@@ -63,9 +63,11 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
                       <div 
                         key={`${rowIndex}-${colIndex}`}
                         className={`
-                          aspect-square border transition-all duration-500
-                          ${cell === 1 ? 'border-white/30 bg-white/5' : 'border-white/20'}
+                          aspect-square border transition-all duration-300
+                          ${cell === 1 ? 'border-white/30 bg-white/5 hover:bg-white/20' : 'border-white/20 hover:border-white/40'}
+                          cursor-pointer
                         `}
+                        onClick={() => console.log(`Kare tıklandı: ${rowIndex}-${colIndex}`)}
                       />
                     ))
                   )}
