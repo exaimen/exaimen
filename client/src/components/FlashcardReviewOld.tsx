@@ -309,14 +309,15 @@ export default function FlashcardReviewOld({
                     <div 
                       className="text-white text-left p-1 mb-8"
                       style={{ 
-                        fontSize: '10px', /* Biraz daha büyük font boyutu */
-                        lineHeight: '1.3',
-                        maxHeight: '120px',
+                        fontSize: '14px', /* Daha büyük font boyutu */
+                        lineHeight: '1.4',
+                        maxHeight: '130px',
                         overflow: 'auto',
-                        border: '1px solid #333',
-                        backgroundColor: 'rgba(0,0,0,0.3)',
+                        border: '1px solid #444',
+                        backgroundColor: 'rgba(0,0,0,0.4)',
                         borderRadius: '4px',
-                        padding: '8px'
+                        padding: '10px',
+                        fontWeight: '400'
                       }}
                     >
                       {flashcard.answer || "Cevap içeriği"}
