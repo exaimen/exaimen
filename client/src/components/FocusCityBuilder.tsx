@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import marsLandscapeImage from "../../public/assets/mars-surface.png";
+import marsLandscapeImage from "../assets/mars-surface.png";
 
 interface Props {
   sessionTime: number;
