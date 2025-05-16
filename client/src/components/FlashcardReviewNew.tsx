@@ -54,26 +54,25 @@ export default function FlashcardReview({
     retryDelay: 1000, // Hatalar arasında 1 saniye bekle
   });
   
-  // Cevap metninin uzunluğuna göre dinamik olarak font boyutunu ayarla
-  useEffect(() => {
-    if (isFlipped && flashcard.answer) {
-      // Metin uzunluğuna göre dinamik olarak font boyutu ayarlama
-      const textLength = flashcard.answer.length;
-      
-      // Metin uzunluğuna göre font boyutunu ayarla
-      if (textLength > 500) {
-        setAnswerFontSize(10); // Çok uzun metinler için daha küçük font
-      } else if (textLength > 350) {
-        setAnswerFontSize(11);
-      } else if (textLength > 200) {
-        setAnswerFontSize(12);
-      } else if (textLength > 100) {
-        setAnswerFontSize(13);
-      } else {
-        setAnswerFontSize(14); // Kısa metinler için daha büyük font
-      }
+  // Metin uzunluğuna göre dinamik font boyutu hesaplama fonksiyonu
+  const calculateFontSize = (text: string): string => {
+    const length = text.length;
+    
+    // Logaritmik ölçekle font boyutunu metin uzunluğuna göre hesaplama
+    if (length > 500) {
+      return '12px'; // Çok uzun metinler
+    } else if (length > 350) {
+      return '14px';
+    } else if (length > 200) {
+      return '16px';
+    } else if (length > 100) {
+      return '18px';
+    } else if (length > 50) {
+      return '20px';
+    } else {
+      return '22px'; // Kısa metinler
     }
-  }, [isFlipped, flashcard.answer]);
+  };
 
   const handleFlip = () => {
     setIsFlipped(true);
@@ -283,9 +282,21 @@ export default function FlashcardReview({
                 </div>
               </div>
               
-              {/* Soru içeriği - DAHA YUKARIDA KONUMLANDIRMA */}
-              <div className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col justify-center">
-                <div className="text-xl font-medium mb-4">
+              {/* Soru içeriği - OTOMATİK FONT BOYUTLANDIRMA İLE */}
+              <div className="w-full max-w-lg text-center mt-2 mb-6 flex-grow flex flex-col justify-center">
+                <div 
+                  className="font-medium mb-4"
+                  style={{
+                    fontSize: flashcard.question && flashcard.question.length > 100 ? '16px' : '20px',
+                    lineHeight: '1.3',
+                    maxWidth: '100%',
+                    maxHeight: '150px',
+                    margin: 'auto',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
                   {flashcard.question || "Soru içeriği"}
                 </div>
                 
@@ -374,26 +385,26 @@ export default function FlashcardReview({
                   <div className="text-white">{flashcard.question}</div>
                 </div>
                 
-                {/* Cevap - DİNAMİK BOYUTLANDIRMA İLE KONTEYNER */}
-                <div className="mb-4">
+                {/* Cevap - TÜM EKRANA SIĞAN OTOMATİK FONT BOYUTLANDIRMA */}
+                <div className="mb-4 w-full">
                   <div className="text-sm text-gray-400 mb-2">Cevap:</div>
                   <div 
                     ref={answerRef}
-                    className="bg-gray-800 rounded-md p-3 mb-4"
+                    className="bg-gray-800 rounded-md p-3 mb-4 flex items-center justify-center"
                     style={{
                       height: 'auto',
-                      maxHeight: '150px',  // Daha yüksek konteyner
-                      minHeight: '80px',   // Minimum yükseklik garantisi
-                      overflow: 'auto',
-                      position: 'relative'
+                      minHeight: '80px',
+                      maxHeight: '200px',
+                      position: 'relative',
+                      overflow: 'hidden'
                     }}
                   >
                     <div 
-                      className="text-white font-medium text-base" 
+                      className="text-green-400 font-medium w-full"
                       style={{ 
-                        fontSize: `${answerFontSize}px`,  // Dinamik font boyutu
-                        lineHeight: '1.4',
-                        textAlign: 'left'
+                        fontSize: calculateFontSize(flashcard.answer || ""),
+                        lineHeight: '1.35',
+                        textAlign: 'center'
                       }}
                     >
                       {flashcard.answer || "Cevap içeriği"}
