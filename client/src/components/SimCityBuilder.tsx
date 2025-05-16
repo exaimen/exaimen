@@ -424,13 +424,13 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
     return (
       <div
         key={`cell-${x}-${y}`}
-        className={`w-5 h-5 border border-gray-200 transition-colors ${
-          cell?.occupied ? 'bg-transparent' : 'bg-transparent'
+        className={`w-5 h-5 border border-transparent transition-colors ${
+          cell?.occupied ? 'bg-transparent' : 'bg-transparent border-amber-800/30'
         } ${
           isPartOfHoveredBuilding 
             ? canPlaceHere 
-              ? 'bg-green-200 border-green-400'
-              : 'bg-red-200 border-red-400'
+              ? 'bg-green-200/60 border-green-500'
+              : 'bg-red-200/60 border-red-500'
             : ''
         }`}
         onMouseEnter={() => handleCellHover(x, y)}
@@ -587,55 +587,23 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             <div className="absolute top-10 right-1/4 w-24 h-5 bg-white rounded-full opacity-80"></div>
           </div>
           
-          {/* 3D Perspektifli Arka Plan - Uzak dağlar */}
-          <div className="absolute bottom-[220px] left-0 right-0 h-[60px] bg-indigo-900/20 skew-y-[-3deg] transform-gpu" 
-            style={{ transformOrigin: 'center bottom' }}>
-            <div className="absolute inset-0">
-              {/* Dağ silüeti */}
-              <div className="absolute bottom-0 left-[10%] w-[15%] h-[100%] bg-indigo-800/30 rounded-t-[50%]"></div>
-              <div className="absolute bottom-0 left-[30%] w-[20%] h-[80%] bg-indigo-800/30 rounded-t-[60%]"></div>
-              <div className="absolute bottom-0 left-[60%] w-[25%] h-[90%] bg-indigo-800/30 rounded-t-[40%]"></div>
-            </div>
-          </div>
-          
-          {/* 3D Perspektifli Orta Plan - Yakın tepeler */}
-          <div className="absolute bottom-[160px] left-0 right-0 h-[80px] bg-indigo-800/20 skew-y-[-4deg] transform-gpu" 
-            style={{ transformOrigin: 'center bottom' }}>
-            <div className="absolute inset-0">
-              {/* Tepe silüeti */}
-              <div className="absolute bottom-0 left-[5%] w-[30%] h-[70%] bg-indigo-700/30 rounded-t-[80%]"></div>
-              <div className="absolute bottom-0 left-[40%] w-[35%] h-[90%] bg-indigo-700/30 rounded-t-[70%]"></div>
-              <div className="absolute bottom-0 left-[80%] w-[15%] h-[60%] bg-indigo-700/30 rounded-t-[90%]"></div>
-            </div>
-          </div>
-          
-          {/* 3D Perspektifli Zemin - Şehir düzlüğü */}
+          {/* İzometrik görünüm için kızıl toprak zemin */}
           <div 
-            className="absolute bottom-0 left-0 right-0 h-[250px] transform-gpu"
+            className="absolute bottom-0 left-0 right-0 h-[320px] transform-gpu"
             style={{ 
-              background: `linear-gradient(to bottom, ${currentEra.id === 'village' ? '#d4a276' : 
-                currentEra.id === 'medieval' ? '#506c44' :
-                currentEra.id === 'industrial' ? '#6b7280' :
-                currentEra.id === 'modern' ? '#3b82f6' :
-                currentEra.id === 'futuristic' ? '#8b5cf6' : '#4f46e5'
-              } 10%, ${
-                currentEra.id === 'village' ? '#8b5e34' : 
-                currentEra.id === 'medieval' ? '#2f403a' :
-                currentEra.id === 'industrial' ? '#374151' :
-                currentEra.id === 'modern' ? '#1e40af' :
-                currentEra.id === 'futuristic' ? '#5b21b6' : '#312e81'
-              } 90%)`,
-              perspective: '1000px',
+              background: `#d4a276`,
+              perspective: '800px',
               transformStyle: 'preserve-3d'
             }}
           >
-            {/* Izgara grid - 3D efekti için transform eklendi */}
+            {/* Izgara grid - İzometrik 3D efekti */}
             <div 
               ref={gridRef}
               className="relative w-full h-full transform-gpu"
               style={{ 
-                transform: 'rotateX(60deg) translateZ(-50px) scale(1.2)',
-                transformOrigin: 'center bottom'
+                transform: 'rotateX(45deg) rotateZ(-5deg) scale(1.1)',
+                transformOrigin: 'center center',
+                marginTop: '-20px'
               }}
             >
               {renderGrid()}
