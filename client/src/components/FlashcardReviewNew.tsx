@@ -387,22 +387,22 @@ export default function FlashcardReview({
                 
                 {/* Cevap - SABIT BOYUTLU KONTEYNER İLE */}
                 <div className="mb-4 w-full">
-                  <div className="text-sm text-gray-400 mb-2">Cevap:</div>
+                  <div className="text-sm text-gray-400 mb-1">Cevap:</div>
                   <div 
                     ref={answerRef}
-                    className="bg-gray-800 rounded-md p-3 mb-4 flex flex-col items-center justify-center"
+                    className="bg-gray-800 rounded-md p-2 mb-4 border border-gray-700"
                     style={{
-                      height: '150px',
+                      maxHeight: '100px', /* ÖNEMLİ - Yüksekliği kesin olarak sınırlandır */
                       width: '100%',
                       position: 'relative',
-                      overflow: 'hidden'
+                      overflow: 'auto' /* Kaydırma çubuğu ekle */
                     }}
                   >
                     <div 
-                      className="text-green-400 font-medium text-center absolute inset-0 flex items-center justify-center p-4"
+                      className="text-green-400 text-left p-1"
                       style={{ 
-                        fontSize: '12px', // Sabit küçük font
-                        lineHeight: '1.3',
+                        fontSize: '6px', /* Çok küçük font boyutu */
+                        lineHeight: '1.2',
                         transform: 'scale(1)',
                         maxHeight: '150px'
                       }}
