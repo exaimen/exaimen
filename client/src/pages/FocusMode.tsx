@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import FocusTimer from "@/components/FocusTimer";
-import SimCityBuilder from "@/components/SimCityBuilder";
+import FocusCityBuilder from "@/components/FocusCityBuilder";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -120,9 +120,9 @@ export default function FocusMode() {
               
               {/* Sağ kolon - Şehir İnşacısı */}
               <div className="lg:w-2/3">
-                <SimCityBuilder 
-                  focusSessions={focusSessions} 
-                  totalMinutes={totalMinutes}
+                <FocusCityBuilder 
+                  sessionTime={totalMinutes} 
+                  isCompleted={false}
                 />
               </div>
             </div>
