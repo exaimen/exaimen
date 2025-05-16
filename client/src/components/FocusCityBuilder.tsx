@@ -7,32 +7,53 @@ interface Props {
   isCompleted: boolean;
 }
 
+// Mars yüzeyindeki orijinal grid konumları
+const GRID_ROWS = 8;
+const GRID_COLS = 10;
+
+// Orijinal grid karelerinin konumlarını ayarlayacak fonksiyon
+const generateGridCoordinates = () => {
+  const coordinates = [];
+  
+  // Perspektif açıyla grid oluşturma
+  for (let row = 0; row < GRID_ROWS; row++) {
+    for (let col = 0; col < GRID_COLS; col++) {
+      // Arka kısımlar için perspektif açıyı daha belirgin yap
+      const perspectiveShiftX = (row / GRID_ROWS) * 3; // Üst sıralarda daha küçük
+      
+      coordinates.push({
+        row,
+        col,
+        // Perspektif açıyı hesapla - uzakta olanlar daha küçük ve yukarıda görünmeli
+        topPercent: 40 + (row * (50 / GRID_ROWS)), // Yükseklik konumu
+        leftPercent: 15 + perspectiveShiftX + (col * (70 / GRID_COLS)), // Yatay konum
+        widthPercent: 7 - (row * 0.5), // Uzaktakiler daha küçük
+        heightPercent: 6 - (row * 0.5), // Uzaktakiler daha küçük
+        active: false
+      });
+    }
+  }
+  
+  return coordinates;
+};
+
 const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
-  const [grid, setGrid] = useState<Array<Array<number>>>([]);
-  const gridSize = 20;
+  const [gridCells, setGridCells] = useState(generateGridCoordinates());
   
   useEffect(() => {
-    // Her bir kareye zaman değeri atama
-    const newGrid = Array(gridSize).fill(0).map(() => 
-      Array(gridSize).fill(0).map(() => 0)
-    );
-    
-    // Odaklanma süresine bağlı olarak kare sayısını hesapla
-    const completedSquares = Math.min(
-      gridSize * gridSize,
+    // Odaklanma süresine bağlı olarak aktif kare sayısını hesapla
+    const activeCellCount = Math.min(
+      gridCells.length, 
       Math.floor(sessionTime / 60) // Her 1 dakika için 1 kare
     );
     
-    // Kareleri doldur
-    let filledSquares = 0;
-    for (let row = 0; row < gridSize && filledSquares < completedSquares; row++) {
-      for (let col = 0; col < gridSize && filledSquares < completedSquares; col++) {
-        newGrid[row][col] = 1;
-        filledSquares++;
-      }
-    }
+    // Belirli sayıda kareyi aktif hale getir
+    const updatedCells = gridCells.map((cell, index) => ({
+      ...cell,
+      active: index < activeCellCount
+    }));
     
-    setGrid(newGrid);
+    setGridCells(updatedCells);
   }, [sessionTime]);
   
   return (
@@ -51,28 +72,25 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               }}
             />
             
-            {/* Grid overlay - Mars yüzeyinde sadece kareler */}
-            <div 
-              className="absolute inset-0 flex items-center justify-center"
-              style={{ perspective: '800px' }}
-            >
-              <div className="relative w-[90%] max-w-4xl" style={{transform: 'perspective(800px) rotateX(20deg)'}}>
-                <div className="grid grid-cols-20 gap-0.5">
-                  {grid.map((row, rowIndex) => 
-                    row.map((cell, colIndex) => (
-                      <div 
-                        key={`${rowIndex}-${colIndex}`}
-                        className={`
-                          aspect-square border transition-all duration-300
-                          ${cell === 1 ? 'border-white/30 bg-white/5 hover:bg-white/20' : 'border-white/20 hover:border-white/40'}
-                          cursor-pointer
-                        `}
-                        onClick={() => console.log(`Kare tıklandı: ${rowIndex}-${colIndex}`)}
-                      />
-                    ))
-                  )}
-                </div>
-              </div>
+            {/* Görselin üzerinde orijinal grid yerleşimi için görünmez overlay */}
+            <div className="absolute inset-0">
+              {gridCells.map((cell, index) => (
+                <div
+                  key={index}
+                  className={`
+                    absolute cursor-pointer transition-all duration-200
+                    ${cell.active ? 'hover:ring-2 hover:ring-white/40' : 'hover:ring-1 hover:ring-white/20'}
+                  `}
+                  style={{
+                    top: `${cell.topPercent}%`,
+                    left: `${cell.leftPercent}%`,
+                    width: `${cell.widthPercent}%`,
+                    height: `${cell.heightPercent}%`,
+                    zIndex: 10
+                  }}
+                  onClick={() => console.log(`Mars yüzeyinde kare tıklandı: Satır ${cell.row}, Sütun ${cell.col}`)}
+                />
+              ))}
             </div>
             
             {/* Tamamlandı göstergesi */}
