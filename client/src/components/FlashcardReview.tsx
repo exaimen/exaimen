@@ -412,7 +412,7 @@ export default function FlashcardReview({
                     style={{ 
                       // Dinamik font boyutu - 200+ karakter içeren cevaplar için çok küçük
                       fontSize: flashcard.answer && flashcard.answer.length > 200 ? '6px' : '10px',
-                      color: '#eeffee',
+                      color: '#ffffff', /* Beyaz renk */
                       lineHeight: '1.2',
                       fontFamily: 'system-ui, -apple-system, sans-serif',
                       margin: '0 auto',
