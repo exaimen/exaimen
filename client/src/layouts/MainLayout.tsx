@@ -44,10 +44,6 @@ export default function MainLayout({ children }: MainLayoutProps) {
       <main className="flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div>
-            <div className="flex justify-between items-center mb-2">
-              <HomeButton showText={true} />
-              <span className="text-sm text-muted-foreground">{t("nav.home.hint")}</span>
-            </div>
             <DesktopNavigation />
           </div>
           {children}
