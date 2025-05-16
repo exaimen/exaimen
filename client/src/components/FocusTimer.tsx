@@ -147,7 +147,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
       return (
         <div className="w-full h-40 flex items-center justify-center bg-gray-100 rounded-lg">
           <LandPlot className="h-16 w-16 text-gray-400" />
-          <p className="ml-4 text-gray-500">Start focusing to build your city</p>
+          <p className="ml-4 text-gray-500">Odaklanma sürenizi başlatın</p>
         </div>
       );
     }
@@ -216,7 +216,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                 ? <Home className="mr-2 h-5 w-5 text-emerald-500" /> 
                 : <Building className="mr-2 h-5 w-5 text-indigo-500" />
               }
-              {isBreak ? "Break Time" : "Build Your City"}
+              {isBreak ? "Mola Zamanı" : "Odaklanma Zamanı"}
             </span>
             <span className="text-sm font-normal bg-indigo-100 px-2 py-1 rounded-full">
               Sessions: {completedSessions}
@@ -280,7 +280,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
             </div>
             
             <div className="flex flex-col">
-              <h3 className="text-sm font-medium mb-2">Your City</h3>
+              <h3 className="text-sm font-medium mb-2">Şehir Durumu</h3>
               {renderCity()}
               
               <div className="mt-4 flex justify-center space-x-3">
@@ -299,7 +299,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                 >
                   {isRunning 
                     ? <><Pause className="mr-2 h-4 w-4" /> Pause</> 
-                    : <><Play className="mr-2 h-4 w-4" /> Start Building</>
+                    : <><Play className="mr-2 h-4 w-4" /> Başlat</>
                   }
                 </Button>
                 <Button
