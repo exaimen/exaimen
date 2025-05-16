@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Building, Clock, Home, Trees, Factory, LandPlot, Castle, Landmark, CursorClick } from "lucide-react";
+import { Building, Clock, Home, Trees, Factory, LandPlot, Castle, Landmark, MousePointer } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 // Çağlar ve gerekli XP
@@ -647,7 +647,7 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
           {isPlacingBuilding && (
             <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-full shadow-md text-sm">
               <span className="text-indigo-600 font-medium flex items-center">
-                <CursorClick className="h-4 w-4 mr-1 text-indigo-500" />
+                <MousePointer className="h-4 w-4 mr-1 text-indigo-500" />
                 {selectedBuilding?.name} yerleştiriliyor - İstediğiniz hücreye tıklayın
               </span>
             </div>
