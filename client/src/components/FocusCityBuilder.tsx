@@ -56,18 +56,20 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               className="absolute inset-0 flex items-center justify-center"
               style={{ perspective: '800px' }}
             >
-              <div className="grid grid-cols-20 gap-0.5 w-[80%] max-w-2xl transform rotateX(35deg)">
-                {grid.map((row, rowIndex) => 
-                  row.map((cell, colIndex) => (
-                    <div 
-                      key={`${rowIndex}-${colIndex}`}
-                      className={`
-                        aspect-square border transition-all duration-500
-                        ${cell === 1 ? 'border-white/50 bg-white/10' : 'border-white/10'}
-                      `}
-                    />
-                  ))
-                )}
+              <div className="relative w-[90%] max-w-4xl" style={{transform: 'perspective(800px) rotateX(20deg)'}}>
+                <div className="grid grid-cols-20 gap-0.5">
+                  {grid.map((row, rowIndex) => 
+                    row.map((cell, colIndex) => (
+                      <div 
+                        key={`${rowIndex}-${colIndex}`}
+                        className={`
+                          aspect-square border transition-all duration-500
+                          ${cell === 1 ? 'border-white/30 bg-white/5' : 'border-white/20'}
+                        `}
+                      />
+                    ))
+                  )}
+                </div>
               </div>
             </div>
             
