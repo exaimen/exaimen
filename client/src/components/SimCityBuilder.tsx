@@ -466,8 +466,8 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
   const renderGrid = () => {
     const cells = [];
     
-    // Grid boyutunu artırabilirsiniz - 300+ kare için
-    const gridWidth = 25; // daha fazla kare için genişlik: 25 x 15 = 375 kare
+    // 20x15 = 300 kare (tam istediğiniz gibi)
+    const gridWidth = 20;
     const gridHeight = 15;
     
     // Gridi oluştur
@@ -478,13 +478,13 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
     }
     
     return (
-      <div className="select-none relative" style={{ 
+      <div className="select-none relative flex items-center justify-center" style={{ 
         width: '100%', 
         height: '100%',
-        maxWidth: '1000px', // Daha büyük grid için
-        maxHeight: '750px',
+        maxWidth: '700px',
+        maxHeight: '500px',
         margin: '0 auto',
-        overflow: 'auto'
+        overflow: 'visible' // Kaydırma çubuklarını kaldır
       }}>
         {cells}
       </div>
