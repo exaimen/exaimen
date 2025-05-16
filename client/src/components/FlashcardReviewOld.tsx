@@ -302,7 +302,17 @@ export default function FlashcardReviewOld({
                   <div className="flex flex-col items-center w-full max-w-3xl mx-auto py-8 px-4">
                     {/* Metin kartları için soru gösterimi */}
                     <div className="px-6 py-4 bg-gray-800 rounded-md mb-6 w-full">
-                      <div className="text-white text-center text-lg">{flashcard.question}</div>
+                      <div 
+                        className="text-white text-center" 
+                        style={{
+                          fontSize: '20px',
+                          fontWeight: '500',
+                          lineHeight: '1.5',
+                          padding: '5px'
+                        }}
+                      >
+                        {flashcard.question}
+                      </div>
                     </div>
                     
                     {/* Cevap gösterimi - büyük ve belirgin */}
