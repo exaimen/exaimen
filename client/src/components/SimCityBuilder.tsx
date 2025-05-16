@@ -423,6 +423,10 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
 
     // Her hücre için benzersiz ve belirleyici bir ID
     const cellId = `cell-${x}-${y}`;
+    
+    // Responsive grid hücre boyutları
+    const cellSize = 28; // Baz hücre boyutu
+    const cellSpacing = 30; // Hücre aralığı
 
     return (
       <div
@@ -438,15 +442,18 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             ? canPlaceHere 
               ? 'bg-green-500/40 border-green-600'
               : 'bg-red-500/40 border-red-600'
-            : 'border-amber-700'
+            : 'border-amber-800'
         } hover:bg-yellow-500/20`}
         style={{
-          width: '30px',
-          height: '30px',
+          width: `${cellSize}px`,
+          height: `${cellSize}px`,
           position: 'absolute',
-          left: `${x * 32}px`,
-          top: `${y * 32}px`,
+          left: `${x * cellSpacing}px`,
+          top: `${y * cellSpacing}px`,
           borderWidth: '1px',
+          boxShadow: isPartOfHoveredBuilding ? '0 0 5px rgba(0, 0, 0, 0.3)' : 'none',
+          transform: `translateZ(${cell?.occupied ? 5 : 0}px)`, // 3D efekti
+          zIndex: cell?.occupied ? 10 : 1,
         }}
         onMouseEnter={() => handleCellHover(x, y)}
         onMouseLeave={handleCellLeave}
@@ -455,7 +462,7 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
     );
   };
 
-  // Grid render
+  // Grid render - Responsive tasarım
   const renderGrid = () => {
     const cells = [];
     // Tüm hücreleri tek bir konteyner içinde pozisyon vererek yerleştir
@@ -465,14 +472,23 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
       }
     }
     return (
-      <div className="select-none relative" style={{ width: '800px', height: '600px' }}>
+      <div className="select-none relative" style={{ 
+        width: '100%', 
+        height: '100%',
+        maxWidth: '800px',
+        maxHeight: '600px',
+        margin: '0 auto'
+      }}>
         {cells}
       </div>
     );
   };
 
-  // Binaları render et
+  // Binaları render et - Responsive 3D tasarım
   const renderBuildings = () => {
+    // Responsive hücre boyutlarını kullan
+    const cellSpacing = 30; // Hücre aralığı (grid cell ile aynı olmalı)
+    
     return buildings.map(building => {
       // İnşaat tamamlanmadıysa animasyon göster
       const isConstructing = !building.completed;
@@ -484,11 +500,14 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
             isConstructing ? 'opacity-60' : ''
           }`}
           style={{
-            left: `${building.position.x * 20}px`,
-            top: `${building.position.y * 20}px`,
-            width: `${building.type.width * 20}px`,
-            height: `${building.type.height * 20}px`,
-            zIndex: 10
+            left: `${building.position.x * cellSpacing}px`,
+            top: `${building.position.y * cellSpacing}px`,
+            width: `${building.type.width * cellSpacing}px`,
+            height: `${building.type.height * cellSpacing}px`,
+            zIndex: 20,
+            boxShadow: '0 5px 15px rgba(0,0,0,0.3)',
+            transform: 'translateZ(10px)',
+            borderRadius: '2px'
           }}
           onMouseEnter={() => handleBuildingHover(building)}
           onMouseLeave={handleBuildingLeave}
@@ -588,49 +607,49 @@ const SimCityBuilder: React.FC<SimCityBuilderProps> = ({ focusSessions, totalMin
           </div>
         </div>
         
-        {/* Şehir 3D Görünüm */}
-        <div className="relative rounded-lg overflow-hidden" style={{ height: '400px' }}>
-          {/* Gökyüzü arka planı */}
+        {/* Şehir 3D Görünüm - Responsive */}
+        <div className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),500px)] sm:h-[400px] md:h-[450px] lg:h-[500px]">
           {/* Gökyüzü ve Dağlı Arka Plan */}
-          <div className="absolute inset-0 bg-gradient-to-b from-sky-400 to-blue-200 overflow-hidden">
-            {/* Güneş */}
-            <div className="absolute top-8 right-20 w-16 h-16 rounded-full bg-gradient-to-br from-yellow-100 to-yellow-400 opacity-90 shadow-lg"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-sky-500 to-blue-300 overflow-hidden">
+            {/* Güneş - Responsive */}
+            <div className="absolute top-[5%] right-[10%] w-[8%] h-[8%] min-w-8 min-h-8 max-w-16 max-h-16 rounded-full bg-gradient-to-br from-yellow-100 to-yellow-400 opacity-90 shadow-lg"></div>
             
-            {/* Bulutlar */}
-            <div className="absolute top-12 left-1/4 w-20 h-6 bg-white rounded-full opacity-80"></div>
-            <div className="absolute top-24 left-2/5 w-32 h-8 bg-white rounded-full opacity-80"></div>
-            <div className="absolute top-10 right-1/4 w-24 h-5 bg-white rounded-full opacity-80"></div>
+            {/* Bulutlar - Responsive */}
+            <div className="absolute top-[8%] left-[20%] w-[12%] h-[3%] min-h-4 min-w-12 bg-white rounded-full opacity-80"></div>
+            <div className="absolute top-[15%] left-[40%] w-[15%] h-[4%] min-h-4 min-w-16 bg-white rounded-full opacity-80"></div>
+            <div className="absolute top-[5%] right-[25%] w-[10%] h-[2.5%] min-h-3 min-w-10 bg-white rounded-full opacity-80"></div>
             
-            {/* Uzaktaki Dağlar */}
-            <div className="absolute bottom-[400px] left-0 right-0">
-              <div className="absolute bottom-0 left-[10%] w-80 h-60 bg-stone-700 rounded-t-[100%]" style={{ opacity: 0.6 }}></div>
-              <div className="absolute bottom-0 left-[30%] w-96 h-80 bg-stone-600 rounded-t-[100%]" style={{ opacity: 0.7 }}></div>
-              <div className="absolute bottom-0 right-[20%] w-72 h-52 bg-stone-800 rounded-t-[100%]" style={{ opacity: 0.5 }}></div>
+            {/* Uzaktaki Dağlar - Responsive */}
+            <div className="absolute bottom-[30%] left-0 right-0 h-[30%]">
+              <div className="absolute bottom-0 left-[5%] w-[30%] h-[80%] bg-stone-700 rounded-t-[100%]" style={{ opacity: 0.6 }}></div>
+              <div className="absolute bottom-0 left-[25%] w-[40%] h-[100%] bg-stone-600 rounded-t-[100%]" style={{ opacity: 0.7 }}></div>
+              <div className="absolute bottom-0 right-[10%] w-[25%] h-[70%] bg-stone-800 rounded-t-[100%]" style={{ opacity: 0.5 }}></div>
             </div>
           </div>
           
           {/* Geliştirilmiş 3D izometrik toprak zemin */}
           <div 
-            className="absolute bottom-0 left-0 right-0 h-[400px] overflow-hidden"
+            className="absolute bottom-0 left-0 right-0 h-[70%] overflow-hidden"
             style={{ 
               background: `linear-gradient(to bottom, #c5753e, #a13b16)`,
               boxShadow: 'inset 0 20px 40px rgba(0,0,0,0.3)',
               perspectiveOrigin: 'center bottom',
-              perspective: '1000px'
+              perspective: '1200px'
             }}
           >
             {/* Kuru Otlar */}
-            <div className="absolute top-0 left-0 right-0 h-10" style={{ 
+            <div className="absolute top-0 left-0 right-0 h-[8%]" style={{ 
               background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'20\' viewBox=\'0 0 100 20\'%3E%3Cpath d=\'M10,0 L8,20 M20,0 L22,20 M30,5 L28,20 M40,0 L43,20 M50,0 L48,20 M60,5 L58,20 M70,0 L73,20 M80,0 L78,20 M90,5 L88,20\' stroke=\'%23d4a276\' stroke-width=\'1\' fill=\'none\' /%3E%3C/svg%3E") repeat-x bottom left',
+              backgroundSize: 'auto 100%',
               opacity: 0.7
             }}></div>
             
-            {/* Izgara grid - İzometrik 3D görünüm */}
+            {/* Izgara grid - Geliştirilmiş İzometrik 3D görünüm */}
             <div 
               ref={gridRef}
               className="relative w-full h-full"
               style={{ 
-                transform: 'perspective(1200px) rotateX(45deg) rotateZ(-5deg) translateZ(20px)',
+                transform: 'perspective(1500px) rotateX(60deg) rotateZ(-15deg) translateZ(5px)',
                 transformOrigin: 'center bottom',
                 transformStyle: 'preserve-3d'
               }}
