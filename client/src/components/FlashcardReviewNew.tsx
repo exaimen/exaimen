@@ -37,8 +37,10 @@ export default function FlashcardReview({
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [contentScale, setContentScale] = useState(1);
+  const [answerFontSize, setAnswerFontSize] = useState(13); // Varsayılan font boyutu
   const cardRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
@@ -51,6 +53,27 @@ export default function FlashcardReview({
     retry: 3, // Hata durumunda 3 kez yeniden dene
     retryDelay: 1000, // Hatalar arasında 1 saniye bekle
   });
+  
+  // Cevap metninin uzunluğuna göre dinamik olarak font boyutunu ayarla
+  useEffect(() => {
+    if (isFlipped && flashcard.answer) {
+      // Metin uzunluğuna göre dinamik olarak font boyutu ayarlama
+      const textLength = flashcard.answer.length;
+      
+      // Metin uzunluğuna göre font boyutunu ayarla
+      if (textLength > 500) {
+        setAnswerFontSize(10); // Çok uzun metinler için daha küçük font
+      } else if (textLength > 350) {
+        setAnswerFontSize(11);
+      } else if (textLength > 200) {
+        setAnswerFontSize(12);
+      } else if (textLength > 100) {
+        setAnswerFontSize(13);
+      } else {
+        setAnswerFontSize(14); // Kısa metinler için daha büyük font
+      }
+    }
+  }, [isFlipped, flashcard.answer]);
 
   const handleFlip = () => {
     setIsFlipped(true);
@@ -351,14 +374,16 @@ export default function FlashcardReview({
                   <div className="text-white">{flashcard.question}</div>
                 </div>
                 
-                {/* Cevap - DÜZELTME: SABİT YÜKSEKLİKLİ SCROLLABLE KONTEYNER */}
+                {/* Cevap - DİNAMİK BOYUTLANDIRMA İLE KONTEYNER */}
                 <div className="mb-4">
                   <div className="text-sm text-gray-400 mb-2">Cevap:</div>
                   <div 
+                    ref={answerRef}
                     className="bg-gray-800 rounded-md p-3 mb-4"
                     style={{
-                      height: '120px',
-                      maxHeight: '120px',
+                      height: 'auto',
+                      maxHeight: '150px',  // Daha yüksek konteyner
+                      minHeight: '80px',   // Minimum yükseklik garantisi
                       overflow: 'auto',
                       position: 'relative'
                     }}
@@ -366,7 +391,7 @@ export default function FlashcardReview({
                     <div 
                       className="text-white font-medium text-base" 
                       style={{ 
-                        fontSize: '13px',
+                        fontSize: `${answerFontSize}px`,  // Dinamik font boyutu
                         lineHeight: '1.4',
                         textAlign: 'left'
                       }}
