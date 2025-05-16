@@ -306,9 +306,21 @@ export default function FlashcardReviewOld({
                     </div>
                     
                     {/* Cevap gösterimi - büyük ve belirgin */}
-                    <h3 className="text-green-400 text-4xl md:text-5xl text-center mb-8">
+                    <div 
+                      className="text-white text-left p-1 mb-8"
+                      style={{ 
+                        fontSize: '6px', /* Çok küçük font boyutu */
+                        lineHeight: '1.2',
+                        maxHeight: '100px',
+                        overflow: 'auto',
+                        border: '1px solid #333',
+                        backgroundColor: 'rgba(0,0,0,0.3)',
+                        borderRadius: '4px',
+                        padding: '5px'
+                      }}
+                    >
                       {flashcard.answer || "Cevap içeriği"}
-                    </h3>
+                    </div>
                   </div>
                 )}
               </div>
