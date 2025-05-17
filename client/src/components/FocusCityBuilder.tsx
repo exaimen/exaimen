@@ -159,10 +159,10 @@ const TILE_HEIGHT = 6;  // Tek karonun yüksekliği
 const ISO_TILE_WIDTH = 24;  // İzometrik karonun genişliği
 const ISO_TILE_HEIGHT = 12; // İzometrik karonun yüksekliği
 
-// Tam olarak 1269 piksel için grid boyutunu hesaplama
-// 36x36 = 1296 piksel (1269'a en yakın değer)
-const GRID_WIDTH = 36;
-const GRID_HEIGHT = 36;
+// Daha az piksel kullanarak performans iyileştirmesi
+// 25x24 = 600 piksel
+const GRID_WIDTH = 25;
+const GRID_HEIGHT = 24;
 
 // Her çağ ve dönem için zemin renk paletleri
 const getColors = (period) => {
@@ -1092,91 +1092,41 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     );
   };
 
-  // Sadece düz çorak zemin
+  // Sade çorak zemin - sadece tek parça
   const renderGroundPlane = () => {
     const { width, height } = groundPlane;
-    const colors = getColors(currentPeriod);
     
     return (
       <>
-        {/* Basit ve temiz bir çorak zemin - resme benzer */}
+        {/* Sade tek parça kızıl toprak */}
         <div
           style={{
             position: 'absolute',
             left: `calc(50% + ${viewOffset.x}px)`,
-            top: `calc(50% + ${viewOffset.y + 60}px)`,
-            width: `${width * 1.5}px`,
-            height: `${height * 1.2}px`,
+            top: `calc(50% + ${viewOffset.y}px)`,
+            width: `${width}px`,
+            height: `${height}px`,
             transform: 'translate(-50%, -50%) rotateX(60deg)',
-            backgroundColor: '#E25822', // Kızıl Mars rengi
+            backgroundColor: '#E25822', // Kızıl toprak rengi
             zIndex: 2,
-            boxShadow: 'inset 0 0 50px rgba(0, 0, 0, 0.5)'
+            boxShadow: 'inset 0 0 100px rgba(0, 0, 0, 0.5)'
           }}
         />
         
-        {/* Grid çizgileri - sadece çizgiler */}
+        {/* Grid çizgileri */}
         <div
           style={{
             position: 'absolute',
             left: `calc(50% + ${viewOffset.x}px)`,
-            top: `calc(50% + ${viewOffset.y + 60}px)`,
-            width: `${width * 1.5}px`,
-            height: `${height * 1.2}px`,
+            top: `calc(50% + ${viewOffset.y}px)`,
+            width: `${width}px`,
+            height: `${height}px`,
             transform: 'translate(-50%, -50%) rotateX(60deg)',
             zIndex: 3,
-            backgroundImage: `repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 100px),
-                              repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 100px)`
+            backgroundImage: `repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px),
+                              repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px)`
           }}
         />
-        
-        {/* 3D Dağ */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `calc(30% + ${viewOffset.x}px)`,
-            top: `calc(30% + ${viewOffset.y}px)`,
-            width: '200px',
-            height: '200px',
-            transform: 'translate(-50%, -50%)',
-            zIndex: 4
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              width: '100%',
-              height: '100%',
-              clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
-              background: 'linear-gradient(45deg, #B7410E, #E25822)',
-              boxShadow: '0 10px 20px rgba(0,0,0,0.3)'
-            }}
-          />
-        </div>
-        
-        {/* 3D Şelale */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `calc(70% + ${viewOffset.x}px)`,
-            top: `calc(40% + ${viewOffset.y}px)`,
-            width: '100px',
-            height: '150px',
-            transform: 'translate(-50%, -50%)',
-            zIndex: 4
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              width: '100%',
-              height: '100%',
-              background: 'linear-gradient(to bottom, #4682B4 0%, #87CEEB 100%)',
-              clipPath: 'polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%)',
-              opacity: 0.7,
-              animation: 'waterShimmer 2s infinite alternate'
-            }}
-          />
-        </div>
       </>
     );
   };
@@ -1270,7 +1220,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
             ref={containerRef}
             className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),600px)] cursor-grab"
             style={{
-              backgroundColor: '#FFAA33'
+              backgroundColor: '#E25822' // Sadece toprak rengi
             }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
