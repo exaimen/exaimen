@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import FocusTimer from "@/components/FocusTimer";
-import FocusCityBuilder from "@/components/FocusCityBuilder";
+import SimpleOrangeGrid from "@/components/SimpleOrangeGrid";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -125,9 +125,9 @@ export default function FocusMode() {
 
               </div>
               
-              {/* Sağ kolon - Şehir İnşacısı */}
+              {/* Sağ kolon - Basit Turuncu Grid */}
               <div className="lg:w-2/3">
-                <FocusCityBuilder 
+                <SimpleOrangeGrid 
                   sessionTime={totalMinutes} 
                   isCompleted={false}
                 />
