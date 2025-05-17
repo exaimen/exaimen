@@ -2155,7 +2155,7 @@ export default function DuzOrangeGrid({
     return distance <= buttonRadius;
   };
   
-  // Fareye tıklama işlemi - yapı yerleştirme veya silme işlemi
+  // Fareye tıklama işlemi - yapı yerleştirme, seçme veya silme işlemi
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!hoveredCell) return;
     
@@ -2170,6 +2170,28 @@ export default function DuzOrangeGrid({
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
     
+    // Eğer seçim modundaysa, bina yerini seç
+    if (selectionMode) {
+      // Tıklanan hücre aktif alanda mı kontrol et
+      const index = hoveredCell.row * gridWidth + hoveredCell.col;
+      const isActive = index < activeCount;
+      
+      if (!isActive) return; // Aktif alanda değilse
+      
+      // Tıklanan hücrede var olan bir yapı var mı kontrol et
+      const existingBuilding = activeBuildings.find(b => b.row === hoveredCell.row && b.col === hoveredCell.col);
+      if (existingBuilding) return; // Zaten bir yapı varsa
+      
+      // Rastgele bir bina tipi seç
+      const randomTypeIndex = Math.floor(Math.random() * buildingTypes.length); 
+      const randomType = buildingTypes[randomTypeIndex].id;
+      
+      // Seçimi ana bileşene bildir
+      onSelectBuilding(hoveredCell.row, hoveredCell.col, randomType);
+      return;
+    }
+    
+    // Normal mod - eski davranış
     // Tıklanan hücrede bir yapı var mı kontrol et
     const clickedBuilding = activeBuildings.find(b => b.row === hoveredCell.row && b.col === hoveredCell.col);
     
