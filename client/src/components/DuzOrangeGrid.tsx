@@ -1806,68 +1806,121 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const placeBuilding = (row: number, col: number) => {
     if (!selectedBuildingType) return;
     
-    // Hücrede zaten bir yapı var mı kontrol et
-    const hasExistingBuilding = activeBuildings.some(b => b.row === row && b.col === col);
-    if (hasExistingBuilding) {
-      return; // Eğer bir yapı varsa, X butonuna tıklayarak silmek gerekecek
+    // Yapı tipini bul
+    const building = buildingTypes.find(b => b.id === selectedBuildingType);
+    if (!building) return;
+    
+    // VIP yapı kontrolü - 4 piksel alan kaplaması için
+    const isVIPBuilding = building.isVIP && building.size === 4;
+    
+    // Yapının tüm kapladığı alanı kontrol et
+    let canPlaceBuilding = true;
+    
+    // Kontrol edilecek hücreler
+    const cellsToCheck = [];
+    
+    if (isVIPBuilding) {
+      // VIP yapılar için 2x2 (4 piksel) alanı kontrol et
+      for (let r = row; r < row + 2; r++) {
+        for (let c = col; c < col + 2; c++) {
+          // Grid sınırlarını kontrol et
+          if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) {
+            canPlaceBuilding = false;
+            break;
+          }
+          
+          // Hücreleri kontrol et ve listele
+          cellsToCheck.push({row: r, col: c});
+        }
+      }
+    } else {
+      // Normal yapılar için sadece bir hücreyi kontrol et
+      cellsToCheck.push({row, col});
     }
     
-    // İnşa animasyonunu başlat
-    const building = buildingTypes.find(b => b.id === selectedBuildingType);
-    if (building) {
-      // Yapının ücretsiz olup olmadığını kontrol et
-      if (building.cost > 0 && money < building.cost) {
-        // Para yetmiyorsa yapıyı yerleştirme
-        alert('Bu yapıyı inşa etmek için yeterli para yok!');
-        return;
+    // Tüm gerekli hücrelerde yapı olup olmadığını kontrol et
+    for (const cell of cellsToCheck) {
+      const hasExistingBuilding = activeBuildings.some(b => b.row === cell.row && b.col === cell.col);
+      if (hasExistingBuilding) {
+        canPlaceBuilding = false;
+        break;
       }
-      
-      // Odaklanma süresi gerekliyse kontrol et
-      if (building.focusTimeRequired && sessionTime < building.focusTimeRequired * 60) {
-        alert(`Bu yapıyı inşa etmek için en az ${building.focusTimeRequired} dakika odaklanma süresi gerekiyor!`);
-        return;
-      }
-      
-      // Yapı bedelini düş
-      if (building.cost > 0) {
-        setMoney(prev => prev - building.cost);
-      }
-      
-      setBuildingInProgress({
-        row, 
-        col, 
-        type: selectedBuildingType,
-        progress: 0
-      });
-      
-      // Odaklanma zamanıyla tamamen paralel giden bir inşaat
-      // Esas inşaat süresi yapının kendi süresi, ama odaklanma süresiyle orantılı ilerliyor
-      const buildDuration = building.buildTime * 1000; // milisaniye cinsinden
-      const startTime = Date.now();
-      
-      // Daha gerçekçi bir odaklanma-inşaat ilişkisi
-      // Odaklanma süresi uzun ise yapı daha kısa sürede tamamlanır
-      const buildInterval = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        
-        // Odaklanma faktörü: toplam odaklanma süresine göre bir bonus ekle
-        // Uzun odaklanmalar, inşaat süresinde ek hız sağlar
-        const focusFactor = Math.min(1, sessionTime / 600); // 10 dakika odaklanma = tam bonus
-        const focusBonus = focusFactor * 0.5; // Max %50 hız bonusu
-        
-        // Hesaplanan ilerleme: geçen süre ve odaklanma bonusu ile
-        const calculatedProgress = Math.min(1, (elapsed / buildDuration) * (1 + focusBonus));
-        
-        setBuildingInProgress(prev => prev ? {...prev, progress: calculatedProgress} : null);
-        
-        if (calculatedProgress >= 1) {
-          clearInterval(buildInterval);
-          setBuildingInProgress(null);
-          setActiveBuildings(prev => [...prev, {row, col, type: selectedBuildingType!}]);
-          setSelectedBuildingType(null); // Yerleştirme işleminden sonra seçimi sıfırla
-        }
-      }, 50); // 50ms ile daha düzgün bir animasyon
     }
+    
+    if (!canPlaceBuilding) {
+      alert(isVIPBuilding 
+        ? 'VIP yapı için 2x2 boş alan gerekiyor!' 
+        : 'Bu hücrede zaten bir yapı var!');
+      return;
+    }
+    
+    // Yapının ücretsiz olup olmadığını kontrol et
+    if (building.cost > 0 && money < building.cost) {
+      // Para yetmiyorsa yapıyı yerleştirme
+      alert('Bu yapıyı inşa etmek için yeterli para yok!');
+      return;
+    }
+    
+    // Odaklanma süresi gerekliyse kontrol et
+    if (building.focusTimeRequired && sessionTime < building.focusTimeRequired * 60) {
+      alert(`Bu yapıyı inşa etmek için en az ${building.focusTimeRequired} dakika odaklanma süresi gerekiyor!`);
+      return;
+    }
+    
+    // Yapı bedelini düş
+    if (building.cost > 0) {
+      setMoney(prev => prev - building.cost);
+    }
+    
+    // İnşaat başlat
+    setBuildingInProgress({
+      row, 
+      col, 
+      type: selectedBuildingType,
+      progress: 0
+    });
+    
+    // Odaklanma zamanıyla tamamen paralel giden bir inşaat
+    // Esas inşaat süresi yapının kendi süresi, ama odaklanma süresiyle orantılı ilerliyor
+    const buildDuration = building.buildTime * 1000; // milisaniye cinsinden
+    const startTime = Date.now();
+    
+    // Daha gerçekçi bir odaklanma-inşaat ilişkisi
+    // Odaklanma süresi uzun ise yapı daha kısa sürede tamamlanır
+    const buildInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      
+      // Odaklanma faktörü: toplam odaklanma süresine göre bir bonus ekle
+      // Uzun odaklanmalar, inşaat süresinde ek hız sağlar
+      const focusFactor = Math.min(1, sessionTime / 600); // 10 dakika odaklanma = tam bonus
+      const focusBonus = focusFactor * 0.5; // Max %50 hız bonusu
+      
+      // Hesaplanan ilerleme: geçen süre ve odaklanma bonusu ile
+      const calculatedProgress = Math.min(1, (elapsed / buildDuration) * (1 + focusBonus));
+      
+      setBuildingInProgress(prev => prev ? {...prev, progress: calculatedProgress} : null);
+      
+      if (calculatedProgress >= 1) {
+        clearInterval(buildInterval);
+        setBuildingInProgress(null);
+        
+        if (isVIPBuilding) {
+          // VIP yapılar için 4 piksel ekle (2x2 grid)
+          const newBuildings = [];
+          for (let r = row; r < row + 2; r++) {
+            for (let c = col; c < col + 2; c++) {
+              newBuildings.push({row: r, col: c, type: selectedBuildingType!});
+            }
+          }
+          setActiveBuildings(prev => [...prev, ...newBuildings]);
+        } else {
+          // Normal yapılar için 1 piksel ekle
+          setActiveBuildings(prev => [...prev, {row, col, type: selectedBuildingType!}]);
+        }
+        
+        setSelectedBuildingType(null); // Yerleştirme işleminden sonra seçimi sıfırla
+      }
+    }, 50); // 50ms ile daha düzgün bir animasyon
   };
   
   // Yapı kaldırma için onay göster
