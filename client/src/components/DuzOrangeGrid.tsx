@@ -1139,18 +1139,30 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // Hücrede zaten bir yapı var mı kontrol et
     const hasExistingBuilding = activeBuildings.some(b => b.row === row && b.col === col);
     if (hasExistingBuilding) {
-      // Eğer aynı hücrede bir yapı varsa ve üzerine tıklandıysa, yapıyı kaldır
-      const buildingToRemove = activeBuildings.find(b => b.row === row && b.col === col);
-      if (buildingToRemove) {
-        setActiveBuildings(prev => prev.filter(b => !(b.row === row && b.col === col)));
-        // XP korunuyor, para iade edilmiyor - bu bir tasarım kararı
-        return;
-      }
+      return; // Eğer bir yapı varsa, X butonuna tıklayarak silmek gerekecek
     }
     
     // İnşa animasyonunu başlat
     const building = buildingTypes.find(b => b.id === selectedBuildingType);
     if (building) {
+      // Yapının ücretsiz olup olmadığını kontrol et
+      if (building.cost > 0 && money < building.cost) {
+        // Para yetmiyorsa yapıyı yerleştirme
+        alert('Bu yapıyı inşa etmek için yeterli para yok!');
+        return;
+      }
+      
+      // Odaklanma süresi gerekliyse kontrol et
+      if (building.focusTimeRequired && sessionTime < building.focusTimeRequired * 60) {
+        alert(`Bu yapıyı inşa etmek için en az ${building.focusTimeRequired} dakika odaklanma süresi gerekiyor!`);
+        return;
+      }
+      
+      // Yapı bedelini düş
+      if (building.cost > 0) {
+        setMoney(prev => prev - building.cost);
+      }
+      
       setBuildingInProgress({
         row, 
         col, 
@@ -1158,25 +1170,33 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         progress: 0
       });
       
-      // Odaklanma zamanıyla paralel gitmesi için session süresini kullan
+      // Odaklanma zamanıyla tamamen paralel giden bir inşaat
+      // Esas inşaat süresi yapının kendi süresi, ama odaklanma süresiyle orantılı ilerliyor
       const buildDuration = building.buildTime * 1000; // milisaniye cinsinden
       const startTime = Date.now();
       
+      // Daha gerçekçi bir odaklanma-inşaat ilişkisi
+      // Odaklanma süresi uzun ise yapı daha kısa sürede tamamlanır
       const buildInterval = setInterval(() => {
         const elapsed = Date.now() - startTime;
-        // Odaklanma süresini de dikkate al
-        const sessionAdjustment = sessionTime / 100; // Odaklanma süresini küçük bir faktörle artır
-        const adjustedProgress = Math.min(1, (elapsed / buildDuration) + sessionAdjustment);
         
-        setBuildingInProgress(prev => prev ? {...prev, progress: adjustedProgress} : null);
+        // Odaklanma faktörü: toplam odaklanma süresine göre bir bonus ekle
+        // Uzun odaklanmalar, inşaat süresinde ek hız sağlar
+        const focusFactor = Math.min(1, sessionTime / 600); // 10 dakika odaklanma = tam bonus
+        const focusBonus = focusFactor * 0.5; // Max %50 hız bonusu
         
-        if (adjustedProgress >= 1) {
+        // Hesaplanan ilerleme: geçen süre ve odaklanma bonusu ile
+        const calculatedProgress = Math.min(1, (elapsed / buildDuration) * (1 + focusBonus));
+        
+        setBuildingInProgress(prev => prev ? {...prev, progress: calculatedProgress} : null);
+        
+        if (calculatedProgress >= 1) {
           clearInterval(buildInterval);
           setBuildingInProgress(null);
           setActiveBuildings(prev => [...prev, {row, col, type: selectedBuildingType!}]);
           setSelectedBuildingType(null); // Yerleştirme işleminden sonra seçimi sıfırla
         }
-      }, 100);
+      }, 50); // 50ms ile daha düzgün bir animasyon
     }
   };
   
@@ -1274,6 +1294,29 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   return (
     <div className="w-full min-h-[600px] flex flex-col">
+      {/* Silme onay penceresi */}
+      {deletingBuilding && (
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+          <div className="bg-white p-4 rounded-lg shadow-lg max-w-md">
+            <h3 className="text-lg font-bold mb-2">Yapıyı Kaldır</h3>
+            <p className="mb-4">Bu yapıyı kaldırmak istediğinizden emin misiniz? Bu işlem geri alınamaz ve harcanan kaynaklar iade edilmez.</p>
+            <div className="flex justify-end space-x-2">
+              <button 
+                onClick={cancelRemoveBuilding}
+                className="px-4 py-2 bg-gray-200 rounded-lg"
+              >
+                İptal
+              </button>
+              <button 
+                onClick={() => removeBuilding(deletingBuilding.row, deletingBuilding.col)}
+                className="px-4 py-2 bg-red-500 text-white rounded-lg"
+              >
+                Kaldır
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Üst kontrol paneli - minimal ve sade */}
       <div className="bg-white py-2 px-3 mb-4 rounded-lg shadow flex justify-between items-center">
         {/* Sol: Dönem ve Çağ Bilgisi */}
