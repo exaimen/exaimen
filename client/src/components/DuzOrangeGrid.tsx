@@ -190,18 +190,14 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
           const labelX = centerX + cellSize/1.5;
           const labelY = centerY - cellSize/2;
           
-          // Arka plan - daha görünür ve çekici
+          // Basit dikdörtgen etiket - daha güvenilir çalışması için
           ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-          ctx.beginPath();
-          ctx.roundRect(labelX, labelY, labelBgWidth, labelBgHeight, 5);
-          ctx.fill();
+          ctx.fillRect(labelX, labelY, labelBgWidth, labelBgHeight);
           
           // Kenar çizgisi
           ctx.strokeStyle = building.isCompleted === false ? 'rgba(255, 180, 50, 0.9)' : 'rgba(80, 180, 255, 0.9)';
           ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(labelX, labelY, labelBgWidth, labelBgHeight, 5);
-          ctx.stroke();
+          ctx.strokeRect(labelX, labelY, labelBgWidth, labelBgHeight);
           
           // Yapı bilgileri
           ctx.font = 'bold 12px Arial';
