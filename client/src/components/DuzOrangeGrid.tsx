@@ -28,10 +28,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   // Oyun ilerleme durumu
   const [currentXP, setCurrentXP] = useState(0);
-  const [money, setMoney] = useState(250); // Test için 100 -> 250 olarak arttırıldı
+  const [money, setMoney] = useState(1000); // Test için 250 -> 1000 olarak arttırıldı
   const [currentAge, setCurrentAge] = useState(0);
   const [currentPeriod, setCurrentPeriod] = useState(0);
-  const [showVIP, setShowVIP] = useState(false);
+  const [showVIP, setShowVIP] = useState(true); // Test için VIP açıldı
   const [activeBuildings, setActiveBuildings] = useState<{row: number, col: number, type: string}[]>([]);
   const [buildingInProgress, setBuildingInProgress] = useState<{row: number, col: number, type: string, progress: number} | null>(null);
 
