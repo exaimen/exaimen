@@ -41,23 +41,15 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     };
   };
   
-  // Doğal özellikler - sadece kenarlarda olacak şekilde
-  const naturalFeatures = [
-    // Tepeler - kenarlarda olacak şekilde
-    { x: 1, y: 2, type: 'mountain', height: 4 },
-    { x: 22, y: 1, type: 'mountain', height: 5 },
-    { x: 3, y: 23, type: 'mountain', height: 3 },
-    { x: 21, y: 22, type: 'mountain', height: 6 },
-    
-    // Şelaleler - kenarlarda olacak şekilde  
-    { x: 2, y: 4, type: 'waterfall', height: 2 },
-    { x: 20, y: 3, type: 'waterfall', height: 3 },
-    
-    // Kafatasları - rastgele dağıtılmış
-    { x: 5, y: 2, type: 'skull', height: 1 },
-    { x: 18, y: 5, type: 'skull', height: 1 },
-    { x: 8, y: 20, type: 'skull', height: 1 },
-  ];
+  // Doğal özellikler kaldırıldı - sadece düz kızıl toprak ızgara
+  const naturalFeatures: Array<{
+    x: number;
+    y: number;
+    type: string;
+    height: number;
+    radius?: number;
+    depth?: number;
+  }> = [];
   
   // Fare koordinatlarını piksel koordinatlarına dönüştür
   const pixelFromMouseCoords = (clientX: number, clientY: number) => {
@@ -89,12 +81,12 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     for (const pixel of allPixels) {
       const iso = toIso(pixel.x, pixel.y);
       
-      // Piksel köşelerini hesapla (basitleştirilmiş dörtgen)
+      // Piksel köşelerini hesapla (izometrik dörtgen için genişletilmiş tıklama alanı)
       const corners = [
-        { x: iso.x, y: iso.y - 8 },              // Üst
-        { x: iso.x + 16, y: iso.y + 8 },         // Sağ
-        { x: iso.x, y: iso.y + 16 },             // Alt
-        { x: iso.x - 16, y: iso.y + 8 }          // Sol
+        { x: iso.x, y: iso.y - 10 },              // Üst (biraz genişletildi)
+        { x: iso.x + 20, y: iso.y + 10 },         // Sağ (genişletildi)
+        { x: iso.x, y: iso.y + 20 },             // Alt (genişletildi)
+        { x: iso.x - 20, y: iso.y + 10 }          // Sol (genişletildi)
       ];
       
       // Nokta dörtgen içinde mi kontrolü (ray-casting)
