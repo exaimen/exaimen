@@ -140,6 +140,25 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         
         // İzometrik 3D çizim - yapı tipine göre
         drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, 1.0);
+        
+        // Yapının üstüne X (silme) butonu ekle - fare ile üzerine gelince göster
+        if (hoveredCell && hoveredCell.row === building.row && hoveredCell.col === building.col && !selectedBuildingType) {
+          // Buton arka planı
+          ctx.fillStyle = 'rgba(220, 50, 50, 0.8)'; // Kırmızı
+          ctx.beginPath();
+          ctx.arc(centerX + cellSize/2, centerY - cellSize/3, 8, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // X sembolü
+          ctx.strokeStyle = 'white';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(centerX + cellSize/2 - 3, centerY - cellSize/3 - 3);
+          ctx.lineTo(centerX + cellSize/2 + 3, centerY - cellSize/3 + 3);
+          ctx.moveTo(centerX + cellSize/2 + 3, centerY - cellSize/3 - 3);
+          ctx.lineTo(centerX + cellSize/2 - 3, centerY - cellSize/3 + 3);
+          ctx.stroke();
+        }
       }
     }
     
@@ -1182,12 +1201,57 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     setDeletingBuilding(null);
   };
   
-  // Fareye tıklama işlemi - yapı yerleştirme veya kaldırma - X butonu ile
+  // X butonuna tıklanıp tıklanmadığını kontrol eder
+  const checkRemoveButtonClick = (mouseX: number, mouseY: number, row: number, col: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return false;
+    
+    // İzometrik pozisyon hesapla
+    const getIsoPosition = (row: number, col: number) => {
+      const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
+      const centerY = canvas.height / 2 - 100 + (col + row) * cellSize / 4;
+      return { centerX, centerY };
+    };
+    
+    const { centerX, centerY } = getIsoPosition(row, col);
+    const buttonX = centerX + cellSize/2;
+    const buttonY = centerY - cellSize/3;
+    const buttonRadius = 8;
+    
+    // Fare ile buton arasındaki mesafeyi hesapla
+    const distance = Math.sqrt(
+      Math.pow(mouseX - buttonX, 2) + 
+      Math.pow(mouseY - buttonY, 2)
+    );
+    
+    // Mesafe buton yarıçapından küçükse butona tıklanmış demektir
+    return distance <= buttonRadius;
+  };
+  
+  // Fareye tıklama işlemi - yapı yerleştirme veya silme butonu kontrolü
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!hoveredCell) return;
     
     // Eğer silme onayı açıksa, tıklama işlemi yapma
     if (deletingBuilding) return;
+    
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    
+    // Farenin tıkladığı koordinat
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    
+    // Tıklanan hücrede bir yapı var mı kontrol et
+    const clickedBuilding = activeBuildings.find(b => b.row === hoveredCell.row && b.col === hoveredCell.col);
+    if (clickedBuilding && !selectedBuildingType) {
+      // Eğer X butonuna tıklanmışsa, silme onayı göster
+      if (checkRemoveButtonClick(mouseX, mouseY, hoveredCell.row, hoveredCell.col)) {
+        confirmRemoveBuilding(hoveredCell.row, hoveredCell.col);
+        return;
+      }
+    }
     
     // Eğer bir yapı seçilmişse, yeni yapı yerleştir
     if (selectedBuildingType && hoveredCell) {
