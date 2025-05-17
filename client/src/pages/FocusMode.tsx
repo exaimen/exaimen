@@ -77,7 +77,7 @@ export default function FocusMode() {
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
   };
   
-  // Fare pozisyonundan süreyi güncelle
+  // Fare pozisyonundan süreyi güncelle - yön kontrolü ile
   const updateTimerFromMousePosition = (clientX: number, clientY: number, rect: DOMRect) => {
     // Dairenin merkezi
     const centerX = rect.left + rect.width / 2;
@@ -90,21 +90,41 @@ export default function FocusMode() {
     // Açıyı hesapla (radyan cinsinden)
     let angle = Math.atan2(dy, dx);
     
-    // Açıyı direkt olarak kaydet ve kullan - saat 12 pozisyonundan başla
-    setTotalRotation(angle);
-    
     // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
     
-    // Açıyı 0-1 aralığına normalleştir (saat 12 pozisyonundan başla)
-    // saat 12 = 0 (başlangıç), saat 3 = 0.25, saat 6 = 0.5, saat 9 = 0.75
-    const normalizedAngle = ((angle + Math.PI/2) % (2 * Math.PI)) / (2 * Math.PI);
+    // Açı farkı hesapla - bu yön kontrolü için kullanılacak
+    if (isDragging) {
+      // Önceki açı ile şu anki açı arasındaki fark
+      let angleDiff = angle - dragStartAngle;
+      
+      // Büyük atlamalar için düzeltme
+      if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
+      if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
+      
+      // Açı yönü: pozitif = saat yönünün tersine (zamanı artır), negatif = saat yönünde (zamanı azalt)
+      const currentMinutes = customDuration;
+      
+      // Açı değişimi oranı - her derece için bir miktar dakika değişimi
+      // 2π radyan = 360 derece = tam tur
+      const minutesPerRadian = 175 / (2 * Math.PI);
+      
+      // Yeni dakika değeri
+      const minutesChange = angleDiff * minutesPerRadian;
+      let newMinutes = Math.round(currentMinutes + minutesChange);
+      
+      // 5-180 aralığında sınırla
+      newMinutes = Math.min(Math.max(newMinutes, 5), 180);
+      
+      // Süreyi güncelle
+      updateCustomDuration(newMinutes);
+      
+      // Yeni başlangıç açısını kaydet
+      setDragStartAngle(angle);
+    }
     
-    // 5-180 dakika aralığına dönüştür
-    const newMinutes = Math.round(5 + normalizedAngle * 175);
-    
-    // Süreyi güncelle
-    updateCustomDuration(newMinutes);
+    // Son açıyı kaydet (görsel için)
+    setTotalRotation(angle);
   };
   
   // Zamanlayıcı tutacağı fare tuşuna basılması - sürükleme başlatma
@@ -477,17 +497,19 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* Daire etrafında sürüklenebilir kontrol noktası - dairenin kenarına tam yaslanmış olarak */}
+                        {/* Daire etrafında sürüklenebilir kontrol noktası - dairenin kenarına tam yapışık olarak */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-12 h-12 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform z-10"
+                            className="absolute w-14 h-10 bg-lime-500 rounded-xl shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-105 transition-transform z-10"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 122}px`,
-                              top: `${32 + Math.sin(totalRotation) * 122}px`
+                              left: `${32 + Math.cos(totalRotation) * 130}px`,
+                              top: `${32 + Math.sin(totalRotation) * 130}px`,
+                              transform: `translate(-50%, -50%) rotate(${totalRotation + Math.PI/2}rad)`
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
-                            <div className="w-1 h-6 bg-white rounded-full"></div>
+                            <div className="w-1 h-4 bg-white rounded-full absolute left-2"></div>
+                            <div className="w-1 h-4 bg-white rounded-full absolute right-2"></div>
                           </div>
                         )}
                         
