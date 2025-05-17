@@ -1092,33 +1092,59 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     );
   };
 
-  // Zemini oluştur (boşlukta asılı kalmış görünümü engellemek için)
+  // Marsımsı çorak zemin ve uzaktaki dağları oluştur
   const renderGroundPlane = () => {
     const { width, height } = groundPlane;
-    const COLORS = getColors(currentPeriod);
-    
-    // İzometrik düzlemin köşelerini hesapla
-    const topCorner = { x: 0, y: -height / 2 };
-    const rightCorner = { x: width / 2, y: 0 };
-    const bottomCorner = { x: 0, y: height / 2 };
-    const leftCorner = { x: -width / 2, y: 0 };
+    const colors = getColors(currentPeriod);
     
     return (
-      <div
-        style={{
-          position: 'absolute',
-          left: `calc(50% + ${viewOffset.x}px)`,
-          top: `calc(50% + ${viewOffset.y}px)`,
-          width: `${width}px`,
-          height: `${height}px`,
-          transform: 'translate(-50%, -50%) rotateX(60deg)',
-          backgroundColor: COLORS.soil.shadow,
-          borderRadius: '50%',
-          opacity: 0.6,
-          zIndex: 0,
-          boxShadow: 'inset 0 0 100px rgba(0, 0, 0, 0.5)'
-        }}
-      />
+      <>
+        {/* Uzaktaki dağlar */}
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: '100%',
+            height: '30%',
+            background: 'transparent',
+            zIndex: 1,
+            overflow: 'hidden'
+          }}
+        >
+          {/* Uzak dağlar siluetleri */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              width: '100%',
+              height: '70%',
+              background: `linear-gradient(180deg, transparent 0%, ${colors.soil.dark} 100%)`,
+              clipPath: 'polygon(0% 75%, 5% 70%, 10% 80%, 15% 75%, 20% 85%, 25% 65%, 30% 75%, 35% 60%, 40% 80%, 45% 70%, 50% 85%, 55% 65%, 60% 75%, 65% 90%, 70% 85%, 75% 65%, 80% 75%, 85% 85%, 90% 70%, 95% 80%, 100% 75%, 100% 100%, 0% 100%)',
+              opacity: 0.8
+            }}
+          ></div>
+        </div>
+        
+        {/* Mars benzeri düzlük yüzey - örnek görsele benzer grid çizgili düzlem */}
+        <div
+          style={{
+            position: 'absolute',
+            left: `calc(50% + ${viewOffset.x}px)`,
+            top: `calc(50% + ${viewOffset.y + 60}px)`,
+            width: `${width * 1.5}px`,
+            height: `${height * 1.2}px`,
+            transform: 'translate(-50%, -50%) rotateX(60deg)',
+            background: `radial-gradient(ellipse at center, ${colors.soil.primary} 0%, ${colors.soil.dark} 90%)`,
+            borderRadius: '0', // Düz kenarlar
+            zIndex: 2,
+            boxShadow: 'inset 0 0 50px rgba(0, 0, 0, 0.5)',
+            backgroundImage: `repeating-linear-gradient(0deg, rgba(0,0,0,0.1) 0px, transparent 1px, transparent 100px),
+                             repeating-linear-gradient(90deg, rgba(0,0,0,0.1) 0px, transparent 1px, transparent 100px)`
+          }}
+        ></div>
+      </>
     );
   };
   
@@ -1212,7 +1238,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
             className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),600px)] cursor-grab"
             style={{
               backgroundColor: currentPeriod.skyColor,
-              backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)'
+              backgroundImage: 'linear-gradient(180deg, #F8C371 0%, #FFAA33 30%, #E25822 100%)'
             }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
