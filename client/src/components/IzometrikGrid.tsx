@@ -51,7 +51,7 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     depth?: number;
   }> = [];
   
-  // Fare koordinatlarını piksel koordinatlarına dönüştür - tamamen yeni yaklaşım
+  // Fare koordinatlarını piksel koordinatlarına dönüştür - doğrudan nokta belirleme
   const pixelFromMouseCoords = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
@@ -60,31 +60,32 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     const mouseX = clientX - rect.left;
     const mouseY = clientY - rect.top;
     
-    // En yakın pikseli bulmak için brute-force yaklaşımı
-    // Her piksel için farenin piksel merkezine olan uzaklığını hesapla ve en yakın olanı bul
-    let closestPixel = null;
-    let minDistance = Infinity;
-    
+    // İzometrik grid içinde tam nokta tespiti
     for (let y = 0; y < GRID_HEIGHT; y++) {
       for (let x = 0; x < GRID_WIDTH; x++) {
-        // Pikselin izometrik koordinatlarını hesapla (görüntülenen koordinatlar)
+        // Piksel için izometrik koordinatları hesapla
         const iso = toIso(x, y);
         
-        // Fare ile piksel merkezi arasındaki mesafe
-        const distance = Math.sqrt(
-          Math.pow(mouseX - iso.x, 2) + 
-          Math.pow(mouseY - iso.y, 2)
-        );
+        // Piksel köşelerini hesapla - rombus (eşkenar dörtgen) şeklinde
+        // Daha doğru piksel tespiti için ölçekleri büyüttüm
+        const width = 22; // Piksel genişliği - daha geniş yakalama alanı
+        const height = 11; // Piksel yüksekliği - daha geniş yakalama alanı
         
-        // Daha yakın bir piksel bulundu mu?
-        if (distance < minDistance) {
-          minDistance = distance;
-          closestPixel = { x, y };
+        const corners = [
+          { x: iso.x, y: iso.y - height/2 },           // Üst köşe
+          { x: iso.x + width/2, y: iso.y },            // Sağ köşe
+          { x: iso.x, y: iso.y + height/2 },           // Alt köşe
+          { x: iso.x - width/2, y: iso.y }             // Sol köşe
+        ];
+        
+        // Fare koordinatları bu piksel içinde mi? - tam kesin eşleşme
+        if (isPointInPolygon(mouseX, mouseY, corners)) {
+          return { x, y };
         }
       }
     }
     
-    return closestPixel;
+    return null; // Fare hiçbir piksel üzerinde değil
   };
   
   // Bir noktanın poligon içinde olup olmadığını kontrol et
@@ -109,7 +110,7 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     setHoveredPixel(null);
   };
   
-  // İzometrik grid çizimi
+  // İzometrik grid çizimi - daha kesin etkileşim için geliştirildi
   const renderGrid = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -304,10 +305,11 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     ctx.fillText(`Dönem: İnsanlığın Doğuşu`, 10, 40);
   };
   
-  // Animasyon döngüsü
+  // Geliştrilmiş hassas piksel vurgulama
   useEffect(() => {
     let animationFrame: number;
     
+    // Fare hareketlerinde doğrudan piksel eşleştirme ve tam vurgulama
     const animate = () => {
       renderGrid();
       animationFrame = requestAnimationFrame(animate);
