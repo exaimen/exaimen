@@ -73,11 +73,9 @@ export default function FocusMode() {
   const handleTimerDrag = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDragging) return;
     
-    // requestAnimationFrame ile daha akıcı animasyon sağla
-    requestAnimationFrame(() => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      updateTimerFromMousePosition(e.clientX, e.clientY, rect);
-    });
+    // Doğrudan güncelle - basitleştirilmiş yaklaşım
+    const rect = e.currentTarget.getBoundingClientRect();
+    updateTimerFromMousePosition(e.clientX, e.clientY, rect);
   };
   
   // Fare pozisyonundan süreyi güncelle - sadece tek yönde ilerleyecek şekilde
@@ -205,19 +203,17 @@ export default function FocusMode() {
     document.addEventListener("mouseup", handleGlobalMouseUp);
   };
   
-  // Global fare hareketi (sürükleme sırasında) - akıcı animasyon için optimize edildi
+  // Global fare hareketi (sürükleme sırasında) - basitleştirilmiş ve hata düzeltmeli
   const handleGlobalMouseMove = (e: MouseEvent) => {
     if (!isDragging) return;
     
     // Zamanlayıcı dairesini bul
-    const timerEl = document.querySelector(".timer-dial") as HTMLElement;
-    if (!timerEl) return;
+    const timerEl = document.querySelector(".timer-dial");
+    if (!timerEl || !(timerEl instanceof HTMLElement)) return;
     
-    // requestAnimationFrame ile daha akıcı animasyon sağla
-    requestAnimationFrame(() => {
-      const rect = timerEl.getBoundingClientRect();
-      updateTimerFromMousePosition(e.clientX, e.clientY, rect);
-    });
+    // Doğrudan güncelle - basitleştirilmiş yaklaşım
+    const rect = timerEl.getBoundingClientRect();
+    updateTimerFromMousePosition(e.clientX, e.clientY, rect);
   };
   
   // Global fare bırakma olayı
@@ -591,17 +587,16 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - daha da daireye yakın */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - daire kenarına tam yapışık */}
                         {!isTimerActive && !selectionMode && (
                           <div 
                             className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-md cursor-grab flex items-center justify-center z-20"
                             style={{
-                              left: '50%',
-                              top: '0%',
-                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-122px) translateX(-50%)`,
-                              transformOrigin: 'center bottom',
+                              left: `${32 + Math.cos(totalRotation) * 122}px`,
+                              top: `${32 + Math.sin(totalRotation) * 122}px`,
+                              transform: 'translate(-50%, -50%)',
                               boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
-                              transition: 'transform 0.1s ease-out'
+                              transition: 'left 0.05s ease-out, top 0.05s ease-out'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
