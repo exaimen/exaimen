@@ -256,86 +256,67 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const currentPeriodInfo = currentAgeInfo.periods[currentPeriod];
   const nextPeriodAvailable = currentPeriod < currentAgeInfo.periods.length - 1;
   const nextAgeAvailable = currentAge < ages.length - 1;
-  const xpForNextLevel = currentPeriodInfo.requiredXP - currentXP;
-
+  
   return (
     <div className="w-full min-h-[600px] flex flex-col">
-      {/* Üst kontrol paneli */}
-      <div className="bg-white p-4 mb-4 rounded-lg shadow">
-        <div className="flex justify-between items-center mb-4">
-          <div className="flex items-center space-x-2">
-            <span className="font-bold">XP:</span>
-            <div className="bg-gray-200 w-32 h-4 rounded-full overflow-hidden">
-              <div 
-                className="bg-green-500 h-full" 
-                style={{ width: `${(currentXP / currentPeriodInfo.requiredXP) * 100}%` }}
-              ></div>
-            </div>
-            <span className="text-sm">{currentXP}/{currentPeriodInfo.requiredXP}</span>
-          </div>
-          
-          <div className="flex items-center space-x-2">
-            <span className="font-bold">Çağ:</span>
-            <span className="text-amber-600">{currentAgeInfo.name}</span>
-            <span className="mx-2">|</span>
-            <span className="font-bold">Dönem:</span>
-            <span className="text-blue-600">{currentPeriodInfo.name}</span>
-          </div>
-          
-          <div className="flex items-center space-x-2">
-            <span className="font-bold">💰 Para:</span>
-            <span>{money}</span>
-          </div>
-          
-          <div>
-            <button 
-              onClick={handleGoBack} 
-              className="px-2 py-1 bg-gray-200 rounded mr-2"
-            >
-              GERİ
-            </button>
-            {(nextPeriodAvailable && currentXP >= currentPeriodInfo.requiredXP) && (
-              <button 
-                onClick={() => setCurrentPeriod(prev => prev + 1)} 
-                className="px-2 py-1 bg-blue-500 text-white rounded"
-              >
-                Sonraki Dönem
-              </button>
-            )}
-            {(!nextPeriodAvailable && nextAgeAvailable && currentXP >= currentPeriodInfo.requiredXP) && (
-              <button 
-                onClick={() => {
-                  setCurrentAge(prev => prev + 1);
-                  setCurrentPeriod(0);
-                }} 
-                className="px-2 py-1 bg-purple-600 text-white rounded"
-              >
-                Sonraki Çağa Geç
-              </button>
-            )}
-          </div>
+      {/* Üst kontrol paneli - minimal ve sade */}
+      <div className="bg-white py-2 px-3 mb-4 rounded-lg shadow flex justify-between items-center">
+        {/* Sol: Dönem ve Çağ Bilgisi */}
+        <div className="flex items-center">
+          <div className="text-amber-700 font-medium mr-1">{currentAgeInfo.name}</div>
+          <span className="mx-1 text-gray-400">|</span>
+          <div className="text-amber-600">{currentPeriodInfo.name}</div>
         </div>
         
-        {/* Yapı seçme kısmı */}
-        <div className="border-t pt-3">
-          <h3 className="text-lg font-bold mb-2">Yapı Seçimi</h3>
-          <div className="flex space-x-4">
-            {buildingTypes.map(building => (
-              <button
-                key={building.id}
-                onClick={() => purchaseBuilding(building.id)}
-                className={`p-2 rounded border relative ${money < building.cost ? 'opacity-50 cursor-not-allowed' : ''} ${selectedBuildingType === building.id ? 'bg-blue-100 border-blue-500' : 'bg-gray-50 border-gray-300'}`}
-                disabled={money < building.cost}
-              >
-                <div className="text-2xl mb-1">{building.icon}</div>
-                <div className="text-sm">{building.name}</div>
-                <div className="text-xs text-gray-600">{building.description}</div>
-                <div className="absolute top-1 right-1 bg-amber-100 text-amber-800 px-1 rounded text-xs">
-                  💰 {building.cost}
-                </div>
-              </button>
-            ))}
+        {/* Orta: İlerleme */}
+        <div className="flex items-center space-x-2">
+          <div className="text-xs font-medium text-gray-600">XP</div>
+          <div className="bg-gray-100 w-24 h-2 rounded-full overflow-hidden">
+            <div 
+              className="bg-amber-400 h-full" 
+              style={{ width: `${(currentXP / currentPeriodInfo.requiredXP) * 100}%` }}
+            ></div>
           </div>
+          <div className="text-xs text-gray-500">{money} Para</div>
+        </div>
+        
+        {/* Sağ: Butonlar */}
+        <div className="flex">
+          <button 
+            onClick={handleGoBack} 
+            className="text-xs px-2 py-1 bg-gray-100 rounded mr-2"
+          >
+            GERİ
+          </button>
+          
+          {(nextPeriodAvailable && currentXP >= currentPeriodInfo.requiredXP) && (
+            <button 
+              onClick={() => setCurrentPeriod(prev => prev + 1)} 
+              className="text-xs px-2 py-1 bg-amber-100 text-amber-800 rounded"
+            >
+              → Sonraki Dönem
+            </button>
+          )}
+          
+          {(!nextPeriodAvailable && nextAgeAvailable && currentXP >= currentPeriodInfo.requiredXP) && (
+            <button 
+              onClick={() => {
+                setCurrentAge(prev => prev + 1);
+                setCurrentPeriod(0);
+              }} 
+              className="text-xs px-2 py-1 bg-amber-100 text-amber-800 rounded"
+            >
+              → Sonraki Çağ
+            </button>
+          )}
+        </div>
+      </div>
+      
+      {/* Yapı seçme kısmı - daha minimal */}
+      <div className="bg-white p-2 mb-4 rounded-lg shadow">
+        <div className="flex justify-between items-center mb-1">
+          <div className="text-sm font-medium">Yapı Seçimi</div>
+          <div className="text-xs text-gray-500">Yapılar eklenecek...</div>
         </div>
       </div>
       
