@@ -587,15 +587,15 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - daire kenarına tam paralel olmadan yapışık */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - daire kenarının tam üzerinde 360 derece konumlanacak */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-8 h-8 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center z-20"
+                            className="absolute w-9 h-9 bg-lime-500 rounded-full shadow-lg border-2 border-white cursor-grab flex items-center justify-center z-20"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 123}px`,
-                              top: `${32 + Math.sin(totalRotation) * 123}px`,
+                              left: `${32 + Math.cos(totalRotation) * 127}px`,
+                              top: `${32 + Math.sin(totalRotation) * 127}px`,
                               transform: 'translate(-50%, -50%)',
-                              boxShadow: '0 3px 6px rgba(0, 0, 0, 0.3)',
+                              boxShadow: '0 3px 8px rgba(0, 0, 0, 0.3)',
                               transition: 'left 0.05s ease-out, top 0.05s ease-out'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
