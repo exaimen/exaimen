@@ -1,63 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-// Çağların tanımları
-const ages = [
-  {
-    id: 0,
-    name: "İLK ÇAĞ",
-    subtitle: "İNSANLIĞIN DOĞUŞU",
-    color: "#d35f33", // Turuncu tema
-    unlockXP: 0,
-    description: "İnsanlığın ilk adımları ve medeniyet başlangıcı. İlkel aletler ve mağara sanatı döneminden ilk şehir devletlerine ve piramitlere uzanan süreç.",
-    periods: [
-      {
-        id: 0,
-        name: "İlk İnsanlar",
-        unlockXP: 0
-      },
-      {
-        id: 1,
-        name: "Avcı-Toplayıcılar", 
-        unlockXP: 100
-      },
-      {
-        id: 2,
-        name: "Tarım Devrimi",
-        unlockXP: 250
-      },
-      {
-        id: 3,
-        name: "İlk Yerleşimler",
-        unlockXP: 500
-      }
-    ]
-  },
-  {
-    id: 1,
-    name: "ORTA ÇAĞ", 
-    subtitle: "KARANLIK ZAMANLAR",
-    color: "#4a6741", // Koyu yeşil tema
-    unlockXP: 1000,
-    description: "Feodalizm, şövalyelik ve kalelerin yükselişi. Karanlık çağlardan Rönesans'ın şafağına.",
-    periods: [
-      {
-        id: 0,
-        name: "Erken Orta Çağ",
-        unlockXP: 1000
-      },
-      {
-        id: 1,
-        name: "Yüksek Orta Çağ", 
-        unlockXP: 1500
-      },
-      {
-        id: 2,
-        name: "Geç Orta Çağ",
-        unlockXP: 2000
-      }
-    ]
-  }
-];
+interface Props {
+  sessionTime: number;
+  isCompleted: boolean;
+  selectedBuildings?: {row: number, col: number, type: string}[];
+  selectionMode?: boolean;
+  onSelectBuilding?: (row: number, col: number, type: string) => void;
+  buildingProgress?: number;
+}
 
 // Bina tipleri
 const buildingTypes = [
@@ -89,15 +39,34 @@ const buildingTypes = [
   }
 ];
 
-// Props tipi
-interface Props {
-  sessionTime: number;
-  isCompleted: boolean;
-  selectedBuildings?: {row: number, col: number, type: string}[];
-  selectionMode?: boolean;
-  onSelectBuilding?: (row: number, col: number, type: string) => void;
-  buildingProgress?: number;
-}
+// Çağların tanımları
+const ages = [
+  {
+    id: 0,
+    name: "İLK ÇAĞ",
+    subtitle: "İNSANLIĞIN DOĞUŞU",
+    color: "#d35f33", // Turuncu tema
+    unlockXP: 0,
+    description: "İnsanlığın ilk adımları ve medeniyet başlangıcı.",
+    periods: [
+      {
+        id: 0,
+        name: "İlk İnsanlar",
+        unlockXP: 0
+      },
+      {
+        id: 1,
+        name: "Avcı-Toplayıcılar", 
+        unlockXP: 100
+      },
+      {
+        id: 2,
+        name: "Tarım Devrimi",
+        unlockXP: 250
+      }
+    ]
+  }
+];
 
 export default function DuzOrangeGrid({ 
   sessionTime, 
@@ -111,25 +80,22 @@ export default function DuzOrangeGrid({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
   // Izgara boyutları - piksel sayısı 144 olarak ayarlandı (12x12)
-  const gridSize = 12; // Izgara boyutu (12x12)
-  const gridWidth = gridSize; // 14 -> 12
-  const gridHeight = gridSize; // 14 -> 12
-  const totalCells = gridWidth * gridHeight; // 196 (14x14) -> 144 (12x12)
+  const gridSize = 12; 
+  const gridWidth = gridSize; 
+  const gridHeight = gridSize; 
+  const totalCells = gridWidth * gridHeight;
   
-  // Piksel ölçüleri - çok daha büyük piksel boyutu
-  const cellSize = 56; // 48 -> 56 olarak daha da büyütüldü
+  // Piksel ölçüleri
+  const cellSize = 56;
   
-  // Vurgulanmış hücre - tam doğrulukta tespit
+  // Vurgulanmış hücre
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
   
   // Fare üzerinde olan bina bilgisi
   const [hoveredBuilding, setHoveredBuilding] = useState<{row: number, col: number, type: string} | null>(null);
   
   // Aktif hücre sayısı
-  const [activeCount, setActiveCount] = useState(0);
-  
-  // Seçilen yapı tipi (null = yapı seçilmedi)
-  const [selectedBuildingType, setSelectedBuildingType] = useState<string | null>(null);
+  const [activeCount, setActiveCount] = useState(totalCells);
   
   // Oyun ilerleme durumu
   const [currentXP, setCurrentXP] = useState(0);
@@ -137,25 +103,17 @@ export default function DuzOrangeGrid({
   
   // İnşa edilmiş yapılar
   const [activeBuildings, setActiveBuildings] = useState<{row: number, col: number, type: string, isCompleted?: boolean}[]>([]);
-  const [buildingInProgress, setBuildingInProgress] = useState<{row: number, col: number, type: string, progress: number} | null>(null);
-
+  
   // Renkler
-  const baseColor = '#f87c58';     // Turuncu grid rengi (ekran görüntüsüne uygun)
-  const bgColor = '#d35f33';       // Koyu turuncu arka plan (ekran görüntüsüne uygun)
+  const baseColor = '#f87c58';     // Turuncu grid rengi
+  const bgColor = '#d35f33';       // Koyu turuncu arka plan
   const highlightColor = '#ffdb58'; // Sarı vurgulama
   const gridLineColor = '#a0522d'; // Grid çizgileri
   
   // Session ilerledikçe aktif hücre sayısını güncelle
   useEffect(() => {
-    // Bina yoksa, tüm grid aktif olsun (144/144)
-    if (activeBuildings.length === 0 && selectedBuildings.length === 0) {
-      setActiveCount(totalCells);
-      return;
-    }
-    
-    // Normal hesaplama - seçilen ve mevcut binalar piksellerden çıkarılır
-    const usedCells = activeBuildings.length + selectedBuildings.length; // Kullanılan piksel sayısı
-    // Zamanın ilerlemesine bağlı bir hesaplama yapmıyoruz, sadece kullanılan pikselleri çıkarıyoruz
+    // Kullanılan piksel sayısı
+    const usedCells = activeBuildings.length + selectedBuildings.length; 
     setActiveCount(Math.max(0, totalCells - usedCells));
   }, [totalCells, activeBuildings.length, selectedBuildings.length]);
   
@@ -189,7 +147,7 @@ export default function DuzOrangeGrid({
     }
   }, [buildingProgress, selectedBuildings]);
   
-  // Fare pozisyonundan hücre koordinatlarını hesapla - TAM DOĞRU VE KESİN TESPİT
+  // Fare pozisyonundan hücre koordinatlarını hesapla
   const getCellFromPosition = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
@@ -201,12 +159,11 @@ export default function DuzOrangeGrid({
     const y = clientY - rect.top;
     
     // İzometrik ızgarada tam kesin nokta hesaplama
-    // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama - en optimal konuma yerleştirildi
-        const centerX = canvas.width / 2 + (col - row) * cellSize / 2.1; // Optimal uzaklaştırma için 2.1 oranı
-        const centerY = canvas.height / 2 - 120 + (col + row) * cellSize / 4.2; // -100 -> -120 ile tam istenen yüksekliğe alındı
+        // İzometrik pozisyon hesaplama
+        const centerX = canvas.width / 2 + (col - row) * cellSize / 2.1;
+        const centerY = canvas.height / 2 - 120 + (col + row) * cellSize / 4.2;
         
         // Eşkenar dörtgen köşeleri
         const points = [
@@ -216,7 +173,7 @@ export default function DuzOrangeGrid({
           {x: centerX - cellSize/2, y: centerY}                // sol
         ];
         
-        // Noktanın eşkenar dörtgen içinde olup olmadığını kontrol et - çok daha doğru tespit
+        // Noktanın eşkenar dörtgen içinde olup olmadığını kontrol et
         if (isPointInPolygon(x, y, points)) {
           return {row, col};
         }
@@ -272,45 +229,15 @@ export default function DuzOrangeGrid({
     return inside;
   };
   
-  // İzometrik 3D bina çizim fonksiyonu
-  const drawIsometric3DBuilding = (
-    ctx: CanvasRenderingContext2D, 
-    x: number, 
-    y: number, 
-    buildingType: typeof buildingTypes[0],
-    progress: number = 1, 
-    isCompleted: boolean = true
-  ) => {
-    // Bina yüksekliği - tipe göre değişken
-    const height = cellSize * 0.8 * progress; // Yükseklik ilerledikçe artar
-    
-    // Bina boyutları - tipe göre değişken ölçüler
-    const width = cellSize * 0.7 * progress;
-    const depth = cellSize * 0.6 * progress;
-    
-    ctx.save();
-    
-    // Bina çizimi burada...
-    // Bu fonksiyon daha detaylı bir bina görselleştirmesi yapacak
-
-    ctx.restore();
-  };
-  
   // Canvas tıklama olayını işle
   const handleCanvasClick = (e: React.MouseEvent) => {
     const cell = getCellFromPosition(e.clientX, e.clientY);
     
     if (cell) {
       // Bina seçim modundaysa ve bir bina tipi seçildiyse
-      if (selectionMode && selectedBuildingType) {
-        onSelectBuilding(cell.row, cell.col, selectedBuildingType);
+      if (selectionMode) {
+        onSelectBuilding(cell.row, cell.col, "building-type");
         return;
-      }
-      
-      // Normal modda, binaya tıklanmışsa ve silme modu aktifse
-      const existingBuilding = activeBuildings.find(b => b.row === cell.row && b.col === cell.col);
-      if (existingBuilding) {
-        // Silme işlemi veya bilgi gösterme yapılabilir
       }
     }
   };
@@ -326,7 +253,7 @@ export default function DuzOrangeGrid({
     
     // Temizlik
     return () => clearInterval(interval);
-  }, [hoveredCell, hoveredBuilding, activeBuildings, buildingInProgress, activeCount, selectedBuildingType]);
+  }, [hoveredCell, hoveredBuilding, activeBuildings, activeCount]);
   
   // Canvas'a ızgara çiz 
   const drawGrid = () => {
@@ -353,33 +280,16 @@ export default function DuzOrangeGrid({
     // İnşa edilmiş yapılar katmanı (grid'in altına çiz)
     for (const building of activeBuildings) {
       const { centerX, centerY } = getIsoPosition(building.row, building.col);
-      const buildingType = buildingTypes.find(b => b.id === building.type);
       
-      if (buildingType) {
-        // Yapı gölgesi
-        ctx.fillStyle = 'rgba(0,0,0,0.2)';
-        ctx.beginPath();
-        ctx.ellipse(centerX, centerY + cellSize/4, cellSize/2, cellSize/4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Basit yapı çizimi
-        ctx.fillStyle = '#a0522d'; // Kahverengi
-        ctx.fillRect(centerX - cellSize/4, centerY - cellSize/2, cellSize/2, cellSize/2);
-      }
-    }
-    
-    // İnşaat halindeki yapı (varsa)
-    if (buildingInProgress) {
-      const { centerX, centerY } = getIsoPosition(buildingInProgress.row, buildingInProgress.col);
+      // Yapı gölgesi
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath();
+      ctx.ellipse(centerX, centerY + cellSize/4, cellSize/2, cellSize/4, 0, 0, Math.PI * 2);
+      ctx.fill();
       
-      // İnşaat görselleştirmesi
-      ctx.fillStyle = 'rgba(160,82,45,0.7)'; // Yarı saydam kahverengi
-      ctx.fillRect(
-        centerX - cellSize/4 * buildingInProgress.progress, 
-        centerY - cellSize/2 * buildingInProgress.progress, 
-        cellSize/2 * buildingInProgress.progress, 
-        cellSize/2 * buildingInProgress.progress
-      );
+      // Basit yapı çizimi
+      ctx.fillStyle = '#a0522d'; // Kahverengi
+      ctx.fillRect(centerX - cellSize/4, centerY - cellSize/2, cellSize/2, cellSize/2);
     }
     
     // İzometrik ızgara çiz
@@ -389,14 +299,13 @@ export default function DuzOrangeGrid({
         const isActive = index < activeCount;
         const isHovered = hoveredCell && hoveredCell.row === row && hoveredCell.col === col;
         const isOccupied = activeBuildings.some(b => b.row === row && b.col === col);
-        const isInProgress = buildingInProgress && buildingInProgress.row === row && buildingInProgress.col === col;
         
         // İzometrik pozisyon
         const { centerX, centerY } = getIsoPosition(row, col);
         
         // Eğer hücrede yapı yoksa ve aktif ise çiz
-        if (!isOccupied && !isInProgress) {
-          ctx.fillStyle = isHovered ? (selectedBuildingType ? 'rgba(255,240,170,0.8)' : highlightColor) : baseColor;
+        if (!isOccupied) {
+          ctx.fillStyle = isHovered ? highlightColor : baseColor;
           
           // Karenin köşeleri (eşkenar dörtgen)
           ctx.beginPath();
@@ -415,7 +324,7 @@ export default function DuzOrangeGrid({
           ctx.globalAlpha = 1.0;
           
           // Bina seçiliyse ve fare hücre üzerindeyse, inşaat nişanı göster
-          if (selectedBuildingType && isHovered) {
+          if (selectionMode && isHovered) {
             // + işareti
             ctx.strokeStyle = 'rgba(50,180,50,0.8)';
             ctx.lineWidth = 2;
