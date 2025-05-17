@@ -87,11 +87,20 @@ export default function FocusMode() {
     const dx = clientX - centerX;
     const dy = clientY - centerY;
     
-    // Açıyı hesapla (radyan cinsinden)
+    // Açıyı hesapla (radyan cinsinden) - tam olarak saat 12 pozisyonundan başlayacak şekilde
     let angle = Math.atan2(dy, dx);
     
     // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
+    
+    // Tam saat 12 hizasında (y = -1, x = 0, açı = 270 derece = 3π/2 radyan) olup olmadığını kontrol et
+    // 12 pozisyonunda (3π/2) açı 0 dakika olacak, 6 pozisyonu (π/2) 180 dakika olacak
+    const is12Position = (Math.abs(dy) > 10 && dy < 0 && Math.abs(dx) < 10);
+    if (is12Position) {
+      // Saat 12 pozisyonunda sabit tut
+      angle = 3 * Math.PI / 2; // 270 derece
+      setCustomDuration(5); // 5 dakika
+    }
     
     // Açı farkı hesapla - bu yön kontrolü için kullanılacak
     if (isDragging) {
@@ -506,10 +515,10 @@ export default function FocusMode() {
                           onMouseDown={!isTimerActive && !selectionMode ? handleTimerHandleMouseDown : undefined}
                         ></div>
                         
-                        {/* İlerleme halkası - conic-gradient ve SVG circle birlikte, saat 12'den başlayan */}
+                        {/* İlerleme halkası - conic-gradient, tam olarak saat 12 pozisyonundan başlayan */}
                         {!isTimerActive && !selectionMode && (
                           <div className="absolute inset-0 overflow-hidden z-10">
-                            {/* Conic-gradient ilerleme halkası */}
+                            {/* Conic-gradient ilerleme halkası - saat 12'den başlayan */}
                             <div 
                               className="absolute inset-0 rounded-full" 
                               style={{
@@ -517,22 +526,6 @@ export default function FocusMode() {
                                 transform: 'rotate(-90deg)'
                               }}
                             ></div>
-                            
-                            {/* SVG Circle ilerleme halkası */}
-                            <svg className="w-full h-full absolute inset-0" viewBox="0 0 100 100">
-                              <circle
-                                cx="50"
-                                cy="50"
-                                r="47"
-                                fill="none"
-                                stroke="#84cc16"
-                                strokeWidth="6"
-                                strokeDasharray={`${((customDuration - 5) / 175) * 295} 295`}
-                                strokeDashoffset="0"
-                                strokeLinecap="butt"
-                                transform="rotate(-90, 50, 50)"
-                              />
-                            </svg>
                           </div>
                         )}
                         
