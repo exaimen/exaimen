@@ -73,8 +73,11 @@ export default function FocusMode() {
   const handleTimerDrag = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDragging) return;
     
-    const rect = e.currentTarget.getBoundingClientRect();
-    updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+    // requestAnimationFrame ile daha akıcı animasyon sağla
+    requestAnimationFrame(() => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+    });
   };
   
   // Fare pozisyonundan süreyi güncelle - sadece tek yönde ilerleyecek şekilde
@@ -102,13 +105,17 @@ export default function FocusMode() {
       setCustomDuration(5); // 5 dakika
     }
     
-    // Eğer 180 dakikaya ulaştıysa ve sağa doğru hareket etmeye çalışıyorsa izin verme
+    // 180. dakikaya gelince oradan kitlensin, sadece geriye doğru hareket edebilsin
     // Saat 6 pozisyonu kontrol - 180 dakika limiti
-    if (customDuration >= 179) {
-      // Saat 6 pozisyonunda (π/2) hareketi sınırla - sadece sol tarafa izin ver
+    if (customDuration >= 175) {
+      // 180 dakikaya ulaştığında veya yaklaştığında
       if (angle < Math.PI && angle > 0) {
+        // Saat 6 pozisyonunda (π/2) sabitle - kilit nokta
         angle = Math.PI / 2; // 90 derece - saat 6 konumu
         setCustomDuration(180); // 180 dakika sabit
+        
+        // Saat 6'dan sağa doğru hareket engellendi, sadece sola (geriye) hareket edebilir
+        // Bu sayede 180 dakikada tam kilitlenme olur
       }
     }
     
@@ -198,7 +205,7 @@ export default function FocusMode() {
     document.addEventListener("mouseup", handleGlobalMouseUp);
   };
   
-  // Global fare hareketi (sürükleme sırasında)
+  // Global fare hareketi (sürükleme sırasında) - akıcı animasyon için optimize edildi
   const handleGlobalMouseMove = (e: MouseEvent) => {
     if (!isDragging) return;
     
@@ -206,8 +213,11 @@ export default function FocusMode() {
     const timerEl = document.querySelector(".timer-dial") as HTMLElement;
     if (!timerEl) return;
     
-    const rect = timerEl.getBoundingClientRect();
-    updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+    // requestAnimationFrame ile daha akıcı animasyon sağla
+    requestAnimationFrame(() => {
+      const rect = timerEl.getBoundingClientRect();
+      updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+    });
   };
   
   // Global fare bırakma olayı
@@ -581,17 +591,17 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - daireye daha yakın */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - daha da daireye yakın */}
                         {!isTimerActive && !selectionMode && (
                           <div 
                             className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-md cursor-grab flex items-center justify-center z-20"
                             style={{
                               left: '50%',
                               top: '0%',
-                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-124px) translateX(-50%)`,
+                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-122px) translateX(-50%)`,
                               transformOrigin: 'center bottom',
                               boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
-                              transition: 'transform 0.05s ease-out'
+                              transition: 'transform 0.1s ease-out'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
