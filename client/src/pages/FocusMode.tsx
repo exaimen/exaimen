@@ -102,6 +102,16 @@ export default function FocusMode() {
       setCustomDuration(5); // 5 dakika
     }
     
+    // Eğer 180 dakikaya ulaştıysa ve sağa doğru hareket etmeye çalışıyorsa izin verme
+    // Saat 6 pozisyonu kontrol - 180 dakika limiti
+    if (customDuration >= 179) {
+      // Saat 6 pozisyonunda (π/2) hareketi sınırla - sadece sol tarafa izin ver
+      if (angle < Math.PI && angle > 0) {
+        angle = Math.PI / 2; // 90 derece - saat 6 konumu
+        setCustomDuration(180); // 180 dakika sabit
+      }
+    }
+    
     // Açı farkı hesapla - bu yön kontrolü için kullanılacak
     if (isDragging) {
       // Önceki açı ile şu anki açı arasındaki fark
@@ -571,16 +581,17 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - tam saat 12 hizasında */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - daireye daha yakın */}
                         {!isTimerActive && !selectionMode && (
                           <div 
                             className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-md cursor-grab flex items-center justify-center z-20"
                             style={{
                               left: '50%',
                               top: '0%',
-                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-128px) translateX(-50%)`,
+                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-124px) translateX(-50%)`,
                               transformOrigin: 'center bottom',
-                              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)'
+                              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
+                              transition: 'transform 0.05s ease-out'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
