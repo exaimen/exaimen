@@ -51,7 +51,7 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     depth?: number;
   }> = [];
   
-  // Fare koordinatlarını piksel koordinatlarına dönüştür
+  // Fare koordinatlarını piksel koordinatlarına dönüştür - daha doğru bir yöntem
   const pixelFromMouseCoords = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
@@ -60,42 +60,36 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     const x = clientX - rect.left;
     const y = clientY - rect.top;
     
-    // İzometrik dönüşüm tersine çevrilerek piksel bulunur
-    // İzometrik dönüşümü tersine çevirmek karmaşıktır, bu yüzden her pikseli kontrol ediyoruz
+    // İzometrik dönüşümün tersini alma formülü
+    // İzometrik (x,y) --> Kartezyen (grid_x, grid_y)
+    // grid_x = (2 * iso_y + iso_x) / 2
+    // grid_y = (2 * iso_y - iso_x) / 2
     
-    // Tüm pikselleri z-sıralamaya göre tersten kontrol et (üsttekiler önce)
-    // Bu, farenin üzerindeki en üstteki pikseli seçmemizi sağlar
-    let allPixels = [];
+    // Canvas'ın ortası için ofset değerleri
+    const offsetX = 400; // Canvas genişliğinin yarısı
+    const offsetY = 150; // Y için ofset
     
-    // Tüm pikselleri oluştur ve depola
-    for (let y = 0; y < GRID_HEIGHT; y++) {
-      for (let x = 0; x < GRID_WIDTH; x++) {
-        allPixels.push({ x, y });
-      }
+    // Fare pozisyonunu kanvasın ortasına göre ayarla
+    const relX = x - offsetX;
+    const relY = y - offsetY;
+    
+    // İzometrik dönüşümün tersi (yaklaşık bir hesaplama)
+    // Burada sabit değerleri kullanıyoruz: TILE_WIDTH = 32, TILE_HEIGHT = 16
+    // Ve payda değerini 32 olarak belirledik (2 * tile_width)
+    const tileX = Math.floor((relY * 2 + relX) / 32);
+    const tileY = Math.floor((relY * 2 - relX) / 32);
+    
+    // Grid sınırları içinde mi kontrol et
+    if (tileX >= 0 && tileX < GRID_WIDTH && tileY >= 0 && tileY < GRID_HEIGHT) {
+      return { x: tileX, y: tileY };
     }
     
-    // Z-sıralamaya göre ters sırala (üsttekiler önce)
-    allPixels.sort((a, b) => (b.x + b.y) - (a.x + a.y));
+    // En yakın piksel hesabı
+    // Eğer fare grid dışındaysa, en yakın piksel koordinatlarını hesapla
+    const closestX = Math.max(0, Math.min(GRID_WIDTH - 1, tileX));
+    const closestY = Math.max(0, Math.min(GRID_HEIGHT - 1, tileY));
     
-    // Üstten başlayarak kontrol et
-    for (const pixel of allPixels) {
-      const iso = toIso(pixel.x, pixel.y);
-      
-      // Piksel köşelerini hesapla (izometrik dörtgen için genişletilmiş tıklama alanı)
-      const corners = [
-        { x: iso.x, y: iso.y - 10 },              // Üst (biraz genişletildi)
-        { x: iso.x + 20, y: iso.y + 10 },         // Sağ (genişletildi)
-        { x: iso.x, y: iso.y + 20 },             // Alt (genişletildi)
-        { x: iso.x - 20, y: iso.y + 10 }          // Sol (genişletildi)
-      ];
-      
-      // Nokta dörtgen içinde mi kontrolü (ray-casting)
-      if (isPointInPolygon(x, y, corners)) {
-        return { x: pixel.x, y: pixel.y };
-      }
-    }
-    
-    return null;
+    return { x: closestX, y: closestY };
   };
   
   // Bir noktanın poligon içinde olup olmadığını kontrol et
