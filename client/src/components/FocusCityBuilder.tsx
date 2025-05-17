@@ -1,66 +1,157 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Props {
   sessionTime: number;
   isCompleted: boolean;
 }
 
-// Kızıl/çorak İlk Çağ toprağı için renk paletleri
-const COLORS = {
-  // Ana renkler - toprak ve kaya tonları
-  soil: {
-    primary: '#8B4513',   // SaddleBrown - temel toprak rengi
-    dark: '#5E2605',      // Koyu kahverengi
-    light: '#A0522D',     // Sienna - açık toprak rengi
-    highlight: '#CD853F', // Peru - vurgulu toprak
-    shadow: '#3B1E08'     // Çok koyu kahverengi
+// Tarih çağları ve dönemler
+const AGES = [
+  {
+    id: "ancient",
+    name: "İlk Çağ",
+    color: "#A0522D",
+    periods: [
+      { 
+        id: "genesis", 
+        name: "İnsanlığın Doğuşu", 
+        color: "#8B4513", 
+        groundBaseColor: "#E25822", 
+        groundAccentColor: "#B7410E", 
+        skyColor: "#FFAA33"
+      },
+      { 
+        id: "stone", 
+        name: "Taş Devri", 
+        color: "#8B5A2B", 
+        groundBaseColor: "#A0522D", 
+        groundAccentColor: "#5E2605", 
+        skyColor: "#87CEEB" 
+      },
+      { 
+        id: "copper", 
+        name: "Bakır Çağı", 
+        color: "#B87333", 
+        groundBaseColor: "#CD853F", 
+        groundAccentColor: "#8B5A2B", 
+        skyColor: "#87CEFA" 
+      },
+      { 
+        id: "bronze", 
+        name: "Tunç Çağı", 
+        color: "#CD7F32", 
+        groundBaseColor: "#DEB887", 
+        groundAccentColor: "#A0522D", 
+        skyColor: "#6495ED" 
+      },
+      { 
+        id: "iron", 
+        name: "Demir Çağı", 
+        color: "#708090", 
+        groundBaseColor: "#D2B48C", 
+        groundAccentColor: "#8B4513", 
+        skyColor: "#4682B4" 
+      }
+    ]
   },
-  
-  // Taş ve kaya tonları
-  rock: {
-    primary: '#696969',   // DimGray - temel kaya rengi
-    dark: '#474747',      // Koyu gri
-    light: '#808080',     // Gray - açık kaya
-    highlight: '#A9A9A9', // DarkGray - vurgulu kaya
-    shadow: '#2F2F2F'     // Çok koyu gri
+  {
+    id: "medieval",
+    name: "Orta Çağ",
+    color: "#4B0082",
+    periods: [
+      { 
+        id: "early", 
+        name: "Erken Orta Çağ", 
+        color: "#483D8B", 
+        groundBaseColor: "#8FBC8F", 
+        groundAccentColor: "#556B2F", 
+        skyColor: "#4169E1" 
+      },
+      { 
+        id: "high", 
+        name: "Yüksek Orta Çağ", 
+        color: "#6A5ACD", 
+        groundBaseColor: "#3CB371", 
+        groundAccentColor: "#2E8B57", 
+        skyColor: "#0000CD" 
+      },
+      { 
+        id: "late", 
+        name: "Geç Orta Çağ", 
+        color: "#7B68EE", 
+        groundBaseColor: "#2E8B57", 
+        groundAccentColor: "#006400", 
+        skyColor: "#000080" 
+      },
+      { 
+        id: "renaissance", 
+        name: "Rönesans", 
+        color: "#40E0D0", 
+        groundBaseColor: "#66CDAA", 
+        groundAccentColor: "#2E8B57", 
+        skyColor: "#4682B4" 
+      },
+      { 
+        id: "discovery", 
+        name: "Keşifler Çağı", 
+        color: "#48D1CC", 
+        groundBaseColor: "#20B2AA", 
+        groundAccentColor: "#008080", 
+        skyColor: "#1E90FF" 
+      }
+    ]
   },
-  
-  // Mağara ve çukur tonları
-  cave: {
-    primary: '#382218',   // Çok koyu kahverengi
-    dark: '#1C110C',      // Neredeyse siyah
-    entrance: '#000000',  // Siyah - mağara girişi
-    surroundings: '#4E2D1A' // Mağara çevresi
-  },
-  
-  // İlk Çağ'a özgü bitki örtüsü - nadir yeşillik
-  vegetation: {
-    primary: '#556B2F',   // DarkOliveGreen - temel bitki rengi
-    dark: '#3A4D1F',      // Koyu yeşil
-    light: '#6B8E23',     // OliveDrab - açık bitki
-    highlight: '#7CFC00', // LawnGreen - vurgulu bitki
-    shadow: '#293019'     // Çok koyu yeşil
-  },
-  
-  // Su - nadir su kaynakları
-  water: {
-    primary: '#4682B4',   // SteelBlue - temel su rengi
-    dark: '#27506B',      // Koyu mavi
-    light: '#87CEEB',     // SkyBlue - açık su
-    highlight: '#B0E0E6', // PowderBlue - vurgulu su
-    shadow: '#173B54'     // Çok koyu mavi
-  },
-  
-  // Kızıl tonlar - çorak toprak
-  redSoil: {
-    primary: '#8B3A2A',   // Çorak ana toprak
-    dark: '#5E2719',      // Koyu kızıl
-    light: '#A04035',     // Açık kızıl toprak
-    highlight: '#CD5C5C', // IndianRed - vurgulu kızıl
-    shadow: '#3B1A15'     // Çok koyu kızıl
+  {
+    id: "modern",
+    name: "Yeni Çağ",
+    color: "#008080",
+    periods: [
+      { 
+        id: "industrial", 
+        name: "Sanayi Devrimi", 
+        color: "#20B2AA", 
+        groundBaseColor: "#2F4F4F", 
+        groundAccentColor: "#696969", 
+        skyColor: "#708090" 
+      },
+      { 
+        id: "technological", 
+        name: "Teknoloji Çağı", 
+        color: "#00CED1", 
+        groundBaseColor: "#696969", 
+        groundAccentColor: "#2F4F4F", 
+        skyColor: "#4682B4" 
+      },
+      { 
+        id: "information", 
+        name: "Bilgi Çağı", 
+        color: "#00BFFF", 
+        groundBaseColor: "#778899", 
+        groundAccentColor: "#708090", 
+        skyColor: "#1E90FF" 
+      },
+      { 
+        id: "space", 
+        name: "Uzay Çağı", 
+        color: "#6495ED", 
+        groundBaseColor: "#A9A9A9", 
+        groundAccentColor: "#696969", 
+        skyColor: "#483D8B" 
+      },
+      { 
+        id: "future", 
+        name: "Gelecek", 
+        color: "#1E90FF", 
+        groundBaseColor: "#808080", 
+        groundAccentColor: "#696969", 
+        skyColor: "#191970" 
+      }
+    ]
   }
-};
+];
 
 // İzometrik görünüm için ayarlar
 const TILE_WIDTH = 12;  // Tek karonun genişliği
@@ -69,9 +160,103 @@ const ISO_TILE_WIDTH = 24;  // İzometrik karonun genişliği
 const ISO_TILE_HEIGHT = 12; // İzometrik karonun yüksekliği
 
 // Tam olarak 1269 piksel için grid boyutunu hesaplama
-// Yaklaşık 36x36 = 1296 piksel (1269'a en yakın değer)
+// 36x36 = 1296 piksel (1269'a en yakın değer)
 const GRID_WIDTH = 36;
 const GRID_HEIGHT = 36;
+
+// Her çağ ve dönem için zemin renk paletleri
+const getColors = (period) => {
+  // Temel renkler (İlk çağ-İnsanlığın Doğuşu dönemi için)
+  const defaultColors = {
+    // Ana renkler - toprak ve kaya tonları
+    soil: {
+      primary: '#A05339',   // Kızıl toprak ana renk
+      dark: '#6E3C28',      // Koyu kızıl
+      light: '#BC6D4F',     // Açık kızıl toprak
+      highlight: '#D27D5F', // Vurgulu kızıl toprak
+      shadow: '#4C2A1C'     // Çok koyu kızıl
+    },
+    
+    // Taş ve kaya tonları
+    rock: {
+      primary: '#696969',   // DimGray - temel kaya rengi
+      dark: '#474747',      // Koyu gri
+      light: '#808080',     // Gray - açık kaya
+      highlight: '#A9A9A9', // DarkGray - vurgulu kaya
+      shadow: '#2F2F2F'     // Çok koyu gri
+    },
+    
+    // Mağara ve çukur tonları
+    cave: {
+      primary: '#382218',   // Çok koyu kahverengi
+      dark: '#1C110C',      // Neredeyse siyah
+      entrance: '#000000',  // Siyah - mağara girişi
+      surroundings: '#4E2D1A' // Mağara çevresi
+    },
+    
+    // İlk Çağ'a özgü bitki örtüsü - nadir yeşillik
+    vegetation: {
+      primary: '#556B2F',   // DarkOliveGreen - temel bitki rengi
+      dark: '#3A4D1F',      // Koyu yeşil
+      light: '#6B8E23',     // OliveDrab - açık bitki
+      highlight: '#7CFC00', // LawnGreen - vurgulu bitki
+      shadow: '#293019'     // Çok koyu yeşil
+    },
+    
+    // Su - nadir su kaynakları
+    water: {
+      primary: '#4682B4',   // SteelBlue - temel su rengi
+      dark: '#27506B',      // Koyu mavi
+      light: '#87CEEB',     // SkyBlue - açık su
+      highlight: '#B0E0E6', // PowderBlue - vurgulu su
+      shadow: '#173B54'     // Çok koyu mavi
+    }
+  };
+
+  // Belirli bir dönem için renk paleti
+  if (period) {
+    // Döneme özgü toprak renkleri ata
+    defaultColors.soil = {
+      primary: period.groundBaseColor,
+      dark: period.groundAccentColor,
+      light: lightColor(period.groundBaseColor, 20),
+      highlight: lightColor(period.groundBaseColor, 40),
+      shadow: darkColor(period.groundAccentColor, 20)
+    };
+  }
+  
+  return defaultColors;
+};
+
+// Bir rengi belirli bir miktar aydınlatma
+const lightColor = (hexColor, percent) => {
+  const r = parseInt(hexColor.slice(1, 3), 16);
+  const g = parseInt(hexColor.slice(3, 5), 16);
+  const b = parseInt(hexColor.slice(5, 7), 16);
+  
+  const lightenAmount = Math.floor(255 * (percent / 100));
+  
+  const newR = Math.min(r + lightenAmount, 255);
+  const newG = Math.min(g + lightenAmount, 255);
+  const newB = Math.min(b + lightenAmount, 255);
+  
+  return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+};
+
+// Bir rengi belirli bir miktar koyulaştırma
+const darkColor = (hexColor, percent) => {
+  const r = parseInt(hexColor.slice(1, 3), 16);
+  const g = parseInt(hexColor.slice(3, 5), 16);
+  const b = parseInt(hexColor.slice(5, 7), 16);
+  
+  const darkenAmount = Math.floor(255 * (percent / 100));
+  
+  const newR = Math.max(r - darkenAmount, 0);
+  const newG = Math.max(g - darkenAmount, 0);
+  const newB = Math.max(b - darkenAmount, 0);
+  
+  return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+};
 
 // İzometrik koordinatlara dönüştürme fonksiyonu
 const toIsometric = (x: number, y: number, z: number = 0): { isoX: number, isoY: number } => {
@@ -230,8 +415,8 @@ const generateTerrainTypeMap = (heightMap: number[][]): string[][] => {
         } else if (isRockArea) {
           type = 'rock';
         } else {
-          // Biraz rastgelelik ekle - çorak/kızıl toprak karışımı
-          type = Math.random() > 0.6 ? 'redSoil' : 'soil';
+          // Sadece toprak olarak belirle - daha doğal görünüm için
+          type = 'soil';
         }
       }
       
@@ -301,15 +486,75 @@ const PRIMITIVE_STRUCTURES = [
   { type: 'settlement', name: 'Küçük Yerleşim', minTime: 1800 }
 ];
 
+// Belirli bir çağ ve dönemdeki ilerlemeyi hesapla
+const calculateProgress = (
+  sessionTime: number,
+  currentAgeIndex: number, 
+  currentPeriodIndex: number
+): {
+  ageProgress: number, 
+  periodProgress: number, 
+  shouldAdvance: boolean
+} => {
+  // Sabit değerler
+  const SECONDS_PER_PERIOD = 3600; // 1 saat = 1 dönem
+  
+  // Toplam sürenin kaç dönem ettiğini hesapla
+  const totalPeriods = Math.floor(sessionTime / SECONDS_PER_PERIOD);
+  
+  // Şu anki dönemdeki ilerleme
+  const currentPeriodTime = sessionTime % SECONDS_PER_PERIOD;
+  const periodProgress = currentPeriodTime / SECONDS_PER_PERIOD;
+  
+  // Şu anki çağdaki ilerleme
+  let ageProgress = 0;
+  let shouldAdvance = false;
+  
+  // Şu anki çağdaki toplam dönem sayısı
+  const currentAgePeriodsCount = AGES[currentAgeIndex].periods.length;
+  
+  // Çağdaki ilerleme
+  ageProgress = (currentPeriodIndex + periodProgress) / currentAgePeriodsCount;
+  
+  // Dönem ilerlemesi tamamlandı mı?
+  if (periodProgress >= 0.99) {
+    shouldAdvance = true;
+  }
+  
+  return { ageProgress, periodProgress, shouldAdvance };
+};
+
 const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
-  const [terrainGrid, setTerrainGrid] = useState([]);
+  const [currentAgeIndex, setCurrentAgeIndex] = useState(0);
+  const [currentPeriodIndex, setCurrentPeriodIndex] = useState(0);
+  const [terrainGrid, setTerrainGrid] = useState<any[]>([]);
   const [viewOffset, setViewOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [hoveredPixel, setHoveredPixel] = useState(null);
-  const [structures, setStructures] = useState([]);
+  const [hoveredPixel, setHoveredPixel] = useState<any>(null);
+  const [structures, setStructures] = useState<any[]>([]);
+  const [groundPlane, setGroundPlane] = useState({ width: 1000, height: 600 });
   
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  // Geçerli çağ ve dönem
+  const currentAge = AGES[currentAgeIndex];
+  const currentPeriod = currentAge.periods[currentPeriodIndex];
+
+  // Dönem ilerleme durumunu kontrol et
+  useEffect(() => {
+    const { shouldAdvance } = calculateProgress(sessionTime, currentAgeIndex, currentPeriodIndex);
+    
+    if (shouldAdvance) {
+      // Sonraki döneme geç
+      if (currentPeriodIndex < currentAge.periods.length - 1) {
+        setCurrentPeriodIndex(currentPeriodIndex + 1);
+      } else if (currentAgeIndex < AGES.length - 1) {
+        setCurrentAgeIndex(currentAgeIndex + 1);
+        setCurrentPeriodIndex(0);
+      }
+    }
+  }, [sessionTime]);
   
   // Arazi ve yapıları oluştur
   useEffect(() => {
@@ -337,7 +582,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
       
       // Her yapı tipinden bir tane yerleştir
       availableStructures.forEach(structure => {
-        // İyi bir yerleşim yeri bul (düz arazi, su kenarı, bitki yakını vb.)
+        // İyi bir yerleşim yeri bul
         const goodLocations = newGrid.filter(pixel => {
           // Düz arazi olsun (yükseklik 0 veya 1)
           const goodHeight = pixel.height >= 0 && pixel.height <= 1;
@@ -363,8 +608,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
           }
           
           // Diğer durumlarda genel koşullara bak
-          return goodHeight && pixel.active && 
-            (pixel.type === 'soil' || pixel.type === 'redSoil');
+          return goodHeight && pixel.active && pixel.type === 'soil';
         });
         
         if (goodLocations.length > 0) {
@@ -390,15 +634,34 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     }
     
     setStructures(newStructures);
-  }, [sessionTime]);
+  }, [sessionTime, currentPeriodIndex]);
+  
+  // Çağ/Dönem Değiştirme İşlevleri
+  const nextPeriod = () => {
+    if (currentPeriodIndex < currentAge.periods.length - 1) {
+      setCurrentPeriodIndex(currentPeriodIndex + 1);
+    } else if (currentAgeIndex < AGES.length - 1) {
+      setCurrentAgeIndex(currentAgeIndex + 1);
+      setCurrentPeriodIndex(0);
+    }
+  };
+  
+  const prevPeriod = () => {
+    if (currentPeriodIndex > 0) {
+      setCurrentPeriodIndex(currentPeriodIndex - 1);
+    } else if (currentAgeIndex > 0) {
+      setCurrentAgeIndex(currentAgeIndex - 1);
+      setCurrentPeriodIndex(AGES[currentAgeIndex - 1].periods.length - 1);
+    }
+  };
   
   // Fare olayları için işleyiciler
-  const handleMouseDown = (e) => {
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     setIsDragging(true);
     setDragStart({ x: e.clientX, y: e.clientY });
   };
   
-  const handleMouseMove = (e) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isDragging) {
       const deltaX = e.clientX - dragStart.x;
       const deltaY = e.clientY - dragStart.y;
@@ -416,40 +679,12 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     setIsDragging(false);
   };
   
-  // İzometrik piksel render için stil fonksiyonu
-  const getPixelStyle = (pixel) => {
-    // Arazi tipine göre renk belirle
-    const colorSet = COLORS[pixel.type] || COLORS.soil;
-    
-    // Piksel aktif mi?
-    const isActive = pixel.active;
-    
-    // Z-index hesapla (render sırası için önemli)
-    const zIndex = pixel.x + pixel.y + 100; // 100 tabanı yapılara göre daha altta olması için
-    
-    // Üst yüzey için renk
-    const topColor = isActive ? colorSet.highlight : colorSet.primary;
-    
-    // Sol ve sağ yan yüzeyler için renkler
-    const leftColor = isActive ? colorSet.light : colorSet.dark;
-    const rightColor = isActive ? colorSet.primary : colorSet.shadow;
-    
-    return {
-      position: 'absolute',
-      left: `calc(50% + ${pixel.isometric.isoX + viewOffset.x}px)`,
-      top: `calc(50% + ${pixel.isometric.isoY + viewOffset.y}px)`,
-      width: `${ISO_TILE_WIDTH}px`,
-      height: `${ISO_TILE_HEIGHT}px`,
-      transform: 'translate(-50%, -50%)',
-      zIndex,
-      cursor: 'pointer',
-      transition: 'all 0.2s',
-    };
-  };
-  
   // İzometrik küp çizim fonksiyonu
-  const renderIsometricCube = (pixel) => {
+  const renderIsometricCube = (pixel: any) => {
     const { isometric, type, height, active } = pixel;
+    
+    // Kullanılan renk paleti dönem renkleri ile uyumlu olmalı
+    const COLORS = getColors(currentPeriod);
     
     // Renk seti
     const colorSet = COLORS[type] || COLORS.soil;
@@ -586,7 +821,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
   };
   
   // İlkel yapıları render et
-  const renderStructure = (structure) => {
+  const renderStructure = (structure: any) => {
     const { type, x, y, height } = structure;
     const isometric = toIsometric(x, y, height);
     
@@ -594,8 +829,8 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     const zIndex = x + y + 500;
     
     // Yapı stillerini belirle
-    let structureStyle = {};
-    let structureInnerStyle = null;
+    let structureStyle: React.CSSProperties = {};
+    let structureInnerStyle: React.CSSProperties | null = null;
     
     switch (type) {
       case 'cave_dwelling':
@@ -660,17 +895,6 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
           backgroundColor: '#8B5A2B',
           clipPath: 'polygon(0% 30%, 100% 30%, 100% 100%, 0% 100%)',
           position: 'absolute'
-        };
-        // İkinci iç stil - çatı
-        const roofStyle = {
-          width: '120%',
-          height: '40%',
-          bottom: '60%',
-          left: '-10%',
-          backgroundColor: '#5E2605',
-          clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-          position: 'absolute',
-          zIndex: 1
         };
         break;
         
@@ -868,23 +1092,136 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     );
   };
 
+  // Zemini oluştur (boşlukta asılı kalmış görünümü engellemek için)
+  const renderGroundPlane = () => {
+    const { width, height } = groundPlane;
+    const COLORS = getColors(currentPeriod);
+    
+    // İzometrik düzlemin köşelerini hesapla
+    const topCorner = { x: 0, y: -height / 2 };
+    const rightCorner = { x: width / 2, y: 0 };
+    const bottomCorner = { x: 0, y: height / 2 };
+    const leftCorner = { x: -width / 2, y: 0 };
+    
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          left: `calc(50% + ${viewOffset.x}px)`,
+          top: `calc(50% + ${viewOffset.y}px)`,
+          width: `${width}px`,
+          height: `${height}px`,
+          transform: 'translate(-50%, -50%) rotateX(60deg)',
+          backgroundColor: COLORS.soil.shadow,
+          borderRadius: '50%',
+          opacity: 0.6,
+          zIndex: 0,
+          boxShadow: 'inset 0 0 100px rgba(0, 0, 0, 0.5)'
+        }}
+      />
+    );
+  };
+  
+  // Çağların görsel temsili için kaydırıcı
+  const renderAgeProgressBar = () => {
+    const { ageProgress, periodProgress } = calculateProgress(
+      sessionTime, 
+      currentAgeIndex, 
+      currentPeriodIndex
+    );
+    
+    return (
+      <div className="absolute top-2 right-2 w-48 bg-black/70 text-white p-2 rounded text-xs">
+        <div className="font-semibold mb-1">
+          {currentAge.name} - {currentPeriod.name}
+        </div>
+        
+        {/* Dönem ilerleme çubuğu */}
+        <div className="flex items-center mb-1.5">
+          <div className="flex-1 h-2 bg-gray-800 rounded overflow-hidden">
+            <div 
+              className="h-full transition-all duration-500 ease-out"
+              style={{ 
+                width: `${periodProgress * 100}%`,
+                backgroundColor: currentPeriod.color 
+              }}
+            ></div>
+          </div>
+          <div className="ml-2 whitespace-nowrap">
+            {Math.floor(periodProgress * 100)}%
+          </div>
+        </div>
+        
+        {/* Çağ ilerleme çubuğu */}
+        <div className="flex items-center">
+          <div className="flex-1 h-2 bg-gray-800 rounded overflow-hidden">
+            <div 
+              className="h-full transition-all duration-500 ease-out"
+              style={{ 
+                width: `${ageProgress * 100}%`,
+                backgroundColor: currentAge.color
+              }}
+            ></div>
+          </div>
+          <div className="ml-2 whitespace-nowrap">
+            {Math.floor(ageProgress * 100)}%
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Card className="mt-4 border-none shadow-none overflow-hidden">
       <CardContent className="p-0">
         <div className="flex flex-col space-y-2">
+          {/* Çağ ve Dönem Seçicisi */}
+          <div className="flex items-center justify-between px-4 py-2">
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={prevPeriod}
+              disabled={currentAgeIndex === 0 && currentPeriodIndex === 0}
+            >
+              <ChevronLeft className="h-4 w-4 mr-1" /> Önceki Dönem
+            </Button>
+            
+            <div className="text-center">
+              <h2 className="text-xl font-bold">{currentAge.name} - {currentPeriod.name}</h2>
+              <p className="text-sm text-muted-foreground">
+                Tamamlanan Süre: {Math.floor(sessionTime / 60)} dakika {sessionTime % 60} saniye
+              </p>
+            </div>
+            
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={nextPeriod}
+              disabled={
+                currentAgeIndex === AGES.length - 1 && 
+                currentPeriodIndex === AGES[currentAgeIndex].periods.length - 1
+              }
+            >
+              Sonraki Dönem <ChevronRight className="h-4 w-4 ml-1" />
+            </Button>
+          </div>
+          
           {/* İzometrik Dünya Alanı */}
           <div
             ref={containerRef}
             className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),600px)] cursor-grab"
             style={{
-              backgroundColor: '#87CEEB', // Açık mavi gökyüzü
-              backgroundImage: 'linear-gradient(to bottom, #4B6CB7 0%, #87CEEB 100%)'
+              backgroundColor: currentPeriod.skyColor,
+              backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)'
             }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
           >
+            {/* Zemin düzlemi - boşlukta asılı kalmış görünümünü engelle */}
+            {renderGroundPlane()}
+            
             {/* İzometrik Grid */}
             <div 
               className="absolute inset-0"
@@ -935,19 +1272,13 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               </div>
             )}
             
-            {/* Bilgi paneli */}
-            <div className="absolute top-2 left-2 bg-black/50 text-white p-2 rounded text-sm">
-              <div className="font-bold">İlk Çağ</div>
-              <div className="text-xs">
-                Süre: {Math.floor(sessionTime / 60)} dk {sessionTime % 60} sn
-                <br />
-                Aktif Hücre: {Math.floor(sessionTime / 3)} / 1269
-              </div>
-            </div>
+            {/* Çağ ilerleme durumu */}
+            {renderAgeProgressBar()}
             
             {/* Yardımcı bilgi */}
-            <div className="absolute bottom-2 right-2 bg-black/50 text-white p-1 rounded text-xs">
-              Sürükle: Haritada Gezin | {structures.length > 0 ? `${structures.length} yapı bulunuyor` : 'Henüz yapı yok'}
+            <div className="absolute bottom-2 left-2 bg-black/50 text-white p-1 rounded text-xs">
+              Sürükle: Haritada Gezin | {Math.floor(sessionTime / 3)} / 1296 piksel aktif
+              {structures.length > 0 && ` | ${structures.length} yapı bulunuyor`}
             </div>
           </div>
         </div>
