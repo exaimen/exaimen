@@ -13,8 +13,8 @@ import MobileNavigation from "@/components/MobileNavigation";
 export default function FocusMode() {
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
-  const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 1 saat
-  const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre
+  const [selectedDuration, setSelectedDuration] = useState(300); // Varsayılan 5 dakika (5*60 = 300 saniye)
+  const [customDuration, setCustomDuration] = useState(5); // Dakika cinsinden özel süre - 5 dakika ile başla
   const [selectedBuildings, setSelectedBuildings] = useState<{row: number, col: number, type: string}[]>([]);
   const [selectionMode, setSelectionMode] = useState(false); // Bina seçim modu
   const [availableBuildingCount, setAvailableBuildingCount] = useState(1); // Kaç bina seçebilir
@@ -524,34 +524,33 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* İlerleme halkasının ucundaki işaretçi - dairenin kenarında */}
+                        {/* İlerleme halkasının kenarı kalın çizgi olarak */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-6 h-6 bg-lime-600 rounded-full shadow-lg cursor-grab flex items-center justify-center hover:bg-lime-700 transition-colors border-2 border-white"
+                            className="absolute rounded-full pointer-events-none z-10"
                             style={{
-                              position: 'absolute',
-                              left: `${32 + Math.cos(totalRotation) * 132}px`,
-                              top: `${32 + Math.sin(totalRotation) * 132}px`,
-                              transform: 'translate(-50%, -50%)',
-                              zIndex: 20
-                            }}
-                          >
-                          </div>
-                        )}
-                        
-                        {/* İlerleme yolu göstergesi - tutacaktan daireye kadar çizgi */}
-                        {!isTimerActive && !selectionMode && (
-                          <div 
-                            className="absolute bg-lime-600 w-2" 
-                            style={{
-                              height: '60px',
-                              left: 'calc(50% - 1px)',
-                              top: 'calc(50% - 60px)',
-                              transformOrigin: 'bottom center',
-                              transform: `rotate(${totalRotation + Math.PI/2}rad)`,
-                              opacity: 0.6
+                              border: '6px solid #65a30d',
+                              left: '2px',
+                              top: '2px',
+                              right: '2px',
+                              bottom: '2px', 
+                              clipPath: `path('M 128,128 L 128,0 A 128,128 0 ${(customDuration-5)/175 <= 0.5 ? 0 : 1},1 ${128 + 128*Math.sin((customDuration-5)/175 * 2 * Math.PI)},${128 - 128*Math.cos((customDuration-5)/175 * 2 * Math.PI)} z')`
                             }}
                           ></div>
+                        )}
+                        
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - dairenin tam kenarında */}
+                        {!isTimerActive && !selectionMode && (
+                          <div 
+                            className="absolute w-14 h-14 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white z-20"
+                            style={{
+                              left: `${32 + Math.cos(totalRotation) * 130}px`,
+                              top: `${32 + Math.sin(totalRotation) * 130}px`,
+                              transform: 'translate(-50%, -50%)',
+                            }}
+                            onMouseDown={handleTimerHandleMouseDown}
+                          >
+                          </div>
                         )}
                       </div>
                       
