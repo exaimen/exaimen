@@ -9,13 +9,13 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   // Canvas referansı
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
-  // Izgaranın boyutları
-  const gridWidth = 24;
-  const gridHeight = 24;
-  const totalCells = gridWidth * gridHeight;
+  // Izgaranın boyutları - piksel sayısı azaltıldı (576 -> 300)
+  const gridWidth = 20; // 24 -> 20
+  const gridHeight = 15; // 24 -> 15
+  const totalCells = gridWidth * gridHeight; // 576 (24x24) -> 300 (20x15)
   
-  // Piksel ölçüleri - çok daha büyük, ekrana daha yakın 
-  const cellSize = 30;
+  // Piksel ölçüleri - piksel sayısı azaldığı için çok daha büyük yapıldı
+  const cellSize = 36;
   
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
