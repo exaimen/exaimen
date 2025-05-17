@@ -498,7 +498,7 @@ export default function FocusMode() {
                         {/* Arka plan daire - sarı ton */}
                         <div className="absolute inset-0.5 rounded-full bg-amber-50"></div>
                         
-                        {/* İlerleme halkası - yeşil/sarı gradient */}
+                        {/* İlerleme halkası - tutacağın konumuna göre ilerleme */}
                         <div 
                           className="absolute inset-0.5 rounded-full" 
                           style={{
@@ -506,6 +506,9 @@ export default function FocusMode() {
                               ? `conic-gradient(#4ade80 ${(timerSeconds / selectedDuration) * 100}%, transparent 0)`
                               : `conic-gradient(#84cc16 ${(customDuration - 5) / 175 * 100}%, transparent 0)`
                           }}
+                          onClick={!isTimerActive && !selectionMode ? handleTimerClick : undefined}
+                          onMouseMove={!isTimerActive && !selectionMode ? handleTimerDrag : undefined}
+                          onMouseDown={!isTimerActive && !selectionMode ? handleTimerHandleMouseDown : undefined}
                         ></div>
                         
                         {/* İç daire - beyaza yakın ton */}
@@ -521,17 +524,17 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* Daire etrafında sürüklenebilir kontrol noktası - dairenin tam kenarına yapışık */}
+                        {/* İlerleme halkasının ucundaki işaretçi - dairenin kenarında */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-12 h-12 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center hover:bg-lime-600 transition-colors border-4 border-white"
+                            className="absolute w-6 h-6 bg-lime-600 rounded-full shadow-lg cursor-grab flex items-center justify-center hover:bg-lime-700 transition-colors border-2 border-white"
                             style={{
                               position: 'absolute',
-                              left: `${32 + Math.cos(totalRotation) * 126}px`,
-                              top: `${32 + Math.sin(totalRotation) * 126}px`,
-                              transform: 'translate(-50%, -50%)'
+                              left: `${32 + Math.cos(totalRotation) * 132}px`,
+                              top: `${32 + Math.sin(totalRotation) * 132}px`,
+                              transform: 'translate(-50%, -50%)',
+                              zIndex: 20
                             }}
-                            onMouseDown={handleTimerHandleMouseDown}
                           >
                           </div>
                         )}
