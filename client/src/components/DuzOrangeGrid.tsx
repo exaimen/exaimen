@@ -1,5 +1,189 @@
 import React, { useState, useEffect, useRef } from 'react';
 
+// Çağların tanımları
+const ages = [
+  {
+    id: 0,
+    name: "İLK ÇAĞ",
+    subtitle: "İNSANLIĞIN DOĞUŞU",
+    color: "#d35f33", // Turuncu tema
+    unlockXP: 0,
+    description: "İnsanlığın ilk adımları ve medeniyet başlangıcı. İlkel aletler ve mağara sanatı döneminden ilk şehir devletlerine ve piramitlere uzanan süreç."
+  },
+  {
+    id: 1,
+    name: "ORTA ÇAĞ", 
+    subtitle: "KARANLIK ZAMANLAR",
+    color: "#4a6741", // Koyu yeşil tema
+    unlockXP: 1000,
+    description: "Feodalizm, şövalyelik ve kalelerin yükselişi. Karanlık çağlardan Rönesans'ın şafağına."
+  }
+];
+
+// İlk Çağ Yapılarını tanımla
+const buildingTypes = [
+  { 
+    id: 'magara', 
+    name: 'Mağara Sığınacağı', 
+    icon: '🏠', 
+    cost: 0, // Ücretsiz
+    description: 'İnsanların təbii qayalıqlarda qorunmaq üçün istifadə etdiyi ilk yaşayış məskənləri.',
+    size: 1, // 1x1 pixel
+    modelId: 1, // İnşa modeli ID
+    buildTime: 5,
+    focusTimeRequired: 5,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 0,
+    buildBonus: 5 // İnşa edildiğinde kazanılan XP
+  },
+  { 
+    id: 'campfire', 
+    name: 'Kamp Ateşi', 
+    icon: '🔥', 
+    cost: 30,
+    description: 'İnsanlığın en önemli keşiflerinden olan ateş, yemek pişirmek ve ısınmak için kullanılırdı.',
+    size: 1,
+    modelId: 2,
+    buildTime: 10,
+    focusTimeRequired: 10,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 10,
+    buildBonus: 10
+  },
+  { 
+    id: 'cave_painting', 
+    name: 'Mağara Sanatı', 
+    icon: '🎨', 
+    cost: 70,
+    description: 'İlk insanların mağara duvarlarına yaptığı, av sahneleri ve ritüelleri tasvir eden sanat eserleri.',
+    size: 1,
+    modelId: 3,
+    buildTime: 15,
+    focusTimeRequired: 15,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 30,
+    buildBonus: 15
+  },
+  { 
+    id: 'hunting_grounds', 
+    name: 'Av Alanı', 
+    icon: '🏹', 
+    cost: 120,
+    description: 'İlk toplulukların hayatta kalması için avlanma ve yiyecek toplama bölgeleri.',
+    size: 2,
+    modelId: 4,
+    buildTime: 20,
+    focusTimeRequired: 20,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 50,
+    buildBonus: 20
+  },
+  { 
+    id: 'primitive_hut', 
+    name: 'İlkel Kulübe', 
+    icon: '🛖', 
+    cost: 200,
+    description: 'Dal, yaprak ve çamurdan yapılmış, göçebe toplulukların kullandığı ilk barınaklar.',
+    size: 2,
+    modelId: 5,
+    buildTime: 25,
+    focusTimeRequired: 25,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 100,
+    buildBonus: 25
+  },
+  { 
+    id: 'settlement', 
+    name: 'İlk Yerleşim', 
+    icon: '🏘️', 
+    cost: 350,
+    description: 'Birkaç ailenin bir araya gelerek oluşturduğu küçük, kalıcı topluluk merkezi.',
+    size: 3,
+    modelId: 6,
+    buildTime: 30,
+    focusTimeRequired: 30,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 200,
+    buildBonus: 30
+  },
+  { 
+    id: 'agriculture_field', 
+    name: 'Tarım Alanı', 
+    icon: '🌱', 
+    cost: 500,
+    description: 'İnsanlığın yerleşik hayata geçişinde devrim yaratan ilk tarım alanları.',
+    size: 3,
+    modelId: 7,
+    buildTime: 35,
+    focusTimeRequired: 40,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 350,
+    buildBonus: 35
+  },
+  { 
+    id: 'crafting_center', 
+    name: 'Zanaat Merkezi', 
+    icon: '⚒️', 
+    cost: 700,
+    description: 'İlk alet, silah ve günlük eşyaların üretildiği topluluk çalışma alanı.',
+    size: 3,
+    modelId: 8,
+    buildTime: 40,
+    focusTimeRequired: 45,
+    isVIP: false,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 500,
+    buildBonus: 40
+  },
+  { 
+    id: 'stonehenge', 
+    name: 'Taş Anıt', 
+    icon: '🗿', 
+    cost: 1200,
+    description: 'Ayinler ve astronom gözlemler için dikilmiş devasa taş anıtlar.',
+    size: 4,
+    modelId: 9,
+    buildTime: 60,
+    focusTimeRequired: 60,
+    isVIP: true,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 800,
+    buildBonus: 60
+  },
+  { 
+    id: 'ancient_temple', 
+    name: 'Antik Tapınak', 
+    icon: '🏛️', 
+    cost: 2000,
+    description: 'İlk dönem medeniyetlerin tanrılarına ayinler düzenledikleri kutsal yapılar.',
+    size: 4,
+    modelId: 10,
+    buildTime: 90,
+    focusTimeRequired: 90,
+    isVIP: true,
+    availableAge: 0,
+    availablePeriod: 0,
+    unlockXP: 1500,
+    buildBonus: 90
+  }
+];
+
 interface Props {
   sessionTime: number;
   isCompleted: boolean;
@@ -387,9 +571,9 @@ export default function DuzOrangeGrid({
           const isVIPBuilding = buildingType.isVIP && buildingType.size === 4;
           
           drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, progress, isVIPBuilding, isFullyBuilt);
-        
-        // İnşaat alanı efekti (yuvarlak parçacıklar)
-        if (progress < 0.9) {
+          
+          // İnşaat alanı efekti (yuvarlak parçacıklar)
+          if (progress < 0.9) {
           for (let i = 0; i < 5; i++) {
             const particleSize = Math.random() * 3 + 1;
             const angle = Math.random() * Math.PI * 2;
