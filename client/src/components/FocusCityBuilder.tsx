@@ -1,467 +1,891 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Props {
   sessionTime: number;
   isCompleted: boolean;
 }
 
-// Tarih çağları ve dönemler
-const AGES = [
-  {
-    id: "ancient",
-    name: "İlk Çağ",
-    color: "#8B5A2B",
-    periods: [
-      { id: "stone", name: "Taş Devri", color: "#8B5A2B", groundColor: "#A0522D", skyColor: "#87CEEB" },
-      { id: "copper", name: "Bakır Çağı", color: "#B87333", groundColor: "#CD853F", skyColor: "#87CEFA" },
-      { id: "bronze", name: "Tunç Çağı", color: "#CD7F32", groundColor: "#DEB887", skyColor: "#6495ED" },
-      { id: "iron", name: "Demir Çağı", color: "#708090", groundColor: "#D2B48C", skyColor: "#4682B4" },
-      { id: "classic", name: "Klasik Dönem", color: "#FFD700", groundColor: "#F5DEB3", skyColor: "#1E90FF" }
-    ]
+// Kızıl/çorak İlk Çağ toprağı için renk paletleri
+const COLORS = {
+  // Ana renkler - toprak ve kaya tonları
+  soil: {
+    primary: '#8B4513',   // SaddleBrown - temel toprak rengi
+    dark: '#5E2605',      // Koyu kahverengi
+    light: '#A0522D',     // Sienna - açık toprak rengi
+    highlight: '#CD853F', // Peru - vurgulu toprak
+    shadow: '#3B1E08'     // Çok koyu kahverengi
   },
-  {
-    id: "medieval",
-    name: "Orta Çağ",
-    color: "#4B0082",
-    periods: [
-      { id: "early", name: "Erken Orta Çağ", color: "#483D8B", groundColor: "#8FBC8F", skyColor: "#4169E1" },
-      { id: "high", name: "Yüksek Orta Çağ", color: "#6A5ACD", groundColor: "#3CB371", skyColor: "#0000CD" },
-      { id: "late", name: "Geç Orta Çağ", color: "#7B68EE", groundColor: "#2E8B57", skyColor: "#000080" }
-    ]
-  },
-  {
-    id: "modern",
-    name: "Yeni Çağ",
-    color: "#008080",
-    periods: [
-      { id: "renaissance", name: "Rönesans", color: "#40E0D0", groundColor: "#66CDAA", skyColor: "#4682B4" },
-      { id: "industrial", name: "Sanayi Devrimi", color: "#20B2AA", groundColor: "#2F4F4F", skyColor: "#708090" }
-    ]
-  }
-];
-
-// Grid boyutları ve ayarları
-const GRID_SIZE = 33; // 33x33 = 1,089 kare (~1269 kareye yakın)
-const TILE_SIZE = 24; // CSS piksel olarak kare boyutu
-const PERSPECTIVE = 0.7; // İzometrik perspektif seviyesi
-
-// İzometrik karo sistemi için koordinat hesaplayıcı
-const calculateIsometricPosition = (row: number, col: number, height: number = 0) => {
-  // İzometrik dönüşüm için formül
-  const x = (col - row) * TILE_SIZE * 0.866; // Cos(30 degrees) = 0.866
-  const y = (col + row) * TILE_SIZE * 0.5 - height * TILE_SIZE * 0.8; // Sin(30 degrees) = 0.5
   
-  return { x, y };
+  // Taş ve kaya tonları
+  rock: {
+    primary: '#696969',   // DimGray - temel kaya rengi
+    dark: '#474747',      // Koyu gri
+    light: '#808080',     // Gray - açık kaya
+    highlight: '#A9A9A9', // DarkGray - vurgulu kaya
+    shadow: '#2F2F2F'     // Çok koyu gri
+  },
+  
+  // Mağara ve çukur tonları
+  cave: {
+    primary: '#382218',   // Çok koyu kahverengi
+    dark: '#1C110C',      // Neredeyse siyah
+    entrance: '#000000',  // Siyah - mağara girişi
+    surroundings: '#4E2D1A' // Mağara çevresi
+  },
+  
+  // İlk Çağ'a özgü bitki örtüsü - nadir yeşillik
+  vegetation: {
+    primary: '#556B2F',   // DarkOliveGreen - temel bitki rengi
+    dark: '#3A4D1F',      // Koyu yeşil
+    light: '#6B8E23',     // OliveDrab - açık bitki
+    highlight: '#7CFC00', // LawnGreen - vurgulu bitki
+    shadow: '#293019'     // Çok koyu yeşil
+  },
+  
+  // Su - nadir su kaynakları
+  water: {
+    primary: '#4682B4',   // SteelBlue - temel su rengi
+    dark: '#27506B',      // Koyu mavi
+    light: '#87CEEB',     // SkyBlue - açık su
+    highlight: '#B0E0E6', // PowderBlue - vurgulu su
+    shadow: '#173B54'     // Çok koyu mavi
+  },
+  
+  // Kızıl tonlar - çorak toprak
+  redSoil: {
+    primary: '#8B3A2A',   // Çorak ana toprak
+    dark: '#5E2719',      // Koyu kızıl
+    light: '#A04035',     // Açık kızıl toprak
+    highlight: '#CD5C5C', // IndianRed - vurgulu kızıl
+    shadow: '#3B1A15'     // Çok koyu kızıl
+  }
 };
 
-// Aktif kare sayısına göre binaları yerleştir
-const getBuildingForLevel = (level: number) => {
-  if (level < 5) return null; // 5 kareden az ise bina yok
-  
-  if (level < 10) return { type: 'cave', name: 'Mağara', height: 1 };
-  if (level < 20) return { type: 'hut', name: 'Kulübe', height: 1 };
-  if (level < 35) return { type: 'tent', name: 'Çadır', height: 1 };
-  if (level < 55) return { type: 'house', name: 'Ev', height: 2 };
-  if (level < 80) return { type: 'workshop', name: 'Atölye', height: 2 };
-  if (level < 120) return { type: 'temple', name: 'Tapınak', height: 3 };
-  if (level < 180) return { type: 'palace', name: 'Saray', height: 4 };
-  if (level < 250) return { type: 'tower', name: 'Kule', height: 5 };
-  if (level < 350) return { type: 'castle', name: 'Kale', height: 6 };
-  if (level < 500) return { type: 'city', name: 'Şehir', height: 8 };
-  return { type: 'metropolis', name: 'Metropol', height: 10 };
+// İzometrik görünüm için ayarlar
+const TILE_WIDTH = 12;  // Tek karonun genişliği
+const TILE_HEIGHT = 6;  // Tek karonun yüksekliği
+const ISO_TILE_WIDTH = 24;  // İzometrik karonun genişliği
+const ISO_TILE_HEIGHT = 12; // İzometrik karonun yüksekliği
+
+// Tam olarak 1269 piksel için grid boyutunu hesaplama
+// Yaklaşık 36x36 = 1296 piksel (1269'a en yakın değer)
+const GRID_WIDTH = 36;
+const GRID_HEIGHT = 36;
+
+// İzometrik koordinatlara dönüştürme fonksiyonu
+const toIsometric = (x: number, y: number, z: number = 0): { isoX: number, isoY: number } => {
+  // İzometrik projeksiyon:
+  // isoX = (x - y) * tileWidth / 2
+  // isoY = (x + y) * tileHeight / 2 - z * heightScale
+  return {
+    isoX: (x - y) * (ISO_TILE_WIDTH / 2),
+    isoY: (x + y) * (ISO_TILE_HEIGHT / 2) - z * 8  // z yüksekliği için ölçek
+  };
 };
 
-// Farklı arazi yapıları için tipler
-const TERRAIN_TYPES = [
-  'plain', 'hill', 'mountain', 'water', 'forest',
-  'desert', 'cave', 'swamp', 'grass', 'rock'
-];
+// Perlin noise benzeri rastgele değer üreten fonksiyon
+// İlk çağ toprağı için daha doğal ve pürüzlü yüzeyler oluşturur
+const generateNoise = (x: number, y: number, seed: number = 42): number => {
+  const X = Math.floor(x) & 255;
+  const Y = Math.floor(y) & 255;
+  
+  const n = X + Y * 57 + seed * 131;
+  
+  // 0-1 arası değer oluştur (pseudo-random)
+  return (Math.sin(n) * 43758.5453) % 1;
+};
 
-// Grid oluşturma fonksiyonu
-const generateGrid = (size: number, activeCellCount: number) => {
-  const grid = [];
+// Arazi yükseklik haritası oluşturma
+const generateTerrainHeightMap = (): number[][] => {
+  const heightMap: number[][] = [];
   
-  // Özel şekillerde dağlar, mağaralar vs. oluşturmak için rastgele değerler
-  const mountainPeaks = [];
-  const waterSources = [];
-  const forestCenters = [];
-  const caveMouths = [];
+  // Temel doğal oluşumlar - yüksek dağlar, vadiler, mağaralar
+  const features = [
+    { x: 10, y: 10, type: 'mountain', height: 6, radius: 8 },
+    { x: 26, y: 26, type: 'mountain', height: 5, radius: 7 },
+    { x: 8, y: 30, type: 'valley', depth: 2, radius: 5 },
+    { x: 22, y: 18, type: 'cave', depth: 3, radius: 3 },
+    { x: 5, y: 18, type: 'cave', depth: 2, radius: 2 }
+  ];
   
-  // Rastgele doğal oluşumlar yerleştir
-  for (let i = 0; i < 3; i++) {
-    mountainPeaks.push({
-      row: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1),
-      col: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1),
-      height: Math.floor(Math.random() * 5) + 3
-    });
-  }
-  
-  for (let i = 0; i < 2; i++) {
-    waterSources.push({
-      row: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1),
-      col: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1),
-      radius: Math.floor(Math.random() * 4) + 2
-    });
-  }
-  
-  for (let i = 0; i < 4; i++) {
-    forestCenters.push({
-      row: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1),
-      col: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1),
-      radius: Math.floor(Math.random() * 3) + 2
-    });
-  }
-  
-  for (let i = 0; i < 2; i++) {
-    caveMouths.push({
-      row: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1),
-      col: Math.floor(Math.random() * size * 0.8) + Math.floor(size * 0.1)
-    });
-  }
-  
-  // Grid kareleri oluştur
-  for (let row = 0; row < size; row++) {
-    for (let col = 0; col < size; col++) {
-      const index = row * size + col;
+  // Grid için yükseklik haritası oluştur
+  for (let y = 0; y < GRID_HEIGHT; y++) {
+    const row: number[] = [];
+    
+    for (let x = 0; x < GRID_WIDTH; x++) {
+      // Baz yükseklik - biraz pürüzlü bir arazi için
+      let height = Math.floor(generateNoise(x / 10, y / 10, 42) * 2);
       
-      // Arazi tipini belirle
-      let terrainType = 'plain';
-      let terrainHeight = 0;
-      
-      // Dağlar
-      mountainPeaks.forEach(peak => {
-        const distance = Math.sqrt(Math.pow(row - peak.row, 2) + Math.pow(col - peak.col, 2));
-        if (distance < peak.height) {
-          terrainType = 'mountain';
-          terrainHeight = Math.max(terrainHeight, peak.height - distance);
-        } else if (distance < peak.height + 2) {
-          terrainType = 'hill';
-          terrainHeight = Math.max(terrainHeight, (peak.height + 2 - distance) / 2);
+      // Özel doğal oluşumlar ekle
+      features.forEach(feature => {
+        const distance = Math.sqrt(Math.pow(x - feature.x, 2) + Math.pow(y - feature.y, 2));
+        
+        // Dağlar - yüksek alanlar
+        if (feature.type === 'mountain' && distance < feature.radius) {
+          const mountainHeight = feature.height * (1 - distance / feature.radius);
+          height = Math.max(height, Math.floor(mountainHeight));
+        }
+        
+        // Vadiler - düşük alanlar
+        if (feature.type === 'valley' && distance < feature.radius) {
+          const valleyDepth = feature.depth * (1 - distance / feature.radius);
+          height = Math.min(height, -Math.floor(valleyDepth));
+        }
+        
+        // Mağaralar - özel alanlar
+        if (feature.type === 'cave' && distance < feature.radius) {
+          if (distance < 1) {
+            // Mağara girişi - çok düşük
+            height = -feature.depth;
+          } else if (distance < feature.radius / 2) {
+            // Mağara çevresi - biraz düşük
+            height = -Math.floor(feature.depth / 2);
+          }
         }
       });
       
-      // Su kaynakları
-      waterSources.forEach(source => {
-        const distance = Math.sqrt(Math.pow(row - source.row, 2) + Math.pow(col - source.col, 2));
-        if (distance < source.radius) {
-          terrainType = 'water';
-        } else if (distance < source.radius + 1 && terrainType !== 'mountain') {
-          if (terrainType !== 'hill') terrainType = 'grass';
+      row.push(height);
+    }
+    
+    heightMap.push(row);
+  }
+  
+  return heightMap;
+};
+
+// Zemin tiplerini belirle
+const generateTerrainTypeMap = (heightMap: number[][]): string[][] => {
+  const typeMap: string[][] = [];
+  
+  // Taş/kaya oluşumları
+  const rockFeatures = [
+    { x: 12, y: 8, radius: 3 },
+    { x: 24, y: 18, radius: 4 },
+    { x: 15, y: 28, radius: 2 }
+  ];
+  
+  // Su oluşumları (nadir)
+  const waterFeatures = [
+    { x: 28, y: 8, radius: 2 },
+    { x: 7, y: 24, radius: 1 }
+  ];
+  
+  // Bitki oluşumları (nadir)
+  const vegetationFeatures = [
+    { x: 20, y: 10, radius: 2 },
+    { x: 6, y: 15, radius: 1 },
+    { x: 30, y: 30, radius: 2 }
+  ];
+  
+  for (let y = 0; y < GRID_HEIGHT; y++) {
+    const row: string[] = [];
+    
+    for (let x = 0; x < GRID_WIDTH; x++) {
+      const height = heightMap[y][x];
+      let type = 'soil'; // Varsayılan arazi tipi
+      
+      // Yüksekliğe göre arazi tipini belirle
+      if (height > 3) {
+        // Yüksek alanlar - kaya/taş
+        type = 'rock';
+      } else if (height < -2) {
+        // Çok düşük alanlar - mağara/çukur
+        type = 'cave';
+      } else {
+        // Normal yükseklik - belirli özelliklere göre tipi ayarla
+        
+        // Kaya bölgeleri
+        let isRockArea = false;
+        rockFeatures.forEach(feature => {
+          const distance = Math.sqrt(Math.pow(x - feature.x, 2) + Math.pow(y - feature.y, 2));
+          if (distance < feature.radius) {
+            isRockArea = true;
+          }
+        });
+        
+        // Su bölgeleri (nadir)
+        let isWaterArea = false;
+        waterFeatures.forEach(feature => {
+          const distance = Math.sqrt(Math.pow(x - feature.x, 2) + Math.pow(y - feature.y, 2));
+          if (distance < feature.radius) {
+            isWaterArea = true;
+          }
+        });
+        
+        // Bitki bölgeleri (nadir)
+        let isVegetationArea = false;
+        vegetationFeatures.forEach(feature => {
+          const distance = Math.sqrt(Math.pow(x - feature.x, 2) + Math.pow(y - feature.y, 2));
+          if (distance < feature.radius) {
+            isVegetationArea = true;
+          }
+        });
+        
+        // Su önceliği > bitki > kaya > toprak
+        if (isWaterArea) {
+          type = 'water';
+        } else if (isVegetationArea) {
+          type = 'vegetation';
+        } else if (isRockArea) {
+          type = 'rock';
+        } else {
+          // Biraz rastgelelik ekle - çorak/kızıl toprak karışımı
+          type = Math.random() > 0.6 ? 'redSoil' : 'soil';
         }
+      }
+      
+      row.push(type);
+    }
+    
+    typeMap.push(row);
+  }
+  
+  return typeMap;
+};
+
+// Tam piksel grid'i oluştur
+const generatePixelGrid = (
+  heightMap: number[][],
+  typeMap: string[][],
+  sessionTime: number
+): {
+  x: number;
+  y: number;
+  height: number;
+  type: string;
+  active: boolean;
+  isometric: { isoX: number; isoY: number };
+}[] => {
+  const pixelGrid = [];
+  
+  // Aktif kare sayısını hesapla - her 3 saniye için 1 kare
+  const activePixelCount = Math.min(GRID_WIDTH * GRID_HEIGHT, Math.floor(sessionTime / 3));
+  
+  let index = 0;
+  for (let y = 0; y < GRID_HEIGHT; y++) {
+    for (let x = 0; x < GRID_WIDTH; x++) {
+      const height = heightMap[y][x];
+      const type = typeMap[y][x];
+      
+      // İzometrik koordinatları hesapla
+      const isometric = toIsometric(x, y, height);
+      
+      // Aktif olup olmadığını belirle
+      const active = index < activePixelCount;
+      
+      // Kareyi ekle
+      pixelGrid.push({
+        x, y, height, type, active, isometric
       });
       
-      // Ormanlar
-      forestCenters.forEach(forest => {
-        const distance = Math.sqrt(Math.pow(row - forest.row, 2) + Math.pow(col - forest.col, 2));
-        if (distance < forest.radius && terrainType !== 'water' && terrainType !== 'mountain') {
-          terrainType = 'forest';
-        }
-      });
-      
-      // Mağaralar
-      caveMouths.forEach(cave => {
-        if (row === cave.row && col === cave.col) {
-          terrainType = 'cave';
-        }
-      });
-      
-      // Aktif kare sayısına göre binaları yerleştir
-      const isActive = index < activeCellCount;
-      const building = isActive ? getBuildingForLevel(activeCellCount) : null;
-      
-      // Grid karesini oluştur
-      grid.push({
-        row,
-        col,
-        index,
-        active: isActive,
-        terrainType,
-        terrainHeight,
-        building: isActive && index % 7 === 0 ? building : null
-      });
+      index++;
     }
   }
   
-  return grid;
+  // İzometrik render için doğru sıralama
+  // Önce arka sıradakiler çizilmeli
+  pixelGrid.sort((a, b) => (a.x + a.y) - (b.x + b.y));
+  
+  return pixelGrid;
 };
+
+// Özel ilk çağ yapıları
+const PRIMITIVE_STRUCTURES = [
+  { type: 'cave_dwelling', name: 'Mağara Konutu', minTime: 180 },
+  { type: 'fire_pit', name: 'Ateş Çukuru', minTime: 300 },
+  { type: 'tent', name: 'İlkel Çadır', minTime: 600 },
+  { type: 'hut', name: 'İlkel Kulübe', minTime: 900 },
+  { type: 'stone_circle', name: 'Taş Çember', minTime: 1200 },
+  { type: 'totem', name: 'Totem Direği', minTime: 1500 },
+  { type: 'settlement', name: 'Küçük Yerleşim', minTime: 1800 }
+];
 
 const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
-  const [currentAgeIndex, setCurrentAgeIndex] = useState(0);
-  const [currentPeriodIndex, setCurrentPeriodIndex] = useState(0);
-  const [grid, setGrid] = useState([]);
-  const containerRef = useRef(null);
+  const [terrainGrid, setTerrainGrid] = useState([]);
+  const [viewOffset, setViewOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [viewOffset, setViewOffset] = useState({ x: 0, y: 0 });
-  const [hoveredCell, setHoveredCell] = useState(null);
+  const [hoveredPixel, setHoveredPixel] = useState(null);
+  const [structures, setStructures] = useState([]);
   
-  // Geçerli çağ ve dönem
-  const currentAge = AGES[currentAgeIndex];
-  const currentPeriod = currentAge.periods[currentPeriodIndex];
+  const containerRef = useRef(null);
   
-  // Odaklanma süresine bağlı olarak aktif kare sayısını ve gridi hesapla
+  // Arazi ve yapıları oluştur
   useEffect(() => {
-    const activeCellCount = Math.min(
-      GRID_SIZE * GRID_SIZE,
-      Math.floor(sessionTime / 15) // Her 15 saniye için 1 kare
+    // Arazi yükseklik haritası
+    const heightMap = generateTerrainHeightMap();
+    
+    // Arazi tip haritası
+    const typeMap = generateTerrainTypeMap(heightMap);
+    
+    // Tam piksel gridi oluştur
+    const newGrid = generatePixelGrid(heightMap, typeMap, sessionTime);
+    setTerrainGrid(newGrid);
+    
+    // İlkel yapıları yerleştir
+    const newStructures = [];
+    
+    // Hangi yapıların görünür olacağını belirle (geçen süreye göre)
+    const availableStructures = PRIMITIVE_STRUCTURES.filter(
+      structure => sessionTime >= structure.minTime
     );
     
-    const newGrid = generateGrid(GRID_SIZE, activeCellCount);
-    setGrid(newGrid);
-  }, [sessionTime, currentPeriodIndex]);
-  
-  // Çağ/Dönem Değiştirme İşlevleri
-  const nextPeriod = () => {
-    if (currentPeriodIndex < currentAge.periods.length - 1) {
-      setCurrentPeriodIndex(currentPeriodIndex + 1);
-    } else if (currentAgeIndex < AGES.length - 1) {
-      setCurrentAgeIndex(currentAgeIndex + 1);
-      setCurrentPeriodIndex(0);
+    if (availableStructures.length > 0) {
+      // Yapıları stratejik noktalara yerleştir
+      const placedStructureCoords = new Set();
+      
+      // Her yapı tipinden bir tane yerleştir
+      availableStructures.forEach(structure => {
+        // İyi bir yerleşim yeri bul (düz arazi, su kenarı, bitki yakını vb.)
+        const goodLocations = newGrid.filter(pixel => {
+          // Düz arazi olsun (yükseklik 0 veya 1)
+          const goodHeight = pixel.height >= 0 && pixel.height <= 1;
+          
+          // Mağara konutları için mağara yakını
+          if (structure.type === 'cave_dwelling') {
+            return pixel.type === 'soil' && pixel.active;
+          }
+          
+          // Su kenarı yapılar için su yakını
+          const nearWater = newGrid.some(p => 
+            p.type === 'water' && 
+            Math.abs(p.x - pixel.x) <= 2 && 
+            Math.abs(p.y - pixel.y) <= 2
+          );
+          
+          if (structure.type === 'fire_pit' || structure.type === 'tent') {
+            return pixel.type === 'soil' && goodHeight && pixel.active;
+          }
+          
+          if (structure.type === 'hut' || structure.type === 'settlement') {
+            return pixel.type === 'soil' && goodHeight && nearWater && pixel.active;
+          }
+          
+          // Diğer durumlarda genel koşullara bak
+          return goodHeight && pixel.active && 
+            (pixel.type === 'soil' || pixel.type === 'redSoil');
+        });
+        
+        if (goodLocations.length > 0) {
+          // Rastgele iyi bir yer seç
+          const randomIndex = Math.floor(Math.random() * goodLocations.length);
+          const location = goodLocations[randomIndex];
+          
+          // Koordinatı kontrol et ve ekle
+          const coordKey = `${location.x},${location.y}`;
+          if (!placedStructureCoords.has(coordKey)) {
+            placedStructureCoords.add(coordKey);
+            
+            newStructures.push({
+              type: structure.type,
+              name: structure.name,
+              x: location.x,
+              y: location.y,
+              height: location.height
+            });
+          }
+        }
+      });
     }
-  };
+    
+    setStructures(newStructures);
+  }, [sessionTime]);
   
-  const prevPeriod = () => {
-    if (currentPeriodIndex > 0) {
-      setCurrentPeriodIndex(currentPeriodIndex - 1);
-    } else if (currentAgeIndex > 0) {
-      setCurrentAgeIndex(currentAgeIndex - 1);
-      setCurrentPeriodIndex(AGES[currentAgeIndex - 1].periods.length - 1);
-    }
-  };
-  
-  // Karolara tıklama ve hover işlevleri
-  const handleCellClick = (cell) => {
-    console.log(`Tıklanan hücre: Satır ${cell.row}, Sütun ${cell.col}, Arazi: ${cell.terrainType}`);
-  };
-  
-  // Sürükleme İşlevleri
+  // Fare olayları için işleyiciler
   const handleMouseDown = (e) => {
     setIsDragging(true);
     setDragStart({ x: e.clientX, y: e.clientY });
   };
   
   const handleMouseMove = (e) => {
-    if (!isDragging) return;
-    
-    const deltaX = e.clientX - dragStart.x;
-    const deltaY = e.clientY - dragStart.y;
-    
-    setViewOffset({
-      x: viewOffset.x + deltaX,
-      y: viewOffset.y + deltaY
-    });
-    
-    setDragStart({ x: e.clientX, y: e.clientY });
+    if (isDragging) {
+      const deltaX = e.clientX - dragStart.x;
+      const deltaY = e.clientY - dragStart.y;
+      
+      setViewOffset({
+        x: viewOffset.x + deltaX,
+        y: viewOffset.y + deltaY
+      });
+      
+      setDragStart({ x: e.clientX, y: e.clientY });
+    }
   };
   
   const handleMouseUp = () => {
     setIsDragging(false);
   };
   
-  // İzometrik karo renkleri ve stilleri
-  const getTileStyle = (cell) => {
-    const isometric = calculateIsometricPosition(cell.row, cell.col, cell.terrainHeight);
+  // İzometrik piksel render için stil fonksiyonu
+  const getPixelStyle = (pixel) => {
+    // Arazi tipine göre renk belirle
+    const colorSet = COLORS[pixel.type] || COLORS.soil;
     
-    // Her arazi tipi için farklı renkler
-    const colors = {
-      plain: { top: '#d6c4a5', left: '#c6b496', right: '#b6a486' },
-      hill: { top: '#b5a589', left: '#a59579', right: '#958569' },
-      mountain: { top: '#949484', left: '#848474', right: '#747464' },
-      water: { top: '#64b0db', left: '#5ca0cc', right: '#5490bc' },
-      forest: { top: '#618c5d', left: '#517c4d', right: '#416c3d' },
-      desert: { top: '#dbd5a9', left: '#cbc599', right: '#bbb589' },
-      cave: { top: '#604a38', left: '#503a28', right: '#402a18' },
-      swamp: { top: '#556652', left: '#455642', right: '#354632' },
-      grass: { top: '#7ABD6E', left: '#6AAD5E', right: '#5A9D4E' },
-      rock: { top: '#808080', left: '#707070', right: '#606060' }
-    };
+    // Piksel aktif mi?
+    const isActive = pixel.active;
     
-    // Aktif hücreler için renk değişimi
-    const tileColor = colors[cell.terrainType] || colors.plain;
+    // Z-index hesapla (render sırası için önemli)
+    const zIndex = pixel.x + pixel.y + 100; // 100 tabanı yapılara göre daha altta olması için
     
-    // Aktif hücreler için daha parlak renkler
-    const getActiveColor = (color) => {
-      if (!cell.active) return color;
-      
-      // Rengi HEX'ten RGB'ye dönüştür
-      const r = parseInt(color.slice(1, 3), 16);
-      const g = parseInt(color.slice(3, 5), 16);
-      const b = parseInt(color.slice(5, 7), 16);
-      
-      // Rengi daha parlak yap
-      const brighterR = Math.min(255, r + 30);
-      const brighterG = Math.min(255, g + 30);
-      const brighterB = Math.min(255, b + 30);
-      
-      return `rgb(${brighterR}, ${brighterG}, ${brighterB})`;
-    };
+    // Üst yüzey için renk
+    const topColor = isActive ? colorSet.highlight : colorSet.primary;
+    
+    // Sol ve sağ yan yüzeyler için renkler
+    const leftColor = isActive ? colorSet.light : colorSet.dark;
+    const rightColor = isActive ? colorSet.primary : colorSet.shadow;
     
     return {
-      left: `calc(50% + ${isometric.x + viewOffset.x}px)`,
-      top: `calc(50% + ${isometric.y + viewOffset.y}px)`,
-      width: `${TILE_SIZE * 2}px`,
-      height: `${TILE_SIZE}px`,
-      transform: 'translate(-50%, -50%)',
-      backgroundColor: getActiveColor(tileColor.top),
-      cursor: 'pointer',
       position: 'absolute',
-      zIndex: Math.floor(cell.row + cell.col),
-      boxShadow: 'rgba(0, 0, 0, 0.2) 0px 2px 4px',
-      transition: 'all 0.2s ease-in-out'
+      left: `calc(50% + ${pixel.isometric.isoX + viewOffset.x}px)`,
+      top: `calc(50% + ${pixel.isometric.isoY + viewOffset.y}px)`,
+      width: `${ISO_TILE_WIDTH}px`,
+      height: `${ISO_TILE_HEIGHT}px`,
+      transform: 'translate(-50%, -50%)',
+      zIndex,
+      cursor: 'pointer',
+      transition: 'all 0.2s',
     };
   };
   
-  // İzometrik binaları render et
-  const renderBuilding = (cell) => {
-    if (!cell.building) return null;
+  // İzometrik küp çizim fonksiyonu
+  const renderIsometricCube = (pixel) => {
+    const { isometric, type, height, active } = pixel;
     
-    const { building } = cell;
-    const isometric = calculateIsometricPosition(cell.row, cell.col, cell.terrainHeight);
+    // Renk seti
+    const colorSet = COLORS[type] || COLORS.soil;
     
-    // Bina yüksekliği
-    const height = building.height * TILE_SIZE;
+    // Aktif duruma göre renk ayarla
+    const topColor = active ? colorSet.highlight : colorSet.primary;
+    const leftColor = active ? colorSet.light : colorSet.dark;
+    const rightColor = active ? colorSet.primary : colorSet.shadow;
     
-    // Bina stilleri
-    const buildingColors = {
-      cave: { wall: '#5D4037', roof: '#3E2723' },
-      hut: { wall: '#8D6E63', roof: '#6D4C41' },
-      tent: { wall: '#A1887F', roof: '#8D6E63' },
-      house: { wall: '#BCAAA4', roof: '#A1887F' },
-      workshop: { wall: '#6D4C41', roof: '#5D4037' },
-      temple: { wall: '#FFD54F', roof: '#FFC107' },
-      palace: { wall: '#FFECB3', roof: '#FFD54F' },
-      tower: { wall: '#78909C', roof: '#546E7A' },
-      castle: { wall: '#90A4AE', roof: '#78909C' },
-      city: { wall: '#B0BEC5', roof: '#90A4AE' },
-      metropolis: { wall: '#CFD8DC', roof: '#B0BEC5' }
-    };
+    // Küp yüksekliği (1 birim bile olsa hafif yükseklik ver)
+    const cubeHeight = Math.max(1, height) * 5; 
     
-    const colors = buildingColors[building.type] || buildingColors.house;
-    
+    // Z-index (render sırası için)
+    const zIndex = pixel.x + pixel.y + 100;
+
     return (
-      <div style={{
-        position: 'absolute',
-        left: `calc(50% + ${isometric.x + viewOffset.x}px)`,
-        top: `calc(50% + ${isometric.y + viewOffset.y - height}px)`,
-        width: `${TILE_SIZE * 2}px`,
-        height: `${height}px`,
-        transform: 'translate(-50%, 0)',
-        backgroundColor: colors.wall,
-        zIndex: Math.floor(cell.row + cell.col + 500),
-        boxShadow: 'rgba(0, 0, 0, 0.3) 0px 2px 8px',
-        clipPath: 'polygon(0% 20%, 50% 0%, 100% 20%, 100% 100%, 0% 100%)'
-      }}>
-        <div style={{
+      <div
+        key={`${pixel.x}-${pixel.y}`}
+        style={{
           position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '20%',
-          backgroundColor: colors.roof,
-          clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)'
-        }}></div>
-        
-        {/* Pencereler */}
-        {building.height > 1 && (
+          left: `calc(50% + ${isometric.isoX + viewOffset.x}px)`,
+          top: `calc(50% + ${isometric.isoY + viewOffset.y}px)`,
+          width: `${ISO_TILE_WIDTH}px`,
+          height: `${ISO_TILE_HEIGHT}px`,
+          transform: 'translate(-50%, -50%)',
+          cursor: 'pointer',
+          zIndex
+        }}
+        onMouseEnter={() => setHoveredPixel(pixel)}
+        onMouseLeave={() => setHoveredPixel(null)}
+      >
+        {/* Üst yüzey - romb şekli */}
+        <div
+          style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            backgroundColor: topColor,
+            transformOrigin: 'center center',
+            clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+            boxShadow: active ? '0 0 4px rgba(255, 255, 255, 0.3)' : 'none',
+            transition: 'all 0.15s ease-in-out',
+            transform: active ? 'scale(1.05)' : 'scale(1)',
+          }}
+        />
+
+        {/* Yükseklik varsa yan yüzeyler */}
+        {height > 0 && (
           <>
-            <div style={{
-              position: 'absolute',
-              top: '40%',
-              left: '20%',
-              width: '15%',
-              height: '15%',
-              backgroundColor: '#FFD54F',
-              opacity: 0.8
-            }}></div>
-            <div style={{
-              position: 'absolute',
-              top: '40%',
-              right: '20%',
-              width: '15%',
-              height: '15%',
-              backgroundColor: '#FFD54F',
-              opacity: 0.8
-            }}></div>
-            {building.height > 2 && (
-              <>
-                <div style={{
-                  position: 'absolute',
-                  top: '65%',
-                  left: '20%',
-                  width: '15%',
-                  height: '15%',
-                  backgroundColor: '#FFD54F',
-                  opacity: 0.8
-                }}></div>
-                <div style={{
-                  position: 'absolute',
-                  top: '65%',
-                  right: '20%',
-                  width: '15%',
-                  height: '15%',
-                  backgroundColor: '#FFD54F',
-                  opacity: 0.8
-                }}></div>
-              </>
-            )}
+            {/* Sol yüzey */}
+            <div
+              style={{
+                position: 'absolute',
+                width: '50%',
+                height: `${cubeHeight}px`,
+                backgroundColor: leftColor,
+                bottom: '50%',
+                left: 0,
+                transformOrigin: 'bottom right',
+                transform: 'skewY(-30deg)',
+                zIndex: -1
+              }}
+            />
+
+            {/* Sağ yüzey */}
+            <div
+              style={{
+                position: 'absolute',
+                width: '50%',
+                height: `${cubeHeight}px`,
+                backgroundColor: rightColor,
+                bottom: '50%',
+                right: 0,
+                transformOrigin: 'bottom left',
+                transform: 'skewY(30deg)',
+                zIndex: -1
+              }}
+            />
           </>
+        )}
+
+        {/* Çukur/mağara için özel görsel */}
+        {type === 'cave' && height < -1 && (
+          <div
+            style={{
+              position: 'absolute',
+              width: '50%',
+              height: '50%',
+              backgroundColor: '#000',
+              top: '25%',
+              left: '25%',
+              borderRadius: '50%',
+              boxShadow: '0 0 5px rgba(0, 0, 0, 0.7) inset',
+              zIndex: 1
+            }}
+          />
+        )}
+
+        {/* Su için özel görsel */}
+        {type === 'water' && (
+          <div
+            style={{
+              position: 'absolute',
+              width: '80%',
+              height: '80%',
+              backgroundColor: COLORS.water.light,
+              top: '10%',
+              left: '10%',
+              clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+              opacity: 0.7,
+              animation: 'waterShimmer 2s infinite alternate',
+              zIndex: 1
+            }}
+          />
+        )}
+
+        {/* Bitki için özel görsel */}
+        {type === 'vegetation' && (
+          <div
+            style={{
+              position: 'absolute',
+              width: '20%',
+              height: '40%',
+              backgroundColor: COLORS.vegetation.highlight,
+              top: '10%',
+              left: '40%',
+              clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
+              zIndex: 1
+            }}
+          />
         )}
       </div>
     );
   };
   
+  // İlkel yapıları render et
+  const renderStructure = (structure) => {
+    const { type, x, y, height } = structure;
+    const isometric = toIsometric(x, y, height);
+    
+    // Z-index (yapılar daha üstte görünmeli)
+    const zIndex = x + y + 500;
+    
+    // Yapı stillerini belirle
+    let structureStyle = {};
+    let structureInnerStyle = null;
+    
+    switch (type) {
+      case 'cave_dwelling':
+        structureStyle = {
+          width: '120%',
+          height: '80%',
+          backgroundColor: COLORS.cave.primary,
+          clipPath: 'polygon(20% 20%, 80% 20%, 100% 80%, 0% 80%)',
+          boxShadow: '0 5px 10px rgba(0, 0, 0, 0.5) inset'
+        };
+        structureInnerStyle = {
+          width: '60%',
+          height: '40%',
+          bottom: '20%',
+          left: '20%',
+          backgroundColor: '#000',
+          borderRadius: '50% 50% 0 0'
+        };
+        break;
+      
+      case 'fire_pit':
+        structureStyle = {
+          width: '80%',
+          height: '40%',
+          backgroundColor: '#643200',
+          borderRadius: '50%',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.5)'
+        };
+        structureInnerStyle = {
+          width: '60%',
+          height: '60%',
+          top: '20%',
+          left: '20%',
+          backgroundColor: '#FF4500',
+          borderRadius: '50%',
+          boxShadow: '0 0 10px rgba(255, 69, 0, 0.7)',
+          animation: 'flicker 1s infinite alternate'
+        };
+        break;
+        
+      case 'tent':
+        structureStyle = {
+          width: '100%',
+          height: '100%',
+          backgroundColor: '#8B4513',
+          clipPath: 'polygon(20% 100%, 50% 0%, 80% 100%)',
+          boxShadow: '2px 5px 5px rgba(0, 0, 0, 0.3)'
+        };
+        break;
+        
+      case 'hut':
+        structureStyle = {
+          width: '120%',
+          height: '120%',
+          bottom: '60%',
+          left: '-10%'
+        };
+        structureInnerStyle = {
+          width: '100%',
+          height: '70%',
+          bottom: '0',
+          backgroundColor: '#8B5A2B',
+          clipPath: 'polygon(0% 30%, 100% 30%, 100% 100%, 0% 100%)',
+          position: 'absolute'
+        };
+        // İkinci iç stil - çatı
+        const roofStyle = {
+          width: '120%',
+          height: '40%',
+          bottom: '60%',
+          left: '-10%',
+          backgroundColor: '#5E2605',
+          clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+          position: 'absolute',
+          zIndex: 1
+        };
+        break;
+        
+      case 'stone_circle':
+        structureStyle = {
+          width: '140%',
+          height: '70%',
+          backgroundColor: 'transparent',
+          borderRadius: '50%',
+          border: '8px solid #787878'
+        };
+        break;
+        
+      case 'totem':
+        structureStyle = {
+          width: '30%',
+          height: '200%',
+          bottom: '50%',
+          left: '35%',
+          backgroundColor: '#704214',
+          boxShadow: '2px 2px 5px rgba(0, 0, 0, 0.3)'
+        };
+        // Totem başı
+        structureInnerStyle = {
+          width: '100%',
+          height: '30%',
+          top: '5%',
+          backgroundColor: '#8B0000',
+          borderRadius: '40%'
+        };
+        break;
+        
+      case 'settlement':
+        // Yerleşim yeri birden fazla yapıdan oluşan karmaşık bir yapı
+        // Ana çerçeve
+        structureStyle = {
+          width: '250%',
+          height: '150%',
+          bottom: '20%',
+          left: '-75%'
+        };
+        
+        // Burada sadece birden fazla içiçe div kullanılarak birden 
+        // fazla yapı bir arada gösterilecek
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: `calc(50% + ${isometric.isoX + viewOffset.x}px)`,
+              top: `calc(50% + ${isometric.isoY + viewOffset.y}px)`,
+              width: `${ISO_TILE_WIDTH}px`,
+              height: `${ISO_TILE_HEIGHT}px`,
+              transform: 'translate(-50%, -50%)',
+              zIndex
+            }}
+          >
+            {/* Merkez kulübe */}
+            <div style={{
+              position: 'absolute',
+              width: '140%',
+              height: '100%',
+              bottom: '0%',
+              left: '-20%'
+            }}>
+              <div style={{
+                position: 'absolute',
+                width: '100%',
+                height: '60%',
+                bottom: '0',
+                backgroundColor: '#8B5A2B',
+                clipPath: 'polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)'
+              }}></div>
+              <div style={{
+                position: 'absolute',
+                width: '100%',
+                height: '50%',
+                bottom: '50%',
+                backgroundColor: '#5E2605',
+                clipPath: 'polygon(10% 100%, 50% 0%, 90% 100%)'
+              }}></div>
+            </div>
+            
+            {/* Yan kulübe 1 */}
+            <div style={{
+              position: 'absolute',
+              width: '100%',
+              height: '80%',
+              bottom: '0%',
+              left: '-100%'
+            }}>
+              <div style={{
+                position: 'absolute',
+                width: '100%',
+                height: '60%',
+                bottom: '0',
+                backgroundColor: '#A0522D',
+                clipPath: 'polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)'
+              }}></div>
+              <div style={{
+                position: 'absolute',
+                width: '100%',
+                height: '50%',
+                bottom: '50%',
+                backgroundColor: '#6B4226',
+                clipPath: 'polygon(10% 100%, 50% 0%, 90% 100%)'
+              }}></div>
+            </div>
+            
+            {/* Yan kulübe 2 */}
+            <div style={{
+              position: 'absolute',
+              width: '100%',
+              height: '80%',
+              bottom: '0%',
+              left: '80%'
+            }}>
+              <div style={{
+                position: 'absolute',
+                width: '100%',
+                height: '60%',
+                bottom: '0',
+                backgroundColor: '#CD853F',
+                clipPath: 'polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)'
+              }}></div>
+              <div style={{
+                position: 'absolute',
+                width: '100%',
+                height: '50%',
+                bottom: '50%',
+                backgroundColor: '#8B6914',
+                clipPath: 'polygon(10% 100%, 50% 0%, 90% 100%)'
+              }}></div>
+            </div>
+            
+            {/* Ateş çukuru */}
+            <div style={{
+              position: 'absolute',
+              width: '40%',
+              height: '20%',
+              bottom: '10%',
+              left: '30%',
+              backgroundColor: '#FF4500',
+              borderRadius: '50%',
+              boxShadow: '0 0 10px rgba(255, 69, 0, 0.7)',
+              animation: 'flicker 1s infinite alternate'
+            }}></div>
+          </div>
+        );
+    }
+    
+    return (
+      <div
+        key={`structure-${x}-${y}`}
+        style={{
+          position: 'absolute',
+          left: `calc(50% + ${isometric.isoX + viewOffset.x}px)`,
+          top: `calc(50% + ${isometric.isoY + viewOffset.y}px)`,
+          width: `${ISO_TILE_WIDTH}px`,
+          height: `${ISO_TILE_HEIGHT}px`,
+          transform: 'translate(-50%, -50%)',
+          zIndex
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            ...structureStyle
+          }}
+        >
+          {structureInnerStyle && (
+            <div
+              style={{
+                position: 'absolute',
+                ...structureInnerStyle
+              }}
+            />
+          )}
+          
+          {type === 'hut' && (
+            <div
+              style={{
+                width: '120%',
+                height: '40%',
+                bottom: '60%',
+                left: '-10%',
+                backgroundColor: '#5E2605',
+                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+                position: 'absolute',
+                zIndex: 1
+              }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Card className="mt-4 border-none shadow-none overflow-hidden">
       <CardContent className="p-0">
         <div className="flex flex-col space-y-2">
-          {/* Çağ ve Dönem Seçicisi */}
-          <div className="flex items-center justify-between px-4 py-2">
-            <Button 
-              size="sm" 
-              variant="outline"
-              onClick={prevPeriod}
-              disabled={currentAgeIndex === 0 && currentPeriodIndex === 0}
-            >
-              <ChevronLeft className="h-4 w-4 mr-1" /> Önceki Dönem
-            </Button>
-            
-            <div className="text-center">
-              <h2 className="text-xl font-bold">{currentAge.name} - {currentPeriod.name}</h2>
-              <p className="text-sm text-muted-foreground">
-                Tamamlanan Süre: {Math.floor(sessionTime / 60)} dakika {sessionTime % 60} saniye
-              </p>
-            </div>
-            
-            <Button 
-              size="sm" 
-              variant="outline"
-              onClick={nextPeriod}
-              disabled={
-                currentAgeIndex === AGES.length - 1 && 
-                currentPeriodIndex === AGES[currentAgeIndex].periods.length - 1
-              }
-            >
-              Sonraki Dönem <ChevronRight className="h-4 w-4 ml-1" />
-            </Button>
-          </div>
-          
-          {/* İzometrik Grid Alanı */}
+          {/* İzometrik Dünya Alanı */}
           <div
             ref={containerRef}
             className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),600px)] cursor-grab"
             style={{
-              backgroundColor: currentPeriod.skyColor,
-              backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)'
+              backgroundColor: '#87CEEB', // Açık mavi gökyüzü
+              backgroundImage: 'linear-gradient(to bottom, #4B6CB7 0%, #87CEEB 100%)'
             }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
           >
-            {/* Gezintiye kaydırılabilir bir izometrik grid */}
+            {/* İzometrik Grid */}
             <div 
               className="absolute inset-0"
               style={{ 
@@ -470,64 +894,12 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               }}
             >
               {/* Arazi karoları */}
-              {grid.map((cell) => (
-                <div
-                  key={cell.index}
-                  style={getTileStyle(cell)}
-                  onClick={() => handleCellClick(cell)}
-                  onMouseEnter={() => setHoveredCell(cell)}
-                  onMouseLeave={() => setHoveredCell(null)}
-                  className={`${cell.active ? 'border border-white/20' : ''}`}
-                >
-                  {/* Arazi özellikleri arka planda */}
-                  {cell.terrainType === 'forest' && (
-                    <div 
-                      style={{
-                        position: 'absolute',
-                        top: '-100%',
-                        left: '40%',
-                        width: '20%',
-                        height: '120%',
-                        backgroundColor: '#2E7D32',
-                        clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)'
-                      }}
-                    ></div>
-                  )}
-                  
-                  {cell.terrainType === 'mountain' && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '-80%',
-                        left: '25%',
-                        width: '50%',
-                        height: '100%',
-                        backgroundColor: '#9E9E9E',
-                        clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)'
-                      }}
-                    ></div>
-                  )}
-                  
-                  {cell.terrainType === 'cave' && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '30%',
-                        left: '30%',
-                        width: '40%',
-                        height: '40%',
-                        backgroundColor: 'black',
-                        borderRadius: '50%'
-                      }}
-                    ></div>
-                  )}
-                </div>
-              ))}
+              {terrainGrid.map(pixel => renderIsometricCube(pixel))}
               
-              {/* Binaları render et */}
-              {grid.filter(cell => cell.building).map((cell) => renderBuilding(cell))}
+              {/* İlkel yapılar */}
+              {structures.map(structure => renderStructure(structure))}
               
-              {/* Tamamlandı göstergesi */}
+              {/* Oturum tamamlandı göstergesi */}
               {isCompleted && (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="bg-black/30 backdrop-blur-sm p-4 rounded-md text-white text-xl font-bold animate-bounce">
@@ -537,31 +909,62 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               )}
             </div>
             
-            {/* Bilgi kutusu - Öğeye hover yaptığında */}
-            {hoveredCell && (
+            {/* Bilgi kutusu - piksel üzerine gelindiğinde */}
+            {hoveredPixel && (
               <div
-                className="absolute bg-black/70 text-white p-2 rounded-md text-sm"
+                className="absolute bg-black/70 text-white p-2 rounded-md text-xs"
                 style={{
                   left: '10px',
                   bottom: '10px',
                   zIndex: 9999
                 }}
               >
-                <div>Satır: {hoveredCell.row}, Sütun: {hoveredCell.col}</div>
-                <div>Arazi: {hoveredCell.terrainType.charAt(0).toUpperCase() + hoveredCell.terrainType.slice(1)}</div>
-                {hoveredCell.building && (
-                  <div>Bina: {hoveredCell.building.name}</div>
-                )}
+                <div>Koordinat: ({hoveredPixel.x}, {hoveredPixel.y})</div>
+                <div>Yükseklik: {hoveredPixel.height}</div>
+                <div>
+                  Tür: {
+                    hoveredPixel.type === 'soil' ? 'Toprak' :
+                    hoveredPixel.type === 'redSoil' ? 'Kızıl Toprak' :
+                    hoveredPixel.type === 'rock' ? 'Kaya' :
+                    hoveredPixel.type === 'cave' ? 'Mağara' :
+                    hoveredPixel.type === 'water' ? 'Su' :
+                    hoveredPixel.type === 'vegetation' ? 'Bitki Örtüsü' : 
+                    hoveredPixel.type
+                  }
+                </div>
               </div>
             )}
             
+            {/* Bilgi paneli */}
+            <div className="absolute top-2 left-2 bg-black/50 text-white p-2 rounded text-sm">
+              <div className="font-bold">İlk Çağ</div>
+              <div className="text-xs">
+                Süre: {Math.floor(sessionTime / 60)} dk {sessionTime % 60} sn
+                <br />
+                Aktif Hücre: {Math.floor(sessionTime / 3)} / 1269
+              </div>
+            </div>
+            
             {/* Yardımcı bilgi */}
             <div className="absolute bottom-2 right-2 bg-black/50 text-white p-1 rounded text-xs">
-              Sürükle: Haritada Gezin | Tıkla: Detaylar | {Math.floor(sessionTime / 60)} dk. süreyle ({Math.floor(sessionTime / 15)} hücre) inşa edildi
+              Sürükle: Haritada Gezin | {structures.length > 0 ? `${structures.length} yapı bulunuyor` : 'Henüz yapı yok'}
             </div>
           </div>
         </div>
       </CardContent>
+      
+      {/* CSS Animasyonları */}
+      <style jsx global>{`
+        @keyframes flicker {
+          0% { opacity: 0.7; }
+          100% { opacity: 1; }
+        }
+        
+        @keyframes waterShimmer {
+          0% { opacity: 0.5; transform: translateY(0); }
+          100% { opacity: 0.7; transform: translateY(1px); }
+        }
+      `}</style>
     </Card>
   );
 };
