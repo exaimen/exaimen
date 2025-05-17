@@ -725,8 +725,11 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
   const renderIsometricCube = (pixel: any) => {
     const { isometric, type, height, active } = pixel;
     
-    // Tüm doğal obje renkleri
-    let baseColor, activeColor, leftColor, rightColor;
+    // Tüm doğal obje renkleri - varsayılan değerlerle başlat
+    let baseColor = '#E25822'; // Kızıl toprak rengi
+    let activeColor = '#F56E47'; // Aktif toprak rengi
+    let leftColor = active ? '#D44D22' : '#C5411D'; // Toprak kenarı  
+    let rightColor = active ? '#BD3719' : '#9D3216'; // Toprak gölgesi
     
     // Obje tipine göre renk belirle
     switch(type) {
@@ -791,7 +794,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
             position: 'absolute',
             width: '100%',
             height: '100%',
-            backgroundColor: topColor,
+            backgroundColor: baseColor || "#E25822",
             transformOrigin: 'center center',
             clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
             boxShadow: active ? '0 0 4px rgba(255, 255, 255, 0.3)' : 'none',
