@@ -585,10 +585,8 @@ export default function DuzOrangeGrid({
     // İnşaat halindeki yapı (varsa)
     if (buildingInProgress) {
       // Izgara sınırları içinde olduğundan emin olmak için kontroller ekle
-      if (buildingInProgress.row < 0 || buildingInProgress.row >= gridHeight || 
-          buildingInProgress.col < 0 || buildingInProgress.col >= gridWidth) {
-        // Sınırların dışındaysa işlemi atla
-      } else {
+      if (buildingInProgress.row >= 0 && buildingInProgress.row < gridHeight && 
+          buildingInProgress.col >= 0 && buildingInProgress.col < gridWidth) {
         
         const { centerX, centerY } = getIsoPosition(buildingInProgress.row, buildingInProgress.col);
         const buildingType = buildingTypes.find(b => b.id === buildingInProgress.type);
