@@ -20,12 +20,17 @@ export default function FocusMode() {
   const { data: focusSessions, isLoading, error } = useQuery({
     queryKey: ["/api/focus-sessions"],
     queryFn: async () => {
-      const response = await fetch("/api/focus-sessions?userId=1");
-      if (!response.ok) {
-        throw new Error("Failed to fetch focus sessions");
+      try {
+        const response = await fetch("/api/focus-sessions");
+        if (!response.ok) {
+          throw new Error("Failed to fetch focus sessions");
+        }
+        const data = await response.json();
+        return data as FocusSession[];
+      } catch (err) {
+        console.error("Focus sessions fetch error:", err);
+        return [];
       }
-      const data = await response.json();
-      return data as FocusSession[];
     },
   });
 
