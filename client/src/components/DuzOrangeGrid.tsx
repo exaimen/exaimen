@@ -178,7 +178,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const ages = [
     { 
       id: 0, 
-      name: "İnsanlığın Doğuşu", 
+      name: "İLK ÇAĞ İNSANLIĞIN DOĞUŞU", 
       periods: [
         { id: 0, name: "İlk İnsanlar", requiredXP: 500 },
         { id: 1, name: "Avcı-Toplayıcılar", requiredXP: 1000 },
@@ -187,11 +187,11 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     },
     { 
       id: 1, 
-      name: "Antik Çağ", 
+      name: "İLK ÇAĞ TARIM DEVRİMİ", 
       periods: [
-        { id: 0, name: "İlk Şehirler", requiredXP: 2000 },
-        { id: 1, name: "Mezopotamya", requiredXP: 2500 },
-        { id: 2, name: "Mısır Uygarlığı", requiredXP: 3000 },
+        { id: 0, name: "İlk Tarım Toplulukları", requiredXP: 2000 },
+        { id: 1, name: "Yerleşik Hayat", requiredXP: 2500 },
+        { id: 2, name: "İlk Şehir Devletleri", requiredXP: 3000 },
       ] 
     }
   ];
@@ -263,21 +263,39 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       <div className="bg-white py-2 px-3 mb-4 rounded-lg shadow flex justify-between items-center">
         {/* Sol: Dönem ve Çağ Bilgisi */}
         <div className="flex items-center">
-          <div className="text-amber-700 font-medium mr-1">{currentAgeInfo.name}</div>
-          <span className="mx-1 text-gray-400">|</span>
-          <div className="text-amber-600">{currentPeriodInfo.name}</div>
+          <div className="text-amber-800 font-bold text-sm mr-1">{currentAgeInfo.name}</div>
         </div>
         
         {/* Orta: İlerleme */}
-        <div className="flex items-center space-x-2">
-          <div className="text-xs font-medium text-gray-600">XP</div>
-          <div className="bg-gray-100 w-24 h-2 rounded-full overflow-hidden">
-            <div 
-              className="bg-amber-400 h-full" 
-              style={{ width: `${(currentXP / currentPeriodInfo.requiredXP) * 100}%` }}
-            ></div>
+        <div className="flex flex-col items-center">
+          <div className="mb-1 flex items-center">
+            <div className="text-amber-700 font-medium text-sm mr-2">
+              {currentPeriodInfo.name}
+            </div>
+            <div className="bg-gray-100 w-24 h-2 rounded-full overflow-hidden">
+              <div 
+                className="bg-amber-500 h-full" 
+                style={{ width: `${(currentXP / currentPeriodInfo.requiredXP) * 100}%` }}
+              ></div>
+            </div>
+            <div className="text-xs text-gray-600 ml-1">{currentXP}/{currentPeriodInfo.requiredXP} XP</div>
           </div>
-          <div className="text-xs text-gray-500">{money} Para</div>
+          
+          {nextPeriodAvailable && (
+            <div className="text-xs text-gray-500">
+              Sonraki: {currentAgeInfo.periods[currentPeriod + 1].name}
+            </div>
+          )}
+          {!nextPeriodAvailable && nextAgeAvailable && (
+            <div className="text-xs text-gray-500">
+              Sonraki: {ages[currentAge + 1].name}
+            </div>
+          )}
+        </div>
+        
+        {/* Para Bilgisi */}
+        <div className="text-xs font-medium text-amber-800">
+          {money} Para
         </div>
         
         {/* Sağ: Butonlar */}
