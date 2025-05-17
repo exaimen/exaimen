@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -263,61 +263,50 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                 onClick={!isRunning && !isBreak ? handleCircularDrag : undefined}
                 onMouseMove={!isRunning && !isBreak ? handleCircularDrag : undefined}
               >
-                {/* Arka plan daire */}
-                <div className="absolute inset-0 rounded-full bg-gray-100 shadow-inner"></div>
+                {/* Arka plan daire ve çerçeve */}
+                <div className="absolute inset-0 rounded-full bg-amber-100 border-4 border-lime-500"></div>
                 
                 {/* İlerleme dairesi */}
                 <div 
-                  className="absolute inset-0 rounded-full shadow-inner"
+                  className="absolute inset-0 rounded-full"
                   style={{
                     background: `conic-gradient(
                       var(--primary-color) ${progress}%, 
                       var(--muted) ${progress}%
                     )`,
-                    "--primary-color": isBreak ? "#10B981" : "#FF5722"
+                    "--primary-color": isBreak ? "#10B981" : "rgba(76, 175, 80, 0.3)",
+                    "--muted": "transparent"
                   } as React.CSSProperties}
                 />
                 
-                {/* İç daire */}
-                <div className="absolute inset-4 bg-white rounded-full flex flex-col items-center justify-center shadow-sm">
-                  {/* Zaman göstergesi */}
-                  <div className="text-5xl font-bold">{formatTime(timeRemaining)}</div>
+                {/* Odak merkezi - düz renk arka plan */}
+                <div className="absolute inset-8 rounded-full bg-amber-50 flex flex-col items-center justify-center shadow-sm">
+                  {/* Zamanlayıcı veya süre seçimi */}
+                  {isRunning ? (
+                    // İlerleme durumunda dakika ve saniye gösterimi
+                    <div className="text-5xl font-bold text-gray-800">{formatTime(timeRemaining)}</div>
+                  ) : (
+                    // Süre seçimi durumunda dakika gösterimi
+                    <div className="text-6xl font-bold text-gray-800">{timerDuration / 60}</div>
+                  )}
+                  
                   <div className="text-sm mt-2 text-gray-600 font-medium">
                     {isRunning 
-                      ? (isBreak ? "Mola yapılıyor..." : "İnşa ediliyor...") 
-                      : "Süreyi ayarlamak için daireyi çevirip sürükleyin"}
+                      ? (isBreak ? "Mola" : "İnşa Ediliyor") 
+                      : "Dakika"}
                   </div>
                 </div>
                 
-                {/* Dakika işaretleri */}
-                {!isRunning && !isBreak && [...Array(12)].map((_, i) => {
-                  const angle = (i * 30) * (Math.PI / 180); // 30 derece aralıklarla
-                  const x = Math.cos(angle - Math.PI/2) * 120 + 128;
-                  const y = Math.sin(angle - Math.PI/2) * 120 + 128;
-                  const minutes = Math.round(5 + (i / 12) * 175);
-                  return (
-                    <div 
-                      key={i}
-                      className="absolute h-3 w-1 bg-orange-500 transform -translate-x-1/2 -translate-y-1/2"
-                      style={{
-                        left: `${x}px`,
-                        top: `${y}px`,
-                        transform: `translate(-50%, -50%) rotate(${angle}rad)`
-                      }}
-                    >
-                      <span 
-                        className="absolute text-xs font-medium text-gray-600"
-                        style={{
-                          left: '7px',
-                          top: '-5px',
-                          transform: `rotate(${-angle}rad)`
-                        }}
-                      >
-                        {minutes}
-                      </span>
-                    </div>
-                  );
-                })}
+                {/* Dairesel kontrol noktası */}
+                {!isRunning && !isBreak && (
+                  <div 
+                    className="absolute w-7 h-7 bg-lime-500 rounded-full shadow-md transform -translate-x-1/2 -translate-y-1/2 cursor-grab"
+                    style={{
+                      left: `${32 + Math.cos(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 120}px`,
+                      top: `${32 + Math.sin(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 120}px`,
+                    }}
+                  />
+                )}
               </div>
               
               {!isRunning && !isBreak && (
