@@ -28,7 +28,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   // Oyun ilerleme durumu
   const [currentXP, setCurrentXP] = useState(0);
-  const [money, setMoney] = useState(100);
+  const [money, setMoney] = useState(250); // Test için 100 -> 250 olarak arttırıldı
   const [currentAge, setCurrentAge] = useState(0);
   const [currentPeriod, setCurrentPeriod] = useState(0);
   const [showVIP, setShowVIP] = useState(false);
@@ -63,9 +63,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama - tam merkeze alındı
+        // İzometrik pozisyon hesaplama - daha yukarı alındı
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 20 + (col + row) * cellSize / 4; // -50 -> -20 ile tam merkeze alındı
+        const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4; // -20 -> -80 ile daha yukarı alındı
         
         // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
@@ -119,10 +119,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // İzometrik pozisyon hesaplama fonksiyonu - tamamen merkeze alındı
+    // İzometrik pozisyon hesaplama fonksiyonu - yukarı alındı ve tam merkeze yerleştirildi
     const getIsoPosition = (row: number, col: number) => {
       const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-      const centerY = canvas.height / 2 - 20 + (col + row) * cellSize / 4; // -50 -> -20 ile tam merkeze alındı
+      const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4; // -20 -> -80 ile daha yukarı alındı
       return { centerX, centerY };
     };
     
