@@ -679,23 +679,22 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     setIsDragging(false);
   };
   
-  // İzometrik küp çizim fonksiyonu
+  // İzometrik küp çizim fonksiyonu - kırmızı kareli grid görünümü
   const renderIsometricCube = (pixel: any) => {
     const { isometric, type, height, active } = pixel;
     
-    // Kullanılan renk paleti dönem renkleri ile uyumlu olmalı
-    const COLORS = getColors(currentPeriod);
-    
-    // Renk seti
-    const colorSet = COLORS[type] || COLORS.soil;
+    // Renkler - sadece turuncu/kırmızı
+    const baseColor = '#E25822'; // Turuncu/kırmızı zemin rengi
+    const activeColor = '#F56E47'; // Aktif piksel rengi
+    const borderColor = 'rgba(0,0,0,0.2)'; // Grid çizgisi rengi
     
     // Aktif duruma göre renk ayarla
-    const topColor = active ? colorSet.highlight : colorSet.primary;
-    const leftColor = active ? colorSet.light : colorSet.dark;
-    const rightColor = active ? colorSet.primary : colorSet.shadow;
+    const topColor = active ? activeColor : baseColor;
+    const leftColor = active ? '#D44D22' : '#C5411D'; // Kenarlar için daha koyu ton
+    const rightColor = active ? '#BD3719' : '#9D3216'; // En koyu ton
     
-    // Küp yüksekliği (1 birim bile olsa hafif yükseklik ver)
-    const cubeHeight = Math.max(1, height) * 5; 
+    // Küp yüksekliği (minimum değer kullan - dümdüz görünsün)
+    const cubeHeight = Math.max(1, 1) * 2;
     
     // Z-index (render sırası için)
     const zIndex = pixel.x + pixel.y + 100;
@@ -1092,43 +1091,11 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     );
   };
 
-  // Sade çorak zemin - sadece tek parça
+  // Kırmızı kareli grid - ekrana tam görünüm
   const renderGroundPlane = () => {
-    const { width, height } = groundPlane;
-    
-    return (
-      <>
-        {/* Sade tek parça kızıl toprak */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `calc(50% + ${viewOffset.x}px)`,
-            top: `calc(50% + ${viewOffset.y}px)`,
-            width: `${width}px`,
-            height: `${height}px`,
-            transform: 'translate(-50%, -50%) rotateX(60deg)',
-            backgroundColor: '#E25822', // Kızıl toprak rengi
-            zIndex: 2,
-            boxShadow: 'inset 0 0 100px rgba(0, 0, 0, 0.5)'
-          }}
-        />
-        
-        {/* Grid çizgileri */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `calc(50% + ${viewOffset.x}px)`,
-            top: `calc(50% + ${viewOffset.y}px)`,
-            width: `${width}px`,
-            height: `${height}px`,
-            transform: 'translate(-50%, -50%) rotateX(60deg)',
-            zIndex: 3,
-            backgroundImage: `repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px),
-                              repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px)`
-          }}
-        />
-      </>
-    );
+    // Burada grid düzlemi render etmiyoruz
+    // Grid görünümü direkt izometrik karoların kendi stilinde
+    return null;
   };
   
   // Çağların görsel temsili için kaydırıcı
@@ -1220,7 +1187,10 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
             ref={containerRef}
             className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),600px)] cursor-grab"
             style={{
-              backgroundColor: '#E25822' // Sadece toprak rengi
+              backgroundColor: '#E25822', // Kızıl toprak rengi
+              // Kızıl kareli grid görünümü ekle
+              backgroundImage: `repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px),
+                                repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px)`
             }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
