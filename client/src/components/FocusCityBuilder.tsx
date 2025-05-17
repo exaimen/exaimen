@@ -785,7 +785,10 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime = 3600, isCompleted = f
           cursor: 'pointer',
           zIndex
         }}
-        onMouseEnter={() => setHoveredPixel(pixel)}
+        onMouseEnter={() => {
+          // Sadece doğrudan bu piksel vurgulanacak
+          setHoveredPixel(pixel);
+        }}
         onMouseLeave={() => setHoveredPixel(null)}
       >
         {/* Üst yüzey - romb şekli */}
