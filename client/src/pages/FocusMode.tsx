@@ -460,7 +460,7 @@ export default function FocusMode() {
                           style={{
                             background: isTimerActive 
                               ? `conic-gradient(#4ade80 ${(timerSeconds / selectedDuration) * 100}%, transparent 0)`
-                              : 'conic-gradient(#84cc16 100%, transparent 0)'
+                              : `conic-gradient(#84cc16 ${(customDuration - 5) / 175 * 100}%, transparent 0)`
                           }}
                         ></div>
                         
@@ -477,18 +477,33 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* Daire etrafında sürüklenebilir kontrol noktası */}
+                        {/* Daire etrafında sürüklenebilir kontrol noktası - dairenin kenarına tam yaslanmış olarak */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform z-10"
+                            className="absolute w-12 h-12 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform z-10"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 120}px`,
-                              top: `${32 + Math.sin(totalRotation) * 120}px`
+                              left: `${32 + Math.cos(totalRotation) * 122}px`,
+                              top: `${32 + Math.sin(totalRotation) * 122}px`
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
-                            <div className="w-2 h-2 bg-white rounded-full"></div>
+                            <div className="w-1 h-6 bg-white rounded-full"></div>
                           </div>
+                        )}
+                        
+                        {/* İlerleme yolu göstergesi - tutacaktan daireye kadar çizgi */}
+                        {!isTimerActive && !selectionMode && (
+                          <div 
+                            className="absolute bg-lime-600 w-2" 
+                            style={{
+                              height: '60px',
+                              left: 'calc(50% - 1px)',
+                              top: 'calc(50% - 60px)',
+                              transformOrigin: 'bottom center',
+                              transform: `rotate(${totalRotation + Math.PI/2}rad)`,
+                              opacity: 0.6
+                            }}
+                          ></div>
                         )}
                       </div>
                       
