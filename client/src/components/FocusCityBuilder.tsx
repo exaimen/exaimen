@@ -566,7 +566,7 @@ const calculateProgress = (
   return { ageProgress, periodProgress, shouldAdvance };
 };
 
-const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
+const FocusCityBuilder: React.FC<Props> = ({ sessionTime = 3600, isCompleted = false }) => {
   const [currentAgeIndex, setCurrentAgeIndex] = useState(0);
   const [currentPeriodIndex, setCurrentPeriodIndex] = useState(0);
   const [terrainGrid, setTerrainGrid] = useState<any[]>([]);

@@ -87,11 +87,9 @@ export default function FocusMode() {
     );
   }
   
-  // Calculate stats from focus sessions - tip güvenliği için
-  const totalSessions = Array.isArray(focusSessions) ? focusSessions.length : 0;
-  const totalMinutes = Array.isArray(focusSessions) 
-    ? focusSessions.reduce((total: number, session: any) => total + (session.duration || 0), 0) 
-    : 0;
+  // Geçici olarak test için sabit değerler kullan
+  const totalSessions = 5; // örnek oturum sayısı
+  const totalMinutes = 3600; // 1 saat = 3600 saniye
   
   return (
     <div className="min-h-screen flex flex-col">
