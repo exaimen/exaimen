@@ -8,7 +8,29 @@ const ages = [
     subtitle: "İNSANLIĞIN DOĞUŞU",
     color: "#d35f33", // Turuncu tema
     unlockXP: 0,
-    description: "İnsanlığın ilk adımları ve medeniyet başlangıcı. İlkel aletler ve mağara sanatı döneminden ilk şehir devletlerine ve piramitlere uzanan süreç."
+    description: "İnsanlığın ilk adımları ve medeniyet başlangıcı. İlkel aletler ve mağara sanatı döneminden ilk şehir devletlerine ve piramitlere uzanan süreç.",
+    periods: [
+      {
+        id: 0,
+        name: "İlk İnsanlar",
+        unlockXP: 0
+      },
+      {
+        id: 1,
+        name: "Avcı-Toplayıcılar", 
+        unlockXP: 100
+      },
+      {
+        id: 2,
+        name: "Tarım Devrimi",
+        unlockXP: 250
+      },
+      {
+        id: 3,
+        name: "İlk Yerleşimler",
+        unlockXP: 500
+      }
+    ]
   },
   {
     id: 1,
@@ -16,7 +38,19 @@ const ages = [
     subtitle: "KARANLIK ZAMANLAR",
     color: "#4a6741", // Koyu yeşil tema
     unlockXP: 1000,
-    description: "Feodalizm, şövalyelik ve kalelerin yükselişi. Karanlık çağlardan Rönesans'ın şafağına."
+    description: "Feodalizm, şövalyelik ve kalelerin yükselişi. Karanlık çağlardan Rönesans'ın şafağına.",
+    periods: [
+      {
+        id: 0,
+        name: "Erken Orta Çağ",
+        unlockXP: 1000
+      },
+      {
+        id: 1,
+        name: "Yüksek Orta Çağ", 
+        unlockXP: 1500
+      }
+    ]
   }
 ];
 
@@ -700,7 +734,7 @@ export default function DuzOrangeGrid({
     ctx.fillStyle = 'white';
     ctx.font = '12px sans-serif';
     ctx.fillText(`Aktif Hücreler: ${activeCount}/${totalCells}`, 10, 20);
-    ctx.fillText(`Dönem: ${currentAgeInfo.name}`, 10, 40);
+    ctx.fillText(`Dönem: ${ages[currentAge].name}`, 10, 40);
     
     // Eğer seçili bir yapı varsa, bilgisini göster
     if (selectedBuildingType) {

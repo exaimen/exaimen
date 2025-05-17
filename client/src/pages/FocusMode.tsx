@@ -446,16 +446,14 @@ export default function FocusMode() {
               <div className="lg:w-2/3">
                 <Card>
                   <CardContent className="p-0 overflow-hidden">
-                    {/* Geçici olarak grid bileşeni devre dışı bırakıldı - hatalar düzeltiliyor */}
-                    <div className="border border-amber-900 rounded-lg w-[650px] h-[500px] flex items-center justify-center bg-amber-800">
-                      <p className="text-white text-center font-medium p-4">
-                        Odaklanma süreniz: {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
-                        <br /><br />
-                        {selectedBuildings.length > 0 && 
-                          <span>Seçilen bina sayısı: {selectedBuildings.length}<br />Tamamlanma: %{Math.min(100, Math.round((timerSeconds / selectedDuration) * 100))}</span>
-                        }
-                      </p>
-                    </div>
+                    <DuzOrangeGrid 
+                      sessionTime={timerSeconds} 
+                      isCompleted={false}
+                      selectedBuildings={selectedBuildings}
+                      selectionMode={selectionMode}
+                      onSelectBuilding={selectBuilding}
+                      buildingProgress={timerSeconds / selectedDuration}
+                    />
                   </CardContent>
                 </Card>
               </div>
