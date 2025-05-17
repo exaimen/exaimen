@@ -264,6 +264,12 @@ export default function DuzOrangeGrid({
     
     // İnşa edilmiş yapılar katmanı (grid'in altına çiz)
     for (const building of activeBuildings) {
+      // Izgara sınırları içinde olduğundan emin olmak için kontroller ekle
+      if (building.row < 0 || building.row >= gridHeight || 
+          building.col < 0 || building.col >= gridWidth) {
+        continue; // Izgara dışındaki binaları çizme
+      }
+      
       const { centerX, centerY } = getIsoPosition(building.row, building.col);
       const buildingType = buildingTypes.find(b => b.id === building.type);
       
@@ -360,15 +366,19 @@ export default function DuzOrangeGrid({
     
     // İnşaat halindeki yapı (varsa)
     if (buildingInProgress) {
-      const { centerX, centerY } = getIsoPosition(buildingInProgress.row, buildingInProgress.col);
-      const buildingType = buildingTypes.find(b => b.id === buildingInProgress.type);
-      
-      if (buildingType) {
-        // Yapı gölgesi - inşaat durumuna göre opaklık
-        ctx.fillStyle = `rgba(0,0,0,${0.1 * buildingInProgress.progress})`;
-        ctx.beginPath();
-        ctx.ellipse(centerX, centerY + cellSize/4, cellSize/2 * buildingInProgress.progress, cellSize/4 * buildingInProgress.progress, 0, 0, Math.PI * 2);
-        ctx.fill();
+      // Izgara sınırları içinde olduğundan emin olmak için kontroller ekle
+      if (buildingInProgress.row >= 0 && buildingInProgress.row < gridHeight && 
+          buildingInProgress.col >= 0 && buildingInProgress.col < gridWidth) {
+        
+        const { centerX, centerY } = getIsoPosition(buildingInProgress.row, buildingInProgress.col);
+        const buildingType = buildingTypes.find(b => b.id === buildingInProgress.type);
+        
+        if (buildingType) {
+          // Yapı gölgesi - inşaat durumuna göre opaklık
+          ctx.fillStyle = `rgba(0,0,0,${0.1 * buildingInProgress.progress})`;
+          ctx.beginPath();
+          ctx.ellipse(centerX, centerY + cellSize/4, cellSize/2 * buildingInProgress.progress, cellSize/4 * buildingInProgress.progress, 0, 0, Math.PI * 2);
+          ctx.fill();
         
         // İnşaat animasyonu - Odaklanma süresine bağlı tamamlanma durumu
         const progress = buildingInProgress.progress;

@@ -294,41 +294,41 @@ export default function FocusMode() {
                   </Button>
                 </div>
               ) : (
-                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
-                  <div className="space-x-2 flex">
+                <div>
+                  <div className="flex justify-center gap-2 mb-4">
                     <Button 
                       onClick={() => updateDuration(1)}
-                      className="bg-green-500 hover:bg-green-600"
+                      className="bg-green-500 hover:bg-green-600 w-24"
                     >
                       1 Saat
                     </Button>
                     <Button 
                       onClick={() => updateDuration(2)}
-                      className="bg-blue-500 hover:bg-blue-600"
+                      className="bg-blue-500 hover:bg-blue-600 w-24"
                     >
                       2 Saat
                     </Button>
                     <Button 
                       onClick={() => updateDuration(3)}
-                      className="bg-purple-500 hover:bg-purple-600"
+                      className="bg-purple-500 hover:bg-purple-600 w-24"
                     >
                       3 Saat
                     </Button>
                   </div>
                   
-                  <div className="flex items-center space-x-2">
+                  <div className="flex justify-center items-center gap-2 mt-3">
                     <input 
                       type="number" 
                       value={customDuration}
                       min={5}
                       max={180}
-                      className="w-20 h-10 border border-gray-300 rounded px-2"
+                      className="w-20 h-10 border border-gray-300 rounded px-2 text-center"
                       onChange={(e) => updateCustomDuration(parseInt(e.target.value) || 5)}
                     />
                     <span className="text-sm text-gray-600">dk</span>
                     <Button 
                       onClick={applyCustomDuration}
-                      className="bg-amber-500 hover:bg-amber-600"
+                      className="bg-amber-500 hover:bg-amber-600 px-4"
                     >
                       Özel Süre
                     </Button>
@@ -344,9 +344,67 @@ export default function FocusMode() {
                   <CardContent className="p-4">
                     <div className="text-center">
                       <h3 className="text-xl font-bold mb-2">Odak Zamanlayıcı</h3>
-                      <div className="text-4xl font-bold mb-4">
-                        {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
+                      
+                      {/* Saat görünümü - Basit ve anlaşılır şekilde */}
+                      <div className="my-6 py-6">
+                        <div className="text-center border-2 border-orange-300 rounded-xl py-6 px-2 bg-orange-50 shadow">
+                          <h2 className="text-lg font-medium text-orange-800 mb-3">Odak Zamanlayıcı</h2>
+                          {isTimerActive ? (
+                            <div className="text-6xl font-bold text-orange-500 mb-2">
+                              {/* Geriye doğru sayılan süre (60:00 -> 59:59) */}
+                              {Math.floor((selectedDuration - timerSeconds) / 60)}:
+                              {((selectedDuration - timerSeconds) % 60).toString().padStart(2, '0')}
+                            </div>
+                          ) : (
+                            <div className="text-6xl font-bold text-gray-700 mb-2">
+                              {Math.floor(selectedDuration / 60)}:
+                              {(selectedDuration % 60).toString().padStart(2, '0')}
+                            </div>
+                          )}
+                          <div className="text-md text-gray-700 mt-2">
+                            {isTimerActive ? "İnşa ediliyor..." : "Hazır"}
+                          </div>
+                          
+                          {/* İlerleme çubuğu */}
+                          {isTimerActive && (
+                            <div className="mt-4 mb-2 mx-auto w-4/5">
+                              <div className="bg-gray-200 rounded-full h-4">
+                                <div 
+                                  className="bg-orange-500 h-4 rounded-full transition-all duration-1000"
+                                  style={{ width: `${(timerSeconds / selectedDuration) * 100}%` }}
+                                ></div>
+                              </div>
+                              <div className="text-xs text-right mt-1 text-gray-600">
+                                {Math.round((timerSeconds / selectedDuration) * 100)}%
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
+                      
+                      {/* Erken bitirme seçeneği */}
+                      {isTimerActive && (
+                        <Button 
+                          onClick={() => {
+                            // Zamanlayıcıyı durdur
+                            setIsTimerActive(false);
+                            // Interval'i temizle
+                            if ((window as any).focusInterval) {
+                              clearInterval((window as any).focusInterval);
+                            }
+                            
+                            // Kullanıcıya bilgi ver
+                            toast({
+                              title: "Odaklanma erken bitirildi",
+                              description: "Binalarınız yarım kaldı ancak ilerlemeniz kaydedildi.",
+                            });
+                          }}
+                          variant="outline"
+                          className="mb-4 border-orange-400 text-orange-600 hover:bg-orange-50"
+                        >
+                          Erken Bitir (Binalar Yarım Kalacak)
+                        </Button>
+                      )}
                       
                       <div className="border-t border-gray-200 my-4 pt-4">
                         <h4 className="font-medium mb-2">Durum</h4>
