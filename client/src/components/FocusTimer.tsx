@@ -36,12 +36,13 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     setBuildings(prev => [...prev, newBuilding]);
   };
   
-  // Timer countdown
+  // Timer countdown - zamanı geriye doğru say
   useEffect(() => {
     let interval: NodeJS.Timeout;
     
     if (isRunning && timeRemaining > 0) {
       interval = setInterval(() => {
+        // Zamanı geriye doğru say (60:00 -> 59:59)
         setTimeRemaining(prev => prev - 1);
       }, 1000);
     } else if (isRunning && timeRemaining === 0) {
@@ -259,12 +260,15 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="flex flex-col items-center">
               <div 
-                className="relative flex items-center justify-center w-64 h-64 mb-4 cursor-pointer"
+                className="relative flex items-center justify-center w-72 h-72 mb-4 cursor-pointer"
                 onClick={!isRunning && !isBreak ? handleCircularDrag : undefined}
                 onMouseMove={!isRunning && !isBreak ? handleCircularDrag : undefined}
               >
                 {/* Arka plan daire */}
-                <div className="absolute inset-0 rounded-full bg-gray-100 shadow-inner"></div>
+                <div className="absolute inset-0 rounded-full bg-gray-100 shadow-md"></div>
+                
+                {/* Çember saat çerçevesi */}
+                <div className="absolute inset-0 rounded-full border-8 border-orange-400 opacity-50"></div>
                 
                 {/* İlerleme dairesi */}
                 <div 
@@ -274,50 +278,108 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                       var(--primary-color) ${progress}%, 
                       var(--muted) ${progress}%
                     )`,
+                    transform: 'rotate(-90deg)',
                     "--primary-color": isBreak ? "#10B981" : "#FF5722"
                   } as React.CSSProperties}
                 />
                 
                 {/* İç daire */}
-                <div className="absolute inset-4 bg-white rounded-full flex flex-col items-center justify-center shadow-sm">
+                <div className="absolute inset-6 bg-white rounded-full flex flex-col items-center justify-center shadow-lg">
                   {/* Zaman göstergesi */}
-                  <div className="text-5xl font-bold">{formatTime(timeRemaining)}</div>
-                  <div className="text-sm mt-2 text-gray-600 font-medium">
+                  <div className="text-6xl font-bold text-orange-500">{formatTime(timeRemaining)}</div>
+                  <div className="text-sm mt-3 text-gray-600 font-medium">
                     {isRunning 
                       ? (isBreak ? "Mola yapılıyor..." : "İnşa ediliyor...") 
                       : "Süreyi ayarlamak için daireyi çevirip sürükleyin"}
                   </div>
                 </div>
                 
-                {/* Dakika işaretleri */}
+                {/* Dakika işaretleri ve sayılar */}
                 {!isRunning && !isBreak && [...Array(12)].map((_, i) => {
                   const angle = (i * 30) * (Math.PI / 180); // 30 derece aralıklarla
-                  const x = Math.cos(angle - Math.PI/2) * 120 + 128;
-                  const y = Math.sin(angle - Math.PI/2) * 120 + 128;
-                  const minutes = Math.round(5 + (i / 12) * 175);
+                  const innerRadius = 112; // İç çember yarıçapı
+                  const outerRadius = 145; // Dış çember yarıçapı
+                  
+                  // Çizgi başlangıç ve bitiş koordinatları
+                  const x1 = Math.cos(angle - Math.PI/2) * innerRadius + 144;
+                  const y1 = Math.sin(angle - Math.PI/2) * innerRadius + 144;
+                  const x2 = Math.cos(angle - Math.PI/2) * outerRadius + 144;
+                  const y2 = Math.sin(angle - Math.PI/2) * outerRadius + 144;
+                  
+                  // Dakika değeri - 5 dakikadan başlayarak 180 dakikaya kadar
+                  const minutes = Math.floor(5 + (i / 11) * 175);
+                  
                   return (
-                    <div 
-                      key={i}
-                      className="absolute h-3 w-1 bg-orange-500 transform -translate-x-1/2 -translate-y-1/2"
-                      style={{
-                        left: `${x}px`,
-                        top: `${y}px`,
-                        transform: `translate(-50%, -50%) rotate(${angle}rad)`
-                      }}
-                    >
-                      <span 
-                        className="absolute text-xs font-medium text-gray-600"
+                    <React.Fragment key={i}>
+                      {/* Çizgi işaretçisi */}
+                      <div 
+                        className="absolute bg-orange-500"
                         style={{
-                          left: '7px',
-                          top: '-5px',
-                          transform: `rotate(${-angle}rad)`
+                          width: i % 3 === 0 ? '3px' : '2px',
+                          height: i % 3 === 0 ? '12px' : '8px',
+                          left: `${x2}px`,
+                          top: `${y2}px`,
+                          transform: `translate(-50%, -50%) rotate(${angle}rad)`,
                         }}
-                      >
-                        {minutes}
-                      </span>
-                    </div>
+                      />
+                      
+                      {/* Ana sayılar (30dk aralıklarla) */}
+                      {i % 3 === 0 && (
+                        <div 
+                          className="absolute flex items-center justify-center"
+                          style={{
+                            left: `${Math.cos(angle - Math.PI/2) * 165 + 144}px`,
+                            top: `${Math.sin(angle - Math.PI/2) * 165 + 144}px`,
+                            transform: 'translate(-50%, -50%)',
+                            width: '28px',
+                            height: '28px',
+                          }}
+                        >
+                          <span className="text-sm font-bold text-orange-600">{minutes}</span>
+                        </div>
+                      )}
+                      
+                      {/* Küçük çizgiler */}
+                      {i % 3 !== 0 && [...Array(4)].map((_, j) => {
+                        const subAngle = angle + ((j + 1) * (Math.PI / 180) * 7.5);
+                        const subX1 = Math.cos(subAngle - Math.PI/2) * (innerRadius + 5) + 144;
+                        const subY1 = Math.sin(subAngle - Math.PI/2) * (innerRadius + 5) + 144;
+                        const subX2 = Math.cos(subAngle - Math.PI/2) * (innerRadius + 12) + 144;
+                        const subY2 = Math.sin(subAngle - Math.PI/2) * (innerRadius + 12) + 144;
+                        
+                        return (
+                          <div 
+                            key={`sub-${i}-${j}`}
+                            className="absolute bg-orange-300"
+                            style={{
+                              width: '1px',
+                              height: '5px',
+                              left: `${subX2}px`,
+                              top: `${subY2}px`,
+                              transform: `translate(-50%, -50%) rotate(${subAngle}rad)`,
+                            }}
+                          />
+                        );
+                      })}
+                    </React.Fragment>
                   );
                 })}
+                
+                {/* Hareketli ibre */}
+                {isRunning && (
+                  <div 
+                    className="absolute h-[130px] w-1 bg-red-500 rounded-t-full origin-bottom"
+                    style={{
+                      left: '50%',
+                      bottom: '50%',
+                      transform: `translateX(-50%) rotate(${progress * 3.6}deg)`,
+                      transformOrigin: 'bottom center',
+                      boxShadow: '0 0 5px rgba(0,0,0,0.3)'
+                    }}
+                  >
+                    <div className="absolute -left-[3px] top-1 w-[7px] h-[7px] rounded-full bg-red-500"></div>
+                  </div>
+                )}
               </div>
               
               {!isRunning && !isBreak && (

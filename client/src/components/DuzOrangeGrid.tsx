@@ -524,7 +524,8 @@ export default function DuzOrangeGrid({
       
       if (buildingType) {
         // Bina bilgi kutusunu görüntüle
-        const isCompleted = hoveredBuilding.isCompleted !== false; // undefined veya true ise tamamlanmış demektir
+        const building = activeBuildings.find(b => b.row === hoveredBuilding.row && b.col === hoveredBuilding.col);
+        const isCompleted = building && building.isCompleted !== false; // undefined veya true ise tamamlanmış demektir
         const progress = isCompleted ? 1.0 : 0.5; // Yarım kalan binalar için %50 ilerleme
         
         drawBuildingInfo(ctx, centerX, centerY, buildingType, progress);

@@ -269,20 +269,30 @@ export default function FocusMode() {
               <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Şehrinizi İnşa Edin</h1>
               
               {isTimerActive || selectionMode ? (
-                <Button 
-                  onClick={handleToggleTimer}
-                  className={`w-full sm:w-auto ${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
-                >
-                  {isTimerActive ? (
-                    <>
-                      <Pause className="mr-2 h-4 w-4" /> Duraklatın
-                    </>
-                  ) : (
-                    <>
-                      <Play className="mr-2 h-4 w-4" /> İnşaya Başlayın
-                    </>
+                <div className="flex gap-2">
+                  {selectionMode && selectedBuildings.length > 0 && (
+                    <Button 
+                      onClick={() => setSelectedBuildings([])}
+                      className="bg-yellow-500 hover:bg-yellow-600"
+                    >
+                      <RefreshCw className="mr-2 h-4 w-4" /> Seçimi Temizle
+                    </Button>
                   )}
-                </Button>
+                  <Button 
+                    onClick={handleToggleTimer}
+                    className={`w-full sm:w-auto ${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
+                  >
+                    {isTimerActive ? (
+                      <>
+                        <Pause className="mr-2 h-4 w-4" /> Duraklatın
+                      </>
+                    ) : (
+                      <>
+                        <Play className="mr-2 h-4 w-4" /> İnşaya Başlayın
+                      </>
+                    )}
+                  </Button>
+                </div>
               ) : (
                 <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                   <div className="space-x-2 flex">
