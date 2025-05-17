@@ -10,8 +10,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
   // Izgaranın boyutları - piksel sayısı 144 olarak ayarlandı (12x12)
-  const gridWidth = 12; // 14 -> 12
-  const gridHeight = 12; // 14 -> 12
+  const gridSize = 12; // Izgara boyutu (12x12)
+  const gridWidth = gridSize; // 14 -> 12
+  const gridHeight = gridSize; // 14 -> 12
   const totalCells = gridWidth * gridHeight; // 196 (14x14) -> 144 (12x12)
   
   // Piksel ölçüleri - çok daha büyük piksel boyutu
@@ -341,7 +342,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   };
   
   // İzometrik 3D yapı çizimi - modelId'ye göre (progress: 0.0-1.0 arası)
-  const drawIsometric3DBuilding = (ctx: CanvasRenderingContext2D, x: number, y: number, modelId: number, progress: number) => {
+  const drawIsometric3DBuilding = (ctx: CanvasRenderingContext2D, x: number, y: number, modelId: number, progress: number, isVIP: boolean = false) => {
     // 3D efektlerini artırmak için şimdi gölge çizeceğiz - daha belirgin
     const drawShadow = () => {
       // Dış gölge - daha yumuşak ve daha geniş
@@ -1797,6 +1798,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const purchaseBuilding = (buildingId: string) => {
     const building = buildingTypes.find(b => b.id === buildingId);
     if (building && money >= building.cost) {
+      // Eğer VIP yapıysa, ekstra kontrol yap
+      if (building.isVIP && building.size === 4) {
+        alert("VIP yapı seçildi! Bu yapı 2x2 (4 piksel) alan kaplayacaktır.");
+      }
       setMoney(prevMoney => prevMoney - building.cost);
       setSelectedBuildingType(buildingId);
     }
@@ -1906,7 +1911,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         
         if (isVIPBuilding) {
           // VIP yapılar için 4 piksel ekle (2x2 grid)
-          const newBuildings = [];
+          const newBuildings: {row: number, col: number, type: string}[] = [];
           for (let r = row; r < row + 2; r++) {
             for (let c = col; c < col + 2; c++) {
               newBuildings.push({row: r, col: c, type: selectedBuildingType!});
