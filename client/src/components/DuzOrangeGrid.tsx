@@ -24,8 +24,8 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const [activeCount, setActiveCount] = useState(0);
 
   // Renkler
-  const baseColor = '#e25822';     // Turuncu grid rengi
-  const bgColor = '#b7410e';       // Koyu turuncu arka plan
+  const baseColor = '#f87c58';     // Turuncu grid rengi (ekran görüntüsüne uygun)
+  const bgColor = '#d35f33';       // Koyu turuncu arka plan (ekran görüntüsüne uygun)
   const highlightColor = '#ffdb58'; // Sarı vurgulama
   const gridLineColor = '#a0522d'; // Grid çizgileri
   
@@ -49,9 +49,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama - daha kesin
+        // İzometrik pozisyon hesaplama - yukarı taşınmış
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4;
         
         // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
@@ -112,9 +112,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         const isActive = index < activeCount;
         const isHovered = hoveredCell && hoveredCell.row === row && hoveredCell.col === col;
         
-        // İzometrik pozisyon - tam ekranın ortasında
+        // İzometrik pozisyon - yukarı taşınmış merkez
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4;
         
         // Renk belirle
         ctx.fillStyle = isHovered ? highlightColor : baseColor;
