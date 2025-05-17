@@ -3,9 +3,20 @@ import React, { useState } from 'react';
 interface Props {
   sessionTime: number;
   isCompleted: boolean;
+  selectedBuildings?: {row: number, col: number, type: string}[];
+  selectionMode?: boolean;
+  onSelectBuilding?: (row: number, col: number, type: string) => void;
+  buildingProgress?: number;
 }
 
-export default function SimpleOrangeGrid({ sessionTime, isCompleted }: Props) {
+export default function DuzOrangeGrid({ 
+  sessionTime, 
+  isCompleted,
+  selectedBuildings = [], 
+  selectionMode = false,
+  onSelectBuilding = () => {},
+  buildingProgress = 0
+}: Props) {
   // Izgara boyutları - resme birebir uygun
   const gridWidth = 24;
   const gridHeight = 24;
