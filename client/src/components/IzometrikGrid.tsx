@@ -51,45 +51,40 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     depth?: number;
   }> = [];
   
-  // Fare koordinatlarını piksel koordinatlarına dönüştür - daha doğru bir yöntem
+  // Fare koordinatlarını piksel koordinatlarına dönüştür - tamamen yeni yaklaşım
   const pixelFromMouseCoords = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     
     const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    const mouseX = clientX - rect.left;
+    const mouseY = clientY - rect.top;
     
-    // İzometrik dönüşümün tersini alma formülü
-    // İzometrik (x,y) --> Kartezyen (grid_x, grid_y)
-    // grid_x = (2 * iso_y + iso_x) / 2
-    // grid_y = (2 * iso_y - iso_x) / 2
+    // En yakın pikseli bulmak için brute-force yaklaşımı
+    // Her piksel için farenin piksel merkezine olan uzaklığını hesapla ve en yakın olanı bul
+    let closestPixel = null;
+    let minDistance = Infinity;
     
-    // Canvas'ın ortası için ofset değerleri
-    const offsetX = 400; // Canvas genişliğinin yarısı
-    const offsetY = 150; // Y için ofset
-    
-    // Fare pozisyonunu kanvasın ortasına göre ayarla
-    const relX = x - offsetX;
-    const relY = y - offsetY;
-    
-    // İzometrik dönüşümün tersi (yaklaşık bir hesaplama)
-    // Burada sabit değerleri kullanıyoruz: TILE_WIDTH = 32, TILE_HEIGHT = 16
-    // Ve payda değerini 32 olarak belirledik (2 * tile_width)
-    const tileX = Math.floor((relY * 2 + relX) / 32);
-    const tileY = Math.floor((relY * 2 - relX) / 32);
-    
-    // Grid sınırları içinde mi kontrol et
-    if (tileX >= 0 && tileX < GRID_WIDTH && tileY >= 0 && tileY < GRID_HEIGHT) {
-      return { x: tileX, y: tileY };
+    for (let y = 0; y < GRID_HEIGHT; y++) {
+      for (let x = 0; x < GRID_WIDTH; x++) {
+        // Pikselin izometrik koordinatlarını hesapla (görüntülenen koordinatlar)
+        const iso = toIso(x, y);
+        
+        // Fare ile piksel merkezi arasındaki mesafe
+        const distance = Math.sqrt(
+          Math.pow(mouseX - iso.x, 2) + 
+          Math.pow(mouseY - iso.y, 2)
+        );
+        
+        // Daha yakın bir piksel bulundu mu?
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestPixel = { x, y };
+        }
+      }
     }
     
-    // En yakın piksel hesabı
-    // Eğer fare grid dışındaysa, en yakın piksel koordinatlarını hesapla
-    const closestX = Math.max(0, Math.min(GRID_WIDTH - 1, tileX));
-    const closestY = Math.max(0, Math.min(GRID_HEIGHT - 1, tileY));
-    
-    return { x: closestX, y: closestY };
+    return closestPixel;
   };
   
   // Bir noktanın poligon içinde olup olmadığını kontrol et
