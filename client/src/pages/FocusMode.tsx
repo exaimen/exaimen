@@ -63,10 +63,15 @@ export default function FocusMode() {
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
   };
   
+  // Fare sürükleme durumu ve başlangıç değerleri
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartAngle, setDragStartAngle] = useState(0);
+  const [lastAngle, setLastAngle] = useState(0);
+  const [totalRotation, setTotalRotation] = useState(0);
+  
   // Zamanlayıcı üzerinde fare hareketi - sürükleme sırasında
   const handleTimerDrag = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Eğer kullanıcı fare tuşuna basıp sürüklemiyorsa, güncelleme yapma
-    if (e.buttons !== 1) return;
+    if (!isDragging) return;
     
     const rect = e.currentTarget.getBoundingClientRect();
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
@@ -88,27 +93,90 @@ export default function FocusMode() {
     // Açıyı 0 - 2π aralığına getir
     if (angle < 0) angle += 2 * Math.PI;
     
-    // Açıyı saat 12 yönünden başlayacak şekilde normalize et
-    angle = (angle + Math.PI / 2) % (2 * Math.PI);
-    
-    // Açıyı 0-1 aralığına dönüştür
-    const ratio = angle / (2 * Math.PI);
-    
-    // Süreyi 5-180 dakika aralığında hesapla
-    const newDuration = Math.round(5 + ratio * 175);
-    
-    // Süreyi güncelle
-    updateCustomDuration(newDuration);
+    if (isDragging) {
+      // Önceki açı ile farkı hesapla
+      let angleDiff = angle - dragStartAngle;
+      
+      // Açı farkını -PI ile PI arasına sınırla (büyük atlamalar olmaması için)
+      if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
+      if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
+      
+      // Toplam dönüş açısını güncelle
+      const newRotation = totalRotation + angleDiff;
+      setTotalRotation(newRotation);
+      
+      // Başlangıç açısını güncelle
+      setDragStartAngle(angle);
+      
+      // 5-180 aralığına normalleştir
+      // Her tam tur 175 dakika değişim
+      // 2π radyan = 175 dakika değişim
+      const rotationInMinutes = (newRotation / (2 * Math.PI)) * 175;
+      
+      // Başlangıç değeri 5 dakika
+      const newMinutes = Math.min(Math.max(Math.round(5 + rotationInMinutes), 5), 180);
+      
+      // Süreyi güncelle
+      updateCustomDuration(newMinutes);
+    }
   };
   
-  // Zamanlayıcı tutacağı fare tuşuna basılması
+  // Zamanlayıcı tutacağı fare tuşuna basılması - sürükleme başlatma
   const handleTimerHandleMouseDown = (e: React.MouseEvent) => {
-    // Tutacağa tıklandığında olay balonlama durdur
+    // Olayın balonlanmasını engelle
     e.stopPropagation();
+    e.preventDefault();
     
-    // Özel bir durum burada eklenebilir gerekirse
-    // Örneğin sürükleme modunu aktifleştirmek gibi
+    // Dairenin merkezi
+    const rect = (e.currentTarget.parentNode as HTMLElement).getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    // Fare pozisyonunun merkeze göre açısı
+    const dx = e.clientX - centerX;
+    const dy = e.clientY - centerY;
+    
+    // Başlangıç açısını hesapla
+    let startAngle = Math.atan2(dy, dx);
+    if (startAngle < 0) startAngle += 2 * Math.PI;
+    
+    // Sürükleme durumunu başlat
+    setIsDragging(true);
+    setDragStartAngle(startAngle);
+    
+    // Fare hareketlerini ve bırakma olayını global olarak dinle
+    document.addEventListener("mousemove", handleGlobalMouseMove);
+    document.addEventListener("mouseup", handleGlobalMouseUp);
   };
+  
+  // Global fare hareketi (sürükleme sırasında)
+  const handleGlobalMouseMove = (e: MouseEvent) => {
+    if (!isDragging) return;
+    
+    // Zamanlayıcı dairesini bul
+    const timerEl = document.querySelector(".timer-dial") as HTMLElement;
+    if (!timerEl) return;
+    
+    const rect = timerEl.getBoundingClientRect();
+    updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+  };
+  
+  // Global fare bırakma olayı
+  const handleGlobalMouseUp = () => {
+    setIsDragging(false);
+    
+    // Global olay dinleyicilerini kaldır
+    document.removeEventListener("mousemove", handleGlobalMouseMove);
+    document.removeEventListener("mouseup", handleGlobalMouseUp);
+  };
+  
+  // Bileşen temizlendiğinde global olay dinleyicilerini kaldır
+  useEffect(() => {
+    return () => {
+      document.removeEventListener("mousemove", handleGlobalMouseMove);
+      document.removeEventListener("mouseup", handleGlobalMouseUp);
+    };
+  }, []);
   
   // Özel süreyi uygula
   const applyCustomDuration = () => {
@@ -390,7 +458,7 @@ export default function FocusMode() {
                       
                       {/* Dairesel zamanlayıcı - Resime uygun tasarım */}
                       <div 
-                        className="relative mx-auto w-64 h-64 mb-6" 
+                        className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
                         onClick={!isTimerActive && !selectionMode ? handleTimerClick : undefined}
                         onMouseMove={!isTimerActive && !selectionMode ? handleTimerDrag : undefined}
                       >
@@ -426,15 +494,15 @@ export default function FocusMode() {
                         {/* Fare ile sürüklenebilir kontrol nokta (tam üstte) - aktif değilken */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-8 h-8 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform"
+                            className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform"
                             style={{
                               left: '50%', 
                               top: '0%', 
-                              transform: `translate(-50%, ${customDuration <= 5 ? 0 : -8}px) rotate(${(customDuration-5)/175 * 360}deg)`
+                              transform: `translate(-50%, -24px) rotate(${(totalRotation / (Math.PI * 2)) * 360}deg)`
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
-                            <div className="w-1 h-4 bg-white rounded-full"></div>
+                            <div className="w-1.5 h-5 bg-white rounded-full"></div>
                           </div>
                         )}
                       </div>
