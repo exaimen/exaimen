@@ -28,7 +28,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   // Oyun ilerleme durumu
   const [currentXP, setCurrentXP] = useState(0);
-  const [money, setMoney] = useState(1000); // Test için 250 -> 1000 olarak arttırıldı
+  const [money, setMoney] = useState(500); // Test için 1000 -> 500 olarak ayarlandı
   const [currentAge, setCurrentAge] = useState(0);
   const [currentPeriod, setCurrentPeriod] = useState(0);
   const [showVIP, setShowVIP] = useState(true); // Test için VIP açıldı
