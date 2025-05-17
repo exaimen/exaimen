@@ -33,7 +33,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const [currentAge, setCurrentAge] = useState(0);
   const [currentPeriod, setCurrentPeriod] = useState(0);
   const [showVIP, setShowVIP] = useState(true); // Test için VIP açıldı
-  const [activeBuildings, setActiveBuildings] = useState<{row: number, col: number, type: string}[]>([]);
+  const [activeBuildings, setActiveBuildings] = useState<{row: number, col: number, type: string, isCompleted?: boolean}[]>([]);
   const [buildingInProgress, setBuildingInProgress] = useState<{row: number, col: number, type: string, progress: number} | null>(null);
 
   // Renkler
@@ -150,8 +150,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.closePath();
         ctx.fill();
         
-        // Asıl 3D yapı çizimi
-        drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, 1.0);
+        // Asıl 3D yapı çizimi - tamamlanma durumunu da geçir
+        const isVIPBuilding = buildingType.isVIP && buildingType.size === 4;
+        const isCompleted = building.isCompleted !== false; // undefined ise true kabul et
+        drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, 1.0, isVIPBuilding, isCompleted);
         
         // Yapıyı vurgulamak için ek bir kontur çizgi
         ctx.strokeStyle = 'rgba(255,255,255,0.2)';
@@ -197,9 +199,13 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.ellipse(centerX, centerY + cellSize/4, cellSize/2 * buildingInProgress.progress, cellSize/4 * buildingInProgress.progress, 0, 0, Math.PI * 2);
         ctx.fill();
         
-        // İnşaat animasyonu
+        // İnşaat animasyonu - Odaklanma süresine bağlı tamamlanma durumu
         const progress = buildingInProgress.progress;
-        drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, progress);
+        const odaklanmaDakikasi = Math.floor(sessionTime / 60);
+        const isFullyBuilt = odaklanmaDakikasi >= 60; // 1 saatten fazla odaklanma tam bina
+        const isVIPBuilding = buildingType.isVIP && buildingType.size === 4;
+        
+        drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, progress, isVIPBuilding, isFullyBuilt);
         
         // İnşaat alanı efekti (yuvarlak parçacıklar)
         if (progress < 0.9) {
@@ -342,7 +348,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   };
   
   // İzometrik 3D yapı çizimi - modelId'ye göre (progress: 0.0-1.0 arası)
-  const drawIsometric3DBuilding = (ctx: CanvasRenderingContext2D, x: number, y: number, modelId: number, progress: number, isVIP: boolean = false) => {
+  const drawIsometric3DBuilding = (ctx: CanvasRenderingContext2D, x: number, y: number, modelId: number, progress: number, isVIP: boolean = false, isCompleted: boolean = true) => {
     // 3D efektlerini artırmak için şimdi gölge çizeceğiz - daha belirgin
     const drawShadow = () => {
       // Dış gölge - daha yumuşak ve daha geniş
@@ -390,6 +396,62 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     
     // Her modelden önce gölge çiz
     drawShadow();
+    
+    // VIP binalar için boyut çarpanı - daha büyük ve etkileyici görüntü
+    const sizeMultiplier = isVIP ? 1.8 : 1.0; 
+    
+    // Progress değerini bina tamamlanma durumuna göre ayarla (yarımçık binalar)
+    const effectiveProgress = progress * (isCompleted ? 1.0 : 0.8);
+    
+    // Tamamlanmamış bina (yarımçık) için ayarlar
+    const buildingOpacity = isCompleted ? 1.0 : 0.7; // Yarımçık binalar daha soluk
+    const buildingHeight = isCompleted ? 1.0 : 0.6;  // Yarımçık binalar daha kısa
+    
+    // İnşaat İskelesi Efekti - Yarımçık binalarda göster
+    if (!isCompleted) {
+      // Yarımçık binalar için inşaat iskelesi efekti
+      const scaffoldColor = 'rgba(120, 80, 40, 0.8)';
+      const scaffoldWidth = cellSize * 0.04 * progress;
+      
+      // Ana iskeleler
+      for (let i = 0; i < 4; i++) {
+        const angle = (i / 4) * Math.PI * 2;
+        const offsetX = Math.cos(angle) * cellSize/2 * sizeMultiplier * progress;
+        const offsetY = Math.sin(angle) * cellSize/4 * sizeMultiplier * progress;
+        
+        ctx.strokeStyle = scaffoldColor;
+        ctx.lineWidth = scaffoldWidth;
+        ctx.beginPath();
+        ctx.moveTo(x + offsetX, y + offsetY);
+        ctx.lineTo(x + offsetX, y - cellSize/2 * buildingHeight * progress);
+        ctx.stroke();
+      }
+      
+      // Yatay bağlantılar
+      for (let i = 0; i < 2; i++) {
+        const height = y - (cellSize/4 + i * cellSize/4) * buildingHeight * progress;
+        
+        ctx.strokeStyle = scaffoldColor;
+        ctx.lineWidth = scaffoldWidth;
+        ctx.beginPath();
+        ctx.ellipse(x, height, cellSize/2 * sizeMultiplier * progress, cellSize/4 * sizeMultiplier * progress, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      
+      // İnşaat malzemeleri efekti
+      for (let i = 0; i < 5; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = (Math.random() * 0.5 + 0.5) * cellSize/2 * progress;
+        const materialX = x + Math.cos(angle) * distance;
+        const materialY = y + Math.sin(angle) * distance/2;
+        const materialSize = 3 + Math.random() * 4;
+        
+        ctx.fillStyle = `rgb(${140 + Math.floor(Math.random()*80)},${90 + Math.floor(Math.random()*40)},${60 + Math.floor(Math.random()*20)})`;
+        ctx.beginPath();
+        ctx.rect(materialX - materialSize/2, materialY - materialSize/2, materialSize, materialSize);
+        ctx.fill();
+      }
+    }
     
     switch (modelId) {
       case 1: // Mağara sığınacağı - Mega Ultra gerçekçi ve çok daha büyük görünümlü
@@ -1818,6 +1880,26 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // VIP yapı kontrolü - 4 piksel alan kaplaması için
     const isVIPBuilding = building.isVIP && building.size === 4;
     
+    // ODAKLANMA SÜRESİ KONTROLÜ (YENİ KURALLAR)
+    // 1) VIP binalar sadece 3 saat odaklanmadan sonra yapılabilir
+    const odaklanmaSaati = Math.floor(sessionTime / 3600);
+    
+    // VIP yapılar için 3 saat kontrolü
+    if (isVIPBuilding && odaklanmaSaati < 3) {
+      alert('VIP yapılar sadece 3 saat odaklanmadan sonra inşa edilebilir!');
+      return;
+    }
+    
+    // 2) Odaklanma süresine göre inşa edilebilecek bina sayısı kontrolü
+    // 1 saat = 1 bina, 2 saat = 2 bina, 3 saat = 3 bina
+    const maxBuildingCount = odaklanmaSaati;
+    const currentBuildingCount = activeBuildings.length;
+    
+    if (currentBuildingCount >= maxBuildingCount && maxBuildingCount > 0) {
+      alert(`${odaklanmaSaati} saat odaklanma süresi için en fazla ${maxBuildingCount} bina inşa edebilirsiniz!`);
+      return;
+    }
+    
     // Yapının tüm kapladığı alanı kontrol et
     let canPlaceBuilding = true;
     
@@ -1866,12 +1948,6 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       return;
     }
     
-    // Odaklanma süresi gerekliyse kontrol et
-    if (building.focusTimeRequired && sessionTime < building.focusTimeRequired * 60) {
-      alert(`Bu yapıyı inşa etmek için en az ${building.focusTimeRequired} dakika odaklanma süresi gerekiyor!`);
-      return;
-    }
-    
     // Yapı bedelini düş
     if (building.cost > 0) {
       setMoney(prev => prev - building.cost);
@@ -1885,42 +1961,68 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       progress: 0
     });
     
-    // Odaklanma zamanıyla tamamen paralel giden bir inşaat
-    // Esas inşaat süresi yapının kendi süresi, ama odaklanma süresiyle orantılı ilerliyor
+    // YENİ KURAL: Odaklanma süresine göre bina tamamlanma durumu
+    // 1-30 dk: Binalar yarım kalır
+    // 1 saat ve üzeri: Binalar tam inşa edilir
+    const odaklanmaDakikasi = Math.floor(sessionTime / 60);
+    const isFullyBuilt = odaklanmaDakikasi >= 60; // 1 saat veya daha fazla odaklanma
+    const maxBuildProgress = isFullyBuilt ? 1.0 : 0.5; // 1 saatten az ise %50 ilerleme
+    
+    // Bina inşaat süresi
     const buildDuration = building.buildTime * 1000; // milisaniye cinsinden
     const startTime = Date.now();
     
-    // Daha gerçekçi bir odaklanma-inşaat ilişkisi
-    // Odaklanma süresi uzun ise yapı daha kısa sürede tamamlanır
+    // İnşaat animasyonu
     const buildInterval = setInterval(() => {
       const elapsed = Date.now() - startTime;
       
       // Odaklanma faktörü: toplam odaklanma süresine göre bir bonus ekle
-      // Uzun odaklanmalar, inşaat süresinde ek hız sağlar
       const focusFactor = Math.min(1, sessionTime / 600); // 10 dakika odaklanma = tam bonus
       const focusBonus = focusFactor * 0.5; // Max %50 hız bonusu
       
       // Hesaplanan ilerleme: geçen süre ve odaklanma bonusu ile
-      const calculatedProgress = Math.min(1, (elapsed / buildDuration) * (1 + focusBonus));
+      // Ancak maksimum ilerleme, odaklanma süresine göre sınırlandırılır
+      let calculatedProgress = Math.min(maxBuildProgress, (elapsed / buildDuration) * (1 + focusBonus));
       
+      // Binaların tamamlanma durumunu göster
       setBuildingInProgress(prev => prev ? {...prev, progress: calculatedProgress} : null);
       
-      if (calculatedProgress >= 1) {
+      // Bina inşaatı tamamlandığında veya maksimum ilerlemeye ulaşıldığında
+      if (calculatedProgress >= maxBuildProgress) {
         clearInterval(buildInterval);
         setBuildingInProgress(null);
         
+        // Bina bilgilerine tamamlanma durumunu da ekle
         if (isVIPBuilding) {
           // VIP yapılar için 4 piksel ekle (2x2 grid)
-          const newBuildings: {row: number, col: number, type: string}[] = [];
+          const newBuildings: {row: number, col: number, type: string, isCompleted: boolean}[] = [];
           for (let r = row; r < row + 2; r++) {
             for (let c = col; c < col + 2; c++) {
-              newBuildings.push({row: r, col: c, type: selectedBuildingType!});
+              newBuildings.push({
+                row: r, 
+                col: c, 
+                type: selectedBuildingType!,
+                isCompleted: isFullyBuilt // Tamamlanma durumu
+              });
             }
           }
           setActiveBuildings(prev => [...prev, ...newBuildings]);
         } else {
           // Normal yapılar için 1 piksel ekle
-          setActiveBuildings(prev => [...prev, {row, col, type: selectedBuildingType!}]);
+          setActiveBuildings(prev => [
+            ...prev, 
+            {
+              row, 
+              col, 
+              type: selectedBuildingType!,
+              isCompleted: isFullyBuilt // Tamamlanma durumu
+            }
+          ]);
+        }
+        
+        // Kullanıcıya bilgi ver
+        if (!isFullyBuilt) {
+          alert('Odaklanma süreniz 1 saatten az olduğu için bina yarım inşa edildi. En az 1 saat odaklanarak binaları tam inşa edebilirsiniz.');
         }
         
         setSelectedBuildingType(null); // Yerleştirme işleminden sonra seçimi sıfırla
@@ -2008,10 +2110,49 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     }
   };
 
-  // Her session sonunda XP ve para kazandırmak için
+  // Her session sonunda XP ve para kazandırmak için - yeni kural sistemine göre
   useEffect(() => {
-    if (sessionTime > 0 && sessionTime % 10 === 0) {
-      earnRewards();
+    // Sadece 1 saat, 2 saat ve 3 saat odaklanmalarda ödül ver
+    // 1 saat = 3600 saniye, 2 saat = 7200 saniye, 3 saat = 10800 saniye
+    const sessionTimeMinutes = Math.floor(sessionTime / 60);
+    
+    // Sadece tam saatlerde ödül ver (60, 120, 180 dakika)
+    if (sessionTime > 0 && sessionTimeMinutes > 0 && sessionTime % 3600 === 0) {
+      const hoursPassed = Math.floor(sessionTime / 3600);
+      
+      // Saat başına ödül miktarını belirle
+      let coinReward = 0;
+      let xpReward = 0;
+      
+      switch (hoursPassed) {
+        case 1: // 1 saat
+          coinReward = 15;
+          xpReward = 15;
+          break;
+        case 2: // 2 saat
+          coinReward = 35;
+          xpReward = 35;
+          break;
+        case 3: // 3 saat ve üzeri
+          coinReward = 50;
+          xpReward = 50;
+          break;
+        default:
+          // 3 saatten sonra her saat için ek ödül
+          if (hoursPassed > 3) {
+            coinReward = 50 + (hoursPassed - 3) * 10;
+            xpReward = 50 + (hoursPassed - 3) * 10;
+          }
+      }
+      
+      // Ödülleri ver
+      if (coinReward > 0 && xpReward > 0) {
+        setCurrentXP(prevXP => prevXP + xpReward);
+        setMoney(prevMoney => prevMoney + coinReward);
+        
+        // Bildirim göster
+        alert(`Tebrikler! ${hoursPassed} saat odaklandınız ve ${coinReward} para, ${xpReward} XP kazandınız!`);
+      }
     }
   }, [sessionTime]);
 
