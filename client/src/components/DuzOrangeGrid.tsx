@@ -14,8 +14,8 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const gridHeight = 24;
   const totalCells = gridWidth * gridHeight;
   
-  // Piksel ölçüleri - daha büyük, tam merkeze yakınlaştırılmış
-  const cellSize = 22;
+  // Piksel ölçüleri - daha büyük, ekrana daha yakın 
+  const cellSize = 24;
   
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
@@ -159,11 +159,63 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         const progress = buildingInProgress.progress;
         drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, progress);
         
-        // İnşaat ilerleme göstergesi
-        ctx.fillStyle = 'white';
-        ctx.fillRect(centerX - 15, centerY - 25, 30, 4);
-        ctx.fillStyle = 'lime';
-        ctx.fillRect(centerX - 15, centerY - 25, 30 * progress, 4);
+        // İnşaat alanı efekti (yuvarlak parçacıklar)
+        if (progress < 0.9) {
+          for (let i = 0; i < 5; i++) {
+            const particleSize = Math.random() * 3 + 1;
+            const angle = Math.random() * Math.PI * 2;
+            const distance = (Math.random() * 0.5 + 0.5) * cellSize / 2;
+            const particleX = centerX + Math.cos(angle) * distance;
+            const particleY = centerY + Math.sin(angle) * distance / 2;
+            
+            ctx.fillStyle = `rgba(255,255,255,${(0.7 - progress * 0.5) * Math.random()})`;
+            ctx.beginPath();
+            ctx.arc(particleX, particleY, particleSize, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        
+        // İnşaat ilerleme göstergesi - daha modern ve görünür
+        const barWidth = 34;
+        const barHeight = 5;
+        
+        // Arka plan - yuvarlatılmış dikdörtgen çizimi
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.beginPath();
+        ctx.moveTo(centerX - barWidth/2 + 2, centerY - 30);
+        ctx.lineTo(centerX + barWidth/2 - 2, centerY - 30);
+        ctx.quadraticCurveTo(centerX + barWidth/2, centerY - 30, centerX + barWidth/2, centerY - 30 + 2);
+        ctx.lineTo(centerX + barWidth/2, centerY - 30 + barHeight - 2);
+        ctx.quadraticCurveTo(centerX + barWidth/2, centerY - 30 + barHeight, centerX + barWidth/2 - 2, centerY - 30 + barHeight);
+        ctx.lineTo(centerX - barWidth/2 + 2, centerY - 30 + barHeight);
+        ctx.quadraticCurveTo(centerX - barWidth/2, centerY - 30 + barHeight, centerX - barWidth/2, centerY - 30 + barHeight - 2);
+        ctx.lineTo(centerX - barWidth/2, centerY - 30 + 2);
+        ctx.quadraticCurveTo(centerX - barWidth/2, centerY - 30, centerX - barWidth/2 + 2, centerY - 30);
+        ctx.closePath();
+        ctx.fill();
+        
+        // İlerleme çubuğu
+        const gradient = ctx.createLinearGradient(centerX - barWidth/2, 0, centerX - barWidth/2 + barWidth * progress, 0);
+        gradient.addColorStop(0, '#ffa700');
+        gradient.addColorStop(1, '#ff4500');
+        ctx.fillStyle = gradient;
+        
+        // İlerleme çubuğu (yuvarlatılmış dikdörtgen)
+        const progressWidth = barWidth * progress;
+        if (progressWidth > 4) {
+          ctx.beginPath();
+          ctx.moveTo(centerX - barWidth/2 + 2, centerY - 30);
+          ctx.lineTo(centerX - barWidth/2 + progressWidth - 2, centerY - 30);
+          ctx.quadraticCurveTo(centerX - barWidth/2 + progressWidth, centerY - 30, centerX - barWidth/2 + progressWidth, centerY - 30 + 2);
+          ctx.lineTo(centerX - barWidth/2 + progressWidth, centerY - 30 + barHeight - 2);
+          ctx.quadraticCurveTo(centerX - barWidth/2 + progressWidth, centerY - 30 + barHeight, centerX - barWidth/2 + progressWidth - 2, centerY - 30 + barHeight);
+          ctx.lineTo(centerX - barWidth/2 + 2, centerY - 30 + barHeight);
+          ctx.quadraticCurveTo(centerX - barWidth/2, centerY - 30 + barHeight, centerX - barWidth/2, centerY - 30 + barHeight - 2);
+          ctx.lineTo(centerX - barWidth/2, centerY - 30 + 2);
+          ctx.quadraticCurveTo(centerX - barWidth/2, centerY - 30, centerX - barWidth/2 + 2, centerY - 30);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
     }
     
@@ -878,6 +930,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     drawGrid();
   }, []);
   
+  // Silme onayını yönetmek için durum
+  const [deletingBuilding, setDeletingBuilding] = useState<{row: number, col: number} | null>(null);
+  
   // Çağ ve dönem bilgilerini tanımla
   const ages = [
     { 
@@ -1106,25 +1161,33 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     }
   };
   
-  // Yapı kaldırma - sadece tıklama ile
+  // Yapı kaldırma için onay göster
+  const confirmRemoveBuilding = (row: number, col: number) => {
+    setDeletingBuilding({row, col});
+  };
+  
+  // Onay sonrası yapı kaldırma
   const removeBuilding = (row: number, col: number) => {
     const buildingToRemove = activeBuildings.find(b => b.row === row && b.col === col);
     if (buildingToRemove) {
       setActiveBuildings(prev => prev.filter(b => !(b.row === row && b.col === col)));
       // XP korunuyor
     }
+    // Silme işleminden sonra silme durumunu temizle
+    setDeletingBuilding(null);
   };
   
-  // Fareye tıklama işlemi - yapı yerleştirme veya kaldırma
+  // Silme iptal etme
+  const cancelRemoveBuilding = () => {
+    setDeletingBuilding(null);
+  };
+  
+  // Fareye tıklama işlemi - yapı yerleştirme veya kaldırma - X butonu ile
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!hoveredCell) return;
     
-    // Eğer tıklanan yerde zaten bir yapı varsa ve yapı seçilmemişse, onu kaldır
-    const clickedBuilding = activeBuildings.find(b => b.row === hoveredCell.row && b.col === hoveredCell.col);
-    if (clickedBuilding && !selectedBuildingType) {
-      removeBuilding(hoveredCell.row, hoveredCell.col);
-      return;
-    }
+    // Eğer silme onayı açıksa, tıklama işlemi yapma
+    if (deletingBuilding) return;
     
     // Eğer bir yapı seçilmişse, yeni yapı yerleştir
     if (selectedBuildingType && hoveredCell) {
