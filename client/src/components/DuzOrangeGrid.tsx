@@ -25,6 +25,12 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   // Seçilen yapı tipi (null = yapı seçilmedi)
   const [selectedBuildingType, setSelectedBuildingType] = useState<string | null>(null);
+  
+  // Oyun ilerleme durumu
+  const [currentXP, setCurrentXP] = useState(0);
+  const [money, setMoney] = useState(100);
+  const [currentAge, setCurrentAge] = useState(0);
+  const [currentPeriod, setCurrentPeriod] = useState(0);
 
   // Renkler
   const baseColor = '#f87c58';     // Turuncu grid rengi (ekran görüntüsüne uygun)
@@ -168,6 +174,37 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     drawGrid();
   }, []);
   
+  // Çağ ve dönem bilgilerini tanımla
+  const ages = [
+    { 
+      id: 0, 
+      name: "İnsanlığın Doğuşu", 
+      periods: [
+        { id: 0, name: "İlk İnsanlar", requiredXP: 500 },
+        { id: 1, name: "Avcı-Toplayıcılar", requiredXP: 1000 },
+        { id: 2, name: "İlk Yerleşimler", requiredXP: 1500 },
+      ] 
+    },
+    { 
+      id: 1, 
+      name: "Antik Çağ", 
+      periods: [
+        { id: 0, name: "İlk Şehirler", requiredXP: 2000 },
+        { id: 1, name: "Mezopotamya", requiredXP: 2500 },
+        { id: 2, name: "Mısır Uygarlığı", requiredXP: 3000 },
+      ] 
+    }
+  ];
+
+  // Yapı tiplerini tanımla
+  const buildingTypes = [
+    { id: 'building1', name: 'Ev', icon: '🏠', cost: 50, description: 'Temel barınma' },
+    { id: 'building2', name: 'Okul', icon: '🏫', cost: 150, description: 'Eğitim merkezi' },
+    { id: 'building3', name: 'Hastane', icon: '🏥', cost: 300, description: 'Sağlık tesisi' },
+    { id: 'building4', name: 'Fabrika', icon: '🏭', cost: 500, description: 'Üretim merkezi' },
+    { id: 'building5', name: 'Tapınak', icon: '🏛️', cost: 200, description: 'Kültür merkezi' }
+  ];
+  
   // Yapı seçim panelini temizle
   const handleClearSelection = () => {
     setSelectedBuildingType(null);
@@ -178,21 +215,78 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     setSelectedBuildingType(null);
   };
   
-  // Yapı tiplerini tanımla
-  const buildingTypes = [
-    { id: 'building1', name: 'Ev', icon: '🏠' },
-    { id: 'building2', name: 'Okul', icon: '🏫' },
-    { id: 'building3', name: 'Hastane', icon: '🏥' },
-    { id: 'building4', name: 'Fabrika', icon: '🏭' },
-    { id: 'building5', name: 'Tapınak', icon: '🏛️' }
-  ];
+  // XP ve para kazanma
+  const earnRewards = () => {
+    // Her odaklanmada 10 XP ve 5 para kazandır
+    setCurrentXP(prevXP => prevXP + 10);
+    setMoney(prevMoney => prevMoney + 5);
+    
+    // Dönem tamamlandıysa bir sonraki döneme geç
+    const currentAgePeriods = ages[currentAge].periods;
+    if (currentXP + 10 >= currentAgePeriods[currentPeriod].requiredXP) {
+      if (currentPeriod < currentAgePeriods.length - 1) {
+        // Sonraki döneme geç
+        setCurrentPeriod(prevPeriod => prevPeriod + 1);
+      } else if (currentAge < ages.length - 1) {
+        // Sonraki çağa geç
+        setCurrentAge(prevAge => prevAge + 1);
+        setCurrentPeriod(0);
+      }
+    }
+  };
+  
+  // Bir yapı satın al
+  const purchaseBuilding = (buildingId: string) => {
+    const building = buildingTypes.find(b => b.id === buildingId);
+    if (building && money >= building.cost) {
+      setMoney(prevMoney => prevMoney - building.cost);
+      setSelectedBuildingType(buildingId);
+    }
+  };
+
+  // Her session sonunda XP ve para kazandırmak için
+  useEffect(() => {
+    if (sessionTime > 0 && sessionTime % 10 === 0) {
+      earnRewards();
+    }
+  }, [sessionTime]);
+
+  // Mevcut dönem ve çağ bilgisini al
+  const currentAgeInfo = ages[currentAge];
+  const currentPeriodInfo = currentAgeInfo.periods[currentPeriod];
+  const nextPeriodAvailable = currentPeriod < currentAgeInfo.periods.length - 1;
+  const nextAgeAvailable = currentAge < ages.length - 1;
+  const xpForNextLevel = currentPeriodInfo.requiredXP - currentXP;
 
   return (
     <div className="w-full min-h-[600px] flex flex-col">
-      {/* Yapı seçme paneli */}
+      {/* Üst kontrol paneli */}
       <div className="bg-white p-4 mb-4 rounded-lg shadow">
-        <div className="flex justify-between items-center mb-2">
-          <h3 className="text-lg font-bold">Yapı Seçimi</h3>
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center space-x-2">
+            <span className="font-bold">XP:</span>
+            <div className="bg-gray-200 w-32 h-4 rounded-full overflow-hidden">
+              <div 
+                className="bg-green-500 h-full" 
+                style={{ width: `${(currentXP / currentPeriodInfo.requiredXP) * 100}%` }}
+              ></div>
+            </div>
+            <span className="text-sm">{currentXP}/{currentPeriodInfo.requiredXP}</span>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <span className="font-bold">Çağ:</span>
+            <span className="text-amber-600">{currentAgeInfo.name}</span>
+            <span className="mx-2">|</span>
+            <span className="font-bold">Dönem:</span>
+            <span className="text-blue-600">{currentPeriodInfo.name}</span>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <span className="font-bold">💰 Para:</span>
+            <span>{money}</span>
+          </div>
+          
           <div>
             <button 
               onClick={handleGoBack} 
@@ -200,33 +294,49 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
             >
               GERİ
             </button>
-            <button 
-              onClick={handleClearSelection} 
-              className="px-2 py-1 bg-red-100 rounded"
-            >
-              Temizle
-            </button>
+            {(nextPeriodAvailable && currentXP >= currentPeriodInfo.requiredXP) && (
+              <button 
+                onClick={() => setCurrentPeriod(prev => prev + 1)} 
+                className="px-2 py-1 bg-blue-500 text-white rounded"
+              >
+                Sonraki Dönem
+              </button>
+            )}
+            {(!nextPeriodAvailable && nextAgeAvailable && currentXP >= currentPeriodInfo.requiredXP) && (
+              <button 
+                onClick={() => {
+                  setCurrentAge(prev => prev + 1);
+                  setCurrentPeriod(0);
+                }} 
+                className="px-2 py-1 bg-purple-600 text-white rounded"
+              >
+                Sonraki Çağa Geç
+              </button>
+            )}
           </div>
         </div>
         
-        <div className="flex space-x-4">
-          {buildingTypes.map(building => (
-            <button
-              key={building.id}
-              onClick={() => setSelectedBuildingType(building.id)}
-              className={`p-2 rounded border ${selectedBuildingType === building.id ? 'bg-blue-100 border-blue-500' : 'bg-gray-50 border-gray-300'}`}
-            >
-              <div className="text-2xl mb-1">{building.icon}</div>
-              <div className="text-sm">{building.name}</div>
-            </button>
-          ))}
-        </div>
-        
-        {selectedBuildingType && (
-          <div className="mt-2 text-sm text-gray-600">
-            Seçilen yapı: {buildingTypes.find(b => b.id === selectedBuildingType)?.name}
+        {/* Yapı seçme kısmı */}
+        <div className="border-t pt-3">
+          <h3 className="text-lg font-bold mb-2">Yapı Seçimi</h3>
+          <div className="flex space-x-4">
+            {buildingTypes.map(building => (
+              <button
+                key={building.id}
+                onClick={() => purchaseBuilding(building.id)}
+                className={`p-2 rounded border relative ${money < building.cost ? 'opacity-50 cursor-not-allowed' : ''} ${selectedBuildingType === building.id ? 'bg-blue-100 border-blue-500' : 'bg-gray-50 border-gray-300'}`}
+                disabled={money < building.cost}
+              >
+                <div className="text-2xl mb-1">{building.icon}</div>
+                <div className="text-sm">{building.name}</div>
+                <div className="text-xs text-gray-600">{building.description}</div>
+                <div className="absolute top-1 right-1 bg-amber-100 text-amber-800 px-1 rounded text-xs">
+                  💰 {building.cost}
+                </div>
+              </button>
+            ))}
           </div>
-        )}
+        </div>
       </div>
       
       {/* Grid - Bu kısma hiç dokunmuyoruz */}
