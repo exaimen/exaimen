@@ -90,35 +90,20 @@ export default function FocusMode() {
     // Açıyı hesapla (radyan cinsinden)
     let angle = Math.atan2(dy, dx);
     
-    // Açıyı 0 - 2π aralığına getir
+    // Açıyı direkt olarak kaydet ve kullan
+    setTotalRotation(angle);
+    
+    // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
     
-    if (isDragging) {
-      // Önceki açı ile farkı hesapla
-      let angleDiff = angle - dragStartAngle;
-      
-      // Açı farkını -PI ile PI arasına sınırla (büyük atlamalar olmaması için)
-      if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
-      if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
-      
-      // Toplam dönüş açısını güncelle
-      const newRotation = totalRotation + angleDiff;
-      setTotalRotation(newRotation);
-      
-      // Başlangıç açısını güncelle
-      setDragStartAngle(angle);
-      
-      // 5-180 aralığına normalleştir
-      // Her tam tur 175 dakika değişim
-      // 2π radyan = 175 dakika değişim
-      const rotationInMinutes = (newRotation / (2 * Math.PI)) * 175;
-      
-      // Başlangıç değeri 5 dakika
-      const newMinutes = Math.min(Math.max(Math.round(5 + rotationInMinutes), 5), 180);
-      
-      // Süreyi güncelle
-      updateCustomDuration(newMinutes);
-    }
+    // Açıyı 0-1 aralığına normalleştir, saat 12 noktasından başla
+    const normalizedAngle = ((angle + Math.PI/2) % (2 * Math.PI)) / (2 * Math.PI);
+    
+    // 5-180 aralığına dönüştür
+    const newMinutes = Math.round(5 + normalizedAngle * 175);
+    
+    // Süreyi güncelle
+    updateCustomDuration(newMinutes);
   };
   
   // Zamanlayıcı tutacağı fare tuşuna basılması - sürükleme başlatma
@@ -491,18 +476,17 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* Fare ile sürüklenebilir kontrol nokta (tam üstte) - aktif değilken */}
+                        {/* Daire etrafında sürüklenebilir kontrol noktası */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform"
+                            className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform z-10"
                             style={{
-                              left: '50%', 
-                              top: '0%', 
-                              transform: `translate(-50%, -24px) rotate(${(totalRotation / (Math.PI * 2)) * 360}deg)`
+                              left: `${32 + Math.cos((totalRotation || -Math.PI/2)) * 120}px`,
+                              top: `${32 + Math.sin((totalRotation || -Math.PI/2)) * 120}px`
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
-                            <div className="w-1.5 h-5 bg-white rounded-full"></div>
+                            <div className="w-2 h-2 bg-white rounded-full"></div>
                           </div>
                         )}
                       </div>
