@@ -31,6 +31,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const [money, setMoney] = useState(100);
   const [currentAge, setCurrentAge] = useState(0);
   const [currentPeriod, setCurrentPeriod] = useState(0);
+  const [showVIP, setShowVIP] = useState(false);
+  const [activeBuildings, setActiveBuildings] = useState<{row: number, col: number, type: string}[]>([]);
+  const [buildingInProgress, setBuildingInProgress] = useState<{row: number, col: number, type: string, progress: number} | null>(null);
 
   // Renkler
   const baseColor = '#f87c58';     // Turuncu grid rengi (ekran görüntüsüne uygun)
@@ -196,13 +199,103 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     }
   ];
 
-  // Yapı tiplerini tanımla
+  // İlk Çağ Yapılarını tanımla
   const buildingTypes = [
-    { id: 'building1', name: 'Ev', icon: '🏠', cost: 50, description: 'Temel barınma' },
-    { id: 'building2', name: 'Okul', icon: '🏫', cost: 150, description: 'Eğitim merkezi' },
-    { id: 'building3', name: 'Hastane', icon: '🏥', cost: 300, description: 'Sağlık tesisi' },
-    { id: 'building4', name: 'Fabrika', icon: '🏭', cost: 500, description: 'Üretim merkezi' },
-    { id: 'building5', name: 'Tapınak', icon: '🏛️', cost: 200, description: 'Kültür merkezi' }
+    { 
+      id: 'magara', 
+      name: 'Mağara Sığınacağı', 
+      icon: '🏠', 
+      cost: 50, 
+      description: 'İnsanların təbii qayalıqlarda qorunmaq üçün istifadə etdiyi ilk yaşayış məskənləri.',
+      size: 1, // 1x1 pixel
+      isVIP: false
+    },
+    { 
+      id: 'ocak', 
+      name: 'Tonqal Sahəsi', 
+      icon: '🔥', 
+      cost: 30, 
+      description: 'İstilik, işıq və vəhşi heyvanlardan qorunmaq üçün hazırlanmış ocaq.',
+      size: 1,
+      isVIP: false
+    },
+    { 
+      id: 'siginacak', 
+      name: 'Ovçunun Sığınacağı', 
+      icon: '🏕️', 
+      cost: 80, 
+      description: 'Sadə çubuqlardan və yarpaqlardan düzəldilmiş ov yeri və ya istirahət nöqtəsi.',
+      size: 1,
+      isVIP: false
+    },
+    { 
+      id: 'alet', 
+      name: 'Əl Alətləri Emalatxanası', 
+      icon: '⚒️', 
+      cost: 100, 
+      description: 'Daş baltaların, nizələrin, iti daşların hazırlandığı kiçik emalatxana.',
+      size: 1,
+      isVIP: false
+    },
+    { 
+      id: 'et', 
+      name: 'Ət Saxlama Asqısı', 
+      icon: '🥩', 
+      cost: 60, 
+      description: 'Ovlanmış heyvan ətinin asılıb qurudulduğu ibtidai strukturlar.',
+      size: 1,
+      isVIP: false
+    },
+    { 
+      id: 'toplanti', 
+      name: 'Qəbilə Toplantı Dairəsi', 
+      icon: '⭕', 
+      cost: 120, 
+      description: 'İnsanların birlikdə tonqal ətrafında toplandığı sadə oturacaq və ya daş düzümü.',
+      size: 1,
+      isVIP: false
+    },
+    { 
+      id: 'sepet', 
+      name: 'Yığıcılıq Qutuları (Səbətlər)', 
+      icon: '🧺', 
+      cost: 40, 
+      description: 'Giləmeyvə, qoz və bitkilərin yığılıb saxlanıldığı ilk "anbarlar".',
+      size: 1,
+      isVIP: false
+    },
+    { 
+      id: 'resim', 
+      name: 'Simvolik Qaya Rəsmi', 
+      icon: '🎨', 
+      cost: 90, 
+      description: 'Mağara divarlarına çəkilmiş heyvan və ov səhnələri (qrafiti forması).',
+      size: 1,
+      isVIP: false
+    },
+    // VIP Binalar
+    { 
+      id: 'altamira', 
+      name: 'Altamira Mağarası', 
+      icon: '🏛️', 
+      cost: 1000, 
+      description: 'Dünyanın ən məşhur Paleolit mağara rəsmlərindən biri. Xüsusi effekt: Mağaranın içində divara çəkilmiş rəsmlər görünür.',
+      size: 4, // 4x4 pixel
+      isVIP: true,
+      focusTimeRequired: 90, // 90 dakika odaklanma
+      specialEffect: 'Mağaranın içinde duvara çizilmiş resimler görünür'
+    },
+    { 
+      id: 'chauvet', 
+      name: 'Chauvet Mağarası', 
+      icon: '🏯', 
+      cost: 1500, 
+      description: '30.000 il yaşı olan və tamamilə qorunmuş heyvan rəsmləri. Əlavə bonus: Aktiv ediləndə şəhərə qədim ilham simvolu verilir (XP artımı).',
+      size: 4,
+      isVIP: true,
+      focusTimeRequired: 120, // 120 dakika odaklanma
+      specialEffect: 'XP artışı sağlar'
+    }
   ];
   
   // Yapı seçim panelini temizle
@@ -330,11 +423,56 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         </div>
       </div>
       
-      {/* Yapı seçme kısmı - daha minimal */}
-      <div className="bg-white p-2 mb-4 rounded-lg shadow">
-        <div className="flex justify-between items-center mb-1">
-          <div className="text-sm font-medium">Yapı Seçimi</div>
-          <div className="text-xs text-gray-500">Yapılar eklenecek...</div>
+      {/* Yapı seçme kısmı - 3D görünümleri ile */}
+      <div className="bg-white p-3 mb-4 rounded-lg shadow">
+        <div className="flex justify-between items-center mb-2">
+          <div className="text-sm font-bold">Yapı Seçimi</div>
+          <div className="flex space-x-2">
+            <button 
+              onClick={() => setShowVIP(!showVIP)} 
+              className="text-xs px-2 py-1 bg-amber-100 text-amber-800 rounded"
+            >
+              {showVIP ? "Normal Yapılar" : "VIP Yapılar"}
+            </button>
+          </div>
+        </div>
+        
+        {/* Yapı listesi */}
+        <div className="grid grid-cols-4 gap-2">
+          {buildingTypes
+            .filter(building => building.isVIP === showVIP)
+            .map(building => (
+              <div
+                key={building.id}
+                onClick={() => purchaseBuilding(building.id)}
+                className={`p-2 rounded border relative ${money < building.cost ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-amber-50'} ${selectedBuildingType === building.id ? 'bg-amber-100 border-amber-500' : 'bg-gray-50 border-gray-200'}`}
+              >
+                <div className="flex items-center mb-1">
+                  <div className="text-xl mr-1">{building.icon}</div>
+                  <div className="text-xs font-medium">{building.name}</div>
+                </div>
+                
+                <div className="absolute top-1 right-1 bg-amber-100 text-amber-800 px-1 rounded text-xs">
+                  💰 {building.cost}
+                </div>
+                
+                {building.isVIP && (
+                  <div className="absolute bottom-1 right-1 bg-purple-100 text-purple-800 px-1 rounded text-xs">
+                    ⏱️ {building.focusTimeRequired} dk
+                  </div>
+                )}
+                
+                {/* Yapı açıklaması */}
+                <div className="opacity-0 hover:opacity-100 transition-opacity absolute -top-12 left-0 bg-black bg-opacity-80 text-white p-2 rounded text-xs z-10 w-48">
+                  {building.description}
+                </div>
+                
+                {/* 3D görsel gösterimi */}
+                <div className="h-12 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-500">
+                  3D Model
+                </div>
+              </div>
+            ))}
         </div>
       </div>
       
