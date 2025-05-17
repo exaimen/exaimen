@@ -183,6 +183,46 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
           ctx.moveTo(centerX + cellSize/2 + 3, centerY - cellSize/3 - 3);
           ctx.lineTo(centerX + cellSize/2 - 3, centerY - cellSize/3 + 3);
           ctx.stroke();
+          
+          // Yapı bilgi etiketi - daha okunaklı ve detaylı
+          const labelBgWidth = 120;
+          const labelBgHeight = 70;
+          const labelX = centerX + cellSize/1.5;
+          const labelY = centerY - cellSize/2;
+          
+          // Arka plan - daha görünür ve çekici
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+          ctx.beginPath();
+          ctx.roundRect(labelX, labelY, labelBgWidth, labelBgHeight, 5);
+          ctx.fill();
+          
+          // Kenar çizgisi
+          ctx.strokeStyle = building.isCompleted === false ? 'rgba(255, 180, 50, 0.9)' : 'rgba(80, 180, 255, 0.9)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(labelX, labelY, labelBgWidth, labelBgHeight, 5);
+          ctx.stroke();
+          
+          // Yapı bilgileri
+          ctx.font = 'bold 12px Arial';
+          ctx.fillStyle = building.isCompleted === false ? 'rgba(255, 200, 50, 1.0)' : 'white';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(buildingType.name, labelX + 8, labelY + 8);
+          
+          // Yapı durumu
+          ctx.font = '10px Arial';
+          ctx.fillStyle = building.isCompleted === false ? 'rgba(255, 180, 50, 0.9)' : 'rgba(100, 200, 255, 0.9)';
+          ctx.fillText(building.isCompleted === false ? '★ YARIMÇIQ İNŞAAT' : '★ TAM TAMAMLANMIŞ', labelX + 8, labelY + 25);
+          
+          // Yapı tipi ve bonus
+          ctx.font = '10px Arial';
+          ctx.fillStyle = 'rgba(200, 200, 200, 0.9)';
+          ctx.fillText(`Tip: ${buildingType.isVIP ? 'VIP Yapı' : 'Normal Yapı'}`, labelX + 8, labelY + 40);
+          
+          // Maliyet
+          ctx.fillStyle = 'rgba(255, 220, 100, 0.9)';
+          ctx.fillText(`Maliyet: ${buildingType.cost} Coin`, labelX + 8, labelY + 55);
         }
       }
     }
