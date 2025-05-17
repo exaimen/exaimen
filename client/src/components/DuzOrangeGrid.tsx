@@ -32,6 +32,9 @@ export default function DuzOrangeGrid({
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
   
+  // Fare üzerinde olan bina bilgisi
+  const [hoveredBuilding, setHoveredBuilding] = useState<{row: number, col: number, type: string} | null>(null);
+  
   // Aktif hücre sayısı
   const [activeCount, setActiveCount] = useState(0);
   
@@ -153,6 +156,90 @@ export default function DuzOrangeGrid({
     return inside;
   };
   
+  // Binanın üzerine gelindiğinde açıklama göster
+  const drawBuildingInfo = (ctx: CanvasRenderingContext2D, x: number, y: number, buildingType: any, progress: number) => {
+    if (!ctx) return;
+    
+    // Metinleri hazırla
+    const name = buildingType.name || "Yapı";
+    const description = buildingType.description || "Bilgi yok";
+    const progressText = progress < 1 ? `İnşaat: %${Math.round(progress * 100)}` : "Tamamlandı";
+    
+    // Metin stili
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    
+    // Metin genişliklerini hesapla
+    const textWidth1 = ctx.measureText(name).width;
+    const textWidth2 = ctx.measureText(description.substring(0, 30)).width;
+    const textWidth3 = ctx.measureText(progressText).width;
+    const maxWidth = Math.max(textWidth1, textWidth2, textWidth3);
+    
+    // Arka plan için boyutlar
+    const padding = 6;
+    const totalWidth = maxWidth + padding * 2;
+    const totalHeight = 80; // Üç satır metin + boşluklar
+    
+    // Arka plan panosu çiz (izometrik görünüm için hafif açılı)
+    ctx.save();
+    ctx.translate(x, y - cellSize - totalHeight/2);
+    
+    // Arka plan gölgesi
+    ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+    ctx.fillRect(3, 3, totalWidth, totalHeight);
+    
+    // Arka plan panosu
+    ctx.fillStyle = "rgba(40, 40, 40, 0.9)";
+    ctx.fillRect(0, 0, totalWidth, totalHeight);
+    
+    // Panel kenarlığı
+    ctx.strokeStyle = progress < 1 ? "rgba(255, 165, 0, 0.8)" : "rgba(0, 255, 0, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, 0, totalWidth, totalHeight);
+    
+    // Metinleri çiz
+    ctx.fillStyle = "#FFA500"; // Orange
+    ctx.fillText(name, totalWidth/2, 18);
+    
+    ctx.font = "10px Arial";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    
+    // Açıklamayı birkaç satıra böl
+    const words = description.split(' ');
+    let line = '';
+    let y1 = 40;
+    const lineHeight = 16;
+    
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      const testWidth = metrics.width;
+      
+      if (testWidth > totalWidth - padding * 2 && n > 0) {
+        ctx.fillText(line, totalWidth/2, y1);
+        line = words[n] + ' ';
+        y1 += lineHeight;
+        
+        // En fazla 2 satır göster
+        if (y1 > 40 + lineHeight) {
+          line += '...';
+          break;
+        }
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, totalWidth/2, y1);
+    
+    // İlerleme metni
+    ctx.font = "bold 10px Arial";
+    ctx.fillStyle = progress < 1 ? "#FFA500" : "#4CAF50";
+    ctx.fillText(progressText, totalWidth/2, 65);
+    
+    ctx.restore();
+  };
+
   // Canvas'a ızgara çiz 
   const drawGrid = () => {
     const canvas = canvasRef.current;
@@ -427,6 +514,20 @@ export default function DuzOrangeGrid({
       if (building) {
         ctx.fillText(`Seçili Yapı: ${building.name}`, 10, 60);
         ctx.fillText(`Tıkla ve yerleştir...`, 10, 80);
+      }
+    }
+    
+    // Fare üzerindeki binanın bilgisini göster
+    if (hoveredBuilding) {
+      const { centerX, centerY } = getIsoPosition(hoveredBuilding.row, hoveredBuilding.col);
+      const buildingType = buildingTypes.find(b => b.id === hoveredBuilding.type);
+      
+      if (buildingType) {
+        // Bina bilgi kutusunu görüntüle
+        const isCompleted = hoveredBuilding.isCompleted !== false; // undefined veya true ise tamamlanmış demektir
+        const progress = isCompleted ? 1.0 : 0.5; // Yarım kalan binalar için %50 ilerleme
+        
+        drawBuildingInfo(ctx, centerX, centerY, buildingType, progress);
       }
     }
   };
@@ -1749,17 +1850,33 @@ export default function DuzOrangeGrid({
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const cell = getCellFromPosition(e.clientX, e.clientY);
     setHoveredCell(cell);
+    
+    // Eğer hücre varsa, bu hücrede bir bina var mı kontrol et
+    if (cell) {
+      const building = activeBuildings.find(b => b.row === cell.row && b.col === cell.col);
+      if (building) {
+        // Binanın üzerine gelindi
+        setHoveredBuilding(building);
+      } else {
+        // Binanın üzerinden çıkıldı
+        setHoveredBuilding(null);
+      }
+    } else {
+      // Hiçbir hücrenin üzerinde değil
+      setHoveredBuilding(null);
+    }
   };
   
   // Fareden çıkışı işle
   const handleMouseLeave = () => {
     setHoveredCell(null);
+    setHoveredBuilding(null);
   };
   
   // Her render'da grid'i çiz
   useEffect(() => {
     drawGrid();
-  }, [activeCount, hoveredCell]);
+  }, [activeCount, hoveredCell, hoveredBuilding]);
   
   // Canvas oluştuğunda ilk çizimi yap
   useEffect(() => {
