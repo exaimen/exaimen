@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import FocusTimer from "@/components/FocusTimer";
-import DuzOrangeGrid from "@/components/DuzOrangeGridV2";
+import DuzOrangeGrid from "@/components/DuzOrangeGrid";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
