@@ -69,19 +69,52 @@ export default function IzometrikGrid({ sessionTime, isCompleted }: Props) {
     const y = clientY - rect.top;
     
     // İzometrik dönüşüm tersine çevrilerek piksel bulunur
-    // Bu basit bir yaklaşım, tam doğruluk için daha karmaşık hesaplama gerekebilir
-    for (let py = 0; py < GRID_HEIGHT; py++) {
-      for (let px = 0; px < GRID_WIDTH; px++) {
-        const iso = toIso(px, py);
-        // Piksel merkezi ile fare arasındaki mesafe
-        const distance = Math.sqrt(Math.pow(x - iso.x, 2) + Math.pow(y - iso.y, 2));
-        if (distance < 15) {  // 15 piksellik yakalama mesafesi
-          return { x: px, y: py };
-        }
+    // İzometrik dönüşümü tersine çevirmek karmaşıktır, bu yüzden her pikseli kontrol ediyoruz
+    
+    // Tüm pikselleri z-sıralamaya göre tersten kontrol et (üsttekiler önce)
+    // Bu, farenin üzerindeki en üstteki pikseli seçmemizi sağlar
+    let allPixels = [];
+    
+    // Tüm pikselleri oluştur ve depola
+    for (let y = 0; y < GRID_HEIGHT; y++) {
+      for (let x = 0; x < GRID_WIDTH; x++) {
+        allPixels.push({ x, y });
+      }
+    }
+    
+    // Z-sıralamaya göre ters sırala (üsttekiler önce)
+    allPixels.sort((a, b) => (b.x + b.y) - (a.x + a.y));
+    
+    // Üstten başlayarak kontrol et
+    for (const pixel of allPixels) {
+      const iso = toIso(pixel.x, pixel.y);
+      
+      // Piksel köşelerini hesapla (basitleştirilmiş dörtgen)
+      const corners = [
+        { x: iso.x, y: iso.y - 8 },              // Üst
+        { x: iso.x + 16, y: iso.y + 8 },         // Sağ
+        { x: iso.x, y: iso.y + 16 },             // Alt
+        { x: iso.x - 16, y: iso.y + 8 }          // Sol
+      ];
+      
+      // Nokta dörtgen içinde mi kontrolü (ray-casting)
+      if (isPointInPolygon(x, y, corners)) {
+        return { x: pixel.x, y: pixel.y };
       }
     }
     
     return null;
+  };
+  
+  // Bir noktanın poligon içinde olup olmadığını kontrol et
+  const isPointInPolygon = (x: number, y: number, corners: {x: number, y: number}[]) => {
+    let inside = false;
+    for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+      const intersect = ((corners[i].y > y) !== (corners[j].y > y))
+          && (x < (corners[j].x - corners[i].x) * (y - corners[i].y) / (corners[j].y - corners[i].y) + corners[i].x);
+      if (intersect) inside = !inside;
+    }
+    return inside;
   };
 
   // Fare hareketi dinleyicisi  
