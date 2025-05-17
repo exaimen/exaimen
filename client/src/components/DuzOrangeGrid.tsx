@@ -60,6 +60,36 @@ export default function DuzOrangeGrid({
     setActiveCount(Math.max(0, calculatedCount - usedCells)); // Kullanılan pikselleri çıkar
   }, [sessionTime, totalCells, activeBuildings.length]);
   
+  // Bina inşaat ilerlemesini güncelle
+  useEffect(() => {
+    if (selectedBuildings.length > 0 && buildingProgress > 0) {
+      // Seçilen binaları tamamlanma oranıyla activeBuildings'e ekle
+      const updatedBuildings = [...activeBuildings];
+      
+      // Önceki seçilen binaları kaldır
+      selectedBuildings.forEach(selected => {
+        const existingIdx = updatedBuildings.findIndex(
+          b => b.row === selected.row && b.col === selected.col
+        );
+        if (existingIdx !== -1) {
+          updatedBuildings.splice(existingIdx, 1);
+        }
+      });
+      
+      // Yeni durumu ekle
+      selectedBuildings.forEach(selected => {
+        updatedBuildings.push({
+          row: selected.row,
+          col: selected.col,
+          type: selected.type,
+          isCompleted: buildingProgress >= 1 // Eğer ilerleme %100'e ulaştıysa
+        });
+      });
+      
+      setActiveBuildings(updatedBuildings);
+    }
+  }, [buildingProgress, selectedBuildings]);
+  
   // Fare pozisyonundan hücre koordinatlarını hesapla - TAM DOĞRU VE KESİN TESPİT
   const getCellFromPosition = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
