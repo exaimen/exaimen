@@ -381,9 +381,18 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     drawShadow();
     
     switch (modelId) {
-      case 1: // Küçük kulübe - daha fazla 3D efektli
-        // Zemin
-        ctx.fillStyle = `rgb(${Math.floor(90*progress)},${Math.floor(60*progress)},${Math.floor(30*progress)})`;
+      case 1: // Mağara sığınacağı - çok daha belirgin ve 3D
+        // Zemin - daha belirgin renk ve gölge
+        const floorGradient = ctx.createLinearGradient(
+          x - cellSize/2 * progress, 
+          y, 
+          x + cellSize/2 * progress, 
+          y + cellSize/2 * progress
+        );
+        floorGradient.addColorStop(0, `rgb(${Math.floor(110*progress)},${Math.floor(75*progress)},${Math.floor(40*progress)})`);
+        floorGradient.addColorStop(1, `rgb(${Math.floor(80*progress)},${Math.floor(50*progress)},${Math.floor(20*progress)})`);
+        
+        ctx.fillStyle = floorGradient;
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress);
@@ -392,8 +401,17 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.closePath();
         ctx.fill();
         
-        // Arka duvar
-        ctx.fillStyle = `rgb(${Math.floor(140*progress)},${Math.floor(90*progress)},${Math.floor(60*progress)})`;
+        // Arka duvar - daha karanlık iç kısım efekti
+        const backWallGradient = ctx.createLinearGradient(
+          x - cellSize/2 * progress, 
+          y - cellSize/4 * progress, 
+          x, 
+          y
+        );
+        backWallGradient.addColorStop(0, `rgb(${Math.floor(160*progress)},${Math.floor(110*progress)},${Math.floor(70*progress)})`);
+        backWallGradient.addColorStop(1, `rgb(${Math.floor(110*progress)},${Math.floor(70*progress)},${Math.floor(40*progress)})`);
+        
+        ctx.fillStyle = backWallGradient;
         ctx.beginPath();
         ctx.moveTo(x - cellSize/2 * progress, y - cellSize/4 * progress);
         ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress);
@@ -402,8 +420,17 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.closePath();
         ctx.fill();
         
-        // Yan duvar
-        ctx.fillStyle = `rgb(${Math.floor(120*progress)},${Math.floor(65*progress)},${Math.floor(30*progress)})`;
+        // Yan duvar - daha detaylı renk geçişleri
+        const sideWallGradient = ctx.createLinearGradient(
+          x, 
+          y, 
+          x + cellSize/2 * progress, 
+          y - cellSize/4 * progress
+        );
+        sideWallGradient.addColorStop(0, `rgb(${Math.floor(140*progress)},${Math.floor(80*progress)},${Math.floor(40*progress)})`);
+        sideWallGradient.addColorStop(1, `rgb(${Math.floor(120*progress)},${Math.floor(65*progress)},${Math.floor(30*progress)})`);
+        
+        ctx.fillStyle = sideWallGradient;
         ctx.beginPath();
         ctx.moveTo(x + cellSize/2 * progress, y - cellSize/4 * progress);
         ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress);
@@ -412,8 +439,34 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.closePath();
         ctx.fill();
         
-        // Çatı
-        ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(82*progress)},${Math.floor(45*progress)})`;
+        // Mağara girişi - karanlık iç kısım
+        ctx.fillStyle = `rgb(${Math.floor(50*progress)},${Math.floor(30*progress)},${Math.floor(20*progress)})`;
+        ctx.beginPath();
+        ctx.arc(x, y - cellSize/8 * progress, cellSize/4 * progress, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // İç kısım parlaklık efekti
+        const innerGlow = ctx.createRadialGradient(
+          x, y - cellSize/8 * progress, 0,
+          x, y - cellSize/8 * progress, cellSize/4 * progress
+        );
+        innerGlow.addColorStop(0, `rgba(255, 200, 100, ${0.3 * progress})`);
+        innerGlow.addColorStop(1, `rgba(255, 150, 50, 0)`);
+        
+        ctx.fillStyle = innerGlow;
+        ctx.beginPath();
+        ctx.arc(x, y - cellSize/8 * progress, cellSize/4 * progress, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Çatı/tavan - daha keskin çizgilerle
+        const roofGradient = ctx.createLinearGradient(
+          x, y - cellSize/2 * progress,
+          x, y
+        );
+        roofGradient.addColorStop(0, `rgb(${Math.floor(190*progress)},${Math.floor(110*progress)},${Math.floor(70*progress)})`);
+        roofGradient.addColorStop(1, `rgb(${Math.floor(160*progress)},${Math.floor(82*progress)},${Math.floor(45*progress)})`);
+        
+        ctx.fillStyle = roofGradient;
         ctx.beginPath();
         ctx.moveTo(x, y - cellSize/2 * progress); // tepe
         ctx.lineTo(x + cellSize/2 * progress, y - cellSize/4 * progress); // sağ üst
@@ -422,85 +475,188 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.closePath();
         ctx.fill();
         
-        // Kenarlar için çizgiler
-        drawEdge(x, y - cellSize/2 * progress, x + cellSize/2 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.3)');
-        drawEdge(x, y - cellSize/2 * progress, x - cellSize/2 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.3)');
-        drawEdge(x - cellSize/2 * progress, y - cellSize/4 * progress, x - cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.2)');
-        drawEdge(x + cellSize/2 * progress, y - cellSize/4 * progress, x + cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.2)');
+        // Görsel detaylar - taş dokusu
+        ctx.strokeStyle = `rgba(0,0,0,${0.15 * progress})`;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 3; i++) {
+          const rockX = x - cellSize/4 + Math.random() * cellSize/2;
+          const rockY = y - cellSize/4 + Math.random() * cellSize/4;
+          ctx.beginPath();
+          ctx.arc(rockX, rockY, 2 + Math.random() * 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        
+        // Kenarlar için çizgiler - daha kalın ve belirgin
+        drawEdge(x, y - cellSize/2 * progress, x + cellSize/2 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.4)');
+        drawEdge(x, y - cellSize/2 * progress, x - cellSize/2 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.4)');
+        drawEdge(x - cellSize/2 * progress, y - cellSize/4 * progress, x - cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.3)');
+        drawEdge(x + cellSize/2 * progress, y - cellSize/4 * progress, x + cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.3)');
         break;
         
-      case 2: // Çadır (tonqal) - animasyonlu ateş
-        // Ateş tabanı - daha derinlikli
-        ctx.fillStyle = `rgb(${Math.floor(130*progress)},${Math.floor(65*progress)},${Math.floor(20*progress)})`;
+      case 2: // Tonqal Sahəsi - Ultra gerçekçi animasyonlu ateş
+        // Zemin - taşlar ve toprak dokusu
+        // Ateş çukuru - daha gerçekçi
+        const fireBaseGradient = ctx.createRadialGradient(
+          x, y, 0,
+          x, y, cellSize/2.5 * progress
+        );
+        fireBaseGradient.addColorStop(0, `rgb(${Math.floor(80*progress)},${Math.floor(40*progress)},${Math.floor(10*progress)})`);
+        fireBaseGradient.addColorStop(0.7, `rgb(${Math.floor(120*progress)},${Math.floor(60*progress)},${Math.floor(20*progress)})`);
+        fireBaseGradient.addColorStop(1, `rgb(${Math.floor(140*progress)},${Math.floor(80*progress)},${Math.floor(40*progress)})`);
+        
+        // Ateş çukuru - daha geniş ve belirgin
+        ctx.fillStyle = fireBaseGradient;
         ctx.beginPath();
-        ctx.ellipse(x, y, cellSize/3 * progress, cellSize/6 * progress, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y, cellSize/2.3 * progress, cellSize/4.5 * progress, 0, 0, Math.PI * 2);
         ctx.fill();
         
-        // İç kısım - daha koyu
-        ctx.fillStyle = `rgb(${Math.floor(90*progress)},${Math.floor(45*progress)},${Math.floor(10*progress)})`;
+        // İç zemin - daha koyu yanmış kısım
+        ctx.fillStyle = `rgb(${Math.floor(60*progress)},${Math.floor(30*progress)},${Math.floor(10*progress)})`;
         ctx.beginPath();
-        ctx.ellipse(x, y, cellSize/4 * progress, cellSize/8 * progress, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y, cellSize/2.8 * progress, cellSize/5.5 * progress, 0, 0, Math.PI * 2);
         ctx.fill();
         
-        // Ateş alevleri - daha canlı ve animasyonlu
-        const time = Date.now() / 200;
-        
-        // Arka alev (daha koyu)
-        ctx.fillStyle = `rgb(${Math.floor(200*progress)},${Math.floor(100*progress)},${Math.floor(30*progress)})`;
-        const backFlameHeight = (Math.sin(time) * 0.1 + 0.9) * progress;
-        ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/2 * backFlameHeight);
-        ctx.quadraticCurveTo(
-          x + cellSize/3 * backFlameHeight, y - cellSize/3 * backFlameHeight,
-          x, y
-        );
-        ctx.quadraticCurveTo(
-          x - cellSize/3 * backFlameHeight, y - cellSize/3 * backFlameHeight,
-          x, y - cellSize/2 * backFlameHeight
-        );
-        ctx.fill();
-        
-        // Orta alev
-        ctx.fillStyle = `rgb(${Math.floor(230*progress)},${Math.floor(130*progress)},${Math.floor(40*progress)})`;
-        const midFlameHeight = (Math.sin(time + 0.5) * 0.1 + 0.8) * progress;
-        ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/2.2 * midFlameHeight);
-        ctx.quadraticCurveTo(
-          x + cellSize/3.5 * midFlameHeight, y - cellSize/3.5 * midFlameHeight,
-          x, y
-        );
-        ctx.quadraticCurveTo(
-          x - cellSize/3.5 * midFlameHeight, y - cellSize/3.5 * midFlameHeight,
-          x, y - cellSize/2.2 * midFlameHeight
-        );
-        ctx.fill();
-        
-        // Ön alev (daha parlak)
-        ctx.fillStyle = `rgb(${Math.floor(255*progress)},${Math.floor(180*progress)},${Math.floor(50*progress)})`;
-        const frontFlameHeight = (Math.sin(time + 1) * 0.1 + 0.7) * progress;
-        ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/2.5 * frontFlameHeight);
-        ctx.quadraticCurveTo(
-          x + cellSize/4 * frontFlameHeight, y - cellSize/4 * frontFlameHeight,
-          x, y - cellSize/10 * frontFlameHeight
-        );
-        ctx.quadraticCurveTo(
-          x - cellSize/4 * frontFlameHeight, y - cellSize/4 * frontFlameHeight,
-          x, y - cellSize/2.5 * frontFlameHeight
-        );
-        ctx.fill();
-        
-        // Közler - küçük kırmızı noktalar
-        for (let i = 0; i < 5; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const dist = Math.random() * cellSize/6 * progress;
-          const emberX = x + Math.cos(angle) * dist;
-          const emberY = y + Math.sin(angle) * dist/2;
-          const emberSize = (Math.random() * 2 + 2) * progress;
+        // Çevre taşları - 3D efekti için
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
+          const stoneX = x + Math.cos(angle) * cellSize/2.5 * progress;
+          const stoneY = y + Math.sin(angle) * cellSize/5 * progress;
+          const stoneSize = (3 + Math.random() * 2) * progress;
           
-          ctx.fillStyle = `rgb(${Math.floor(255*progress)},${Math.floor(50+Math.random()*50)*progress},${Math.floor(20)*progress})`;
+          // Taş gölgesi
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.beginPath();
+          ctx.ellipse(stoneX, stoneY + stoneSize/2, stoneSize, stoneSize/2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Taş
+          const stoneColor = 120 + Math.floor(Math.random() * 50);
+          ctx.fillStyle = `rgb(${stoneColor*progress},${stoneColor*progress},${stoneColor*0.9*progress})`;
+          ctx.beginPath();
+          ctx.arc(stoneX, stoneY, stoneSize, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Taş üzerinde vurgu
+          ctx.fillStyle = `rgba(255,255,255,${0.1 * progress})`;
+          ctx.beginPath();
+          ctx.arc(stoneX - stoneSize/3, stoneY - stoneSize/3, stoneSize/2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        
+        // Ateş animasyonu - daha gerçekçi ve detaylı
+        const time = Date.now() / 150; // Daha hızlı animasyon
+        
+        // Alev merkezi aydınlatma - parlaklık efekti
+        const glowGradient = ctx.createRadialGradient(
+          x, y, 0, 
+          x, y, cellSize/1.8 * progress
+        );
+        glowGradient.addColorStop(0, `rgba(255, 200, 100, ${0.4 * progress})`);
+        glowGradient.addColorStop(1, 'rgba(255, 100, 50, 0)');
+        
+        ctx.fillStyle = glowGradient;
+        ctx.beginPath();
+        ctx.ellipse(x, y, cellSize/1.8 * progress, cellSize/3.6 * progress, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Arka alev - kalın temel (koyu turuncu)
+        ctx.fillStyle = `rgb(${Math.floor(220*progress)},${Math.floor(100*progress)},${Math.floor(30*progress)})`;
+        const backFlameHeight = (Math.sin(time) * 0.1 + 0.9) * progress;
+        
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/1.8 * backFlameHeight);
+        ctx.bezierCurveTo(
+          x + cellSize/3 * backFlameHeight, y - cellSize/2.5 * backFlameHeight,
+          x + cellSize/2.5 * backFlameHeight, y - cellSize/4 * backFlameHeight,
+          x, y
+        );
+        ctx.bezierCurveTo(
+          x - cellSize/2.5 * backFlameHeight, y - cellSize/4 * backFlameHeight,
+          x - cellSize/3 * backFlameHeight, y - cellSize/2.5 * backFlameHeight,
+          x, y - cellSize/1.8 * backFlameHeight
+        );
+        ctx.fill();
+        
+        // Orta alev (sarı-turuncu)
+        ctx.fillStyle = `rgb(${Math.floor(250*progress)},${Math.floor(150*progress)},${Math.floor(50*progress)})`;
+        const midFlameHeight = (Math.sin(time + 0.7) * 0.12 + 0.85) * progress;
+        
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/1.9 * midFlameHeight);
+        ctx.bezierCurveTo(
+          x + cellSize/3.5 * midFlameHeight, y - cellSize/2.6 * midFlameHeight,
+          x + cellSize/3 * midFlameHeight, y - cellSize/5 * midFlameHeight,
+          x, y - cellSize/10 * midFlameHeight
+        );
+        ctx.bezierCurveTo(
+          x - cellSize/3 * midFlameHeight, y - cellSize/5 * midFlameHeight,
+          x - cellSize/3.5 * midFlameHeight, y - cellSize/2.6 * midFlameHeight,
+          x, y - cellSize/1.9 * midFlameHeight
+        );
+        ctx.fill();
+        
+        // İç alev (parlak sarı)
+        ctx.fillStyle = `rgb(${Math.floor(255*progress)},${Math.floor(220*progress)},${Math.floor(100*progress)})`;
+        const innerFlameHeight = (Math.sin(time + 1.4) * 0.12 + 0.75) * progress;
+        
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/2 * innerFlameHeight);
+        ctx.bezierCurveTo(
+          x + cellSize/6 * innerFlameHeight, y - cellSize/3 * innerFlameHeight,
+          x + cellSize/5 * innerFlameHeight, y - cellSize/6 * innerFlameHeight,
+          x, y - cellSize/12 * innerFlameHeight
+        );
+        ctx.bezierCurveTo(
+          x - cellSize/5 * innerFlameHeight, y - cellSize/6 * innerFlameHeight,
+          x - cellSize/6 * innerFlameHeight, y - cellSize/3 * innerFlameHeight,
+          x, y - cellSize/2 * innerFlameHeight
+        );
+        ctx.fill();
+        
+        // Közler ve kıvılcımlar - daha gerçekçi
+        for (let i = 0; i < 12; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.random() * cellSize/2.5 * progress;
+          const emberX = x + Math.cos(angle) * dist;
+          const emberY = y + Math.sin(angle) * dist/2 - Math.random() * cellSize/5 * progress;
+          const emberSize = (Math.random() * 1.5 + 1) * progress;
+          
+          // Közlerin parlaklığı ve rengi
+          const emberBrightness = Math.random();
+          const emberR = Math.floor(255 * progress);
+          const emberG = Math.floor((50 + emberBrightness * 150) * progress);
+          const emberB = Math.floor((emberBrightness * 50) * progress);
+          
+          ctx.fillStyle = `rgb(${emberR},${emberG},${emberB})`;
           ctx.beginPath();
           ctx.arc(emberX, emberY, emberSize, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Kıvılcımın parlaklık efekti
+          if (emberBrightness > 0.8) {
+            ctx.fillStyle = `rgba(255,255,200,${0.4 * progress})`;
+            ctx.beginPath();
+            ctx.arc(emberX, emberY, emberSize * 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        
+        // Duman efekti
+        for (let i = 0; i < 4; i++) {
+          const offsetX = (Math.random() - 0.5) * cellSize/3 * progress;
+          const smokeY = y - cellSize/1.5 * progress - i * cellSize/10 * progress;
+          const smokeSize = (3 + Math.random() * 4 + i * 2) * progress;
+          const smokeOpacity = 0.1 - (i / 10) * progress;
+          
+          ctx.fillStyle = `rgba(220,220,220,${smokeOpacity})`;
+          ctx.beginPath();
+          ctx.ellipse(
+            x + offsetX, 
+            smokeY, 
+            smokeSize, 
+            smokeSize/2, 
+            0, 0, Math.PI * 2
+          );
           ctx.fill();
         }
         break;
