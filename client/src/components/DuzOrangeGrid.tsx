@@ -51,7 +51,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       for (let col = 0; col < gridWidth; col++) {
         // İzometrik pozisyon hesaplama - daha kesin
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 50 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 + (col + row) * cellSize / 4;
         
         // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
@@ -112,9 +112,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         const isActive = index < activeCount;
         const isHovered = hoveredCell && hoveredCell.row === row && hoveredCell.col === col;
         
-        // İzometrik pozisyon - ekrana daha yakın
+        // İzometrik pozisyon - tam ekranın ortasında
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 50 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 + (col + row) * cellSize / 4;
         
         // Renk belirle
         ctx.fillStyle = isHovered ? highlightColor : baseColor;
