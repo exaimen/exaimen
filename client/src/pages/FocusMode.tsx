@@ -506,23 +506,16 @@ export default function FocusMode() {
                           onMouseDown={!isTimerActive && !selectionMode ? handleTimerHandleMouseDown : undefined}
                         ></div>
                         
-                        {/* İlerleme halkası - tam dış çerçeveye yapışık, saat 12'den başlayan */}
+                        {/* İlerleme halkası - conic-gradient ile, saat 12'den başlayan */}
                         {!isTimerActive && !selectionMode && (
                           <div className="absolute inset-0 overflow-hidden z-10">
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                              <circle
-                                cx="50"
-                                cy="50"
-                                r="49"
-                                fill="none"
-                                stroke="#84cc16"
-                                strokeWidth="3"
-                                strokeDasharray={`${((customDuration - 5) / 175) * 307.9} 307.9`}
-                                strokeDashoffset="0"
-                                strokeLinecap="butt"
-                                transform="rotate(-90, 50, 50)"
-                              />
-                            </svg>
+                            <div 
+                              className="absolute inset-0 rounded-full" 
+                              style={{
+                                background: `conic-gradient(#84cc16 ${(customDuration - 5) / 175 * 100}%, #e9fac8 0%)`,
+                                transform: 'rotate(-90deg)'
+                              }}
+                            ></div>
                           </div>
                         )}
                         
@@ -562,14 +555,15 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - SVG circle ile uyumlu */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - conic-gradient için ayarlandı */}
                         {!isTimerActive && !selectionMode && (
                           <div 
                             className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-md cursor-grab flex items-center justify-center z-20"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 132}px`,
-                              top: `${32 + Math.sin(totalRotation) * 132}px`,
-                              transform: 'translate(-50%, -50%)',
+                              left: '50%',
+                              top: '0%',
+                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-132px) translateX(-50%)`,
+                              transformOrigin: 'center bottom',
                               boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
