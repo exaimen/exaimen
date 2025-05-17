@@ -14,8 +14,8 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const gridHeight = 24;
   const totalCells = gridWidth * gridHeight;
   
-  // Piksel ölçüleri - daha büyük, ekrana daha yakın 
-  const cellSize = 24;
+  // Piksel ölçüleri - çok daha büyük, ekrana daha yakın 
+  const cellSize = 30;
   
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
@@ -63,7 +63,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama - daha yukarı taşınmış
+        // İzometrik pozisyon hesaplama - daha yukarı taşınmış (hücre boyutu değişti, ama oranları korundu)
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
         const centerY = canvas.height / 2 - 100 + (col + row) * cellSize / 4;
         
@@ -119,7 +119,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // İzometrik pozisyon hesaplama fonksiyonu
+    // İzometrik pozisyon hesaplama fonksiyonu - hücre boyutu artırıldı ama oran korundu
     const getIsoPosition = (row: number, col: number) => {
       const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
       const centerY = canvas.height / 2 - 100 + (col + row) * cellSize / 4;
@@ -357,24 +357,34 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       ctx.fill();
     };
     
-    // 3D çizgiler için kenar çizimi fonksiyonu - daha belirgin
+    // 3D çizgiler için kenar çizimi fonksiyonu - çok daha belirgin ve kalın
     const drawEdge = (x1: number, y1: number, x2: number, y2: number, color: string) => {
-      // Daha kalın ve daha belirgin kenarlar
-      ctx.lineWidth = 2.5 * progress;
+      // Çok daha kalın ve çok daha belirgin kenarlar
+      ctx.lineWidth = 3.5 * progress;
       
-      // Kenarlık gölgesi - 3D derinlik efekti için
-      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+      // Kenar altı gölge - daha güçlü 3D derinlik efekti için
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)';
       ctx.beginPath();
-      ctx.moveTo(x1 + 1, y1 + 1);
-      ctx.lineTo(x2 + 1, y2 + 1);
+      ctx.moveTo(x1 + 1.5, y1 + 1.5);
+      ctx.lineTo(x2 + 1.5, y2 + 1.5);
       ctx.stroke();
       
-      // Asıl kenar
+      // Asıl kenar - daha parlak
       ctx.strokeStyle = color;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
+      
+      // Kenar üstü ışık vurgusu - 3D efektini güçlendirmek için
+      if (progress > 0.8) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1.5 * progress;
+        ctx.beginPath();
+        ctx.moveTo(x1 - 0.5, y1 - 0.5);
+        ctx.lineTo(x2 - 0.5, y2 - 0.5);
+        ctx.stroke();
+      }
     };
     
     // Her modelden önce gölge çiz
