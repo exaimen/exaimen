@@ -506,10 +506,20 @@ export default function FocusMode() {
                           onMouseDown={!isTimerActive && !selectionMode ? handleTimerHandleMouseDown : undefined}
                         ></div>
                         
-                        {/* İlerleme halkası - sadece kenar kısmı renklendirme, saat 12'den başlayan */}
+                        {/* İlerleme halkası - conic-gradient ve SVG circle birlikte, saat 12'den başlayan */}
                         {!isTimerActive && !selectionMode && (
                           <div className="absolute inset-0 overflow-hidden z-10">
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
+                            {/* Conic-gradient ilerleme halkası */}
+                            <div 
+                              className="absolute inset-0 rounded-full" 
+                              style={{
+                                background: `conic-gradient(#84cc16 ${(customDuration - 5) / 175 * 100}%, #e9fac8 0%)`,
+                                transform: 'rotate(-90deg)'
+                              }}
+                            ></div>
+                            
+                            {/* SVG Circle ilerleme halkası */}
+                            <svg className="w-full h-full absolute inset-0" viewBox="0 0 100 100">
                               <circle
                                 cx="50"
                                 cy="50"
