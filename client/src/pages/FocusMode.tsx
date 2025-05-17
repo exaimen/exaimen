@@ -509,20 +509,12 @@ export default function FocusMode() {
                         {/* İlerleme halkası - tam dış çerçeveye yapışık, saat 12'den başlayan */}
                         {!isTimerActive && !selectionMode && (
                           <div className="absolute inset-0 overflow-hidden z-10">
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                              <circle
-                                cx="50"
-                                cy="50"
-                                r="48"
-                                fill="none"
-                                stroke="#84cc16"
-                                strokeWidth="3"
-                                strokeDasharray={`${((customDuration - 5) / 175) * 302} 302`}
-                                strokeDashoffset="0"
-                                strokeLinecap="butt"
-                                transform="rotate(-90, 50, 50)"
-                              />
-                            </svg>
+                            <div 
+                              className="absolute inset-0 rounded-full" 
+                              style={{
+                                background: `conic-gradient(#84cc16 ${(customDuration - 5) / 175 * 100}%, #e9fac8 0%)`
+                              }}
+                            ></div>
                           </div>
                         )}
                         
@@ -562,14 +554,15 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - tam çerçeveye yapışık */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - conic-gradient ile uyumlu */}
                         {!isTimerActive && !selectionMode && (
                           <div 
                             className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-md cursor-grab flex items-center justify-center z-20"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 128}px`,
-                              top: `${32 + Math.sin(totalRotation) * 128}px`,
-                              transform: 'translate(-50%, -50%)',
+                              left: '50%',
+                              top: '0%',
+                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-132px) translateX(-50%) rotate(-${((customDuration - 5) / 175) * 360}deg)`,
+                              transformOrigin: 'center bottom',
                               boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
