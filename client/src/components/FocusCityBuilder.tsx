@@ -159,10 +159,10 @@ const TILE_HEIGHT = 6;  // Tek karonun yüksekliği
 const ISO_TILE_WIDTH = 24;  // İzometrik karonun genişliği
 const ISO_TILE_HEIGHT = 12; // İzometrik karonun yüksekliği
 
-// Daha az piksel kullanarak performans iyileştirmesi
-// 25x24 = 600 piksel
-const GRID_WIDTH = 25;
-const GRID_HEIGHT = 24;
+// Özel 600 piksellik bitişik ızgara
+// 24x25 = 600 piksel (tam istenilen sayı)
+const GRID_WIDTH = 24;
+const GRID_HEIGHT = 25;
 
 // Her çağ ve dönem için zemin renk paletleri
 const getColors = (period) => {
@@ -281,17 +281,35 @@ const generateNoise = (x: number, y: number, seed: number = 42): number => {
   return (Math.sin(n) * 43758.5453) % 1;
 };
 
-// Arazi yükseklik haritası oluşturma
+// Arazi yükseklik haritası oluşturma - zenginleştirilmiş doğal unsurlarla
 const generateTerrainHeightMap = (): number[][] => {
   const heightMap: number[][] = [];
   
-  // Temel doğal oluşumlar - yüksek dağlar, vadiler, mağaralar
+  // Zengin doğal oluşumlar - tepeler, vadiler, şelaleler, mağaralar, kafatasları
   const features = [
-    { x: 10, y: 10, type: 'mountain', height: 6, radius: 8 },
-    { x: 26, y: 26, type: 'mountain', height: 5, radius: 7 },
-    { x: 8, y: 30, type: 'valley', depth: 2, radius: 5 },
-    { x: 22, y: 18, type: 'cave', depth: 3, radius: 3 },
-    { x: 5, y: 18, type: 'cave', depth: 2, radius: 2 }
+    // Ana tepe/dağ oluşumları
+    { x: 8, y: 7, type: 'mountain', height: 5, radius: 4 },  // Dağ 1
+    { x: 20, y: 20, type: 'mountain', height: 6, radius: 5 }, // Dağ 2
+    { x: 4, y: 18, type: 'mountain', height: 4, radius: 3 },  // Dağ 3
+    
+    // Vadiler ve çukurlar
+    { x: 12, y: 14, type: 'valley', depth: 3, radius: 3 },  // Vadi 1
+    { x: 18, y: 8, type: 'valley', depth: 2, radius: 2 },   // Vadi 2
+    
+    // Şelale başlangıç ve bitiş
+    { x: 9, y: 9, type: 'mountain', height: 4, radius: 2 },  // Şelale kaynağı
+    { x: 10, y: 10, type: 'waterfall', height: 3, depth: 1, radius: 1 }, // Şelale
+    { x: 11, y: 11, type: 'waterfall', height: 2, depth: 1, radius: 1 }, // Şelale devamı
+    { x: 12, y: 12, type: 'waterfall', height: 1, depth: 2, radius: 2 }, // Şelale gölü
+    
+    // Mağaralar
+    { x: 6, y: 15, type: 'cave', depth: 3, radius: 2 },   // Mağara 1
+    { x: 16, y: 6, type: 'cave', depth: 2, radius: 1 },   // Mağara 2
+    
+    // Hayvan kafatası benzeri oluşumlar (düşük yükseklikli tümsekler)
+    { x: 5, y: 5, type: 'skull', height: 1, radius: 1 },  // Kafatası 1
+    { x: 15, y: 16, type: 'skull', height: 1, radius: 1 }, // Kafatası 2
+    { x: 19, y: 4, type: 'skull', height: 1, radius: 1 }   // Kafatası 3
   ];
   
   // Grid için yükseklik haritası oluştur
@@ -328,6 +346,29 @@ const generateTerrainHeightMap = (): number[][] => {
             height = -Math.floor(feature.depth / 2);
           }
         }
+        
+        // Şelale - özel yüksek-alçak formasyonlar
+        if (feature.type === 'waterfall' && distance < feature.radius) {
+          // Şelalenin yükseklik farkını belirgin yap
+          if (distance < 0.5) {
+            // Şelale ana akışı
+            height = feature.height || 0;
+          } else if (distance < feature.radius * 0.8) {
+            // Şelale çevresi - suyun aktığı yatak
+            height = -((feature.depth || 1) * 0.5);
+          }
+        }
+        
+        // Kafatası yapıları - hafif yükseltiler
+        if (feature.type === 'skull' && distance < feature.radius) {
+          if (distance < 0.5) {
+            // Kafatası merkezi
+            height = (feature.height || 1);
+          } else if (distance < feature.radius * 0.8) {
+            // Kafatası dış çerçevesi
+            height = Math.floor((feature.height || 1) / 2);
+          }
+        }
       });
       
       row.push(height);
@@ -345,22 +386,23 @@ const generateTerrainTypeMap = (heightMap: number[][]): string[][] => {
   
   // Taş/kaya oluşumları
   const rockFeatures = [
-    { x: 12, y: 8, radius: 3 },
-    { x: 24, y: 18, radius: 4 },
-    { x: 15, y: 28, radius: 2 }
+    { x: 8, y: 7, radius: 3 },    // Dağ 1 çevresi
+    { x: 20, y: 20, radius: 4 },  // Dağ 2 çevresi
+    { x: 4, y: 18, radius: 2 }    // Dağ 3 çevresi
   ];
   
-  // Su oluşumları (nadir)
+  // Su oluşumları - şelale ve gölet
   const waterFeatures = [
-    { x: 28, y: 8, radius: 2 },
-    { x: 7, y: 24, radius: 1 }
+    { x: 10, y: 10, radius: 1 },  // Şelale başlangıcı
+    { x: 11, y: 11, radius: 1 },  // Şelale akışı
+    { x: 12, y: 12, radius: 2 }   // Şelale gölü
   ];
   
-  // Bitki oluşumları (nadir)
+  // Bitki oluşumları (çorak arazide az)
   const vegetationFeatures = [
-    { x: 20, y: 10, radius: 2 },
-    { x: 6, y: 15, radius: 1 },
-    { x: 30, y: 30, radius: 2 }
+    { x: 7, y: 9, radius: 1 },    // Dağ yamacı bitkileri
+    { x: 13, y: 13, radius: 1 },  // Gölet kenarı bitkiler
+    { x: 17, y: 5, radius: 1 }    // Vaha
   ];
   
   for (let y = 0; y < GRID_HEIGHT; y++) {
@@ -1187,10 +1229,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
             ref={containerRef}
             className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),600px)] cursor-grab"
             style={{
-              backgroundColor: '#E25822', // Kızıl toprak rengi
-              // Kızıl kareli grid görünümü ekle
-              backgroundImage: `repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px),
-                                repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 50px)`
+              backgroundColor: '#E25822' // Sadece kızıl toprak arka plan rengi
             }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
