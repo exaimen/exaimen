@@ -3,9 +3,20 @@ import React, { useState, useEffect, useRef } from 'react';
 interface Props {
   sessionTime: number;
   isCompleted: boolean;
+  selectedBuildings?: {row: number, col: number, type: string}[];
+  selectionMode?: boolean;
+  onSelectBuilding?: (row: number, col: number, type: string) => void;
+  buildingProgress?: number;
 }
 
-export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
+export default function DuzOrangeGrid({ 
+  sessionTime, 
+  isCompleted, 
+  selectedBuildings = [], 
+  selectionMode = false,
+  onSelectBuilding = () => {},
+  buildingProgress = 0
+}: Props) {
   // Canvas referansı
   const canvasRef = useRef<HTMLCanvasElement>(null);
   

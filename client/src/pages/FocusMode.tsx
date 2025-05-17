@@ -13,6 +13,11 @@ import MobileNavigation from "@/components/MobileNavigation";
 export default function FocusMode() {
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
+  const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 1 saat
+  const [selectedBuildings, setSelectedBuildings] = useState<{row: number, col: number, type: string}[]>([]);
+  const [selectionMode, setSelectionMode] = useState(false); // Bina seçim modu
+  const [availableBuildingCount, setAvailableBuildingCount] = useState(1); // Kaç bina seçebilir
+  const [ownedBuildings, setOwnedBuildings] = useState<string[]>([]); // Satın alınmış bina tipleri
   const { toast } = useToast();
   
   // Get focus sessions history - varsayılan değer ile
@@ -35,22 +40,120 @@ export default function FocusMode() {
     }
   });
 
+  // Süre seçimini güncelleme
+  const updateDuration = (hours: number) => {
+    // Saati saniyeye çevir
+    const seconds = hours * 60 * 60;
+    setSelectedDuration(seconds);
+    
+    // Seçilebilecek bina sayısını güncelle
+    // 1 saat - 1 bina, 2 saat - 2 bina, 3 saat - 3 bina
+    setAvailableBuildingCount(hours);
+    
+    toast({
+      title: `${hours} saatlik odaklanma süresi seçildi`,
+      description: `${hours} bina yerleştirebilirsiniz.`,
+    });
+    
+    // Bina seçim modunu aktif et
+    setSelectionMode(true);
+    setSelectedBuildings([]);
+  };
+  
+  // Binayı seç
+  const selectBuilding = (row: number, col: number, type: string) => {
+    if (!selectionMode) return;
+    
+    // Eğer tüm binalar seçildiyse
+    if (selectedBuildings.length >= availableBuildingCount) {
+      toast({
+        title: "Maksimum bina sayısına ulaştınız",
+        description: `${availableBuildingCount} binadan fazlasını seçemezsiniz.`,
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Binanın daha önce seçilip seçilmediğini kontrol et
+    const alreadySelected = selectedBuildings.some(b => b.row === row && b.col === col);
+    if (alreadySelected) {
+      toast({
+        title: "Bu konum zaten seçilmiş",
+        description: "Lütfen başka bir konum seçin.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Binayı ekle
+    setSelectedBuildings(prev => [...prev, { row, col, type }]);
+    
+    toast({
+      title: "Bina konumu seçildi",
+      description: `${selectedBuildings.length + 1}/${availableBuildingCount} bina seçildi.`,
+    });
+    
+    // Tüm binalar seçildiyse, inşaata başlama uyarısı göster
+    if (selectedBuildings.length + 1 >= availableBuildingCount) {
+      toast({
+        title: "Tüm binalar seçildi",
+        description: "İnşaata başlamak için 'İnşaya Başlayın' butonuna tıklayın.",
+      });
+    }
+  };
+  
+  // İnşaat/Odaklanma sürecini başlatma veya durdurma
   const handleToggleTimer = () => {
+    // Eğer seçim modundaysa ve hiç bina seçilmediyse
+    if (selectionMode && selectedBuildings.length === 0) {
+      toast({
+        title: "Lütfen önce bina konumlarını seçin",
+        description: `${availableBuildingCount} bina konumu seçmelisiniz.`,
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Eğer seçim modundaysa ve yeterli bina seçilmediyse
+    if (selectionMode && selectedBuildings.length < availableBuildingCount) {
+      toast({
+        title: "Tüm bina konumlarını seçmediniz",
+        description: `${selectedBuildings.length}/${availableBuildingCount} bina seçtiniz. Devam etmek istiyor musunuz?`,
+      });
+      // Kullanıcının onayı alındı kabul edelim
+    }
+    
     setIsTimerActive(!isTimerActive);
     
-    // Test için - zamanlayıcı başlatıldığında timerSeconds'i artır
     if (!isTimerActive) {
-      // Zamanlayıcı başlatıldığında timerSeconds'i artır
+      // Seçim modunu kapat
+      setSelectionMode(false);
+      
+      // Zamanlayıcıyı başlat
       const interval = setInterval(() => {
-        setTimerSeconds(prev => prev + 1);
+        setTimerSeconds(prev => {
+          // Eğer süre dolmuşsa timer'ı durdur
+          if (prev + 1 >= selectedDuration) {
+            clearInterval((window as any).focusInterval);
+            setIsTimerActive(false);
+            
+            toast({
+              title: "Odaklanma süresi tamamlandı!",
+              description: "Tüm binalarınız başarıyla inşa edildi.",
+            });
+            
+            return selectedDuration;
+          }
+          return prev + 1;
+        });
       }, 1000);
       
       // Interval'i window objesi üzerinde saklayalım ki daha sonra temizleyebilelim
       (window as any).focusInterval = interval;
       
       toast({
-        title: "Odak süresi başladı",
-        description: "Şehrinizi inşa etmeye başlayın!",
+        title: "İnşaat ve odaklanma süresi başladı",
+        description: "Odaklanın ve binalarınızın yavaşça inşa edildiğini izleyin!",
       });
     } else {
       // Zamanlayıcı durdurulduğunda interval'i temizle
@@ -58,9 +161,12 @@ export default function FocusMode() {
         clearInterval((window as any).focusInterval);
       }
       
+      // Tamamlanma oranını hesapla
+      const completionRate = (timerSeconds / selectedDuration) * 100;
+      
       toast({
-        title: "Odak süresi duraklatıldı",
-        description: `Şu ana kadar: ${Math.floor(timerSeconds / 60)} dakika ${timerSeconds % 60} saniye`,
+        title: "İnşaat duraklatıldı",
+        description: `Şu ana kadar: ${Math.floor(timerSeconds / 60)} dakika ${timerSeconds % 60} saniye (${completionRate.toFixed(1)}% tamamlandı)`,
       });
     }
   };
@@ -126,20 +232,44 @@ export default function FocusMode() {
           <div className="container max-w-6xl mx-auto px-4 py-8">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
               <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Şehrinizi İnşa Edin</h1>
-              <Button 
-                onClick={handleToggleTimer}
-                className={`w-full sm:w-auto ${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
-              >
-                {isTimerActive ? (
-                  <>
-                    <Pause className="mr-2 h-4 w-4" /> Duraklatın
-                  </>
-                ) : (
-                  <>
-                    <Play className="mr-2 h-4 w-4" /> İnşaya Başlayın
-                  </>
-                )}
-              </Button>
+              
+              {isTimerActive || selectionMode ? (
+                <Button 
+                  onClick={handleToggleTimer}
+                  className={`w-full sm:w-auto ${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
+                >
+                  {isTimerActive ? (
+                    <>
+                      <Pause className="mr-2 h-4 w-4" /> Duraklatın
+                    </>
+                  ) : (
+                    <>
+                      <Play className="mr-2 h-4 w-4" /> İnşaya Başlayın
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <div className="space-x-2 flex">
+                  <Button 
+                    onClick={() => updateDuration(1)}
+                    className="bg-green-500 hover:bg-green-600"
+                  >
+                    1 Saat
+                  </Button>
+                  <Button 
+                    onClick={() => updateDuration(2)}
+                    className="bg-blue-500 hover:bg-blue-600"
+                  >
+                    2 Saat
+                  </Button>
+                  <Button 
+                    onClick={() => updateDuration(3)}
+                    className="bg-purple-500 hover:bg-purple-600"
+                  >
+                    3 Saat
+                  </Button>
+                </div>
+              )}
             </div>
             
             <div className="flex flex-col lg:flex-row gap-6">
@@ -153,10 +283,36 @@ export default function FocusMode() {
                         {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
                       </div>
                       
-                      <div className="text-sm text-muted-foreground mb-4">
-                        <p>✓ 1 saat = 1 bina (15 coin)</p>
-                        <p>✓ 2 saat = 2 bina (35 coin)</p>
-                        <p>✓ 3 saat = 3 bina + VIP bina (50 coin)</p>
+                      <div className="border-t border-gray-200 my-4 pt-4">
+                        <h4 className="font-medium mb-2">Durum</h4>
+                        {!selectionMode && !isTimerActive ? (
+                          <p className="text-sm bg-yellow-100 text-yellow-800 p-2 rounded">
+                            Lütfen inşa etmek istediğiniz süreyi seçin
+                          </p>
+                        ) : selectionMode ? (
+                          <p className="text-sm bg-blue-100 text-blue-800 p-2 rounded">
+                            Lütfen grid üzerinde {availableBuildingCount} bina konumunu seçin.
+                            <br />Seçilen: {selectedBuildings.length}/{availableBuildingCount}
+                          </p>
+                        ) : isTimerActive ? (
+                          <p className="text-sm bg-green-100 text-green-800 p-2 rounded">
+                            İnşaat devam ediyor...
+                            <br />Tamamlanma: {((timerSeconds / selectedDuration) * 100).toFixed(1)}%
+                          </p>
+                        ) : null}
+                      </div>
+                      
+                      <div className="text-sm text-muted-foreground mt-4 text-left">
+                        <h4 className="font-medium mb-2">Ödüller</h4>
+                        <p className={`flex items-center ${selectedDuration >= 3600 ? 'text-green-600 font-medium' : ''}`}>
+                          ✓ 1 saat = 1 bina (15 coin)
+                        </p>
+                        <p className={`flex items-center ${selectedDuration >= 7200 ? 'text-green-600 font-medium' : ''}`}>
+                          ✓ 2 saat = 2 bina (35 coin)
+                        </p>
+                        <p className={`flex items-center ${selectedDuration >= 10800 ? 'text-green-600 font-medium' : ''}`}>
+                          ✓ 3 saat = 3 bina + VIP bina (50 coin)
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -170,6 +326,10 @@ export default function FocusMode() {
                     <DuzOrangeGrid 
                       sessionTime={timerSeconds} 
                       isCompleted={false}
+                      selectedBuildings={selectedBuildings}
+                      selectionMode={selectionMode}
+                      onSelectBuilding={selectBuilding}
+                      buildingProgress={timerSeconds / selectedDuration}
                     />
                   </CardContent>
                 </Card>
