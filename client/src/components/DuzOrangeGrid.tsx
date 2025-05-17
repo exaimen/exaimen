@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { kenarKontrol } from './KenarKontrol';
 
 // Çağların tanımları
 const ages = [
@@ -302,11 +301,6 @@ export default function DuzOrangeGrid({
     const cell = getCellFromPosition(e.clientX, e.clientY);
     
     if (cell) {
-      // Izgara sınırları içinde olduğunu kontrol et
-      if (!kenarKontrol(cell.row, cell.col, gridHeight, gridWidth)) {
-        return; // Izgara dışındaki tıklamaları işleme
-      }
-      
       // Bina seçim modundaysa ve bir bina tipi seçildiyse
       if (selectionMode && selectedBuildingType) {
         onSelectBuilding(cell.row, cell.col, selectedBuildingType);
@@ -358,11 +352,6 @@ export default function DuzOrangeGrid({
     
     // İnşa edilmiş yapılar katmanı (grid'in altına çiz)
     for (const building of activeBuildings) {
-      // Izgara sınırları içinde olduğundan emin olmak için kontroller ekle
-      if (!kenarKontrol(building.row, building.col, gridHeight, gridWidth)) {
-        continue; // Izgara dışındaki binaları çizme
-      }
-      
       const { centerX, centerY } = getIsoPosition(building.row, building.col);
       const buildingType = buildingTypes.find(b => b.id === building.type);
       
@@ -381,21 +370,16 @@ export default function DuzOrangeGrid({
     
     // İnşaat halindeki yapı (varsa)
     if (buildingInProgress) {
-      // Izgara sınırları içinde olduğundan emin olmak için kontroller ekle
-      if (!kenarKontrol(buildingInProgress.row, buildingInProgress.col, gridHeight, gridWidth)) {
-        // Sınırların dışındaysa işlemi atla
-      } else {
-        const { centerX, centerY } = getIsoPosition(buildingInProgress.row, buildingInProgress.col);
-        
-        // İnşaat görselleştirmesi
-        ctx.fillStyle = 'rgba(160,82,45,0.7)'; // Yarı saydam kahverengi
-        ctx.fillRect(
-          centerX - cellSize/4 * buildingInProgress.progress, 
-          centerY - cellSize/2 * buildingInProgress.progress, 
-          cellSize/2 * buildingInProgress.progress, 
-          cellSize/2 * buildingInProgress.progress
-        );
-      }
+      const { centerX, centerY } = getIsoPosition(buildingInProgress.row, buildingInProgress.col);
+      
+      // İnşaat görselleştirmesi
+      ctx.fillStyle = 'rgba(160,82,45,0.7)'; // Yarı saydam kahverengi
+      ctx.fillRect(
+        centerX - cellSize/4 * buildingInProgress.progress, 
+        centerY - cellSize/2 * buildingInProgress.progress, 
+        cellSize/2 * buildingInProgress.progress, 
+        cellSize/2 * buildingInProgress.progress
+      );
     }
     
     // İzometrik ızgara çiz
