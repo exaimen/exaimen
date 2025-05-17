@@ -14,8 +14,8 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const gridHeight = 24;
   const totalCells = gridWidth * gridHeight;
   
-  // Piksel ölçüleri - ekrana sığacak boyutta
-  const cellSize = 18;
+  // Piksel ölçüleri - daha büyük, tam merkeze yakınlaştırılmış
+  const cellSize = 22;
   
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
@@ -49,9 +49,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama - yukarı taşınmış
+        // İzometrik pozisyon hesaplama - merkeze yakınlaştırılmış
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 - 30 + (col + row) * cellSize / 4;
         
         // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
@@ -112,9 +112,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         const isActive = index < activeCount;
         const isHovered = hoveredCell && hoveredCell.row === row && hoveredCell.col === col;
         
-        // İzometrik pozisyon - yukarı taşınmış merkez
+        // İzometrik pozisyon - merkeze yakınlaştırılmış
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 - 30 + (col + row) * cellSize / 4;
         
         // Renk belirle
         ctx.fillStyle = isHovered ? highlightColor : baseColor;
