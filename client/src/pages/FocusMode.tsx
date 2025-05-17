@@ -572,14 +572,15 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - SVG circle ile uyumlu */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - tam saat 12 hizasında */}
                         {!isTimerActive && !selectionMode && (
                           <div 
                             className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-md cursor-grab flex items-center justify-center z-20"
                             style={{
-                              left: `${32 + Math.cos(-Math.PI/2 + (((customDuration - 5) / 175) * 2 * Math.PI)) * 128}px`,
-                              top: `${32 + Math.sin(-Math.PI/2 + (((customDuration - 5) / 175) * 2 * Math.PI)) * 128}px`,
-                              transform: 'translate(-50%, -50%)',
+                              left: '50%',
+                              top: '0%',
+                              transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-128px) translateX(-50%)`,
+                              transformOrigin: 'center bottom',
                               boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
