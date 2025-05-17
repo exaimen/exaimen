@@ -102,22 +102,35 @@ export default function FocusMode() {
       if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
       if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
       
-      // Açı yönü: pozitif = saat yönünün tersine (zamanı artır), negatif = saat yönünde (zamanı azalt)
       const currentMinutes = customDuration;
       
       // Açı değişimi oranı - her derece için bir miktar dakika değişimi
-      // 2π radyan = 360 derece = tam tur
       const minutesPerRadian = 175 / (2 * Math.PI);
+      let newMinutes = currentMinutes;
       
-      // Yeni dakika değeri
-      const minutesChange = angleDiff * minutesPerRadian;
-      let newMinutes = Math.round(currentMinutes + minutesChange);
+      // YÖN KONTROLÜ:
+      // 5 dakika = -π/2 (tam yukarı/saat 12)
+      // 180 dakika = 3π/2 (tam aşağı/saat 6)
       
-      // 5-180 aralığında sınırla
-      newMinutes = Math.min(Math.max(newMinutes, 5), 180);
+      // Şu anki açıyı normalize et (saat 12 pozisyonu 0 olacak şekilde)
+      const normalizedAngle = (angle + Math.PI/2) % (2 * Math.PI);
       
-      // Süreyi güncelle
-      updateCustomDuration(newMinutes);
+      // Hareket kısıtlaması:
+      // 1. Eğer 5 dakika ve sola doğru hareket varsa (azaltmaya çalışıyorsa) engellenecek
+      // 2. Eğer 180 dakika ve sağa doğru hareket varsa (artırmaya çalışıyorsa) engellenecek
+      
+      // Açı değişimi saat yönüne mi (negatif) yoksa tersine mi (pozitif)?
+      if ((angleDiff > 0 && currentMinutes < 180) || (angleDiff < 0 && currentMinutes > 5)) {
+        // Yeni dakika değeri
+        const minutesChange = angleDiff * minutesPerRadian;
+        newMinutes = Math.round(currentMinutes + minutesChange);
+        
+        // 5-180 aralığında sınırla
+        newMinutes = Math.min(Math.max(newMinutes, 5), 180);
+        
+        // Süreyi güncelle
+        updateCustomDuration(newMinutes);
+      }
       
       // Yeni başlangıç açısını kaydet
       setDragStartAngle(angle);
@@ -497,19 +510,16 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* Daire etrafında sürüklenebilir kontrol noktası - dairenin kenarına tam yapışık olarak */}
+                        {/* Daire etrafında sürüklenebilir kontrol noktası - resme benzer şekilde */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-14 h-10 bg-lime-500 rounded-xl shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-105 transition-transform z-10"
+                            className="absolute w-12 h-12 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2 hover:scale-105 transition-transform z-10"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 130}px`,
-                              top: `${32 + Math.sin(totalRotation) * 130}px`,
-                              transform: `translate(-50%, -50%) rotate(${totalRotation + Math.PI/2}rad)`
+                              left: `${32 + Math.cos(totalRotation) * 132}px`,
+                              top: `${32 + Math.sin(totalRotation) * 132}px`
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
-                            <div className="w-1 h-4 bg-white rounded-full absolute left-2"></div>
-                            <div className="w-1 h-4 bg-white rounded-full absolute right-2"></div>
                           </div>
                         )}
                         
