@@ -136,6 +136,35 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Handle circular timer drag event
+  const handleCircularDrag = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isRunning || isBreak) return; // Zamanı çalışırken veya mola sırasında değiştirmeye izin verme
+    
+    const timerCircle = e.currentTarget;
+    const rect = timerCircle.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    // Fare pozisyonunu merkeze göre hesapla
+    const x = e.clientX - centerX;
+    const y = e.clientY - centerY;
+    
+    // Açıyı hesapla (radyan cinsinden)
+    let angle = Math.atan2(y, x);
+    
+    // Açıyı 0-360 derece aralığına dönüştür
+    if (angle < 0) angle += 2 * Math.PI;
+    
+    // Açıyı 0-1 aralığına normalize et (0 = üst, 0.25 = sağ, 0.5 = alt, 0.75 = sol)
+    const normalizedAngle = angle / (2 * Math.PI);
+    
+    // Açıyı 5-180 dakika aralığına dönüştür
+    const minutes = Math.round(5 + normalizedAngle * 175);
+    
+    // Süreyi güncelle
+    handleDurationChange([minutes]);
+  };
+
   // Calculate progress percentage
   const progress = isBreak 
     ? ((5 * 60 - timeRemaining) / (5 * 60)) * 100 
@@ -229,7 +258,15 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
         <CardContent>
           <div className="grid md:grid-cols-2 gap-4">
             <div className="flex flex-col items-center">
-              <div className="relative flex items-center justify-center w-48 h-48 mb-4">
+              <div 
+                className="relative flex items-center justify-center w-64 h-64 mb-4 cursor-pointer"
+                onClick={!isRunning && !isBreak ? handleCircularDrag : undefined}
+                onMouseMove={!isRunning && !isBreak ? handleCircularDrag : undefined}
+              >
+                {/* Arka plan daire */}
+                <div className="absolute inset-0 rounded-full bg-gray-100 shadow-inner"></div>
+                
+                {/* İlerleme dairesi */}
                 <div 
                   className="absolute inset-0 rounded-full shadow-inner"
                   style={{
@@ -237,34 +274,63 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                       var(--primary-color) ${progress}%, 
                       var(--muted) ${progress}%
                     )`,
-                    "--primary-color": isBreak ? "#10B981" : "#6366F1"
+                    "--primary-color": isBreak ? "#10B981" : "#FF5722"
                   } as React.CSSProperties}
                 />
-                <div className="absolute inset-2 bg-white rounded-full flex flex-col items-center justify-center shadow-sm">
-                  <div className="text-4xl font-bold">{formatTime(timeRemaining)}</div>
-                  <div className="text-xs mt-1 text-gray-500">
-                    {isRunning ? (isBreak ? "Taking a break" : "Building...") : "Ready to start"}
+                
+                {/* İç daire */}
+                <div className="absolute inset-4 bg-white rounded-full flex flex-col items-center justify-center shadow-sm">
+                  {/* Zaman göstergesi */}
+                  <div className="text-5xl font-bold">{formatTime(timeRemaining)}</div>
+                  <div className="text-sm mt-2 text-gray-600 font-medium">
+                    {isRunning 
+                      ? (isBreak ? "Mola yapılıyor..." : "İnşa ediliyor...") 
+                      : "Süreyi ayarlamak için daireyi çevirip sürükleyin"}
                   </div>
                 </div>
+                
+                {/* Dakika işaretleri */}
+                {!isRunning && !isBreak && [...Array(12)].map((_, i) => {
+                  const angle = (i * 30) * (Math.PI / 180); // 30 derece aralıklarla
+                  const x = Math.cos(angle - Math.PI/2) * 120 + 128;
+                  const y = Math.sin(angle - Math.PI/2) * 120 + 128;
+                  const minutes = Math.round(5 + (i / 12) * 175);
+                  return (
+                    <div 
+                      key={i}
+                      className="absolute h-3 w-1 bg-orange-500 transform -translate-x-1/2 -translate-y-1/2"
+                      style={{
+                        left: `${x}px`,
+                        top: `${y}px`,
+                        transform: `translate(-50%, -50%) rotate(${angle}rad)`
+                      }}
+                    >
+                      <span 
+                        className="absolute text-xs font-medium text-gray-600"
+                        style={{
+                          left: '7px',
+                          top: '-5px',
+                          transform: `rotate(${-angle}rad)`
+                        }}
+                      >
+                        {minutes}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
               
               {!isRunning && !isBreak && (
                 <div className="w-full space-y-4 mt-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">Session Length: {timerDuration / 60} minutes</span>
+                    <span className="text-sm font-medium">Süre: <span className="font-bold text-orange-500">{timerDuration / 60}</span> dakika</span>
+                    <span className="text-sm font-medium">Yerleştirilecek Bina: <span className="font-bold text-orange-500">{Math.ceil((timerDuration / 60) / 60)}</span></span>
                   </div>
-                  <Slider
-                    defaultValue={[timerDuration / 60]}
-                    min={5}
-                    max={180}
-                    step={5}
-                    onValueChange={handleDurationChange}
-                  />
                   
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between mt-4">
                     <span className="text-sm font-medium flex items-center">
                       <Volume2 className="mr-2 h-4 w-4" />
-                      Volume
+                      Ses
                     </span>
                   </div>
                   <Slider
