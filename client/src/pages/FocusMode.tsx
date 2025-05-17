@@ -90,16 +90,17 @@ export default function FocusMode() {
     // Açıyı hesapla (radyan cinsinden)
     let angle = Math.atan2(dy, dx);
     
-    // Açıyı direkt olarak kaydet ve kullan
+    // Açıyı direkt olarak kaydet ve kullan - saat 12 pozisyonundan başla
     setTotalRotation(angle);
     
     // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
     
-    // Açıyı 0-1 aralığına normalleştir, saat 12 noktasından başla
+    // Açıyı 0-1 aralığına normalleştir (saat 12 pozisyonundan başla)
+    // saat 12 = 0 (başlangıç), saat 3 = 0.25, saat 6 = 0.5, saat 9 = 0.75
     const normalizedAngle = ((angle + Math.PI/2) % (2 * Math.PI)) / (2 * Math.PI);
     
-    // 5-180 aralığına dönüştür
+    // 5-180 dakika aralığına dönüştür
     const newMinutes = Math.round(5 + normalizedAngle * 175);
     
     // Süreyi güncelle
@@ -481,8 +482,8 @@ export default function FocusMode() {
                           <div 
                             className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white transform -translate-x-1/2 -translate-y-1/2 hover:scale-110 transition-transform z-10"
                             style={{
-                              left: `${32 + Math.cos((totalRotation || -Math.PI/2)) * 120}px`,
-                              top: `${32 + Math.sin((totalRotation || -Math.PI/2)) * 120}px`
+                              left: `${32 + Math.cos(totalRotation) * 120}px`,
+                              top: `${32 + Math.sin(totalRotation) * 120}px`
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
