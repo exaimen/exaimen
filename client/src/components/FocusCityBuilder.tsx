@@ -721,25 +721,53 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     setIsDragging(false);
   };
   
-  // İzometrik küp çizim fonksiyonu - kırmızı kareli grid görünümü
+  // İzometrik küp çizim fonksiyonu - doğal görünümlü
   const renderIsometricCube = (pixel: any) => {
     const { isometric, type, height, active } = pixel;
     
-    // Renkler - sadece turuncu/kırmızı
-    const baseColor = '#E25822'; // Turuncu/kırmızı zemin rengi
-    const activeColor = '#F56E47'; // Aktif piksel rengi
-    const borderColor = 'rgba(0,0,0,0.2)'; // Grid çizgisi rengi
+    // Tüm doğal obje renkleri
+    let baseColor, activeColor, leftColor, rightColor;
     
-    // Aktif duruma göre renk ayarla
-    const topColor = active ? activeColor : baseColor;
-    const leftColor = active ? '#D44D22' : '#C5411D'; // Kenarlar için daha koyu ton
-    const rightColor = active ? '#BD3719' : '#9D3216'; // En koyu ton
+    // Obje tipine göre renk belirle
+    switch(type) {
+      case 'water':
+        baseColor = '#4682B4';   // Su rengi
+        activeColor = '#87CEEB'; // Aktif su rengi
+        leftColor = active ? '#6CA6CD' : '#27506B'; // Su kenarı
+        rightColor = active ? '#4F94CD' : '#1E3F66'; // Su gölgesi
+        break;
+      case 'rock':
+        baseColor = '#8B7765';   // Kaya rengi
+        activeColor = '#CD9575'; // Aktif kaya rengi
+        leftColor = active ? '#9F8B68' : '#6E5C4A'; // Kaya kenarı
+        rightColor = active ? '#8B7355' : '#594939'; // Kaya gölgesi
+        break;
+      case 'cave':
+        baseColor = '#382218';   // Mağara rengi
+        activeColor = '#5C3A2D'; // Aktif mağara rengi
+        leftColor = active ? '#4E2D1A' : '#2A180F'; // Mağara kenarı
+        rightColor = active ? '#3D240E' : '#1C110C'; // Mağara gölgesi  
+        break;
+      case 'vegetation':
+        baseColor = '#556B2F';   // Bitki rengi
+        activeColor = '#6B8E23'; // Aktif bitki rengi  
+        leftColor = active ? '#667C45' : '#3A4D1F'; // Bitki kenarı
+        rightColor = active ? '#4F6228' : '#2F4014'; // Bitki gölgesi
+        break;
+      default:
+        // Toprak - varsayılan tip
+        baseColor = '#E25822';   // Kızıl toprak rengi
+        activeColor = '#F56E47'; // Aktif toprak rengi
+        leftColor = active ? '#D44D22' : '#C5411D'; // Toprak kenarı
+        rightColor = active ? '#BD3719' : '#9D3216'; // Toprak gölgesi
+    }
     
-    // Küp yüksekliği (minimum değer kullan - dümdüz görünsün)
-    const cubeHeight = Math.max(1, height || 1) * 2;
+    // Küp yüksekliği - doğal görünüm için obje yüksekliğine göre
+    const cubeHeight = Math.max(1, height || 1) * 3; // Daha belirgin yükseklik farklılıkları
     
-    // Z-index (render sırası için)
-    const zIndex = pixel.x + pixel.y + 100;
+    // Z-index (render sırası için) - özellikle su üstte görünsün
+    const typeBonus = type === 'water' ? 50 : 0;
+    const zIndex = pixel.x + pixel.y + 100 + typeBonus;
 
     return (
       <div
@@ -900,15 +928,27 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
           borderRadius: '50%',
           boxShadow: '0 2px 4px rgba(0, 0, 0, 0.5)'
         };
-        structureInnerStyle = {
-          width: '60%',
+        break;
+        
+      // Kafatası yapısı ekle
+      case 'skull':
+        structureStyle = {
+          width: '70%',
           height: '60%',
-          top: '20%',
-          left: '20%',
-          backgroundColor: '#FF4500',
+          backgroundColor: '#E8E0D8', // Kemik rengi
+          border: '2px solid #D8D0C8',
           borderRadius: '50%',
-          boxShadow: '0 0 10px rgba(255, 69, 0, 0.7)',
-          animation: 'flicker 1s infinite alternate'
+          boxShadow: 'inset 0 0 10px rgba(0, 0, 0, 0.2)'
+        };
+        // Göz çukurları
+        structureInnerStyle = {
+          position: 'absolute',
+          width: '60%',
+          height: '30%',
+          top: '30%',
+          left: '20%',
+          backgroundImage: 'radial-gradient(circle at 30% 50%, #382218 25%, transparent 25%), radial-gradient(circle at 70% 50%, #382218 25%, transparent 25%)',
+          boxShadow: '0 0 5px rgba(0, 0, 0, 0.2)'
         };
         break;
         
