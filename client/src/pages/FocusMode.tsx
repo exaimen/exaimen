@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import FocusTimer from "@/components/FocusTimer";
-import IzometrikGrid from "@/components/IzometrikGrid";
+import SimpleIsoGrid from "@/components/SimpleIsoGrid";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -127,7 +127,7 @@ export default function FocusMode() {
               
               {/* Sağ kolon - İzometrik Grid */}
               <div className="lg:w-2/3">
-                <IzometrikGrid 
+                <SimpleIsoGrid 
                   sessionTime={totalMinutes} 
                   isCompleted={false}
                 />
