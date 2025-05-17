@@ -43,8 +43,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   // Session ilerledikçe aktif hücre sayısını güncelle
   useEffect(() => {
-    setActiveCount(Math.min(totalCells, Math.floor(sessionTime / 6)));
-  }, [sessionTime, totalCells]);
+    const usedCells = activeBuildings.length; // Kullanılan piksel sayısı
+    const calculatedCount = Math.min(totalCells, Math.floor(sessionTime / 6));
+    setActiveCount(Math.max(0, calculatedCount - usedCells)); // Kullanılan pikselleri çıkar
+  }, [sessionTime, totalCells, activeBuildings.length]);
   
   // Fare pozisyonundan hücre koordinatlarını hesapla - TAM DOĞRU VE KESİN TESPİT
   const getCellFromPosition = (clientX: number, clientY: number) => {
@@ -247,8 +249,59 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   // İzometrik 3D yapı çizimi - modelId'ye göre (progress: 0.0-1.0 arası)
   const drawIsometric3DBuilding = (ctx: CanvasRenderingContext2D, x: number, y: number, modelId: number, progress: number) => {
+    // 3D efektlerini artırmak için şimdi gölge çizeceğiz
+    const drawShadow = () => {
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + cellSize/4, cellSize/2 * progress, cellSize/4 * progress, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    
+    // 3D çizgiler için kenar çizimi fonksiyonu
+    const drawEdge = (x1: number, y1: number, x2: number, y2: number, color: string) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2 * progress;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    };
+    
+    // Her modelden önce gölge çiz
+    drawShadow();
+    
     switch (modelId) {
-      case 1: // Küçük kulübe
+      case 1: // Küçük kulübe - daha fazla 3D efektli
+        // Zemin
+        ctx.fillStyle = `rgb(${Math.floor(90*progress)},${Math.floor(60*progress)},${Math.floor(30*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.lineTo(x, y + cellSize/2 * progress);
+        ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Arka duvar
+        ctx.fillStyle = `rgb(${Math.floor(140*progress)},${Math.floor(90*progress)},${Math.floor(60*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x - cellSize/2 * progress, y - cellSize/4 * progress);
+        ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.lineTo(x, y + cellSize/2 * progress);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Yan duvar
+        ctx.fillStyle = `rgb(${Math.floor(120*progress)},${Math.floor(65*progress)},${Math.floor(30*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x + cellSize/2 * progress, y - cellSize/4 * progress);
+        ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.lineTo(x, y + cellSize/2 * progress);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+        
         // Çatı
         ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(82*progress)},${Math.floor(45*progress)})`;
         ctx.beginPath();
@@ -259,168 +312,548 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.closePath();
         ctx.fill();
         
-        // Duvarlar
-        ctx.fillStyle = `rgb(${Math.floor(120*progress)},${Math.floor(65*progress)},${Math.floor(30*progress)})`;
-        ctx.beginPath();
-        ctx.moveTo(x + cellSize/2 * progress, y - cellSize/4 * progress); // sağ üst
-        ctx.lineTo(x + cellSize/2 * progress, y); // sağ alt
-        ctx.lineTo(x, y + cellSize/4 * progress); // alt
-        ctx.lineTo(x - cellSize/2 * progress, y); // sol alt
-        ctx.lineTo(x - cellSize/2 * progress, y - cellSize/4 * progress); // sol üst
-        ctx.lineTo(x, y); // orta
-        ctx.closePath();
-        ctx.fill();
+        // Kenarlar için çizgiler
+        drawEdge(x, y - cellSize/2 * progress, x + cellSize/2 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.3)');
+        drawEdge(x, y - cellSize/2 * progress, x - cellSize/2 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.3)');
+        drawEdge(x - cellSize/2 * progress, y - cellSize/4 * progress, x - cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.2)');
+        drawEdge(x + cellSize/2 * progress, y - cellSize/4 * progress, x + cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.2)');
         break;
         
-      case 2: // Çadır (tonqal)
-        // Ateş tabanı
-        ctx.fillStyle = `rgb(${Math.floor(150*progress)},${Math.floor(75*progress)},${Math.floor(20*progress)})`;
+      case 2: // Çadır (tonqal) - animasyonlu ateş
+        // Ateş tabanı - daha derinlikli
+        ctx.fillStyle = `rgb(${Math.floor(130*progress)},${Math.floor(65*progress)},${Math.floor(20*progress)})`;
         ctx.beginPath();
         ctx.ellipse(x, y, cellSize/3 * progress, cellSize/6 * progress, 0, 0, Math.PI * 2);
         ctx.fill();
         
-        // Ateş alevleri
-        ctx.fillStyle = `rgb(${Math.floor(255*progress)},${Math.floor(150*progress)},${Math.floor(50*progress)})`;
-        const flameHeight = (Math.sin(Date.now() / 200) * 0.1 + 0.9) * progress; // Animasyon efekti
+        // İç kısım - daha koyu
+        ctx.fillStyle = `rgb(${Math.floor(90*progress)},${Math.floor(45*progress)},${Math.floor(10*progress)})`;
         ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/2 * flameHeight); // tepe
+        ctx.ellipse(x, y, cellSize/4 * progress, cellSize/8 * progress, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Ateş alevleri - daha canlı ve animasyonlu
+        const time = Date.now() / 200;
+        
+        // Arka alev (daha koyu)
+        ctx.fillStyle = `rgb(${Math.floor(200*progress)},${Math.floor(100*progress)},${Math.floor(30*progress)})`;
+        const backFlameHeight = (Math.sin(time) * 0.1 + 0.9) * progress;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/2 * backFlameHeight);
         ctx.quadraticCurveTo(
-          x + cellSize/4 * flameHeight, y - cellSize/4 * flameHeight, // kontrol noktası
-          x, y // taban
+          x + cellSize/3 * backFlameHeight, y - cellSize/3 * backFlameHeight,
+          x, y
         );
         ctx.quadraticCurveTo(
-          x - cellSize/4 * flameHeight, y - cellSize/4 * flameHeight, // kontrol noktası
-          x, y - cellSize/2 * flameHeight // tepe
+          x - cellSize/3 * backFlameHeight, y - cellSize/3 * backFlameHeight,
+          x, y - cellSize/2 * backFlameHeight
         );
         ctx.fill();
+        
+        // Orta alev
+        ctx.fillStyle = `rgb(${Math.floor(230*progress)},${Math.floor(130*progress)},${Math.floor(40*progress)})`;
+        const midFlameHeight = (Math.sin(time + 0.5) * 0.1 + 0.8) * progress;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/2.2 * midFlameHeight);
+        ctx.quadraticCurveTo(
+          x + cellSize/3.5 * midFlameHeight, y - cellSize/3.5 * midFlameHeight,
+          x, y
+        );
+        ctx.quadraticCurveTo(
+          x - cellSize/3.5 * midFlameHeight, y - cellSize/3.5 * midFlameHeight,
+          x, y - cellSize/2.2 * midFlameHeight
+        );
+        ctx.fill();
+        
+        // Ön alev (daha parlak)
+        ctx.fillStyle = `rgb(${Math.floor(255*progress)},${Math.floor(180*progress)},${Math.floor(50*progress)})`;
+        const frontFlameHeight = (Math.sin(time + 1) * 0.1 + 0.7) * progress;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/2.5 * frontFlameHeight);
+        ctx.quadraticCurveTo(
+          x + cellSize/4 * frontFlameHeight, y - cellSize/4 * frontFlameHeight,
+          x, y - cellSize/10 * frontFlameHeight
+        );
+        ctx.quadraticCurveTo(
+          x - cellSize/4 * frontFlameHeight, y - cellSize/4 * frontFlameHeight,
+          x, y - cellSize/2.5 * frontFlameHeight
+        );
+        ctx.fill();
+        
+        // Közler - küçük kırmızı noktalar
+        for (let i = 0; i < 5; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.random() * cellSize/6 * progress;
+          const emberX = x + Math.cos(angle) * dist;
+          const emberY = y + Math.sin(angle) * dist/2;
+          const emberSize = (Math.random() * 2 + 2) * progress;
+          
+          ctx.fillStyle = `rgb(${Math.floor(255*progress)},${Math.floor(50+Math.random()*50)*progress},${Math.floor(20)*progress})`;
+          ctx.beginPath();
+          ctx.arc(emberX, emberY, emberSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
         break;
       
-      case 3: // Ovçunun Sığınacağı
-        // Çatı/üst kısım
-        ctx.fillStyle = `rgb(${Math.floor(210*progress)},${Math.floor(180*progress)},${Math.floor(140*progress)})`;
+      case 3: // Ovçunun Sığınacağı - daha izometrik
+        // Zemin
+        ctx.fillStyle = `rgb(${Math.floor(150*progress)},${Math.floor(120*progress)},${Math.floor(90*progress)})`;
         ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/3 * progress); // tepe
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.lineTo(x, y + cellSize/2 * progress);
+        ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Çatı/üst kısım - derinlikli
+        ctx.fillStyle = `rgb(${Math.floor(210*progress)},${Math.floor(180*progress)},${Math.floor(140*progress)})`;
+        
+        // Ön yüz
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/2.2 * progress); // tepe
         ctx.lineTo(x + cellSize/2 * progress, y); // sağ 
         ctx.lineTo(x - cellSize/2 * progress, y); // sol
         ctx.closePath();
         ctx.fill();
         
-        // Destek direkleri
-        ctx.fillStyle = `rgb(${Math.floor(120*progress)},${Math.floor(65*progress)},${Math.floor(30*progress)})`;
-        ctx.fillRect(x - cellSize/3 * progress, y, cellSize/10 * progress, cellSize/4 * progress);
-        ctx.fillRect(x + cellSize/3 * progress, y, cellSize/10 * progress, cellSize/4 * progress);
+        // Sağ yüz
+        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(150*progress)},${Math.floor(120*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/2.2 * progress); // tepe
+        ctx.lineTo(x + cellSize/2 * progress, y); // sağ üst
+        ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress); // sağ alt
+        ctx.lineTo(x, y + cellSize/2 * progress); // alt orta
+        ctx.closePath();
+        ctx.fill();
+        
+        // Sol yüz
+        ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(130*progress)},${Math.floor(100*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/2.2 * progress); // tepe
+        ctx.lineTo(x - cellSize/2 * progress, y); // sol üst
+        ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress); // sol alt
+        ctx.lineTo(x, y + cellSize/2 * progress); // alt orta
+        ctx.closePath();
+        ctx.fill();
+        
+        // Kenarlar
+        drawEdge(x, y - cellSize/2.2 * progress, x + cellSize/2 * progress, y, `rgba(0,0,0,0.3)`);
+        drawEdge(x, y - cellSize/2.2 * progress, x - cellSize/2 * progress, y, `rgba(0,0,0,0.3)`);
+        drawEdge(x + cellSize/2 * progress, y, x + cellSize/2 * progress, y + cellSize/4 * progress, `rgba(0,0,0,0.3)`);
+        drawEdge(x - cellSize/2 * progress, y, x - cellSize/2 * progress, y + cellSize/4 * progress, `rgba(0,0,0,0.3)`);
         break;
         
-      case 4: // Totem direği
-        // Direk ana gövde
+      case 4: // Totem direği - daha detaylı
+        // Zemin
+        ctx.fillStyle = `rgb(${Math.floor(100*progress)},${Math.floor(70*progress)},${Math.floor(50*progress)})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y + cellSize/8 * progress, cellSize/4 * progress, cellSize/8 * progress, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Direk ana gövde - derinlik efekti için gölgeler
         ctx.fillStyle = `rgb(${Math.floor(120*progress)},${Math.floor(80*progress)},${Math.floor(40*progress)})`;
-        ctx.fillRect(x - cellSize/10 * progress, y - cellSize/2 * progress, cellSize/5 * progress, cellSize/2 * progress);
         
-        // Totem süslemeleri
+        // Ön yüz
+        ctx.beginPath();
+        ctx.rect(x - cellSize/8 * progress, y - cellSize/1.7 * progress, cellSize/4 * progress, cellSize/1.3 * progress);
+        ctx.fill();
+        
+        // Sağ yan yüz - daha açık
+        ctx.fillStyle = `rgb(${Math.floor(140*progress)},${Math.floor(90*progress)},${Math.floor(50*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x + cellSize/8 * progress, y - cellSize/1.7 * progress);
+        ctx.lineTo(x + cellSize/5 * progress, y - cellSize/1.8 * progress);
+        ctx.lineTo(x + cellSize/5 * progress, y - cellSize/9 * progress);
+        ctx.lineTo(x + cellSize/8 * progress, y - cellSize/4 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Sol yan yüz - daha koyu
+        ctx.fillStyle = `rgb(${Math.floor(100*progress)},${Math.floor(65*progress)},${Math.floor(30*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x - cellSize/8 * progress, y - cellSize/1.7 * progress);
+        ctx.lineTo(x - cellSize/5 * progress, y - cellSize/1.8 * progress);
+        ctx.lineTo(x - cellSize/5 * progress, y - cellSize/9 * progress);
+        ctx.lineTo(x - cellSize/8 * progress, y - cellSize/4 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Totem süslemeleri - 3 boyutlu yüzler
+        
+        // Üst süs - yüz şekli
         ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(120*progress)},${Math.floor(60*progress)})`;
-        // Üst süs
         ctx.beginPath();
-        ctx.arc(x, y - cellSize/2 * progress, cellSize/6 * progress, 0, Math.PI * 2);
+        ctx.arc(x, y - cellSize/1.6 * progress, cellSize/7 * progress, 0, Math.PI * 2);
         ctx.fill();
-        // Orta süs
+        
+        // Gözler
+        ctx.fillStyle = 'black';
         ctx.beginPath();
-        ctx.rect(x - cellSize/6 * progress, y - cellSize/3 * progress, cellSize/3 * progress, cellSize/10 * progress);
+        ctx.arc(x - cellSize/15 * progress, y - cellSize/1.6 * progress, cellSize/30 * progress, 0, Math.PI * 2);
+        ctx.arc(x + cellSize/15 * progress, y - cellSize/1.6 * progress, cellSize/30 * progress, 0, Math.PI * 2);
         ctx.fill();
+        
+        // Ağız
+        ctx.beginPath();
+        ctx.arc(x, y - cellSize/1.7 * progress, cellSize/20 * progress, 0, Math.PI);
+        ctx.stroke();
+        
+        // Orta süs - daha detaylı geometrik şekil
+        ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(100*progress)},${Math.floor(50*progress)})`;
+        ctx.beginPath();
+        ctx.rect(x - cellSize/6 * progress, y - cellSize/2.5 * progress, cellSize/3 * progress, cellSize/10 * progress);
+        ctx.fill();
+        
+        // Alt süs
+        ctx.fillStyle = `rgb(${Math.floor(140*progress)},${Math.floor(90*progress)},${Math.floor(45*progress)})`;
+        ctx.beginPath();
+        ctx.rect(x - cellSize/5 * progress, y - cellSize/3.5 * progress, cellSize/2.5 * progress, cellSize/12 * progress);
+        ctx.fill();
+        
+        // Kenarlar
+        drawEdge(x - cellSize/8 * progress, y - cellSize/1.7 * progress, x - cellSize/8 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.3)');
+        drawEdge(x + cellSize/8 * progress, y - cellSize/1.7 * progress, x + cellSize/8 * progress, y - cellSize/4 * progress, 'rgba(0,0,0,0.3)');
         break;
         
-      case 5: // Taş yapı (dome)
-        // Kubbe
-        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(180*progress)})`;
+      case 5: // Taş yapı (dome) - derinlikli
+        // Zemin
+        ctx.fillStyle = `rgb(${Math.floor(130*progress)},${Math.floor(130*progress)},${Math.floor(130*progress)})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y + cellSize/10 * progress, cellSize/2 * progress, cellSize/4 * progress, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Gövde
+        ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(160*progress)},${Math.floor(160*progress)})`;
+        
+        // Ön yarı küre
         ctx.beginPath();
         ctx.ellipse(x, y - cellSize/6 * progress, cellSize/2 * progress, cellSize/3 * progress, 0, Math.PI, 0);
         ctx.fill();
         
-        // Alt kısım
+        // Kubbe üstü vurgu
+        ctx.strokeStyle = `rgba(${Math.floor(140*progress)},${Math.floor(140*progress)},${Math.floor(140*progress)},0.7)`;
+        ctx.lineWidth = 2 * progress;
+        ctx.beginPath();
+        ctx.ellipse(x, y - cellSize/6 * progress, cellSize/3 * progress, cellSize/5 * progress, 0, Math.PI * 1.3, Math.PI * 1.7);
+        ctx.stroke();
+        
+        // Giriş kapısı
+        ctx.fillStyle = `rgb(${Math.floor(60*progress)},${Math.floor(60*progress)},${Math.floor(60*progress)})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y, cellSize/6 * progress, cellSize/4 * progress, 0, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Kapı kenarı
+        ctx.strokeStyle = `rgba(${Math.floor(120*progress)},${Math.floor(120*progress)},${Math.floor(120*progress)},0.5)`;
+        ctx.lineWidth = 1.5 * progress;
+        ctx.beginPath();
+        ctx.ellipse(x, y, cellSize/6 * progress, cellSize/4 * progress, 0, Math.PI * 0.8, Math.PI * 0.2);
+        ctx.stroke();
+        break;
+        
+      case 6: // Stonehenge benzeri yapı - daha detaylı
+        // Zemin yüzeyi
+        ctx.fillStyle = `rgb(${Math.floor(130*progress)},${Math.floor(140*progress)},${Math.floor(110*progress)})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y + cellSize/8 * progress, cellSize/1.5 * progress, cellSize/3 * progress, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Taşlar - derinlik ve şekil geliştirildi
+        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(180*progress)})`;
+        
+        // Sol ayak - 3D
+        ctx.beginPath();
+        ctx.rect(x - cellSize/2.5 * progress, y - cellSize/2.5 * progress, cellSize/7 * progress, cellSize/1.5 * progress);
+        ctx.fill();
+        
+        // Sol ayak gölge kenarı
         ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(160*progress)},${Math.floor(160*progress)})`;
         ctx.beginPath();
-        ctx.ellipse(x, y, cellSize/2 * progress, cellSize/4 * progress, 0, 0, Math.PI * 2);
+        ctx.moveTo(x - cellSize/2.5 * progress, y - cellSize/2.5 * progress);
+        ctx.lineTo(x - cellSize/2.5 * progress + cellSize/7 * progress, y - cellSize/2.5 * progress);
+        ctx.lineTo(x - cellSize/2.5 * progress + cellSize/7 * progress + cellSize/20 * progress, y - cellSize/2.5 * progress - cellSize/20 * progress);
+        ctx.lineTo(x - cellSize/2.5 * progress + cellSize/20 * progress, y - cellSize/2.5 * progress - cellSize/20 * progress);
+        ctx.closePath();
         ctx.fill();
+        
+        // Sağ ayak - 3D
+        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(180*progress)})`;
+        ctx.beginPath();
+        ctx.rect(x + cellSize/3 * progress, y - cellSize/2.5 * progress, cellSize/7 * progress, cellSize/1.5 * progress);
+        ctx.fill();
+        
+        // Sağ ayak gölge kenarı
+        ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(160*progress)},${Math.floor(160*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x + cellSize/3 * progress, y - cellSize/2.5 * progress);
+        ctx.lineTo(x + cellSize/3 * progress + cellSize/7 * progress, y - cellSize/2.5 * progress);
+        ctx.lineTo(x + cellSize/3 * progress + cellSize/7 * progress + cellSize/20 * progress, y - cellSize/2.5 * progress - cellSize/20 * progress);
+        ctx.lineTo(x + cellSize/3 * progress + cellSize/20 * progress, y - cellSize/2.5 * progress - cellSize/20 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Üst taş - daha uzun ve 3D
+        ctx.fillStyle = `rgb(${Math.floor(190*progress)},${Math.floor(190*progress)},${Math.floor(190*progress)})`;
+        ctx.beginPath();
+        ctx.rect(x - cellSize/2.5 * progress - cellSize/20 * progress, y - cellSize/2.5 * progress - cellSize/10 * progress, cellSize*0.9 * progress, cellSize/8 * progress);
+        ctx.fill();
+        
+        // Üst taş gölge kenarı
+        ctx.fillStyle = `rgb(${Math.floor(170*progress)},${Math.floor(170*progress)},${Math.floor(170*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x - cellSize/2.5 * progress - cellSize/20 * progress, y - cellSize/2.5 * progress - cellSize/10 * progress);
+        ctx.lineTo(x - cellSize/2.5 * progress - cellSize/20 * progress + cellSize*0.9 * progress, y - cellSize/2.5 * progress - cellSize/10 * progress);
+        ctx.lineTo(x - cellSize/2.5 * progress - cellSize/20 * progress + cellSize*0.9 * progress, y - cellSize/2.5 * progress - cellSize/10 * progress - cellSize/8 * progress);
+        ctx.lineTo(x - cellSize/2.5 * progress - cellSize/20 * progress, y - cellSize/2.5 * progress - cellSize/10 * progress - cellSize/8 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Kenarlar
+        drawEdge(x - cellSize/2.5 * progress, y - cellSize/2.5 * progress, x - cellSize/2.5 * progress, y - cellSize/2.5 * progress + cellSize/1.5 * progress, 'rgba(0,0,0,0.2)');
+        drawEdge(x + cellSize/3 * progress, y - cellSize/2.5 * progress, x + cellSize/3 * progress, y - cellSize/2.5 * progress + cellSize/1.5 * progress, 'rgba(0,0,0,0.2)');
         break;
         
-      case 6: // Stonehenge benzeri yapı
-        // Taşlar
-        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(180*progress)})`;
+      case 7: // Stonehenge kompleksi (VIP yapı) - daha etkileyici
+        // Geniş zemin - çimen eklenmiş
+        ctx.fillStyle = `rgb(${Math.floor(120*progress)},${Math.floor(140*progress)},${Math.floor(90*progress)})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y + cellSize/6 * progress, cellSize * progress, cellSize/2 * progress, 0, 0, Math.PI * 2);
+        ctx.fill();
         
-        // Sol ayak
-        ctx.fillRect(x - cellSize/3 * progress, y - cellSize/3 * progress, cellSize/10 * progress, cellSize/2 * progress);
-        
-        // Sağ ayak
-        ctx.fillRect(x + cellSize/4 * progress, y - cellSize/3 * progress, cellSize/10 * progress, cellSize/2 * progress);
-        
-        // Üst taş
-        ctx.fillRect(x - cellSize/3 * progress, y - cellSize/3 * progress, cellSize*2/3 * progress, cellSize/10 * progress);
-        break;
-        
-      case 7: // Stonehenge kompleksi (VIP yapı)
-        // Merkezi stonehenge
-        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(180*progress)})`;
-        
-        // Ana taşlar (daire dizilimli)
-        for (let i = 0; i < 5; i++) {
-          const angle = (i / 5) * Math.PI * 2;
-          const stoneX = x + Math.cos(angle) * cellSize/2 * progress;
-          const stoneY = y + Math.sin(angle) * cellSize/4 * progress;
+        // Çim detayları
+        for (let i = 0; i < 20; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = (Math.random() * 0.4 + 0.6) * cellSize * progress;
+          const grassX = x + Math.cos(angle) * dist;
+          const grassY = y + Math.sin(angle) * dist/2 + cellSize/6 * progress;
           
-          // Dikey taş
-          ctx.fillRect(stoneX - cellSize/20 * progress, stoneY - cellSize/4 * progress, cellSize/10 * progress, cellSize/3 * progress);
+          ctx.strokeStyle = `rgb(${Math.floor(100*progress)},${Math.floor(170*progress)},${Math.floor(80*progress)})`;
+          ctx.lineWidth = 1 * progress;
+          ctx.beginPath();
+          ctx.moveTo(grassX, grassY);
+          ctx.lineTo(grassX, grassY - cellSize/15 * progress);
+          ctx.stroke();
         }
         
-        // Merkez taş - daha büyük özel bir taş
-        ctx.fillStyle = `rgb(${Math.floor(160*progress)},${Math.floor(120*progress)},${Math.floor(90*progress)})`;
-        ctx.fillRect(x - cellSize/6 * progress, y - cellSize/3 * progress, cellSize/3 * progress, cellSize/10 * progress);
-        break;
+        // Merkezi stonehenge - daha büyük ve izometrik
+        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(180*progress)})`;
         
-      case 9: // Taş blok
-        // Ana blok
-        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(160*progress)})`;
+        // Dış daire taşları
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
+          const stoneX = x + Math.cos(angle) * cellSize/1.5 * progress;
+          const stoneY = y + Math.sin(angle) * cellSize/3 * progress;
+          
+          // Dikey taş
+          ctx.fillStyle = `rgb(${Math.floor(170+Math.random()*20)*progress},${Math.floor(170+Math.random()*20)*progress},${Math.floor(170+Math.random()*20)*progress})`;
+          
+          // Taş gölgesi
+          ctx.fillStyle = 'rgba(0,0,0,0.1)';
+          ctx.beginPath();
+          ctx.ellipse(stoneX, stoneY + cellSize/10 * progress, cellSize/15 * progress, cellSize/30 * progress, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Taş gövdesi
+          ctx.fillStyle = `rgb(${Math.floor(170+Math.random()*20)*progress},${Math.floor(170+Math.random()*20)*progress},${Math.floor(170+Math.random()*20)*progress})`;
+          ctx.fillRect(stoneX - cellSize/25 * progress, stoneY - cellSize/5 * progress, cellSize/12 * progress, cellSize/3 * progress);
+          
+          // Taş üst kenarı
+          ctx.fillStyle = `rgb(${Math.floor(190*progress)},${Math.floor(190*progress)},${Math.floor(190*progress)})`;
+          ctx.beginPath();
+          ctx.moveTo(stoneX - cellSize/25 * progress, stoneY - cellSize/5 * progress);
+          ctx.lineTo(stoneX - cellSize/25 * progress + cellSize/12 * progress, stoneY - cellSize/5 * progress);
+          ctx.lineTo(stoneX - cellSize/25 * progress + cellSize/12 * progress + cellSize/50 * progress, stoneY - cellSize/5 * progress - cellSize/50 * progress);
+          ctx.lineTo(stoneX - cellSize/25 * progress + cellSize/50 * progress, stoneY - cellSize/5 * progress - cellSize/50 * progress);
+          ctx.closePath();
+          ctx.fill();
+        }
+        
+        // Merkez taş - özel ve büyük
+        ctx.fillStyle = `rgb(${Math.floor(190*progress)},${Math.floor(180*progress)},${Math.floor(160*progress)})`;
         ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/4 * progress); // üst
-        ctx.lineTo(x + cellSize/3 * progress, y - cellSize/8 * progress); // sağ üst
-        ctx.lineTo(x + cellSize/3 * progress, y + cellSize/8 * progress); // sağ alt
-        ctx.lineTo(x, y + cellSize/4 * progress); // alt
-        ctx.lineTo(x - cellSize/3 * progress, y + cellSize/8 * progress); // sol alt
-        ctx.lineTo(x - cellSize/3 * progress, y - cellSize/8 * progress); // sol üst
+        ctx.moveTo(x, y - cellSize/3 * progress);
+        ctx.lineTo(x + cellSize/4 * progress, y - cellSize/10 * progress);
+        ctx.lineTo(x + cellSize/4 * progress, y + cellSize/10 * progress);
+        ctx.lineTo(x, y + cellSize/5 * progress);
+        ctx.lineTo(x - cellSize/4 * progress, y + cellSize/10 * progress);
+        ctx.lineTo(x - cellSize/4 * progress, y - cellSize/10 * progress);
         ctx.closePath();
         ctx.fill();
         
-        // Üst yüzey detayları
-        ctx.strokeStyle = `rgb(${Math.floor(140*progress)},${Math.floor(140*progress)},${Math.floor(130*progress)})`;
+        // Merkez taş üst ışık yansıması
+        ctx.fillStyle = `rgb(${Math.floor(210*progress)},${Math.floor(200*progress)},${Math.floor(180*progress)})`;
         ctx.beginPath();
-        ctx.moveTo(x - cellSize/6 * progress, y - cellSize/8 * progress);
-        ctx.lineTo(x + cellSize/6 * progress, y - cellSize/8 * progress);
-        ctx.stroke();
+        ctx.moveTo(x, y - cellSize/3 * progress);
+        ctx.lineTo(x + cellSize/4 * progress, y - cellSize/10 * progress);
+        ctx.lineTo(x, y - cellSize/5 * progress);
+        ctx.lineTo(x - cellSize/4 * progress, y - cellSize/10 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Mistik ışık efekti
+        const glowOpacity = (Math.sin(Date.now() / 1000) * 0.2 + 0.4) * progress;
+        ctx.fillStyle = `rgba(255, 255, 200, ${glowOpacity})`;
+        ctx.beginPath();
+        ctx.arc(x, y, cellSize/6 * progress, 0, Math.PI * 2);
+        ctx.fill();
         break;
         
-      case 10: // Piramit benzeri yapı
-        // Ana yapı
+      case 9: // Taş blok - daha izometrik
+        // Ana blok - izometrik küp
+        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(160*progress)})`;
+        
+        // Alt yüzey
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.lineTo(x, y + cellSize/3 * progress);
+        ctx.lineTo(x - cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Sol yan yüzey - daha koyu
+        ctx.fillStyle = `rgb(${Math.floor(150*progress)},${Math.floor(150*progress)},${Math.floor(140*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x - cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.lineTo(x - cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.lineTo(x, y + cellSize/3 * progress);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Sağ yan yüzey - orta tonlu
+        ctx.fillStyle = `rgb(${Math.floor(170*progress)},${Math.floor(170*progress)},${Math.floor(150*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x + cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.lineTo(x + cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.lineTo(x, y + cellSize/3 * progress);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Üst yüzey - en açık
+        ctx.fillStyle = `rgb(${Math.floor(200*progress)},${Math.floor(200*progress)},${Math.floor(180*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/3 * progress);
+        ctx.lineTo(x + cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x - cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Kenar çizgileri
+        drawEdge(x, y - cellSize/3 * progress, x + cellSize/3 * progress, y - cellSize/6 * progress, 'rgba(0,0,0,0.2)');
+        drawEdge(x, y - cellSize/3 * progress, x - cellSize/3 * progress, y - cellSize/6 * progress, 'rgba(0,0,0,0.2)');
+        drawEdge(x + cellSize/3 * progress, y - cellSize/6 * progress, x + cellSize/3 * progress, y + cellSize/6 * progress, 'rgba(0,0,0,0.2)');
+        drawEdge(x - cellSize/3 * progress, y - cellSize/6 * progress, x - cellSize/3 * progress, y + cellSize/6 * progress, 'rgba(0,0,0,0.2)');
+        break;
+        
+      case 10: // Piramit benzeri yapı - daha detaylı
+        // Taban 
+        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(150*progress)},${Math.floor(120*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.lineTo(x, y + cellSize/2 * progress);
+        ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Ana yapı - izometrik piramit
+        // Ön yüz
         ctx.fillStyle = `rgb(${Math.floor(210*progress)},${Math.floor(180*progress)},${Math.floor(150*progress)})`;
         ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/2 * progress); // tepe
-        ctx.lineTo(x + cellSize/3 * progress, y); // sağ alt
-        ctx.lineTo(x - cellSize/3 * progress, y); // sol alt
+        ctx.moveTo(x, y - cellSize/1.5 * progress); // tepe
+        ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress); // sağ alt
+        ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress); // sol alt
         ctx.closePath();
         ctx.fill();
         
-        // Detay çizgileri
-        ctx.strokeStyle = `rgb(${Math.floor(170*progress)},${Math.floor(150*progress)},${Math.floor(130*progress)})`;
+        // Sağ yan yüz
+        ctx.fillStyle = `rgb(${Math.floor(190*progress)},${Math.floor(160*progress)},${Math.floor(130*progress)})`;
         ctx.beginPath();
-        ctx.moveTo(x, y - cellSize/2 * progress); // tepeden
-        ctx.lineTo(x, y); // aşağı
-        ctx.moveTo(x, y - cellSize/4 * progress); // orta noktadan
-        ctx.lineTo(x + cellSize/6 * progress, y - cellSize/8 * progress); // sağa
-        ctx.lineTo(x - cellSize/6 * progress, y - cellSize/8 * progress); // sola
-        ctx.stroke();
+        ctx.moveTo(x, y - cellSize/1.5 * progress); // tepe
+        ctx.lineTo(x + cellSize/2 * progress, y + cellSize/4 * progress); // sağ alt
+        ctx.lineTo(x, y + cellSize/2 * progress); // alt orta
+        ctx.closePath();
+        ctx.fill();
+        
+        // Sol yan yüz
+        ctx.fillStyle = `rgb(${Math.floor(170*progress)},${Math.floor(140*progress)},${Math.floor(110*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/1.5 * progress); // tepe
+        ctx.lineTo(x - cellSize/2 * progress, y + cellSize/4 * progress); // sol alt
+        ctx.lineTo(x, y + cellSize/2 * progress); // alt orta
+        ctx.closePath();
+        ctx.fill();
+        
+        // Doku çizgileri
+        const lineCount = 4;
+        const lineSpacing = cellSize/1.75 / lineCount * progress;
+        
+        // Ön yüz çizgileri
+        ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+        ctx.lineWidth = 1 * progress;
+        for (let i = 1; i <= lineCount; i++) {
+          const yPos = y - cellSize/1.5 * progress + i * lineSpacing;
+          const xOffset = (i / lineCount) * cellSize/2 * progress;
+          
+          ctx.beginPath();
+          ctx.moveTo(x - xOffset, yPos);
+          ctx.lineTo(x + xOffset, yPos);
+          ctx.stroke();
+        }
+        
+        // Kenar çizgileri
+        drawEdge(x, y - cellSize/1.5 * progress, x + cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.3)');
+        drawEdge(x, y - cellSize/1.5 * progress, x - cellSize/2 * progress, y + cellSize/4 * progress, 'rgba(0,0,0,0.3)');
+        drawEdge(x, y - cellSize/1.5 * progress, x, y + cellSize/2 * progress, 'rgba(0,0,0,0.2)');
         break;
       
       default:
-        // Varsayılan basit kare
+        // Varsayılan basit 3D kare
         ctx.fillStyle = `rgba(200, 200, 200, ${progress})`;
-        ctx.fillRect(x - cellSize/4 * progress, y - cellSize/4 * progress, cellSize/2 * progress, cellSize/2 * progress);
+        
+        // Alt yüzey
+        ctx.fillStyle = `rgb(${Math.floor(180*progress)},${Math.floor(180*progress)},${Math.floor(180*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.lineTo(x, y + cellSize/3 * progress);
+        ctx.lineTo(x - cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Yan yüzeyler
+        ctx.fillStyle = `rgb(${Math.floor(150*progress)},${Math.floor(150*progress)},${Math.floor(150*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x - cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.lineTo(x - cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.lineTo(x, y + cellSize/3 * progress);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.fillStyle = `rgb(${Math.floor(170*progress)},${Math.floor(170*progress)},${Math.floor(170*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x + cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.lineTo(x + cellSize/3 * progress, y + cellSize/6 * progress);
+        ctx.lineTo(x, y + cellSize/3 * progress);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Üst yüzey
+        ctx.fillStyle = `rgb(${Math.floor(200*progress)},${Math.floor(200*progress)},${Math.floor(200*progress)})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y - cellSize/3 * progress);
+        ctx.lineTo(x + cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x - cellSize/3 * progress, y - cellSize/6 * progress);
+        ctx.closePath();
+        ctx.fill();
     }
   };
   
@@ -631,7 +1064,15 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     
     // Hücrede zaten bir yapı var mı kontrol et
     const hasExistingBuilding = activeBuildings.some(b => b.row === row && b.col === col);
-    if (hasExistingBuilding) return;
+    if (hasExistingBuilding) {
+      // Eğer aynı hücrede bir yapı varsa ve üzerine tıklandıysa, yapıyı kaldır
+      const buildingToRemove = activeBuildings.find(b => b.row === row && b.col === col);
+      if (buildingToRemove) {
+        setActiveBuildings(prev => prev.filter(b => !(b.row === row && b.col === col)));
+        // XP korunuyor, para iade edilmiyor - bu bir tasarım kararı
+        return;
+      }
+    }
     
     // İnşa animasyonunu başlat
     const building = buildingTypes.find(b => b.id === selectedBuildingType);
@@ -643,17 +1084,19 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         progress: 0
       });
       
-      // İnşa tamamlandığında yapıyı aktif yapılara ekle
+      // Odaklanma zamanıyla paralel gitmesi için session süresini kullan
       const buildDuration = building.buildTime * 1000; // milisaniye cinsinden
       const startTime = Date.now();
       
       const buildInterval = setInterval(() => {
         const elapsed = Date.now() - startTime;
-        const progress = Math.min(1, elapsed / buildDuration);
+        // Odaklanma süresini de dikkate al
+        const sessionAdjustment = sessionTime / 100; // Odaklanma süresini küçük bir faktörle artır
+        const adjustedProgress = Math.min(1, (elapsed / buildDuration) + sessionAdjustment);
         
-        setBuildingInProgress(prev => prev ? {...prev, progress} : null);
+        setBuildingInProgress(prev => prev ? {...prev, progress: adjustedProgress} : null);
         
-        if (progress >= 1) {
+        if (adjustedProgress >= 1) {
           clearInterval(buildInterval);
           setBuildingInProgress(null);
           setActiveBuildings(prev => [...prev, {row, col, type: selectedBuildingType!}]);
@@ -663,8 +1106,27 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     }
   };
   
-  // Fareye tıklama işlemi - yapı yerleştirme
+  // Yapı kaldırma - sadece tıklama ile
+  const removeBuilding = (row: number, col: number) => {
+    const buildingToRemove = activeBuildings.find(b => b.row === row && b.col === col);
+    if (buildingToRemove) {
+      setActiveBuildings(prev => prev.filter(b => !(b.row === row && b.col === col)));
+      // XP korunuyor
+    }
+  };
+  
+  // Fareye tıklama işlemi - yapı yerleştirme veya kaldırma
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!hoveredCell) return;
+    
+    // Eğer tıklanan yerde zaten bir yapı varsa ve yapı seçilmemişse, onu kaldır
+    const clickedBuilding = activeBuildings.find(b => b.row === hoveredCell.row && b.col === hoveredCell.col);
+    if (clickedBuilding && !selectedBuildingType) {
+      removeBuilding(hoveredCell.row, hoveredCell.col);
+      return;
+    }
+    
+    // Eğer bir yapı seçilmişse, yeni yapı yerleştir
     if (selectedBuildingType && hoveredCell) {
       placeBuilding(hoveredCell.row, hoveredCell.col);
     }
@@ -756,10 +1218,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         </div>
       </div>
       
-      {/* Yapı seçme kısmı - 3D görünümleri ile */}
-      <div className="bg-white p-3 mb-4 rounded-lg shadow">
+      {/* Yapı seçme kısmı - 3D görünümleri ile - minimal tasarım */}
+      <div className="bg-white p-2 mb-4 rounded-lg shadow">
         <div className="flex justify-between items-center mb-2">
-          <div className="text-sm font-bold">Yapı Seçimi</div>
+          <div className="text-sm font-medium">Yapılar</div>
           <div className="flex space-x-2">
             <button 
               onClick={() => setShowVIP(!showVIP)} 
@@ -770,111 +1232,135 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
           </div>
         </div>
         
-        {/* Yapı listesi */}
-        <div className="grid grid-cols-4 gap-2">
+        {/* Yapı listesi - yatay scrollable */}
+        <div className="flex overflow-x-auto pb-2 space-x-2">
           {buildingTypes
             .filter(building => building.isVIP === showVIP)
             .map(building => (
               <div
                 key={building.id}
                 onClick={() => purchaseBuilding(building.id)}
-                className={`p-2 rounded border relative ${money < building.cost ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-amber-50'} ${selectedBuildingType === building.id ? 'bg-amber-100 border-amber-500' : 'bg-gray-50 border-gray-200'}`}
+                className={`p-2 rounded border shrink-0 w-[90px] relative group ${money < building.cost ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-amber-50'} ${selectedBuildingType === building.id ? 'bg-amber-100 border-amber-500' : 'bg-gray-50 border-gray-200'}`}
               >
-                <div className="flex items-center mb-1">
-                  <div className="text-xl mr-1">{building.icon}</div>
-                  <div className="text-xs font-medium">{building.name}</div>
-                </div>
-                
-                <div className="absolute top-1 right-1 bg-amber-100 text-amber-800 px-1 rounded text-xs">
-                  💰 {building.cost}
-                </div>
-                
+                {/* VIP işareti */}
                 {building.isVIP && (
-                  <div className="absolute bottom-1 right-1 bg-purple-100 text-purple-800 px-1 rounded text-xs">
-                    ⏱️ {building.focusTimeRequired} dk
+                  <div className="absolute -top-2 -right-2 bg-purple-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center z-10">
+                    VIP
                   </div>
                 )}
                 
-                {/* Yapı açıklaması */}
-                <div className="opacity-0 hover:opacity-100 transition-opacity absolute -top-12 left-0 bg-black bg-opacity-80 text-white p-2 rounded text-xs z-10 w-48">
-                  {building.description}
-                </div>
-                
-                {/* 3D görsel gösterimi */}
-                <div className="h-16 bg-amber-50 rounded flex items-center justify-center relative overflow-hidden">
-                  {/* 3D model numarasına göre gösterilen görseller */}
-                  <div className="relative w-full h-full flex items-center justify-center">
-                    {building.modelId === 1 && (
-                      <div className="w-10 h-10 bg-amber-800 border-amber-900 border rounded-sm transform rotate-45 relative">
-                        <div className="absolute -top-3 -left-1 w-12 h-4 bg-amber-600 border-amber-900 border transform -rotate-45"></div>
-                      </div>
+                <div className="flex flex-col items-center">
+                  <div className="text-xs font-medium text-center mb-1 truncate w-full" title={building.name}>
+                    {building.name}
+                  </div>
+                  
+                  {/* Yapı açıklaması - hover ile görünür */}
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-16 left-0 bg-black bg-opacity-90 text-white p-2 rounded text-xs z-20 w-48 pointer-events-none">
+                    <div className="font-bold mb-1">{building.name}</div>
+                    <div>{building.description}</div>
+                    {building.isVIP && (
+                      <div className="mt-1 text-purple-300">Odaklanma: {building.focusTimeRequired} dk</div>
                     )}
+                  </div>
+                  
+                  {/* 3D görsel gösterimi - daha büyük */}
+                  <div className="h-14 w-full bg-amber-50 rounded flex items-center justify-center relative overflow-hidden">
+                    {/* Yapının fiyat etiketi */}
+                    <div className="absolute bottom-0 right-0 bg-amber-100 text-amber-800 px-1 rounded-tl text-xs">
+                      {building.cost === 0 ? "Ücretsiz" : `💰 ${building.cost}`}
+                    </div>
                     
-                    {building.modelId === 2 && (
-                      <div className="w-12 h-8 bg-amber-200 border-amber-300 border rounded-full transform -skew-x-12 relative overflow-hidden">
-                        <div className="absolute bottom-0 left-0 w-4 h-4 bg-amber-700 border-amber-800 border-r"></div>
-                      </div>
-                    )}
-                    
-                    {building.modelId === 3 && (
-                      <div className="w-14 h-8 bg-amber-700 border-amber-800 border relative">
-                        <div className="absolute -top-4 left-0 w-14 h-8 bg-amber-200 border-amber-300 border transform skew-x-12"></div>
-                      </div>
-                    )}
-                    
-                    {building.modelId === 4 && (
-                      <div className="w-4 h-12 bg-amber-800 border-amber-900 border relative">
-                        <div className="absolute top-0 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
-                        <div className="absolute top-4 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
-                        <div className="absolute top-8 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
-                      </div>
-                    )}
-                    
-                    {building.modelId === 5 && (
-                      <div className="w-12 h-8 bg-amber-300 border-amber-400 border rounded-t-full relative overflow-hidden">
-                        <div className="absolute bottom-0 left-0 w-12 h-2 bg-amber-800"></div>
-                      </div>
-                    )}
-                    
-                    {building.modelId === 6 && (
-                      <div className="relative">
-                        <div className="absolute left-0 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-4 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-8 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-2 top-0 w-10 h-2 bg-stone-400 border-stone-500 border transform -translate-y-2"></div>
-                      </div>
-                    )}
-                    
-                    {building.modelId === 7 && (
-                      <div className="relative">
-                        <div className="absolute left-0 top-0 w-2 h-6 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-3 top-0 w-2 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-6 top-0 w-2 h-7 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-9 top-0 w-2 h-6 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-12 top-0 w-2 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
-                        <div className="absolute left-0 top-0 w-14 h-2 bg-stone-400 border-stone-500 border transform -translate-y-2"></div>
-                      </div>
-                    )}
-                    
-                    {building.modelId === 9 && (
-                      <div className="w-8 h-8 bg-stone-300 border-stone-400 border transform perspective-500 rotateX-30 relative">
-                        <div className="absolute -top-2 left-0 w-8 h-2 bg-stone-200 border-stone-300 border transform -skew-x-20"></div>
-                      </div>
-                    )}
-                    
-                    {building.modelId === 10 && (
-                      <div className="w-0 h-0 border-l-8 border-r-8 border-b-[16px] border-l-transparent border-r-transparent border-b-stone-300 relative">
-                        <div className="absolute -bottom-1 -left-8 w-16 h-2 bg-amber-600 rounded-sm"></div>
-                      </div>
-                    )}
-                    
-                    {/* Yapının temel zemini */}
-                    <div className="absolute bottom-0 left-0 w-full h-2 bg-amber-600 border-amber-700 border-t z-0"></div>
+                    {/* İnşa modelleri eskisi ile aynı */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      {building.modelId === 1 && (
+                        <div className="w-10 h-10 bg-amber-800 border-amber-900 border rounded-sm transform rotate-45 relative">
+                          <div className="absolute -top-3 -left-1 w-12 h-4 bg-amber-600 border-amber-900 border transform -rotate-45"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 2 && (
+                        <div className="w-12 h-8 bg-amber-200 border-amber-300 border rounded-full transform -skew-x-12 relative overflow-hidden">
+                          <div className="absolute bottom-0 left-0 w-4 h-4 bg-amber-700 border-amber-800 border-r"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 3 && (
+                        <div className="w-14 h-8 bg-amber-700 border-amber-800 border relative">
+                          <div className="absolute -top-4 left-0 w-14 h-8 bg-amber-200 border-amber-300 border transform skew-x-12"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 4 && (
+                        <div className="w-4 h-12 bg-amber-800 border-amber-900 border relative">
+                          <div className="absolute top-0 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
+                          <div className="absolute top-4 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
+                          <div className="absolute top-8 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 5 && (
+                        <div className="w-12 h-8 bg-amber-300 border-amber-400 border rounded-t-full relative overflow-hidden">
+                          <div className="absolute bottom-0 left-0 w-12 h-2 bg-amber-800"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 6 && (
+                        <div className="relative">
+                          <div className="absolute left-0 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-4 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-8 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-2 top-0 w-10 h-2 bg-stone-400 border-stone-500 border transform -translate-y-2"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 7 && (
+                        <div className="relative">
+                          <div className="absolute left-0 top-0 w-2 h-6 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-3 top-0 w-2 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-6 top-0 w-2 h-7 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-9 top-0 w-2 h-6 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-12 top-0 w-2 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                          <div className="absolute left-0 top-0 w-14 h-2 bg-stone-400 border-stone-500 border transform -translate-y-2"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 9 && (
+                        <div className="w-8 h-8 bg-stone-300 border-stone-400 border transform perspective-500 rotateX-30 relative">
+                          <div className="absolute -top-2 left-0 w-8 h-2 bg-stone-200 border-stone-300 border transform -skew-x-20"></div>
+                        </div>
+                      )}
+                      
+                      {building.modelId === 10 && (
+                        <div className="w-0 h-0 border-l-8 border-r-8 border-b-[16px] border-l-transparent border-r-transparent border-b-stone-300 relative">
+                          <div className="absolute -bottom-1 -left-8 w-16 h-2 bg-amber-600 rounded-sm"></div>
+                        </div>
+                      )}
+                      
+                      {/* Yapının temel zemini */}
+                      <div className="absolute bottom-0 left-0 w-full h-2 bg-amber-600 border-amber-700 border-t z-0"></div>
+                    </div>
+                  </div>
+                  
+                  {/* İnşa süresi bilgisi */}
+                  <div className="text-xs text-gray-500 mt-1">
+                    {building.buildTime}sn
                   </div>
                 </div>
               </div>
             ))}
         </div>
+        
+        {/* Yapı seçildiğinde gösterilen bilgiler */}
+        {selectedBuildingType && (
+          <div className="mt-2 text-xs text-gray-600 border-t pt-2 flex justify-between">
+            <div>
+              Seçilen: {buildingTypes.find(b => b.id === selectedBuildingType)?.name}
+            </div>
+            <div className="text-amber-600">
+              Yerleştirmek için grid üzerine tıklayın
+            </div>
+          </div>
+        )}
       </div>
       
       {/* Grid - Bu kısma hiç dokunmuyoruz, sadece tıklama olayı ekliyoruz */}
