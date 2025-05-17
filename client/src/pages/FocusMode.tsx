@@ -587,19 +587,39 @@ export default function FocusMode() {
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - daire kenarının tam üzerinde 360 derece konumlanacak */}
+                        {/* İlerleme halkası - SVG circle ile, saat 12'den başlayan */}
                         {!isTimerActive && !selectionMode && (
-                          <div 
-                            className="absolute w-9 h-9 bg-lime-500 rounded-full shadow-lg border-2 border-white cursor-grab flex items-center justify-center z-20"
-                            style={{
-                              left: `${32 + Math.cos(totalRotation) * 127}px`,
-                              top: `${32 + Math.sin(totalRotation) * 127}px`,
-                              transform: 'translate(-50%, -50%)',
-                              boxShadow: '0 3px 8px rgba(0, 0, 0, 0.3)',
-                              transition: 'left 0.05s ease-out, top 0.05s ease-out'
-                            }}
-                            onMouseDown={handleTimerHandleMouseDown}
-                          >
+                          <div className="absolute inset-0 overflow-visible z-10">
+                            <svg className="w-full h-full" viewBox="0 0 100 100">
+                              {/* Ana ilerleme halkası - önce çiz */}
+                              <circle
+                                cx="50"
+                                cy="50"
+                                r="47"
+                                fill="none"
+                                stroke="#84cc16"
+                                strokeWidth="6"
+                                strokeDasharray={`${((customDuration - 5) / 175) * 295} 295`}
+                                strokeDashoffset="0"
+                                strokeLinecap="butt"
+                                transform="rotate(-90, 50, 50)"
+                              />
+                              
+                              {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde */}
+                              <circle
+                                cx={50 + 47 * Math.cos(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
+                                cy={50 + 47 * Math.sin(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
+                                r="5"
+                                fill="#65a30d"
+                                stroke="white"
+                                strokeWidth="2"
+                                style={{
+                                  filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
+                                  cursor: 'grab'
+                                }}
+                                onMouseDown={(e) => handleTimerHandleMouseDown(e as any)}
+                              />
+                            </svg>
                           </div>
                         )}
                       </div>
