@@ -138,8 +138,30 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         ctx.ellipse(centerX, centerY + cellSize/4, cellSize/2, cellSize/4, 0, 0, Math.PI * 2);
         ctx.fill();
         
-        // İzometrik 3D çizim - yapı tipine göre
+        // İzometrik 3D çizim - yapı tipine göre - daha belirgin konturlar ve efektler ile
+        // Aydınlatma efekti - yapının altına doğru daha koyu bir ton ekliyoruz
+        ctx.fillStyle = 'rgba(0,0,0,0.15)';
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX + cellSize/2, centerY + cellSize/4);
+        ctx.lineTo(centerX, centerY + cellSize/2);
+        ctx.lineTo(centerX - cellSize/2, centerY + cellSize/4);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Asıl 3D yapı çizimi
         drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, 1.0);
+        
+        // Yapıyı vurgulamak için ek bir kontur çizgi
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY - cellSize/3);
+        ctx.lineTo(centerX + cellSize/2, centerY);
+        ctx.lineTo(centerX, centerY + cellSize/3);
+        ctx.lineTo(centerX - cellSize/2, centerY);
+        ctx.closePath();
+        ctx.stroke();
         
         // Yapının üstüne X (silme) butonu ekle - fare ile üzerine gelince göster
         if (hoveredCell && hoveredCell.row === building.row && hoveredCell.col === building.col && !selectedBuildingType) {
@@ -320,18 +342,35 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   
   // İzometrik 3D yapı çizimi - modelId'ye göre (progress: 0.0-1.0 arası)
   const drawIsometric3DBuilding = (ctx: CanvasRenderingContext2D, x: number, y: number, modelId: number, progress: number) => {
-    // 3D efektlerini artırmak için şimdi gölge çizeceğiz
+    // 3D efektlerini artırmak için şimdi gölge çizeceğiz - daha belirgin
     const drawShadow = () => {
+      // Dış gölge - daha yumuşak ve daha geniş
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + cellSize/4, cellSize/1.7 * progress, cellSize/3.5 * progress, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // İç gölge - daha koyu
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.beginPath();
       ctx.ellipse(x, y + cellSize/4, cellSize/2 * progress, cellSize/4 * progress, 0, 0, Math.PI * 2);
       ctx.fill();
     };
     
-    // 3D çizgiler için kenar çizimi fonksiyonu
+    // 3D çizgiler için kenar çizimi fonksiyonu - daha belirgin
     const drawEdge = (x1: number, y1: number, x2: number, y2: number, color: string) => {
+      // Daha kalın ve daha belirgin kenarlar
+      ctx.lineWidth = 2.5 * progress;
+      
+      // Kenarlık gölgesi - 3D derinlik efekti için
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.moveTo(x1 + 1, y1 + 1);
+      ctx.lineTo(x2 + 1, y2 + 1);
+      ctx.stroke();
+      
+      // Asıl kenar
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2 * progress;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
@@ -1248,7 +1287,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     return distance <= buttonRadius;
   };
   
-  // Fareye tıklama işlemi - yapı yerleştirme veya silme butonu kontrolü
+  // Fareye tıklama işlemi - yapı yerleştirme veya silme işlemi
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!hoveredCell) return;
     
@@ -1265,12 +1304,13 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     
     // Tıklanan hücrede bir yapı var mı kontrol et
     const clickedBuilding = activeBuildings.find(b => b.row === hoveredCell.row && b.col === hoveredCell.col);
+    
+    // Eğer bir yapı varsa ve yapı seçimi yapılmamışsa
     if (clickedBuilding && !selectedBuildingType) {
-      // Eğer X butonuna tıklanmışsa, silme onayı göster
-      if (checkRemoveButtonClick(mouseX, mouseY, hoveredCell.row, hoveredCell.col)) {
-        confirmRemoveBuilding(hoveredCell.row, hoveredCell.col);
-        return;
-      }
+      // X butonuna veya doğrudan piksele tıklandığında silme onayı göster
+      // Daha önce sadece X butonuna tıklanarak siliniyordu, artık doğrudan piksele tıklayarak da silinebilir
+      confirmRemoveBuilding(hoveredCell.row, hoveredCell.col);
+      return;
     }
     
     // Eğer bir yapı seçilmişse, yeni yapı yerleştir
