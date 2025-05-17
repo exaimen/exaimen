@@ -13,24 +13,22 @@ import MobileNavigation from "@/components/MobileNavigation";
 export default function FocusMode() {
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
-  const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 1 saat
-  const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre
+  const [selectedDuration, setSelectedDuration] = useState(3600); // Default 1 hour
+  const [customDuration, setCustomDuration] = useState(60); // Minutes
   const [selectedBuildings, setSelectedBuildings] = useState<{row: number, col: number, type: string}[]>([]);
-  const [selectionMode, setSelectionMode] = useState(false); // Bina seçim modu
-  const [availableBuildingCount, setAvailableBuildingCount] = useState(1); // Kaç bina seçebilir
-  const [ownedBuildings, setOwnedBuildings] = useState<string[]>([]); // Satın alınmış bina tipleri
+  const [selectionMode, setSelectionMode] = useState(false); // Building selection mode
+  const [availableBuildingCount, setAvailableBuildingCount] = useState(1); // How many buildings can be selected
+  const [buildingProgress, setBuildingProgress] = useState(0); // Progress 0-1 (0% - 100%)
   const { toast } = useToast();
   
-  // Get focus sessions history - varsayılan değer ile
+  // Get focus sessions history
   const { data: focusSessions = [], isLoading, error } = useQuery({
     queryKey: ["/api/focus-sessions"],
-    // Focus sessions hata veriyorsa varsayılan boş dizi kullan
     queryFn: async () => {
       try {
-        // Geçici olarak hardcoded user ID kullan
+        // Temporary use hardcoded user ID
         const response = await fetch("/api/focus-sessions?userId=1");
         if (!response.ok) {
-          console.log("Focus sessions için boş dizi kullanılıyor");
           return [];
         }
         return await response.json() as FocusSession[];
@@ -41,25 +39,25 @@ export default function FocusMode() {
     }
   });
 
-  // Özel süre seçimini güncelleme
+  // Update custom duration
   const updateCustomDuration = (minutes: number) => {
-    // Dakikayı güncelle (5-180 dakika arasında)
+    // Limit minutes (5-180 range)
     const limitedMinutes = Math.min(Math.max(minutes, 5), 180);
     setCustomDuration(limitedMinutes);
     
-    // Dakikayı saniyeye çevir
+    // Convert minutes to seconds
     const seconds = limitedMinutes * 60;
     setSelectedDuration(seconds);
     
-    // Seçilebilecek bina sayısını güncelle
-    // Her 60 dakika için 1 bina (yukarı yuvarlama)
+    // Update available building count
+    // 1 building per 60 minutes (round up)
     const buildingCount = Math.ceil(limitedMinutes / 60);
     setAvailableBuildingCount(buildingCount);
   };
   
-  // Özel süreyi uygula
+  // Apply custom duration
   const applyCustomDuration = () => {
-    // Dakikayı saniyeye çevir
+    // Convert minutes to seconds
     const seconds = customDuration * 60;
     setSelectedDuration(seconds);
     
@@ -68,21 +66,21 @@ export default function FocusMode() {
       description: `${availableBuildingCount} bina yerleştirebilirsiniz.`,
     });
     
-    // Bina seçim modunu aktif et
+    // Activate building selection mode
     setSelectionMode(true);
     setSelectedBuildings([]);
   };
   
-  // Hazır süre seçimini güncelleme
+  // Update preset duration
   const updateDuration = (hours: number) => {
-    // Saati saniyeye çevir
+    // Convert hours to seconds
     const seconds = hours * 60 * 60;
     setSelectedDuration(seconds);
-    // Dakika değerini de güncelle
+    // Update minutes value
     setCustomDuration(hours * 60);
     
-    // Seçilebilecek bina sayısını güncelle
-    // 1 saat - 1 bina, 2 saat - 2 bina, 3 saat - 3 bina
+    // Update available building count
+    // 1 hour - 1 building, 2 hours - 2 buildings, 3 hours - 3 buildings
     setAvailableBuildingCount(hours);
     
     toast({
@@ -90,16 +88,16 @@ export default function FocusMode() {
       description: `${hours} bina yerleştirebilirsiniz.`,
     });
     
-    // Bina seçim modunu aktif et
+    // Activate building selection mode
     setSelectionMode(true);
     setSelectedBuildings([]);
   };
   
-  // Binayı seç
+  // Select building
   const selectBuilding = (row: number, col: number, type: string) => {
     if (!selectionMode) return;
     
-    // Eğer tüm binalar seçildiyse
+    // If all buildings are selected
     if (selectedBuildings.length >= availableBuildingCount) {
       toast({
         title: "Maksimum bina sayısına ulaştınız",
@@ -109,7 +107,7 @@ export default function FocusMode() {
       return;
     }
     
-    // Binanın daha önce seçilip seçilmediğini kontrol et
+    // Check if building is already selected
     const alreadySelected = selectedBuildings.some(b => b.row === row && b.col === col);
     if (alreadySelected) {
       toast({
@@ -120,7 +118,7 @@ export default function FocusMode() {
       return;
     }
     
-    // Binayı ekle
+    // Add building
     setSelectedBuildings(prev => [...prev, { row, col, type }]);
     
     toast({
@@ -128,7 +126,7 @@ export default function FocusMode() {
       description: `${selectedBuildings.length + 1}/${availableBuildingCount} bina seçildi.`,
     });
     
-    // Tüm binalar seçildiyse, inşaata başlama uyarısı göster
+    // If all buildings are selected, show construction start notice
     if (selectedBuildings.length + 1 >= availableBuildingCount) {
       toast({
         title: "Tüm binalar seçildi",
@@ -137,9 +135,9 @@ export default function FocusMode() {
     }
   };
   
-  // İnşaat/Odaklanma sürecini başlatma veya durdurma
+  // Start or stop the construction/focus process
   const handleToggleTimer = () => {
-    // Eğer seçim modundaysa ve hiç bina seçilmediyse
+    // If in selection mode and no buildings selected
     if (selectionMode && selectedBuildings.length === 0) {
       toast({
         title: "Lütfen önce bina konumlarını seçin",
@@ -149,26 +147,33 @@ export default function FocusMode() {
       return;
     }
     
-    // Eğer seçim modundaysa ve yeterli bina seçilmediyse
+    // If in selection mode and not enough buildings selected
     if (selectionMode && selectedBuildings.length < availableBuildingCount) {
       toast({
         title: "Tüm bina konumlarını seçmediniz",
         description: `${selectedBuildings.length}/${availableBuildingCount} bina seçtiniz. Devam etmek istiyor musunuz?`,
       });
-      // Kullanıcının onayı alındı kabul edelim
+      // Assume user confirmation
     }
     
     setIsTimerActive(!isTimerActive);
     
     if (!isTimerActive) {
-      // Seçim modunu kapat
+      // Close selection mode
       setSelectionMode(false);
       
-      // Zamanlayıcıyı başlat
+      // Reset progress
+      setBuildingProgress(0);
+      
+      // Start timer
       const interval = setInterval(() => {
         setTimerSeconds(prev => {
-          // Eğer süre dolmuşsa timer'ı durdur
-          if (prev + 1 >= selectedDuration) {
+          const newSeconds = prev + 1;
+          // Update building progress
+          setBuildingProgress(newSeconds / selectedDuration);
+          
+          // If time is up, stop timer
+          if (newSeconds >= selectedDuration) {
             clearInterval((window as any).focusInterval);
             setIsTimerActive(false);
             
@@ -179,11 +184,11 @@ export default function FocusMode() {
             
             return selectedDuration;
           }
-          return prev + 1;
+          return newSeconds;
         });
       }, 1000);
       
-      // Interval'i window objesi üzerinde saklayalım ki daha sonra temizleyebilelim
+      // Store interval in window object so we can clear it later
       (window as any).focusInterval = interval;
       
       toast({
@@ -191,12 +196,12 @@ export default function FocusMode() {
         description: "Odaklanın ve binalarınızın yavaşça inşa edildiğini izleyin!",
       });
     } else {
-      // Zamanlayıcı durdurulduğunda interval'i temizle
+      // When timer is stopped, clear interval
       if ((window as any).focusInterval) {
         clearInterval((window as any).focusInterval);
       }
       
-      // Tamamlanma oranını hesapla
+      // Calculate completion rate
       const completionRate = (timerSeconds / selectedDuration) * 100;
       
       toast({
@@ -206,6 +211,7 @@ export default function FocusMode() {
     }
   };
 
+  // Loading state
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -225,6 +231,7 @@ export default function FocusMode() {
     );
   }
 
+  // Error state
   if (error) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -252,208 +259,185 @@ export default function FocusMode() {
       </div>
     );
   }
-  
-  // Geçici olarak test için sabit değerler kullan
-  const totalSessions = 5; // örnek oturum sayısı
-  const totalMinutes = 3600; // 1 saat = 3600 saniye
-  
+
   return (
     <div className="min-h-screen flex flex-col">
+      {/* Header */}
       <div className="h-16 border-b flex items-center px-4">
         <h2 className="text-2xl font-bold">Odaklan</h2>
       </div>
-      <main className="flex-1">
+      
+      {/* Main content */}
+      <main className="flex-1 bg-orange-50">
         <div className="container mx-auto p-4">
-          <div className="container max-w-6xl mx-auto px-4 py-8">
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
-              <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Şehrinizi İnşa Edin</h1>
-              
-              {isTimerActive || selectionMode ? (
-                <div className="flex gap-2">
-                  {selectionMode && selectedBuildings.length > 0 && (
-                    <Button 
-                      onClick={() => setSelectedBuildings([])}
-                      className="bg-yellow-500 hover:bg-yellow-600"
-                    >
-                      <RefreshCw className="mr-2 h-4 w-4" /> Seçimi Temizle
-                    </Button>
-                  )}
-                  <Button 
-                    onClick={handleToggleTimer}
-                    className={`w-full sm:w-auto ${isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"}`}
-                  >
-                    {isTimerActive ? (
-                      <>
-                        <Pause className="mr-2 h-4 w-4" /> Duraklatın
-                      </>
-                    ) : (
-                      <>
-                        <Play className="mr-2 h-4 w-4" /> İnşaya Başlayın
-                      </>
-                    )}
-                  </Button>
-                </div>
-              ) : (
-                <div>
-                  <div className="flex justify-center gap-2 mb-4">
-                    <Button 
-                      onClick={() => updateDuration(1)}
-                      className="bg-green-500 hover:bg-green-600 w-24"
-                    >
-                      1 Saat
-                    </Button>
-                    <Button 
-                      onClick={() => updateDuration(2)}
-                      className="bg-blue-500 hover:bg-blue-600 w-24"
-                    >
-                      2 Saat
-                    </Button>
-                    <Button 
-                      onClick={() => updateDuration(3)}
-                      className="bg-purple-500 hover:bg-purple-600 w-24"
-                    >
-                      3 Saat
-                    </Button>
-                  </div>
-                  
-                  <div className="flex justify-center items-center gap-2 mt-3">
-                    <input 
-                      type="number" 
-                      value={customDuration}
-                      min={5}
-                      max={180}
-                      className="w-20 h-10 border border-gray-300 rounded px-2 text-center"
-                      onChange={(e) => updateCustomDuration(parseInt(e.target.value) || 5)}
-                    />
-                    <span className="text-sm text-gray-600">dk</span>
-                    <Button 
-                      onClick={applyCustomDuration}
-                      className="bg-amber-500 hover:bg-amber-600 px-4"
-                    >
-                      Özel Süre
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            <div className="flex flex-col lg:flex-row gap-6">
-              {/* Sol kolon - Zamanlayıcı */}
-              <div className="lg:w-1/3 mb-6 lg:mb-0">
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="text-center">
-                      <h3 className="text-xl font-bold mb-2">Odak Zamanlayıcı</h3>
-                      
-                      {/* Saat görünümü - Basit ve anlaşılır şekilde */}
-                      <div className="my-6 py-6">
-                        <div className="text-center border-2 border-orange-300 rounded-xl py-6 px-2 bg-orange-50 shadow">
-                          <h2 className="text-lg font-medium text-orange-800 mb-3">Odak Zamanlayıcı</h2>
-                          {isTimerActive ? (
-                            <div className="text-6xl font-bold text-orange-500 mb-2">
-                              {/* Geriye doğru sayılan süre (60:00 -> 59:59) */}
-                              {Math.floor((selectedDuration - timerSeconds) / 60)}:
-                              {((selectedDuration - timerSeconds) % 60).toString().padStart(2, '0')}
-                            </div>
-                          ) : (
-                            <div className="text-6xl font-bold text-gray-700 mb-2">
-                              {Math.floor(selectedDuration / 60)}:
-                              {(selectedDuration % 60).toString().padStart(2, '0')}
-                            </div>
-                          )}
-                          <div className="text-md text-gray-700 mt-2">
-                            {isTimerActive ? "İnşa ediliyor..." : "Hazır"}
-                          </div>
-                          
-                          {/* İlerleme çubuğu */}
-                          {isTimerActive && (
-                            <div className="mt-4 mb-2 mx-auto w-4/5">
-                              <div className="bg-gray-200 rounded-full h-4">
-                                <div 
-                                  className="bg-orange-500 h-4 rounded-full transition-all duration-1000"
-                                  style={{ width: `${(timerSeconds / selectedDuration) * 100}%` }}
-                                ></div>
-                              </div>
-                              <div className="text-xs text-right mt-1 text-gray-600">
-                                {Math.round((timerSeconds / selectedDuration) * 100)}%
-                              </div>
-                            </div>
-                          )}
-                        </div>
+          {/* City builder section */}
+          <div className="mt-2 mb-8">
+            <div className="flex flex-col md:flex-row gap-4">
+              {/* Left column - Timer and controls */}
+              <div className="md:w-1/3">
+                {/* Timer card */}
+                <Card className="mb-4 shadow-md">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xl text-center text-orange-800">Odak Zamanlayıcı</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {/* Timer display */}
+                    <div className="text-center py-6">
+                      <div className="text-5xl font-bold text-orange-600 mb-2">
+                        {isTimerActive ? (
+                          // Display remaining time (mm:ss)
+                          <>
+                            {Math.floor((selectedDuration - timerSeconds) / 60)}:
+                            {((selectedDuration - timerSeconds) % 60).toString().padStart(2, '0')}
+                          </>
+                        ) : (
+                          // Display total time (mm:ss)
+                          <>
+                            {Math.floor(selectedDuration / 60)}:
+                            {(selectedDuration % 60).toString().padStart(2, '0')}
+                          </>
+                        )}
                       </div>
                       
-                      {/* Erken bitirme seçeneği */}
-                      {isTimerActive && (
-                        <Button 
-                          onClick={() => {
-                            // Zamanlayıcıyı durdur
-                            setIsTimerActive(false);
-                            // Interval'i temizle
-                            if ((window as any).focusInterval) {
-                              clearInterval((window as any).focusInterval);
-                            }
-                            
-                            // Kullanıcıya bilgi ver
-                            toast({
-                              title: "Odaklanma erken bitirildi",
-                              description: "Binalarınız yarım kaldı ancak ilerlemeniz kaydedildi.",
-                            });
-                          }}
-                          variant="outline"
-                          className="mb-4 border-orange-400 text-orange-600 hover:bg-orange-50"
-                        >
-                          Erken Bitir (Binalar Yarım Kalacak)
-                        </Button>
+                      {/* Status text */}
+                      <div className="text-sm text-gray-500 mb-4">
+                        {isTimerActive ? "İnşaat devam ediyor..." : "Hazır"}
+                      </div>
+                      
+                      {/* Progress bar */}
+                      {(isTimerActive || timerSeconds > 0) && (
+                        <div className="w-full bg-gray-200 rounded-full h-2.5 my-3">
+                          <div 
+                            className="bg-orange-500 h-2.5 rounded-full transition-all duration-1000"
+                            style={{ width: `${(timerSeconds / selectedDuration) * 100}%` }}
+                          ></div>
+                        </div>
                       )}
                       
-                      <div className="border-t border-gray-200 my-4 pt-4">
-                        <h4 className="font-medium mb-2">Durum</h4>
-                        {!selectionMode && !isTimerActive ? (
-                          <p className="text-sm bg-yellow-100 text-yellow-800 p-2 rounded">
-                            Lütfen inşa etmek istediğiniz süreyi seçin
-                          </p>
-                        ) : selectionMode ? (
-                          <p className="text-sm bg-blue-100 text-blue-800 p-2 rounded">
-                            Lütfen grid üzerinde {availableBuildingCount} bina konumunu seçin.
-                            <br />Seçilen: {selectedBuildings.length}/{availableBuildingCount}
-                          </p>
-                        ) : isTimerActive ? (
-                          <p className="text-sm bg-green-100 text-green-800 p-2 rounded">
-                            İnşaat devam ediyor...
-                            <br />Tamamlanma: {((timerSeconds / selectedDuration) * 100).toFixed(1)}%
-                          </p>
-                        ) : null}
-                      </div>
-                      
-                      <div className="text-sm text-muted-foreground mt-4 text-left">
-                        <h4 className="font-medium mb-2">Ödüller</h4>
-                        <p className={`flex items-center ${selectedDuration >= 3600 ? 'text-green-600 font-medium' : ''}`}>
-                          ✓ 1 saat = 1 bina (15 coin)
-                        </p>
-                        <p className={`flex items-center ${selectedDuration >= 7200 ? 'text-green-600 font-medium' : ''}`}>
-                          ✓ 2 saat = 2 bina (35 coin)
-                        </p>
-                        <p className={`flex items-center ${selectedDuration >= 10800 ? 'text-green-600 font-medium' : ''}`}>
-                          ✓ 3 saat = 3 bina + VIP bina (50 coin)
-                        </p>
-                      </div>
+                      {/* Duration controls - only show when not active */}
+                      {!isTimerActive && timerSeconds === 0 && (
+                        <div className="mt-6">
+                          <div className="grid grid-cols-3 gap-2 mb-4">
+                            <Button 
+                              onClick={() => updateDuration(1)}
+                              className="bg-orange-500 hover:bg-orange-600"
+                            >
+                              1 Saat
+                            </Button>
+                            <Button 
+                              onClick={() => updateDuration(2)}
+                              className="bg-orange-500 hover:bg-orange-600"
+                            >
+                              2 Saat
+                            </Button>
+                            <Button 
+                              onClick={() => updateDuration(3)}
+                              className="bg-orange-500 hover:bg-orange-600"
+                            >
+                              3 Saat
+                            </Button>
+                          </div>
+                          
+                          <div className="flex items-center gap-2 mt-4">
+                            <input 
+                              type="number" 
+                              min={5}
+                              max={180}
+                              value={customDuration}
+                              onChange={(e) => updateCustomDuration(parseInt(e.target.value) || 5)}
+                              className="w-20 h-10 border border-gray-300 rounded px-2 text-center"
+                            />
+                            <span className="text-sm">Dakika</span>
+                            <Button 
+                              onClick={applyCustomDuration}
+                              className="ml-2 bg-orange-500 hover:bg-orange-600"
+                            >
+                              Özel Süre
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
+                  </CardContent>
+                </Card>
+                
+                {/* Action buttons */}
+                {(selectionMode || isTimerActive) && (
+                  <Card className="mb-4 shadow-md">
+                    <CardContent className="pt-6 pb-5">
+                      <div className="flex flex-col gap-3">
+                        {selectionMode && selectedBuildings.length > 0 && (
+                          <Button 
+                            onClick={() => setSelectedBuildings([])}
+                            className="bg-gray-500 hover:bg-gray-600"
+                          >
+                            <RefreshCw className="mr-2 h-4 w-4" /> Seçimi Temizle
+                          </Button>
+                        )}
+                        
+                        <Button 
+                          onClick={handleToggleTimer}
+                          className={isTimerActive ? "bg-red-500 hover:bg-red-600" : "bg-green-500 hover:bg-green-600"}
+                        >
+                          {isTimerActive ? (
+                            <>
+                              <Pause className="mr-2 h-4 w-4" /> Duraklatın
+                            </>
+                          ) : (
+                            <>
+                              <Play className="mr-2 h-4 w-4" /> İnşaya Başlayın
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+                
+                {/* Instructions */}
+                <Card className="shadow-md">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg text-orange-800">Nasıl Çalışır?</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ol className="list-decimal list-inside text-sm space-y-2 mb-3 text-gray-700">
+                      <li>Çalışmak istediğiniz süreyi seçin</li>
+                      <li>İnşa etmek istediğiniz binaların konumlarını belirleyin</li>
+                      <li>İnşaya başlayın ve odaklanın</li>
+                      <li>Zamanlayıcı sona erdiğinde binalarınız tamamlanacak</li>
+                    </ol>
+                    <p className="text-xs text-gray-500 mt-2">Not: İnşaatı duraklatabilirsiniz, ancak odaklanmanız bozulacaktır!</p>
                   </CardContent>
                 </Card>
               </div>
               
-              {/* Sağ kolon - İzometrik grid */}
-              <div className="lg:w-2/3">
-                <Card>
-                  <CardContent className="p-0 overflow-hidden">
-                    <DuzOrangeGrid 
-                      sessionTime={timerSeconds} 
-                      isCompleted={false}
-                      selectedBuildings={selectedBuildings}
-                      selectionMode={selectionMode}
-                      onSelectBuilding={selectBuilding}
-                      buildingProgress={timerSeconds / selectedDuration}
-                    />
+              {/* Right column - City grid */}
+              <div className="md:w-2/3">
+                <Card className="shadow-lg overflow-hidden">
+                  <CardContent className="p-0 pb-0">
+                    <div className="bg-orange-200 py-2 px-4 border-b border-orange-300">
+                      <h3 className="text-lg font-bold text-orange-800">
+                        {selectionMode 
+                          ? `Bina Seçimi (${selectedBuildings.length}/${availableBuildingCount})` 
+                          : isTimerActive 
+                            ? "İnşaat Devam Ediyor" 
+                            : "Şehir Planını Görüntüleyin"}
+                      </h3>
+                      {selectionMode && (
+                        <p className="text-sm text-orange-700">Binaları yerleştirmek için ızgarada hücreleri tıklayın</p>
+                      )}
+                    </div>
+                    <div className="min-h-[500px] grid-bg">
+                      {/* City grid component */}
+                      <DuzOrangeGrid 
+                        sessionTime={Math.ceil(selectedDuration / 60)} // Convert to minutes
+                        isCompleted={false}
+                        selectedBuildings={selectedBuildings}
+                        selectionMode={selectionMode}
+                        onSelectBuilding={selectBuilding}
+                        buildingProgress={buildingProgress}
+                      />
+                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -461,6 +445,8 @@ export default function FocusMode() {
           </div>
         </div>
       </main>
+      
+      {/* Mobile navigation */}
       <MobileNavigation />
     </div>
   );
