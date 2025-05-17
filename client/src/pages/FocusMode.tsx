@@ -14,6 +14,7 @@ export default function FocusMode() {
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 1 saat
+  const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre
   const [selectedBuildings, setSelectedBuildings] = useState<{row: number, col: number, type: string}[]>([]);
   const [selectionMode, setSelectionMode] = useState(false); // Bina seçim modu
   const [availableBuildingCount, setAvailableBuildingCount] = useState(1); // Kaç bina seçebilir
@@ -40,11 +41,45 @@ export default function FocusMode() {
     }
   });
 
-  // Süre seçimini güncelleme
+  // Özel süre seçimini güncelleme
+  const updateCustomDuration = (minutes: number) => {
+    // Dakikayı güncelle (5-180 dakika arasında)
+    const limitedMinutes = Math.min(Math.max(minutes, 5), 180);
+    setCustomDuration(limitedMinutes);
+    
+    // Dakikayı saniyeye çevir
+    const seconds = limitedMinutes * 60;
+    setSelectedDuration(seconds);
+    
+    // Seçilebilecek bina sayısını güncelle
+    // Her 60 dakika için 1 bina (yukarı yuvarlama)
+    const buildingCount = Math.ceil(limitedMinutes / 60);
+    setAvailableBuildingCount(buildingCount);
+  };
+  
+  // Özel süreyi uygula
+  const applyCustomDuration = () => {
+    // Dakikayı saniyeye çevir
+    const seconds = customDuration * 60;
+    setSelectedDuration(seconds);
+    
+    toast({
+      title: `${customDuration} dakikalık odaklanma süresi seçildi`,
+      description: `${availableBuildingCount} bina yerleştirebilirsiniz.`,
+    });
+    
+    // Bina seçim modunu aktif et
+    setSelectionMode(true);
+    setSelectedBuildings([]);
+  };
+  
+  // Hazır süre seçimini güncelleme
   const updateDuration = (hours: number) => {
     // Saati saniyeye çevir
     const seconds = hours * 60 * 60;
     setSelectedDuration(seconds);
+    // Dakika değerini de güncelle
+    setCustomDuration(hours * 60);
     
     // Seçilebilecek bina sayısını güncelle
     // 1 saat - 1 bina, 2 saat - 2 bina, 3 saat - 3 bina
@@ -249,25 +284,45 @@ export default function FocusMode() {
                   )}
                 </Button>
               ) : (
-                <div className="space-x-2 flex">
-                  <Button 
-                    onClick={() => updateDuration(1)}
-                    className="bg-green-500 hover:bg-green-600"
-                  >
-                    1 Saat
-                  </Button>
-                  <Button 
-                    onClick={() => updateDuration(2)}
-                    className="bg-blue-500 hover:bg-blue-600"
-                  >
-                    2 Saat
-                  </Button>
-                  <Button 
-                    onClick={() => updateDuration(3)}
-                    className="bg-purple-500 hover:bg-purple-600"
-                  >
-                    3 Saat
-                  </Button>
+                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                  <div className="space-x-2 flex">
+                    <Button 
+                      onClick={() => updateDuration(1)}
+                      className="bg-green-500 hover:bg-green-600"
+                    >
+                      1 Saat
+                    </Button>
+                    <Button 
+                      onClick={() => updateDuration(2)}
+                      className="bg-blue-500 hover:bg-blue-600"
+                    >
+                      2 Saat
+                    </Button>
+                    <Button 
+                      onClick={() => updateDuration(3)}
+                      className="bg-purple-500 hover:bg-purple-600"
+                    >
+                      3 Saat
+                    </Button>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <input 
+                      type="number" 
+                      value={customDuration}
+                      min={5}
+                      max={180}
+                      className="w-20 h-10 border border-gray-300 rounded px-2"
+                      onChange={(e) => updateCustomDuration(parseInt(e.target.value) || 5)}
+                    />
+                    <span className="text-sm text-gray-600">dk</span>
+                    <Button 
+                      onClick={applyCustomDuration}
+                      className="bg-amber-500 hover:bg-amber-600"
+                    >
+                      Özel Süre
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>

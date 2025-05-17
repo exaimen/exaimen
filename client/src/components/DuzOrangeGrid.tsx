@@ -55,10 +55,17 @@ export default function DuzOrangeGrid({
   
   // Session ilerledikçe aktif hücre sayısını güncelle
   useEffect(() => {
-    const usedCells = activeBuildings.length; // Kullanılan piksel sayısı
-    const calculatedCount = Math.min(totalCells, Math.floor(sessionTime / 6));
-    setActiveCount(Math.max(0, calculatedCount - usedCells)); // Kullanılan pikselleri çıkar
-  }, [sessionTime, totalCells, activeBuildings.length]);
+    // Bina yoksa, tüm grid aktif olsun (144/144)
+    if (activeBuildings.length === 0 && selectedBuildings.length === 0) {
+      setActiveCount(totalCells);
+      return;
+    }
+    
+    // Normal hesaplama - seçilen ve mevcut binalar piksellerden çıkarılır
+    const usedCells = activeBuildings.length + selectedBuildings.length; // Kullanılan piksel sayısı
+    // Zamanın ilerlemesine bağlı bir hesaplama yapmıyoruz, sadece kullanılan pikselleri çıkarıyoruz
+    setActiveCount(Math.max(0, totalCells - usedCells));
+  }, [totalCells, activeBuildings.length, selectedBuildings.length]);
   
   // Bina inşaat ilerlemesini güncelle
   useEffect(() => {
