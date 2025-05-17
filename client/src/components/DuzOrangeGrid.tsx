@@ -14,8 +14,8 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const gridHeight = 24;
   const totalCells = gridWidth * gridHeight;
   
-  // Piksel ölçüleri - biraz daha küçük hücreler
-  const cellSize = 24;
+  // Piksel ölçüleri - daha büyük hücreler
+  const cellSize = 34;
   
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
@@ -51,7 +51,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       for (let col = 0; col < gridWidth; col++) {
         // İzometrik pozisyon hesaplama - daha kesin
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 120 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 - 50 + (col + row) * cellSize / 4;
         
         // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
@@ -112,9 +112,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
         const isActive = index < activeCount;
         const isHovered = hoveredCell && hoveredCell.row === row && hoveredCell.col === col;
         
-        // İzometrik pozisyon
+        // İzometrik pozisyon - ekrana daha yakın
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 120 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 - 50 + (col + row) * cellSize / 4;
         
         // Renk belirle
         ctx.fillStyle = isHovered ? highlightColor : baseColor;
@@ -169,8 +169,8 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     <div className="w-full min-h-[600px] flex items-center justify-center">
       <canvas
         ref={canvasRef}
-        width={900}
-        height={700}
+        width={650}
+        height={500}
         className="max-w-full h-auto border border-amber-900 rounded-lg"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
