@@ -492,24 +492,39 @@ export default function FocusMode() {
                         onClick={!isTimerActive && !selectionMode ? handleTimerClick : undefined}
                         onMouseMove={!isTimerActive && !selectionMode ? handleTimerDrag : undefined}
                       >
-                        {/* Dış çerçeve - yeşil kenar */}
-                        <div className="absolute inset-0 rounded-full border-4 border-lime-500"></div>
+                        {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çember çerçeve */}
+                        <div className="absolute inset-0 rounded-full border-3 border-lime-100"></div>
                         
-                        {/* Arka plan daire - sarı ton */}
+                        {/* Arka plan daire - açık sarı ton */}
                         <div className="absolute inset-0.5 rounded-full bg-amber-50"></div>
                         
-                        {/* İlerleme halkası - tutacağın konumuna göre ilerleme */}
+                        {/* Tıklama/sürükleme alanı - sadece olaylar için, görünür değil */}
                         <div 
-                          className="absolute inset-0.5 rounded-full" 
-                          style={{
-                            background: isTimerActive 
-                              ? `conic-gradient(#4ade80 ${(timerSeconds / selectedDuration) * 100}%, transparent 0)`
-                              : `conic-gradient(#84cc16 ${(customDuration - 5) / 175 * 100}%, transparent 0)`
-                          }}
+                          className="absolute inset-0 rounded-full z-30" 
                           onClick={!isTimerActive && !selectionMode ? handleTimerClick : undefined}
                           onMouseMove={!isTimerActive && !selectionMode ? handleTimerDrag : undefined}
                           onMouseDown={!isTimerActive && !selectionMode ? handleTimerHandleMouseDown : undefined}
                         ></div>
+                        
+                        {/* İlerleme halkası - tam dış çerçeveye yapışık, saat 12'den başlayan */}
+                        {!isTimerActive && !selectionMode && (
+                          <div className="absolute inset-0 overflow-hidden z-10">
+                            <svg className="w-full h-full" viewBox="0 0 100 100">
+                              <circle
+                                cx="50"
+                                cy="50"
+                                r="48"
+                                fill="none"
+                                stroke="#84cc16"
+                                strokeWidth="3"
+                                strokeDasharray={`${((customDuration - 5) / 175) * 302} 302`}
+                                strokeDashoffset="0"
+                                strokeLinecap="butt"
+                                transform="rotate(-90, 50, 50)"
+                              />
+                            </svg>
+                          </div>
+                        )}
                         
                         {/* İç daire - beyaza yakın ton */}
                         <div className="absolute inset-8 bg-amber-50 rounded-full flex flex-col items-center justify-center shadow-inner">
@@ -524,35 +539,38 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* İlerleme halkası - ana dairenin çerçevesine tam yapışık */}
+                        {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çerçeve */}
+                        <div className="absolute inset-0 rounded-full border-4 border-lime-200"></div>
+                        
+                        {/* İlerleme halkası - ana dairenin çerçevesine tam yapışık, saat 12'den başlayan */}
                         {!isTimerActive && !selectionMode && (
-                          <div className="absolute inset-0">
+                          <div className="absolute inset-0 overflow-hidden">
                             <svg className="w-full h-full" viewBox="0 0 100 100">
                               <circle
                                 cx="50"
                                 cy="50"
-                                r="49.5"
+                                r="48"
                                 fill="none"
                                 stroke="#84cc16"
                                 strokeWidth="4"
-                                strokeDasharray={`${((customDuration - 5) / 175) * 311} 311`}
+                                strokeDasharray={`${((customDuration - 5) / 175) * 302} 302`}
                                 strokeDashoffset="0"
-                                strokeLinecap="round"
+                                strokeLinecap="butt"
                                 transform="rotate(-90, 50, 50)"
                               />
                             </svg>
                           </div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - görseldeki gibi */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - tam çerçeveye yapışık */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center z-20"
+                            className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-md cursor-grab flex items-center justify-center z-20"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 132}px`,
-                              top: `${32 + Math.sin(totalRotation) * 132}px`,
+                              left: `${32 + Math.cos(totalRotation) * 128}px`,
+                              top: `${32 + Math.sin(totalRotation) * 128}px`,
                               transform: 'translate(-50%, -50%)',
-                              boxShadow: '0 3px 10px rgba(0, 0, 0, 0.2)'
+                              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
