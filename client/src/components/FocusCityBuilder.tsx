@@ -95,11 +95,22 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     setGridCells(updatedCells);
   }, [sessionTime]);
   
+  // Her karenin üzerine gelindiğinde tetiklenecek fonksiyon
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>, isActive: boolean) => {
+    if (isActive) {
+      e.currentTarget.style.border = '1px solid rgba(255, 255, 255, 0.3)';
+    }
+  };
+  
+  // Her kareden çıkıldığında tetiklenecek fonksiyon
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.border = 'none';
+  };
+  
   return (
     <Card className="mt-4 border-none shadow-none overflow-hidden">
       <CardContent className="p-0">
         <div className="relative">
-          {/* Mars Yüzeyi Görüntüsü - Tam olarak istenen resim */}
           <div className="relative rounded-lg overflow-hidden h-[min(calc(100vh-250px),550px)] sm:h-[450px] md:h-[500px] lg:h-[550px]">
             {/* Mars yüzeyi resmi arkaplan olarak */}
             <div 
@@ -116,9 +127,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               {gridCells.map((cell, index) => (
                 <div
                   key={index}
-                  className={`
-                    absolute cursor-pointer transition-all duration-200
-                  `}
+                  className="absolute cursor-pointer transition-all duration-200"
                   style={{
                     top: `${cell.topPercent}%`,
                     left: `${cell.leftPercent}%`,
@@ -127,15 +136,10 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
                     zIndex: 10
                   }}
                   onClick={() => console.log(`Mars yüzeyinde kare tıklandı: Satır ${cell.row}, Sütun ${cell.col}`)}
-                  onMouseEnter={(e) => {
-                    if (cell.active) {
-                      e.currentTarget.style.border = '1px solid rgba(255, 255, 255, 0.3)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.border = 'none';
-                  }}
+                  onMouseEnter={(e) => handleMouseEnter(e, cell.active)}
+                  onMouseLeave={handleMouseLeave}
                 />
+              ))}
             </div>
             
             {/* Tamamlandı göstergesi */}
