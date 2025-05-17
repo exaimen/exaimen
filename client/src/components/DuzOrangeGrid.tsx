@@ -63,9 +63,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama - daha yukarı alındı
-        const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4; // -20 -> -80 ile daha yukarı alındı
+        // İzometrik pozisyon hesaplama - daha yukarı alındı ve hafif uzaklaştırıldı
+        const centerX = canvas.width / 2 + (col - row) * cellSize / 2.1; // Hafif uzaklaştırma için 2 -> 2.1
+        const centerY = canvas.height / 2 - 100 + (col + row) * cellSize / 4.2; // -80 -> -100 ile daha yukarı alındı ve hafif uzaklaştırma
         
         // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
@@ -119,10 +119,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // İzometrik pozisyon hesaplama fonksiyonu - yukarı alındı ve tam merkeze yerleştirildi
+    // İzometrik pozisyon hesaplama fonksiyonu - daha yukarı alındı ve hafif uzaklaştırıldı
     const getIsoPosition = (row: number, col: number) => {
-      const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-      const centerY = canvas.height / 2 - 80 + (col + row) * cellSize / 4; // -20 -> -80 ile daha yukarı alındı
+      const centerX = canvas.width / 2 + (col - row) * cellSize / 2.1; // Hafif uzaklaştırma için 2 -> 2.1
+      const centerY = canvas.height / 2 - 100 + (col + row) * cellSize / 4.2; // -80 -> -100 ile daha yukarı alındı ve hafif uzaklaştırma
       return { centerX, centerY };
     };
     
