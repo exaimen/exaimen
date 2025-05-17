@@ -379,14 +379,14 @@ export default function DuzOrangeGrid({
           ctx.beginPath();
           ctx.ellipse(centerX, centerY + cellSize/4, cellSize/2 * buildingInProgress.progress, cellSize/4 * buildingInProgress.progress, 0, 0, Math.PI * 2);
           ctx.fill();
-        
-        // İnşaat animasyonu - Odaklanma süresine bağlı tamamlanma durumu
-        const progress = buildingInProgress.progress;
-        const odaklanmaDakikasi = Math.floor(sessionTime / 60);
-        const isFullyBuilt = odaklanmaDakikasi >= 60; // 1 saatten fazla odaklanma tam bina
-        const isVIPBuilding = buildingType.isVIP && buildingType.size === 4;
-        
-        drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, progress, isVIPBuilding, isFullyBuilt);
+          
+          // İnşaat animasyonu - Odaklanma süresine bağlı tamamlanma durumu
+          const progress = buildingInProgress.progress;
+          const odaklanmaDakikasi = Math.floor(sessionTime / 60);
+          const isFullyBuilt = odaklanmaDakikasi >= 60; // 1 saatten fazla odaklanma tam bina
+          const isVIPBuilding = buildingType.isVIP && buildingType.size === 4;
+          
+          drawIsometric3DBuilding(ctx, centerX, centerY, buildingType.modelId, progress, isVIPBuilding, isFullyBuilt);
         
         // İnşaat alanı efekti (yuvarlak parçacıklar)
         if (progress < 0.9) {
