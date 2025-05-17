@@ -694,7 +694,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
     const rightColor = active ? '#BD3719' : '#9D3216'; // En koyu ton
     
     // Küp yüksekliği (minimum değer kullan - dümdüz görünsün)
-    const cubeHeight = Math.max(1, 1) * 2;
+    const cubeHeight = Math.max(1, height || 1) * 2;
     
     // Z-index (render sırası için)
     const zIndex = pixel.x + pixel.y + 100;
@@ -789,7 +789,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               position: 'absolute',
               width: '80%',
               height: '80%',
-              backgroundColor: COLORS.water.light,
+              backgroundColor: '#87CEEB', // Su rengi
               top: '10%',
               left: '10%',
               clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
@@ -807,7 +807,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
               position: 'absolute',
               width: '20%',
               height: '40%',
-              backgroundColor: COLORS.vegetation.highlight,
+              backgroundColor: '#7CFC00', // Bitki rengi
               top: '10%',
               left: '40%',
               clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
@@ -836,7 +836,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
         structureStyle = {
           width: '120%',
           height: '80%',
-          backgroundColor: COLORS.cave.primary,
+          backgroundColor: '#382218', // Mağara rengi
           clipPath: 'polygon(20% 20%, 80% 20%, 100% 80%, 0% 80%)',
           boxShadow: '0 5px 10px rgba(0, 0, 0, 0.5) inset'
         };
@@ -1263,7 +1263,7 @@ const FocusCityBuilder: React.FC<Props> = ({ sessionTime, isCompleted }) => {
       </CardContent>
       
       {/* CSS Animasyonları */}
-      <style jsx global>{`
+      <style>{`
         @keyframes flicker {
           0% { opacity: 0.7; }
           100% { opacity: 1; }
