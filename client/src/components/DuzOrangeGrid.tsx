@@ -9,13 +9,13 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   // Canvas referansı
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
-  // Izgaranın boyutları - piksel sayısı azaltıldı (576 -> 300)
-  const gridWidth = 20; // 24 -> 20
-  const gridHeight = 15; // 24 -> 15
-  const totalCells = gridWidth * gridHeight; // 576 (24x24) -> 300 (20x15)
+  // Izgaranın boyutları - piksel sayısı 324 olarak ayarlandı (18x18)
+  const gridWidth = 18; // 20 -> 18
+  const gridHeight = 18; // 15 -> 18
+  const totalCells = gridWidth * gridHeight; // 300 (20x15) -> 324 (18x18)
   
-  // Piksel ölçüleri - piksel sayısı azaldığı için çok daha büyük yapıldı
-  const cellSize = 36;
+  // Piksel ölçüleri - kare grid için daha büyük yapıldı
+  const cellSize = 38;
   
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
@@ -63,9 +63,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama - daha yukarı taşınmış (hücre boyutu değişti, ama oranları korundu)
+        // İzometrik pozisyon hesaplama - daha merkeze alındı
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-        const centerY = canvas.height / 2 - 100 + (col + row) * cellSize / 4;
+        const centerY = canvas.height / 2 - 50 + (col + row) * cellSize / 4; // -100 -> -50 ile daha merkeze alındı
         
         // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
@@ -119,10 +119,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // İzometrik pozisyon hesaplama fonksiyonu - hücre boyutu artırıldı ama oran korundu
+    // İzometrik pozisyon hesaplama fonksiyonu - daha merkezi bir konuma getirildi
     const getIsoPosition = (row: number, col: number) => {
       const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
-      const centerY = canvas.height / 2 - 100 + (col + row) * cellSize / 4;
+      const centerY = canvas.height / 2 - 50 + (col + row) * cellSize / 4; // -100 -> -50 ile daha merkeze alındı
       return { centerX, centerY };
     };
     
