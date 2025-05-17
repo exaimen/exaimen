@@ -524,28 +524,29 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* İlerleme halkasının kenarı kalın çizgi olarak */}
+                        {/* İlerleme halkası - daha ince ve dairenin tam kenarında */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute rounded-full pointer-events-none z-10"
+                            className="absolute rounded-full pointer-events-none"
                             style={{
-                              border: '6px solid #65a30d',
-                              left: '2px',
-                              top: '2px',
-                              right: '2px',
-                              bottom: '2px', 
-                              clipPath: `path('M 128,128 L 128,0 A 128,128 0 ${(customDuration-5)/175 <= 0.5 ? 0 : 1},1 ${128 + 128*Math.sin((customDuration-5)/175 * 2 * Math.PI)},${128 - 128*Math.cos((customDuration-5)/175 * 2 * Math.PI)} z')`
+                              border: '3px solid #65a30d',
+                              left: '0',
+                              top: '0',
+                              right: '0',
+                              bottom: '0', 
+                              background: `conic-gradient(#84cc16 ${(customDuration - 5) / 175 * 100}%, transparent 0)`,
+                              opacity: 0.9
                             }}
                           ></div>
                         )}
                         
-                        {/* İlerleme halkasının ucundaki tutacak/düğme - dairenin tam kenarında */}
+                        {/* İlerleme halkasının ucundaki tutacak/düğme - görseldeki gibi */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-14 h-14 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center border-2 border-white z-20"
+                            className="absolute w-10 h-10 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center z-20"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 130}px`,
-                              top: `${32 + Math.sin(totalRotation) * 130}px`,
+                              left: `${32 + Math.cos(totalRotation) * 134}px`,
+                              top: `${32 + Math.sin(totalRotation) * 134}px`,
                               transform: 'translate(-50%, -50%)',
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
