@@ -14,8 +14,8 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const gridHeight = 12; // 14 -> 12
   const totalCells = gridWidth * gridHeight; // 196 (14x14) -> 144 (12x12)
   
-  // Piksel ölçüleri - daha da büyük piksel boyutu
-  const cellSize = 48; // 38 -> 48 olarak büyütüldü
+  // Piksel ölçüleri - çok daha büyük piksel boyutu
+  const cellSize = 56; // 48 -> 56 olarak daha da büyütüldü
   
   // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
