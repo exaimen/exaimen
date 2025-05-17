@@ -205,19 +205,23 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       id: 'magara', 
       name: 'Mağara Sığınacağı', 
       icon: '🏠', 
-      cost: 50, 
+      cost: 0, // Ücretsiz
       description: 'İnsanların təbii qayalıqlarda qorunmaq üçün istifadə etdiyi ilk yaşayış məskənləri.',
       size: 1, // 1x1 pixel
-      isVIP: false
+      isVIP: false,
+      modelId: 1, // Modellerin resim numarası (1 - küçük kulübe)
+      buildTime: 3, // İnşaat süresi (saniye)
     },
     { 
       id: 'ocak', 
       name: 'Tonqal Sahəsi', 
       icon: '🔥', 
-      cost: 30, 
+      cost: 0, // Ücretsiz
       description: 'İstilik, işıq və vəhşi heyvanlardan qorunmaq üçün hazırlanmış ocaq.',
       size: 1,
-      isVIP: false
+      isVIP: false,
+      modelId: 2, // Modellerin resim numarası (2 - çadır)
+      buildTime: 2,
     },
     { 
       id: 'siginacak', 
@@ -226,7 +230,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       cost: 80, 
       description: 'Sadə çubuqlardan və yarpaqlardan düzəldilmiş ov yeri və ya istirahət nöqtəsi.',
       size: 1,
-      isVIP: false
+      isVIP: false,
+      modelId: 3, // Modellerin resim numarası (3 - barınak)
+      buildTime: 5,
     },
     { 
       id: 'alet', 
@@ -235,7 +241,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       cost: 100, 
       description: 'Daş baltaların, nizələrin, iti daşların hazırlandığı kiçik emalatxana.',
       size: 1,
-      isVIP: false
+      isVIP: false,
+      modelId: 5, // Modellerin resim numarası (5 - taş yapı)
+      buildTime: 6,
     },
     { 
       id: 'et', 
@@ -244,7 +252,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       cost: 60, 
       description: 'Ovlanmış heyvan ətinin asılıb qurudulduğu ibtidai strukturlar.',
       size: 1,
-      isVIP: false
+      isVIP: false,
+      modelId: 4, // Modellerin resim numarası (4 - totem direği)
+      buildTime: 4,
     },
     { 
       id: 'toplanti', 
@@ -253,7 +263,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       cost: 120, 
       description: 'İnsanların birlikdə tonqal ətrafında toplandığı sadə oturacaq və ya daş düzümü.',
       size: 1,
-      isVIP: false
+      isVIP: false,
+      modelId: 6, // Modellerin resim numarası (6 - stonehenge benzeri yapı)
+      buildTime: 7,
     },
     { 
       id: 'sepet', 
@@ -262,7 +274,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       cost: 40, 
       description: 'Giləmeyvə, qoz və bitkilərin yığılıb saxlanıldığı ilk "anbarlar".',
       size: 1,
-      isVIP: false
+      isVIP: false,
+      modelId: 9, // Modellerin resim numarası (9 - taş blok)
+      buildTime: 3,
     },
     { 
       id: 'resim', 
@@ -271,7 +285,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       cost: 90, 
       description: 'Mağara divarlarına çəkilmiş heyvan və ov səhnələri (qrafiti forması).',
       size: 1,
-      isVIP: false
+      isVIP: false,
+      modelId: 10, // Modellerin resim numarası (10 - piramit benzeri yapı)
+      buildTime: 5,
     },
     // VIP Binalar
     { 
@@ -283,7 +299,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       size: 4, // 4x4 pixel
       isVIP: true,
       focusTimeRequired: 90, // 90 dakika odaklanma
-      specialEffect: 'Mağaranın içinde duvara çizilmiş resimler görünür'
+      specialEffect: 'Mağaranın içinde duvara çizilmiş resimler görünür',
+      modelId: 7, // Modellerin resim numarası (7 - stonehenge kompleksi)
+      buildTime: 15,
     },
     { 
       id: 'chauvet', 
@@ -294,7 +312,9 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
       size: 4,
       isVIP: true,
       focusTimeRequired: 120, // 120 dakika odaklanma
-      specialEffect: 'XP artışı sağlar'
+      specialEffect: 'XP artışı sağlar',
+      modelId: 7, // Modellerin resim numarası (büyük stonehenge kompleksi)
+      buildTime: 20,
     }
   ];
   
@@ -468,8 +488,76 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
                 </div>
                 
                 {/* 3D görsel gösterimi */}
-                <div className="h-12 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-500">
-                  3D Model
+                <div className="h-16 bg-amber-50 rounded flex items-center justify-center relative overflow-hidden">
+                  {/* 3D model numarasına göre gösterilen görseller */}
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    {building.modelId === 1 && (
+                      <div className="w-10 h-10 bg-amber-800 border-amber-900 border rounded-sm transform rotate-45 relative">
+                        <div className="absolute -top-3 -left-1 w-12 h-4 bg-amber-600 border-amber-900 border transform -rotate-45"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 2 && (
+                      <div className="w-12 h-8 bg-amber-200 border-amber-300 border rounded-full transform -skew-x-12 relative overflow-hidden">
+                        <div className="absolute bottom-0 left-0 w-4 h-4 bg-amber-700 border-amber-800 border-r"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 3 && (
+                      <div className="w-14 h-8 bg-amber-700 border-amber-800 border relative">
+                        <div className="absolute -top-4 left-0 w-14 h-8 bg-amber-200 border-amber-300 border transform skew-x-12"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 4 && (
+                      <div className="w-4 h-12 bg-amber-800 border-amber-900 border relative">
+                        <div className="absolute top-0 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
+                        <div className="absolute top-4 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
+                        <div className="absolute top-8 left-0 w-4 h-3 bg-amber-700 border-amber-800 border-b transform"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 5 && (
+                      <div className="w-12 h-8 bg-amber-300 border-amber-400 border rounded-t-full relative overflow-hidden">
+                        <div className="absolute bottom-0 left-0 w-12 h-2 bg-amber-800"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 6 && (
+                      <div className="relative">
+                        <div className="absolute left-0 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-4 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-8 top-0 w-3 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-2 top-0 w-10 h-2 bg-stone-400 border-stone-500 border transform -translate-y-2"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 7 && (
+                      <div className="relative">
+                        <div className="absolute left-0 top-0 w-2 h-6 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-3 top-0 w-2 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-6 top-0 w-2 h-7 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-9 top-0 w-2 h-6 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-12 top-0 w-2 h-8 bg-stone-300 border-stone-400 border rounded-sm"></div>
+                        <div className="absolute left-0 top-0 w-14 h-2 bg-stone-400 border-stone-500 border transform -translate-y-2"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 9 && (
+                      <div className="w-8 h-8 bg-stone-300 border-stone-400 border transform perspective-500 rotateX-30 relative">
+                        <div className="absolute -top-2 left-0 w-8 h-2 bg-stone-200 border-stone-300 border transform -skew-x-20"></div>
+                      </div>
+                    )}
+                    
+                    {building.modelId === 10 && (
+                      <div className="w-0 h-0 border-l-8 border-r-8 border-b-[16px] border-l-transparent border-r-transparent border-b-stone-300 relative">
+                        <div className="absolute -bottom-1 -left-8 w-16 h-2 bg-amber-600 rounded-sm"></div>
+                      </div>
+                    )}
+                    
+                    {/* Yapının temel zemini */}
+                    <div className="absolute bottom-0 left-0 w-full h-2 bg-amber-600 border-amber-700 border-t z-0"></div>
+                  </div>
                 </div>
               </div>
             ))}
