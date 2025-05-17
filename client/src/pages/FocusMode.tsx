@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import FocusTimer from "@/components/FocusTimer";
 import DuzOrangeGrid from "@/components/DuzOrangeGrid";
@@ -8,8 +8,6 @@ import { queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Building, CircleX, RefreshCw, Play, Pause } from "lucide-react";
 import { FocusSession } from "@shared/schema";
-import Header from "@/components/Header";
-import DesktopNavigation from "@/components/DesktopNavigation";
 import MobileNavigation from "@/components/MobileNavigation";
 
 export default function FocusMode() {
