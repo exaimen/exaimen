@@ -333,11 +333,52 @@ export default function FocusMode() {
                 <Card>
                   <CardContent className="p-4">
                     <div className="text-center">
-                      <h3 className="text-xl font-bold mb-2">Odak Zamanlayıcı</h3>
-                      <div className="text-4xl font-bold mb-4">
-                        {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
+                      <h3 className="text-xl font-bold mb-4">Odak Zamanlayıcı</h3>
+                      
+                      {/* Dairesel zamanlayıcı - Resime uygun tasarım */}
+                      <div className="relative mx-auto w-64 h-64 mb-6">
+                        {/* Dış çerçeve - yeşil kenar */}
+                        <div className="absolute inset-0 rounded-full border-4 border-lime-500"></div>
+                        
+                        {/* Arka plan daire - sarı ton */}
+                        <div className="absolute inset-0.5 rounded-full bg-amber-50"></div>
+                        
+                        {/* İlerleme halkası - yeşil/sarı gradient */}
+                        <div 
+                          className="absolute inset-0.5 rounded-full" 
+                          style={{
+                            background: isTimerActive 
+                              ? `conic-gradient(#4ade80 ${(timerSeconds / selectedDuration) * 100}%, transparent 0)`
+                              : 'conic-gradient(#84cc16 100%, transparent 0)'
+                          }}
+                        ></div>
+                        
+                        {/* İç daire - beyaza yakın ton */}
+                        <div className="absolute inset-8 bg-amber-50 rounded-full flex flex-col items-center justify-center shadow-inner">
+                          {/* Süre görüntüleme - büyük sayı */}
+                          <div className="text-6xl font-bold text-gray-800">
+                            {isTimerActive 
+                              ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
+                              : Math.floor(selectedDuration / 60)}
+                          </div>
+                          <div className="text-sm text-gray-600 mt-2">
+                            {isTimerActive ? "kalan" : "dakika"}
+                          </div>
+                        </div>
+                        
+                        {/* Fare ile sürüklenebilir kontrol nokta (aktif değilken) */}
+                        {!isTimerActive && !selectionMode && (
+                          <div 
+                            className="absolute w-6 h-6 bg-lime-500 rounded-full shadow-md transform -translate-x-1/2 -translate-y-1/2 cursor-grab"
+                            style={{
+                              left: `${32 + Math.cos(-Math.PI/2 + (customDuration/180) * Math.PI * 2) * 120}px`,
+                              top: `${32 + Math.sin(-Math.PI/2 + (customDuration/180) * Math.PI * 2) * 120}px`,
+                            }}
+                          />
+                        )}
                       </div>
                       
+                      {/* Durum bildirimi */}
                       <div className="border-t border-gray-200 my-4 pt-4">
                         <h4 className="font-medium mb-2">Durum</h4>
                         {!selectionMode && !isTimerActive ? (
@@ -357,6 +398,7 @@ export default function FocusMode() {
                         ) : null}
                       </div>
                       
+                      {/* Ödüller bilgisi */}
                       <div className="text-sm text-muted-foreground mt-4 text-left">
                         <h4 className="font-medium mb-2">Ödüller</h4>
                         <p className={`flex items-center ${selectedDuration >= 3600 ? 'text-green-600 font-medium' : ''}`}>
