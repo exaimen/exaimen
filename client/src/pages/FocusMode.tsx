@@ -77,7 +77,7 @@ export default function FocusMode() {
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
   };
   
-  // Fare pozisyonundan süreyi güncelle - yön kontrolü ile
+  // Fare pozisyonundan süreyi güncelle - sadece tek yönde ilerleyecek şekilde
   const updateTimerFromMousePosition = (clientX: number, clientY: number, rect: DOMRect) => {
     // Dairenin merkezi
     const centerX = rect.left + rect.width / 2;
@@ -104,26 +104,37 @@ export default function FocusMode() {
       
       const currentMinutes = customDuration;
       
-      // Açı değişimi oranı - her derece için bir miktar dakika değişimi
-      const minutesPerRadian = 175 / (2 * Math.PI);
-      let newMinutes = currentMinutes;
+      // Saat 12 yönünden başlayarak normalize edilmiş açı (0-1 arasında)
+      const normalizedCurrentAngle = ((totalRotation + Math.PI/2) % (2 * Math.PI)) / (2 * Math.PI);
       
-      // YÖN KONTROLÜ:
-      // 5 dakika = -π/2 (tam yukarı/saat 12)
-      // 180 dakika = 3π/2 (tam aşağı/saat 6)
+      // Şu anki açı değerine göre dakika hesapla (5-180 arası)
+      const currentAngleMinutes = Math.round(5 + normalizedCurrentAngle * 175);
       
-      // Şu anki açıyı normalize et (saat 12 pozisyonu 0 olacak şekilde)
-      const normalizedAngle = (angle + Math.PI/2) % (2 * Math.PI);
+      // ** ÖNEMLİ KISITLAMA: Sadece saat yönünün tersine 5->180 ** 
+      // Açı değişimi pozitifse (saat yönünün tersine) ve 180'den küçükse
+      // VEYA negatifse (saat yönünde) ve 5'ten büyükse izin ver
       
-      // Hareket kısıtlaması:
-      // 1. Eğer 5 dakika ve sola doğru hareket varsa (azaltmaya çalışıyorsa) engellenecek
-      // 2. Eğer 180 dakika ve sağa doğru hareket varsa (artırmaya çalışıyorsa) engellenecek
+      // Önce yön kontrolü
+      // 1. Sağdan sola hareket (saat yönünün tersine): zamanı artırmak için
+      // 2. Soldan sağa hareket (saat yönünde): zamanı azaltmak için
       
-      // Açı değişimi saat yönüne mi (negatif) yoksa tersine mi (pozitif)?
-      if ((angleDiff > 0 && currentMinutes < 180) || (angleDiff < 0 && currentMinutes > 5)) {
+      let minutesChange = 0;
+      let allowMovement = false;
+      
+      // Saat yönünün tersine (zamanı artır) - 180'den küçükse
+      if (angleDiff > 0 && currentMinutes < 180) {
+        minutesChange = Math.abs(angleDiff) * (175 / (2 * Math.PI));
+        allowMovement = true;
+      } 
+      // Saat yönünde (zamanı azalt) - 5'ten büyükse
+      else if (angleDiff < 0 && currentMinutes > 5) {
+        minutesChange = -Math.abs(angleDiff) * (175 / (2 * Math.PI));
+        allowMovement = true;
+      }
+      
+      if (allowMovement) {
         // Yeni dakika değeri
-        const minutesChange = angleDiff * minutesPerRadian;
-        newMinutes = Math.round(currentMinutes + minutesChange);
+        let newMinutes = Math.round(currentMinutes + minutesChange);
         
         // 5-180 aralığında sınırla
         newMinutes = Math.min(Math.max(newMinutes, 5), 180);
@@ -510,13 +521,15 @@ export default function FocusMode() {
                           </div>
                         </div>
                         
-                        {/* Daire etrafında sürüklenebilir kontrol noktası - resme benzer şekilde */}
+                        {/* Daire etrafında sürüklenebilir kontrol noktası - dairenin tam kenarına yapışık */}
                         {!isTimerActive && !selectionMode && (
                           <div 
-                            className="absolute w-12 h-12 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2 hover:scale-105 transition-transform z-10"
+                            className="absolute w-12 h-12 bg-lime-500 rounded-full shadow-lg cursor-grab flex items-center justify-center hover:bg-lime-600 transition-colors border-4 border-white"
                             style={{
-                              left: `${32 + Math.cos(totalRotation) * 132}px`,
-                              top: `${32 + Math.sin(totalRotation) * 132}px`
+                              position: 'absolute',
+                              left: `${32 + Math.cos(totalRotation) * 126}px`,
+                              top: `${32 + Math.sin(totalRotation) * 126}px`,
+                              transform: 'translate(-50%, -50%)'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           >
