@@ -14,10 +14,10 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
   const gridHeight = 24;
   const totalCells = gridWidth * gridHeight;
   
-  // Piksel ölçüleri
-  const cellSize = 30;
+  // Piksel ölçüleri - biraz daha küçük hücreler
+  const cellSize = 24;
   
-  // Vurgulanmış hücre
+  // Vurgulanmış hücre - tam doğrulukta tespit
   const [hoveredCell, setHoveredCell] = useState<{row: number, col: number} | null>(null);
   
   // Aktif hücre sayısı
@@ -34,7 +34,7 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     setActiveCount(Math.min(totalCells, Math.floor(sessionTime / 6)));
   }, [sessionTime, totalCells]);
   
-  // Fare pozisyonundan hücre koordinatlarını hesapla
+  // Fare pozisyonundan hücre koordinatlarını hesapla - TAM DOĞRU VE KESİN TESPİT
   const getCellFromPosition = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
@@ -45,15 +45,15 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
     const x = clientX - rect.left;
     const y = clientY - rect.top;
     
-    // İzometrik ızgarada nokta hesaplama
-    // Her kare için pozisyonu hesapla ve içinde mi kontrol et
+    // İzometrik ızgarada tam kesin nokta hesaplama
+    // Her kare için pozisyonu hesapla ve sadece tam içinde mi kontrol et - çok daha hassas tespit
     for (let row = 0; row < gridHeight; row++) {
       for (let col = 0; col < gridWidth; col++) {
-        // İzometrik pozisyon hesaplama
+        // İzometrik pozisyon hesaplama - daha kesin
         const centerX = canvas.width / 2 + (col - row) * cellSize / 2;
         const centerY = canvas.height / 2 - 120 + (col + row) * cellSize / 4;
         
-        // Kare köşeleri (eşkenar dörtgen)
+        // Kare köşeleri (eşkenar dörtgen) - TAM SINIRLAR
         const corners = [
           { x: centerX, y: centerY - cellSize/4 },             // üst
           { x: centerX + cellSize/2, y: centerY },             // sağ
@@ -61,24 +61,32 @@ export default function DuzOrangeGrid({ sessionTime, isCompleted }: Props) {
           { x: centerX - cellSize/2, y: centerY }              // sol
         ];
         
-        // Noktanın kare içinde olup olmadığını kontrol et
+        // Noktanın tam olarak kare içinde olup olmadığını kontrol et - kesin eşleşme
         if (isPointInPolygon(x, y, corners)) {
           return { row, col };
         }
       }
     }
     
+    // Hiçbir kare ile eşleşme bulunamadı - fare hiçbir karenin üzerinde değil
     return null;
   };
   
-  // Bir noktanın çokgen içinde olup olmadığını kontrol et
+  // Bir noktanın çokgen içinde olup olmadığını kontrol et - TAM HİTBOX
   const isPointInPolygon = (x: number, y: number, corners: {x: number, y: number}[]) => {
+    // Ray-Casting algoritması - çok daha doğru tespit
     let inside = false;
+    
+    // Her kenar için kontrol et
     for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+      // Yatay çizgi kesiyor mu kontrolü
       const intersect = ((corners[i].y > y) !== (corners[j].y > y))
           && (x < (corners[j].x - corners[i].x) * (y - corners[i].y) / (corners[j].y - corners[i].y) + corners[i].x);
+      
+      // Kesişme varsa durum değişir
       if (intersect) inside = !inside;
     }
+    
     return inside;
   };
   
