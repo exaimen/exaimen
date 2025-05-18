@@ -618,12 +618,18 @@ export default function FocusMode() {
                         {/* Arka plan daire - açık sarı ton */}
                         <div className="absolute inset-0.5 rounded-full bg-amber-50"></div>
                         
-                        {/* Tıklama/sürükleme alanı - sadece olaylar için, görünür değil */}
+                        {/* Tıklama olaylarını devre dışı bırakıyoruz - sadece görünmez, hiçbir etkileşim yok */}
                         <div 
                           className="absolute inset-0 rounded-full z-30" 
-                          onClick={!isTimerActive && !selectionMode ? handleTimerClick : undefined}
-                          onMouseMove={!isTimerActive && !selectionMode ? handleTimerDrag : undefined}
-                          onMouseDown={!isTimerActive && !selectionMode ? handleTimerHandleMouseDown : undefined}
+                          onClick={(e) => {
+                            // Tüm tıklamaları engelle
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onMouseMove={(e) => {
+                            // Sadece aktif sürükleme sırasında fareyi takip et
+                            if (isDragging) handleTimerDrag(e);
+                          }}
                         ></div>
                         
                         {/* İlerleme halkası - SVG circle ile, saat 12'den başlayan */}
@@ -684,9 +690,14 @@ export default function FocusMode() {
                         
                         {/* İlerleme halkası - SVG circle ile, saat 12'den başlayan */}
                         {!isTimerActive && !selectionMode && (
-                          <div className="absolute inset-0 overflow-visible z-10">
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                              {/* Ana ilerleme halkası - önce çiz */}
+                          <div className="absolute inset-0 overflow-visible z-10" 
+                               onClick={(e) => {
+                                 // Tüm tıklamaları engelle
+                                 e.preventDefault();
+                                 e.stopPropagation();
+                               }}>
+                            <svg className="w-full h-full" viewBox="0 0 100 100" pointerEvents="none">
+                              {/* Ana ilerleme halkası - önce çiz - tıklama olaylarına tepki vermez */}
                               <circle
                                 cx="50"
                                 cy="50"
@@ -698,13 +709,14 @@ export default function FocusMode() {
                                 strokeDashoffset="0"
                                 strokeLinecap="butt"
                                 transform="rotate(-90, 50, 50)"
+                                pointerEvents="none"
                               />
                               
-                              {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde */}
+                              {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde - SADECE BU TIKLANABILIR */}
                               <circle
                                 cx={50 + 47 * Math.cos(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
                                 cy={50 + 47 * Math.sin(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
-                                r="5"
+                                r="6" /* Daha kolay tutulabilmesi için hafif büyüttük */
                                 fill="#65a30d"
                                 stroke="white"
                                 strokeWidth="2"
@@ -712,9 +724,14 @@ export default function FocusMode() {
                                   filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
                                   cursor: 'grab',
                                   transition: 'cx 0.05s ease-out, cy 0.05s ease-out',
-                                  pointerEvents: 'all'
+                                  pointerEvents: 'auto' /* SADECE bu element tıklanabilir */
                                 }}
-                                onMouseDown={(e) => handleTimerHandleMouseDown(e as any)}
+                                onMouseDown={(e) => {
+                                  // Sadece tutaçtan sürükleme başlatma
+                                  e.stopPropagation(); // Diğer tüm olaylari engelle
+                                  e.preventDefault();
+                                  handleTimerHandleMouseDown(e as any);
+                                }}
                                 onDoubleClick={(e) => {
                                   // Çift tıklama olayını engelle
                                   e.preventDefault();
