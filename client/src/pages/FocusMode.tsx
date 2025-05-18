@@ -180,6 +180,8 @@ export default function FocusMode() {
     // Dakikayı güncelle (takılmayı önlemek için sadece gerçekten değişmişse)
     if (targetMinutes !== customDuration) {
       setCustomDuration(targetMinutes);
+      // Dakika değerini gerçek zamanlı olarak güncelle
+      setSelectedDuration(targetMinutes * 60);
     }
     
     // Son açıyı kaydet
@@ -284,7 +286,7 @@ export default function FocusMode() {
   
   // Global fare hareketi (sürükleme sırasında) - basitleştirilmiş ve hata düzeltmeli
   const handleGlobalMouseMove = (e: MouseEvent) => {
-    // SADECE tutacaktan başlayan sürükleme işlemi aktifse
+    // SADECE tutacaktan başlayan sürükleme işlemi aktifse çalış
     if (!isDragging) return;
     
     // Zamanlayıcı dairesini bul
@@ -302,10 +304,6 @@ export default function FocusMode() {
     
     // Anlık güncelleme - sürekli günceller
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
-    
-    // Dakika değerini gerçek zamanlı (anlık) olarak uygula
-    // Burada dakika değeri customDuration'dan alınır, o da updateTimerFromMousePosition içinde güncellenir
-    setSelectedDuration(customDuration * 60);
   };
   
   // Global fare bırakma olayı - sürükleme sonlandığında
