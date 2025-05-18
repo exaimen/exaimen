@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, TouchEvent } from 'react';
 
 interface Props {
   sessionTime: number;
@@ -2632,7 +2632,7 @@ export default function DuzOrangeGrid({
           ref={canvasRef}
           width={650}
           height={500}
-          className="max-w-full h-auto border border-amber-900 rounded-lg"
+          className="max-w-full h-auto border border-amber-900 rounded-lg touch-manipulation"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onClick={handleCanvasClick}
