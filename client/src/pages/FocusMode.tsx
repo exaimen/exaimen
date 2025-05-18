@@ -609,8 +609,15 @@ export default function FocusMode() {
                       {/* Dairesel zamanlayıcı - Resime uygun tasarım */}
                       <div 
                         className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
-                        onClick={!isTimerActive && !selectionMode ? handleTimerClick : undefined}
-                        onMouseMove={!isTimerActive && !selectionMode ? handleTimerDrag : undefined}
+                        onClick={(e) => {
+                          // Tüm tıklamaları engelle
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onMouseMove={(e) => {
+                          // Sadece aktif sürükleme sırasında hareket izle
+                          if (isDragging) handleTimerDrag(e);
+                        }}
                       >
                         {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çember çerçeve */}
                         <div className="absolute inset-0 rounded-full border-3 border-lime-100"></div>
