@@ -124,40 +124,26 @@ export default function FocusMode() {
     // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
     
-    // SAAT 12 POZİSYONU REFERANS NOKTASI OLACAK ŞEKİLDE YENİDEN DÜZENLENDİ
+    // SAAT 12 POZİSYONU BAŞLANGIÇ NOKTASI (SIFIR DAKİKA) OLACAK
     
-    // Normalize edilmiş açı - 0-360 derece çevrimi - saat 12 (270 derece) tam BAŞLANGIÇ noktası
-    // Saat 12'de = 0 radyan = 270 derece başlangıç (burada 3π/2)
-    // Saat 3'te = π/2 radyan = 0 derece (0 veya 2π)  
-    // Saat 6'da = π radyan = 90 derece (π/2)
-    // Saat 9'da = 3π/2 radyan = 180 derece (π)
+    // Normalize edilmiş açı - 0-360 derece çevrimi 
+    // Saat 12'de = 0 derece (0 dakika)
+    // Tam daire etrafında 0-360 derece = 0-180 dakika
     
-    // Açıyı saat 12 başlangıç noktasına göre yeniden hesapla
-    // Bu açı aynı zamanda tutacağın pozisyonunu hesaplamak için kullanılacak
-    const newClockwiseAngle = (angle - (3 * Math.PI/2) + 2 * Math.PI) % (2 * Math.PI);
-    // State'i güncelle ki tutacak konumu doğru olsun
+    // Açıyı saat 12 başlangıç noktasına göre yeniden hesapla (-90 derece ofset)
+    const newClockwiseAngle = (angle - (Math.PI/2) + 2 * Math.PI) % (2 * Math.PI);
+    
+    // State'i güncelle - tutacak konumu için
     setClockwiseAngle(newClockwiseAngle);
     
-    // 0-360 derece aralığını 5-180 dakika aralığına dönüştür
-    // Saat 12 (0 derece) = 5 dakika  
-    // Saat 6 (180 derece) = 180 dakika
-    // Doğrusal interpolasyon
+    // Açıyı dakikaya dönüştür (0-360 derece → 0-180 dakika)
+    // Her 1 derece = 0.5 dakika
+    // Formül: (açı / 360) * 180 = açı * 0.5
+    const rawMinutes = newClockwiseAngle * (180 / (2 * Math.PI));
     
-    // Hedef dakika - 5-180 dakika aralığında
-    let targetMinutes = 5;
-    
-    // Şimdi açı 0-π arasındaysa (saat 12'den saat 6'ya kadar)
-    if (newClockwiseAngle <= Math.PI) {
-      // 0-π arası, 5-180 dakikaya doğrusal dönüşüm
-      const ratio = newClockwiseAngle / Math.PI;
-      targetMinutes = 5 + (ratio * 175); // 5 dakika + oran * (180-5)
-    } 
-    // Şimdi açı π-2π arasındaysa (saat 6'dan saat 12'ye kadar)
-    else {
-      // π-2π arası, 180-5 dakikaya doğrusal dönüşüm
-      const ratio = (newClockwiseAngle - Math.PI) / Math.PI;
-      targetMinutes = 180 - (ratio * 175); // 180 dakika - oran * (180-5)
-    }
+    // Hedef dakika - tam sayı olarak yuvarlama (0-180 aralığında)
+    // Minimum değer kontrolü: 5 dakikadan az olamaz
+    let targetMinutes = Math.max(5, Math.round(rawMinutes));
     
     // Dakika değerini tam olarak 5-180 aralığında tut
     targetMinutes = Math.max(5, Math.min(180, Math.round(targetMinutes)));
@@ -567,88 +553,125 @@ export default function FocusMode() {
                         className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
                         style={{ pointerEvents: 'none' }} // Daire üzerindeki TÜM tıklama olaylarını devre dışı bırak
                       >
-                        {/* SVG ile tam profesyonel zamanlayıcı */}
+                        {/* SVG ile tam profesyonel zamanlayıcı - Geliştirilmiş Versiyon */}
                         <svg className="w-full h-full" viewBox="0 0 100 100">
-                          {/* Renkli zaman göstergesi - arka plan için - ayarlanabilir çizgiler */}
+                          {/* Tam renkli gradient tanımlamaları */}
                           <defs>
                             <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" stopColor="#38bdf8" />
-                              <stop offset="25%" stopColor="#818cf8" />
-                              <stop offset="50%" stopColor="#c084fc" />
-                              <stop offset="75%" stopColor="#e879f9" />
-                              <stop offset="100%" stopColor="#f472b6" />
+                              <stop offset="0%" stopColor="#10b981" /> {/* yeşil */}
+                              <stop offset="25%" stopColor="#3b82f6" /> {/* mavi */}
+                              <stop offset="50%" stopColor="#8b5cf6" /> {/* mor */}
+                              <stop offset="75%" stopColor="#ec4899" /> {/* pembe */}
+                              <stop offset="100%" stopColor="#f59e0b" /> {/* turuncu */}
                             </linearGradient>
                           </defs>
                           
-                          {/* Dış çemberi çiz - sabit çerçeve */}
+                          {/* Dış çember - ana çerçeve (hafif gri kenarlı) */}
                           <circle 
                             cx="50" 
                             cy="50" 
-                            r="45" 
+                            r="46" 
                             fill="#FEF9E7" 
-                            stroke="#E6EE9C" 
-                            strokeWidth="3"
+                            stroke="#E2E8F0" 
+                            strokeWidth="2"
                           />
-
-                          {/* Zaman işaretleri - her 15 dakika için */}
-                          {[...Array(12)].map((_, i) => {
-                            const angle = (i * 30) * (Math.PI / 180);
-                            const x1 = 50 + 45 * Math.cos(angle);
-                            const y1 = 50 + 45 * Math.sin(angle);
-                            const x2 = 50 + 40 * Math.cos(angle);
-                            const y2 = 50 + 40 * Math.sin(angle);
-                            
-                            return (
-                              <line 
-                                key={i}
-                                x1={x1}
-                                y1={y1}
-                                x2={x2}
-                                y2={y2}
-                                stroke={i === 0 ? "#22c55e" : "#94a3b8"}
-                                strokeWidth={i % 3 === 0 ? "2" : "1"}
-                                opacity={i % 3 === 0 ? "1" : "0.6"}
-                              />
-                            );
-                          })}
                           
-                          {/* İlerleme halkası - saat 12 pozisyonundan başlar (rotate -90 ile) */}
+                          {/* Renkli ilerleme göstergesi - tam daire etrafında, 
+                              Sadece seçilen zaman için göster, 0 dakikadan başlar */}
+                          <circle 
+                            cx="50" 
+                            cy="50" 
+                            r="46" 
+                            fill="none"
+                            stroke="url(#timerGradient)" 
+                            strokeWidth="3"
+                            strokeDasharray={`${(customDuration/180) * Math.PI * 92} ${Math.PI * 92}`} 
+                            strokeLinecap="round"
+                            transform="rotate(-90, 50, 50)" // Saat 12'den başla
+                            style={{ 
+                              transition: "stroke-dasharray 0.3s ease-out"
+                            }} 
+                          />
+                          
+                          {/* Aktif timer çalışırken ilerleme göstergesi */}
                           {isTimerActive && (
                             <circle
                               cx="50"
                               cy="50"
-                              r="45"
+                              r="46"
                               fill="none"
-                              stroke="url(#timerGradient)" 
-                              strokeWidth="5"
-                              strokeDasharray={`${(timerSeconds / selectedDuration) * 2 * Math.PI * 45} ${2 * Math.PI * 45}`}
+                              stroke="#10b981" 
+                              strokeWidth="4"
+                              strokeDasharray={`${(timerSeconds / selectedDuration) * Math.PI * 92} ${Math.PI * 92}`}
                               strokeLinecap="round"
-                              transform="rotate(-90, 50, 50)" // Saat 12 pozisyonundan başlat
-                              style={{ transition: "stroke-dasharray 0.3s linear" }}
+                              transform="rotate(-90, 50, 50)" // Saat 12'den başla
+                              style={{ 
+                                transition: "stroke-dasharray 0.2s linear" 
+                              }}
                             />
                           )}
-                          
-                          {/* Merkezi beyaz içerik alanı */}
+
+                          {/* Merkez beyaz alan - büyük boyutlu dakika gösterimi için */}
                           <circle 
                             cx="50" 
                             cy="50" 
-                            r="32" 
+                            r="35" 
                             fill="white" 
+                            style={{ filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.05))' }}
                           />
                           
-                          {/* Renkli tutacak - dairenin tam kenarına sabitlenmiş */}
+                          {/* Zaman işaretleri - her 15 dakika (30 derece) bir işaret */}
+                          {[...Array(12)].map((_, i) => {
+                            // 0 indeksi = 12 hizası (0 dakika)
+                            const angle = (i * 30) * (Math.PI / 180) - (Math.PI/2); // -90 derece ofset
+                            const x1 = 50 + 46 * Math.cos(angle);
+                            const y1 = 50 + 46 * Math.sin(angle);
+                            const x2 = 50 + 41 * Math.cos(angle);
+                            const y2 = 50 + 41 * Math.sin(angle);
+                            
+                            // Her işaretin dakika değeri (i=0→0dk, i=6→90dk, i=11→165dk)
+                            const minuteValue = i * 15;
+                            
+                            return (
+                              <g key={i}>
+                                <line 
+                                  x1={x1}
+                                  y1={y1}
+                                  x2={x2}
+                                  y2={y2}
+                                  stroke={i === 0 ? "#10b981" : "#94a3b8"}
+                                  strokeWidth={i % 3 === 0 ? "2" : "1"}
+                                  opacity={i % 3 === 0 ? "1" : "0.7"}
+                                />
+                                {/* 30 dakika aralıklarla sayıları göster */}
+                                {i % 2 === 0 && i > 0 && (
+                                  <text
+                                    x={50 + 38 * Math.cos(angle)}
+                                    y={50 + 38 * Math.sin(angle)}
+                                    fill="#64748b"
+                                    fontSize="8"
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                  >
+                                    {minuteValue}
+                                  </text>
+                                )}
+                              </g>
+                            );
+                          })}
+                          
+                          {/* Renkli tutacak - dairenin tam kenarında */}
                           <circle 
-                            cx={50 + Math.cos(clockwiseAngle) * 45} 
-                            cy={50 + Math.sin(clockwiseAngle) * 45} 
+                            cx={50 + Math.cos(clockwiseAngle) * 46} 
+                            cy={50 + Math.sin(clockwiseAngle) * 46} 
                             r="7"
-                            fill={isTimerActive ? "url(#timerGradient)" : "#84CC16"}
+                            fill="url(#timerGradient)" 
                             stroke="white"
                             strokeWidth="2.5"
                             style={{ 
                               cursor: 'grab',
                               pointerEvents: 'auto', // Sadece tutacağa tıklanabilir
-                              filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3))',
-                              transition: "fill 0.5s ease"
+                              filter: 'drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2))'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           />
