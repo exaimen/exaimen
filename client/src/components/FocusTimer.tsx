@@ -314,10 +314,10 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex flex-col items-center w-full">
-              <div className="w-full max-w-[320px] mx-auto px-4 py-8 bg-amber-50 rounded-xl shadow-lg">
-                {/* Kaydırılabilir Saat Seçici */}
+              <div className="w-full max-w-[500px] mx-auto px-8 py-12 bg-amber-50 rounded-xl shadow-lg">
+                {/* Kaydırılabilir Saat Seçici - Tam Boyut */}
                 <div 
-                  className="relative overflow-hidden h-64 w-full flex flex-col touch-manipulation"
+                  className="relative overflow-hidden h-96 w-full flex flex-col touch-manipulation"
                   onTouchStart={(e) => handleTouchStart(e)}
                   onTouchMove={(e) => handleTouchMove(e)}
                   onTouchEnd={() => handleTouchEnd()}
@@ -339,25 +339,25 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                   {/* Seçim göstergesi - ortada sabit bir satır */}
                   <div className="absolute left-0 right-0 top-1/2 transform -translate-y-1/2 border-2 border-amber-500 z-10"></div>
                   
-                  {/* Dakika değerleri listesi - kaydırılabilir */}
+                  {/* Dakika değerleri listesi - kaydırılabilir - TAM BOYUT */}
                   <div 
                     className="absolute inset-0 flex flex-col items-center justify-center transition-transform"
                     style={{ 
                       transform: isRunning 
                         ? 'translateY(0)' 
-                        : `translateY(${(25 - selectedMinutes) * 40}px)` 
+                        : `translateY(${(25 - selectedMinutes) * 60}px)` // Daha büyük aralık
                     }}
                   >
                     {/* Dakika değerleri - 5'ten 180'e */}
                     {Array.from({ length: 36 }, (_, i) => 5 * (i + 1)).map((minutes) => (
                       <div 
                         key={minutes}
-                        className={`flex items-center justify-center h-10 mb-2 transition-all ${
+                        className={`flex items-center justify-center h-16 mb-2 transition-all ${
                           (isRunning ? timerDuration/60 : selectedMinutes) === minutes 
-                            ? 'text-4xl font-bold text-gray-800' 
+                            ? 'text-6xl font-bold text-gray-800' // Daha büyük font
                             : Math.abs((isRunning ? timerDuration/60 : selectedMinutes) - minutes) <= 2
-                              ? 'text-2xl font-medium text-gray-600'
-                              : 'text-lg text-gray-400'
+                              ? 'text-4xl font-medium text-gray-600' // Daha büyük font
+                              : 'text-2xl text-gray-400' // Daha büyük font
                         }`}
                       >
                         {minutes}:00
