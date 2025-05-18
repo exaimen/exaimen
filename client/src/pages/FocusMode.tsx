@@ -562,59 +562,67 @@ export default function FocusMode() {
                 <div className="bg-white rounded-lg p-6 shadow-sm mb-6">
                   <h3 className="text-lg font-semibold mb-4">Odaklanma Zamanı</h3>
                   
-                  {/* Dairesel timer */}
+                  {/* Dairesel timer - Profesyonel SVG ile tam konumlandırılmış */}
                   <div 
                         className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
                         style={{ pointerEvents: 'none' }} // Daire üzerindeki TÜM tıklama olaylarını devre dışı bırak
                       >
-                        {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çember çerçeve */}
-                        <div className="absolute inset-0 rounded-full border-3 border-lime-100"></div>
-                        
-                        {/* Arka plan daire - açık sarı ton */}
-                        <div className="absolute inset-0.5 rounded-full bg-amber-50"></div>
-                        
-                        {/* Tıklama olaylarını devre dışı bırakıyoruz - sadece görünmez, hiçbir etkileşim yok */}
-                        <div 
-                          className="absolute inset-0 rounded-full" 
-                          style={{ pointerEvents: 'none' }} // Tüm etkileşimleri devre dışı bırak
-                        ></div>
-                        
-                        {/* İlerleme göstergesi - SADECE görsel amaçlı */}
-                        {isTimerActive && (
-                          <div 
-                            className="absolute inset-0 rounded-full" 
-                            style={{
-                              background: `conic-gradient(rgba(101, 163, 13, 0.7) 0%, rgba(101, 163, 13, 0.7) ${(timerSeconds / selectedDuration) * 100}%, transparent ${(timerSeconds / selectedDuration) * 100}%)`,
-                              pointerEvents: 'none'
-                            }}
-                          ></div>
-                        )}
-                        
-                        {/* Merkezdeki bilgi alanı - dakika gösterimi */}
-                        <div className="absolute inset-12 rounded-full bg-white flex flex-col items-center justify-center">
-                          <p className="text-5xl font-bold">{Math.round(customDuration)}</p>
-                          <p className="text-sm text-muted-foreground">dakika</p>
-                        </div>
-                        
-                        {/* Dairenin üzerinde tutacağı görselleştiren SVG */}
-                        <div 
-                          className="absolute inset-0 w-64 h-64" 
-                          style={{ pointerEvents: 'none' }}
-                        >
-                          {/* Yeşil tutacak - dairenin TAM üzerinde konumlandırılmış */}
-                          <div
-                            className="absolute w-6 h-6 bg-lime-500 rounded-full shadow-md z-10"
-                            style={{
-                              transform: 'translate(-50%, -50%)',
-                              // Dairenin çapı 64px, merkezden uzaklık tam 32px olmalı
-                              left: `${32 + Math.cos(clockwiseAngle) * 32}px`,
-                              top: `${32 + Math.sin(clockwiseAngle) * 32}px`,
+                        {/* SVG ile tam profesyonel zamanlayıcı */}
+                        <svg className="w-full h-full" viewBox="0 0 100 100">
+                          {/* Dış çemberi çiz - sabit çerçeve */}
+                          <circle 
+                            cx="50" 
+                            cy="50" 
+                            r="45" 
+                            fill="#FEF9E7" 
+                            stroke="#E6EE9C" 
+                            strokeWidth="3"
+                          />
+                          
+                          {/* İlerleme halkası - saat 12 pozisyonundan başlar (rotate -90 ile) */}
+                          {isTimerActive && (
+                            <circle
+                              cx="50"
+                              cy="50"
+                              r="45"
+                              fill="none"
+                              stroke="#84CC16" 
+                              strokeWidth="4"
+                              strokeDasharray={`${(timerSeconds / selectedDuration) * 2 * Math.PI * 45} ${2 * Math.PI * 45}`}
+                              strokeLinecap="round"
+                              transform="rotate(-90, 50, 50)" // Saat 12 pozisyonundan başlat
+                            />
+                          )}
+                          
+                          {/* Merkezi beyaz içerik alanı */}
+                          <circle 
+                            cx="50" 
+                            cy="50" 
+                            r="32" 
+                            fill="white" 
+                          />
+                          
+                          {/* Yeşil tutacak - dairenin tam kenarına sabitlenmiş */}
+                          <circle 
+                            cx={50 + Math.cos(clockwiseAngle) * 45} 
+                            cy={50 + Math.sin(clockwiseAngle) * 45} 
+                            r="6"
+                            fill="#84CC16" 
+                            stroke="white"
+                            strokeWidth="2"
+                            style={{ 
                               cursor: 'grab',
                               pointerEvents: 'auto', // Sadece tutacağa tıklanabilir
-                              border: '2px solid #b4ecb4' // İç çerçeve ekleyerek görünürlüğü artır
+                              filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25))'
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
-                          ></div>
+                          />
+                        </svg>
+                        
+                        {/* Merkezdeki dakika gösterimi - overlay text */}
+                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                          <p className="text-5xl font-bold">{Math.round(customDuration)}</p>
+                          <p className="text-sm text-muted-foreground">dakika</p>
                         </div>
                       </div>
                       
