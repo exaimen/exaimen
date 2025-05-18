@@ -77,6 +77,9 @@ export default function FocusMode() {
   const [totalRotation, setTotalRotation] = useState(0);
   const [lastPosition, setLastPosition] = useState<{x: number, y: number} | null>(null);
   
+  // Tutacağın pozisyonu için kullanılacak global açı değişkeni
+  const [clockwiseAngle, setClockwiseAngle] = useState(0); // Tutacağın pozisyonu için - saat 12'de başlar
+  
   // Zamanlayıcı üzerinde fare hareketi - sürükleme sırasında
   const handleTimerDrag = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDragging) return;
@@ -130,7 +133,10 @@ export default function FocusMode() {
     // Saat 9'da = 3π/2 radyan = 180 derece (π)
     
     // Açıyı saat 12 başlangıç noktasına göre yeniden hesapla
-    const clockwiseAngle = (angle - (3 * Math.PI/2) + 2 * Math.PI) % (2 * Math.PI);
+    // Bu açı aynı zamanda tutacağın pozisyonunu hesaplamak için kullanılacak
+    const newClockwiseAngle = (angle - (3 * Math.PI/2) + 2 * Math.PI) % (2 * Math.PI);
+    // State'i güncelle ki tutacak konumu doğru olsun
+    setClockwiseAngle(newClockwiseAngle);
     
     // 0-360 derece aralığını 5-180 dakika aralığına dönüştür
     // Saat 12 (0 derece) = 5 dakika  
@@ -141,15 +147,15 @@ export default function FocusMode() {
     let targetMinutes = 5;
     
     // Şimdi açı 0-π arasındaysa (saat 12'den saat 6'ya kadar)
-    if (clockwiseAngle <= Math.PI) {
+    if (newClockwiseAngle <= Math.PI) {
       // 0-π arası, 5-180 dakikaya doğrusal dönüşüm
-      const ratio = clockwiseAngle / Math.PI;
+      const ratio = newClockwiseAngle / Math.PI;
       targetMinutes = 5 + (ratio * 175); // 5 dakika + oran * (180-5)
     } 
     // Şimdi açı π-2π arasındaysa (saat 6'dan saat 12'ye kadar)
     else {
       // π-2π arası, 180-5 dakikaya doğrusal dönüşüm
-      const ratio = (clockwiseAngle - Math.PI) / Math.PI;
+      const ratio = (newClockwiseAngle - Math.PI) / Math.PI;
       targetMinutes = 180 - (ratio * 175); // 180 dakika - oran * (180-5)
     }
     
@@ -158,14 +164,14 @@ export default function FocusMode() {
     
     // Saat 12 pozisyonundaki sınırlar için özel ayırıcı
     // Saat 12'de tam sınır geçişi ayırıcı
-    const nearTopPosition = clockwiseAngle < 0.1 || clockwiseAngle > (2 * Math.PI - 0.1);
+    const nearTopPosition = newClockwiseAngle < 0.1 || newClockwiseAngle > (2 * Math.PI - 0.1);
     if (nearTopPosition) {
       // Saat 12 pozisyonunda dakikayı 5'e sabitle
       targetMinutes = 5;
     }
     
     // Saat 6 pozisyonunda sınır kontrol
-    const nearBottomPosition = Math.abs(clockwiseAngle - Math.PI) < 0.1;
+    const nearBottomPosition = Math.abs(newClockwiseAngle - Math.PI) < 0.1;
     if (nearBottomPosition) {
       // Saat 6 pozisyonunda dakikayı 180'e sabitle
       targetMinutes = 180;
@@ -590,16 +596,16 @@ export default function FocusMode() {
                           <p className="text-sm text-muted-foreground">dakika</p>
                         </div>
                         
-                        {/* Tutacak - SADECE bu element etkileşimli */}
+                        {/* Tutacak - SADECE bu element etkileşimli - dairenin çevresinde hareket eder */}
                         <div 
-                          className="absolute w-8 h-8 bg-lime-500 rounded-full shadow-md cursor-grab"
+                          className="absolute w-8 h-8 bg-lime-500 rounded-full shadow-md cursor-grab z-10"
                           style={{
-                            // Hesaplanan açıya göre dairesel konumlandırma
-                            // Saat 12 pozisyonunu -90 derece (3pi/2) olarak kabul ediyoruz
+                            // Daire çevresinde konumlandırma
+                            // 60px radius ile daire kenarında tam konumlandırma (64px = div size/2)
                             transform: 'translate(-50%, -50%)',
-                            // DAİRENİN KENARINDAKİ DOĞRU KONUMU: r=radius, cx=center x, cy=center y
-                            left: `${32 + Math.cos(totalRotation) * 32}px`,
-                            top: `${32 + Math.sin(totalRotation) * 32}px`,
+                            // clockwiseAngle saat 12 pozisyonundan başlar (= 0)
+                            left: `${32 + Math.cos(clockwiseAngle) * 32}px`,
+                            top: `${32 + Math.sin(clockwiseAngle) * 32}px`,
                             pointerEvents: 'auto' // SADECE tutacak etkileşimli
                           }}
                           onMouseDown={handleTimerHandleMouseDown}
