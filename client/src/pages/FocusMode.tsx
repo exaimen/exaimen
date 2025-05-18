@@ -75,14 +75,23 @@ export default function FocusMode() {
   const [dragStartAngle, setDragStartAngle] = useState(0);
   const [lastAngle, setLastAngle] = useState(0);
   const [totalRotation, setTotalRotation] = useState(0);
+  const [lastPosition, setLastPosition] = useState<{x: number, y: number} | null>(null);
   
   // Zamanlayıcı üzerinde fare hareketi - sürükleme sırasında
   const handleTimerDrag = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDragging) return;
     
-    // Doğrudan güncelle - basitleştirilmiş yaklaşım
+    // Sadece sürükleme modunda ise güncelle
+    // Bu sayede sadece bilinçli sürükleme işlemi yapılırken değişiklik olur
     const rect = e.currentTarget.getBoundingClientRect();
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+    
+    // Her zaman last position'u güncelle ki mouse up olayında
+    // elimizde son geçerli koordinatlar olsun
+    setLastPosition({
+      x: e.clientX,
+      y: e.clientY
+    });
   };
   
   // Fare pozisyonundan süreyi güncelle - sadece tek yönde ilerleyecek şekilde
@@ -246,6 +255,12 @@ export default function FocusMode() {
     let startAngle = Math.atan2(dy, dx);
     if (startAngle < 0) startAngle += 2 * Math.PI;
     
+    // Başlangıç pozisyonunu kaydet - sürüklemeye başladığımız konum
+    setLastPosition({
+      x: e.clientX,
+      y: e.clientY
+    });
+    
     // Sürükleme durumunu başlat
     setIsDragging(true);
     setDragStartAngle(startAngle);
@@ -271,17 +286,33 @@ export default function FocusMode() {
   // Global fare bırakma olayı
   const handleGlobalMouseUp = () => {
     if (isDragging) {
+      // Sürükleme modunu kapat
       setIsDragging(false);
-    
-      // Fare bırakıldığında son pozisyonu sabitleme
-      // 180 dakikaya yakınsa 180'de sabitlenir
-      if (customDuration > 160) {
-        setCustomDuration(180);
-      } 
-      // 5 dakikaya yakınsa 5'te sabitlenir
-      else if (customDuration < 20) {
-        setCustomDuration(5);
+      
+      // Son pozisyonu sabitleme işlemi
+      if (lastPosition) {
+        // Timerı bul
+        const timerEl = document.querySelector(".timer-dial");
+        if (timerEl && timerEl instanceof HTMLElement) {
+          const rect = timerEl.getBoundingClientRect();
+          
+          // Son geçerli pozisyonu kullanarak son kez güncelle
+          // Bu sayede fareyi nerede bıraktıysak orada kalır
+          updateTimerFromMousePosition(lastPosition.x, lastPosition.y, rect);
+        }
+        
+        // 180 dakikaya yakınsa 180'de sabitlenir
+        if (customDuration > 160) {
+          setCustomDuration(180);
+        } 
+        // 5 dakikaya yakınsa 5'te sabitlenir
+        else if (customDuration < 20) {
+          setCustomDuration(5);
+        }
       }
+      
+      // Son pozisyonu temizle
+      // setLastPosition(null);
       
       // Global olay dinleyicilerini kaldır
       document.removeEventListener("mousemove", handleGlobalMouseMove);
