@@ -86,6 +86,10 @@ export default function FocusMode() {
     const rect = e.currentTarget.getBoundingClientRect();
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
     
+    // GERÇEK ZAMANLI GÜNCELLEME
+    // dakika değerini gerçek zamanlı uygula
+    setSelectedDuration(customDuration * 60);
+    
     // Her zaman last position'u güncelle ki mouse up olayında
     // elimizde son geçerli koordinatlar olsun
     setLastPosition({
@@ -177,12 +181,11 @@ export default function FocusMode() {
       }
     }
     
-    // Dakikayı güncelle (takılmayı önlemek için sadece gerçekten değişmişse)
-    if (targetMinutes !== customDuration) {
-      setCustomDuration(targetMinutes);
-      // Dakika değerini gerçek zamanlı olarak güncelle
-      setSelectedDuration(targetMinutes * 60);
-    }
+    // Her durumda dakikayı güncelle - gerçek zamanlı etkileşim için
+    // "değişmişse" kontrolünü kaldırdık, böylece her fare hareketi anında yansıyacak
+    setCustomDuration(targetMinutes);
+    // Dakika değerini gerçek zamanlı olarak güncelle
+    setSelectedDuration(targetMinutes * 60);
     
     // Son açıyı kaydet
     setLastAngle(angle);
@@ -278,6 +281,10 @@ export default function FocusMode() {
     
     // Açı başlangıcını kaydet
     setDragStartAngle(startAngle);
+    
+    // TUTACAK İÇİN İLK TIKLANDIĞINDA, İLK POZİSYONDAN BAŞLAYARAK BAŞLANGIÇ GÜNCELLEMESİ YAPALIM
+    // Bu sayede sürüklemeye daha başlandığında halka ve değer görünecek
+    updateTimerFromMousePosition(e.clientX, e.clientY, rect);
     
     // Fare hareketlerini ve bırakma olayını global olarak dinle
     document.addEventListener("mousemove", handleGlobalMouseMove);
@@ -671,7 +678,7 @@ export default function FocusMode() {
                         {/* İç daire - beyaza yakın ton */}
                         <div className="absolute inset-8 bg-amber-50 rounded-full flex flex-col items-center justify-center shadow-inner">
                           {/* Süre görüntüleme - büyük sayı */}
-                          <div className="text-6xl font-bold text-gray-800">
+                          <div className="text-6xl font-bold text-gray-800" id="timer-display">
                             {isTimerActive 
                               ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
                               : Math.floor(customDuration)}
