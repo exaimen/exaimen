@@ -137,9 +137,9 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
   };
 
   // Dokunma olayı pozisyonunu almak için yardımcı fonksiyon
-  const getTouchPosition = (e: React.TouchEvent | React.MouseEvent): {clientX: number, clientY: number} => {
+  const getTouchPosition = (e: any): {clientX: number, clientY: number} => {
     // Eğer dokunmatik olay ise ve en az bir dokunma varsa
-    if ('touches' in e && e.touches.length > 0) {
+    if (e.touches && e.touches.length > 0) {
       return {
         clientX: e.touches[0].clientX,
         clientY: e.touches[0].clientY
@@ -147,13 +147,13 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     }
     // Fare olayı ise
     return {
-      clientX: 'clientX' in e ? e.clientX : 0,
-      clientY: 'clientY' in e ? e.clientY : 0
+      clientX: e.clientX || 0,
+      clientY: e.clientY || 0
     };
   };
 
   // Hem dokunmatik hem fare için ortak sürükleme işleyicisi
-  const handleDragEvent = (e: React.TouchEvent | React.MouseEvent) => {
+  const handleDragEvent = (e: any) => {
     if (isRunning || isBreak) return; // Zamanı çalışırken veya mola sırasında değiştirmeye izin verme
     
     const pos = getTouchPosition(e);
@@ -308,12 +308,14 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
         </CardHeader>
         
         <CardContent>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="flex flex-col items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="flex flex-col items-center w-full">
               <div 
-                className="relative flex items-center justify-center w-64 h-64 cursor-pointer"
+                className="relative flex items-center justify-center w-full max-w-[250px] h-[250px] mx-auto cursor-pointer"
                 onClick={!isRunning && !isBreak ? handleCircularDrag : undefined}
                 onMouseMove={!isRunning && !isBreak ? handleCircularDrag : undefined}
+                onTouchStart={!isRunning && !isBreak ? handleDragEvent : undefined}
+                onTouchMove={!isRunning && !isBreak ? handleDragEvent : undefined}
               >
                 {/* Arka plan daire ve çerçeve */}
                 <div className="absolute inset-0 rounded-full bg-amber-100 border-4 border-lime-500"></div>
@@ -361,10 +363,11 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                 {/* Dairesel kontrol noktası */}
                 {!isRunning && !isBreak && (
                   <div 
-                    className="absolute w-7 h-7 bg-lime-500 rounded-full shadow-md transform -translate-x-1/2 -translate-y-1/2 cursor-grab"
+                    className="absolute w-8 h-8 md:w-7 md:h-7 bg-lime-500 rounded-full shadow-md transform -translate-x-1/2 -translate-y-1/2 cursor-grab touch-manipulation"
                     style={{
-                      left: `${32 + Math.cos(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 120}px`,
-                      top: `${32 + Math.sin(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 120}px`,
+                      // Responsive ölçüler için sabit değerler kullan
+                      left: `calc(50% + ${Math.cos(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 100}px)`, 
+                      top: `calc(50% + ${Math.sin(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 100}px)`,
                     }}
                   />
                 )}
