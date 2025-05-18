@@ -668,9 +668,8 @@ export default function FocusMode() {
                               if (Math.abs(angleDiff) > 0.1 && minuteChange !== 0) {
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: touch.clientX, y: touch.clientY });
-                                setTimeout(() => {
-                                  updateCustomDuration(newMinutes);
-                                }, 50); // Küçük bir gecikme ekle
+                                // Gecikme olmadan anında güncelleme
+                                updateCustomDuration(newMinutes);
                               }
                             }
                           }}
@@ -705,9 +704,8 @@ export default function FocusMode() {
                               if (Math.abs(angleDiff) > 0.1 && minuteChange !== 0) {
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: e.clientX, y: e.clientY });
-                                setTimeout(() => {
-                                  updateCustomDuration(newMinutes);
-                                }, 50); // Küçük bir gecikme ekle
+                                // Gecikme olmadan anında güncelleme
+                                updateCustomDuration(newMinutes);
                               }
                             }
                           }}
@@ -726,7 +724,7 @@ export default function FocusMode() {
                                 strokeWidth="3"
                                 strokeDasharray={`${((customDuration - 5) / 175) * 283} 283`}
                                 strokeDashoffset="0"
-                                className="transition-all duration-700 ease-in-out"
+                                className="transition-all duration-300 ease-out"
                               />
                             </svg>
                           </div>
