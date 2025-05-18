@@ -94,41 +94,80 @@ export default function FocusMode() {
     // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
     
-    // Tam saat 12 hizasında (y = -1, x = 0, açı = 270 derece = 3π/2 radyan) olup olmadığını kontrol et
-    // 12 pozisyonunda (3π/2) açı 0 dakika olacak, 6 pozisyonu (π/2) 180 dakika olacak
-    const is12Position = (Math.abs(dy) > 10 && dy < 0 && Math.abs(dx) < 10);
-    if (is12Position) {
-      // Saat 12 pozisyonunda sabit tut
-      angle = 3 * Math.PI / 2; // 270 derece
-      setCustomDuration(5); // 5 dakika
-    }
+    // Görünmez bariyer sistemi - saat 12 ve saat 6 pozisyonlarında özel kontrol noktaları
+
+    // 1. TAM KONTROL NOKTASI: Saat 12 konumunda (5 dakika noktası)
+    // Açısal pozisyon: -π/2 veya 3π/2 (270 derece), x≈0, y<0 (üst merkez)
+    // Tam saat 12 hizasında sabit bir kontrol noktası oluştur
+    // Bu nokta geçildiğinde zorla 5 dakikaya ayarla ve sola geçmeyi engelle
+    const is12OclockPosition = (Math.abs(dx) < 15 && dy < -10);
     
-    // 180. dakikaya gelince oradan kesinlikle aşağı veya yukarı hareket etmesin
-    // sadece geriye (sola) doğru hareket edebilsin
-    if (customDuration >= 175) {
-      // 180 dakika civarına ulaştığında
+    // 2. TAM KONTROL NOKTASI: Saat 6 konumunda (180 dakika noktası)
+    // Açısal pozisyon: π/2 (90 derece), x≈0, y>0 (alt merkez)
+    // Tam saat 6 hizasında sabit bir kontrol noktası oluştur
+    // Bu nokta geçildiğinde zorla 180 dakikaya ayarla ve sağa geçmeyi engelle
+    const is6OclockPosition = (Math.abs(dx) < 15 && dy > 10);
+
+    // 3. SOL BÖLGE KONTROLÜ - 5 dakika altına inme kontrolü
+    // Saat 9-12 arası sol üst kadran - Açısal pozisyon: 3π/4 - 3π/2 (135-270 derece)
+    // Bu bölgedeyken 5 dakikadan aşağıya inmeyi engelle
+    const isLeftUpperQuadrant = (dx < 0 && dy < 0);
+    
+    // 4. SAĞ BÖLGE KONTROLÜ - 180 dakika üstüne çıkma kontrolü
+    // Saat 3-6 arası sağ alt kadran - Açısal pozisyon: π/4 - π/2 (45-90 derece)
+    const isRightLowerQuadrant = (dx > 0 && dy > 0);
+
+    // 5. SIÇRAMANİN TEHLİKELİ BÖLGE KONTROLÜ
+    // 180->5 ve 5->180 arasındaki ani geçişleri engelle
+    // Bu, tam kadranlar arası geçiş yapıldığında tetiklenir
+    const isDangerousJump = Math.abs(angle - lastAngle) > Math.PI;
+
+    // KONTROL MEKANİZMASI UYGULAMASI:
+    
+    // KURAL 1: Saat 12 (5 dakika) konumunda sabitleme ve aşırı sola geçişi engelleme
+    if (is12OclockPosition) {
+      // 12 konumunda sabit tut - bu gizli bir çekme alanı gibi davranır
+      angle = 3 * Math.PI / 2; // 270 derece - kesin saat 12 konumu
+      setCustomDuration(5); // 5 dakika sabit
       
-      // 180 dakikada hareket belirleme - saat 6 (π/2) ve civarı için
-      // Eğer saat 6'dan sağa doğru (0 ile π/2 arası) veya 
-      // sol alt kadrana geçmeye çalışırsa (π/2 ile π arası) engelle
-      if (angle > 0 && angle < Math.PI) {
-        // Saat 6 pozisyonunda (π/2) kesin sabitle
-        angle = Math.PI / 2; // 90 derece - saat 6 konumu
-        setCustomDuration(180); // 180 dakika sabit
-        
-        // Angular pozisyon da sabitlendi, şimdi 
-        // sadece geriye (saat yönünde, sağdan sola) hareket edebilir
-      }
+      // NOT: Bu pozisyondayken, kullanıcı sola doğru hareket ettiğinde,
+      // bu çekme alanı onu sabit tutacak ve 5 dakikadan aşağı inmeyi engelleyecek
     }
     
-    // Önemli: Açı atlaması engelleme
-    // 180 dakikadan sonra doğrudan 5 dakikaya sıçrama olmamalı
-    // Açıda büyük atlama varsa (>π radyan) ve 180 dakikaya yakınsa engelle
-    if (customDuration >= 170 && Math.abs(angle - lastAngle) > Math.PI) {
-      // Açıda büyük bir atlama tespit edildi - bu muhtemelen 180->5 sıçrama olabilir
-      // Önceki açıda kal ve süreyi değiştirme
-      angle = lastAngle;
-      setCustomDuration(Math.min(180, customDuration)); // 180'dan büyük olamaz
+    // KURAL 2: Saat 6 (180 dakika) konumunda sabitleme ve aşırı sağa geçişi engelleme
+    if (is6OclockPosition) {
+      // Saat 6 konumunda sabit tut - bu da gizli bir çekme alanı
+      angle = Math.PI / 2; // 90 derece - kesin saat 6 konumu
+      setCustomDuration(180); // 180 dakika sabit
+      
+      // NOT: Bu pozisyondayken, kullanıcı sağa doğru hareket ettiğinde,
+      // bu çekme alanı onu sabit tutacak ve 180 dakikadan yukarı çıkmayı engelleyecek
+    }
+    
+    // KURAL 3: Sol üst bölgede 5 dakikadan aşağı inmeyi engelle
+    if (isLeftUpperQuadrant && customDuration <= 5) {
+      // 5 dakikada sabitle
+      setCustomDuration(5);
+    }
+    
+    // KURAL 4: Sağ alt bölgede 180 dakikadan yukarı çıkmayı engelle
+    if (isRightLowerQuadrant && customDuration >= 180) {
+      // 180 dakikada sabitle
+      setCustomDuration(180);
+    }
+    
+    // KURAL 5: Tehlikeli ani sıçramaları engelle (180->5 veya 5->180 geçişleri)
+    if (isDangerousJump) {
+      // Sıçrama yönüne göre uygun sabit değere ayarla
+      if (customDuration > 90) {
+        // Yüksek değerden ani düşüş varsa 180'de tut
+        angle = Math.PI / 2; // 90 derece - saat 6 konumu
+        setCustomDuration(180);
+      } else {
+        // Düşük değerden ani yükseliş varsa 5'te tut
+        angle = 3 * Math.PI / 2; // 270 derece - saat 12 konumu
+        setCustomDuration(5);
+      }
     }
     
     // Son açıyı kaydet
