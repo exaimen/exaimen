@@ -716,12 +716,7 @@ export default function FocusMode() {
                         
                         {/* İlerleme halkası - SVG circle ile, saat 12'den başlayan */}
                         {!isTimerActive && !selectionMode && (
-                          <div className="absolute inset-0 overflow-visible z-10" 
-                               onClick={(e) => {
-                                 // Tüm tıklamaları engelle
-                                 e.preventDefault();
-                                 e.stopPropagation();
-                               }}>
+                          <div className="absolute inset-0 overflow-visible z-10">
                             <svg className="w-full h-full" viewBox="0 0 100 100" pointerEvents="none">
                               {/* Ana ilerleme halkası - aktif yeşil halka - TAM GERÇEK ZAMALI GÜNCELLEME */}
                               <circle
