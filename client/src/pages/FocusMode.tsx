@@ -497,6 +497,7 @@ export default function FocusMode() {
     }
   };
 
+  // Ana render fonksiyonu
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
