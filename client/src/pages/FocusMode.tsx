@@ -95,7 +95,12 @@ export default function FocusMode() {
   };
   
   // Fare pozisyonundan süreyi güncelle - sadece tek yönde ilerleyecek şekilde
+  // Bu fonksiyon SADECE tutacak ile sürükleme başladığında çağrılmalı
   const updateTimerFromMousePosition = (clientX: number, clientY: number, rect: DOMRect) => {
+    // Eğer sürükleme modu aktif değilse, hiçbir şey yapma
+    // Bu, tutacak dışındaki tıklamaları engeller
+    if (!isDragging) return;
+    
     // Dairenin merkezi
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
@@ -718,7 +723,7 @@ export default function FocusMode() {
                                  e.stopPropagation();
                                }}>
                             <svg className="w-full h-full" viewBox="0 0 100 100" pointerEvents="none">
-                              {/* Ana ilerleme halkası - aktif yeşil halka - GERÇEK ZAMALI GÜNCELLEME */}
+                              {/* Ana ilerleme halkası - aktif yeşil halka - TAM GERÇEK ZAMALI GÜNCELLEME */}
                               <circle
                                 cx="50"
                                 cy="50"
@@ -732,7 +737,7 @@ export default function FocusMode() {
                                 transform="rotate(-90, 50, 50)"
                                 style={{
                                   pointerEvents: 'none',
-                                  transition: isDragging ? 'none' : 'stroke-dasharray 0.15s ease-out'
+                                  transition: 'none' // Hiçbir geçiş efekti olmasın - tam anlık tepki
                                 }}
                               />
                               
@@ -748,7 +753,7 @@ export default function FocusMode() {
                                   filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
                                   cursor: isDragging ? 'grabbing' : 'grab',
                                   pointerEvents: 'auto', /* SADECE tutacak düğmesi tıklanabilir */
-                                  transition: isDragging ? 'none' : 'cx 0.1s ease-out, cy 0.1s ease-out'
+                                  transition: 'none' /* Sürükleme sırasında anlık tepki için hiç gecikme olmasın */
                                 }}
                                 onPointerDown={(e) => {
                                   // Sadece bu düğmeye tıklanınca hareket başlat
