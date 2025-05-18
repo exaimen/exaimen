@@ -103,19 +103,36 @@ export default function FocusMode() {
       setCustomDuration(5); // 5 dakika
     }
     
-    // 180. dakikaya gelince oradan kitlensin, sadece geriye doğru hareket edebilsin
-    // Saat 6 pozisyonu kontrol - 180 dakika limiti
+    // 180. dakikaya gelince oradan kesinlikle aşağı veya yukarı hareket etmesin
+    // sadece geriye (sola) doğru hareket edebilsin
     if (customDuration >= 175) {
-      // 180 dakikaya ulaştığında veya yaklaştığında
-      if (angle < Math.PI && angle > 0) {
-        // Saat 6 pozisyonunda (π/2) sabitle - kilit nokta
+      // 180 dakika civarına ulaştığında
+      
+      // 180 dakikada hareket belirleme - saat 6 (π/2) ve civarı için
+      // Eğer saat 6'dan sağa doğru (0 ile π/2 arası) veya 
+      // sol alt kadrana geçmeye çalışırsa (π/2 ile π arası) engelle
+      if (angle > 0 && angle < Math.PI) {
+        // Saat 6 pozisyonunda (π/2) kesin sabitle
         angle = Math.PI / 2; // 90 derece - saat 6 konumu
         setCustomDuration(180); // 180 dakika sabit
         
-        // Saat 6'dan sağa doğru hareket engellendi, sadece sola (geriye) hareket edebilir
-        // Bu sayede 180 dakikada tam kilitlenme olur
+        // Angular pozisyon da sabitlendi, şimdi 
+        // sadece geriye (saat yönünde, sağdan sola) hareket edebilir
       }
     }
+    
+    // Önemli: Açı atlaması engelleme
+    // 180 dakikadan sonra doğrudan 5 dakikaya sıçrama olmamalı
+    // Açıda büyük atlama varsa (>π radyan) ve 180 dakikaya yakınsa engelle
+    if (customDuration >= 170 && Math.abs(angle - lastAngle) > Math.PI) {
+      // Açıda büyük bir atlama tespit edildi - bu muhtemelen 180->5 sıçrama olabilir
+      // Önceki açıda kal ve süreyi değiştirme
+      angle = lastAngle;
+      setCustomDuration(Math.min(180, customDuration)); // 180'dan büyük olamaz
+    }
+    
+    // Son açıyı kaydet
+    setLastAngle(angle);
     
     // Açı farkı hesapla - bu yön kontrolü için kullanılacak
     if (isDragging) {
