@@ -59,6 +59,21 @@ export default function FocusMode() {
   
   // Zamanlayıcı tıklama işlemi - dairesel zamanlayıcıya tıklandığında
   const handleTimerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Çift tıklama engelleme - iki tıklama arasındaki süre çok kısaysa ikincisini görmezden gel
+    const now = Date.now();
+    const lastClickDiff = now - lastClickTime;
+    
+    // Çift tıklama olayını engelle (300ms içinde ikinci tıklama)
+    if (lastClickDiff < 300) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    
+    // Tıklama zamanını kaydet
+    setLastClickTime(now);
+    
+    // Normal işleme devam et
     const rect = e.currentTarget.getBoundingClientRect();
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
   };
@@ -68,6 +83,7 @@ export default function FocusMode() {
   const [dragStartAngle, setDragStartAngle] = useState(0);
   const [lastAngle, setLastAngle] = useState(0);
   const [totalRotation, setTotalRotation] = useState(0);
+  const [lastClickTime, setLastClickTime] = useState(0); // Son tıklama zamanı
   
   // Zamanlayıcı üzerinde fare hareketi - sürükleme sırasında
   const handleTimerDrag = (e: React.MouseEvent<HTMLDivElement>) => {
