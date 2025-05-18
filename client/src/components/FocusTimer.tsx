@@ -136,18 +136,36 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Handle circular timer drag event
-  const handleCircularDrag = (e: React.MouseEvent<HTMLDivElement>) => {
+  // Dokunma olayı pozisyonunu almak için yardımcı fonksiyon
+  const getTouchPosition = (e: React.TouchEvent | React.MouseEvent): {clientX: number, clientY: number} => {
+    // Eğer dokunmatik olay ise ve en az bir dokunma varsa
+    if ('touches' in e && e.touches.length > 0) {
+      return {
+        clientX: e.touches[0].clientX,
+        clientY: e.touches[0].clientY
+      };
+    }
+    // Fare olayı ise
+    return {
+      clientX: 'clientX' in e ? e.clientX : 0,
+      clientY: 'clientY' in e ? e.clientY : 0
+    };
+  };
+
+  // Hem dokunmatik hem fare için ortak sürükleme işleyicisi
+  const handleDragEvent = (e: React.TouchEvent | React.MouseEvent) => {
     if (isRunning || isBreak) return; // Zamanı çalışırken veya mola sırasında değiştirmeye izin verme
+    
+    const pos = getTouchPosition(e);
     
     const timerCircle = e.currentTarget;
     const rect = timerCircle.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     
-    // Fare pozisyonunu merkeze göre hesapla
-    const x = e.clientX - centerX;
-    const y = e.clientY - centerY;
+    // Pozisyonu merkeze göre hesapla
+    const x = pos.clientX - centerX;
+    const y = pos.clientY - centerY;
     
     // Açıyı hesapla (radyan cinsinden)
     let angle = Math.atan2(y, x);
@@ -192,6 +210,11 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     if (minutes >= 5 && minutes <= 180) {
       handleDurationChange([minutes]);
     }
+  };
+  
+  // Fare için sürükleme işleyicisi - geriye uyumluluk için
+  const handleCircularDrag = (e: React.MouseEvent<HTMLDivElement>) => {
+    handleDragEvent(e);
   };
 
   // Calculate progress percentage
