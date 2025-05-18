@@ -18,6 +18,9 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
   const [completedSessions, setCompletedSessions] = useState(0);
   const [buildings, setBuildings] = useState<string[]>([]);
   const [volume, setVolume] = useState(50);
+  const [selectedMinutes, setSelectedMinutes] = useState(25);
+  const [isDragging, setIsDragging] = useState(false);
+  const [startY, setStartY] = useState(0);
   const { toast } = useToast();
 
   // Set isRunning based on parent component control
@@ -108,6 +111,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
   const handleDurationChange = (value: number[]) => {
     const minutes = value[0];
     setTimerDuration(minutes * 60);
+    setSelectedMinutes(minutes); // Dakika değerini güncelle
     if (!isRunning && !isBreak) {
       setTimeRemaining(minutes * 60);
     }
@@ -136,90 +140,85 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Dokunma olayı pozisyonunu almak için yardımcı fonksiyon - Mobil uyumluluk için geliştirme
-  const getTouchPosition = (e: any): {clientX: number, clientY: number} => {
-    // Eğer dokunmatik olay ise ve en az bir dokunma varsa
+  // Dokunmatik ekran olayı başlangıcı
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (isRunning || isBreak || !e) return; // Zamanlayıcı çalışırken etkileşime izin verme
+    
+    // Sayfanın kaydırılmasını engelle - TypeScript hatası düzeltildi
+    e.preventDefault?.();
+    
+    // Başlangıç Y pozisyonunu kaydet
     if (e.touches && e.touches.length > 0) {
-      // Dokunmatik cihazlarda daha iyi çalışması için özel düzenleme
-      e.preventDefault(); // Sayfanın sürüklenmesini engeller
-      e.stopPropagation(); // Olayın üst elementlere ulaşmasını engeller
-      return {
-        clientX: e.touches[0].clientX,
-        clientY: e.touches[0].clientY
-      };
-    }
-    // Fare olayı ise
-    return {
-      clientX: e.clientX || 0,
-      clientY: e.clientY || 0
-    };
-  };
-
-  // Hem dokunmatik hem fare için ortak sürükleme işleyicisi - Mobil dokunmatik için iyileştirildi
-  const handleDragEvent = (e: any) => {
-    // Dokunmatik cihazlarda doğrudan çalışması için
-    e.preventDefault(); // Varsayılan eylemi engelle (kaydırma gibi)
-    if (isRunning || isBreak) return; // Zamanı çalışırken veya mola sırasında değiştirmeye izin verme
-    
-    const pos = getTouchPosition(e);
-    
-    const timerCircle = e.currentTarget;
-    const rect = timerCircle.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    
-    // Pozisyonu merkeze göre hesapla
-    const x = pos.clientX - centerX;
-    const y = pos.clientY - centerY;
-    
-    // Açıyı hesapla (radyan cinsinden)
-    let angle = Math.atan2(y, x);
-    
-    // Açıyı 0-360 derece aralığına dönüştür
-    if (angle < 0) angle += 2 * Math.PI;
-    
-    // 12 pozisyonunda kilit alanı (saat 11:45-12:15 arası)
-    // Yukarıdaki 0 açısının çevresinde küçük bir kilit alanı tanımla
-    // Yaklaşık -15° ile +15° arası (0.08π ile -0.08π arası radyan)
-    const lockAngleStart = -0.08 * Math.PI;
-    const lockAngleEnd = 0.08 * Math.PI;
-    
-    // Açıyı 0-1 aralığına normalize et (0 = üst, 0.25 = sağ, 0.5 = alt, 0.75 = sol)
-    const normalizedAngle = angle / (2 * Math.PI);
-    
-    // Kilit alanında ise işlem yapma
-    if ((angle >= 0 && angle <= lockAngleEnd) || (angle >= (2 * Math.PI + lockAngleStart) && angle <= 2 * Math.PI)) {
-      return;
-    }
-    
-    // Saat yönünde açıya göre dakika hesapla
-    let minutes;
-    
-    // Sol taraf (saat 9-12 arası) - 5 dakika minimum sınır
-    if (angle > Math.PI * 1.5 && angle < 2 * Math.PI + lockAngleStart) {
-      // Sol taraf sınırı - 5 dakika minimum
-      minutes = Math.max(5, Math.round(5 + ((angle - Math.PI * 1.5) / (0.5 * Math.PI - lockAngleStart)) * 85));
-    } 
-    // Sağ taraf (saat 12-3 arası) - 180 dakika maksimum sınır
-    else if (angle > lockAngleEnd && angle < Math.PI * 0.5) {
-      // Sağ taraf sınırı - 180 dakika maksimum
-      minutes = Math.min(180, Math.round(90 + ((angle - lockAngleEnd) / (0.5 * Math.PI - lockAngleEnd)) * 90));
-    }
-    // Alt yarım daire (saat 3-9 arası)
-    else {
-      // Alt tarafta açıya göre 5-180 dakika arasında değer hesapla
-      minutes = Math.round(90 - 85 * Math.cos(angle - Math.PI * 0.5));
-    }
-    
-    // Süreyi güncelle (geçerli bir değer olduğundan emin ol)
-    if (minutes >= 5 && minutes <= 180) {
-      handleDurationChange([minutes]);
+      setStartY(e.touches[0].clientY);
+      setIsDragging(true);
     }
   };
   
-  // Fare için sürükleme işleyicisi - geriye uyumluluk için
-  const handleCircularDrag = (e: React.MouseEvent<HTMLDivElement>) => {
-    handleDragEvent(e);
+  // Dokunmatik ekran kaydırma olayı
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!isDragging || isRunning || isBreak || !e) return;
+    
+    // Sayfanın kaydırılmasını engelle - TypeScript hatası düzeltildi
+    e.preventDefault?.();
+    
+    if (e.touches && e.touches.length > 0) {
+      // Kaydırma miktarını hesapla (negatif = aşağı, pozitif = yukarı)
+      const deltaY = startY - e.touches[0].clientY;
+      
+      // Her 20 piksel için 5 dakika değişim
+      if (Math.abs(deltaY) > 20) {
+        // Yeni dakika değerini hesapla
+        const minuteChange = Math.floor(deltaY / 20) * 5;
+        const newMinutes = Math.max(5, Math.min(180, selectedMinutes + minuteChange));
+        
+        // Başlangıç pozisyonunu güncelle
+        setStartY(e.touches[0].clientY);
+        
+        // Dakika değerini güncelle
+        setSelectedMinutes(newMinutes);
+        handleDurationChange([newMinutes]);
+      }
+    }
+  };
+  
+  // Dokunmatik ekran olayı sonu
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+  };
+  
+  // Fare basma olayı
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isRunning || isBreak) return;
+    
+    setStartY(e.clientY);
+    setIsDragging(true);
+  };
+  
+  // Fare hareket olayı
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDragging || isRunning || isBreak) return;
+    
+    // Kaydırma miktarını hesapla
+    const deltaY = startY - e.clientY;
+    
+    // Her 20 piksel için 5 dakika değişim
+    if (Math.abs(deltaY) > 20) {
+      // Yeni dakika değerini hesapla
+      const minuteChange = Math.floor(deltaY / 20) * 5;
+      const newMinutes = Math.max(5, Math.min(180, selectedMinutes + minuteChange));
+      
+      // Başlangıç pozisyonunu güncelle
+      setStartY(e.clientY);
+      
+      // Dakika değerini güncelle
+      setSelectedMinutes(newMinutes);
+      handleDurationChange([newMinutes]);
+    }
+  };
+  
+  // Fare bırakma olayı
+  const handleMouseUp = () => {
+    setIsDragging(false);
   };
 
   // Calculate progress percentage
@@ -315,67 +314,73 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex flex-col items-center w-full">
-              <div 
-                className="relative flex items-center justify-center w-full max-w-[250px] h-[250px] mx-auto cursor-pointer"
-                onClick={!isRunning && !isBreak ? handleCircularDrag : undefined}
-                onMouseMove={!isRunning && !isBreak ? handleCircularDrag : undefined}
-                onTouchStart={!isRunning && !isBreak ? handleDragEvent : undefined}
-                onTouchMove={!isRunning && !isBreak ? handleDragEvent : undefined}
-              >
-                {/* Arka plan daire ve çerçeve */}
-                <div className="absolute inset-0 rounded-full bg-amber-100 border-4 border-lime-500"></div>
-                
-                {/* İlerleme dairesi */}
+              <div className="w-full max-w-[320px] mx-auto px-4 py-8 bg-amber-50 rounded-xl shadow-lg">
+                {/* Kaydırılabilir Saat Seçici */}
                 <div 
-                  className="absolute inset-0 rounded-full"
-                  style={{
-                    background: `conic-gradient(
-                      var(--primary-color) ${progress}%, 
-                      var(--muted) ${progress}%
-                    )`,
-                    "--primary-color": isBreak ? "#10B981" : "rgba(76, 175, 80, 0.3)",
-                    "--muted": "transparent"
-                  } as React.CSSProperties}
-                />
-                
-                {/* 12 saatte kilit eklentisi - küçük bir ayırıcı kısım */}
-                <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3 h-8 bg-gray-700 rounded-sm z-10"></div>
-                
-                {/* 5 dakika sınır göstergesi - sol tarafta */}
-                <div className="absolute top-1/2 left-0 transform -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-red-500 rounded-full z-10"></div>
-                
-                {/* 180 dakika sınır göstergesi - sağ tarafta */}
-                <div className="absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-red-500 rounded-full z-10"></div>
-                
-                {/* Odak merkezi - düz renk arka plan */}
-                <div className="absolute inset-8 rounded-full bg-amber-50 flex flex-col items-center justify-center shadow-sm">
-                  {/* Zamanlayıcı veya süre seçimi */}
-                  {isRunning ? (
-                    // İlerleme durumunda dakika ve saniye gösterimi
-                    <div className="text-5xl font-bold text-gray-800">{formatTime(timeRemaining)}</div>
-                  ) : (
-                    // Süre seçimi durumunda dakika gösterimi
-                    <div className="text-6xl font-bold text-gray-800">{timerDuration / 60}</div>
+                  className="relative overflow-hidden h-64 w-full flex flex-col touch-manipulation"
+                  onTouchStart={(e) => handleTouchStart(e)}
+                  onTouchMove={(e) => handleTouchMove(e)}
+                  onTouchEnd={() => handleTouchEnd()}
+                  onMouseDown={(e) => handleMouseDown(e)}
+                  onMouseMove={(e) => handleMouseMove(e)}
+                  onMouseUp={() => handleMouseUp()}
+                  onMouseLeave={() => handleMouseUp()}
+                >
+                  {/* İlerleme göstergesi - sadece zamanlayıcı çalışırken */}
+                  {isRunning && (
+                    <div 
+                      className="absolute bottom-0 left-0 h-1 bg-green-500 z-10 transition-all"
+                      style={{ 
+                        width: `${progress}%`,
+                      }}
+                    ></div>
                   )}
                   
-                  <div className="text-sm mt-2 text-gray-600 font-medium">
+                  {/* Seçim göstergesi - ortada sabit bir satır */}
+                  <div className="absolute left-0 right-0 top-1/2 transform -translate-y-1/2 border-2 border-amber-500 z-10"></div>
+                  
+                  {/* Dakika değerleri listesi - kaydırılabilir */}
+                  <div 
+                    className="absolute inset-0 flex flex-col items-center justify-center transition-transform"
+                    style={{ 
+                      transform: isRunning 
+                        ? 'translateY(0)' 
+                        : `translateY(${(25 - selectedMinutes) * 40}px)` 
+                    }}
+                  >
+                    {/* Dakika değerleri - 5'ten 180'e */}
+                    {Array.from({ length: 36 }, (_, i) => 5 * (i + 1)).map((minutes) => (
+                      <div 
+                        key={minutes}
+                        className={`flex items-center justify-center h-10 mb-2 transition-all ${
+                          (isRunning ? timerDuration/60 : selectedMinutes) === minutes 
+                            ? 'text-4xl font-bold text-gray-800' 
+                            : Math.abs((isRunning ? timerDuration/60 : selectedMinutes) - minutes) <= 2
+                              ? 'text-2xl font-medium text-gray-600'
+                              : 'text-lg text-gray-400'
+                        }`}
+                      >
+                        {minutes}:00
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Mevcut zaman - zamanlayıcı çalışıyorsa */}
+                  {isRunning && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-amber-50 bg-opacity-80 z-20">
+                      <div className="text-5xl font-bold text-gray-800">
+                        {formatTime(timeRemaining)}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Zamanlayıcı durumu */}
+                  <div className="absolute bottom-2 left-0 right-0 text-center text-sm font-medium text-gray-600">
                     {isRunning 
-                      ? (isBreak ? "Mola" : "İnşa Ediliyor") 
-                      : "Dakika"}
+                      ? (isBreak ? "Mola Zamanı" : "İnşa Ediliyor") 
+                      : "Dakikayı seçmek için kaydırın"}
                   </div>
                 </div>
-                
-                {/* Dairesel kontrol noktası */}
-                {!isRunning && !isBreak && (
-                  <div 
-                    className="absolute w-8 h-8 md:w-7 md:h-7 bg-lime-500 rounded-full shadow-md transform -translate-x-1/2 -translate-y-1/2 cursor-grab touch-manipulation"
-                    style={{
-                      // Responsive ölçüler için sabit değerler kullan
-                      left: `calc(50% + ${Math.cos(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 100}px)`, 
-                      top: `calc(50% + ${Math.sin(-Math.PI/2 + (timerDuration/60/180) * Math.PI * 2) * 100}px)`,
-                    }}
-                  />
-                )}
               </div>
               
               {!isRunning && !isBreak && (
