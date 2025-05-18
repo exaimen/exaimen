@@ -294,12 +294,9 @@ export default function FocusMode() {
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
   };
   
-  // Global fare bırakma olayı
+  // Global fare bırakma olayı - sürükleme sonlandığında
   const handleGlobalMouseUp = () => {
     if (isDragging) {
-      // Sürükleme modunu kapat
-      setIsDragging(false);
-      
       // Son pozisyonu sabitleme işlemi
       if (lastPosition) {
         // Timerı bul
@@ -307,27 +304,28 @@ export default function FocusMode() {
         if (timerEl && timerEl instanceof HTMLElement) {
           const rect = timerEl.getBoundingClientRect();
           
-          // Son geçerli pozisyonu kullanarak son kez güncelle
-          // Bu sayede fareyi nerede bıraktıysak orada kalır
+          // Bıraktığımız son konumda kalsın diye son kez güncelleme
           updateTimerFromMousePosition(lastPosition.x, lastPosition.y, rect);
-        }
-        
-        // 180 dakikaya yakınsa 180'de sabitlenir
-        if (customDuration > 160) {
-          setCustomDuration(180);
-        } 
-        // 5 dakikaya yakınsa 5'te sabitlenir
-        else if (customDuration < 20) {
-          setCustomDuration(5);
+          
+          // 180 dakikaya yakınsa 180'de sabitlenir
+          if (customDuration > 160) {
+            setCustomDuration(180);
+          } 
+          // 5 dakikaya yakınsa 5'te sabitlenir
+          else if (customDuration < 20) {
+            setCustomDuration(5);
+          }
         }
       }
       
-      // Son pozisyonu temizle
-      // setLastPosition(null);
-      
-      // Global olay dinleyicilerini kaldır
+      // Olay dinleyicilerini kaldır
       document.removeEventListener("mousemove", handleGlobalMouseMove);
       document.removeEventListener("mouseup", handleGlobalMouseUp);
+      
+      // Sürükleme modunu en son kapat - çok önemli
+      // Bu sayede diğer tüm hesaplamalar ve konum sabitlemeleri 
+      // sürükleme modundayken yapılır
+      setIsDragging(false);
     }
   };
   
@@ -621,13 +619,20 @@ export default function FocusMode() {
                       <div 
                         className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
                         onClick={(e) => {
-                          // Tüm tıklamaları engelle
+                          // Daire üzerine tıklama olaylarını tamamen engelle
                           e.preventDefault();
                           e.stopPropagation();
+                          return false;
                         }}
                         onMouseMove={(e) => {
                           // Sadece aktif sürükleme sırasında hareket izle
                           if (isDragging) handleTimerDrag(e);
+                        }}
+                        onPointerDown={(e) => {
+                          // Daire üzerine pointer olaylarını da engelle
+                          e.preventDefault();
+                          e.stopPropagation();
+                          return false;
                         }}
                       >
                         {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çember çerçeve */}
@@ -733,9 +738,14 @@ export default function FocusMode() {
                                 style={{
                                   filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
                                   cursor: 'grab',
-                                  pointerEvents: 'auto' /* Tutacağın tıklanabilir olması sağlanıyor */
+                                  pointerEvents: 'auto' /* SADECE tutacak düğmesi tıklanabilir */
                                 }}
-                                onMouseDown={handleTimerHandleMouseDown}
+                                onPointerDown={(e) => {
+                                  // Sadece bu düğmeye tıklanınca hareket başlat
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                  handleTimerHandleMouseDown(e);
+                                }}
                               />
                             </svg>
                           </div>
