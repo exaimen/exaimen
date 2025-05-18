@@ -596,20 +596,36 @@ export default function FocusMode() {
                           <p className="text-sm text-muted-foreground">dakika</p>
                         </div>
                         
-                        {/* Tutacak - SADECE bu element etkileşimli - dairenin çevresinde hareket eder */}
-                        <div 
-                          className="absolute w-8 h-8 bg-lime-500 rounded-full shadow-md cursor-grab z-10"
-                          style={{
-                            // Daire çevresinde konumlandırma
-                            // 60px radius ile daire kenarında tam konumlandırma (64px = div size/2)
-                            transform: 'translate(-50%, -50%)',
-                            // clockwiseAngle saat 12 pozisyonundan başlar (= 0)
-                            left: `${32 + Math.cos(clockwiseAngle) * 32}px`,
-                            top: `${32 + Math.sin(clockwiseAngle) * 32}px`,
-                            pointerEvents: 'auto' // SADECE tutacak etkileşimli
-                          }}
-                          onMouseDown={handleTimerHandleMouseDown}
-                        ></div>
+                        {/* İlerleme halkasının kenarında dönen tutacak - SADECE bu element etkileşimli */}
+                        <svg 
+                          className="absolute inset-0 w-full h-full" 
+                          style={{ pointerEvents: 'none' }}
+                        >
+                          {/* Tutacak - dairenin kenarında tam olarak konumlandırılmış ve sabitlenmiş */}
+                          <circle 
+                            cx="32" 
+                            cy="32" 
+                            r="32" 
+                            fill="none" 
+                            stroke="transparent" 
+                            strokeWidth="1"
+                          />
+                          {/* Yeşil tutacak - döndürülebilir */}
+                          <circle 
+                            cx={32 + Math.cos(clockwiseAngle) * 32} 
+                            cy={32 + Math.sin(clockwiseAngle) * 32} 
+                            r="4"
+                            fill="#84cc16" 
+                            stroke="#84cc16"
+                            strokeWidth="8"
+                            style={{ 
+                              cursor: 'grab',
+                              pointerEvents: 'auto',
+                              filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25))'
+                            }}
+                            onMouseDown={handleTimerHandleMouseDown}
+                          />
+                        </svg>
                       </div>
                       
                       {/* Durum bildirimi */}
