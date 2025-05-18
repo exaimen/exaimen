@@ -569,6 +569,17 @@ export default function FocusMode() {
                       >
                         {/* SVG ile tam profesyonel zamanlayıcı */}
                         <svg className="w-full h-full" viewBox="0 0 100 100">
+                          {/* Renkli zaman göstergesi - arka plan için - ayarlanabilir çizgiler */}
+                          <defs>
+                            <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#38bdf8" />
+                              <stop offset="25%" stopColor="#818cf8" />
+                              <stop offset="50%" stopColor="#c084fc" />
+                              <stop offset="75%" stopColor="#e879f9" />
+                              <stop offset="100%" stopColor="#f472b6" />
+                            </linearGradient>
+                          </defs>
+                          
                           {/* Dış çemberi çiz - sabit çerçeve */}
                           <circle 
                             cx="50" 
@@ -578,6 +589,28 @@ export default function FocusMode() {
                             stroke="#E6EE9C" 
                             strokeWidth="3"
                           />
+
+                          {/* Zaman işaretleri - her 15 dakika için */}
+                          {[...Array(12)].map((_, i) => {
+                            const angle = (i * 30) * (Math.PI / 180);
+                            const x1 = 50 + 45 * Math.cos(angle);
+                            const y1 = 50 + 45 * Math.sin(angle);
+                            const x2 = 50 + 40 * Math.cos(angle);
+                            const y2 = 50 + 40 * Math.sin(angle);
+                            
+                            return (
+                              <line 
+                                key={i}
+                                x1={x1}
+                                y1={y1}
+                                x2={x2}
+                                y2={y2}
+                                stroke={i === 0 ? "#22c55e" : "#94a3b8"}
+                                strokeWidth={i % 3 === 0 ? "2" : "1"}
+                                opacity={i % 3 === 0 ? "1" : "0.6"}
+                              />
+                            );
+                          })}
                           
                           {/* İlerleme halkası - saat 12 pozisyonundan başlar (rotate -90 ile) */}
                           {isTimerActive && (
@@ -586,11 +619,12 @@ export default function FocusMode() {
                               cy="50"
                               r="45"
                               fill="none"
-                              stroke="#84CC16" 
-                              strokeWidth="4"
+                              stroke="url(#timerGradient)" 
+                              strokeWidth="5"
                               strokeDasharray={`${(timerSeconds / selectedDuration) * 2 * Math.PI * 45} ${2 * Math.PI * 45}`}
                               strokeLinecap="round"
                               transform="rotate(-90, 50, 50)" // Saat 12 pozisyonundan başlat
+                              style={{ transition: "stroke-dasharray 0.3s linear" }}
                             />
                           )}
                           
@@ -602,18 +636,19 @@ export default function FocusMode() {
                             fill="white" 
                           />
                           
-                          {/* Yeşil tutacak - dairenin tam kenarına sabitlenmiş */}
+                          {/* Renkli tutacak - dairenin tam kenarına sabitlenmiş */}
                           <circle 
                             cx={50 + Math.cos(clockwiseAngle) * 45} 
                             cy={50 + Math.sin(clockwiseAngle) * 45} 
-                            r="6"
-                            fill="#84CC16" 
+                            r="7"
+                            fill={isTimerActive ? "url(#timerGradient)" : "#84CC16"}
                             stroke="white"
-                            strokeWidth="2"
+                            strokeWidth="2.5"
                             style={{ 
                               cursor: 'grab',
                               pointerEvents: 'auto', // Sadece tutacağa tıklanabilir
-                              filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25))'
+                              filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3))',
+                              transition: "fill 0.5s ease"
                             }}
                             onMouseDown={handleTimerHandleMouseDown}
                           />
