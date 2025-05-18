@@ -121,55 +121,54 @@ export default function FocusMode() {
     // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
     
-    // Daha optimum ve pürüssüz kontrol sistemi
+    // SAAT 12 POZİSYONU REFERANS NOKTASI OLACAK ŞEKİLDE YENİDEN DÜZENLENDİ
     
-    // Açıyı dakikaya dönüştür (0-360 derece -> 5-180 dakika)
-    // Referans noktası: Saat 12 pozisyonu -90 derece (-π/2 veya 3π/2)
-    // 0 derece açı = 48.75 dakika
-    // 90 derece açı = 92.5 dakika
-    // 180 derece açı = 136.25 dakika
-    // 270 derece açı = 180 dakika (max)
-    // -90 derece açı = 5 dakika (min)
+    // Normalize edilmiş açı - 0-360 derece çevrimi - saat 12 (270 derece) tam BAŞLANGIÇ noktası
+    // Saat 12'de = 0 radyan = 270 derece başlangıç (burada 3π/2)
+    // Saat 3'te = π/2 radyan = 0 derece (0 veya 2π)  
+    // Saat 6'da = π radyan = 90 derece (π/2)
+    // Saat 9'da = 3π/2 radyan = 180 derece (π)
     
-    // Normalize edilmiş açı - 0-360 derece çevrimi - saat 12 (270 derece) referans noktası
-    const normalizedAngle = (angle + 2 * Math.PI) % (2 * Math.PI);
+    // Açıyı saat 12 başlangıç noktasına göre yeniden hesapla
+    const clockwiseAngle = (angle - (3 * Math.PI/2) + 2 * Math.PI) % (2 * Math.PI);
     
-    // Hedef dakika - açıya göre hesaplanan süre
+    // 0-360 derece aralığını 5-180 dakika aralığına dönüştür
+    // Saat 12 (0 derece) = 5 dakika  
+    // Saat 6 (180 derece) = 180 dakika
+    // Doğrusal interpolasyon
+    
+    // Hedef dakika - 5-180 dakika aralığında
     let targetMinutes = 5;
     
-    // Açı 90 derece (saat 6) civarında mı?
-    const isNear90Degrees = Math.abs(normalizedAngle - Math.PI/2) < 0.1;
+    // Şimdi açı 0-π arasındaysa (saat 12'den saat 6'ya kadar)
+    if (clockwiseAngle <= Math.PI) {
+      // 0-π arası, 5-180 dakikaya doğrusal dönüşüm
+      const ratio = clockwiseAngle / Math.PI;
+      targetMinutes = 5 + (ratio * 175); // 5 dakika + oran * (180-5)
+    } 
+    // Şimdi açı π-2π arasındaysa (saat 6'dan saat 12'ye kadar)
+    else {
+      // π-2π arası, 180-5 dakikaya doğrusal dönüşüm
+      const ratio = (clockwiseAngle - Math.PI) / Math.PI;
+      targetMinutes = 180 - (ratio * 175); // 180 dakika - oran * (180-5)
+    }
     
-    // Açı 270 derece (saat 12) civarında mı?
-    const isNear270Degrees = Math.abs(normalizedAngle - 3 * Math.PI/2) < 0.1;
+    // Dakika değerini tam olarak 5-180 aralığında tut
+    targetMinutes = Math.max(5, Math.min(180, Math.round(targetMinutes)));
     
-    // Mıknatıs etkisini kaldıralım - keskin değişiklikler yapmasın
-    // Böylece 12 ve 6 pozisyonlarında atlama olmayacak
-    // Doğrusal ilerleme olacak
-    
-    // Normal hareket aralığı - doğrusal interpolasyon - artık mıknatıs etkisi yok
-    if (normalizedAngle > 0.5 * Math.PI && normalizedAngle < 1.5 * Math.PI) {
-      // 90-270 derece arası (saat 6-12, alt yarım daire)
-      // 90 derece = 180 dakika, 270 derece = 5 dakika
-      // Ters orantılı (açı arttıkça dakika düşüyor)
-      const ratio = (normalizedAngle - 0.5 * Math.PI) / Math.PI;
-      targetMinutes = 180 - (ratio * 175);
-    } else {
-      // 270-360 ve 0-90 derece arası işlendi, buraya düşmemeli
+    // Saat 12 pozisyonundaki sınırlar için özel ayırıcı
+    // Saat 12'de tam sınır geçişi ayırıcı
+    const nearTopPosition = clockwiseAngle < 0.1 || clockwiseAngle > (2 * Math.PI - 0.1);
+    if (nearTopPosition) {
+      // Saat 12 pozisyonunda dakikayı 5'e sabitle
       targetMinutes = 5;
     }
     
-    // Dakika değerini doğru aralığa sınırla
-    targetMinutes = Math.max(5, Math.min(180, Math.round(targetMinutes)));
-    
-    // Tutarlılık kontrolü - ani değişimleri önle
-    if (Math.abs(targetMinutes - customDuration) > 50 && isDragging) {
-      // Önceki değere yakın tut - ani sıçramayı engelle
-      if (customDuration > 90) {
-        targetMinutes = 180; // üst limite yakınsa
-      } else {
-        targetMinutes = 5; // alt limite yakınsa
-      }
+    // Saat 6 pozisyonunda sınır kontrol
+    const nearBottomPosition = Math.abs(clockwiseAngle - Math.PI) < 0.1;
+    if (nearBottomPosition) {
+      // Saat 6 pozisyonunda dakikayı 180'e sabitle
+      targetMinutes = 180;
     }
     
     // Her durumda dakikayı güncelle - gerçek zamanlı etkileşim için
@@ -598,8 +597,9 @@ export default function FocusMode() {
                             // Hesaplanan açıya göre dairesel konumlandırma
                             // Saat 12 pozisyonunu -90 derece (3pi/2) olarak kabul ediyoruz
                             transform: 'translate(-50%, -50%)',
-                            left: `${32 + Math.cos(totalRotation) * 30}px`,
-                            top: `${32 + Math.sin(totalRotation) * 30}px`,
+                            // DAİRENİN KENARINDAKİ DOĞRU KONUMU: r=radius, cx=center x, cy=center y
+                            left: `${32 + Math.cos(totalRotation) * 32}px`,
+                            top: `${32 + Math.sin(totalRotation) * 32}px`,
                             pointerEvents: 'auto' // SADECE tutacak etkileşimli
                           }}
                           onMouseDown={handleTimerHandleMouseDown}
