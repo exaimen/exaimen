@@ -712,7 +712,7 @@ export default function FocusMode() {
                                  e.stopPropagation();
                                }}>
                             <svg className="w-full h-full" viewBox="0 0 100 100" pointerEvents="none">
-                              {/* Ana ilerleme halkası - önce çiz - tıklama olaylarına tepki vermez */}
+                              {/* Ana ilerleme halkası - aktif yeşil halka - tıklama olaylarına tepki vermez */}
                               <circle
                                 cx="50"
                                 cy="50"
@@ -724,7 +724,10 @@ export default function FocusMode() {
                                 strokeDashoffset="0"
                                 strokeLinecap="butt"
                                 transform="rotate(-90, 50, 50)"
-                                pointerEvents="none"
+                                style={{
+                                  pointerEvents: 'none',
+                                  transition: isDragging ? 'none' : 'stroke-dasharray 0.1s ease-out'
+                                }}
                               />
                               
                               {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde */}
@@ -737,8 +740,9 @@ export default function FocusMode() {
                                 strokeWidth="2"
                                 style={{
                                   filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
-                                  cursor: 'grab',
-                                  pointerEvents: 'auto' /* SADECE tutacak düğmesi tıklanabilir */
+                                  cursor: isDragging ? 'grabbing' : 'grab',
+                                  pointerEvents: 'auto', /* SADECE tutacak düğmesi tıklanabilir */
+                                  transition: isDragging ? 'none' : 'cx 0.1s ease-out, cy 0.1s ease-out'
                                 }}
                                 onPointerDown={(e) => {
                                   // Sadece bu düğmeye tıklanınca hareket başlat
