@@ -263,11 +263,23 @@ export default function FocusMode() {
   
   // Global fare bırakma olayı
   const handleGlobalMouseUp = () => {
-    setIsDragging(false);
+    if (isDragging) {
+      setIsDragging(false);
     
-    // Global olay dinleyicilerini kaldır
-    document.removeEventListener("mousemove", handleGlobalMouseMove);
-    document.removeEventListener("mouseup", handleGlobalMouseUp);
+      // Fare bırakıldığında son pozisyonu sabitleme
+      // 180 dakikaya yakınsa 180'de sabitlenir
+      if (customDuration > 160) {
+        setCustomDuration(180);
+      } 
+      // 5 dakikaya yakınsa 5'te sabitlenir
+      else if (customDuration < 20) {
+        setCustomDuration(5);
+      }
+      
+      // Global olay dinleyicilerini kaldır
+      document.removeEventListener("mousemove", handleGlobalMouseMove);
+      document.removeEventListener("mouseup", handleGlobalMouseUp);
+    }
   };
   
   // Bileşen temizlendiğinde global olay dinleyicilerini kaldır
