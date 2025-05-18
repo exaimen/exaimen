@@ -94,80 +94,69 @@ export default function FocusMode() {
     // Açıyı normalize et (0-2π)
     if (angle < 0) angle += 2 * Math.PI;
     
-    // Görünmez bariyer sistemi - saat 12 ve saat 6 pozisyonlarında özel kontrol noktaları
-
-    // 1. TAM KONTROL NOKTASI: Saat 12 konumunda (5 dakika noktası)
-    // Açısal pozisyon: -π/2 veya 3π/2 (270 derece), x≈0, y<0 (üst merkez)
-    // Tam saat 12 hizasında sabit bir kontrol noktası oluştur
-    // Bu nokta geçildiğinde zorla 5 dakikaya ayarla ve sola geçmeyi engelle
-    const is12OclockPosition = (Math.abs(dx) < 15 && dy < -10);
+    // Daha optimum ve pürüssüz kontrol sistemi
     
-    // 2. TAM KONTROL NOKTASI: Saat 6 konumunda (180 dakika noktası)
-    // Açısal pozisyon: π/2 (90 derece), x≈0, y>0 (alt merkez)
-    // Tam saat 6 hizasında sabit bir kontrol noktası oluştur
-    // Bu nokta geçildiğinde zorla 180 dakikaya ayarla ve sağa geçmeyi engelle
-    const is6OclockPosition = (Math.abs(dx) < 15 && dy > 10);
-
-    // 3. SOL BÖLGE KONTROLÜ - 5 dakika altına inme kontrolü
-    // Saat 9-12 arası sol üst kadran - Açısal pozisyon: 3π/4 - 3π/2 (135-270 derece)
-    // Bu bölgedeyken 5 dakikadan aşağıya inmeyi engelle
-    const isLeftUpperQuadrant = (dx < 0 && dy < 0);
+    // Açıyı dakikaya dönüştür (0-360 derece -> 5-180 dakika)
+    // Referans noktası: Saat 12 pozisyonu -90 derece (-π/2 veya 3π/2)
+    // 0 derece açı = 48.75 dakika
+    // 90 derece açı = 92.5 dakika
+    // 180 derece açı = 136.25 dakika
+    // 270 derece açı = 180 dakika (max)
+    // -90 derece açı = 5 dakika (min)
     
-    // 4. SAĞ BÖLGE KONTROLÜ - 180 dakika üstüne çıkma kontrolü
-    // Saat 3-6 arası sağ alt kadran - Açısal pozisyon: π/4 - π/2 (45-90 derece)
-    const isRightLowerQuadrant = (dx > 0 && dy > 0);
-
-    // 5. SIÇRAMANİN TEHLİKELİ BÖLGE KONTROLÜ
-    // 180->5 ve 5->180 arasındaki ani geçişleri engelle
-    // Bu, tam kadranlar arası geçiş yapıldığında tetiklenir
-    const isDangerousJump = Math.abs(angle - lastAngle) > Math.PI;
-
-    // KONTROL MEKANİZMASI UYGULAMASI:
+    // Normalize edilmiş açı - 0-360 derece çevrimi - saat 12 (270 derece) referans noktası
+    const normalizedAngle = (angle + 2 * Math.PI) % (2 * Math.PI);
     
-    // KURAL 1: Saat 12 (5 dakika) konumunda sabitleme ve aşırı sola geçişi engelleme
-    if (is12OclockPosition) {
-      // 12 konumunda sabit tut - bu gizli bir çekme alanı gibi davranır
-      angle = 3 * Math.PI / 2; // 270 derece - kesin saat 12 konumu
-      setCustomDuration(5); // 5 dakika sabit
-      
-      // NOT: Bu pozisyondayken, kullanıcı sola doğru hareket ettiğinde,
-      // bu çekme alanı onu sabit tutacak ve 5 dakikadan aşağı inmeyi engelleyecek
+    // Hedef dakika - açıya göre hesaplanan süre
+    let targetMinutes = 5;
+    
+    // Açı 90 derece (saat 6) civarında mı?
+    const isNear90Degrees = Math.abs(normalizedAngle - Math.PI/2) < 0.1;
+    
+    // Açı 270 derece (saat 12) civarında mı?
+    const isNear270Degrees = Math.abs(normalizedAngle - 3 * Math.PI/2) < 0.1;
+    
+    // Tam saat 12 pozisyonu kontrolü (5 dakika) - daha yumuşak geçiş için
+    if (isNear270Degrees || normalizedAngle > 1.5 * Math.PI && normalizedAngle <= 2 * Math.PI) {
+      // 270-360 derece arası (saat 9-12) - minimum değere yaklaşıyor
+      targetMinutes = 5; // minimum süre
     }
-    
-    // KURAL 2: Saat 6 (180 dakika) konumunda sabitleme ve aşırı sağa geçişi engelleme
-    if (is6OclockPosition) {
-      // Saat 6 konumunda sabit tut - bu da gizli bir çekme alanı
-      angle = Math.PI / 2; // 90 derece - kesin saat 6 konumu
-      setCustomDuration(180); // 180 dakika sabit
-      
-      // NOT: Bu pozisyondayken, kullanıcı sağa doğru hareket ettiğinde,
-      // bu çekme alanı onu sabit tutacak ve 180 dakikadan yukarı çıkmayı engelleyecek
+    // Tam saat 6 pozisyonu kontrolü (180 dakika) - daha yumuşak geçiş için
+    else if (isNear90Degrees || (normalizedAngle >= 0 && normalizedAngle < 0.5 * Math.PI)) {
+      // 0-90 derece arası (saat 3-6) - maksimum değere yaklaşıyor
+      targetMinutes = 180; // maksimum süre
     }
-    
-    // KURAL 3: Sol üst bölgede 5 dakikadan aşağı inmeyi engelle
-    if (isLeftUpperQuadrant && customDuration <= 5) {
-      // 5 dakikada sabitle
-      setCustomDuration(5);
-    }
-    
-    // KURAL 4: Sağ alt bölgede 180 dakikadan yukarı çıkmayı engelle
-    if (isRightLowerQuadrant && customDuration >= 180) {
-      // 180 dakikada sabitle
-      setCustomDuration(180);
-    }
-    
-    // KURAL 5: Tehlikeli ani sıçramaları engelle (180->5 veya 5->180 geçişleri)
-    if (isDangerousJump) {
-      // Sıçrama yönüne göre uygun sabit değere ayarla
-      if (customDuration > 90) {
-        // Yüksek değerden ani düşüş varsa 180'de tut
-        angle = Math.PI / 2; // 90 derece - saat 6 konumu
-        setCustomDuration(180);
+    // Normal hareket aralığı - doğrusal interpolasyon
+    else {
+      // Açıya göre dakika hesapla - yumuşak geçişli
+      if (normalizedAngle > 0.5 * Math.PI && normalizedAngle < 1.5 * Math.PI) {
+        // 90-270 derece arası (saat 6-12, alt yarım daire)
+        // 90 derece = 180 dakika, 270 derece = 5 dakika
+        // Ters orantılı (açı arttıkça dakika düşüyor)
+        const ratio = (normalizedAngle - 0.5 * Math.PI) / Math.PI;
+        targetMinutes = 180 - (ratio * 175);
       } else {
-        // Düşük değerden ani yükseliş varsa 5'te tut
-        angle = 3 * Math.PI / 2; // 270 derece - saat 12 konumu
-        setCustomDuration(5);
+        // 270-360 ve 0-90 derece arası işlendi, buraya düşmemeli
+        targetMinutes = 5;
       }
+    }
+    
+    // Dakika değerini doğru aralığa sınırla
+    targetMinutes = Math.max(5, Math.min(180, Math.round(targetMinutes)));
+    
+    // Tutarlılık kontrolü - ani değişimleri önle
+    if (Math.abs(targetMinutes - customDuration) > 50 && isDragging) {
+      // Önceki değere yakın tut - ani sıçramayı engelle
+      if (customDuration > 90) {
+        targetMinutes = 180; // üst limite yakınsa
+      } else {
+        targetMinutes = 5; // alt limite yakınsa
+      }
+    }
+    
+    // Dakikayı güncelle (takılmayı önlemek için sadece gerçekten değişmişse)
+    if (targetMinutes !== customDuration) {
+      setCustomDuration(targetMinutes);
     }
     
     // Son açıyı kaydet
@@ -671,7 +660,8 @@ export default function FocusMode() {
                                 strokeWidth="2"
                                 style={{
                                   filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
-                                  cursor: 'grab'
+                                  cursor: 'grab',
+                                  transition: 'cx 0.05s ease-out, cy 0.05s ease-out'
                                 }}
                                 onMouseDown={(e) => handleTimerHandleMouseDown(e as any)}
                               />
