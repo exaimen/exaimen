@@ -155,14 +155,43 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     // Açıyı 0-360 derece aralığına dönüştür
     if (angle < 0) angle += 2 * Math.PI;
     
+    // 12 pozisyonunda kilit alanı (saat 11:45-12:15 arası)
+    // Yukarıdaki 0 açısının çevresinde küçük bir kilit alanı tanımla
+    // Yaklaşık -15° ile +15° arası (0.08π ile -0.08π arası radyan)
+    const lockAngleStart = -0.08 * Math.PI;
+    const lockAngleEnd = 0.08 * Math.PI;
+    
     // Açıyı 0-1 aralığına normalize et (0 = üst, 0.25 = sağ, 0.5 = alt, 0.75 = sol)
     const normalizedAngle = angle / (2 * Math.PI);
     
-    // Açıyı 5-180 dakika aralığına dönüştür
-    const minutes = Math.round(5 + normalizedAngle * 175);
+    // Kilit alanında ise işlem yapma
+    if ((angle >= 0 && angle <= lockAngleEnd) || (angle >= (2 * Math.PI + lockAngleStart) && angle <= 2 * Math.PI)) {
+      return;
+    }
     
-    // Süreyi güncelle
-    handleDurationChange([minutes]);
+    // Saat yönünde açıya göre dakika hesapla
+    let minutes;
+    
+    // Sol taraf (saat 9-12 arası) - 5 dakika minimum sınır
+    if (angle > Math.PI * 1.5 && angle < 2 * Math.PI + lockAngleStart) {
+      // Sol taraf sınırı - 5 dakika minimum
+      minutes = Math.max(5, Math.round(5 + ((angle - Math.PI * 1.5) / (0.5 * Math.PI - lockAngleStart)) * 85));
+    } 
+    // Sağ taraf (saat 12-3 arası) - 180 dakika maksimum sınır
+    else if (angle > lockAngleEnd && angle < Math.PI * 0.5) {
+      // Sağ taraf sınırı - 180 dakika maksimum
+      minutes = Math.min(180, Math.round(90 + ((angle - lockAngleEnd) / (0.5 * Math.PI - lockAngleEnd)) * 90));
+    }
+    // Alt yarım daire (saat 3-9 arası)
+    else {
+      // Alt tarafta açıya göre 5-180 dakika arasında değer hesapla
+      minutes = Math.round(90 - 85 * Math.cos(angle - Math.PI * 0.5));
+    }
+    
+    // Süreyi güncelle (geçerli bir değer olduğundan emin ol)
+    if (minutes >= 5 && minutes <= 180) {
+      handleDurationChange([minutes]);
+    }
   };
 
   // Calculate progress percentage
@@ -236,7 +265,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
 
   return (
     <div className="w-full max-w-2xl">
-      <Card className="mb-4">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span className="flex items-center">
@@ -259,7 +288,7 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="flex flex-col items-center">
               <div 
-                className="relative flex items-center justify-center w-64 h-64 mb-4 cursor-pointer"
+                className="relative flex items-center justify-center w-64 h-64 cursor-pointer"
                 onClick={!isRunning && !isBreak ? handleCircularDrag : undefined}
                 onMouseMove={!isRunning && !isBreak ? handleCircularDrag : undefined}
               >
@@ -278,6 +307,15 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
                     "--muted": "transparent"
                   } as React.CSSProperties}
                 />
+                
+                {/* 12 saatte kilit eklentisi - küçük bir ayırıcı kısım */}
+                <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3 h-8 bg-gray-700 rounded-sm z-10"></div>
+                
+                {/* 5 dakika sınır göstergesi - sol tarafta */}
+                <div className="absolute top-1/2 left-0 transform -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-red-500 rounded-full z-10"></div>
+                
+                {/* 180 dakika sınır göstergesi - sağ tarafta */}
+                <div className="absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-red-500 rounded-full z-10"></div>
                 
                 {/* Odak merkezi - düz renk arka plan */}
                 <div className="absolute inset-8 rounded-full bg-amber-50 flex flex-col items-center justify-center shadow-sm">
