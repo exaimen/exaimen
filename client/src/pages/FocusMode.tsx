@@ -291,7 +291,13 @@ export default function FocusMode() {
     
     // Doğrudan güncelle - basitleştirilmiş yaklaşım
     const rect = timerEl.getBoundingClientRect();
+    
+    // Anlık güncelleme - sürekli günceller
     updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+    
+    // Dakika değerini hemen uygula - REAL-TIME güncelleme
+    const dakika = customDuration;
+    setSelectedDuration(dakika * 60);
   };
   
   // Global fare bırakma olayı - sürükleme sonlandığında
@@ -712,7 +718,7 @@ export default function FocusMode() {
                                  e.stopPropagation();
                                }}>
                             <svg className="w-full h-full" viewBox="0 0 100 100" pointerEvents="none">
-                              {/* Ana ilerleme halkası - aktif yeşil halka - tıklama olaylarına tepki vermez */}
+                              {/* Ana ilerleme halkası - aktif yeşil halka - GERÇEK ZAMALI GÜNCELLEME */}
                               <circle
                                 cx="50"
                                 cy="50"
@@ -726,7 +732,7 @@ export default function FocusMode() {
                                 transform="rotate(-90, 50, 50)"
                                 style={{
                                   pointerEvents: 'none',
-                                  transition: isDragging ? 'none' : 'stroke-dasharray 0.1s ease-out'
+                                  transition: isDragging ? 'none' : 'stroke-dasharray 0.15s ease-out'
                                 }}
                               />
                               
