@@ -662,12 +662,15 @@ export default function FocusMode() {
                               if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
                               if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
                               
-                              // Açıyı dakikaya çevir (radyan -> dakika) - Çok akıcı hareket
-                              const minuteChange = Math.round((angleDiff * 180 / Math.PI) / 3) * 5;
-                              if (minuteChange !== 0) {
+                              // Açıyı dakikaya çevir (radyan -> dakika) - Daha kontrollü akıcılık
+                              const minuteChange = Math.round((angleDiff * 180 / Math.PI) / 10) * 5;
+                              // Hareket eşiği - daha az akıcı ancak daha kontrollü
+                              if (Math.abs(angleDiff) > 0.1 && minuteChange !== 0) {
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: touch.clientX, y: touch.clientY });
-                                updateCustomDuration(newMinutes);
+                                setTimeout(() => {
+                                  updateCustomDuration(newMinutes);
+                                }, 50); // Küçük bir gecikme ekle
                               }
                             }
                           }}
@@ -696,12 +699,15 @@ export default function FocusMode() {
                               if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
                               if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
                               
-                              // Açıyı dakikaya çevir (radyan -> dakika) - Çok akıcı hareket
-                              const minuteChange = Math.round((angleDiff * 180 / Math.PI) / 3) * 5;
-                              if (minuteChange !== 0) {
+                              // Açıyı dakikaya çevir (radyan -> dakika) - Daha kontrollü akıcılık
+                              const minuteChange = Math.round((angleDiff * 180 / Math.PI) / 10) * 5;
+                              // Hareket eşiği - daha az akıcı ancak daha kontrollü
+                              if (Math.abs(angleDiff) > 0.1 && minuteChange !== 0) {
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: e.clientX, y: e.clientY });
-                                updateCustomDuration(newMinutes);
+                                setTimeout(() => {
+                                  updateCustomDuration(newMinutes);
+                                }, 50); // Küçük bir gecikme ekle
                               }
                             }
                           }}
@@ -720,7 +726,7 @@ export default function FocusMode() {
                                 strokeWidth="3"
                                 strokeDasharray={`${((customDuration - 5) / 175) * 283} 283`}
                                 strokeDashoffset="0"
-                                className="transition-all duration-500 ease-out"
+                                className="transition-all duration-700 ease-in-out"
                               />
                             </svg>
                           </div>
