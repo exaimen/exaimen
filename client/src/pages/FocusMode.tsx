@@ -631,21 +631,10 @@ export default function FocusMode() {
                       {/* Dairesel zamanlayıcı - Resime uygun tasarım */}
                       <div 
                         className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
-                        onClick={(e) => {
-                          // Daire üzerine tıklama olaylarını tamamen engelle
-                          e.preventDefault();
-                          e.stopPropagation();
-                          return false;
-                        }}
+                        style={{ pointerEvents: 'none' }} // Daire üzerindeki TÜM tıklama olaylarını devre dışı bırak
                         onMouseMove={(e) => {
-                          // Sadece aktif sürükleme sırasında hareket izle
+                          // Sadece aktif sürükleme sırasında hareket izle (tutacak ile başlatıldıysa)
                           if (isDragging) handleTimerDrag(e);
-                        }}
-                        onPointerDown={(e) => {
-                          // Daire üzerine pointer olaylarını da engelle
-                          e.preventDefault();
-                          e.stopPropagation();
-                          return false;
                         }}
                       >
                         {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çember çerçeve */}
@@ -749,7 +738,7 @@ export default function FocusMode() {
                                 style={{
                                   filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
                                   cursor: isDragging ? 'grabbing' : 'grab',
-                                  pointerEvents: 'auto', /* SADECE tutacak düğmesi tıklanabilir */
+                                  pointerEvents: 'auto', /* SADECE tutacak düğmesi tıklanabilir - TÜM diğer tıklamalar engellendi */
                                   transition: 'none' /* Sürükleme sırasında anlık tepki için hiç gecikme olmasın */
                                 }}
                                 onPointerDown={(e) => {
