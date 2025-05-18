@@ -143,20 +143,12 @@ export default function FocusMode() {
     // Açı 270 derece (saat 12) civarında mı?
     const isNear270Degrees = Math.abs(normalizedAngle - 3 * Math.PI/2) < 0.1;
     
-    // Tam saat 12 pozisyonu kontrolü (5 dakika) - daha yumuşak geçiş için
-    if (isNear270Degrees || normalizedAngle > 1.5 * Math.PI && normalizedAngle <= 2 * Math.PI) {
-      // 270-360 derece arası (saat 9-12) - minimum değere yaklaşıyor
-      targetMinutes = 5; // minimum süre
-    }
-    // Tam saat 6 pozisyonu kontrolü (180 dakika) - daha yumuşak geçiş için
-    else if (isNear90Degrees || (normalizedAngle >= 0 && normalizedAngle < 0.5 * Math.PI)) {
-      // 0-90 derece arası (saat 3-6) - maksimum değere yaklaşıyor
-      targetMinutes = 180; // maksimum süre
-    }
+    // Mıknatıs etkisini kaldıralım - keskin değişiklikler yapmasın
+    // Böylece 12 ve 6 pozisyonlarında atlama olmayacak
+    // Doğrusal ilerleme olacak
+    
     // Normal hareket aralığı - doğrusal interpolasyon
-    else {
-      // Açıya göre dakika hesapla - yumuşak geçişli
-      if (normalizedAngle > 0.5 * Math.PI && normalizedAngle < 1.5 * Math.PI) {
+    if (normalizedAngle > 0.5 * Math.PI && normalizedAngle < 1.5 * Math.PI) {
         // 90-270 derece arası (saat 6-12, alt yarım daire)
         // 90 derece = 180 dakika, 270 derece = 5 dakika
         // Ters orantılı (açı arttıkça dakika düşüyor)
@@ -638,10 +630,6 @@ export default function FocusMode() {
                       <div 
                         className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
                         style={{ pointerEvents: 'none' }} // Daire üzerindeki TÜM tıklama olaylarını devre dışı bırak
-                        onMouseMove={(e) => {
-                          // Sadece aktif sürükleme sırasında hareket izle (tutacak ile başlatıldıysa)
-                          if (isDragging) handleTimerDrag(e);
-                        }}
                       >
                         {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çember çerçeve */}
                         <div className="absolute inset-0 rounded-full border-3 border-lime-100"></div>
