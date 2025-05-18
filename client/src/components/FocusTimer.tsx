@@ -136,10 +136,13 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Dokunma olayı pozisyonunu almak için yardımcı fonksiyon
+  // Dokunma olayı pozisyonunu almak için yardımcı fonksiyon - Mobil uyumluluk için geliştirme
   const getTouchPosition = (e: any): {clientX: number, clientY: number} => {
     // Eğer dokunmatik olay ise ve en az bir dokunma varsa
     if (e.touches && e.touches.length > 0) {
+      // Dokunmatik cihazlarda daha iyi çalışması için özel düzenleme
+      e.preventDefault(); // Sayfanın sürüklenmesini engeller
+      e.stopPropagation(); // Olayın üst elementlere ulaşmasını engeller
       return {
         clientX: e.touches[0].clientX,
         clientY: e.touches[0].clientY
@@ -152,8 +155,10 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
     };
   };
 
-  // Hem dokunmatik hem fare için ortak sürükleme işleyicisi
+  // Hem dokunmatik hem fare için ortak sürükleme işleyicisi - Mobil dokunmatik için iyileştirildi
   const handleDragEvent = (e: any) => {
+    // Dokunmatik cihazlarda doğrudan çalışması için
+    e.preventDefault(); // Varsayılan eylemi engelle (kaydırma gibi)
     if (isRunning || isBreak) return; // Zamanı çalışırken veya mola sırasında değiştirmeye izin verme
     
     const pos = getTouchPosition(e);
