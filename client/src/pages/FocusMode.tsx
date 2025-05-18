@@ -97,9 +97,11 @@ export default function FocusMode() {
   // Fare pozisyonundan süreyi güncelle - sadece tek yönde ilerleyecek şekilde
   // Bu fonksiyon SADECE tutacak ile sürükleme başladığında çağrılmalı
   const updateTimerFromMousePosition = (clientX: number, clientY: number, rect: DOMRect) => {
-    // Eğer sürükleme modu aktif değilse, hiçbir şey yapma
-    // Bu, tutacak dışındaki tıklamaları engeller
-    if (!isDragging) return;
+    // ÖNEMLİ: Eğer sürükleme modu aktif değilse, kesinlikle hiçbir şey yapma
+    // Bu, yeşil tutacak haricindeki alanlara tıklandığında halkayı hareket ettirmeyi engeller
+    if (!isDragging) {
+      return;
+    }
     
     // Dairenin merkezi
     const centerX = rect.left + rect.width / 2;
