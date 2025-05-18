@@ -627,130 +627,93 @@ export default function FocusMode() {
                     <div className="text-center">
                       <h3 className="text-xl font-bold mb-4">Odak Zamanlayıcı</h3>
                       
-                      {/* Dairesel zamanlayıcı - Resime uygun tasarım */}
-                      <div 
-                        className="relative mx-auto w-64 h-64 mb-6 timer-dial" 
-                        style={{ pointerEvents: 'none' }} // Daire üzerindeki TÜM tıklama olaylarını devre dışı bırak
-                        onMouseMove={(e) => {
-                          // Sadece aktif sürükleme sırasında hareket izle (tutacak ile başlatıldıysa)
-                          if (isDragging) handleTimerDrag(e);
-                        }}
-                      >
-                        {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çember çerçeve */}
-                        <div className="absolute inset-0 rounded-full border-3 border-lime-100"></div>
-                        
-                        {/* Arka plan daire - açık sarı ton */}
-                        <div className="absolute inset-0.5 rounded-full bg-amber-50"></div>
-                        
-                        {/* Tıklama olaylarını devre dışı bırakıyoruz - sadece görünmez, hiçbir etkileşim yok */}
-                        {/* İçeriğe tıklamayı tamamen devre dışı bırak */}
+                      {/* Kaydırılabilir Saat Seçici */}
+                      <div className="w-full max-w-[500px] mx-auto px-8 py-12 bg-amber-50 rounded-xl shadow-lg mb-6">
+                        {/* Kaydırılabilir Saat Seçici */}
                         <div 
-                          className="absolute inset-0 rounded-full z-30 pointer-events-none" 
-                        ></div>
-                        
-                        {/* İlerleme halkası - SVG circle ile, saat 12'den başlayan */}
-                        {!isTimerActive && !selectionMode && (
-                          <div className="absolute inset-0 overflow-hidden z-10">
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                              <circle
-                                cx="50"
-                                cy="50"
-                                r="47"
-                                fill="none"
-                                stroke="#84cc16"
-                                strokeWidth="6"
-                                strokeDasharray={`${((customDuration - 5) / 175) * 295} 295`}
-                                strokeDashoffset="0"
-                                strokeLinecap="butt"
-                                transform="rotate(-90, 50, 50)"
-                              />
-                            </svg>
+                          className="relative overflow-hidden h-96 w-full flex flex-col touch-manipulation"
+                          onTouchStart={(e) => {
+                            if (isTimerActive) return;
+                            e.preventDefault?.();
+                            const touch = e.touches[0];
+                            if (touch) {
+                              setLastPosition({ x: touch.clientX, y: touch.clientY });
+                              setIsDragging(true);
+                            }
+                          }}
+                          onTouchMove={(e) => {
+                            if (!isDragging || isTimerActive) return;
+                            e.preventDefault?.();
+                            const touch = e.touches[0];
+                            if (touch && lastPosition) {
+                              const deltaY = lastPosition.y - touch.clientY;
+                              if (Math.abs(deltaY) > 20) {
+                                const minuteChange = Math.floor(deltaY / 20) * 5;
+                                const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
+                                setLastPosition({ x: touch.clientX, y: touch.clientY });
+                                updateCustomDuration(newMinutes);
+                              }
+                            }
+                          }}
+                          onTouchEnd={() => setIsDragging(false)}
+                          onMouseDown={(e) => {
+                            if (isTimerActive) return;
+                            setLastPosition({ x: e.clientX, y: e.clientY });
+                            setIsDragging(true);
+                          }}
+                          onMouseMove={(e) => {
+                            if (!isDragging || isTimerActive) return;
+                            if (lastPosition) {
+                              const deltaY = lastPosition.y - e.clientY;
+                              if (Math.abs(deltaY) > 20) {
+                                const minuteChange = Math.floor(deltaY / 20) * 5;
+                                const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
+                                setLastPosition({ x: e.clientX, y: e.clientY });
+                                updateCustomDuration(newMinutes);
+                              }
+                            }
+                          }}
+                          onMouseUp={() => setIsDragging(false)}
+                          onMouseLeave={() => setIsDragging(false)}
+                        >
+                          {/* Seçim göstergesi - ortada sabit bir satır */}
+                          <div className="absolute left-0 right-0 top-1/2 transform -translate-y-1/2 border-2 border-amber-500 z-10"></div>
+                          
+                          {/* Dakika değerleri listesi - kaydırılabilir */}
+                          <div 
+                            className="absolute inset-0 flex flex-col items-center justify-center transition-transform"
+                            style={{ 
+                              transform: isTimerActive 
+                                ? 'translateY(0)' 
+                                : `translateY(${(25 - customDuration) * 60}px)` // 5 dakika = -20 * 60 = -1200px
+                            }}
+                          >
+                            {/* Dakika değerleri - 5'ten 180'e */}
+                            {Array.from({ length: 36 }, (_, i) => 5 * (i + 1)).map((minutes) => (
+                              <div 
+                                key={minutes}
+                                className={`flex items-center justify-center h-16 mb-2 transition-all ${
+                                  (isTimerActive ? Math.floor(timerSeconds / 60) : customDuration) === minutes 
+                                    ? 'text-6xl font-bold text-gray-800' 
+                                    : Math.abs((isTimerActive ? Math.floor(timerSeconds / 60) : customDuration) - minutes) <= 2
+                                      ? 'text-4xl font-medium text-gray-600'
+                                      : 'text-2xl text-gray-400'
+                                }`}
+                              >
+                                {minutes}:00
+                              </div>
+                            ))}
                           </div>
-                        )}
-                        
-                        {/* İç daire - beyaza yakın ton */}
-                        <div className="absolute inset-8 bg-amber-50 rounded-full flex flex-col items-center justify-center shadow-inner">
-                          {/* Süre görüntüleme - büyük sayı */}
-                          <div className="text-6xl font-bold text-gray-800">
-                            {isTimerActive 
-                              ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
-                              : Math.floor(customDuration)}
-                          </div>
-                          <div className="text-sm text-gray-600 mt-2">
-                            {isTimerActive ? "kalan" : "dakika"}
-                          </div>
+                          
+                          {/* Mevcut zaman - zamanlayıcı çalışıyorsa */}
+                          {isTimerActive && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-amber-50 bg-opacity-80 z-20">
+                              <div className="text-6xl font-bold text-gray-800">
+                                {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
+                              </div>
+                            </div>
+                          )}
                         </div>
-                        
-                        {/* Dış çerçeve - açık yeşil kenar - statik ve sabit çerçeve */}
-                        <div className="absolute inset-0 rounded-full border-4 border-lime-200"></div>
-                        
-                        {/* İlerleme halkası - ana dairenin çerçevesine tam yapışık, saat 12'den başlayan */}
-                        {!isTimerActive && !selectionMode && (
-                          <div className="absolute inset-0 overflow-hidden">
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                              <circle
-                                cx="50"
-                                cy="50"
-                                r="48"
-                                fill="none"
-                                stroke="#84cc16"
-                                strokeWidth="4"
-                                strokeDasharray={`${((customDuration - 5) / 175) * 302} 302`}
-                                strokeDashoffset="0"
-                                strokeLinecap="butt"
-                                transform="rotate(-90, 50, 50)"
-                              />
-                            </svg>
-                          </div>
-                        )}
-                        
-                        {/* İlerleme halkası - SVG circle ile, saat 12'den başlayan */}
-                        {!isTimerActive && !selectionMode && (
-                          <div className="absolute inset-0 overflow-visible z-10">
-                            <svg className="w-full h-full" viewBox="0 0 100 100" pointerEvents="none">
-                              {/* Ana ilerleme halkası - aktif yeşil halka - TAM GERÇEK ZAMALI GÜNCELLEME */}
-                              <circle
-                                cx="50"
-                                cy="50"
-                                r="47"
-                                fill="none"
-                                stroke="#84cc16"
-                                strokeWidth="6"
-                                strokeDasharray={`${((customDuration - 5) / 175) * 295} 295`}
-                                strokeDashoffset="0"
-                                strokeLinecap="butt"
-                                transform="rotate(-90, 50, 50)"
-                                style={{
-                                  pointerEvents: 'none',
-                                  transition: 'none', // Hiçbir geçiş efekti olmasın - tam anlık tepki
-                                }}
-                                id="progress-ring" // Referans için ID eklendi
-                              />
-                              
-                              {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde */}
-                              <circle
-                                cx={50 + 47 * Math.cos(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
-                                cy={50 + 47 * Math.sin(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
-                                r="6"
-                                fill="#65a30d"
-                                stroke="white"
-                                strokeWidth="2"
-                                style={{
-                                  filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
-                                  cursor: isDragging ? 'grabbing' : 'grab',
-                                  pointerEvents: 'auto', /* SADECE tutacak düğmesi tıklanabilir - TÜM diğer tıklamalar engellendi */
-                                  transition: 'none' /* Sürükleme sırasında anlık tepki için hiç gecikme olmasın */
-                                }}
-                                onPointerDown={(e) => {
-                                  // Sadece bu düğmeye tıklanınca hareket başlat
-                                  e.stopPropagation();
-                                  e.preventDefault();
-                                  handleTimerHandleMouseDown(e);
-                                }}
-                              />
-                            </svg>
-                          </div>
-                        )}
                       </div>
                       
                       {/* Durum bildirimi */}
