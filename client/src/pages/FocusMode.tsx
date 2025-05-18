@@ -58,14 +58,16 @@ export default function FocusMode() {
   };
   
   // Zamanlayıcı tıklama işlemi - dairesel zamanlayıcıya tıklandığında
+  // Artık tıklamalara tepki vermeyecek, sadece sürükleme ile kontrol edilecek
+  // Bu sürekli dalgalanma sorununu çözecek
   const handleTimerClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Sadece normal (tekli) tıklamalar için işlem yap
-    // Çift tıklama olduğunda bu olayın sonraki faz olan dblclick olayına geçmesini engelle
+    // Tüm tıklama olaylarını engelle - sadece sürükleme işlemleri aktif
     e.preventDefault();
+    e.stopPropagation();
     
-    // Normal işleme devam et - bu tek tıklamalar için bile çağrılır
-    const rect = e.currentTarget.getBoundingClientRect();
-    updateTimerFromMousePosition(e.clientX, e.clientY, rect);
+    // Tıklamalara tepki vermiyoruz, sadece tutacak sürükleme aktif
+    // Bu şekilde tıklama tepkiselliği kapatılmış olacak
+    // Kullanıcı sadece tutacağı kullanarak zamanlayıcıyı ayarlayabilecek
   };
   
   // Fare sürükleme durumu ve başlangıç değerleri
