@@ -627,11 +627,10 @@ export default function FocusMode() {
                     <div className="text-center">
                       <h3 className="text-xl font-bold mb-4">Odak Zamanlayıcı</h3>
                       
-                      {/* Kaydırılabilir Saat Seçici */}
-                      <div className="w-full max-w-[500px] mx-auto px-8 py-12 bg-amber-50 rounded-xl shadow-lg mb-6">
-                        {/* Kaydırılabilir Saat Seçici */}
+                      {/* Kaydırılabilir Saat Seçici - Tamamen Yeniden Tasarlanmış */}
+                      <div className="w-full max-w-[500px] mx-auto py-8 px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-6">
                         <div 
-                          className="relative overflow-hidden h-96 w-full flex flex-col touch-manipulation"
+                          className="relative overflow-hidden h-80 w-full flex flex-col touch-manipulation"
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
                             e.preventDefault?.();
@@ -647,8 +646,8 @@ export default function FocusMode() {
                             const touch = e.touches[0];
                             if (touch && lastPosition) {
                               const deltaY = lastPosition.y - touch.clientY;
-                              if (Math.abs(deltaY) > 20) {
-                                const minuteChange = Math.floor(deltaY / 20) * 5;
+                              if (Math.abs(deltaY) > 10) { // Daha hassas kaydırma
+                                const minuteChange = Math.floor(deltaY / 10) * 5;
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: touch.clientX, y: touch.clientY });
                                 updateCustomDuration(newMinutes);
@@ -665,8 +664,8 @@ export default function FocusMode() {
                             if (!isDragging || isTimerActive) return;
                             if (lastPosition) {
                               const deltaY = lastPosition.y - e.clientY;
-                              if (Math.abs(deltaY) > 20) {
-                                const minuteChange = Math.floor(deltaY / 20) * 5;
+                              if (Math.abs(deltaY) > 10) { // Daha hassas kaydırma
+                                const minuteChange = Math.floor(deltaY / 10) * 5;
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: e.clientX, y: e.clientY });
                                 updateCustomDuration(newMinutes);
@@ -676,41 +675,79 @@ export default function FocusMode() {
                           onMouseUp={() => setIsDragging(false)}
                           onMouseLeave={() => setIsDragging(false)}
                         >
-                          {/* Seçim göstergesi - ortada sabit bir satır */}
-                          <div className="absolute left-0 right-0 top-1/2 transform -translate-y-1/2 border-2 border-amber-500 z-10"></div>
+                          {/* Merkez seçim vurgusu - orta seçimin arkaplanı */}
+                          <div className="pointer-events-none absolute left-0 right-0 top-1/2 transform -translate-y-1/2 h-16 border-t-2 border-b-2 border-amber-500 bg-amber-100 bg-opacity-50 z-10 rounded-lg"></div>
+                          
+                          {/* Seçim okları - tam olarak istenen tasarım */}
+                          <div className="pointer-events-none absolute left-4 right-4 top-1/2 transform -translate-y-1/2 flex justify-between items-center z-20">
+                            <div className="text-amber-500 text-2xl">►</div>
+                            <div className="text-amber-500 text-2xl">◄</div>
+                          </div>
                           
                           {/* Dakika değerleri listesi - kaydırılabilir */}
                           <div 
-                            className="absolute inset-0 flex flex-col items-center justify-center transition-transform"
+                            className="absolute inset-0 flex flex-col items-center justify-center transition-transform ease-out duration-300"
                             style={{ 
                               transform: isTimerActive 
                                 ? 'translateY(0)' 
-                                : `translateY(${(25 - customDuration) * 60}px)` // 5 dakika = -20 * 60 = -1200px
+                                : `translateY(${(25 - customDuration) * 16}px)` // Tam olarak uygun kaydırma miktarı
                             }}
                           >
                             {/* Dakika değerleri - 5'ten 180'e */}
-                            {Array.from({ length: 36 }, (_, i) => 5 * (i + 1)).map((minutes) => (
-                              <div 
-                                key={minutes}
-                                className={`flex items-center justify-center h-16 mb-2 transition-all ${
-                                  (isTimerActive ? Math.floor(timerSeconds / 60) : customDuration) === minutes 
-                                    ? 'text-6xl font-bold text-gray-800' 
-                                    : Math.abs((isTimerActive ? Math.floor(timerSeconds / 60) : customDuration) - minutes) <= 2
-                                      ? 'text-4xl font-medium text-gray-600'
-                                      : 'text-2xl text-gray-400'
-                                }`}
-                              >
-                                {minutes}:00
-                              </div>
-                            ))}
+                            {Array.from({ length: 36 }, (_, i) => 5 * (i + 1)).map((minutes) => {
+                              // Seçili dakika ile arasındaki fark
+                              const diff = Math.abs((isTimerActive ? Math.floor(timerSeconds / 60) : customDuration) - minutes);
+                              
+                              // Görünürlük ve boyut ayarları - tam olarak istenen tasarım
+                              let styles = '';
+                              if (diff === 0) {
+                                // Tam seçili olan (merkez)
+                                styles = 'scale-110 font-bold text-[32px] text-gray-800';
+                              } else if (diff <= 1) {
+                                // Komşu dakikalar (hemen üst ve alt)
+                                styles = 'text-[20px] font-medium text-gray-600 opacity-70';
+                              } else if (diff <= 2) {
+                                // Biraz daha uzak dakikalar
+                                styles = 'text-[18px] font-normal text-gray-500 opacity-50';
+                              } else if (diff <= 4) {
+                                // Daha uzak dakikalar
+                                styles = 'text-[16px] font-normal text-gray-400 opacity-40';
+                              } else {
+                                // Çok uzak dakikalar
+                                styles = 'text-[14px] font-normal text-gray-300 opacity-30';
+                              }
+                              
+                              return (
+                                <div 
+                                  key={minutes}
+                                  className={`flex items-center justify-center h-16 transition-all duration-300 ${styles}`}
+                                >
+                                  {minutes}:00
+                                </div>
+                              );
+                            })}
                           </div>
+                          
+                          {/* Görsel geri bildirim - kaydırma sırasında efekt */}
+                          {isDragging && !isTimerActive && (
+                            <div className="absolute inset-0 pointer-events-none bg-amber-100 bg-opacity-10 z-5"></div>
+                          )}
                           
                           {/* Mevcut zaman - zamanlayıcı çalışıyorsa */}
                           {isTimerActive && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-amber-50 bg-opacity-80 z-20">
-                              <div className="text-6xl font-bold text-gray-800">
-                                {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#F9F9F9] bg-opacity-95 z-20">
+                              <div className="relative">
+                                <div className="absolute -top-8 left-0 right-0 h-1 bg-amber-500 rounded-full overflow-hidden">
+                                  <div 
+                                    className="h-full bg-green-500 transition-all duration-1000 ease-linear" 
+                                    style={{ width: `${(timerSeconds / selectedDuration) * 100}%` }}
+                                  ></div>
+                                </div>
+                                <div className="text-[40px] font-bold text-amber-600 animate-pulse">
+                                  {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
+                                </div>
                               </div>
+                              <div className="text-sm text-gray-500 mt-2">kalan süre</div>
                             </div>
                           )}
                         </div>
