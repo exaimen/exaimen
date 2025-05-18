@@ -11,6 +11,7 @@ import { FocusSession } from "@shared/schema";
 import MobileNavigation from "@/components/MobileNavigation";
 
 export default function FocusMode() {
+  // Tüm kodlar bu işlevin içine yerleştirilmeli
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [selectedDuration, setSelectedDuration] = useState(300); // Varsayılan 5 dakika (5*60 = 300 saniye)
@@ -149,15 +150,14 @@ export default function FocusMode() {
     
     // Normal hareket aralığı - doğrusal interpolasyon
     if (normalizedAngle > 0.5 * Math.PI && normalizedAngle < 1.5 * Math.PI) {
-        // 90-270 derece arası (saat 6-12, alt yarım daire)
-        // 90 derece = 180 dakika, 270 derece = 5 dakika
-        // Ters orantılı (açı arttıkça dakika düşüyor)
-        const ratio = (normalizedAngle - 0.5 * Math.PI) / Math.PI;
-        targetMinutes = 180 - (ratio * 175);
-      } else {
-        // 270-360 ve 0-90 derece arası işlendi, buraya düşmemeli
-        targetMinutes = 5;
-      }
+      // 90-270 derece arası (saat 6-12, alt yarım daire)
+      // 90 derece = 180 dakika, 270 derece = 5 dakika
+      // Ters orantılı (açı arttıkça dakika düşüyor)
+      const ratio = (normalizedAngle - 0.5 * Math.PI) / Math.PI;
+      targetMinutes = 180 - (ratio * 175);
+    } else {
+      // 270-360 ve 0-90 derece arası işlendi, buraya düşmemeli
+      targetMinutes = 5;
     }
     
     // Dakika değerini doğru aralığa sınırla
