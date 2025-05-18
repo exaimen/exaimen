@@ -242,8 +242,14 @@ export default function FocusMode() {
     e.stopPropagation();
     e.preventDefault();
     
+    // Sürükleme durumunu başlat - bu çok önemli
+    setIsDragging(true);
+    
     // Dairenin merkezi
-    const rect = (e.currentTarget.parentNode as HTMLElement).getBoundingClientRect();
+    const timerEl = document.querySelector(".timer-dial");
+    if (!timerEl || !(timerEl instanceof HTMLElement)) return;
+    
+    const rect = timerEl.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     
@@ -261,8 +267,7 @@ export default function FocusMode() {
       y: e.clientY
     });
     
-    // Sürükleme durumunu başlat
-    setIsDragging(true);
+    // Açı başlangıcını kaydet
     setDragStartAngle(startAngle);
     
     // Fare hareketlerini ve bırakma olayını global olarak dinle
@@ -277,6 +282,12 @@ export default function FocusMode() {
     // Zamanlayıcı dairesini bul
     const timerEl = document.querySelector(".timer-dial");
     if (!timerEl || !(timerEl instanceof HTMLElement)) return;
+    
+    // Son fareyi bırakma konumunu güncelle
+    setLastPosition({
+      x: e.clientX,
+      y: e.clientY
+    });
     
     // Doğrudan güncelle - basitleştirilmiş yaklaşım
     const rect = timerEl.getBoundingClientRect();
@@ -626,17 +637,9 @@ export default function FocusMode() {
                         <div className="absolute inset-0.5 rounded-full bg-amber-50"></div>
                         
                         {/* Tıklama olaylarını devre dışı bırakıyoruz - sadece görünmez, hiçbir etkileşim yok */}
+                        {/* İçeriğe tıklamayı tamamen devre dışı bırak */}
                         <div 
-                          className="absolute inset-0 rounded-full z-30" 
-                          onClick={(e) => {
-                            // Tüm tıklamaları engelle
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }}
-                          onMouseMove={(e) => {
-                            // Sadece aktif sürükleme sırasında fareyi takip et
-                            if (isDragging) handleTimerDrag(e);
-                          }}
+                          className="absolute inset-0 rounded-full z-30 pointer-events-none" 
                         ></div>
                         
                         {/* İlerleme halkası - SVG circle ile, saat 12'den başlayan */}
@@ -719,31 +722,20 @@ export default function FocusMode() {
                                 pointerEvents="none"
                               />
                               
-                              {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde - SADECE BU TIKLANABILIR */}
+                              {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde */}
                               <circle
                                 cx={50 + 47 * Math.cos(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
                                 cy={50 + 47 * Math.sin(-Math.PI/2 + ((customDuration - 5) / 175) * 2 * Math.PI)}
-                                r="6" /* Daha kolay tutulabilmesi için hafif büyüttük */
+                                r="6"
                                 fill="#65a30d"
                                 stroke="white"
                                 strokeWidth="2"
                                 style={{
                                   filter: 'drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.3))',
                                   cursor: 'grab',
-                                  transition: 'cx 0.05s ease-out, cy 0.05s ease-out',
-                                  pointerEvents: 'auto' /* SADECE bu element tıklanabilir */
+                                  pointerEvents: 'auto' /* Tutacağın tıklanabilir olması sağlanıyor */
                                 }}
-                                onMouseDown={(e) => {
-                                  // Sadece tutaçtan sürükleme başlatma
-                                  e.stopPropagation(); // Diğer tüm olaylari engelle
-                                  e.preventDefault();
-                                  handleTimerHandleMouseDown(e as any);
-                                }}
-                                onDoubleClick={(e) => {
-                                  // Çift tıklama olayını engelle
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                }}
+                                onMouseDown={handleTimerHandleMouseDown}
                               />
                             </svg>
                           </div>
