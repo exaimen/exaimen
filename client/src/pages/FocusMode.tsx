@@ -722,8 +722,9 @@ export default function FocusMode() {
                                 transform="rotate(-90, 50, 50)"
                                 style={{
                                   pointerEvents: 'none',
-                                  transition: 'none' // Hiçbir geçiş efekti olmasın - tam anlık tepki
+                                  transition: 'none', // Hiçbir geçiş efekti olmasın - tam anlık tepki
                                 }}
+                                id="progress-ring" // Referans için ID eklendi
                               />
                               
                               {/* Tutacak düğmesi - ilerleme halkasının ucunda tam üzerinde */}
