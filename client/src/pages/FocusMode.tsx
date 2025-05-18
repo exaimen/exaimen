@@ -13,8 +13,8 @@ import MobileNavigation from "@/components/MobileNavigation";
 export default function FocusMode() {
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
-  const [selectedDuration, setSelectedDuration] = useState(300); // Varsayılan 5 dakika (5*60 = 300 saniye)
-  const [customDuration, setCustomDuration] = useState(5); // Dakika cinsinden özel süre - 5 dakika ile başla
+  const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 60 dakika (60*60 = 3600 saniye)
+  const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre - 60 dakika ile başla
   const [selectedBuildings, setSelectedBuildings] = useState<{row: number, col: number, type: string}[]>([]);
   const [selectionMode, setSelectionMode] = useState(false); // Bina seçim modu
   const [availableBuildingCount, setAvailableBuildingCount] = useState(1); // Kaç bina seçebilir
@@ -627,15 +627,19 @@ export default function FocusMode() {
                     <div className="text-center">
                       <h3 className="text-xl font-bold mb-4">Odak Zamanlayıcı</h3>
                       
-                      {/* Kaydırılabilir Saat Seçici - Tamamen Yeniden Tasarlanmış */}
+                      {/* Dairesel Saat Seçici */}
                       <div className="w-full max-w-[500px] mx-auto py-8 px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-6">
+                        {/* Dış daire konteyner */}
                         <div 
-                          className="relative overflow-hidden h-80 w-full flex flex-col touch-manipulation"
+                          className="relative w-64 h-64 mx-auto rounded-full bg-gradient-to-br from-amber-50 to-amber-100 shadow-lg border-2 border-amber-200 touch-manipulation"
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
                             e.preventDefault?.();
                             const touch = e.touches[0];
                             if (touch) {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const centerX = rect.left + rect.width / 2;
+                              const centerY = rect.top + rect.height / 2;
                               setLastPosition({ x: touch.clientX, y: touch.clientY });
                               setIsDragging(true);
                             }
@@ -645,9 +649,22 @@ export default function FocusMode() {
                             e.preventDefault?.();
                             const touch = e.touches[0];
                             if (touch && lastPosition) {
-                              const deltaY = lastPosition.y - touch.clientY;
-                              if (Math.abs(deltaY) > 10) { // Daha hassas kaydırma
-                                const minuteChange = Math.floor(deltaY / 10) * 5;
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const centerX = rect.left + rect.width / 2;
+                              const centerY = rect.top + rect.height / 2;
+                              
+                              // Dönüş açısını hesapla
+                              const prevAngle = Math.atan2(lastPosition.y - centerY, lastPosition.x - centerX);
+                              const newAngle = Math.atan2(touch.clientY - centerY, touch.clientX - centerX);
+                              let angleDiff = newAngle - prevAngle;
+                              
+                              // Açı farkını normalize et
+                              if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
+                              if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
+                              
+                              // Açıyı dakikaya çevir (radyan -> dakika) - Çok akıcı hareket
+                              const minuteChange = Math.round((angleDiff * 180 / Math.PI) / 3) * 5;
+                              if (minuteChange !== 0) {
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: touch.clientX, y: touch.clientY });
                                 updateCustomDuration(newMinutes);
@@ -657,15 +674,31 @@ export default function FocusMode() {
                           onTouchEnd={() => setIsDragging(false)}
                           onMouseDown={(e) => {
                             if (isTimerActive) return;
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const centerX = rect.left + rect.width / 2;
+                            const centerY = rect.top + rect.height / 2;
                             setLastPosition({ x: e.clientX, y: e.clientY });
                             setIsDragging(true);
                           }}
                           onMouseMove={(e) => {
                             if (!isDragging || isTimerActive) return;
                             if (lastPosition) {
-                              const deltaY = lastPosition.y - e.clientY;
-                              if (Math.abs(deltaY) > 10) { // Daha hassas kaydırma
-                                const minuteChange = Math.floor(deltaY / 10) * 5;
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const centerX = rect.left + rect.width / 2;
+                              const centerY = rect.top + rect.height / 2;
+                              
+                              // Dönüş açısını hesapla
+                              const prevAngle = Math.atan2(lastPosition.y - centerY, lastPosition.x - centerX);
+                              const newAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                              let angleDiff = newAngle - prevAngle;
+                              
+                              // Açı farkını normalize et
+                              if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
+                              if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
+                              
+                              // Açıyı dakikaya çevir (radyan -> dakika) - Çok akıcı hareket
+                              const minuteChange = Math.round((angleDiff * 180 / Math.PI) / 3) * 5;
+                              if (minuteChange !== 0) {
                                 const newMinutes = Math.max(5, Math.min(180, customDuration + minuteChange));
                                 setLastPosition({ x: e.clientX, y: e.clientY });
                                 updateCustomDuration(newMinutes);
@@ -675,80 +708,102 @@ export default function FocusMode() {
                           onMouseUp={() => setIsDragging(false)}
                           onMouseLeave={() => setIsDragging(false)}
                         >
-                          {/* Merkez seçim vurgusu - orta seçimin arkaplanı */}
-                          <div className="pointer-events-none absolute left-0 right-0 top-1/2 transform -translate-y-1/2 h-16 border-t-2 border-b-2 border-amber-500 bg-amber-100 bg-opacity-50 z-10 rounded-lg"></div>
-                          
-                          {/* Seçim okları - tam olarak istenen tasarım */}
-                          <div className="pointer-events-none absolute left-4 right-4 top-1/2 transform -translate-y-1/2 flex justify-between items-center z-20">
-                            <div className="text-amber-500 text-2xl">►</div>
-                            <div className="text-amber-500 text-2xl">◄</div>
+                          {/* İlerleme halkası - kaydırma animasyonu */}
+                          <div className="absolute inset-1 rounded-full overflow-hidden">
+                            <svg className="w-full h-full" viewBox="0 0 100 100" style={{transform: 'rotate(-90deg)'}}>
+                              <circle
+                                cx="50"
+                                cy="50"
+                                r="45"
+                                fill="none"
+                                stroke="#F59E0B"
+                                strokeWidth="3"
+                                strokeDasharray={`${((customDuration - 5) / 175) * 283} 283`}
+                                strokeDashoffset="0"
+                                className="transition-all duration-500 ease-out"
+                              />
+                            </svg>
                           </div>
                           
-                          {/* Dakika değerleri listesi - kaydırılabilir */}
-                          <div 
-                            className="absolute inset-0 flex flex-col items-center justify-center transition-transform ease-out duration-300"
-                            style={{ 
-                              transform: isTimerActive 
-                                ? 'translateY(0)' 
-                                : `translateY(${(25 - customDuration) * 16}px)` // Tam olarak uygun kaydırma miktarı
-                            }}
-                          >
-                            {/* Dakika değerleri - 5'ten 180'e */}
-                            {Array.from({ length: 36 }, (_, i) => 5 * (i + 1)).map((minutes) => {
-                              // Seçili dakika ile arasındaki fark
-                              const diff = Math.abs((isTimerActive ? Math.floor(timerSeconds / 60) : customDuration) - minutes);
-                              
-                              // Görünürlük ve boyut ayarları - tam olarak istenen tasarım
-                              let styles = '';
-                              if (diff === 0) {
-                                // Tam seçili olan (merkez)
-                                styles = 'scale-110 font-bold text-[32px] text-gray-800';
-                              } else if (diff <= 1) {
-                                // Komşu dakikalar (hemen üst ve alt)
-                                styles = 'text-[20px] font-medium text-gray-600 opacity-70';
-                              } else if (diff <= 2) {
-                                // Biraz daha uzak dakikalar
-                                styles = 'text-[18px] font-normal text-gray-500 opacity-50';
-                              } else if (diff <= 4) {
-                                // Daha uzak dakikalar
-                                styles = 'text-[16px] font-normal text-gray-400 opacity-40';
-                              } else {
-                                // Çok uzak dakikalar
-                                styles = 'text-[14px] font-normal text-gray-300 opacity-30';
-                              }
-                              
-                              return (
-                                <div 
-                                  key={minutes}
-                                  className={`flex items-center justify-center h-16 transition-all duration-300 ${styles}`}
-                                >
-                                  {minutes}:00
-                                </div>
-                              );
-                            })}
+                          {/* Merkez iç daire - sayı göstergesi */}
+                          <div className="absolute inset-8 bg-white rounded-full shadow-inner flex flex-col items-center justify-center">
+                            <div className="text-[36px] font-bold text-gray-800">
+                              {isTimerActive 
+                                ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
+                                : `${customDuration}`}
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {isTimerActive ? "kalan" : "dakika"}
+                            </div>
                           </div>
+                          
+                          {/* Daire çevresindeki zaman işaretleri */}
+                          {!isTimerActive && [30, 60, 90, 120, 150, 180].map((minute) => {
+                            // Dakika işaretlerinin pozisyonlarını hesapla
+                            const angle = ((minute - 5) / 175) * 2 * Math.PI;
+                            const x = 50 + 45 * Math.cos(angle - Math.PI/2);
+                            const y = 50 + 45 * Math.sin(angle - Math.PI/2);
+                            
+                            return (
+                              <div 
+                                key={minute}
+                                className="absolute w-2 h-2 rounded-full bg-amber-500"
+                                style={{
+                                  left: `${x}%`,
+                                  top: `${y}%`,
+                                  transform: 'translate(-50%, -50%)'
+                                }}
+                              />
+                            );
+                          })}
+                          
+                          {/* 12 pozisyonunda başlangıç işareti */}
+                          <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-amber-500 rounded-full shadow"></div>
+                          
+                          {/* Gösterge - zamanın yerini işaretleyen çember */}
+                          {!isTimerActive && (
+                            <div 
+                              className="absolute w-6 h-6 rounded-full bg-amber-500 border-2 border-white shadow-lg transition-all duration-300 ease-out"
+                              style={{
+                                transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-95px) rotate(-${((customDuration - 5) / 175) * 360}deg)`,
+                                top: '50%',
+                                left: '50%',
+                                marginTop: '-3px',
+                                marginLeft: '-3px'
+                              }}
+                            ></div>
+                          )}
                           
                           {/* Görsel geri bildirim - kaydırma sırasında efekt */}
                           {isDragging && !isTimerActive && (
-                            <div className="absolute inset-0 pointer-events-none bg-amber-100 bg-opacity-10 z-5"></div>
+                            <div className="absolute inset-0 rounded-full bg-amber-100 bg-opacity-10 z-5"></div>
                           )}
                           
-                          {/* Mevcut zaman - zamanlayıcı çalışıyorsa */}
+                          {/* Zamanlayıcı çalışıyorsa animasyonlu ilerleme */}
                           {isTimerActive && (
-                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#F9F9F9] bg-opacity-95 z-20">
-                              <div className="relative">
-                                <div className="absolute -top-8 left-0 right-0 h-1 bg-amber-500 rounded-full overflow-hidden">
-                                  <div 
-                                    className="h-full bg-green-500 transition-all duration-1000 ease-linear" 
-                                    style={{ width: `${(timerSeconds / selectedDuration) * 100}%` }}
-                                  ></div>
-                                </div>
-                                <div className="text-[40px] font-bold text-amber-600 animate-pulse">
+                            <>
+                              <div className="absolute inset-1 rounded-full overflow-hidden">
+                                <svg className="w-full h-full" viewBox="0 0 100 100" style={{transform: 'rotate(-90deg)'}}>
+                                  <circle
+                                    cx="50"
+                                    cy="50"
+                                    r="45"
+                                    fill="none"
+                                    stroke="#10B981"
+                                    strokeWidth="4"
+                                    strokeDasharray="283"
+                                    strokeDashoffset={283 - (timerSeconds / selectedDuration) * 283}
+                                    className="transition-all duration-1000 ease-linear"
+                                  />
+                                </svg>
+                              </div>
+                              <div className="absolute inset-8 bg-white bg-opacity-90 rounded-full flex flex-col items-center justify-center">
+                                <div className="text-[36px] font-bold text-amber-600 animate-pulse">
                                   {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
                                 </div>
+                                <div className="text-sm text-gray-500">kalan süre</div>
                               </div>
-                              <div className="text-sm text-gray-500 mt-2">kalan süre</div>
-                            </div>
+                            </>
                           )}
                         </div>
                       </div>
