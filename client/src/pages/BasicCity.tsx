@@ -654,10 +654,19 @@ export default function BasicCity() {
                 <div className="flex items-center">
                   <div className="w-10 h-10 mr-3 flex items-center justify-center bg-primary/10 rounded-lg overflow-hidden">
                     {building.id === 'campfire' && (
-                      <div className="campfire-sprite asset" style={{
-                        backgroundSize: '400% 100%',
-                        animation: 'play-campfire 0.8s steps(4) infinite',
-                      }} />
+                      <IsometricAsset
+                        row={0}
+                        col={0}
+                        style={{
+                          transform: 'scale(0.6) rotateX(60deg) rotateZ(45deg)',
+                          transformOrigin: 'center center',
+                          position: 'relative',
+                          left: '5px',
+                          top: '5px'
+                        }}
+                      >
+                        <img src={campfireImage} alt="Kamp Ateşi" className="asset" />
+                      </IsometricAsset>
                     )}
                     {building.id === 'hut' && '🏠'}
                     {building.id === 'totem' && '🗿'}
