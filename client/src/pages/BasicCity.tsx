@@ -429,62 +429,76 @@ export default function BasicCity() {
     const renderBuilding = () => {
       if (!building) return null;
       
-      // Bina türüne göre genel görsel ve ifadeler
-      let buildingContent = null;
+      // Seviyeye göre yükseklik
+      const height = 20 + (building.level - 1) * 5;
       
-      if (building.type === 'campfire') {
-        buildingContent = (
-          <div style={{
-            position: 'absolute',
-            top: '10%',  
-            left: '10%',
-            width: '80%',
-            height: '80%',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            zIndex: 5
-          }}>
-            <img 
-              src={campfireImage}
-              alt="Kamp Ateşi"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                imageRendering: 'pixelated'
-              }}
-            />
-          </div>
-        );
-      } else {
-        // Diğer binalar için varsayılan görünüm
-        const buildingColor = '#8B5A2B';
-        buildingContent = (
-          <div style={{
-            position: 'absolute',
-            bottom: '10%',
-            left: '20%',
-            width: '60%',
-            height: '60%',
-            backgroundColor: buildingColor,
-            zIndex: 5
-          }}></div>
-        );
-      }
+      // Bina tipine göre temel renk
+      let color = '#8B4513'; // varsayılan
       
-      return (
-        <div
-          className="isometric-tile"
-          style={{
-            ...tileStyle,
-            backgroundColor: '#8B4513'
-          }}
-        >
-          {buildingContent}
-        </div>
-      );
-    };
+      // Genel bina stili - yüksek z-index ile binaları karelerden önde göster
+      const buildingBaseStyle: React.CSSProperties = {
+        position: 'absolute',
+        transformStyle: 'preserve-3d',
+        zIndex: 100, // Çok yüksek z-index değeri
+        pointerEvents: 'none' // Altındaki karelere tıklamayı engelleme
+      };
+      
+      switch (building.type) {
+        case 'campfire':
+          // 3D İzometrik - Grid sınırları içinde
+          return (
+            <div className="isometric-tile" style={{
+              width: '45px',
+              height: '45px',
+              position: 'absolute',
+              left: `${isoX}px`,
+              top: `${isoY}px`,
+              zIndex: zIndex,
+              transformStyle: 'preserve-3d',
+              overflow: 'visible'
+            }}>
+              {/* Transparent ateş aseti - Sınırlar içinde */}
+              <img 
+                src={campfireImage} 
+                alt="Kamp Ateşi"
+                style={{
+                  width: '45px',
+                  height: '45px',
+                  position: 'absolute',
+                  left: '0',
+                  top: '0',
+                  transformStyle: 'preserve-3d',
+                  transform: 'translateZ(2px)',
+                  imageRendering: 'pixelated'
+                }}
+              />
+            </div>
+          );
+        
+        case 'hut':
+          return (
+            <>
+              <div style={{ 
+                ...buildingBaseStyle,
+                bottom: '20%',
+                left: '20%',
+                width: '60%', 
+                height: `${height}px`,
+                backgroundColor: '#8B5A2B',
+                transform: 'translateZ(10px)'
+              }} />
+              <div style={{ 
+                ...buildingBaseStyle,
+                bottom: `calc(20% + ${height}px)`,
+                left: '15%',
+                width: '70%', 
+                height: `${height/2}px`,
+                backgroundColor: '#654321',
+                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+                transform: 'translateZ(15px)'
+              }} />
+            </>
+          );
           
         case 'totem':
           return (
