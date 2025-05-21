@@ -399,13 +399,13 @@ export default function BasicCity() {
     // Sıralama için z-index (en uzaktakiler en altta)
     const zIndex = row * 10 + col;
     
-    // Karo stili - izometrik görünüm için ayarlandı
+    // Karo stili - görünmez kareler için ayarlandı (sadece zemin görünür)
     const tileStyle: React.CSSProperties = {
       width: `${tileSize}px`,
       height: `${tileSize}px`,
       left: `${isoX}px`,
       top: `${isoY}px`,
-      backgroundColor: isEven ? '#9c7e47' : '#8d734f',
+      backgroundColor: 'transparent', // Tamamen şeffaf kareler
       cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
       zIndex: zIndex, // Yukarıda tanımlanan z-index değerini kullan
     };
