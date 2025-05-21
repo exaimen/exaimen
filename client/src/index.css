@@ -359,7 +359,7 @@
   height: 100%;
   z-index: 50;
   overflow: hidden;
-  background-color: #8B4513;
+  background: linear-gradient(to bottom, #87CEEB, #1E90FF); /* Gökyüzü mavi gradyanı */
   transition: background-color 0.5s ease;
   user-select: none;
 }
