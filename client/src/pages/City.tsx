@@ -691,53 +691,64 @@ export default function City() {
     );
   }
   
+  // Çağa göre arka plan sınıfını al
+  const getEraClass = () => {
+    return `city-era-${currentEra.id}`;
+  };
+  
+  // Çağa özel ikonları tanımla
+  const getEraIcon = () => {
+    switch(currentEra.id) {
+      case 'primitive': return "🔥"; // Ateş - ilkel çağ
+      case 'ancient': return "🏛️"; // Tapınak - antik çağ
+      case 'medieval': return "🏰"; // Kale - orta çağ
+      case 'renaissance': return "🎭"; // Sanat - rönesans
+      case 'industrial': return "🏭"; // Fabrika - endüstri çağı
+      case 'modern': return "🏙️"; // Şehir - modern çağ
+      case 'cyber': return "💻"; // Bilgisayar - siber çağ
+      case 'galactic': return "🚀"; // Roket - galaktik çağ
+      default: return "🔥";
+    }
+  };
+  
+  // Çağ bilgilerini görüntülemek için dialog state
+  const [showEraInfo, setShowEraInfo] = useState(false);
+  
+  // Mağaza paneli için state
+  const [showShop, setShowShop] = useState(false);
+  
   return (
-    <div className="city-fullscreen-container">
+    <div className={`city-fullscreen-container ${getEraClass()}`}>
       <div className="city-game-container">
-        <div className="city-header flex justify-between items-start flex-wrap">
+        {/* Minimalist üst bar */}
+        <div className="city-header">
           <Button 
             variant="outline" 
-            className="back-button mb-2 sm:mb-0"
+            className="back-button"
             onClick={() => navigate('/')}
+            title="Uygulamaya Dön"
           >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Uygulamaya Dön
+            <ArrowLeft className="h-4 w-4" />
           </Button>
           
-          <div>
-            <h1 className="text-2xl font-bold flex items-center flex-wrap">
-              <Building className="mr-2 h-6 w-6" />
-              {readOnly ? 'Şehir Ziyareti' : 'Şehir İnşası'}
-              {readOnly && (
-                <span className="ml-2 text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded-full flex items-center mt-2 md:mt-0">
-                  <AlertCircle className="h-3 w-3 mr-1" />
-                  Ziyaretçi Modu
-                </span>
-              )}
-            </h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              {readOnly 
-                ? "Başka bir kullanıcının şehrini ziyaret ediyorsunuz." 
-                : "Topladığınız odak puanları ile kendi şehrinizi inşa edin!"}
-            </p>
-          </div>
-          
-          <div className="flex items-center mt-4 md:mt-0 space-x-4">
-            <div className="flex items-center bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
-              <Coins className="h-4 w-4 mr-1" />
-              <span className="font-medium">{coins.toLocaleString()}</span>
+          {/* Sağ üstte çağ bilgisi ve XP barı */}
+          <div 
+            className="era-badge" 
+            onClick={() => !readOnly && setShowEraInfo(true)}
+            title={`${currentEra.name} - Sonraki çağa: ${nextEraInfo.remaining.toLocaleString()} XP`}
+          >
+            <div className="era-icon">
+              {getEraIcon()}
             </div>
             
             <div className="flex flex-col">
-              <span className="text-sm font-medium">{currentEra.name}</span>
+              <div className="flex items-center">
+                <span className="text-sm font-bold mr-2">{currentEra.name}</span>
+                <Coins className="h-3 w-3 mr-1" />
+                <span className="text-xs font-medium">{coins.toLocaleString()}</span>
+              </div>
               
-              {nextEraInfo.remaining > 0 && (
-                <div className="text-xs text-muted-foreground">
-                  Sonraki çağa: {nextEraInfo.remaining.toLocaleString()} XP
-                </div>
-              )}
-              
-              <div className="w-32 h-2 bg-gray-200 rounded-full mt-1">
+              <div className="w-28 h-2 bg-gray-200 rounded-full mt-1">
                 <div 
                   className="h-full bg-primary rounded-full" 
                   style={{ width: `${Math.min(nextEraInfo.percentage, 100)}%` }}
@@ -746,6 +757,16 @@ export default function City() {
             </div>
           </div>
         </div>
+        
+        {/* Ziyaretçi modu bildirimi - sadece ziyaretçiler için göster */}
+        {readOnly && (
+          <div className="absolute top-14 left-0 right-0 flex justify-center">
+            <div className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full flex items-center">
+              <AlertCircle className="h-3 w-3 mr-1" />
+              <span className="text-xs">Ziyaretçi Modu</span>
+            </div>
+          </div>
+        )}
         
         {/* Çağ seçimi - Sadece kendi şehrinizde gösterilir */}
         {!readOnly && (
