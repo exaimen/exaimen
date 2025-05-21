@@ -444,24 +444,30 @@ export default function BasicCity() {
           return (
             <div style={{ 
               ...buildingBaseStyle,
-              bottom: '0%',
-              left: '0%',
+              position: 'absolute',
               width: '100%', 
               height: '100%',
-              backgroundColor: 'transparent',
-              transform: 'translateZ(5px)',
-              overflow: 'visible',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center'
+              bottom: '0',
+              left: '0',
+              pointerEvents: 'none',
+              // 2.5D görünüm için önemli
+              transformStyle: 'preserve-3d',
+              transform: 'rotateX(0deg) rotateZ(0deg) translateZ(8px)',
+              zIndex: 100
             }}>
-              <div 
-                className="campfire-sprite" 
+              <img 
+                src="/assets/campfire.jpg" 
+                alt="Kamp Ateşi" 
                 style={{
-                  width: '80%',
-                  height: '80%',
-                  transform: 'translateY(-10%)', // Ateşi biraz yukarı çekelim
-                  transformStyle: 'preserve-3d',
+                  width: '110%',
+                  height: '110%',
+                  objectFit: 'contain',
+                  position: 'absolute',
+                  top: '-30%', 
+                  left: '-5%',
+                  imageRendering: 'pixelated',
+                  transform: 'scale(1.2)',
+                  transformOrigin: 'center bottom'
                 }}
               />
             </div>
