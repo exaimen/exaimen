@@ -543,6 +543,77 @@ export default function BasicCity() {
               }}></div>
             </div>
           );
+          
+        case 'campfire_new':
+          // Yeni SVG texture ile gelişmiş kamp ateşi
+          return (
+            <div 
+              style={{
+                position: 'absolute',
+                width: '45px',  // Tam kare boyutu
+                height: '45px',
+                top: '0',
+                left: '0',
+                zIndex: 200,
+                pointerEvents: 'none'
+              }}
+            >
+              {/* SVG texture kullanarak gelişmiş 3D görünüm */}
+              <div style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+                backgroundImage: `url(${pixelCampfireTexture})`,
+                backgroundSize: 'cover',
+                transform: 'rotateX(60deg) rotateZ(45deg) translateZ(2px)',
+                transformStyle: 'preserve-3d',
+                borderRadius: '5%',
+                animation: 'fire-pulse 1.5s alternate infinite',
+                zIndex: 3
+              }}></div>
+              
+              {/* Düşük parlaklıkta yanık zemin */}
+              <div style={{
+                position: 'absolute',
+                width: '80%',
+                height: '15%',
+                bottom: '0',
+                left: '10%',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(255,87,34,0.2) 0%, rgba(101,48,0,0.3) 70%, transparent 100%)',
+                transform: 'rotateX(60deg)',
+                filter: 'blur(1px)',
+                zIndex: 1
+              }}></div>
+              
+              {/* Gölge */}
+              <div style={{
+                position: 'absolute',
+                width: '70%',
+                height: '15%',
+                bottom: '0',
+                left: '15%',
+                backgroundColor: 'rgba(0,0,0,0.3)',
+                borderRadius: '50%',
+                filter: 'blur(3px)',
+                transform: 'rotateX(60deg)',
+                zIndex: 0
+              }}></div>
+              
+              {/* Işık efekti */}
+              <div style={{
+                position: 'absolute',
+                width: '120%',
+                height: '120%',
+                top: '-10%',
+                left: '-10%',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(255,193,7,0.2) 0%, transparent 70%)',
+                animation: 'light-pulse 2s alternate infinite',
+                zIndex: 2
+              }}></div>
+            </div>
+          );
         
         case 'hut':
           return (
@@ -794,6 +865,56 @@ export default function BasicCity() {
                         }}></div>
                       </div>
                     )}
+                    {building.id === 'campfire_new' && (
+                      <div style={{
+                        width: '35px',
+                        height: '35px',
+                        position: 'relative',
+                        margin: 'auto',
+                        transform: 'scale(0.8)'
+                      }}>
+                        {/* SVG texture kullanarak gelişmiş 3D görünüm */}
+                        <div style={{
+                          position: 'absolute',
+                          width: '100%',
+                          height: '100%',
+                          backgroundImage: `url(${pixelCampfireTexture})`,
+                          backgroundSize: 'cover',
+                          transform: 'rotateX(60deg) rotateZ(45deg) translateZ(2px)',
+                          transformStyle: 'preserve-3d',
+                          borderRadius: '5%',
+                          animation: 'fire-pulse 1.5s alternate infinite',
+                          zIndex: 3
+                        }}></div>
+                        
+                        {/* Işık efekti */}
+                        <div style={{
+                          position: 'absolute',
+                          width: '120%',
+                          height: '120%',
+                          top: '-10%',
+                          left: '-10%',
+                          borderRadius: '50%',
+                          background: 'radial-gradient(circle, rgba(255,193,7,0.2) 0%, transparent 70%)',
+                          animation: 'light-pulse 2s alternate infinite',
+                          zIndex: 2
+                        }}></div>
+                        
+                        {/* Gölge */}
+                        <div style={{
+                          position: 'absolute',
+                          width: '70%',
+                          height: '15%',
+                          bottom: '0',
+                          left: '15%',
+                          backgroundColor: 'rgba(0,0,0,0.3)',
+                          borderRadius: '50%',
+                          filter: 'blur(2px)',
+                          transform: 'rotateX(60deg)',
+                          zIndex: 0
+                        }}></div>
+                      </div>
+                    )}
                     {building.id === 'hut' && '🏠'}
                     {building.id === 'totem' && '🗿'}
                     {building.id === 'house' && '🏡'}
@@ -911,6 +1032,56 @@ export default function BasicCity() {
                                 backgroundColor: 'rgba(0,0,0,0.25)',
                                 borderRadius: '50%',
                                 filter: 'blur(1px)',
+                                zIndex: 0
+                              }}></div>
+                            </div>
+                          )}
+                          {building.type === 'campfire_new' && (
+                            <div style={{
+                              width: '40px',
+                              height: '40px',
+                              position: 'relative',
+                              margin: 'auto',
+                              transform: 'scale(0.8)'
+                            }}>
+                              {/* SVG texture kullanarak gelişmiş 3D görünüm */}
+                              <div style={{
+                                position: 'absolute',
+                                width: '100%',
+                                height: '100%',
+                                backgroundImage: `url(${pixelCampfireTexture})`,
+                                backgroundSize: 'cover',
+                                transform: 'rotateX(60deg) rotateZ(45deg) translateZ(2px)',
+                                transformStyle: 'preserve-3d',
+                                borderRadius: '5%',
+                                animation: 'fire-pulse 1.5s alternate infinite',
+                                zIndex: 3
+                              }}></div>
+                              
+                              {/* Işık efekti */}
+                              <div style={{
+                                position: 'absolute',
+                                width: '120%',
+                                height: '120%',
+                                top: '-10%',
+                                left: '-10%',
+                                borderRadius: '50%',
+                                background: 'radial-gradient(circle, rgba(255,193,7,0.2) 0%, transparent 70%)',
+                                animation: 'light-pulse 2s alternate infinite',
+                                zIndex: 2
+                              }}></div>
+                              
+                              {/* Gölge */}
+                              <div style={{
+                                position: 'absolute',
+                                width: '70%',
+                                height: '15%',
+                                bottom: '0',
+                                left: '15%',
+                                backgroundColor: 'rgba(0,0,0,0.3)',
+                                borderRadius: '50%',
+                                filter: 'blur(2px)',
+                                transform: 'rotateX(60deg)',
                                 zIndex: 0
                               }}></div>
                             </div>
