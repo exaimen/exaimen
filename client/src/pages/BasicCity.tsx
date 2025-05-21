@@ -434,7 +434,7 @@ export default function BasicCity() {
               clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
               transformStyle: 'preserve-3d',
               transform: 'translateZ(5px)',
-              boxShadow: '0 0 5px rgba(255, 69, 0, 0.7)'
+              zIndex: 10
             }} />
           );
         
@@ -449,7 +449,8 @@ export default function BasicCity() {
                 height: `${height}px`,
                 backgroundColor: '#8B5A2B',
                 transformStyle: 'preserve-3d',
-                transform: 'translateZ(2px)'
+                transform: 'translateZ(2px)',
+                zIndex: 10
               }} />
               <div style={{ 
                 position: 'absolute', 
@@ -460,7 +461,8 @@ export default function BasicCity() {
                 backgroundColor: '#654321',
                 clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
                 transformStyle: 'preserve-3d',
-                transform: 'translateZ(2px)'
+                transform: 'translateZ(2px)',
+                zIndex: 11
               }} />
             </>
           );
@@ -475,7 +477,8 @@ export default function BasicCity() {
               height: `${height * 2}px`,
               backgroundColor: '#A0522D',
               transformStyle: 'preserve-3d',
-              transform: 'translateZ(5px)'
+              transform: 'translateZ(5px)',
+              zIndex: 10
             }} />
           );
           
@@ -489,7 +492,8 @@ export default function BasicCity() {
               height: `${height}px`,
               backgroundColor: color,
               transformStyle: 'preserve-3d',
-              transform: 'translateZ(3px)'
+              transform: 'translateZ(3px)',
+              zIndex: 10
             }} />
           );
       }
