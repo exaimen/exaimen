@@ -382,34 +382,127 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - isometrik görünüm
+  // Bina render etme fonksiyonu
+  const renderBuildingElement = (building: any, row: number, col: number) => {
+    // Seviyeye göre yükseklik
+    const height = 20 + (building.level - 1) * 5;
+    
+    // Bina tipine göre render et
+    switch (building.type) {
+      case 'campfire':
+        return (
+          <div style={{ 
+            position: 'absolute', 
+            bottom: '50%',
+            left: '25%',
+            width: '50%', 
+            height: `${height}px`,
+            backgroundColor: '#FF4500',
+            clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
+            transformStyle: 'preserve-3d',
+            transform: 'translateZ(5px)',
+            boxShadow: '0 0 5px rgba(255, 69, 0, 0.7)'
+          }} />
+        );
+      
+      case 'hut':
+        return (
+          <>
+            <div style={{ 
+              position: 'absolute', 
+              bottom: '20%',
+              left: '20%',
+              width: '60%', 
+              height: `${height}px`,
+              backgroundColor: '#8B5A2B',
+              transformStyle: 'preserve-3d',
+              transform: 'translateZ(2px)'
+            }} />
+            <div style={{ 
+              position: 'absolute', 
+              bottom: `calc(20% + ${height}px)`,
+              left: '15%',
+              width: '70%', 
+              height: `${height/2}px`,
+              backgroundColor: '#654321',
+              clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+              transformStyle: 'preserve-3d',
+              transform: 'translateZ(2px)'
+            }} />
+          </>
+        );
+        
+      case 'totem':
+        return (
+          <div style={{ 
+            position: 'absolute', 
+            bottom: '20%',
+            left: '40%',
+            width: '20%', 
+            height: `${height * 1.5}px`,
+            backgroundColor: '#A0522D',
+            transformStyle: 'preserve-3d',
+            transform: 'translateZ(2px)'
+          }} />
+        );
+        
+      default:
+        return (
+          <div style={{ 
+            position: 'absolute', 
+            bottom: '20%',
+            left: '20%',
+            width: '60%', 
+            height: `${height}px`,
+            backgroundColor: '#8B4513',
+            transformStyle: 'preserve-3d',
+            transform: 'translateZ(2px)'
+          }} />
+        );
+    }
+  };
+  
+  // Karo render fonksiyonu - isometrik görünüm, tamamen yenilenmiş
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
-    const tileSize = 50; // Daha küçük tutarlı karo boyutu (px)
+    const tileSize = 40; // Sabit ve kesin karo boyutu
     const isEven = (row + col) % 2 === 0;
     
-    // Eşit ve tam aralıklı pozisyonlar için sabit hesaplama
-    const offsetX = tileSize / 2;
-    const offsetY = tileSize / 4;
+    // Sabit ve kesin ofset değerleri
+    const offsetX = 20; 
+    const offsetY = 10;
     
-    // Aralık olmaması için sabit değerler ve kenar karoları için özel hesaplama
+    // İsometrik koordinatlar için kesin tamsayı hesaplama
     const isoX = (col - row) * offsetX;
     const isoY = (col + row) * offsetY;
     
-    // Karo stili
-    const tileStyle: React.CSSProperties = {
-      width: `${tileSize}px`,
-      height: `${tileSize}px`,
-      left: `${isoX}px`,
-      top: `${isoY}px`,
-      backgroundColor: isEven ? '#9c7e47' : '#8d734f',
-      cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
-      zIndex: row + col,
-    };
+    // Her karo için aynı boyut ve özellikleri garanti et
+    const key = `tile-${row}-${col}`;
     
-    // Bina tipine göre görsel oluştur
-    const renderBuilding = () => {
-      if (!building) return null;
+    // JSX elementi doğrudan döndür - böylece tüm özellikleri tek bir yerde tanımlıyoruz
+    return (
+      <div 
+        key={key}
+        className="isometric-tile"
+        style={{
+          width: `${tileSize}px`,
+          height: `${tileSize}px`,
+          left: `${isoX}px`,
+          top: `${isoY}px`,
+          backgroundColor: isEven ? '#9c7e47' : '#8d734f',
+          cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
+          zIndex: row + col,
+          // Kesin ve belirgin kenarlık
+          boxShadow: "0 0 0 1px rgba(0,0,0,0.8)",
+          border: "1px solid rgba(0,0,0,0.5)",
+          // Daha belirgin isometrik görünüm
+          transform: "rotateX(60deg) rotateZ(45deg)",
+        }}
+        onClick={() => handleTileClick(row, col)}
+      >
+        {building && renderBuildingElement(building, row, col)}
+      </div>
+    );
       
       // Seviyeye göre yükseklik
       const height = 20 + (building.level - 1) * 5;
@@ -585,9 +678,12 @@ export default function BasicCity() {
           className="isometric-map"
           style={{ transform: `translate(${mapOffset.x}px, ${mapOffset.y}px)` }}
         >
-          {grid.map((row, rowIndex) => 
-            row.map((_, colIndex) => renderTile(rowIndex, colIndex))
-          )}
+          {/* Tüm kareleri tek bir döngüde oluştur - kenar kareler sorunu için */}
+          {Array.from({ length: grid.length * grid[0].length }).map((_, index) => {
+            const rowIndex = Math.floor(index / grid.length);
+            const colIndex = index % grid[0].length;
+            return renderTile(rowIndex, colIndex);
+          })}
         </div>
       </div>
       
