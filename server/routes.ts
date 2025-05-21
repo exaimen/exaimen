@@ -24,6 +24,7 @@ import { setupAuth } from "./auth";
 import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, initializeEmailService } from "./email";
 import { countryList } from "./countryData";
 import { generateFlashcardsFromContent } from "./ai";
+import { getCityData, updateCityData } from "./routes/city";
 import { eq } from "drizzle-orm";
 
 // Schema for flashcard review updates
@@ -1655,6 +1656,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Kullanıcı gönderilerini getirme hatası:", error);
       res.status(500).json({ message: "Kullanıcı gönderileri alınırken bir hata oluştu" });
     }
+  });
+  
+  // Şehir API endpointleri
+  app.get("/api/city", async (req: Request, res: Response) => {
+    await getCityData(req, res);
+  });
+  
+  app.post("/api/city", async (req: Request, res: Response) => {
+    await updateCityData(req, res);
   });
   
   app.get("/api/posts/:id", async (req: Request, res: Response) => {
