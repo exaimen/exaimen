@@ -2,11 +2,15 @@ import React, { useState, useEffect, useRef } from "react";
 import MainLayout from "@/layouts/MainLayout";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Building, 
-  Store, 
+  Plus, 
   ZoomIn, 
   ZoomOut, 
+  Info, 
+  X,
+  ArrowUp,
   ArrowLeft,
   Coins,
   AlertCircle
@@ -14,7 +18,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from "@/context/AppContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 // Era tanımları
 const ERAS = [
