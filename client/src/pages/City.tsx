@@ -694,11 +694,11 @@ export default function City() {
   return (
     <div className="city-fullscreen-container">
       <div className="city-game-container">
-        <div className="city-header">
+        <div className="city-header flex justify-between items-start flex-wrap">
           <Button 
             variant="outline" 
-            className="back-button"
-            onClick={() => navigate('/dashboard')}
+            className="back-button mb-2 sm:mb-0"
+            onClick={() => navigate('/')}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Uygulamaya Dön
