@@ -341,7 +341,7 @@ export default function City() {
     }
   };
 
-  // Bina render fonksiyonu
+  // Bina render fonksiyonu - gelişmiş görsel efektler ve isometrik görünüm
   const renderBuilding = (building: any) => {
     if (!building) return null;
     
@@ -366,6 +366,9 @@ export default function City() {
       return baseHeight + (building.level - 1) * 5;
     };
     
+    // İzometrik efekt için transform değeri
+    const isometricTransform = 'rotateX(60deg) rotateZ(45deg)';
+    
     // Farklı bina tipleri için farklı şekiller
     const getBuildingShape = () => {
       switch (building.type) {
@@ -374,7 +377,9 @@ export default function City() {
             <div style={{ 
               position: 'relative',
               width: '100%',
-              height: '100%'
+              height: '100%',
+              transformStyle: 'preserve-3d',
+              transform: isometricTransform
             }}>
               <div style={{
                 position: 'absolute',
@@ -383,7 +388,8 @@ export default function City() {
                 width: '50%',
                 height: '30%',
                 backgroundColor: '#654321',
-                borderRadius: '50%'
+                borderRadius: '50%',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
               }} />
               <div style={{
                 position: 'absolute',
@@ -392,7 +398,8 @@ export default function City() {
                 width: '30%',
                 height: '40%',
                 backgroundColor: '#FF4500',
-                clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)'
+                clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
+                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
               }} />
             </div>
           );
@@ -402,7 +409,9 @@ export default function City() {
             <div style={{ 
               position: 'relative',
               width: '100%',
-              height: '100%'
+              height: '100%',
+              transformStyle: 'preserve-3d',
+              transform: isometricTransform
             }}>
               <div style={{
                 position: 'absolute',
@@ -410,7 +419,8 @@ export default function City() {
                 left: '15%',
                 width: '70%',
                 height: '60%',
-                backgroundColor: '#8B5A2B'
+                backgroundColor: '#8B5A2B',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
               }} />
               <div style={{
                 position: 'absolute',
@@ -419,7 +429,8 @@ export default function City() {
                 width: '80%',
                 height: '40%',
                 backgroundColor: '#654321',
-                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)'
+                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
               }} />
             </div>
           );
@@ -429,7 +440,9 @@ export default function City() {
             <div style={{ 
               position: 'relative',
               width: '100%',
-              height: '100%'
+              height: '100%',
+              transformStyle: 'preserve-3d',
+              transform: isometricTransform
             }}>
               <div style={{
                 position: 'absolute',
@@ -437,7 +450,8 @@ export default function City() {
                 left: '10%',
                 width: '80%',
                 height: '70%',
-                backgroundColor: '#DAA520'
+                backgroundColor: '#DAA520',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
               }} />
               <div style={{
                 position: 'absolute',
@@ -446,7 +460,8 @@ export default function City() {
                 width: '90%',
                 height: '30%',
                 backgroundColor: '#8B4513',
-                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)'
+                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
               }} />
               <div style={{
                 position: 'absolute',
@@ -459,13 +474,96 @@ export default function City() {
             </div>
           );
           
-        default:
-          // Varsayılan bina şekli - basit kare yapı ve çatı
+        case 'temple':
           return (
             <div style={{ 
               position: 'relative',
               width: '100%',
-              height: '100%'
+              height: '100%',
+              transformStyle: 'preserve-3d',
+              transform: isometricTransform
+            }}>
+              <div style={{
+                position: 'absolute',
+                bottom: 0,
+                left: '10%',
+                width: '80%',
+                height: '20%',
+                backgroundColor: '#DAA520',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+              }} />
+              <div style={{
+                position: 'absolute',
+                bottom: '20%',
+                left: '20%',
+                width: '60%',
+                height: '60%',
+                backgroundColor: '#F5DEB3',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+              }} />
+              <div style={{
+                position: 'absolute',
+                bottom: '80%',
+                left: '15%',
+                width: '70%',
+                height: '20%',
+                backgroundColor: '#DAA520',
+                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
+              }} />
+            </div>
+          );
+          
+        case 'castle':
+          return (
+            <div style={{ 
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              transformStyle: 'preserve-3d',
+              transform: isometricTransform
+            }}>
+              <div style={{
+                position: 'absolute',
+                bottom: 0,
+                left: '5%',
+                width: '90%',
+                height: '70%',
+                backgroundColor: '#696969',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+              }} />
+              {/* Sol kule */}
+              <div style={{
+                position: 'absolute',
+                bottom: '70%',
+                left: '10%',
+                width: '15%',
+                height: '40%',
+                backgroundColor: '#696969',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+              }} />
+              {/* Sağ kule */}
+              <div style={{
+                position: 'absolute',
+                bottom: '70%',
+                left: '75%',
+                width: '15%',
+                height: '40%',
+                backgroundColor: '#696969',
+                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+              }} />
+            </div>
+          );
+          
+        default:
+          // Varsayılan bina şekli - isometrik kare yapı ve çatı
+          return (
+            <div style={{ 
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              transformStyle: 'preserve-3d',
+              transform: isometricTransform
             }}>
               <div style={{
                 position: 'absolute',
@@ -474,7 +572,7 @@ export default function City() {
                 width: '80%',
                 height: getHeight(),
                 backgroundColor: getColor(),
-                boxShadow: '0 2px 4px rgba(0,0,0,0.3)'
+                boxShadow: '0 5px 15px rgba(0,0,0,0.4)'
               }} />
               <div style={{
                 position: 'absolute',
@@ -483,7 +581,7 @@ export default function City() {
                 width: '90%',
                 height: '20px',
                 backgroundColor: getColor(),
-                filter: 'brightness(120%)',
+                filter: 'brightness(120%) drop-shadow(0 4px 6px rgba(0,0,0,0.3))',
                 clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)'
               }} />
             </div>
@@ -500,7 +598,8 @@ export default function City() {
           height: '100%',
           display: 'flex',
           justifyContent: 'center',
-          alignItems: 'center'
+          alignItems: 'center',
+          perspective: '1000px'
         }}
       >
         {getBuildingShape()}
@@ -508,7 +607,7 @@ export default function City() {
           position: 'absolute',
           top: '5px',
           right: '5px',
-          backgroundColor: 'rgba(0,0,0,0.6)',
+          backgroundColor: 'rgba(0,0,0,0.7)',
           color: 'white',
           borderRadius: '50%',
           width: '20px',
@@ -517,7 +616,8 @@ export default function City() {
           justifyContent: 'center',
           alignItems: 'center',
           fontSize: '10px',
-          fontWeight: 'bold'
+          fontWeight: 'bold',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.3)'
         }}>
           {building.level}
         </div>
@@ -666,6 +766,8 @@ export default function City() {
                   variant={selectedBuilding?.id === building.id ? "secondary" : "outline"}
                   className="h-auto py-2 flex flex-col items-center justify-center"
                   onClick={() => handleSelectBuilding(building)}
+                  draggable={!readOnly}
+                  onDragStart={(e) => handleDragStart(e, building)}
                 >
                   <span className="text-xs font-medium mb-1">{building.name}</span>
                   <span className="text-[10px] text-muted-foreground flex items-center">
@@ -721,13 +823,17 @@ export default function City() {
                         grid-tile relative bg-amber-50 cursor-pointer
                         hover:bg-amber-100 transition-colors
                         ${selectedTile && selectedTile.row === rowIndex && selectedTile.col === colIndex ? 'ring-2 ring-primary' : ''}
+                        ${isDragging ? 'drop-target' : ''}
                       `}
                       style={{ 
                         width: '60px', 
                         height: '60px',
-                        position: 'relative'
+                        position: 'relative',
+                        boxShadow: 'inset 0 0 1px rgba(0,0,0,0.3)'
                       }}
                       onClick={() => handleTileClick(rowIndex, colIndex)}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, rowIndex, colIndex)}
                     >
                       {/* Karo içeriği - varsa bina göster */}
                       {cell && renderBuilding(cell)}
