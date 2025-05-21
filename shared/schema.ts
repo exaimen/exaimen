@@ -365,6 +365,35 @@ export const insertInteractionSchema = createInsertSchema(interactions).pick({
   contentId: true,
 });
 
+// Şehir inşa sistemi tablosu
+export const city = pgTable("city", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique(), // Her kullanıcının bir şehri olabilir
+  grid: text("grid").notNull(), // JSON olarak saklanacak şehir grid verileri
+  coins: integer("coins").default(1000).notNull(), // Kullanıcının para birimi
+  xp: integer("xp").default(0).notNull(), // Kullanıcının XP'si
+  era: text("era").default("primitive").notNull(), // Kullanıcının çağı
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Şehir ilişkileri
+export const cityRelations = relations(city, ({ one }) => ({
+  user: one(users, {
+    fields: [city.userId],
+    references: [users.id],
+  }),
+}));
+
+// Şehir insert schema
+export const insertCitySchema = createInsertSchema(city).pick({
+  userId: true,
+  grid: true,
+  coins: true,
+  xp: true,
+  era: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -401,3 +430,6 @@ export type InsertPost = z.infer<typeof insertPostSchema>;
 
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
+
+export type City = typeof city.$inferSelect;
+export type InsertCity = z.infer<typeof insertCitySchema>;
