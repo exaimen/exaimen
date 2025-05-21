@@ -698,18 +698,18 @@ export default function City() {
           <Button 
             variant="outline" 
             className="back-button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/dashboard')}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Geri Dön
+            Uygulamaya Dön
           </Button>
           
           <div>
-            <h1 className="text-2xl font-bold flex items-center">
+            <h1 className="text-2xl font-bold flex items-center flex-wrap">
               <Building className="mr-2 h-6 w-6" />
               {readOnly ? 'Şehir Ziyareti' : 'Şehir İnşası'}
               {readOnly && (
-                <span className="ml-2 text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded-full flex items-center">
+                <span className="ml-2 text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded-full flex items-center mt-2 md:mt-0">
                   <AlertCircle className="h-3 w-3 mr-1" />
                   Ziyaretçi Modu
                 </span>
@@ -821,10 +821,10 @@ export default function City() {
           </Card>
         )}
         
-        {/* Şehir grid alanı */}
-        <div className="flex-1 overflow-hidden relative border rounded-md border-border bg-gray-100">
+        {/* Şehir grid alanı - İzometrik görünüm */}
+        <div className="flex-1 overflow-hidden relative rounded-lg bg-gradient-to-b from-sky-100 to-emerald-50 border border-sky-200">
           {/* Zoom kontrolleri */}
-          <div className="absolute top-2 right-2 z-10 bg-white bg-opacity-80 rounded shadow-sm">
+          <div className="absolute top-4 right-4 z-10 bg-white bg-opacity-90 rounded shadow-md p-1">
             <Button size="sm" variant="ghost" onClick={handleZoomIn} className="h-8 w-8 p-0">
               <ZoomIn className="h-4 w-4" />
             </Button>
@@ -836,24 +836,27 @@ export default function City() {
           {/* Grid alanı - kaydırılabilir */}
           <div 
             className="w-full h-full overflow-auto relative"
-            style={{ padding: '20px' }}
+            style={{ padding: '60px' }}
           >
             <div 
               ref={gridRef}
-              className="grid-container relative"
+              className="grid-container relative mx-auto"
               style={{ 
                 transform: `scale(${zoom})`,
                 transformOrigin: 'center center',
-                transition: 'transform 0.3s ease'
+                transition: 'transform 0.3s ease',
+                width: 'fit-content'
               }}
             >
               <div 
-                className="grid"
+                className="grid isometric-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: `repeat(20, 60px)`,
                   gridTemplateRows: `repeat(20, 60px)`,
-                  gap: '2px'
+                  gap: '4px',
+                  transformStyle: 'preserve-3d',
+                  transform: 'rotateX(60deg) rotateZ(45deg)'
                 }}
               >
                 {grid.map((row, rowIndex) => (
@@ -870,7 +873,9 @@ export default function City() {
                         width: '60px', 
                         height: '60px',
                         position: 'relative',
-                        boxShadow: 'inset 0 0 1px rgba(0,0,0,0.3)'
+                        boxShadow: 'inset 0 0 2px rgba(0,0,0,0.3)',
+                        transformStyle: 'preserve-3d',
+                        transition: 'all 0.2s'
                       }}
                       onClick={() => handleTileClick(rowIndex, colIndex)}
                       onDragOver={handleDragOver}
