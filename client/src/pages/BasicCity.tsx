@@ -445,7 +445,7 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // Animasyonlu kamp ateşi asset - yeni IsometricAsset bileşeni kullanarak
+          // 3D izometrik kamp ateşi
           return (
             <IsometricAsset
               row={row}
@@ -455,15 +455,17 @@ export default function BasicCity() {
                 zIndex: 100
               }}
             >
-              <div 
-                className="campfire-sprite asset"
+              <img 
+                src={campfireImage} 
+                alt="Kamp Ateşi" 
+                className="asset"
                 style={{
                   transform: 'translateZ(5px)',
                   transformStyle: 'preserve-3d',
-                  backgroundSize: '400% 100%',
-                  animation: 'play-campfire 0.8s steps(4) infinite',
+                  width: '45px',
+                  height: '45px'
                 }}
-              ></div>
+              />
             </IsometricAsset>
           );
         
@@ -711,11 +713,24 @@ export default function BasicCity() {
                       <div className="flex items-center">
                         <div className="w-12 h-12 mr-4 flex items-center justify-center bg-primary/10 rounded-lg text-2xl">
                           {building.type === 'campfire' && (
-                            <div className="campfire-sprite asset" style={{
-                              backgroundSize: '400% 100%',
-                              animation: 'play-campfire 0.8s steps(4) infinite',
-                              imageRendering: 'pixelated'
-                            }} />
+                            <IsometricAsset
+                              row={0}
+                              col={0}
+                              style={{
+                                transform: 'scale(0.7) rotateX(60deg) rotateZ(45deg)',
+                                transformOrigin: 'center center',
+                                position: 'relative',
+                                width: '100%',
+                                height: '100%',
+                                left: '2px'
+                              }}
+                            >
+                              <img 
+                                src={campfireImage} 
+                                alt="Kamp Ateşi" 
+                                className="asset"
+                              />
+                            </IsometricAsset>
                           )}
                           {building.type === 'hut' && '🏠'}
                           {building.type === 'totem' && '🗿'}
