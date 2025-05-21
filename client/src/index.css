@@ -382,25 +382,19 @@
   transform-style: preserve-3d;
   transition: transform 0.1s ease-out;
   will-change: transform;
-  /* Kesinlik ve performans için */
-  backface-visibility: hidden;
-  -webkit-font-smoothing: subpixel-antialiased;
+  /* Kenar kareleri düzgün göstermek için zorlayıcı özellikler ekle */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .isometric-tile {
   position: absolute;
   transform-style: preserve-3d;
   transform: rotateX(60deg) rotateZ(45deg);
-  /* Tam ve belirgin kenarlıklar için daha güçlü kenarlık ve gölge */
-  border: 1px solid rgba(0, 0, 0, 0.8);
-  outline: 1px solid rgba(0, 0, 0, 0.4);
-  /* Tüm karoların tam aynı olması için kesin ayarlar */
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  /* Keskin kenarlar için */
-  image-rendering: optimizeSpeed;
-  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+  transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  /* Kenar kareler sorununu önlemek için daha belirgin border kullan */
+  outline: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 .isometric-tile:hover {

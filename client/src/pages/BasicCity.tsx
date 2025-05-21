@@ -6,7 +6,6 @@ import { useAppContext } from "@/context/AppContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import IsometricGrid from "@/components/IsometricGrid";
 
 // Era tanımları
 const ERAS = [
@@ -383,89 +382,38 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Bina render etme fonksiyonu
-  const renderBuildingElement = (building: any, row: number, col: number) => {
-    // Seviyeye göre yükseklik
-    const height = 20 + (building.level - 1) * 5;
+  // Karo render fonksiyonu - isometrik görünüm
+  const renderTile = (row: number, col: number) => {
+    const building = grid[row][col];
+    const tileSize = 50; // Daha küçük tutarlı karo boyutu (px)
+    const isEven = (row + col) % 2 === 0;
     
-    // Bina tipine göre render et
-    switch (building.type) {
-      case 'campfire':
-        return (
-          <div style={{ 
-            position: 'absolute', 
-            bottom: '50%',
-            left: '25%',
-            width: '50%', 
-            height: `${height}px`,
-            backgroundColor: '#FF4500',
-            clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
-            transformStyle: 'preserve-3d',
-            transform: 'translateZ(5px)',
-            boxShadow: '0 0 5px rgba(255, 69, 0, 0.7)'
-          }} />
-        );
+    // Eşit ve tam aralıklı pozisyonlar için sabit hesaplama
+    const offsetX = tileSize / 2;
+    const offsetY = tileSize / 4;
+    
+    // Aralık olmaması için sabit değerler ve kenar karoları için özel hesaplama
+    const isoX = (col - row) * offsetX;
+    const isoY = (col + row) * offsetY;
+    
+    // Karo stili
+    const tileStyle: React.CSSProperties = {
+      width: `${tileSize}px`,
+      height: `${tileSize}px`,
+      left: `${isoX}px`,
+      top: `${isoY}px`,
+      backgroundColor: isEven ? '#9c7e47' : '#8d734f',
+      cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
+      zIndex: row + col,
+    };
+    
+    // Bina tipine göre görsel oluştur
+    const renderBuilding = () => {
+      if (!building) return null;
       
-      case 'hut':
-        return (
-          <>
-            <div style={{ 
-              position: 'absolute', 
-              bottom: '20%',
-              left: '20%',
-              width: '60%', 
-              height: `${height}px`,
-              backgroundColor: '#8B5A2B',
-              transformStyle: 'preserve-3d',
-              transform: 'translateZ(2px)'
-            }} />
-            <div style={{ 
-              position: 'absolute', 
-              bottom: `calc(20% + ${height}px)`,
-              left: '15%',
-              width: '70%', 
-              height: `${height/2}px`,
-              backgroundColor: '#654321',
-              clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-              transformStyle: 'preserve-3d',
-              transform: 'translateZ(2px)'
-            }} />
-          </>
-        );
-        
-      case 'totem':
-        return (
-          <div style={{ 
-            position: 'absolute', 
-            bottom: '20%',
-            left: '40%',
-            width: '20%', 
-            height: `${height * 1.5}px`,
-            backgroundColor: '#A0522D',
-            transformStyle: 'preserve-3d',
-            transform: 'translateZ(2px)'
-          }} />
-        );
-        
-      default:
-        return (
-          <div style={{ 
-            position: 'absolute', 
-            bottom: '20%',
-            left: '20%',
-            width: '60%', 
-            height: `${height}px`,
-            backgroundColor: '#8B4513',
-            transformStyle: 'preserve-3d',
-            transform: 'translateZ(2px)'
-          }} />
-        );
-    }
-  };
-  
-  // Karo render fonksiyonu - isometrik görünüm, tamamen yenilenmiş
-  // KARO RENDER FONKSİYONU ARTIK KULLANILMIYOR - IsometricGrid bileşeni kullanılıyor
-  };
+      // Seviyeye göre yükseklik
+      const height = 20 + (building.level - 1) * 5;
+      
       // Bina tipine göre temel renk
       let color = '#8B4513'; // varsayılan
       
@@ -633,15 +581,14 @@ export default function BasicCity() {
         onTouchMove={handleMapInteractionMove}
         onTouchEnd={handleMapInteractionEnd}
       >
-        {/* Yeni IsometricGrid bileşenini kullanıyoruz - kenar kareler sorununu çözer */}
-        <IsometricGrid
-          grid={grid}
-          onTileClick={handleTileClick}
-          readOnly={readOnly}
-          offsetX={mapOffset.x}
-          offsetY={mapOffset.y}
-          zoomLevel={zoomLevel}
-        />
+        <div 
+          className="isometric-map"
+          style={{ transform: `translate(${mapOffset.x}px, ${mapOffset.y}px)` }}
+        >
+          {grid.map((row, rowIndex) => 
+            row.map((_, colIndex) => renderTile(rowIndex, colIndex))
+          )}
+        </div>
       </div>
       
       {/* Mağaza butonu */}
