@@ -392,22 +392,28 @@
   /* İzometrik 2.5D dönüşüm - klasik açı */
   transform-style: preserve-3d;
   transform: rotateX(60deg) rotateZ(45deg);
-  /* Kutu için 3 boyutlu görünüm */
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-  transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  /* Görünmez kareler (tamamen şeffaf) */
+  background-color: transparent !important;
+  box-shadow: none;
+  transition: transform 0.1s ease-out;
   /* Tam görünüm için */
   box-sizing: border-box;
-  /* Kenarlar */
-  border: 1px solid rgba(0, 0, 0, 0.5);
+  /* Görünmez kenarlar */
+  border: none;
   /* Temiz görünüm */
   margin: 0;
   padding: 0;
   overflow: visible;
+  /* Etkileşim için gerekli ama görünmez */
+  opacity: 0;
 }
 
 .isometric-tile:hover {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 3px 5px rgba(0,0,0,0.3);
-  transform: rotateX(60deg) rotateZ(45deg) translateZ(2px);
+  /* Hover durumunda hafif görünür olsun */
+  opacity: 0.2;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+  transform: rotateX(60deg) rotateZ(45deg) translateZ(1px);
 }
 
 /* Çağ arkaplan renkleri */
