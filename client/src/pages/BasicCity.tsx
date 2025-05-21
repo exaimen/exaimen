@@ -382,22 +382,19 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - 2.5D izometrik görünüm
+  // Karo render fonksiyonu - 2.5D izometrik görünüm, bitişik kareler
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
-    const tileSize = 35; // Daha küçük karolar (fazla boşluk bırakmak için)
+    const tileSize = 45; // Daha büyük kareler (45px)
     const isEven = (row + col) % 2 === 0;
     
-    // Karelerin kesinlikle birbirine geçmemesi için büyük boşluk
-    const tileSpacing = 25; // Kareler arası çok daha fazla boşluk
+    // Karelerin tam bitişik olması için hesaplamalar
+    const xOffset = tileSize / 2; // X ekseni kaydırma
+    const yOffset = tileSize / 4; // Y ekseni kaydırma - izometrik görünüm için
     
-    // İzometrik grid hesaplamaları - tam ayrık karolar için
-    const xFactor = 1.0; // X ekseni faktörü
-    const yFactor = 0.5; // Y ekseni faktörü (izometrik açı için daha düşük)
-    
-    // Geniş boşluklu izometrik grid
-    const isoX = Math.floor((col - row) * (tileSize + tileSpacing) * xFactor);
-    const isoY = Math.floor((col + row) * (tileSize + tileSpacing) * yFactor / 2);
+    // Bitişik karolar için hesaplama - birbirine tam değecek şekilde
+    const isoX = Math.round((col - row) * xOffset);
+    const isoY = Math.round((col + row) * yOffset);
     
     // Karo stili - boyutları sabit 
     const tileStyle: React.CSSProperties = {
