@@ -22,7 +22,7 @@ const ERAS = [
 
 // Resim içe aktarımları
 import campfireImage from "../assets/campfire.jpg";
-import pixelCampfireTexture from "../../public/assets/pixel_campfire_texture.svg";
+import pixelCampfireTexture from "../assets/pixel_campfire_texture.svg";
 
 // Bina tip tanımları için arayüz
 interface BuildingType {
