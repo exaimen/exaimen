@@ -110,18 +110,27 @@ export default function BasicCity() {
   // Şehir verilerini kaydet
   const saveCityMutation = useMutation({
     mutationFn: async (cityData: any) => {
-      return await fetch('/api/city', {
+      const response = await fetch(`/api/city?userId=${currentUser?.id}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(cityData),
-      }).then(res => res.json());
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        console.error("Şehir kayıt hatası:", error);
+        throw new Error(error.message || "Şehir kaydedilirken bir hata oluştu");
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/city'] });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Kayıt hatası:", error);
       toast({
         title: "Hata!",
         description: "Şehriniz kaydedilirken bir hata oluştu.",
@@ -447,25 +456,30 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // Basit, transparan kamp ateşi
+          // Transparan kamp ateşi (sarı arkaplanı yok)
           return (
-            <div style={{
-              position: 'absolute',
-              width: '80%',
-              height: '80%', 
-              top: '10%',
-              left: '10%',
-              zIndex: 200,
-              pointerEvents: 'none'
-            }}>
-              <img 
-                src={campfireImage} 
-                alt="Kamp Ateşi"
+            <div 
+              style={{
+                position: 'absolute',
+                width: '80%',
+                height: '80%',
+                top: '10%',
+                left: '10%',
+                zIndex: 200,
+                pointerEvents: 'none'
+              }}
+            >
+              <div 
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'contain',
-                  imageRendering: 'pixelated'
+                  backgroundColor: 'transparent',
+                  backgroundImage: `url(${campfireImage})`,
+                  backgroundSize: 'contain',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat',
+                  filter: 'brightness(1.2) drop-shadow(0 3px 2px rgba(0,0,0,0.3))',
+                  imageRendering: 'pixelated',
                 }}
               />
             </div>
