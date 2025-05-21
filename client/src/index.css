@@ -406,6 +406,34 @@
   z-index: 1;
 }
 
+/* Asset yerleştirme için CSS değişkenleri kullanan tile stili */
+.tile {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  transform-style: preserve-3d;
+  transform: rotateX(60deg) rotateZ(45deg);
+  image-rendering: pixelated;
+
+  /* Pozisyon hesaplama */
+  --offsetX: 22.5px;
+  --offsetY: 11.25px;
+
+  left: calc((var(--col) - var(--row)) * var(--offsetX));
+  top: calc((var(--col) + var(--row)) * var(--offsetY));
+
+  z-index: calc(var(--row) * 10 + var(--col));
+}
+
+/* Asset içerik stili */
+.asset {
+  width: 45px;
+  height: 45px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
 .isometric-tile:hover {
   /* Hover durumunda yükselme ve parlaklık efekti */
   filter: brightness(1.2);
