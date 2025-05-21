@@ -456,44 +456,57 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // 2.5D İzometrik transparan kamp ateşi
+          // Geliştirilmiş izometrik 3D kamp ateşi
           return (
             <div className="isometric-asset"
               style={{
                 position: 'absolute',
-                width: '90%',
-                height: '90%',
-                top: '5%',
-                left: '5%',
+                width: '100%',  // Tüm kareyi dolduracak
+                height: '100%',
+                top: '0',
+                left: '0',
                 zIndex: 200,
                 pointerEvents: 'none',
                 transformStyle: 'preserve-3d',
                 perspective: '800px'
               }}
             >
-              {/* Gölge efekti */}
+              {/* Geliştirilmiş gölge efekti */}
               <div style={{
                 position: 'absolute',
-                bottom: '-5px',
+                bottom: '0',
                 left: '10%',
                 width: '80%',
-                height: '20%',
-                backgroundColor: 'rgba(0,0,0,0.3)',
+                height: '10px',
+                backgroundColor: 'rgba(0,0,0,0.25)',
                 borderRadius: '50%',
                 filter: 'blur(2px)',
                 transform: 'rotateX(60deg)',
                 zIndex: 1
               }}></div>
               
-              {/* Tamamen transparan kamp ateşi */}
+              {/* Zemin blend efekti - yanık iz */}
+              <div style={{
+                position: 'absolute',
+                bottom: '0',
+                left: '20%',
+                width: '60%',
+                height: '5px',
+                backgroundColor: 'rgba(30, 10, 0, 0.2)',
+                borderRadius: '50%',
+                zIndex: 2
+              }}></div>
+              
+              {/* Tamamen transparan kamp ateşi - daha büyük */}
               <div 
                 className="campfire-transparent"
                 style={{
                   position: 'absolute',
-                  width: '100%',
-                  height: '100%',
+                  width: '120%',  // Daha fazla alan kaplar
+                  height: '120%',
+                  top: '-10%',
+                  left: '-10%',
                   zIndex: 10,
-                  transform: 'translateZ(3px)',
                   backgroundImage: `url(${campfireImage})`,
                   backgroundSize: 'contain',
                   backgroundPosition: 'center',
@@ -501,8 +514,7 @@ export default function BasicCity() {
                   WebkitMaskImage: `url(${campfireImage})`,
                   WebkitMaskSize: 'contain',
                   WebkitMaskPosition: 'center',
-                  WebkitMaskRepeat: 'no-repeat',
-                  imageRendering: 'pixelated'
+                  WebkitMaskRepeat: 'no-repeat'
                 }}
               ></div>
             </div>
@@ -699,18 +711,32 @@ export default function BasicCity() {
                           zIndex: 1
                         }}></div>
                         
-                        {/* Transparan Ateş */}
+                        {/* Yanık zemin efekti */}
+                        <div style={{
+                          position: 'absolute',
+                          bottom: '1px',
+                          left: '20%',
+                          width: '60%',
+                          height: '4px',
+                          backgroundColor: 'rgba(30, 10, 0, 0.2)',
+                          borderRadius: '50%',
+                          zIndex: 2
+                        }}></div>
+                        
+                        {/* Transparan Ateş - güncellendi */}
                         <div className="campfire-transparent" style={{
                           position: 'absolute',
-                          width: '100%', 
-                          height: '100%',
+                          width: '120%', 
+                          height: '120%',
+                          top: '-10%',
+                          left: '-10%',
                           backgroundImage: `url(${campfireImage})`,
                           backgroundSize: 'contain',
                           backgroundPosition: 'center',
                           WebkitMaskImage: `url(${campfireImage})`,
                           WebkitMaskSize: 'contain',
                           WebkitMaskPosition: 'center',
-                          zIndex: 2
+                          zIndex: 3
                         }}></div>
                       </div>
                     )}
@@ -776,18 +802,32 @@ export default function BasicCity() {
                                 zIndex: 1
                               }}></div>
                               
-                              {/* Transparan Ateş */}
+                              {/* Yanık zemin efekti */}
+                              <div style={{
+                                position: 'absolute',
+                                bottom: '1px',
+                                left: '20%',
+                                width: '60%',
+                                height: '4px',
+                                backgroundColor: 'rgba(30, 10, 0, 0.2)',
+                                borderRadius: '50%',
+                                zIndex: 2
+                              }}></div>
+                              
+                              {/* Transparan Ateş - güncellendi */}
                               <div className="campfire-transparent" style={{
                                 position: 'absolute',
-                                width: '100%', 
-                                height: '100%',
+                                width: '120%', 
+                                height: '120%',
+                                top: '-10%',
+                                left: '-10%',
                                 backgroundImage: `url(${campfireImage})`,
                                 backgroundSize: 'contain',
                                 backgroundPosition: 'center',
                                 WebkitMaskImage: `url(${campfireImage})`,
                                 WebkitMaskSize: 'contain',
                                 WebkitMaskPosition: 'center',
-                                zIndex: 2
+                                zIndex: 3
                               }}></div>
                             </div>
                           )}

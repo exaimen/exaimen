@@ -457,12 +457,15 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  /* 3D ve izometrik efektler */
-  transform: rotateX(10deg) translateZ(2px);
-  filter: drop-shadow(0 3px 1px rgba(0,0,0,0.4)) brightness(1.1);
+  /* 3D ve izometrik efektler - daha eğimli açı */
+  transform: rotateX(30deg) translateZ(2px) scale(1.2);
+  filter: drop-shadow(0 3px 1px rgba(0,0,0,0.4)) brightness(1.2) contrast(1.1);
   /* Transparan görünüm */
-  background-blend-mode: multiply;
-  mix-blend-mode: multiply;
+  background-blend-mode: screen;
+  mix-blend-mode: normal;
+  /* Pikselleri koruyan gösterim ve animasyon */
+  image-rendering: pixelated;
+  transition: transform 0.2s ease;
 }
 
 .isometric-tile:hover {
