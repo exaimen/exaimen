@@ -697,10 +697,18 @@ export default function City() {
           <div>
             <h1 className="text-2xl font-bold flex items-center">
               <Building className="mr-2 h-6 w-6" />
-              Şehir İnşası
+              {readOnly ? 'Şehir Ziyareti' : 'Şehir İnşası'}
+              {readOnly && (
+                <span className="ml-2 text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded-full flex items-center">
+                  <AlertCircle className="h-3 w-3 mr-1" />
+                  Ziyaretçi Modu
+                </span>
+              )}
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
-              Topladığınız odak puanları ile kendi şehrinizi inşa edin!
+              {readOnly 
+                ? "Başka bir kullanıcının şehrini ziyaret ediyorsunuz." 
+                : "Topladığınız odak puanları ile kendi şehrinizi inşa edin!"}
             </p>
           </div>
           
@@ -729,60 +737,79 @@ export default function City() {
           </div>
         </div>
         
-        {/* Çağ seçimi */}
-        <Card className="mb-6">
-          <CardHeader className="py-3">
-            <CardTitle className="text-sm">Çağ Seçimi</CardTitle>
-          </CardHeader>
-          <CardContent className="py-0">
-            <div className="flex overflow-x-auto pb-2">
-              {ERAS.map((era, index) => (
-                <Button
-                  key={era.id}
-                  size="sm"
-                  variant={selectedEra === era.id ? "secondary" : "ghost"}
-                  className={`mr-2 whitespace-nowrap ${xp < era.minXP ? 'opacity-40 cursor-not-allowed' : ''}`}
-                  onClick={() => xp >= era.minXP && setSelectedEra(era.id)}
-                  disabled={xp < era.minXP}
-                >
-                  {era.name}
-                  {xp < era.minXP && (
-                    <span className="ml-1 text-xs">
-                      ({era.minXP.toLocaleString()} XP)
-                    </span>
-                  )}
-                </Button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        {/* Çağ seçimi - Sadece kendi şehrinizde gösterilir */}
+        {!readOnly && (
+          <Card className="mb-6">
+            <CardHeader className="py-3">
+              <CardTitle className="text-sm">Çağ Seçimi</CardTitle>
+            </CardHeader>
+            <CardContent className="py-0">
+              <div className="flex overflow-x-auto pb-2">
+                {ERAS.map((era, index) => (
+                  <Button
+                    key={era.id}
+                    size="sm"
+                    variant={selectedEra === era.id ? "secondary" : "ghost"}
+                    className={`mr-2 whitespace-nowrap ${xp < era.minXP ? 'opacity-40 cursor-not-allowed' : ''}`}
+                    onClick={() => xp >= era.minXP && setSelectedEra(era.id)}
+                    disabled={xp < era.minXP}
+                  >
+                    {era.name}
+                    {xp < era.minXP && (
+                      <span className="ml-1 text-xs">
+                        ({era.minXP.toLocaleString()} XP)
+                      </span>
+                    )}
+                  </Button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
         
-        {/* Bina seçimleri */}
-        <Card className="mb-6">
-          <CardHeader className="py-3">
-            <CardTitle className="text-sm">Bina Seçimi</CardTitle>
-          </CardHeader>
-          <CardContent className="py-2">
-            <div className="grid grid-cols-3 gap-2">
-              {availableBuildings.map((building) => (
-                <Button
-                  key={building.id}
-                  variant={selectedBuilding?.id === building.id ? "secondary" : "outline"}
-                  className="h-auto py-2 flex flex-col items-center justify-center"
-                  onClick={() => handleSelectBuilding(building)}
-                  draggable={!readOnly}
-                  onDragStart={(e: any) => handleDragStart(e, building)}
-                >
-                  <span className="text-xs font-medium mb-1">{building.name}</span>
-                  <span className="text-[10px] text-muted-foreground flex items-center">
-                    <Coins className="h-3 w-3 mr-1" /> 
-                    {building.cost.toLocaleString()}
-                  </span>
-                </Button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        {/* Bina seçimleri - Sadece kendi şehrinizde gösterilir */}
+        {!readOnly ? (
+          <Card className="mb-6">
+            <CardHeader className="py-3">
+              <CardTitle className="text-sm">Bina Seçimi</CardTitle>
+            </CardHeader>
+            <CardContent className="py-2">
+              <div className="grid grid-cols-3 gap-2">
+                {availableBuildings.map((building) => (
+                  <Button
+                    key={building.id}
+                    variant={selectedBuilding?.id === building.id ? "secondary" : "outline"}
+                    className="h-auto py-2 flex flex-col items-center justify-center"
+                    onClick={() => handleSelectBuilding(building)}
+                    draggable={true}
+                    onDragStart={(e: any) => handleDragStart(e, building)}
+                  >
+                    <span className="text-xs font-medium mb-1">{building.name}</span>
+                    <span className="text-[10px] text-muted-foreground flex items-center">
+                      <Coins className="h-3 w-3 mr-1" /> 
+                      {building.cost.toLocaleString()}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          // Ziyaretçi modu bilgi kartı
+          <Card className="mb-6 bg-blue-50 border-blue-200">
+            <CardContent className="py-4">
+              <div className="flex items-start">
+                <AlertCircle className="h-5 w-5 text-blue-600 mr-2 mt-0.5" />
+                <div>
+                  <h3 className="font-medium text-blue-800">Ziyaretçi Modu Aktif</h3>
+                  <p className="text-sm text-blue-700 mt-1">
+                    Başka bir kullanıcının şehrini ziyaret ediyorsunuz. Bu modda sadece şehri görüntüleyebilirsiniz.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
         
         {/* Şehir grid alanı */}
         <div className="flex-1 overflow-hidden relative border rounded-md border-border bg-gray-100">
