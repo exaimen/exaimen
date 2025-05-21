@@ -535,10 +535,7 @@ export default function BasicCity() {
       >
         {renderBuilding()}
         
-        {/* Bina seviyesi göstergesi */}
-        {building && (
-{/* Seviye göstergesini kaldırdık */}
-        )}
+        {/* Bina seviyesi göstergesi kaldırıldı */}
       </div>
     );
   };
