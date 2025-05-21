@@ -431,39 +431,37 @@ export default function MobileCity() {
   
   return (
     <div className={`city-fullscreen-container ${getEraClass()}`}>
-      {/* Minimalist üst bar */}
-      <div className="city-header">
-        <Button 
-          className="back-button"
-          onClick={() => navigate('/')}
-          title="Uygulamaya Dön"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
+      {/* Geri butonu */}
+      <Button 
+        className="back-button-minimal"
+        onClick={() => navigate('/')}
+        title="Uygulamaya Dön"
+      >
+        <ArrowLeft className="h-4 w-4" />
+      </Button>
+      
+      {/* Sağ üstte çağ bilgisi ve XP barı - Minimal tasarım */}
+      <div 
+        className="era-badge-minimal" 
+        onClick={() => !readOnly && setShowEraInfo(true)}
+        title={`${currentEra.name} - Sonraki çağa: ${nextEraInfo.remaining.toLocaleString()} XP`}
+      >
+        <div className="era-icon-minimal">
+          {getEraIcon()}
+        </div>
         
-        {/* Sağ üstte çağ bilgisi ve XP barı */}
-        <div 
-          className="era-badge" 
-          onClick={() => !readOnly && setShowEraInfo(true)}
-          title={`${currentEra.name} - Sonraki çağa: ${nextEraInfo.remaining.toLocaleString()} XP`}
-        >
-          <div className="era-icon">
-            {getEraIcon()}
+        <div className="flex flex-col">
+          <div className="flex items-center">
+            <span className="text-sm font-bold mr-2 text-white">{currentEra.name}</span>
+            <Coins className="h-3 w-3 mr-1 text-amber-300" />
+            <span className="text-xs font-medium text-amber-200">{coins.toLocaleString()}</span>
           </div>
           
-          <div className="flex flex-col">
-            <div className="flex items-center">
-              <span className="text-sm font-bold mr-2">{currentEra.name}</span>
-              <Coins className="h-3 w-3 mr-1" />
-              <span className="text-xs font-medium">{coins.toLocaleString()}</span>
-            </div>
-            
-            <div className="w-28 h-2 bg-gray-200 rounded-full mt-1">
-              <div 
-                className="h-full bg-primary rounded-full" 
-                style={{ width: `${Math.min(nextEraInfo.percentage, 100)}%` }}
-              ></div>
-            </div>
+          <div className="w-20 h-1.5 bg-white/20 rounded-full mt-1">
+            <div 
+              className="h-full bg-amber-400 rounded-full" 
+              style={{ width: `${Math.min(nextEraInfo.percentage, 100)}%` }}
+            ></div>
           </div>
         </div>
       </div>
