@@ -8,14 +8,7 @@ import {
   ArrowLeft,
   Coins,
   Store,
-  X,
-  ChevronUp,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ZoomIn,
-  ZoomOut,
-  Move
+  X
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -521,34 +514,7 @@ export default function MobileCity() {
         </div>
       </div>
       
-      {/* Harita kontrol butonları */}
-      <div className="map-controls">
-        <div className="direction-controls">
-          <Button variant="outline" size="icon" onClick={() => handleMove('up')} className="control-button top-button">
-            <ChevronUp className="h-4 w-4" />
-          </Button>
-          <div className="horizontal-controls">
-            <Button variant="outline" size="icon" onClick={() => handleMove('left')} className="control-button left-button">
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="icon" onClick={() => handleMove('right')} className="control-button right-button">
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-          <Button variant="outline" size="icon" onClick={() => handleMove('down')} className="control-button bottom-button">
-            <ChevronDown className="h-4 w-4" />
-          </Button>
-        </div>
-        
-        <div className="zoom-controls">
-          <Button variant="outline" size="icon" onClick={handleZoomIn} className="control-button">
-            <ZoomIn className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="icon" onClick={handleZoomOut} className="control-button">
-            <ZoomOut className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      {/* Harita kontrol butonları kaldırıldı - Sadece parmak ve fare kontrolü */}
       
       {/* Mağaza butonu - sadece kendi şehrimizde */}
       {!readOnly && (
@@ -565,12 +531,12 @@ export default function MobileCity() {
       {showShop && (
         <div className="shop-panel">
           <div className="flex justify-between items-center mb-3">
-            <h3 className="font-bold">Bina Mağazası</h3>
+            <h3 className="font-bold text-white">Bina Mağazası</h3>
             <Button 
               variant="ghost" 
               size="icon" 
               onClick={() => setShowShop(false)}
-              className="h-6 w-6"
+              className="h-6 w-6 text-white hover:bg-white/10"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -579,18 +545,18 @@ export default function MobileCity() {
             {BUILDINGS[currentEra.id]?.map((building) => (
               <div 
                 key={building.id}
-                className={`p-2 border rounded-lg flex items-center space-x-2 cursor-pointer hover:bg-gray-100 ${coins < building.cost ? 'opacity-50' : ''}`}
+                className={`p-3 border border-white/20 rounded-lg flex items-center space-x-3 cursor-pointer hover:bg-white/10 transition-colors ${coins < building.cost ? 'opacity-50' : ''}`}
                 onClick={() => coins >= building.cost ? handleSelectBuilding(building) : null}
               >
-                <div className="w-10 h-10 bg-primary rounded-md flex items-center justify-center text-white">
+                <div className="w-12 h-12 bg-primary/70 rounded-md flex items-center justify-center text-white shadow-md">
                   {building.id.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">{building.name}</div>
-                  <div className="text-xs text-muted-foreground">{building.description}</div>
+                  <div className="font-medium text-white">{building.name}</div>
+                  <div className="text-xs text-white/80">{building.description}</div>
                 </div>
-                <div className="flex items-center text-amber-600 font-medium">
-                  <Coins className="h-3 w-3 mr-1" />
+                <div className="flex items-center text-amber-300 font-medium">
+                  <Coins className="h-4 w-4 mr-1" />
                   {building.cost}
                 </div>
               </div>
