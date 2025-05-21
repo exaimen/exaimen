@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, TouchEvent } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Coins, Store, Home, X } from "lucide-react";
+import { ArrowLeft, Coins, Store, Home, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -73,6 +73,10 @@ export default function BasicCity() {
   const [dragStart, setDragStart] = useState<{x: number, y: number} | null>(null);
   const [currentEra, setCurrentEra] = useState(ERAS[0]);
   const [nextEraInfo, setNextEraInfo] = useState({ name: '', remaining: 0, percentage: 0 });
+  
+  // Yakınlaştırma/uzaklaştırma durumları
+  const [scale, setScale] = useState(1);
+  const [touchStartDistance, setTouchStartDistance] = useState<number | null>(null);
   
   // URL parametrelerini al
   const params = new URLSearchParams(location.split('?')[1]);
