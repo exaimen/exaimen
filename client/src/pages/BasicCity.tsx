@@ -382,27 +382,26 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - 2.5D izometrik görünüm, tam sınır bitişik kareler
+  // Karo render fonksiyonu - 2.5D izometrik görünüm, hiç iç içe geçmeyen kareler
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
-    const tileSize = 45; // 45px kareler
+    const tileSize = 45; // Kare boyutu (45px)
     const isEven = (row + col) % 2 === 0;
     
-    // İzometrik görünüm için gereken oranlar
-    const tileWidth = tileSize;
-    const tileHeight = tileSize;
+    // İç içe geçmeyi kesinlikle önleyen hesaplamalar
+    const spaceFactor = 0.005; // Mikroskobik boşluk faktörü
     
-    // Tam bitişiklik için hassas hesaplama (iç içe geçmemesi için)
-    // Kareler sadece kenarlarından bitişecek
-    const offsetX = tileWidth / 2;
-    const offsetY = tileHeight / 4;
+    // İzometrik görünüm için hassas oranlar
+    const tileWidth = tileSize * (1 + spaceFactor); // Çok küçük ek boşluk
+    const tileDepth = tileWidth / 2; // İzometrik derinlik oranı
     
-    // İç içe geçmeyi engellemek için şaşmaz bir formül
-    const isoX = (col - row) * offsetX;
-    const isoY = (col + row) * offsetY;
+    // Birbirine sadece dokunacak şekilde konumlandırma 
+    // iç içe geçmeyi tamamen engelleyecek formül:
+    const isoX = col * tileWidth / 2 - row * tileWidth / 2;
+    const isoY = (col + row) * tileDepth / 2;
     
-    // z-index ayarı - sıralamanın doğru olması için
-    const zIndex = row + col + 1;
+    // z-index hesaplaması - arka karelerin öndekilerin altında kalması için
+    const zIndex = (grid.length * 2) - (row + col);
     
     // Karo stili - boyutları sabit ve z-index düzenlemesi
     const tileStyle: React.CSSProperties = {

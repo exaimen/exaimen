@@ -391,14 +391,14 @@
   position: absolute;
   transform-style: preserve-3d;
   transform: rotateX(60deg) rotateZ(45deg);
-  /* Kareleri belirgin yapmak için net sınır - yalnızca sınırda görünmesi için */
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  /* Kareleri belirgin yapmak için güçlü sınır */
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75);
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
   /* Tam kare görünümü için */
   box-sizing: border-box;
-  /* Kareleri ayıran belirgin çizgi */
-  border: 1px solid rgba(0, 0, 0, 0.5);
-  /* İçiçe geçmeden tam hizalama */
+  /* Kareleri belirgin şekilde ayıran sınır çizgisi */
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  /* İçiçe geçmeyi engelleyen hassas sınırlar */
   margin: 0;
   padding: 0;
 }
