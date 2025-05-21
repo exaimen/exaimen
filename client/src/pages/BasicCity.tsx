@@ -19,10 +19,20 @@ const ERAS = [
   { id: 'galactic', name: 'Galaktik Çağ', minXP: 120000 },
 ];
 
+// Bina tip tanımları için arayüz
+interface BuildingType {
+  id: string;
+  name: string;
+  cost: number;
+  baseProduction: number;
+  description: string;
+  image?: string;
+}
+
 // Bina tipleri
-const BUILDINGS = {
+const BUILDINGS: {[key: string]: BuildingType[]} = {
   primitive: [
-    { id: 'campfire', name: 'Kamp Ateşi', cost: 100, baseProduction: 2, description: 'İlkel çağın temel yapısı, ısınma ve pişirme sağlar.' },
+    { id: 'campfire', name: 'Kamp Ateşi', cost: 100, baseProduction: 2, description: 'İlkel çağın temel yapısı, ısınma ve pişirme sağlar.', image: '/assets/campfire.jpg' },
     { id: 'hut', name: 'Kulübe', cost: 250, baseProduction: 5, description: 'Basit bir barınak, kabilenizin yaşam alanı.' },
     { id: 'totem', name: 'Totem', cost: 500, baseProduction: 8, description: 'Kutsal bir sembol, kabilenize güç verir.' },
   ],
@@ -642,8 +652,10 @@ export default function BasicCity() {
                 disabled={coins < building.cost}
               >
                 <div className="flex items-center">
-                  <div className="w-8 h-8 mr-3 flex items-center justify-center bg-primary/10 rounded-lg">
-                    {building.id === 'campfire' && '🔥'}
+                  <div className="w-10 h-10 mr-3 flex items-center justify-center bg-primary/10 rounded-lg overflow-hidden">
+                    {building.id === 'campfire' && (
+                      <div className="campfire-sprite w-full h-full" />
+                    )}
                     {building.id === 'hut' && '🏠'}
                     {building.id === 'totem' && '🗿'}
                     {building.id === 'house' && '🏡'}
@@ -686,7 +698,9 @@ export default function BasicCity() {
                     <div className="space-y-4">
                       <div className="flex items-center">
                         <div className="w-12 h-12 mr-4 flex items-center justify-center bg-primary/10 rounded-lg text-2xl">
-                          {building.type === 'campfire' && '🔥'}
+                          {building.type === 'campfire' && (
+                            <div className="campfire-sprite w-full h-full" style={{ imageRendering: 'pixelated' }} />
+                          )}
                           {building.type === 'hut' && '🏠'}
                           {building.type === 'totem' && '🗿'}
                           {building.type === 'house' && '🏡'}
