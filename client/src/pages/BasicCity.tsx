@@ -385,17 +385,19 @@ export default function BasicCity() {
   // Karo render fonksiyonu - 2.5D izometrik görünüm
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
-    const tileSize = 50; // Tüm kareler için sabit boyut (px)
+    const tileSize = 40; // Daha küçük ve net görünen kare boyutu (px)
     const isEven = (row + col) % 2 === 0;
     
-    // İzometrik grid için tam hizalama hesaplamaları
-    const spacing = 4; // Kareler arası boşluk (px)
-    const baseWidth = tileSize + spacing; // Kareler arası yatay mesafe
-    const baseHeight = (tileSize + spacing) * 0.5; // Kareler arası dikey mesafe
+    // İzometrik yerleşim için daha belirgin boşluk ve düzgün yerleşim
+    const tileSpacing = 10; // Kareler arası belirgin boşluk
     
-    // Kesin konumlar için integer koordinatlar - karelerin tam görünmesi için
-    const isoX = Math.round((col - row) * baseWidth / 2);
-    const isoY = Math.round((col + row) * baseHeight / 2);
+    // Karoların arası boşluklu yerleşim - tam izometrik düzen
+    const xOffset = (tileSize + tileSpacing) / 2; // X ekseni kaydırma
+    const yOffset = (tileSize + tileSpacing) / 4; // Y ekseni kaydırma (izometrik açı için)
+    
+    // Her kareyi net ayrılmış şekilde yerleştir - birbirine girmemeleri için tam sayı kullan
+    const isoX = Math.round((col - row) * xOffset);
+    const isoY = Math.round((col + row) * yOffset);
     
     // Karo stili - boyutları sabit 
     const tileStyle: React.CSSProperties = {
