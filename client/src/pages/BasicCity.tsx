@@ -382,26 +382,26 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - 2.5D izometrik görünüm, hiç iç içe geçmeyen kareler
+  // Karo render fonksiyonu - Tamamen bağımsız kareler
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
     const tileSize = 45; // Kare boyutu (45px)
     const isEven = (row + col) % 2 === 0;
     
-    // İç içe geçmeyi kesinlikle önleyen hesaplamalar
-    const spaceFactor = 0.005; // Mikroskobik boşluk faktörü
+    // Kareler arasında belirgin boşluk
+    const spacing = 5; // Belirgin boşluk (piksel)
     
-    // İzometrik görünüm için hassas oranlar
-    const tileWidth = tileSize * (1 + spaceFactor); // Çok küçük ek boşluk
-    const tileDepth = tileWidth / 2; // İzometrik derinlik oranı
+    // Sabit boşluklu grid düzeni için basit hesaplama
+    const gridSize = grid.length;
+    const viewWidth = (gridSize * (tileSize + spacing));
+    const viewHeight = (gridSize * (tileSize/2 + spacing/2));
     
-    // Birbirine sadece dokunacak şekilde konumlandırma 
-    // iç içe geçmeyi tamamen engelleyecek formül:
-    const isoX = col * tileWidth / 2 - row * tileWidth / 2;
-    const isoY = (col + row) * tileDepth / 2;
+    // Her kare için net X ve Y pozisyonları (hiç üst üste gelmemeli)
+    const isoX = (col * (tileSize + spacing)) - (row * (tileSize + spacing)/2) + viewWidth/4;
+    const isoY = (row * (tileSize/2 + spacing/2));
     
-    // z-index hesaplaması - arka karelerin öndekilerin altında kalması için
-    const zIndex = (grid.length * 2) - (row + col);
+    // Sıralama için z-index - en arkadakiler en altta
+    const zIndex = row;
     
     // Karo stili - boyutları sabit ve z-index düzenlemesi
     const tileStyle: React.CSSProperties = {
