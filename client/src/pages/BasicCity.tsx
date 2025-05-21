@@ -396,11 +396,39 @@ export default function BasicCity() {
   const handleMapInteractionMove = (e: React.MouseEvent | React.TouchEvent) => {
     if (dragStart === null) return;
     
-    if ('touches' in e && e.touches.length > 0) {
-      // Touch event
-      const newX = e.touches[0].clientX - dragStart.x;
-      const newY = e.touches[0].clientY - dragStart.y;
-      setMapOffset({ x: newX, y: newY });
+    if ('touches' in e) {
+      if (e.touches.length === 1) {
+        // Tek parmak kaydırma
+        const newX = e.touches[0].clientX - dragStart.x;
+        const newY = e.touches[0].clientY - dragStart.y;
+        setMapOffset({ x: newX, y: newY });
+      } else if (e.touches.length === 2 && touchStartDistance === null) {
+        // İki parmak hareketi başlangıcı - mesafeyi kaydediyoruz
+        const distance = getDistance(
+          e.touches[0].clientX, e.touches[0].clientY,
+          e.touches[1].clientX, e.touches[1].clientY
+        );
+        setTouchStartDistance(distance);
+      } else if (e.touches.length === 2 && touchStartDistance !== null) {
+        // İki parmakla yakınlaştırma/uzaklaştırma
+        const currentDistance = getDistance(
+          e.touches[0].clientX, e.touches[0].clientY,
+          e.touches[1].clientX, e.touches[1].clientY
+        );
+        
+        // Yakınlaştırma oranını hesapla
+        const ratio = currentDistance / touchStartDistance;
+        
+        // Sınırlar içinde yeni ölçek (0.5x - 2.0x)
+        const newScale = Math.min(Math.max(scale * ratio, 0.5), 2.0);
+        
+        // Ölçeği güncelle ve başlangıç mesafesini yenile
+        setScale(newScale);
+        setTouchStartDistance(currentDistance);
+        
+        // Varsayılan davranışları engelle
+        e.preventDefault();
+      }
     } else if ('clientX' in e) {
       // Mouse event
       const newX = e.clientX - dragStart.x;
@@ -411,6 +439,12 @@ export default function BasicCity() {
   
   const handleMapInteractionEnd = () => {
     setDragStart(null);
+    setTouchStartDistance(null);
+  };
+  
+  // İki dokunma noktası arasındaki mesafeyi hesapla
+  const getDistance = (x1: number, y1: number, x2: number, y2: number): number => {
+    return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
   };
   
   // Karo render fonksiyonu - Klasik 2.5D izometrik görünüm
@@ -805,7 +839,10 @@ export default function BasicCity() {
       >
         <div 
           className="isometric-map"
-          style={{ transform: `translate(${mapOffset.x}px, ${mapOffset.y}px)` }}
+          style={{ 
+            transform: `translate(${mapOffset.x}px, ${mapOffset.y}px) scale(${scale})`,
+            transformOrigin: 'center center'
+          }}
         >
           {grid.map((row, rowIndex) => 
             row.map((_, colIndex) => renderTile(rowIndex, colIndex))
