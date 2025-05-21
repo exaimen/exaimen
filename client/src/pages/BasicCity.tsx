@@ -444,27 +444,34 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
+          // Tam olarak bir kare boyutunda asset görüntüleme
           return (
             <div style={{ 
               ...buildingBaseStyle,
+              width: '100%', 
+              height: '100%',
               position: 'absolute',
-              width: '120px', 
-              height: '120px',
-              bottom: '-50px',
-              left: '-40px',
+              left: '0',
+              bottom: '0',
+              backgroundColor: 'transparent',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
               pointerEvents: 'none',
               transformStyle: 'preserve-3d',
-              transform: 'scale(1.2)',
-              zIndex: 150
+              transform: `translateZ(4px)`,
+              zIndex: 100
             }}>
+              {/* Görsel grid karesi içinde ortalanmış olarak */}
               <img 
                 src={campfireImage}
                 alt="Kamp Ateşi" 
                 style={{
-                  width: '100%',
-                  height: '100%',
+                  width: '90%',
+                  height: '90%',
                   objectFit: 'contain',
-                  imageRendering: 'pixelated'
+                  imageRendering: 'pixelated',
+                  pointerEvents: 'none'
                 }}
               />
             </div>
