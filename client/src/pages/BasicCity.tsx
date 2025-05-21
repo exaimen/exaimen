@@ -445,7 +445,7 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // 3D İzometrik - Grid sınırları içinde
+          // 3D İzometrik - Tamamen transparan ve kare içinde
           return (
             <div className="isometric-tile" style={{
               width: '45px',
@@ -453,23 +453,21 @@ export default function BasicCity() {
               position: 'absolute',
               left: `${isoX}px`,
               top: `${isoY}px`,
-              zIndex: zIndex,
+              zIndex: zIndex, 
               transformStyle: 'preserve-3d',
-              overflow: 'visible'
+              overflow: 'hidden'
             }}>
-              {/* Transparent ateş aseti - Sınırlar içinde */}
+              {/* Transparan ateş aseti */}
               <img 
                 src={campfireImage} 
                 alt="Kamp Ateşi"
                 style={{
-                  width: '45px',
-                  height: '45px',
-                  position: 'absolute',
-                  left: '0',
-                  top: '0',
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  imageRendering: 'pixelated',
                   transformStyle: 'preserve-3d',
-                  transform: 'translateZ(2px)',
-                  imageRendering: 'pixelated'
+                  transform: 'translateZ(2px)'
                 }}
               />
             </div>
@@ -539,19 +537,7 @@ export default function BasicCity() {
         
         {/* Bina seviyesi göstergesi */}
         {building && (
-          <div style={{ 
-            position: 'absolute', 
-            bottom: '5px', 
-            right: '5px', 
-            backgroundColor: 'rgba(0,0,0,0.6)', 
-            color: 'white',
-            fontSize: '10px',
-            padding: '2px 4px',
-            borderRadius: '3px',
-            zIndex: 10
-          }}>
-            {building.level}
-          </div>
+{/* Seviye göstergesini kaldırdık */}
         )}
       </div>
     );
