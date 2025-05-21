@@ -382,29 +382,29 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - Düz grid (yan yana kareler)
+  // Karo render fonksiyonu - Yan yana 2.5D izometrik görünüm (üst üste binmeden)
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
     const tileSize = 45; // Kare boyutu (45px)
     const isEven = (row + col) % 2 === 0;
     
-    // Kareler arası boşluk
-    const spacing = 5; // Boşluk (piksel)
+    // Kareler arası belirgin mesafe
+    const spacing = 25; // Net ayrım için büyük boşluk (px)
     
-    // Düz grid - yan yana yerleşim için basit koordinatlar
-    // İzometrik değil, yatay yerleşim:
-    const flatX = col * (tileSize + spacing);
-    const flatY = row * (tileSize + spacing);
+    // İzometrik görünüm için X-Y hesaplamaları 
+    // Ama yan yana konum için özel hesaplama:
+    const isoX = col * tileSize + col * spacing - row * 10;
+    const isoY = row * tileSize/3 + row * spacing/2;
     
-    // Sıralama için z-index (en üsttekiler en önde)
-    const zIndex = row;
+    // Sıralama için z-index (en uzaktakiler en altta)
+    const zIndex = row * 10 + col;
     
-    // Karo stili - düz grid için değiştirilmiş
+    // Karo stili - izometrik görünüm için ayarlandı
     const tileStyle: React.CSSProperties = {
       width: `${tileSize}px`,
       height: `${tileSize}px`,
-      left: `${flatX}px`,
-      top: `${flatY}px`,
+      left: `${isoX}px`,
+      top: `${isoY}px`,
       backgroundColor: isEven ? '#9c7e47' : '#8d734f',
       cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
       zIndex: zIndex, // Yukarıda tanımlanan z-index değerini kullan
