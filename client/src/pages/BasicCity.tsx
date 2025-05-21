@@ -382,19 +382,19 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - Yan yana 2.5D izometrik görünüm (üst üste binmeden)
+  // Karo render fonksiyonu - Bitişik 2.5D izometrik görünüm (üst üste binmeden)
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
     const tileSize = 45; // Kare boyutu (45px)
     const isEven = (row + col) % 2 === 0;
     
-    // Kareler arası belirgin mesafe
-    const spacing = 25; // Net ayrım için büyük boşluk (px)
+    // Kareler arası boşluk yok, ama birbirine tam değecek hesaplama
+    const depth = 1.8; // Derinlik faktörü (çok küçük - sadece bindirmeyi önler)
     
-    // İzometrik görünüm için X-Y hesaplamaları 
-    // Ama yan yana konum için özel hesaplama:
-    const isoX = col * tileSize + col * spacing - row * 10;
-    const isoY = row * tileSize/3 + row * spacing/2;
+    // İzometrik görünüm için X-Y hesaplamaları
+    // Bitişik ama iç içe geçmeyen formül:
+    const isoX = col * tileSize - row * tileSize/4;
+    const isoY = row * tileSize/3 + depth;
     
     // Sıralama için z-index (en uzaktakiler en altta)
     const zIndex = row * 10 + col;
