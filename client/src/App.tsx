@@ -5,7 +5,6 @@ import MainLayout from "./layouts/MainLayout";
 import MyFlashcards from "./pages/MyFlashcards";
 import Explore from "./pages/Explore";
 import FocusMode from "./pages/FocusMode";
-import CityPage from "./pages/CityPage";
 import IsoGridTest from "./pages/iso-grid";
 import Profile from "./pages/Profile";
 import ProfileSettings from "./pages/ProfileSettings";
@@ -56,7 +55,6 @@ function Router() {
       <ProtectedRoute path="/dashboard" component={MyFlashcards} />
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
-      <ProtectedRoute path="/city" component={CityPage} />
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />

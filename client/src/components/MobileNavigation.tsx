@@ -66,14 +66,14 @@ export default function MobileNavigation() {
         </button>
         <button 
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
-            selectedTab === "city"
+            selectedTab === "stats"
               ? "text-primary border-t-2 border-primary"
               : "text-gray-500 hover:text-gray-900"
           }`}
-          onClick={() => handleTabChange("city", "/city")}
+          onClick={() => handleTabChange("stats", "/statistics")}
         >
-          <i className="ri-building-4-line text-xl mb-1"></i>
-          <span>{t("nav.city")}</span>
+          <i className="ri-bar-chart-line text-xl mb-1"></i>
+          <span>{t("nav.stats")}</span>
         </button>
         <button 
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
