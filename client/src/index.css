@@ -382,16 +382,19 @@
   transform-style: preserve-3d;
   transition: transform 0.1s ease-out;
   will-change: transform;
+  /* Kenar kareleri düzgün göstermek için zorlayıcı özellikler ekle */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .isometric-tile {
   position: absolute;
   transform-style: preserve-3d;
   transform: rotateX(60deg) rotateZ(45deg);
-  box-shadow: 0 2px 3px rgba(0,0,0,0.2);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
-  /* Kenar kareler sorununu önlemek için border kullan */
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  /* Kenar kareler sorununu önlemek için daha belirgin border kullan */
+  outline: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 .isometric-tile:hover {
