@@ -18,6 +18,7 @@ import City from "./pages/City";
 import NewCity from "./pages/NewCity";
 import SimpleCity from "./pages/SimpleCity";
 import BasicCity from "./pages/BasicCity";
+import FixedCity from "./pages/FixedCity";
 import MobileCity from "./pages/MobileCity";
 import { AppProvider } from "./context/AppContext";
 import { WebSocketProvider } from "./context/WebSocketContext";
@@ -60,7 +61,7 @@ function Router() {
       <ProtectedRoute path="/dashboard" component={MyFlashcards} />
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
-      <Route path="/city" component={BasicCity} />
+      <Route path="/city" component={FixedCity} />
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
