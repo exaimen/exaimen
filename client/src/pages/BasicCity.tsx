@@ -19,6 +19,9 @@ const ERAS = [
   { id: 'galactic', name: 'Galaktik Çağ', minXP: 120000 },
 ];
 
+// Resim içe aktarımları
+import campfireImage from "../assets/campfire.jpg";
+
 // Bina tip tanımları için arayüz
 interface BuildingType {
   id: string;
@@ -32,7 +35,7 @@ interface BuildingType {
 // Bina tipleri
 const BUILDINGS: {[key: string]: BuildingType[]} = {
   primitive: [
-    { id: 'campfire', name: 'Kamp Ateşi', cost: 100, baseProduction: 2, description: 'İlkel çağın temel yapısı, ısınma ve pişirme sağlar.', image: '/assets/campfire.jpg' },
+    { id: 'campfire', name: 'Kamp Ateşi', cost: 100, baseProduction: 2, description: 'İlkel çağın temel yapısı, ısınma ve pişirme sağlar.', image: campfireImage },
     { id: 'hut', name: 'Kulübe', cost: 250, baseProduction: 5, description: 'Basit bir barınak, kabilenizin yaşam alanı.' },
     { id: 'totem', name: 'Totem', cost: 500, baseProduction: 8, description: 'Kutsal bir sembol, kabilenize güç verir.' },
   ],
@@ -445,29 +448,23 @@ export default function BasicCity() {
             <div style={{ 
               ...buildingBaseStyle,
               position: 'absolute',
-              width: '100%', 
-              height: '100%',
-              bottom: '0',
-              left: '0',
+              width: '120px', 
+              height: '120px',
+              bottom: '-50px',
+              left: '-40px',
               pointerEvents: 'none',
-              // 2.5D görünüm için önemli
               transformStyle: 'preserve-3d',
-              transform: 'rotateX(0deg) rotateZ(0deg) translateZ(8px)',
-              zIndex: 100
+              transform: 'scale(1.2)',
+              zIndex: 150
             }}>
               <img 
-                src="/assets/campfire.jpg" 
+                src={campfireImage}
                 alt="Kamp Ateşi" 
                 style={{
-                  width: '110%',
-                  height: '110%',
+                  width: '100%',
+                  height: '100%',
                   objectFit: 'contain',
-                  position: 'absolute',
-                  top: '-30%', 
-                  left: '-5%',
-                  imageRendering: 'pixelated',
-                  transform: 'scale(1.2)',
-                  transformOrigin: 'center bottom'
+                  imageRendering: 'pixelated'
                 }}
               />
             </div>
