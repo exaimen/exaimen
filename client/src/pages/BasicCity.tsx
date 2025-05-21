@@ -385,27 +385,18 @@ export default function BasicCity() {
   // Karo render fonksiyonu - isometrik görünüm
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
-    let tileSize = 50; // Normal kare boyutu
-    
-    // Grid boyutunu belirle
-    const gridLength = grid.length;
-    
-    // Sol üst ve sağ üst köşeler için özel boyut belirleme
-    if ((row === 0 && col === 0) || (row === 0 && col === gridLength - 1)) {
-      tileSize = 25; // Sol üst ve sağ üst köşe kareleri 
-    }
-    
+    const tileSize = 50; // Daha küçük tutarlı karo boyutu (px)
     const isEven = (row + col) % 2 === 0;
     
     // İsometrik grid için sabit mesafe değerleri
-    const diamondWidth = 50;  // Standart karo genişliği (değişmeyen)
-    const diamondHeight = diamondWidth * 0.5; // Elmas yüksekliği
+    const diamondWidth = tileSize;  // Karoların genişliği
+    const diamondHeight = tileSize * 0.5; // Elmas yüksekliği (isometrik görünüm için)
     
     // Karolar arası boşluk olmaması için kesin değerler kullan
     const isoX = (col - row) * (diamondWidth / 2); // Tam karoya sığacak şekilde ayarla
     const isoY = (col + row) * (diamondHeight / 2); 
     
-    // Karo stili - özel köşeler için farklı boyut, diğerleri için standart
+    // Karo stili - boyutları sabit 
     const tileStyle: React.CSSProperties = {
       width: `${tileSize}px`,
       height: `${tileSize}px`,
