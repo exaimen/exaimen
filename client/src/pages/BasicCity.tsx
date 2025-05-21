@@ -22,6 +22,7 @@ const ERAS = [
 
 // Resim içe aktarımları
 import campfireImage from "../assets/campfire.jpg";
+import pixelCampfireTexture from "../../public/assets/pixel_campfire_texture.svg";
 
 // Bina tip tanımları için arayüz
 interface BuildingType {
@@ -37,6 +38,7 @@ interface BuildingType {
 const BUILDINGS: {[key: string]: BuildingType[]} = {
   primitive: [
     { id: 'campfire', name: 'Kamp Ateşi', cost: 100, baseProduction: 2, description: 'İlkel çağın temel yapısı, ısınma ve pişirme sağlar.', image: campfireImage },
+    { id: 'campfire_new', name: 'Gelişmiş Ateş', cost: 150, baseProduction: 3, description: 'Daha gelişmiş bir kamp ateşi, daha fazla ısı ve ışık sağlar.', image: pixelCampfireTexture },
     { id: 'hut', name: 'Kulübe', cost: 250, baseProduction: 5, description: 'Basit bir barınak, kabilenizin yaşam alanı.' },
     { id: 'totem', name: 'Totem', cost: 500, baseProduction: 8, description: 'Kutsal bir sembol, kabilenize güç verir.' },
   ],
