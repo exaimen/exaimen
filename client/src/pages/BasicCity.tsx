@@ -1,14 +1,62 @@
-import React, { useState, useEffect } from "react";
-import MainLayout from "@/layouts/MainLayout";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Coins } from "lucide-react";
+import { ArrowLeft, Coins, Store, Home, X } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
+// Era tanımları
+const ERAS = [
+  { id: 'primitive', name: 'İlkel Çağ', minXP: 0 },
+  { id: 'ancient', name: 'Antik Çağ', minXP: 1000 },
+  { id: 'medieval', name: 'Orta Çağ', minXP: 3000 },
+  { id: 'renaissance', name: 'Rönesans', minXP: 7000 },
+  { id: 'industrial', name: 'Endüstri Çağı', minXP: 15000 },
+  { id: 'modern', name: 'Modern Çağ', minXP: 30000 },
+  { id: 'cyber', name: 'Siber Çağ', minXP: 60000 },
+  { id: 'galactic', name: 'Galaktik Çağ', minXP: 120000 },
+];
+
+// Bina tipleri
+const BUILDINGS = {
+  primitive: [
+    { id: 'campfire', name: 'Kamp Ateşi', cost: 100, baseProduction: 2, description: 'İlkel çağın temel yapısı, ısınma ve pişirme sağlar.' },
+    { id: 'hut', name: 'Kulübe', cost: 250, baseProduction: 5, description: 'Basit bir barınak, kabilenizin yaşam alanı.' },
+    { id: 'totem', name: 'Totem', cost: 500, baseProduction: 8, description: 'Kutsal bir sembol, kabilenize güç verir.' },
+  ],
+  ancient: [
+    { id: 'house', name: 'Ev', cost: 800, baseProduction: 12, description: 'Gelişmiş bir barınak, daha fazla konfor sağlar.' },
+    { id: 'farm', name: 'Çiftlik', cost: 1200, baseProduction: 18, description: 'Tarım alanı, daha fazla yiyecek üretimi.' },
+    { id: 'temple', name: 'Tapınak', cost: 2000, baseProduction: 25, description: 'Dini bir yapı, toplumu bir arada tutar.' },
+  ],
+  medieval: [
+    { id: 'workshop', name: 'Atölye', cost: 3000, baseProduction: 35, description: 'Zanaatkarların çalıştığı yer, daha iyi aletler üretir.' },
+    { id: 'market', name: 'Pazar', cost: 4500, baseProduction: 50, description: 'Alışveriş merkezi, ticaret geliştirir.' },
+    { id: 'castle', name: 'Kale', cost: 8000, baseProduction: 80, description: 'Güçlü savunma yapısı, şehrinizi korur.' },
+  ],
+};
 
 export default function BasicCity() {
   const { currentUser } = useAppContext();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [location, navigate] = useLocation();
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  
+  // Oyun durumu state'leri
+  const [grid, setGrid] = useState<Array<Array<any>>>(Array(10).fill(null).map(() => Array(10).fill(null)));
+  const [coins, setCoins] = useState(1000);
+  const [xp, setXp] = useState(0);
+  const [selectedTile, setSelectedTile] = useState<{ row: number; col: number } | null>(null);
+  const [selectedBuilding, setSelectedBuilding] = useState<any>(null);
+  const [showShop, setShowShop] = useState(false);
+  const [showBuildingInfo, setShowBuildingInfo] = useState(false);
+  const [mapOffset, setMapOffset] = useState({ x: 0, y: 0 });
+  const [dragStart, setDragStart] = useState<{x: number, y: number} | null>(null);
+  const [currentEra, setCurrentEra] = useState(ERAS[0]);
+  const [nextEraInfo, setNextEraInfo] = useState({ name: '', remaining: 0, percentage: 0 });
   
   // URL parametrelerini al
   const params = new URLSearchParams(location.split('?')[1]);
@@ -45,80 +93,649 @@ export default function BasicCity() {
     enabled: !!(visitUserId || currentUser?.id)
   });
   
+  // Şehir verilerini kaydet
+  const saveCityMutation = useMutation({
+    mutationFn: async (cityData: any) => {
+      return await fetch('/api/city', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(cityData),
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/city'] });
+    },
+    onError: () => {
+      toast({
+        title: "Hata!",
+        description: "Şehriniz kaydedilirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Çağ değişikliklerini hesaplayan yardımcı fonksiyon
+  const calculateEraProgress = (currentXP: number) => {
+    // Mevcut çağı bul
+    const userEra = ERAS.reduce((current, era, index) => {
+      if (currentXP >= era.minXP) {
+        return era;
+      }
+      return current;
+    }, ERAS[0]);
+    
+    // Bir sonraki çağı bul
+    const currentEraIndex = ERAS.findIndex(era => era.id === userEra.id);
+    const nextEra = ERAS[currentEraIndex + 1] || ERAS[currentEraIndex];
+    
+    // Bir sonraki çağa kalan XP miktarını hesapla
+    const remaining = Math.max(0, nextEra.minXP - currentXP);
+    
+    // Yüzde ilerleyişi hesapla
+    let percentage = 0;
+    if (currentEraIndex < ERAS.length - 1) {
+      const eraXpSpan = nextEra.minXP - userEra.minXP;
+      const userXpInEra = currentXP - userEra.minXP;
+      percentage = Math.min(100, Math.floor((userXpInEra / eraXpSpan) * 100));
+    } else {
+      percentage = 100; // Son çağdaysa %100 tamamlanmış
+    }
+    
+    return {
+      currentEra: userEra,
+      nextEra,
+      remaining,
+      percentage
+    };
+  };
+  
+  // CSS sınıfları için çağ bilgisine göre arkaplan rengi
+  const getEraClass = () => {
+    switch (currentEra.id) {
+      case 'primitive': return 'era-primitive';
+      case 'ancient': return 'era-ancient';
+      case 'medieval': return 'era-medieval';
+      case 'renaissance': return 'era-renaissance';
+      case 'industrial': return 'era-industrial';
+      case 'modern': return 'era-modern';
+      case 'cyber': return 'era-cyber';
+      case 'galactic': return 'era-galactic';
+      default: return 'era-primitive';
+    }
+  };
+  
+  // Çağ göstergesi ikonu
+  const getEraIcon = () => {
+    switch (currentEra.id) {
+      case 'primitive': return '🔥';
+      case 'ancient': return '🏛️';
+      case 'medieval': return '⚔️';
+      case 'renaissance': return '🎭';
+      case 'industrial': return '🏭';
+      case 'modern': return '🏙️';
+      case 'cyber': return '💻';
+      case 'galactic': return '🚀';
+      default: return '🔥';
+    }
+  };
+  
+  // Şehir verilerini yükle
+  useEffect(() => {
+    if (cityData) {
+      // Grid verilerini yükle (grid boş ise veya 10x10'dan küçükse, yeniden oluştur)
+      const gridData = cityData.grid && Array.isArray(cityData.grid) 
+        ? cityData.grid.length === 10 && cityData.grid[0].length === 10 
+          ? cityData.grid 
+          : Array(10).fill(null).map(() => Array(10).fill(null))
+        : Array(10).fill(null).map(() => Array(10).fill(null));
+      
+      setGrid(gridData);
+      setCoins(cityData.coins || 1000);
+      setXp(cityData.xp || 0);
+      
+      // Çağ ilerleyişini hesapla ve güncelle
+      const eraInfo = calculateEraProgress(cityData.xp || 0);
+      setCurrentEra(eraInfo.currentEra);
+      setNextEraInfo({
+        name: eraInfo.nextEra.name,
+        remaining: eraInfo.remaining,
+        percentage: eraInfo.percentage
+      });
+    }
+  }, [cityData]);
+  
+  // Karoyu tıklama
+  const handleTileClick = (row: number, col: number) => {
+    // Ziyaretçi modunda binasız yerlere tıklanamaz
+    if (readOnly && !grid[row][col]) {
+      return;
+    }
+    
+    // Seçilen karo bilgilerini sakla
+    setSelectedTile({ row, col });
+    
+    // Eğer karoda bina varsa, bina bilgilerini göster
+    if (grid[row][col]) {
+      setShowBuildingInfo(true);
+    } else if (selectedBuilding) {
+      // Bina inşa et
+      if (coins >= selectedBuilding.cost) {
+        const newGrid = [...grid];
+        newGrid[row][col] = {
+          type: selectedBuilding.id,
+          level: 1,
+          era: currentEra.id,
+        };
+        
+        // Grid, para ve xp güncellenmesi
+        setGrid(newGrid);
+        const newCoins = coins - selectedBuilding.cost;
+        setCoins(newCoins);
+        const newXp = xp + Math.round(selectedBuilding.cost * 0.2); // İnşaat XP'si
+        setXp(newXp);
+        
+        // Çağ ilerleyişini güncelle
+        const eraInfo = calculateEraProgress(newXp);
+        setCurrentEra(eraInfo.currentEra);
+        setNextEraInfo({
+          name: eraInfo.nextEra.name,
+          remaining: eraInfo.remaining,
+          percentage: eraInfo.percentage
+        });
+        
+        toast({
+          title: "Bina inşa edildi!",
+          description: `${selectedBuilding.name} başarıyla inşa edildi.`,
+        });
+        
+        // Şehri kaydet
+        saveCityMutation.mutate({
+          grid: newGrid,
+          coins: newCoins,
+          xp: newXp,
+          era: eraInfo.currentEra.id,
+        });
+        
+        // Bina seçimini temizle
+        setSelectedBuilding(null);
+        setShowShop(false);
+      } else {
+        toast({
+          title: "Yetersiz para!",
+          description: `Bu binayı inşa etmek için ${selectedBuilding.cost - coins} altın daha gerekiyor.`,
+          variant: "destructive",
+        });
+      }
+    }
+  };
+  
+  // Binayı yükselt
+  const handleUpgradeBuilding = () => {
+    if (!selectedTile || readOnly) return;
+    
+    const { row, col } = selectedTile;
+    const building = grid[row][col];
+    if (!building) return;
+    
+    // Bina tipini bul
+    const buildingType = BUILDINGS[building.era as keyof typeof BUILDINGS]?.find(b => b.id === building.type);
+    if (!buildingType) return;
+    
+    // Yükseltme maliyetini hesapla (seviye * temel maliyet * 0.8)
+    const upgradeCost = Math.round(buildingType.cost * building.level * 0.8);
+    
+    if (coins >= upgradeCost) {
+      const newGrid = [...grid];
+      newGrid[row][col] = {
+        ...building,
+        level: building.level + 1,
+      };
+      
+      // Grid, para ve xp güncellenmesi
+      setGrid(newGrid);
+      const newCoins = coins - upgradeCost;
+      setCoins(newCoins);
+      const newXp = xp + Math.round(upgradeCost * 0.2); // Yükseltme XP'si
+      setXp(newXp);
+      
+      // Çağ ilerleyişini güncelle
+      const eraInfo = calculateEraProgress(newXp);
+      setCurrentEra(eraInfo.currentEra);
+      setNextEraInfo({
+        name: eraInfo.nextEra.name,
+        remaining: eraInfo.remaining,
+        percentage: eraInfo.percentage
+      });
+      
+      toast({
+        title: "Bina yükseltildi!",
+        description: `${buildingType.name} seviye ${building.level + 1}'e yükseltildi.`,
+      });
+      
+      // Şehri kaydet
+      saveCityMutation.mutate({
+        grid: newGrid,
+        coins: newCoins,
+        xp: newXp,
+        era: eraInfo.currentEra.id,
+      });
+      
+      setShowBuildingInfo(false);
+    } else {
+      toast({
+        title: "Yetersiz para!",
+        description: `Bu binayı yükseltmek için ${upgradeCost - coins} altın daha gerekiyor.`,
+        variant: "destructive",
+      });
+    }
+  };
+  
+  // Touch/Mouse sürükleme işlemleri için event handler'lar
+  const handleMapInteractionStart = (e: React.MouseEvent | React.TouchEvent) => {
+    if ('touches' in e && e.touches.length > 0) {
+      // Touch event
+      setDragStart({
+        x: e.touches[0].clientX - mapOffset.x,
+        y: e.touches[0].clientY - mapOffset.y
+      });
+    } else if ('clientX' in e) {
+      // Mouse event
+      setDragStart({
+        x: e.clientX - mapOffset.x,
+        y: e.clientY - mapOffset.y
+      });
+    }
+  };
+  
+  const handleMapInteractionMove = (e: React.MouseEvent | React.TouchEvent) => {
+    if (dragStart === null) return;
+    
+    if ('touches' in e && e.touches.length > 0) {
+      // Touch event
+      const newX = e.touches[0].clientX - dragStart.x;
+      const newY = e.touches[0].clientY - dragStart.y;
+      setMapOffset({ x: newX, y: newY });
+    } else if ('clientX' in e) {
+      // Mouse event
+      const newX = e.clientX - dragStart.x;
+      const newY = e.clientY - dragStart.y;
+      setMapOffset({ x: newX, y: newY });
+    }
+  };
+  
+  const handleMapInteractionEnd = () => {
+    setDragStart(null);
+  };
+  
+  // Karo render fonksiyonu - isometrik görünüm
+  const renderTile = (row: number, col: number) => {
+    const building = grid[row][col];
+    const tileSize = 80; // Karo boyutu (px)
+    const isEven = (row + col) % 2 === 0;
+    
+    // İsometrik pozisyonu hesapla
+    const isoX = (col - row) * (tileSize / 2);
+    const isoY = (col + row) * (tileSize / 4);
+    
+    // Karo stili
+    const tileStyle: React.CSSProperties = {
+      position: 'absolute',
+      width: `${tileSize}px`,
+      height: `${tileSize}px`,
+      left: `${isoX}px`,
+      top: `${isoY}px`,
+      transformStyle: 'preserve-3d',
+      transform: 'rotateX(60deg) rotateZ(45deg)',
+      backgroundColor: isEven ? '#9c7e47' : '#8d734f',
+      boxShadow: '0 2px 3px rgba(0,0,0,0.2)',
+      cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
+      zIndex: row + col,
+    };
+    
+    // Bina tipine göre görsel oluştur
+    const renderBuilding = () => {
+      if (!building) return null;
+      
+      // Seviyeye göre yükseklik
+      const height = 20 + (building.level - 1) * 5;
+      
+      // Bina tipine göre temel renk
+      let color = '#8B4513'; // varsayılan
+      
+      switch (building.type) {
+        case 'campfire':
+          return (
+            <div style={{ 
+              position: 'absolute', 
+              bottom: '50%',
+              left: '25%',
+              width: '50%', 
+              height: `${height}px`,
+              backgroundColor: '#FF4500',
+              clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
+              transformStyle: 'preserve-3d',
+              transform: 'translateZ(5px)',
+              boxShadow: '0 0 5px rgba(255, 69, 0, 0.7)'
+            }} />
+          );
+        
+        case 'hut':
+          return (
+            <>
+              <div style={{ 
+                position: 'absolute', 
+                bottom: '20%',
+                left: '20%',
+                width: '60%', 
+                height: `${height}px`,
+                backgroundColor: '#8B5A2B',
+                transformStyle: 'preserve-3d',
+                transform: 'translateZ(2px)'
+              }} />
+              <div style={{ 
+                position: 'absolute', 
+                bottom: `calc(20% + ${height}px)`,
+                left: '15%',
+                width: '70%', 
+                height: `${height/2}px`,
+                backgroundColor: '#654321',
+                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+                transformStyle: 'preserve-3d',
+                transform: 'translateZ(2px)'
+              }} />
+            </>
+          );
+          
+        case 'totem':
+          return (
+            <div style={{ 
+              position: 'absolute', 
+              bottom: '30%',
+              left: '35%',
+              width: '30%', 
+              height: `${height * 2}px`,
+              backgroundColor: '#A0522D',
+              transformStyle: 'preserve-3d',
+              transform: 'translateZ(5px)'
+            }} />
+          );
+          
+        default:
+          return (
+            <div style={{ 
+              position: 'absolute', 
+              bottom: '25%',
+              left: '25%',
+              width: '50%', 
+              height: `${height}px`,
+              backgroundColor: color,
+              transformStyle: 'preserve-3d',
+              transform: 'translateZ(3px)'
+            }} />
+          );
+      }
+    };
+    
+    return (
+      <div
+        key={`tile-${row}-${col}`}
+        style={tileStyle}
+        onClick={() => handleTileClick(row, col)}
+      >
+        {renderBuilding()}
+        
+        {/* Bina seviyesi göstergesi */}
+        {building && (
+          <div style={{ 
+            position: 'absolute', 
+            bottom: '5px', 
+            right: '5px', 
+            backgroundColor: 'rgba(0,0,0,0.6)', 
+            color: 'white',
+            fontSize: '10px',
+            padding: '2px 4px',
+            borderRadius: '3px',
+            zIndex: 10
+          }}>
+            {building.level}
+          </div>
+        )}
+      </div>
+    );
+  };
+  
   // Yükleniyor durumu
   if (isLoading) {
     return (
-      <MainLayout>
+      <div className="city-fullscreen-container era-primitive">
         <div className="flex justify-center items-center h-full">
-          <p>Şehir yükleniyor...</p>
+          <div className="bg-black bg-opacity-50 text-white p-4 rounded-lg">
+            Şehir yükleniyor...
+          </div>
         </div>
-      </MainLayout>
+      </div>
     );
   }
   
-  // Şehir sayfası
   return (
-    <MainLayout>
-      <div className="container mx-auto p-4">
-        <div className="flex justify-between items-center mb-6">
-          <Button 
-            variant="outline" 
-            onClick={() => navigate('/')}
-            className="flex items-center"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Geri Dön
-          </Button>
-          
-          <div className="flex items-center space-x-2 bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
-            <Coins className="h-4 w-4" />
-            <span>{cityData?.coins || 0}</span>
-          </div>
+    <div className={`city-fullscreen-container ${getEraClass()}`}>
+      {/* Geri butonu */}
+      <Button 
+        className="back-button-minimal"
+        onClick={() => navigate('/')}
+        title="Uygulamaya Dön"
+      >
+        <ArrowLeft className="h-4 w-4" />
+      </Button>
+      
+      {/* Sağ üstte çağ bilgisi ve XP barı - Minimal tasarım */}
+      <div 
+        className="era-badge-minimal"
+        title={`${currentEra.name} - Sonraki çağa: ${nextEraInfo.remaining.toLocaleString()} XP`}
+      >
+        <div className="era-icon-minimal">
+          {getEraIcon()}
         </div>
         
-        <div className="bg-white p-6 rounded-lg shadow-lg">
-          <h1 className="text-2xl font-bold mb-4">{readOnly ? 'Şehir Ziyareti' : 'Şehiriniz'}</h1>
-          
-          <div className="grid grid-cols-10 gap-1 mb-6">
-            {(cityData?.grid || Array(10).fill(null).map(() => Array(10).fill(null))).map((row, rowIndex) => (
-              <div key={rowIndex} className="grid-row flex">
-                {row.map((cell, colIndex) => (
-                  <div
-                    key={`${rowIndex}-${colIndex}`}
-                    className="grid-tile"
-                    style={{
-                      width: '30px',
-                      height: '30px',
-                      backgroundColor: cell ? '#DAA520' : '#a5d6a7',
-                      border: '1px solid rgba(0,0,0,0.1)',
-                    }}
-                  >
-                    {cell && (
-                      <div className="flex justify-center items-center h-full text-xs font-bold">
-                        {cell.level || 1}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ))}
+        <div className="flex flex-col">
+          <div className="flex items-center">
+            <span className="text-sm font-bold mr-2 text-white">{currentEra.name}</span>
+            <Coins className="h-3 w-3 mr-1 text-amber-300" />
+            <span className="text-xs font-medium text-amber-200">{coins.toLocaleString()}</span>
           </div>
           
-          {!readOnly && (
-            <div className="flex justify-center">
-              <Button className="bg-blue-500 hover:bg-blue-600 text-white">
-                Mağazayı Aç
-              </Button>
-            </div>
-          )}
-          
-          {readOnly && (
-            <div className="bg-blue-100 text-blue-800 p-3 rounded-lg mt-4 text-center">
-              <p>Ziyaretçi modundasınız. Şehri değiştiremezsiniz.</p>
-            </div>
-          )}
+          <div className="w-20 h-1.5 bg-white/20 rounded-full mt-1">
+            <div 
+              className="h-full bg-amber-400 rounded-full" 
+              style={{ width: `${Math.min(nextEraInfo.percentage, 100)}%` }}
+            ></div>
+          </div>
         </div>
       </div>
-    </MainLayout>
+      
+      {/* İsometrik harita alanı */}
+      <div 
+        className="isometric-map-container"
+        ref={mapContainerRef}
+        onMouseDown={handleMapInteractionStart}
+        onMouseMove={handleMapInteractionMove}
+        onMouseUp={handleMapInteractionEnd}
+        onMouseLeave={handleMapInteractionEnd}
+        onTouchStart={handleMapInteractionStart}
+        onTouchMove={handleMapInteractionMove}
+        onTouchEnd={handleMapInteractionEnd}
+      >
+        <div 
+          className="isometric-map"
+          style={{ transform: `translate(${mapOffset.x}px, ${mapOffset.y}px)` }}
+        >
+          {grid.map((row, rowIndex) => (
+            <React.Fragment key={`row-${rowIndex}`}>
+              {row.map((_, colIndex) => renderTile(rowIndex, colIndex))}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+      
+      {/* Mağaza butonu */}
+      {!readOnly && (
+        <Button 
+          className="shop-button"
+          onClick={() => setShowShop(true)}
+          title="Mağazayı Aç"
+        >
+          <Store className="h-5 w-5" />
+        </Button>
+      )}
+      
+      {/* Mağaza paneli */}
+      <Dialog open={showShop} onOpenChange={setShowShop}>
+        <DialogContent className="sm:max-w-md">
+          <DialogTitle>Bina Mağazası</DialogTitle>
+          <DialogDescription>
+            Şehriniz için bina satın alın ve geliştirin.
+          </DialogDescription>
+          
+          <div className="grid grid-cols-1 gap-3 py-4">
+            {BUILDINGS[currentEra.id as keyof typeof BUILDINGS]?.map((building) => (
+              <Button
+                key={building.id}
+                variant="outline"
+                className="justify-between h-auto py-3"
+                onClick={() => {
+                  setSelectedBuilding(building);
+                  setShowShop(false);
+                }}
+                disabled={coins < building.cost}
+              >
+                <div className="flex items-center">
+                  <div className="w-8 h-8 mr-3 flex items-center justify-center bg-primary/10 rounded-lg">
+                    {building.id === 'campfire' && '🔥'}
+                    {building.id === 'hut' && '🏠'}
+                    {building.id === 'totem' && '🗿'}
+                    {building.id === 'house' && '🏡'}
+                    {building.id === 'farm' && '🌾'}
+                    {building.id === 'temple' && '🏛️'}
+                    {building.id === 'workshop' && '🔨'}
+                    {building.id === 'market' && '🛒'}
+                    {building.id === 'castle' && '🏰'}
+                  </div>
+                  <div className="text-left">
+                    <div className="font-medium">{building.name}</div>
+                    <div className="text-xs text-muted-foreground">{building.description}</div>
+                  </div>
+                </div>
+                <div className="flex items-center text-amber-600">
+                  <Coins className="h-3.5 w-3.5 mr-1" />
+                  <span>{building.cost}</span>
+                </div>
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Bina bilgileri paneli */}
+      <Dialog open={showBuildingInfo} onOpenChange={setShowBuildingInfo}>
+        <DialogContent className="sm:max-w-md">
+          {selectedTile && grid[selectedTile.row][selectedTile.col] && (
+            <>
+              <DialogTitle>Bina Bilgileri</DialogTitle>
+              
+              <div className="py-4">
+                {(() => {
+                  const building = grid[selectedTile.row][selectedTile.col];
+                  const buildingType = BUILDINGS[building.era as keyof typeof BUILDINGS]?.find(b => b.id === building.type);
+                  
+                  if (!buildingType) return <p>Bilinmeyen bina tipi</p>;
+                  
+                  return (
+                    <div className="space-y-4">
+                      <div className="flex items-center">
+                        <div className="w-12 h-12 mr-4 flex items-center justify-center bg-primary/10 rounded-lg text-2xl">
+                          {building.type === 'campfire' && '🔥'}
+                          {building.type === 'hut' && '🏠'}
+                          {building.type === 'totem' && '🗿'}
+                          {building.type === 'house' && '🏡'}
+                          {building.type === 'farm' && '🌾'}
+                          {building.type === 'temple' && '🏛️'}
+                          {building.type === 'workshop' && '🔨'}
+                          {building.type === 'market' && '🛒'}
+                          {building.type === 'castle' && '🏰'}
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-bold">{buildingType.name}</h3>
+                          <p className="text-sm text-muted-foreground">{buildingType.description}</p>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div className="bg-muted p-2 rounded-md">
+                          <div className="text-muted-foreground">Seviye</div>
+                          <div className="font-medium">{building.level}</div>
+                        </div>
+                        <div className="bg-muted p-2 rounded-md">
+                          <div className="text-muted-foreground">Üretim</div>
+                          <div className="font-medium">
+                            {buildingType.baseProduction * building.level}
+                            <span className="text-xs text-muted-foreground"> / gün</span>
+                          </div>
+                        </div>
+                        <div className="bg-muted p-2 rounded-md">
+                          <div className="text-muted-foreground">Çağ</div>
+                          <div className="font-medium">{
+                            building.era === 'primitive' ? 'İlkel Çağ' :
+                            building.era === 'ancient' ? 'Antik Çağ' :
+                            building.era === 'medieval' ? 'Orta Çağ' :
+                            building.era
+                          }</div>
+                        </div>
+                        {!readOnly && (
+                          <div className="bg-muted p-2 rounded-md">
+                            <div className="text-muted-foreground">Yükseltme Maliyeti</div>
+                            <div className="font-medium flex items-center">
+                              <Coins className="h-3.5 w-3.5 mr-1 text-amber-600" />
+                              <span>{Math.round(buildingType.cost * building.level * 0.8)}</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {!readOnly && (
+                        <Button 
+                          className="w-full" 
+                          onClick={handleUpgradeBuilding}
+                          disabled={coins < Math.round(buildingType.cost * building.level * 0.8)}
+                        >
+                          Binayı Yükselt
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+      
+      {/* Mağazadan seçilen bina bilgisi */}
+      {selectedBuilding && (
+        <div className="fixed bottom-20 left-0 right-0 mx-auto w-64 bg-black bg-opacity-70 text-white p-3 rounded-md text-center z-30">
+          <p className="font-bold">{selectedBuilding.name} seçildi</p>
+          <p className="text-xs">Yerleştirmek için haritaya tıklayın</p>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="mt-2 text-white hover:text-red-300" 
+            onClick={() => setSelectedBuilding(null)}
+          >
+            <X className="h-4 w-4 mr-1" /> İptal
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }

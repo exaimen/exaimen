@@ -348,6 +348,84 @@
   padding: 15px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
   z-index: 20;
+}
+
+/* İsometrik şehir görünümü için stiller */
+.city-fullscreen-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 50;
+  overflow: hidden;
+  background-color: #8B4513;
+  transition: background-color 0.5s ease;
+  user-select: none;
+}
+
+.isometric-map-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: move;
+  touch-action: none;
+}
+
+.isometric-map {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease-out;
+}
+
+/* Çağ arkaplan renkleri */
+.era-primitive {
+  background-color: #8B4513; /* Brown */
+  background-image: linear-gradient(to bottom, #8B4513, #A0522D);
+}
+
+.era-ancient {
+  background-color: #B8860B; /* DarkGoldenRod */
+  background-image: linear-gradient(to bottom, #B8860B, #DAA520);
+}
+
+.era-medieval {
+  background-color: #696969; /* DimGray */
+  background-image: linear-gradient(to bottom, #696969, #808080);
+}
+
+.era-renaissance {
+  background-color: #800020; /* Burgundy */
+  background-image: linear-gradient(to bottom, #800020, #8B0000);
+}
+
+.era-industrial {
+  background-color: #708090; /* SlateGray */
+  background-image: linear-gradient(to bottom, #708090, #778899);
+}
+
+.era-modern {
+  background-color: #A9A9A9; /* DarkGray */
+  background-image: linear-gradient(to bottom, #A9A9A9, #D3D3D3);
+}
+
+.era-cyber {
+  background-color: #4682B4; /* SteelBlue */
+  background-image: linear-gradient(to bottom, #4682B4, #1E90FF);
+}
+
+.era-galactic {
+  background-color: #9370DB; /* MediumPurple */
+  background-image: linear-gradient(to bottom, #9370DB, #8A2BE2);
+}
+
+.shop-list {
   max-height: 60vh;
   overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.2);
