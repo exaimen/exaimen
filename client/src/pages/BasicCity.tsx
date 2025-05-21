@@ -456,32 +456,55 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // Transparan kamp ateşi (sarı arkaplanı yok)
+          // 2.5D İzometrik transparan kamp ateşi
           return (
-            <div 
+            <div className="isometric-asset"
               style={{
                 position: 'absolute',
-                width: '80%',
-                height: '80%',
-                top: '10%',
-                left: '10%',
+                width: '90%',
+                height: '90%',
+                top: '5%',
+                left: '5%',
                 zIndex: 200,
-                pointerEvents: 'none'
+                pointerEvents: 'none',
+                transformStyle: 'preserve-3d',
+                perspective: '800px'
               }}
             >
+              {/* Gölge efekti */}
+              <div style={{
+                position: 'absolute',
+                bottom: '-5px',
+                left: '10%',
+                width: '80%',
+                height: '20%',
+                backgroundColor: 'rgba(0,0,0,0.3)',
+                borderRadius: '50%',
+                filter: 'blur(2px)',
+                transform: 'rotateX(60deg)',
+                zIndex: 1
+              }}></div>
+              
+              {/* Tamamen transparan kamp ateşi */}
               <div 
+                className="campfire-transparent"
                 style={{
+                  position: 'absolute',
                   width: '100%',
                   height: '100%',
-                  backgroundColor: 'transparent',
+                  zIndex: 10,
+                  transform: 'translateZ(3px)',
                   backgroundImage: `url(${campfireImage})`,
                   backgroundSize: 'contain',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
-                  filter: 'brightness(1.2) drop-shadow(0 3px 2px rgba(0,0,0,0.3))',
-                  imageRendering: 'pixelated',
+                  WebkitMaskImage: `url(${campfireImage})`,
+                  WebkitMaskSize: 'contain',
+                  WebkitMaskPosition: 'center',
+                  WebkitMaskRepeat: 'no-repeat',
+                  imageRendering: 'pixelated'
                 }}
-              />
+              ></div>
             </div>
           );
         
@@ -657,21 +680,38 @@ export default function BasicCity() {
                 <div className="flex items-center">
                   <div className="w-10 h-10 mr-3 flex items-center justify-center bg-primary/10 rounded-lg overflow-hidden">
                     {building.id === 'campfire' && (
-                      <div style={{
-                        width: '30px',
-                        height: '30px',
+                      <div className="isometric-asset" style={{
+                        width: '35px',
+                        height: '35px',
                         position: 'relative',
+                        margin: 'auto'
                       }}>
-                        <img 
-                          src={campfireImage} 
-                          alt="Kamp Ateşi" 
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'contain',
-                            imageRendering: 'pixelated'
-                          }}
-                        />
+                        {/* Gölge */}
+                        <div style={{
+                          position: 'absolute', 
+                          bottom: '0', 
+                          left: '15%',
+                          width: '70%',
+                          height: '15%',
+                          backgroundColor: 'rgba(0,0,0,0.25)', 
+                          borderRadius: '50%',
+                          filter: 'blur(1px)',
+                          zIndex: 1
+                        }}></div>
+                        
+                        {/* Transparan Ateş */}
+                        <div className="campfire-transparent" style={{
+                          position: 'absolute',
+                          width: '100%', 
+                          height: '100%',
+                          backgroundImage: `url(${campfireImage})`,
+                          backgroundSize: 'contain',
+                          backgroundPosition: 'center',
+                          WebkitMaskImage: `url(${campfireImage})`,
+                          WebkitMaskSize: 'contain',
+                          WebkitMaskPosition: 'center',
+                          zIndex: 2
+                        }}></div>
                       </div>
                     )}
                     {building.id === 'hut' && '🏠'}
@@ -717,21 +757,38 @@ export default function BasicCity() {
                       <div className="flex items-center">
                         <div className="w-12 h-12 mr-4 flex items-center justify-center bg-primary/10 rounded-lg text-2xl">
                           {building.type === 'campfire' && (
-                            <div style={{
+                            <div className="isometric-asset" style={{
                               width: '40px',
                               height: '40px',
                               position: 'relative',
+                              margin: 'auto'
                             }}>
-                              <img 
-                                src={campfireImage} 
-                                alt="Kamp Ateşi" 
-                                style={{
-                                  width: '100%',
-                                  height: '100%',
-                                  objectFit: 'contain',
-                                  imageRendering: 'pixelated'
-                                }}
-                              />
+                              {/* Gölge */}
+                              <div style={{
+                                position: 'absolute', 
+                                bottom: '0', 
+                                left: '15%',
+                                width: '70%',
+                                height: '15%',
+                                backgroundColor: 'rgba(0,0,0,0.25)', 
+                                borderRadius: '50%',
+                                filter: 'blur(1px)',
+                                zIndex: 1
+                              }}></div>
+                              
+                              {/* Transparan Ateş */}
+                              <div className="campfire-transparent" style={{
+                                position: 'absolute',
+                                width: '100%', 
+                                height: '100%',
+                                backgroundImage: `url(${campfireImage})`,
+                                backgroundSize: 'contain',
+                                backgroundPosition: 'center',
+                                WebkitMaskImage: `url(${campfireImage})`,
+                                WebkitMaskSize: 'contain',
+                                WebkitMaskPosition: 'center',
+                                zIndex: 2
+                              }}></div>
                             </div>
                           )}
                           {building.type === 'hut' && '🏠'}
