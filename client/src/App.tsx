@@ -61,8 +61,7 @@ function Router() {
       <ProtectedRoute path="/dashboard" component={MyFlashcards} />
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
-      <Route path="/city" component={BasicCity} />
-      <Route path="/campfire-test" component={CampfireTest} />
+      <Route path="/city" component={CampfireTest} />
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
