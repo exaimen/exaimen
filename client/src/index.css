@@ -445,7 +445,7 @@
 .campfire-sprite {
   width: 100%;
   height: 100%;
-  background-image: url('/assets/campfire_sprite.jpg');
+  background-image: url('/src/assets/campfire_sprite.jpg');
   background-size: 400% 100%; /* 4 kare yatay olarak */
   animation: play-campfire 0.8s steps(4) infinite;
   image-rendering: pixelated;

@@ -444,36 +444,26 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // Tam olarak bir kare boyutunda asset görüntüleme
+          // Animasyonlu kamp ateşi asset
           return (
-            <div style={{ 
-              ...buildingBaseStyle,
-              width: '100%', 
-              height: '100%',
-              position: 'absolute',
-              left: '0',
-              bottom: '0',
-              backgroundColor: 'transparent',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              pointerEvents: 'none',
-              transformStyle: 'preserve-3d',
-              transform: `translateZ(4px)`,
-              zIndex: 100
-            }}>
-              {/* Görsel grid karesi içinde ortalanmış olarak */}
-              <img 
-                src={campfireImage}
-                alt="Kamp Ateşi" 
+            <div className="tile" 
+              style={{ 
+                "--row": row, 
+                "--col": col,
+                position: 'absolute',
+                backgroundColor: 'transparent',
+                transformStyle: 'preserve-3d',
+                zIndex: 100
+              } as React.CSSProperties}>
+              <div 
+                className="campfire-sprite asset"
                 style={{
-                  width: '90%',
-                  height: '90%',
-                  objectFit: 'contain',
-                  imageRendering: 'pixelated',
-                  pointerEvents: 'none'
+                  transform: 'translateZ(5px)',
+                  transformStyle: 'preserve-3d',
+                  backgroundSize: '400% 100%',
+                  animation: 'play-campfire 0.8s steps(4) infinite',
                 }}
-              />
+              ></div>
             </div>
           );
         
