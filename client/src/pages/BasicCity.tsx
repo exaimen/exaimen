@@ -429,66 +429,59 @@ export default function BasicCity() {
     const renderBuilding = () => {
       if (!building) return null;
       
-      // Bina türüne göre render
+      // Bina türüne göre genel görsel ve ifadeler
+      let buildingContent = null;
+      
       if (building.type === 'campfire') {
-        // Kamp ateşi için özel render
-        return (
-          <div 
-            className="isometric-tile"
-            style={{
-              ...tileStyle,
-              backgroundColor: '#8B4513',
-              boxShadow: 'none'
-            }}
-          >
-            <div style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              display: 'flex',
-              justifyContent: 'center', 
-              alignItems: 'center',
-              transform: 'translateZ(1px)',
-              zIndex: zIndex + 50
-            }}>
-              <img 
-                src={campfireImage}
-                alt="Kamp Ateşi"  
-                style={{
-                  width: '80%',
-                  height: '80%',
-                  objectFit: 'contain',
-                  imageRendering: 'pixelated',
-                  transform: 'rotateX(-60deg) rotateZ(-45deg) translateY(-5px)'
-                }}
-              />
-            </div>
+        buildingContent = (
+          <div style={{
+            position: 'absolute',
+            top: '10%',  
+            left: '10%',
+            width: '80%',
+            height: '80%',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 5
+          }}>
+            <img 
+              src={campfireImage}
+              alt="Kamp Ateşi"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                imageRendering: 'pixelated'
+              }}
+            />
           </div>
+        );
+      } else {
+        // Diğer binalar için varsayılan görünüm
+        const buildingColor = '#8B5A2B';
+        buildingContent = (
+          <div style={{
+            position: 'absolute',
+            bottom: '10%',
+            left: '20%',
+            width: '60%',
+            height: '60%',
+            backgroundColor: buildingColor,
+            zIndex: 5
+          }}></div>
         );
       }
       
-      // Diğer bina tipleri için varsayılan gösterim
       return (
-        <div 
+        <div
           className="isometric-tile"
           style={{
             ...tileStyle,
-            backgroundColor: '#8B4513',
-            boxShadow: 'none'
+            backgroundColor: '#8B4513'
           }}
         >
-          <div style={{
-            position: 'absolute',
-            width: '70%',
-            height: '70%',
-            bottom: '10%',
-            left: '15%',
-            backgroundColor: '#8B5A2B',
-            zIndex: zIndex + 10,
-            transform: 'translateZ(2px)'
-          }}></div>
+          {buildingContent}
         </div>
       );
     };
