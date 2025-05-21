@@ -277,12 +277,13 @@ export default function BasicCity() {
           description: `${selectedBuilding.name} başarıyla inşa edildi.`,
         });
         
-        // Şehri kaydet
+        // Şehri kaydet (Kullanıcı kimliği ile)
         saveCityMutation.mutate({
           grid: newGrid,
           coins: newCoins,
           xp: newXp,
           era: eraInfo.currentEra.id,
+          userId: currentUser?.id
         });
         
         // Bina seçimini temizle
@@ -341,12 +342,13 @@ export default function BasicCity() {
         description: `${buildingType.name} seviye ${building.level + 1}'e yükseltildi.`,
       });
       
-      // Şehri kaydet
+      // Şehri kaydet (Kullanıcı kimliği ile)
       saveCityMutation.mutate({
         grid: newGrid,
         coins: newCoins,
         xp: newXp,
         era: eraInfo.currentEra.id,
+        userId: currentUser?.id
       });
       
       setShowBuildingInfo(false);
