@@ -129,7 +129,7 @@ export default function MobileCity() {
   });
   
   // XP'ye göre mevcut çağı belirle
-  const getCurrentEra = (experience) => {
+  const getCurrentEra = (experience: number) => {
     return ERAS.reduce((current, era) => {
       if (experience >= era.minXP) {
         return era;
@@ -199,7 +199,7 @@ export default function MobileCity() {
   };
   
   // Karoyu tıklama (bina yerleştirme)
-  const handleTileClick = (row, col) => {
+  const handleTileClick = (row: number, col: number) => {
     if (readOnly) return; // Ziyaretçi modunda değişiklik yapılamaz
     if (!selectedBuilding) return; // Bina seçili değilse bir şey yapma
     
@@ -286,7 +286,7 @@ export default function MobileCity() {
   };
   
   // Bina render fonksiyonu
-  const renderBuilding = (building) => {
+  const renderBuilding = (building: any) => {
     if (!building) return null;
     
     // Bina seviyesine göre yükseklik
@@ -310,7 +310,7 @@ export default function MobileCity() {
       }
     };
     
-    // Basit bir 3D bina gösterimi
+    // 2.5D İzometrik bina gösterimi
     return (
       <div
         style={{
@@ -320,22 +320,48 @@ export default function MobileCity() {
           position: 'relative',
           bottom: 0,
           transformStyle: 'preserve-3d',
-          boxShadow: '2px 2px 5px rgba(0, 0, 0, 0.3)',
+          transform: 'translateZ(10px)',
+          boxShadow: '2px 4px 8px rgba(0, 0, 0, 0.3)',
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
           fontSize: '10px',
           color: 'white',
           fontWeight: 'bold',
+          borderRadius: '2px',
+          clipPath: 'polygon(0% 20%, 50% 0%, 100% 20%, 100% 100%, 0% 100%)',
         }}
       >
         {building.level > 1 && <span>{building.level}</span>}
+        
+        {/* Bina çatısı */}
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '20%',
+          backgroundColor: 'rgba(0,0,0,0.2)',
+          clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
+          zIndex: 10,
+        }} />
+        
+        {/* Bina sağ duvarı */}
+        <div style={{
+          position: 'absolute',
+          top: '20%',
+          right: 0,
+          width: '20%',
+          height: '80%',
+          backgroundColor: 'rgba(0,0,0,0.1)',
+          zIndex: 5,
+        }} />
       </div>
     );
   };
   
   // Harita gezinme kontrolleri
-  const handleMapDragStart = (e) => {
+  const handleMapDragStart = (e: React.MouseEvent | React.TouchEvent) => {
     if (e.type === 'touchstart') {
       setIsDragging(true);
       const touch = e.touches[0];
@@ -346,7 +372,7 @@ export default function MobileCity() {
     }
   };
 
-  const handleMapDragMove = (e) => {
+  const handleMapDragMove = (e: React.MouseEvent | React.TouchEvent) => {
     if (!isDragging) return;
     
     if (e.type === 'touchmove') {
@@ -465,9 +491,9 @@ export default function MobileCity() {
         }}
       >
         <div 
-          className="grid-container"
+          className="grid-container isometric-transform"
           style={{ 
-            transform: `scale(${zoom}) translate(${offset.x}px, ${offset.y}px)`,
+            transform: `rotateX(60deg) rotateZ(45deg) scale(${zoom}) translate(${offset.x}px, ${offset.y}px)`,
             transition: 'none',
             transformOrigin: 'center'
           }}
