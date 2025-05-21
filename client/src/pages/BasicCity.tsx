@@ -382,33 +382,29 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - Tamamen bağımsız kareler
+  // Karo render fonksiyonu - Düz grid (yan yana kareler)
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
     const tileSize = 45; // Kare boyutu (45px)
     const isEven = (row + col) % 2 === 0;
     
-    // Kareler arasında belirgin boşluk
-    const spacing = 5; // Belirgin boşluk (piksel)
+    // Kareler arası boşluk
+    const spacing = 5; // Boşluk (piksel)
     
-    // Sabit boşluklu grid düzeni için basit hesaplama
-    const gridSize = grid.length;
-    const viewWidth = (gridSize * (tileSize + spacing));
-    const viewHeight = (gridSize * (tileSize/2 + spacing/2));
+    // Düz grid - yan yana yerleşim için basit koordinatlar
+    // İzometrik değil, yatay yerleşim:
+    const flatX = col * (tileSize + spacing);
+    const flatY = row * (tileSize + spacing);
     
-    // Her kare için net X ve Y pozisyonları (hiç üst üste gelmemeli)
-    const isoX = (col * (tileSize + spacing)) - (row * (tileSize + spacing)/2) + viewWidth/4;
-    const isoY = (row * (tileSize/2 + spacing/2));
-    
-    // Sıralama için z-index - en arkadakiler en altta
+    // Sıralama için z-index (en üsttekiler en önde)
     const zIndex = row;
     
-    // Karo stili - boyutları sabit ve z-index düzenlemesi
+    // Karo stili - düz grid için değiştirilmiş
     const tileStyle: React.CSSProperties = {
       width: `${tileSize}px`,
       height: `${tileSize}px`,
-      left: `${isoX}px`,
-      top: `${isoY}px`,
+      left: `${flatX}px`,
+      top: `${flatY}px`,
       backgroundColor: isEven ? '#9c7e47' : '#8d734f',
       cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
       zIndex: zIndex, // Yukarıda tanımlanan z-index değerini kullan

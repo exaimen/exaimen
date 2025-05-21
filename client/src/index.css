@@ -389,9 +389,9 @@
 
 .isometric-tile {
   position: absolute;
+  /* Düz grid için izometrik dönüşümü kaldır */
   transform-style: preserve-3d;
-  transform: rotateX(60deg) rotateZ(45deg);
-  /* Güçlü gölge ve belirgin sınır */
+  /* Kutu için 3 boyutlu görünüm */
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
   /* Tam görünüm için */
@@ -406,8 +406,8 @@
 }
 
 .isometric-tile:hover {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 3px 5px rgba(0,0,0,0.3);
-  transform: rotateX(60deg) rotateZ(45deg) translateZ(2px);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6), 0 4px 6px rgba(0,0,0,0.4);
+  transform: translateY(-2px);
 }
 
 /* Çağ arkaplan renkleri */
