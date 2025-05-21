@@ -445,19 +445,17 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // 3D İzometrik - Tamamen transparan ve kare içinde
+          // Basit, transparan kamp ateşi
           return (
-            <div className="isometric-tile" style={{
-              width: '45px',
-              height: '45px',
+            <div style={{
               position: 'absolute',
-              left: `${isoX}px`,
-              top: `${isoY}px`,
-              zIndex: zIndex, 
-              transformStyle: 'preserve-3d',
-              overflow: 'hidden'
+              width: '80%',
+              height: '80%', 
+              top: '10%',
+              left: '10%',
+              zIndex: 200,
+              pointerEvents: 'none'
             }}>
-              {/* Transparan ateş aseti */}
               <img 
                 src={campfireImage} 
                 alt="Kamp Ateşi"
@@ -465,9 +463,7 @@ export default function BasicCity() {
                   width: '100%',
                   height: '100%',
                   objectFit: 'contain',
-                  imageRendering: 'pixelated',
-                  transformStyle: 'preserve-3d',
-                  transform: 'translateZ(2px)'
+                  imageRendering: 'pixelated'
                 }}
               />
             </div>
