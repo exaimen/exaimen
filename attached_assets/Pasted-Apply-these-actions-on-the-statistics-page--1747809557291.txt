@@ -1,0 +1,57 @@
+Apply these actions on the statistics page!                                                                                                                                 Now we will delete the statistics section and build a game system there.
+Page: Game (accessed from the “Stats” tab – rename to “City”)
+
+🌍 General Concept:
+- A vertical mobile-compatible city-building game integrated directly inside the app.
+- Game is based on user’s focus time. The more a user focuses, the more in-game coins and XP they earn.
+- XP unlocks more advanced building eras.
+- Coins are used to build or upgrade city elements.
+
+🏙️ Game Loop:
+1. User focuses → earns XP + Coins.
+2. Enters the game from "City" tab.
+3. Uses Coins to build/upgrade buildings.
+4. Reaches XP thresholds to unlock new Eras.
+5. Upgrades old buildings or builds new ones.
+
+⚒️ Technical Requirements:
+
+- Game must load instantly inside the same app view (no reload).
+- Must work responsively in vertical mobile layout.
+- Grid system for city layout (e.g. 20x20, adjustable if needed).
+- Each tile holds 1 building or remains empty.
+- Zoom in/out support.
+- Scroll support (vertical and horizontal).
+- Each building has:
+    - A level (1-N)
+    - An Era requirement (only buildable if user has reached that era)
+    - A visual asset (PNG or SVG)
+- Building upgrades:
+    - When user reaches new XP thresholds, their older buildings become upgradeable.
+    - Clicking a building gives info: name, level, upgrade cost (in coins).
+    - User clicks "Upgrade" → coins decrease, new visual loads.
+
+🎨 Visuals:
+- You will be provided with assets OR assets will be generated.
+- All visuals should scale based on mobile view (responsive).
+
+👤 Social Integration:
+- Each user has their own city.
+- On another user’s profile: “Visit City” button available.
+- Loads their city in read-only mode (no edit).
+
+🎮 Extra System:
+- Eras:
+    - Primitive
+    - Ancient
+    - Medieval
+    - Renaissance
+    - Industrial
+    - Modern
+    - Cyber
+    - Galactic
+- Each era unlocks unique visuals and building types.
+
+💡 Future expansion:
+- Clan system (optional for now)
+- Clan vs Clan matches (users earn more coins during wars by focusing)

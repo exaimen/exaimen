@@ -64,13 +64,13 @@ export default function DesktopNavigation() {
           </button>
           <button 
             className={`px-3 py-4 text-sm font-medium ${
-              selectedTab === "stats"
+              selectedTab === "city"
                 ? "text-primary border-b-2 border-primary -mb-[1px]"
                 : "text-gray-500 hover:text-gray-800"
             }`}
-            onClick={() => handleTabChange("stats", "/statistics")}
+            onClick={() => handleTabChange("city", "/city")}
           >
-            {t("nav.stats")}
+            Şehir
           </button>
           <button 
             className={`px-3 py-4 text-sm font-medium ${
