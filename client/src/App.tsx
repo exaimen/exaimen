@@ -16,6 +16,8 @@ import AuthTest from "./pages/auth-test";
 import VerifyEmail from "./pages/VerifyEmail";
 import City from "./pages/City";
 import NewCity from "./pages/NewCity";
+import SimpleCity from "./pages/SimpleCity";
+import BasicCity from "./pages/BasicCity";
 import { AppProvider } from "./context/AppContext";
 import { WebSocketProvider } from "./context/WebSocketContext";
 import { LanguageProvider } from "./context/LanguageContext";
@@ -57,7 +59,7 @@ function Router() {
       <ProtectedRoute path="/dashboard" component={MyFlashcards} />
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
-      <ProtectedRoute path="/city" component={City} />
+      <ProtectedRoute path="/city" component={BasicCity} />
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
