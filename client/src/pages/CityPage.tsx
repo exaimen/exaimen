@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import MobileNavigation from "@/components/MobileNavigation";
 import { useQuery } from "@tanstack/react-query";
+import { type FocusSession } from "@shared/schema";
 
 // Çağ türleri
 export type Era = 
@@ -104,7 +105,7 @@ export default function CityPage() {
   };
 
   // Kullanıcının odaklanma oturumlarını al
-  const { data: focusSessions = [] } = useQuery({
+  const { data: focusSessions = [] } = useQuery<FocusSession[]>({
     queryKey: ["/api/focus-sessions"],
     enabled: !!user?.id
   });
@@ -113,7 +114,7 @@ export default function CityPage() {
   useEffect(() => {
     if (focusSessions.length > 0) {
       // Her odaklanma oturumu için XP ve para hesapla (her dakika için 10 XP ve 5 para)
-      const totalMinutes = focusSessions.reduce((acc, session) => {
+      const totalMinutes = focusSessions.reduce((acc: number, session: FocusSession) => {
         const durationMinutes = Math.floor(session.duration / 60);
         return acc + durationMinutes;
       }, 0);
