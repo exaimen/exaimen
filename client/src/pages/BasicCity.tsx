@@ -529,8 +529,6 @@ export default function BasicCity() {
     );
   }
   
-
-  
   return (
     <div className={`city-fullscreen-container ${getEraClass()}`}>
       {/* Geri butonu */}
