@@ -391,10 +391,12 @@
   position: absolute;
   transform-style: preserve-3d;
   transform: rotateX(60deg) rotateZ(45deg);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
-  /* Kenar kareler sorununu önlemek için daha belirgin border kullan */
-  outline: 1px solid rgba(0, 0, 0, 0.3);
+  /* Kenar çizgilerini daha belirgin yap - bütün karelerin aynı görünmesi için */
+  outline: 1px solid rgba(0, 0, 0, 0.4);
+  /* Karelerin tam köşelerinin görünmesi için */
+  background-clip: padding-box;
 }
 
 .isometric-tile:hover {
