@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import MainLayout from "@/layouts/MainLayout";
+import { useLocation } from "wouter";
 import { 
   Card, 
   CardContent, 
@@ -15,7 +16,8 @@ import {
   Info, 
   X,
   ArrowUp,
-  Coins
+  Coins,
+  AlertCircle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from "@/context/AppContext";
@@ -83,6 +85,12 @@ export default function City() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
+  // URL parametrelerini al
+  const [location] = useLocation();
+  const params = new URLSearchParams(location.split('?')[1]);
+  const visitUserId = params.get('userId');
+  const readOnly = !!visitUserId && visitUserId !== currentUser?.id.toString();
+  
   // Şehir verileri
   const [grid, setGrid] = useState(Array(20).fill(null).map(() => Array(20).fill(null)));
   const [zoom, setZoom] = useState(1);
@@ -93,35 +101,37 @@ export default function City() {
   const [selectedBuilding, setSelectedBuilding] = useState<any>(null);
   const [showBuildingInfo, setShowBuildingInfo] = useState(false);
   const [selectedTile, setSelectedTile] = useState<{row: number, col: number} | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [draggedBuilding, setDraggedBuilding] = useState<any>(null);
   
   const gridRef = useRef<HTMLDivElement>(null);
   
   // Şehir verilerini al
   const { data: cityData, isLoading, error } = useQuery({
-    queryKey: ['/api/city'],
-    // Şimdilik mockup veri kullanıyoruz - ilerde backend eklenecek
+    queryKey: ['/api/city', visitUserId || currentUser?.id],
     queryFn: async () => {
       try {
-        // Kullanıcının şehir verilerini getir
-        // return await fetch('/api/city').then(res => res.json());
+        // Kullanıcının veya ziyaret edilen kullanıcının şehir verilerini getir
+        const userId = visitUserId || currentUser?.id;
+        const response = await fetch(`/api/city?userId=${userId}`);
         
-        // Mock veri
-        return {
-          grid: Array(20).fill(null).map(() => Array(20).fill(null)),
-          coins: 1000,
-          xp: 0,
-          buildings: []
-        };
+        if (!response.ok) {
+          throw new Error("Şehir verileri yüklenemedi");
+        }
+        
+        return await response.json();
       } catch (err) {
         console.error("Şehir verileri yüklenirken hata oluştu:", err);
+        // Hata durumunda varsayılan boş şehir verisi
         return {
           grid: Array(20).fill(null).map(() => Array(20).fill(null)),
           coins: 1000,
           xp: 0,
-          buildings: []
+          era: 'primitive'
         };
       }
-    }
+    },
+    enabled: !!(visitUserId || currentUser?.id)
   });
   
   // Şehir verilerini kaydet
@@ -191,14 +201,28 @@ export default function City() {
     }
   };
   
-  // Bina seçme
+  // Bina seçme ve sürükleme başlatma
   const handleSelectBuilding = (building: any) => {
+    if (readOnly) {
+      toast({
+        title: "Ziyaretçi Modu",
+        description: "Ziyaretçi olarak başka kullanıcıların şehirlerinde değişiklik yapamazsınız.",
+      });
+      return;
+    }
+    
     setSelectedBuilding(building);
+    setDraggedBuilding(building); // Sürükleme için hazırla
     setShowBuildingInfo(false);
   };
   
-  // Karo tıklama
+  // Karoyu tıklama veya sürükleme bırakma
   const handleTileClick = (row: number, col: number) => {
+    // Ziyaretçi modunda sadece görüntüleme yapılabilir
+    if (readOnly && !grid[row][col]) {
+      return;
+    }
+    
     setSelectedTile({ row, col });
     
     // Eğer karada bina varsa, bina bilgilerini göster
@@ -224,12 +248,14 @@ export default function City() {
         // Şehri kaydet
         saveCityMutation.mutate({
           grid: newGrid,
-          coins,
+          coins: coins - selectedBuilding.cost,
           xp,
+          era: currentEra.id,
         });
         
         // Bina seçimini temizle
         setSelectedBuilding(null);
+        setDraggedBuilding(null);
       } else {
         toast({
           title: "Yetersiz para!",
@@ -238,6 +264,36 @@ export default function City() {
         });
       }
     }
+  };
+  
+  // Sürükleme işlemleri
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, building: any) => {
+    if (readOnly) return;
+    
+    e.dataTransfer.setData("building", JSON.stringify(building));
+    setDraggedBuilding(building);
+    setIsDragging(true);
+  };
+  
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault(); // Sürüklemeyi kabul etmek için
+  };
+  
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, row: number, col: number) => {
+    e.preventDefault();
+    
+    if (readOnly) return;
+    
+    try {
+      const buildingData = JSON.parse(e.dataTransfer.getData("building"));
+      setSelectedBuilding(buildingData);
+      handleTileClick(row, col); // Varolan tıklama mantığını kullan
+    } catch (err) {
+      console.error("Sürükleme verisi işlenirken hata:", err);
+    }
+    
+    setIsDragging(false);
+    setDraggedBuilding(null);
   };
   
   // Bina yükseltme

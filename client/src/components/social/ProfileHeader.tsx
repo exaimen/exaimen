@@ -19,7 +19,8 @@ import {
   User,
   Languages,
   Trash2,
-  ChevronRight
+  ChevronRight,
+  Building
 } from "lucide-react";
 import { 
   DropdownMenu,
@@ -320,20 +321,31 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
         
         <div className="mt-4 md:mt-0 flex gap-2">
           {!isCurrentUser ? (
-            <Button
-              onClick={handleFollowAction}
-              variant={isFollowing ? "outline" : "default"}
-              disabled={followMutation.isPending || unfollowMutation.isPending}
-            >
-              {followMutation.isPending || unfollowMutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : isFollowing ? (
-                <UserCheck className="mr-2 h-4 w-4" />
-              ) : (
-                <UserPlus className="mr-2 h-4 w-4" />
-              )}
-              {isFollowing ? "Takip Ediliyor" : "Takip Et"}
-            </Button>
+            <>
+              <Button
+                onClick={handleFollowAction}
+                variant={isFollowing ? "outline" : "default"}
+                disabled={followMutation.isPending || unfollowMutation.isPending}
+              >
+                {followMutation.isPending || unfollowMutation.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : isFollowing ? (
+                  <UserCheck className="mr-2 h-4 w-4" />
+                ) : (
+                  <UserPlus className="mr-2 h-4 w-4" />
+                )}
+                {isFollowing ? "Takip Ediliyor" : "Takip Et"}
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                onClick={() => navigate(`/city?userId=${userId}`)}
+                className="flex items-center"
+              >
+                <Building className="mr-2 h-4 w-4" />
+                Şehri Ziyaret Et
+              </Button>
+            </>
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

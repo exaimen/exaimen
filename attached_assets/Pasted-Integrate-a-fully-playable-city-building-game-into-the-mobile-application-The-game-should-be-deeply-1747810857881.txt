@@ -1,0 +1,43 @@
+Integrate a fully playable city-building game into the mobile application. The game should be deeply integrated with the existing Focus System, meaning that users earn coins and XP by focusing, and then use these resources to build and upgrade their own cities.
+
+⸻
+
+📱 Main Requirements
+	1.	📌 Fullscreen Game Mode
+	•	The city-building screen must open in fullscreen, without loading transitions or iframe-like appearance.
+	•	It should feel like a real game inside the app.
+	2.	🏙️ Era System (Age Progression)
+	•	There should be multiple eras (e.g., Primitive, Ancient, Medieval, Renaissance, Modern, Galactic).
+	•	Each era unlocks when the user reaches a certain XP threshold.
+	•	Visuals and available buildings change according to the era.
+	•	The era selector should not be just tabs. Use cards, with small visuals or theme representation.
+	3.	💰 Economy Connection (Focus ↔ Game)
+	•	Users earn Coins and XP by focusing.
+	•	These resources are used to:
+	•	Build new structures
+	•	Upgrade existing ones (if placed before)
+	•	XP unlocks new eras. Coins are spent to build or upgrade.
+	4.	🏗️ Grid-based Building System
+	•	User places buildings on a grid (like in a simulation/strategy game).
+	•	The grid must allow zooming in/out (+, -) and be mobile-friendly.
+	•	It must support drag & drop for placing/removing buildings.
+	•	Assets will be provided, or you can use placeholders.
+	5.	🎨 Visual Enhancements
+	•	Make buildings visual, not just squares. Use PNG or SVG illustrations.
+	•	Add shadows, borders, or light effects to simulate isometric/2.5D look.
+	6.	🔍 Profile Interaction
+	•	When a user visits another user’s profile, there should be a button:
+	•	“Visit City”
+	•	This allows the user to view the other user’s city (read-only).
+	7.	⚙️ Mobile Optimization
+	•	The entire game should be responsive and mobile-first.
+	•	Everything should work in portrait orientation.
+	•	Grid should adjust to screen size and be scrollable.
+
+⸻
+
+✅ OPTIONAL Features (for later)
+	•	Upgrade animations
+	•	Building time delays
+	•	“Klan” feature for group play
+	•	Social leaderboard for most advanced cities
