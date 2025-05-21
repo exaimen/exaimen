@@ -6,6 +6,7 @@ import { useAppContext } from "@/context/AppContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import IsometricGrid from "@/components/IsometricGrid";
 
 // Era tanımları
 const ERAS = [
@@ -671,17 +672,15 @@ export default function BasicCity() {
         onTouchMove={handleMapInteractionMove}
         onTouchEnd={handleMapInteractionEnd}
       >
-        <div 
-          className="isometric-map"
-          style={{ transform: `translate(${mapOffset.x}px, ${mapOffset.y}px)` }}
-        >
-          {/* Tüm kareleri tek bir döngüde oluştur - kenar kareler sorunu için */}
-          {Array.from({ length: grid.length * grid[0].length }).map((_, index) => {
-            const rowIndex = Math.floor(index / grid.length);
-            const colIndex = index % grid[0].length;
-            return renderTile(rowIndex, colIndex);
-          })}
-        </div>
+        {/* Yeni IsometricGrid bileşenini kullanıyoruz - kenar kareler sorununu çözer */}
+        <IsometricGrid
+          grid={grid}
+          onTileClick={handleTileClick}
+          readOnly={readOnly}
+          offsetX={mapOffset.x}
+          offsetY={mapOffset.y}
+          zoomLevel={zoomLevel}
+        />
       </div>
       
       {/* Mağaza butonu */}
