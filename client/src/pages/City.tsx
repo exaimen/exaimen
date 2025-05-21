@@ -16,6 +16,7 @@ import {
   Info, 
   X,
   ArrowUp,
+  ArrowLeft,
   Coins,
   AlertCircle
 } from "lucide-react";
@@ -86,7 +87,7 @@ export default function City() {
   const queryClient = useQueryClient();
   
   // URL parametrelerini al
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const params = new URLSearchParams(location.split('?')[1]);
   
   // Ziyaret edilen kullanıcı kimliğini al (varsa)
@@ -691,9 +692,18 @@ export default function City() {
   }
   
   return (
-    <MainLayout>
-      <div className="container pt-6 pb-20 px-4 md:px-0 flex flex-col h-full">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+    <div className="city-fullscreen-container">
+      <div className="city-game-container">
+        <div className="city-header">
+          <Button 
+            variant="outline" 
+            className="back-button"
+            onClick={() => navigate('/')}
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Geri Dön
+          </Button>
+          
           <div>
             <h1 className="text-2xl font-bold flex items-center">
               <Building className="mr-2 h-6 w-6" />
@@ -943,6 +953,6 @@ export default function City() {
           )}
         </div>
       </div>
-    </MainLayout>
+    </div>
   );
 }
