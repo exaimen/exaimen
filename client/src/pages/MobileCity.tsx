@@ -64,7 +64,7 @@ export default function MobileCity() {
   const readOnly = !!visitUserId && visitUserId !== currentUser?.id?.toString();
   
   // Oyun durumu
-  const [grid, setGrid] = useState(Array(20).fill(null).map(() => Array(20).fill(null)));
+  const [grid, setGrid] = useState(Array(10).fill(null).map(() => Array(10).fill(null)));
   const [coins, setCoins] = useState(1000);
   const [xp, setXp] = useState(0);
   const [currentEra, setCurrentEra] = useState(ERAS[0]);
@@ -96,7 +96,7 @@ export default function MobileCity() {
       } catch (err) {
         console.error("Şehir verileri yüklenirken hata oluştu:", err);
         return {
-          grid: Array(20).fill(null).map(() => Array(20).fill(null)),
+          grid: Array(10).fill(null).map(() => Array(10).fill(null)),
           coins: 1000,
           xp: 0,
           era: 'primitive'
@@ -291,8 +291,8 @@ export default function MobileCity() {
     
     // Bina seviyesine göre yükseklik
     const getHeight = () => {
-      const baseHeight = 30; // px
-      return baseHeight + (building.level - 1) * 5;
+      const baseHeight = 50; // px - daha büyük binalar için
+      return baseHeight + (building.level - 1) * 8;
     };
     
     // Farklı bina tipleri için farklı renkler
