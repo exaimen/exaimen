@@ -445,46 +445,34 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // Gerçek 3D izometrik kamp ateşi
+          // 3D İzometrik - Grid sınırları içinde
           return (
-            <IsometricAsset
-              row={row}
-              col={col}
-              style={{
-                transformStyle: 'preserve-3d',
-                zIndex: 100
-              }}
-            >
-              <div className="relative" style={{
-                transformStyle: 'preserve-3d',
-                perspective: '800px'
-              }}>
-                {/* Zemin gölgesi */}
-                <div style={{
-                  width: '40px',
-                  height: '20px',
-                  backgroundColor: 'rgba(0,0,0,0.3)',
-                  borderRadius: '50%',
+            <div className="isometric-tile" style={{
+              width: '45px',
+              height: '45px',
+              position: 'absolute',
+              left: `${isoX}px`,
+              top: `${isoY}px`,
+              zIndex: zIndex,
+              transformStyle: 'preserve-3d',
+              overflow: 'visible'
+            }}>
+              {/* Transparent ateş aseti - Sınırlar içinde */}
+              <img 
+                src={campfireImage} 
+                alt="Kamp Ateşi"
+                style={{
+                  width: '45px',
+                  height: '45px',
                   position: 'absolute',
-                  bottom: '0',
-                  left: '2px',
-                  transform: 'rotateX(60deg)',
-                  filter: 'blur(2px)',
-                  zIndex: 99
-                }}></div>
-                
-                {/* Ana görsel - 3D efektlerle */}
-                <img 
-                  src={campfireImage} 
-                  alt="Kamp Ateşi" 
-                  className="asset asset-3d"
-                  style={{
-                    transform: 'translateZ(8px) scale(1.1)',
-                    position: 'relative'
-                  }}
-                />
-              </div>
-            </IsometricAsset>
+                  left: '0',
+                  top: '0',
+                  transformStyle: 'preserve-3d',
+                  transform: 'translateZ(2px)',
+                  imageRendering: 'pixelated'
+                }}
+              />
+            </div>
           );
         
         case 'hut':
@@ -674,33 +662,19 @@ export default function BasicCity() {
                 <div className="flex items-center">
                   <div className="w-10 h-10 mr-3 flex items-center justify-center bg-primary/10 rounded-lg overflow-hidden">
                     {building.id === 'campfire' && (
-                      <div className="relative overflow-visible" style={{
-                        transformStyle: 'preserve-3d',
-                        perspective: '800px'
+                      <div style={{
+                        width: '30px',
+                        height: '30px',
+                        position: 'relative',
                       }}>
-                        {/* Zemin gölgesi */}
-                        <div style={{
-                          width: '30px',
-                          height: '15px',
-                          backgroundColor: 'rgba(0,0,0,0.3)',
-                          borderRadius: '50%',
-                          position: 'absolute',
-                          bottom: '0',
-                          left: '2px',
-                          filter: 'blur(1px)',
-                          zIndex: 1
-                        }}></div>
-                        
-                        {/* Ana görsel - 3D efektleri ile */}
                         <img 
                           src={campfireImage} 
                           alt="Kamp Ateşi" 
-                          className="asset-3d" 
                           style={{
-                            width: '35px',
-                            height: '35px',
-                            position: 'relative',
-                            zIndex: 2
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'contain',
+                            imageRendering: 'pixelated'
                           }}
                         />
                       </div>
@@ -748,33 +722,19 @@ export default function BasicCity() {
                       <div className="flex items-center">
                         <div className="w-12 h-12 mr-4 flex items-center justify-center bg-primary/10 rounded-lg text-2xl">
                           {building.type === 'campfire' && (
-                            <div className="relative overflow-visible" style={{
-                              transformStyle: 'preserve-3d',
-                              perspective: '800px'
+                            <div style={{
+                              width: '40px',
+                              height: '40px',
+                              position: 'relative',
                             }}>
-                              {/* Zemin gölgesi */}
-                              <div style={{
-                                width: '35px',
-                                height: '18px',
-                                backgroundColor: 'rgba(0,0,0,0.3)',
-                                borderRadius: '50%',
-                                position: 'absolute',
-                                bottom: '0',
-                                left: '0',
-                                filter: 'blur(1px)',
-                                zIndex: 1
-                              }}></div>
-                              
-                              {/* Ana görsel - 3D efektleri ile */}
                               <img 
                                 src={campfireImage} 
                                 alt="Kamp Ateşi" 
-                                className="asset-3d" 
                                 style={{
-                                  width: '40px',
-                                  height: '40px',
-                                  position: 'relative',
-                                  zIndex: 2
+                                  width: '100%',
+                                  height: '100%',
+                                  objectFit: 'contain',
+                                  imageRendering: 'pixelated'
                                 }}
                               />
                             </div>
