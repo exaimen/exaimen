@@ -388,12 +388,12 @@ export default function BasicCity() {
     const tileSize = 50; // Daha küçük tutarlı karo boyutu (px)
     const isEven = (row + col) % 2 === 0;
     
-    // İsometrik grid için sabit mesafe değerleri
-    const diamondWidth = tileSize;  // Karoların genişliği
-    const diamondHeight = tileSize * 0.5; // Elmas yüksekliği (isometrik görünüm için)
+    // İsometrik grid için sabit mesafe değerleri - kenarlarda daha fazla boşluk bırak
+    const diamondWidth = tileSize + 2;  // Karoların genişliği (aralık için +2)
+    const diamondHeight = diamondWidth * 0.5; // Elmas yüksekliği 
     
-    // Karolar arası boşluk olmaması için kesin değerler kullan
-    const isoX = (col - row) * (diamondWidth / 2); // Tam karoya sığacak şekilde ayarla
+    // Karolar arası düzgün boşluk bırakarak kesin değerler kullan
+    const isoX = (col - row) * (diamondWidth / 2); // Biraz fazla boşluk bırak
     const isoY = (col + row) * (diamondHeight / 2); 
     
     // Karo stili - boyutları sabit 

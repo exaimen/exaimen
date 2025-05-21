@@ -397,6 +397,10 @@
   outline: 1px solid rgba(0, 0, 0, 0.4);
   /* Karelerin tam köşelerinin görünmesi için */
   background-clip: padding-box;
+  /* Kareler arası boşluk oluşturmak için iç kenar boşluğu ekle */
+  box-sizing: border-box; 
+  padding: 1px;
+  border: 1px solid transparent;
 }
 
 .isometric-tile:hover {
