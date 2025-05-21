@@ -109,20 +109,24 @@ export const IsometricGrid: React.FC<IsometricGridProps> = ({
     }
   };
   
-  // Tüm kareleri render etme fonksiyonu
+  // Tüm kareleri render etme fonksiyonu - özellikle kenar kareler için iyileştirilmiş
   const renderAllTiles = () => {
     const tiles = [];
-    const tileSize = 40; // Sabit ve daha küçük karo boyutu
+    const tileSize = 34; // En uygun karo boyutu
     
-    // 10x10 grid için tüm kareleri oluştur
+    // 10x10 grid için tüm kareleri sırayla oluştur - kenar kareleri sorunu çözümü
     for (let row = 0; row < grid.length; row++) {
       for (let col = 0; col < grid[row].length; col++) {
         const building = grid[row][col];
         const isEven = (row + col) % 2 === 0;
         
-        // İsometrik pozisyon hesaplama (tam sayılar)
-        const isoX = (col - row) * 20; // Sabit ofset
-        const isoY = (col + row) * 10; // Sabit ofset
+        // Kesin tam sayı değerleri kullan - kenar kareler dahil tam görünüm için
+        const offsetX = 17; // Değeri azalttık, daha sıkı konumlandırma için
+        const offsetY = 8.5; // Tam sayı olmayan değer kullanabiliyoruz
+        
+        // Kesin piksel konumları - özellikle kenar kareler için optimize edildi
+        const isoX = (col - row) * offsetX;
+        const isoY = (col + row) * offsetY;
         
         tiles.push(
           <div 
@@ -136,10 +140,15 @@ export const IsometricGrid: React.FC<IsometricGridProps> = ({
               backgroundColor: isEven ? '#9c7e47' : '#8d734f',
               cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
               zIndex: row + col,
-              border: '1px solid rgba(0,0,0,0.4)',
-              boxShadow: '0 0 1px rgba(0,0,0,0.3)',
+              // Kesin çizgiler - daha belirgin kenarlıklar
+              boxShadow: '0 0 0 1px rgba(0,0,0,0.7)',
+              // Kesin dönüşüm
               transformStyle: 'preserve-3d',
               transform: 'rotateX(60deg) rotateZ(45deg)',
+              // Karelerin birbirini tam olarak karşılaması için
+              boxSizing: 'border-box',
+              margin: 0,
+              padding: 0
             }}
             onClick={() => onTileClick(row, col)}
           >

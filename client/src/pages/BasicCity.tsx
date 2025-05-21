@@ -464,46 +464,7 @@ export default function BasicCity() {
   };
   
   // Karo render fonksiyonu - isometrik görünüm, tamamen yenilenmiş
-  const renderTile = (row: number, col: number) => {
-    const building = grid[row][col];
-    const tileSize = 40; // Sabit ve kesin karo boyutu
-    const isEven = (row + col) % 2 === 0;
-    
-    // Sabit ve kesin ofset değerleri
-    const offsetX = 20; 
-    const offsetY = 10;
-    
-    // İsometrik koordinatlar için kesin tamsayı hesaplama
-    const isoX = (col - row) * offsetX;
-    const isoY = (col + row) * offsetY;
-    
-    // Her karo için aynı boyut ve özellikleri garanti et
-    const key = `tile-${row}-${col}`;
-    
-    // JSX elementi doğrudan döndür - böylece tüm özellikleri tek bir yerde tanımlıyoruz
-    return (
-      <div 
-        key={key}
-        className="isometric-tile"
-        style={{
-          width: `${tileSize}px`,
-          height: `${tileSize}px`,
-          left: `${isoX}px`,
-          top: `${isoY}px`,
-          backgroundColor: isEven ? '#9c7e47' : '#8d734f',
-          cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
-          zIndex: row + col,
-          // Kesin ve belirgin kenarlık
-          boxShadow: "0 0 0 1px rgba(0,0,0,0.8)",
-          border: "1px solid rgba(0,0,0,0.5)",
-          // Daha belirgin isometrik görünüm
-          transform: "rotateX(60deg) rotateZ(45deg)",
-        }}
-        onClick={() => handleTileClick(row, col)}
-      >
-        {building && renderBuildingElement(building, row, col)}
-      </div>
-    );
+  // KARO RENDER FONKSİYONU ARTIK KULLANILMIYOR - IsometricGrid bileşeni kullanılıyor
   };
       // Bina tipine göre temel renk
       let color = '#8B4513'; // varsayılan
