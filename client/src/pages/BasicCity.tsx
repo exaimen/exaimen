@@ -445,51 +445,64 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // 3D İzometrik - Grid sınırları içinde
           return (
-            <div className="isometric-tile" style={{
-              width: '45px',
-              height: '45px',
-              position: 'absolute',
-              left: `${isoX}px`,
-              top: `${isoY}px`,
-              zIndex: zIndex,
-              transformStyle: 'preserve-3d',
-              overflow: 'visible'
-            }}>
-              {/* Transparent ateş aseti - Sınırlar içinde */}
-              <img 
-                src={campfireImage} 
-                alt="Kamp Ateşi"
-                style={{
-                  width: '45px',
-                  height: '45px',
-                  position: 'absolute',
-                  left: '0',
-                  top: '0',
-                  transformStyle: 'preserve-3d',
-                  transform: 'translateZ(2px)',
-                  imageRendering: 'pixelated'
-                }}
-              />
+            <div 
+              className="isometric-tile"
+              style={{
+                ...tileStyle,
+                backgroundColor: '#8B4513',
+                boxShadow: 'none'
+              }}
+            >
+              <div style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                justifyContent: 'center', 
+                alignItems: 'center',
+                transform: 'translateZ(1px)',
+                zIndex: zIndex + 50
+              }}>
+                <img 
+                  src={campfireImage}
+                  alt="Kamp Ateşi"  
+                  style={{
+                    width: '80%',
+                    height: '80%',
+                    objectFit: 'contain',
+                    imageRendering: 'pixelated',
+                    transform: 'rotateX(-60deg) rotateZ(-45deg) translateY(-5px)'
+                  }}
+                />
+              </div>
             </div>
           );
         
         case 'hut':
           return (
-            <>
-              <div style={{ 
-                ...buildingBaseStyle,
-                bottom: '20%',
+            <div className="isometric-tile" style={{
+              ...tileStyle,
+              backgroundColor: '#8B4513',
+              boxShadow: 'none'
+            }}>
+              <div style={{
+                position: 'absolute',
+                width: '60%',
+                height: '40%',
+                bottom: '15%',
                 left: '20%',
-                width: '60%', 
-                height: `${height}px`,
                 backgroundColor: '#8B5A2B',
-                transform: 'translateZ(10px)'
-              }} />
-              <div style={{ 
-                ...buildingBaseStyle,
-                bottom: `calc(20% + ${height}px)`,
+                zIndex: zIndex + 10,
+                transform: 'translateZ(2px)'
+              }}></div>
+              <div style={{
+                position: 'absolute',
+                width: '70%',
+                height: '20%',
+                bottom: '55%',
                 left: '15%',
                 width: '70%', 
                 height: `${height/2}px`,
