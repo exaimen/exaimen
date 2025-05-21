@@ -203,6 +203,19 @@ export default function BasicCity() {
         remaining: eraInfo.remaining,
         percentage: eraInfo.percentage
       });
+      
+      // Haritayı merkeze konumlandır
+      if (mapContainerRef.current) {
+        const containerWidth = mapContainerRef.current.clientWidth;
+        const containerHeight = mapContainerRef.current.clientHeight;
+        const tileSize = 60;
+        const gridCenter = 5 * (tileSize / 2); // 10x10 grid için merkez hesapla
+        
+        setMapOffset({
+          x: containerWidth / 2 - gridCenter,
+          y: containerHeight / 3 // Biraz yukarıda başlat
+        });
+      }
     }
   }, [cityData]);
   
@@ -372,10 +385,10 @@ export default function BasicCity() {
   // Karo render fonksiyonu - isometrik görünüm
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
-    const tileSize = 80; // Karo boyutu (px)
+    const tileSize = 60; // Daha küçük ve tutarlı karo boyutu (px)
     const isEven = (row + col) % 2 === 0;
     
-    // İsometrik pozisyonu hesapla
+    // İsometrik pozisyonu hesapla (pozisyonları daha sabit yap)
     const isoX = (col - row) * (tileSize / 2);
     const isoY = (col + row) * (tileSize / 4);
     
@@ -516,6 +529,8 @@ export default function BasicCity() {
     );
   }
   
+
+  
   return (
     <div className={`city-fullscreen-container ${getEraClass()}`}>
       {/* Geri butonu */}
@@ -568,11 +583,9 @@ export default function BasicCity() {
           className="isometric-map"
           style={{ transform: `translate(${mapOffset.x}px, ${mapOffset.y}px)` }}
         >
-          {grid.map((row, rowIndex) => (
-            <React.Fragment key={`row-${rowIndex}`}>
-              {row.map((_, colIndex) => renderTile(rowIndex, colIndex))}
-            </React.Fragment>
-          ))}
+          {grid.map((row, rowIndex) => 
+            row.map((_, colIndex) => renderTile(rowIndex, colIndex))
+          )}
         </div>
       </div>
       
