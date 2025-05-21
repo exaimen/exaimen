@@ -88,8 +88,12 @@ export default function City() {
   // URL parametrelerini al
   const [location] = useLocation();
   const params = new URLSearchParams(location.split('?')[1]);
+  
+  // Ziyaret edilen kullanıcı kimliğini al (varsa)
   const visitUserId = params.get('userId');
-  const readOnly = !!visitUserId && visitUserId !== currentUser?.id.toString();
+  
+  // Ziyaretçi/okuma modu mu?
+  const readOnly = !!visitUserId && visitUserId !== currentUser?.id?.toString();
   
   // Şehir verileri
   const [grid, setGrid] = useState(Array(20).fill(null).map(() => Array(20).fill(null)));
@@ -267,7 +271,7 @@ export default function City() {
   };
   
   // Sürükleme işlemleri
-  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, building: any) => {
+  const handleDragStart = (e: React.DragEvent<HTMLElement>, building: any) => {
     if (readOnly) return;
     
     e.dataTransfer.setData("building", JSON.stringify(building));
@@ -767,7 +771,7 @@ export default function City() {
                   className="h-auto py-2 flex flex-col items-center justify-center"
                   onClick={() => handleSelectBuilding(building)}
                   draggable={!readOnly}
-                  onDragStart={(e) => handleDragStart(e, building)}
+                  onDragStart={(e: any) => handleDragStart(e, building)}
                 >
                   <span className="text-xs font-medium mb-1">{building.name}</span>
                   <span className="text-[10px] text-muted-foreground flex items-center">
