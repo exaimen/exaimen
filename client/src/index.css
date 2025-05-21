@@ -433,6 +433,15 @@
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
+  transform-style: preserve-3d;
+}
+
+/* 3D izometrik görünüm için gölge ve efektler */
+.asset-3d {
+  transform-style: preserve-3d;
+  transform: translateZ(5px) scale(1.15);
+  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.4));
+  transition: transform 0.3s ease;
 }
 
 .isometric-tile:hover {

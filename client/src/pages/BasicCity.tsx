@@ -445,7 +445,7 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // 3D izometrik kamp ateşi
+          // Gerçek 3D izometrik kamp ateşi
           return (
             <IsometricAsset
               row={row}
@@ -455,17 +455,35 @@ export default function BasicCity() {
                 zIndex: 100
               }}
             >
-              <img 
-                src={campfireImage} 
-                alt="Kamp Ateşi" 
-                className="asset"
-                style={{
-                  transform: 'translateZ(5px)',
-                  transformStyle: 'preserve-3d',
-                  width: '45px',
-                  height: '45px'
-                }}
-              />
+              <div className="relative" style={{
+                transformStyle: 'preserve-3d',
+                perspective: '800px'
+              }}>
+                {/* Zemin gölgesi */}
+                <div style={{
+                  width: '40px',
+                  height: '20px',
+                  backgroundColor: 'rgba(0,0,0,0.3)',
+                  borderRadius: '50%',
+                  position: 'absolute',
+                  bottom: '0',
+                  left: '2px',
+                  transform: 'rotateX(60deg)',
+                  filter: 'blur(2px)',
+                  zIndex: 99
+                }}></div>
+                
+                {/* Ana görsel - 3D efektlerle */}
+                <img 
+                  src={campfireImage} 
+                  alt="Kamp Ateşi" 
+                  className="asset asset-3d"
+                  style={{
+                    transform: 'translateZ(8px) scale(1.1)',
+                    position: 'relative'
+                  }}
+                />
+              </div>
             </IsometricAsset>
           );
         
@@ -656,19 +674,36 @@ export default function BasicCity() {
                 <div className="flex items-center">
                   <div className="w-10 h-10 mr-3 flex items-center justify-center bg-primary/10 rounded-lg overflow-hidden">
                     {building.id === 'campfire' && (
-                      <IsometricAsset
-                        row={0}
-                        col={0}
-                        style={{
-                          transform: 'scale(0.6) rotateX(60deg) rotateZ(45deg)',
-                          transformOrigin: 'center center',
-                          position: 'relative',
-                          left: '5px',
-                          top: '5px'
-                        }}
-                      >
-                        <img src={campfireImage} alt="Kamp Ateşi" className="asset" />
-                      </IsometricAsset>
+                      <div className="relative overflow-visible" style={{
+                        transformStyle: 'preserve-3d',
+                        perspective: '800px'
+                      }}>
+                        {/* Zemin gölgesi */}
+                        <div style={{
+                          width: '30px',
+                          height: '15px',
+                          backgroundColor: 'rgba(0,0,0,0.3)',
+                          borderRadius: '50%',
+                          position: 'absolute',
+                          bottom: '0',
+                          left: '2px',
+                          filter: 'blur(1px)',
+                          zIndex: 1
+                        }}></div>
+                        
+                        {/* Ana görsel - 3D efektleri ile */}
+                        <img 
+                          src={campfireImage} 
+                          alt="Kamp Ateşi" 
+                          className="asset-3d" 
+                          style={{
+                            width: '35px',
+                            height: '35px',
+                            position: 'relative',
+                            zIndex: 2
+                          }}
+                        />
+                      </div>
                     )}
                     {building.id === 'hut' && '🏠'}
                     {building.id === 'totem' && '🗿'}
@@ -713,24 +748,36 @@ export default function BasicCity() {
                       <div className="flex items-center">
                         <div className="w-12 h-12 mr-4 flex items-center justify-center bg-primary/10 rounded-lg text-2xl">
                           {building.type === 'campfire' && (
-                            <IsometricAsset
-                              row={0}
-                              col={0}
-                              style={{
-                                transform: 'scale(0.7) rotateX(60deg) rotateZ(45deg)',
-                                transformOrigin: 'center center',
-                                position: 'relative',
-                                width: '100%',
-                                height: '100%',
-                                left: '2px'
-                              }}
-                            >
+                            <div className="relative overflow-visible" style={{
+                              transformStyle: 'preserve-3d',
+                              perspective: '800px'
+                            }}>
+                              {/* Zemin gölgesi */}
+                              <div style={{
+                                width: '35px',
+                                height: '18px',
+                                backgroundColor: 'rgba(0,0,0,0.3)',
+                                borderRadius: '50%',
+                                position: 'absolute',
+                                bottom: '0',
+                                left: '0',
+                                filter: 'blur(1px)',
+                                zIndex: 1
+                              }}></div>
+                              
+                              {/* Ana görsel - 3D efektleri ile */}
                               <img 
                                 src={campfireImage} 
                                 alt="Kamp Ateşi" 
-                                className="asset"
+                                className="asset-3d" 
+                                style={{
+                                  width: '40px',
+                                  height: '40px',
+                                  position: 'relative',
+                                  zIndex: 2
+                                }}
                               />
-                            </IsometricAsset>
+                            </div>
                           )}
                           {building.type === 'hut' && '🏠'}
                           {building.type === 'totem' && '🗿'}
