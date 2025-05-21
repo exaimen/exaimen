@@ -503,10 +503,7 @@ export default function BasicCity() {
         {building && renderBuildingElement(building, row, col)}
       </div>
     );
-      
-      // Seviyeye göre yükseklik
-      const height = 20 + (building.level - 1) * 5;
-      
+  };
       // Bina tipine göre temel renk
       let color = '#8B4513'; // varsayılan
       
