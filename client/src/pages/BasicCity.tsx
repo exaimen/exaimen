@@ -421,20 +421,26 @@ export default function BasicCity() {
       // Bina tipine göre temel renk
       let color = '#8B4513'; // varsayılan
       
+      // Genel bina stili - yüksek z-index ile binaları karelerden önde göster
+      const buildingBaseStyle: React.CSSProperties = {
+        position: 'absolute',
+        transformStyle: 'preserve-3d',
+        zIndex: 100, // Çok yüksek z-index değeri
+        pointerEvents: 'none' // Altındaki karelere tıklamayı engelleme
+      };
+      
       switch (building.type) {
         case 'campfire':
           return (
             <div style={{ 
-              position: 'absolute', 
+              ...buildingBaseStyle,
               bottom: '50%',
               left: '25%',
               width: '50%', 
               height: `${height}px`,
               backgroundColor: '#FF4500',
               clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
-              transformStyle: 'preserve-3d',
-              transform: 'translateZ(5px)',
-              zIndex: 10
+              transform: 'translateZ(5px)'
             }} />
           );
         
@@ -442,27 +448,23 @@ export default function BasicCity() {
           return (
             <>
               <div style={{ 
-                position: 'absolute', 
+                ...buildingBaseStyle,
                 bottom: '20%',
                 left: '20%',
                 width: '60%', 
                 height: `${height}px`,
                 backgroundColor: '#8B5A2B',
-                transformStyle: 'preserve-3d',
-                transform: 'translateZ(2px)',
-                zIndex: 10
+                transform: 'translateZ(10px)'
               }} />
               <div style={{ 
-                position: 'absolute', 
+                ...buildingBaseStyle,
                 bottom: `calc(20% + ${height}px)`,
                 left: '15%',
                 width: '70%', 
                 height: `${height/2}px`,
                 backgroundColor: '#654321',
                 clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-                transformStyle: 'preserve-3d',
-                transform: 'translateZ(2px)',
-                zIndex: 11
+                transform: 'translateZ(15px)'
               }} />
             </>
           );
@@ -470,30 +472,26 @@ export default function BasicCity() {
         case 'totem':
           return (
             <div style={{ 
-              position: 'absolute', 
+              ...buildingBaseStyle,
               bottom: '30%',
               left: '35%',
               width: '30%', 
               height: `${height * 2}px`,
               backgroundColor: '#A0522D',
-              transformStyle: 'preserve-3d',
-              transform: 'translateZ(5px)',
-              zIndex: 10
+              transform: 'translateZ(10px)'
             }} />
           );
           
         default:
           return (
             <div style={{ 
-              position: 'absolute', 
+              ...buildingBaseStyle,
               bottom: '25%',
               left: '25%',
               width: '50%', 
               height: `${height}px`,
               backgroundColor: color,
-              transformStyle: 'preserve-3d',
-              transform: 'translateZ(3px)',
-              zIndex: 10
+              transform: 'translateZ(10px)'
             }} />
           );
       }

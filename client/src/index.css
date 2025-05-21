@@ -402,6 +402,8 @@
   margin: 0;
   padding: 0;
   overflow: visible;
+  /* Binaların zemine göre konumu ayarlaması */
+  z-index: 1;
 }
 
 .isometric-tile:hover {
