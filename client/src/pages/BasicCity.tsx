@@ -6,6 +6,7 @@ import { useAppContext } from "@/context/AppContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import IsometricAsset from "@/components/IsometricAsset";
 
 // Era tanımları
 const ERAS = [
@@ -444,17 +445,16 @@ export default function BasicCity() {
       
       switch (building.type) {
         case 'campfire':
-          // Animasyonlu kamp ateşi asset
+          // Animasyonlu kamp ateşi asset - yeni IsometricAsset bileşeni kullanarak
           return (
-            <div className="tile" 
-              style={{ 
-                "--row": row, 
-                "--col": col,
-                position: 'absolute',
-                backgroundColor: 'transparent',
+            <IsometricAsset
+              row={row}
+              col={col}
+              style={{
                 transformStyle: 'preserve-3d',
                 zIndex: 100
-              } as React.CSSProperties}>
+              }}
+            >
               <div 
                 className="campfire-sprite asset"
                 style={{
@@ -464,7 +464,7 @@ export default function BasicCity() {
                   animation: 'play-campfire 0.8s steps(4) infinite',
                 }}
               ></div>
-            </div>
+            </IsometricAsset>
           );
         
         case 'hut':
@@ -654,7 +654,10 @@ export default function BasicCity() {
                 <div className="flex items-center">
                   <div className="w-10 h-10 mr-3 flex items-center justify-center bg-primary/10 rounded-lg overflow-hidden">
                     {building.id === 'campfire' && (
-                      <div className="campfire-sprite w-full h-full" />
+                      <div className="campfire-sprite asset" style={{
+                        backgroundSize: '400% 100%',
+                        animation: 'play-campfire 0.8s steps(4) infinite',
+                      }} />
                     )}
                     {building.id === 'hut' && '🏠'}
                     {building.id === 'totem' && '🗿'}
@@ -699,7 +702,11 @@ export default function BasicCity() {
                       <div className="flex items-center">
                         <div className="w-12 h-12 mr-4 flex items-center justify-center bg-primary/10 rounded-lg text-2xl">
                           {building.type === 'campfire' && (
-                            <div className="campfire-sprite w-full h-full" style={{ imageRendering: 'pixelated' }} />
+                            <div className="campfire-sprite asset" style={{
+                              backgroundSize: '400% 100%',
+                              animation: 'play-campfire 0.8s steps(4) infinite',
+                              imageRendering: 'pixelated'
+                            }} />
                           )}
                           {building.type === 'hut' && '🏠'}
                           {building.type === 'totem' && '🗿'}

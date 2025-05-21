@@ -415,9 +415,10 @@
   transform: rotateX(60deg) rotateZ(45deg);
   image-rendering: pixelated;
 
-  /* Pozisyon hesaplama */
-  --offsetX: 22.5px;
-  --offsetY: 11.25px;
+  /* Pozisyon hesaplama - Değişkenler ile */
+  --tileSize: 45px;
+  --offsetX: calc(var(--tileSize) / 2);   /* 22.5px */
+  --offsetY: calc(var(--tileSize) / 4);   /* 11.25px */
 
   left: calc((var(--col) - var(--row)) * var(--offsetX));
   top: calc((var(--col) + var(--row)) * var(--offsetY));
