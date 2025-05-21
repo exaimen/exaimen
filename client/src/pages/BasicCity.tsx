@@ -429,89 +429,69 @@ export default function BasicCity() {
     const renderBuilding = () => {
       if (!building) return null;
       
-      // Seviyeye göre yükseklik
-      const height = 20 + (building.level - 1) * 5;
-      
-      // Bina tipine göre temel renk
-      let color = '#8B4513'; // varsayılan
-      
-      // Genel bina stili - yüksek z-index ile binaları karelerden önde göster
-      const buildingBaseStyle: React.CSSProperties = {
-        position: 'absolute',
-        transformStyle: 'preserve-3d',
-        zIndex: 100, // Çok yüksek z-index değeri
-        pointerEvents: 'none' // Altındaki karelere tıklamayı engelleme
-      };
-      
-      switch (building.type) {
-        case 'campfire':
-          return (
-            <div 
-              className="isometric-tile"
-              style={{
-                ...tileStyle,
-                backgroundColor: '#8B4513',
-                boxShadow: 'none'
-              }}
-            >
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                justifyContent: 'center', 
-                alignItems: 'center',
-                transform: 'translateZ(1px)',
-                zIndex: zIndex + 50
-              }}>
-                <img 
-                  src={campfireImage}
-                  alt="Kamp Ateşi"  
-                  style={{
-                    width: '80%',
-                    height: '80%',
-                    objectFit: 'contain',
-                    imageRendering: 'pixelated',
-                    transform: 'rotateX(-60deg) rotateZ(-45deg) translateY(-5px)'
-                  }}
-                />
-              </div>
-            </div>
-          );
-        
-        case 'hut':
-          return (
-            <div className="isometric-tile" style={{
+      // Bina türüne göre render
+      if (building.type === 'campfire') {
+        // Kamp ateşi için özel render
+        return (
+          <div 
+            className="isometric-tile"
+            style={{
               ...tileStyle,
               backgroundColor: '#8B4513',
               boxShadow: 'none'
+            }}
+          >
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              justifyContent: 'center', 
+              alignItems: 'center',
+              transform: 'translateZ(1px)',
+              zIndex: zIndex + 50
             }}>
-              <div style={{
-                position: 'absolute',
-                width: '60%',
-                height: '40%',
-                bottom: '15%',
-                left: '20%',
-                backgroundColor: '#8B5A2B',
-                zIndex: zIndex + 10,
-                transform: 'translateZ(2px)'
-              }}></div>
-              <div style={{
-                position: 'absolute',
-                width: '70%',
-                height: '20%',
-                bottom: '55%',
-                left: '15%',
-                width: '70%', 
-                height: `${height/2}px`,
-                backgroundColor: '#654321',
-                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-                transform: 'translateZ(15px)'
-              }} />
-            </>
-          );
+              <img 
+                src={campfireImage}
+                alt="Kamp Ateşi"  
+                style={{
+                  width: '80%',
+                  height: '80%',
+                  objectFit: 'contain',
+                  imageRendering: 'pixelated',
+                  transform: 'rotateX(-60deg) rotateZ(-45deg) translateY(-5px)'
+                }}
+              />
+            </div>
+          </div>
+        );
+      }
+      
+      // Diğer bina tipleri için varsayılan gösterim
+      return (
+        <div 
+          className="isometric-tile"
+          style={{
+            ...tileStyle,
+            backgroundColor: '#8B4513',
+            boxShadow: 'none'
+          }}
+        >
+          <div style={{
+            position: 'absolute',
+            width: '70%',
+            height: '70%',
+            bottom: '10%',
+            left: '15%',
+            backgroundColor: '#8B5A2B',
+            zIndex: zIndex + 10,
+            transform: 'translateZ(2px)'
+          }}></div>
+        </div>
+      );
+    };
           
         case 'totem':
           return (
