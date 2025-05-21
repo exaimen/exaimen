@@ -545,7 +545,7 @@ export default function BasicCity() {
           );
           
         case 'campfire_new':
-          // Geliştirilmiş kamp ateşi - gerçek 3D efekt
+          // Geliştirilmiş piksel kamp ateşi - sprite animasyonu
           return (
             <div 
               style={{
@@ -555,7 +555,8 @@ export default function BasicCity() {
                 top: '0',
                 left: '0',
                 zIndex: 200,
-                pointerEvents: 'none'
+                pointerEvents: 'none',
+                overflow: 'visible'
               }}
             >
               {/* Yanık zemin - daha koyu ve belirgin */}
@@ -597,107 +598,71 @@ export default function BasicCity() {
                 zIndex: 3
               }}></div>
               
-              {/* Büyük Alev 1 */}
-              <div style={{
-                position: 'absolute',
-                width: '60%',
-                height: '65%',
-                bottom: '15%',
-                left: '20%',
-                background: 'linear-gradient(to top, #FF5722 0%, #FF9800 60%, rgba(255,193,7,0.7) 100%)',
-                borderRadius: '50% 50% 10% 10%',
-                boxShadow: '0 0 15px 5px rgba(255,152,0,0.5)',
-                transform: 'rotateX(60deg) rotateZ(45deg) translateZ(4px)',
-                transformStyle: 'preserve-3d',
-                animation: 'flame-flicker 0.6s alternate infinite ease-in-out',
-                zIndex: 4
-              }}></div>
+              {/* Piksel ateş animasyonu */}
+              <div 
+                className="pixel-fire"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  bottom: '10%', 
+                  left: '0%',
+                  background: `linear-gradient(to right, 
+                    rgba(0,0,0,0) 0%, 
+                    rgba(0,0,0,0) 5%, 
+                    #FF5722 5.1%, #FF9800 10%, #FFEB3B 15%, rgba(0,0,0,0) 20%,
+                    rgba(0,0,0,0) 25%, 
+                    #FF5722 25.1%, #FF9800 30%, #FFEB3B 35%, rgba(0,0,0,0) 40%,
+                    rgba(0,0,0,0) 50%, 
+                    #FF5722 50.1%, #FF9800 55%, #FFEB3B 60%, rgba(0,0,0,0) 65%,
+                    rgba(0,0,0,0) 75%, 
+                    #FF5722 75.1%, #FF9800 80%, #FFEB3B 85%, rgba(0,0,0,0) 90%
+                  )`,
+                  boxShadow: '0 0 20px 5px rgba(255,152,0,0.3)',
+                }}
+              ></div>
               
-              {/* Büyük Alev 2 - biraz offset */}
-              <div style={{
-                position: 'absolute',
-                width: '50%',
-                height: '60%',
-                bottom: '15%',
-                left: '27%',
-                background: 'linear-gradient(to top, #FF9800 0%, #FFEB3B 70%, rgba(255,255,255,0.8) 100%)',
-                borderRadius: '50% 50% 20% 20%',
-                boxShadow: '0 0 20px 10px rgba(255,152,0,0.3)',
-                transform: 'rotateX(60deg) rotateZ(35deg) translateZ(8px)',
-                transformStyle: 'preserve-3d',
-                animation: 'flame-flicker 0.4s alternate infinite ease-in-out',
-                filter: 'blur(1px)',
-                zIndex: 5
-              }}></div>
+              {/* Kıvılcımlar - Çok daha fazla kıvılcım */}
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div 
+                  key={`spark-${index}`}
+                  style={{
+                    position: 'absolute',
+                    width: `${Math.max(1, Math.random() * 3)}px`,
+                    height: `${Math.max(1, Math.random() * 3)}px`,
+                    bottom: `${50 + Math.random() * 30}%`,
+                    left: `${30 + Math.random() * 40}%`,
+                    backgroundColor: 'white',
+                    borderRadius: '50%',
+                    boxShadow: '0 0 4px 1px rgba(255,255,255,0.8)',
+                    transform: 'rotateX(60deg) translateZ(15px)',
+                    animation: `spark-float ${1.5 + Math.random()}s infinite ease-out ${Math.random()}s`,
+                    zIndex: 7
+                  }}
+                ></div>
+              ))}
               
-              {/* İç Alev - daha parlak ve küçük */}
+              {/* Işık yayılım efekti - Daha büyük ve daha belirgin */}
               <div style={{
                 position: 'absolute',
-                width: '30%',
-                height: '45%',
-                bottom: '20%',
-                left: '35%',
-                background: 'linear-gradient(to top, #FFC107 0%, #FFEB3B 50%, white 100%)',
-                borderRadius: '50% 50% 25% 25%',
-                boxShadow: '0 0 20px 10px rgba(255,255,255,0.3)',
-                transform: 'rotateX(60deg) rotateZ(45deg) translateZ(12px)',
-                transformStyle: 'preserve-3d',
-                animation: 'flame-flicker 0.3s alternate infinite ease-in-out',
-                filter: 'blur(1px)',
-                zIndex: 6
-              }}></div>
-              
-              {/* Küçük kıvılcımlar */}
-              <div style={{
-                position: 'absolute',
-                width: '3px',
-                height: '3px',
-                bottom: '60%',
-                left: '40%',
-                backgroundColor: 'white',
+                width: '160%',
+                height: '160%',
+                top: '-30%',
+                left: '-30%',
                 borderRadius: '50%',
-                boxShadow: '0 0 6px 2px rgba(255,255,255,0.8)',
-                transform: 'rotateX(60deg) translateZ(14px)',
-                animation: 'spark-float 3s infinite ease-out',
-                zIndex: 7
-              }}></div>
-              
-              <div style={{
-                position: 'absolute',
-                width: '2px',
-                height: '2px',
-                bottom: '65%',
-                left: '55%',
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                boxShadow: '0 0 4px 1px rgba(255,255,255,0.8)',
-                transform: 'rotateX(60deg) translateZ(15px)',
-                animation: 'spark-float 2.5s infinite ease-out 0.7s',
-                zIndex: 7
-              }}></div>
-              
-              {/* Işık yayılım efekti */}
-              <div style={{
-                position: 'absolute',
-                width: '140%',
-                height: '140%',
-                top: '-20%',
-                left: '-20%',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(255,193,7,0.15) 0%, rgba(255,87,34,0.05) 50%, transparent 70%)',
+                background: 'radial-gradient(circle, rgba(255,193,7,0.2) 0%, rgba(255,87,34,0.08) 50%, transparent 70%)',
                 animation: 'light-pulse 2s alternate infinite',
                 pointerEvents: 'none',
                 zIndex: 0
               }}></div>
               
-              {/* Ana gölge */}
+              {/* Ana gölge - Daha belirgin */}
               <div style={{
                 position: 'absolute',
-                width: '80%',
-                height: '20%',
-                bottom: '-2%',
-                left: '10%',
-                backgroundColor: 'rgba(0,0,0,0.4)',
+                width: '90%',
+                height: '25%',
+                bottom: '-3%',
+                left: '5%',
+                backgroundColor: 'rgba(0,0,0,0.5)',
                 borderRadius: '50%',
                 filter: 'blur(3px)',
                 transform: 'rotateX(60deg)',
