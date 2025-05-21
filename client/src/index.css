@@ -413,6 +413,21 @@
   transform: rotateX(60deg) rotateZ(45deg) translateZ(2px);
 }
 
+/* Kamp ateşi animasyon stilleri */
+.campfire-sprite {
+  width: 100%;
+  height: 100%;
+  background-image: url('/assets/campfire_sprite.jpg');
+  background-size: 400% 100%; /* 4 kare yatay olarak */
+  animation: play-campfire 0.8s steps(4) infinite;
+  image-rendering: pixelated;
+}
+
+@keyframes play-campfire {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+
 /* Çağ arkaplan renkleri */
 .era-primitive {
   background-color: #8B4513; /* Brown */

@@ -434,14 +434,27 @@ export default function BasicCity() {
           return (
             <div style={{ 
               ...buildingBaseStyle,
-              bottom: '50%',
-              left: '25%',
-              width: '50%', 
-              height: `${height}px`,
-              backgroundColor: '#FF4500',
-              clipPath: 'polygon(50% 0%, 20% 100%, 80% 100%)',
-              transform: 'translateZ(5px)'
-            }} />
+              bottom: '0%',
+              left: '0%',
+              width: '100%', 
+              height: '100%',
+              backgroundColor: 'transparent',
+              transform: 'translateZ(5px)',
+              overflow: 'visible',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center'
+            }}>
+              <div 
+                className="campfire-sprite" 
+                style={{
+                  width: '80%',
+                  height: '80%',
+                  transform: 'translateY(-10%)', // Ateşi biraz yukarı çekelim
+                  transformStyle: 'preserve-3d',
+                }}
+              />
+            </div>
           );
         
         case 'hut':
