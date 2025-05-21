@@ -399,7 +399,7 @@ export default function BasicCity() {
     // Sıralama için z-index (en uzaktakiler en altta)
     const zIndex = row * 10 + col;
     
-    // Karo stili - tek ton kahverengi toprak görünümü için
+    // Karo stili - tamamen düz kahverengi görünüm, izler olmadan
     const tileStyle: React.CSSProperties = {
       width: `${tileSize}px`,
       height: `${tileSize}px`,
@@ -408,7 +408,7 @@ export default function BasicCity() {
       backgroundColor: '#8B4513', // Tek ton kahverengi
       cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
       zIndex: zIndex, // Yukarıda tanımlanan z-index değerini kullan
-      boxShadow: 'inset 0 0 2px rgba(0,0,0,0.2)',
+      boxShadow: 'none', // Gölge olmadan
     };
     
     // Bina tipine göre görsel oluştur

@@ -359,8 +359,8 @@
   height: 100%;
   z-index: 50;
   overflow: hidden;
-  background: linear-gradient(to bottom, #87CEEB, #1E90FF); /* Gökyüzü mavi gradyanı */
-  transition: background-color 0.5s ease;
+  background: linear-gradient(to bottom, #87CEEB, #1E90FF) !important; /* Gökyüzü mavi gradyanı */
+  transition: all 0.5s ease;
   user-select: none;
 }
 
@@ -393,11 +393,11 @@
   transform-style: preserve-3d;
   transform: rotateX(60deg) rotateZ(45deg);
   /* Toprak/halı dokusu */
-  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+  transition: transform 0.15s ease-out;
   /* Tam görünüm için */
   box-sizing: border-box;
-  /* Kenar çizgisi hafif görünür */
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  /* Kenar çizgisi olmadan düz görünüm */
+  border: none;
   /* Temiz görünüm */
   margin: 0;
   padding: 0;
