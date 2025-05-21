@@ -388,9 +388,9 @@ export default function BasicCity() {
     const tileSize = 60; // Daha küçük ve tutarlı karo boyutu (px)
     const isEven = (row + col) % 2 === 0;
     
-    // İsometrik pozisyonu hesapla (pozisyonları daha sabit yap)
-    const isoX = (col - row) * (tileSize / 2);
-    const isoY = (col + row) * (tileSize / 4);
+    // İsometrik pozisyonu hesapla (aralık olmaması için tam sayılar kullan)
+    const isoX = Math.floor((col - row) * (tileSize / 2));
+    const isoY = Math.floor((col + row) * (tileSize / 4));
     
     // Karo stili
     const tileStyle: React.CSSProperties = {

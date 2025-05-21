@@ -390,6 +390,8 @@
   transform: rotateX(60deg) rotateZ(45deg);
   box-shadow: 0 2px 3px rgba(0,0,0,0.2);
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  /* Kenar kareler sorununu önlemek için border kullan */
+  border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
 .isometric-tile:hover {
