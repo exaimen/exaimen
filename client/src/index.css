@@ -391,15 +391,16 @@
   position: absolute;
   transform-style: preserve-3d;
   transform: rotateX(60deg) rotateZ(45deg);
-  /* Kareleri belirgin yapmak için net sınır */
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  /* Kareleri belirgin yapmak için net sınır - yalnızca sınırda görünmesi için */
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
   /* Tam kare görünümü için */
   box-sizing: border-box;
-  /* İnce sınır çizgisi ile kareleri ayır */
-  border: 1px solid rgba(0, 0, 0, 0.3);
-  /* Karelerin tam görünmesi için - sıra değerine göre z-index set edilecek */
-  z-index: 1;
+  /* Kareleri ayıran belirgin çizgi */
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  /* İçiçe geçmeden tam hizalama */
+  margin: 0;
+  padding: 0;
 }
 
 .isometric-tile:hover {

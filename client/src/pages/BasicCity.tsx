@@ -382,21 +382,29 @@ export default function BasicCity() {
     setDragStart(null);
   };
   
-  // Karo render fonksiyonu - 2.5D izometrik görünüm, bitişik kareler
+  // Karo render fonksiyonu - 2.5D izometrik görünüm, tam sınır bitişik kareler
   const renderTile = (row: number, col: number) => {
     const building = grid[row][col];
-    const tileSize = 45; // Daha büyük kareler (45px)
+    const tileSize = 45; // 45px kareler
     const isEven = (row + col) % 2 === 0;
     
-    // Karelerin tam bitişik olması için hesaplamalar
-    const xOffset = tileSize / 2; // X ekseni kaydırma
-    const yOffset = tileSize / 4; // Y ekseni kaydırma - izometrik görünüm için
+    // İzometrik görünüm için gereken oranlar
+    const tileWidth = tileSize;
+    const tileHeight = tileSize;
     
-    // Bitişik karolar için hesaplama - birbirine tam değecek şekilde
-    const isoX = Math.round((col - row) * xOffset);
-    const isoY = Math.round((col + row) * yOffset);
+    // Tam bitişiklik için hassas hesaplama (iç içe geçmemesi için)
+    // Kareler sadece kenarlarından bitişecek
+    const offsetX = tileWidth / 2;
+    const offsetY = tileHeight / 4;
     
-    // Karo stili - boyutları sabit 
+    // İç içe geçmeyi engellemek için şaşmaz bir formül
+    const isoX = (col - row) * offsetX;
+    const isoY = (col + row) * offsetY;
+    
+    // z-index ayarı - sıralamanın doğru olması için
+    const zIndex = row + col + 1;
+    
+    // Karo stili - boyutları sabit ve z-index düzenlemesi
     const tileStyle: React.CSSProperties = {
       width: `${tileSize}px`,
       height: `${tileSize}px`,
@@ -404,7 +412,7 @@ export default function BasicCity() {
       top: `${isoY}px`,
       backgroundColor: isEven ? '#9c7e47' : '#8d734f',
       cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
-      zIndex: row + col,
+      zIndex: zIndex, // Yukarıda tanımlanan z-index değerini kullan
     };
     
     // Bina tipine göre görsel oluştur
