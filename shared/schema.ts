@@ -431,5 +431,7 @@ export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
 
+
+
 export type City = typeof city.$inferSelect;
 export type InsertCity = z.infer<typeof insertCitySchema>;
