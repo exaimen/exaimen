@@ -381,15 +381,11 @@ export default function BasicCity() {
     
     // Karo stili
     const tileStyle: React.CSSProperties = {
-      position: 'absolute',
       width: `${tileSize}px`,
       height: `${tileSize}px`,
       left: `${isoX}px`,
       top: `${isoY}px`,
-      transformStyle: 'preserve-3d',
-      transform: 'rotateX(60deg) rotateZ(45deg)',
       backgroundColor: isEven ? '#9c7e47' : '#8d734f',
-      boxShadow: '0 2px 3px rgba(0,0,0,0.2)',
       cursor: readOnly ? (building ? 'pointer' : 'default') : 'pointer',
       zIndex: row + col,
     };
@@ -481,6 +477,7 @@ export default function BasicCity() {
     return (
       <div
         key={`tile-${row}-${col}`}
+        className="isometric-tile"
         style={tileStyle}
         onClick={() => handleTileClick(row, col)}
       >
