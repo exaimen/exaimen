@@ -36,8 +36,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       // Mesaj tipine göre işlem yap
       if (message.type === 'flashcard_created') {
         console.log('Yeni kart oluşturuldu!', message.payload);
-        // Kart cache'ini yenile
-        queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+        // Yeni kartı direkt olarak mevcut listeye ekle
+        queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
+          if (!oldData || !Array.isArray(oldData)) {
+            // Eğer cache boşsa, sadece invalidate et
+            queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+            return oldData;
+          }
+          // Yeni kartı listenin başına ekle
+          return [message.payload, ...oldData];
+        });
+        // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
       } else if (message.type === 'flashcards' && message.action === 'create') {
         console.log('Toplu kartlar oluşturuldu!', message.data);
