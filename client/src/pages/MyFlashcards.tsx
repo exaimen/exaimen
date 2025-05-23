@@ -244,7 +244,9 @@ export default function MyFlashcards() {
         content: data.content,
         contentReferenceId: data.contentReferenceId,
         contentReferenceType: data.contentReferenceType,
-        userId: currentUser?.id
+        userId: currentUser?.id,
+        type: "topic_share",
+        title: `${data.contentReferenceType === 'topic' ? 'Konu' : 'İçerik'} Paylaşımı`
       });
       if (!response.ok) {
         throw new Error("Failed to share topic");
