@@ -618,8 +618,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Flashcards
   app.get("/api/flashcards", async (req: Request, res: Response) => {
     try {
+      console.log("=== FLASHCARDS API DEBUG ===");
+      console.log("Request query:", req.query);
+      console.log("Is authenticated:", req.isAuthenticated());
+      console.log("User session:", req.user);
+      
       // Get user ID from query or from authenticated session
       let userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      console.log("Initial userId from query:", userId);
       
       // If user is authenticated, ensure they can only access their own flashcards
       if (req.isAuthenticated()) {
