@@ -117,7 +117,7 @@ export default function MyFlashcards() {
   console.log("API isteği parametreleri:", requestParams);
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: ["/api/flashcards", requestParams],
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
     enabled: !!currentUser,
     // Use normal fetch behavior, no polling
     refetchOnWindowFocus: true,
