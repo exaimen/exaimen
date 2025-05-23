@@ -38,23 +38,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         console.log('Yeni kart oluşturuldu!', message.payload);
         // Sadece final sync mesajında cache'i güncelle (kopyalanmayı önle)
         if (message.isFinalSync) {
-          // Tüm flashcard query'lerini güncelle
-          queryClient.getQueryCache().findAll({ predicate: (query) => {
-            return query.queryKey[0] && typeof query.queryKey[0] === 'string' && 
-                   query.queryKey[0].includes('/api/flashcards');
-          }}).forEach((query) => {
-            queryClient.setQueryData(query.queryKey, (oldData: any) => {
-              if (!oldData || !Array.isArray(oldData)) {
-                return oldData;
-              }
-              // Aynı ID'li kartın zaten var olup olmadığını kontrol et
-              const existingCard = oldData.find((card: any) => card.id === message.payload.id);
-              if (existingCard) {
-                return oldData; // Zaten var, ekleme
-              }
-              // Yeni kartı listenin başına ekle
-              return [message.payload, ...oldData];
-            });
+          // Tüm flashcard cache'lerini yenile
+          queryClient.invalidateQueries({ 
+            predicate: (query) => {
+              return query.queryKey[0] && typeof query.queryKey[0] === 'string' && 
+                     query.queryKey[0].includes('/api/flashcards');
+            }
           });
         }
         // Stats'ları da yenile
