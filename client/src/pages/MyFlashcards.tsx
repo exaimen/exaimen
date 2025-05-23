@@ -94,6 +94,11 @@ export default function MyFlashcards() {
   const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
   const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
   
+  // State for topic sharing
+  const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
+  const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
+  const [shareContent, setShareContent] = useState("");
+  
   // Real-time updates with polling
   const { forceRefresh } = useWebSocket();
 
@@ -231,6 +236,38 @@ export default function MyFlashcards() {
     }
   });
   
+  // Share topic mutation
+  const shareTopicMutation = useMutation({
+    mutationFn: async (data: { content: string; contentReferenceId: number; contentReferenceType: string }) => {
+      const response = await apiRequest("POST", "/api/posts", {
+        content: data.content,
+        contentReferenceId: data.contentReferenceId,
+        contentReferenceType: data.contentReferenceType,
+        userId: currentUser?.id
+      });
+      if (!response.ok) {
+        throw new Error("Failed to share topic");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Konu paylaşıldı!",
+        description: "Konunuz Keşfet sayfasında görünecek.",
+      });
+      setIsShareTopicOpen(false);
+      setTopicToShare(null);
+      setShareContent("");
+    },
+    onError: () => {
+      toast({
+        title: "Hata!",
+        description: "Konu paylaşılırken bir hata oluştu.",
+        variant: "destructive"
+      });
+    }
+  });
+  
   // Open topic folder
   const handleOpenTopic = (topic: Topic) => {
     addToParentStack(topic.id);
@@ -280,6 +317,24 @@ export default function MyFlashcards() {
     e.preventDefault();
     if (newTopicName.trim()) {
       createTopicMutation.mutate();
+    }
+  };
+  
+  // Share topic function
+  const handleShareTopic = (topic: Topic) => {
+    setTopicToShare(topic);
+    setShareContent(`"${topic.name}" konusunu paylaşıyorum! 📚`);
+    setIsShareTopicOpen(true);
+  };
+  
+  // Submit topic share
+  const handleSubmitShare = () => {
+    if (topicToShare && shareContent.trim()) {
+      shareTopicMutation.mutate({
+        content: shareContent,
+        contentReferenceId: topicToShare.id,
+        contentReferenceType: "topic"
+      });
     }
   };
   
