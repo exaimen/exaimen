@@ -667,10 +667,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       } else {
         // Get all flashcards for the user by default
+        console.log(`Getting all flashcards for userId: ${userId}`);
         flashcards = await storage.getFlashcards(userId);
+        console.log(`Found ${flashcards?.length || 0} flashcards for user ${userId}`);
       }
       
       // Return empty array instead of null/undefined
+      console.log(`API returning ${flashcards?.length || 0} flashcards for user ${userId}`);
+      res.setHeader('Cache-Control', 'no-cache');
       res.json(flashcards || []);
     } catch (error) {
       console.error("Error fetching flashcards:", error);
