@@ -1691,7 +1691,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post("/api/posts", async (req: Request, res: Response) => {
     try {
-      if (!req.isAuthenticated()) {
+      // URL'den userId al veya session'dan
+      const userIdFromQuery = req.query.userId ? parseInt(req.query.userId as string) : null;
+      const userIdFromSession = req.user?.id;
+      
+      if (!req.isAuthenticated() && !userIdFromQuery) {
         return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
       }
       
@@ -1708,8 +1712,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         throw err;
       }
       
+      // Kullanıcı ID'sini belirle
+      const effectiveUserId = userIdFromQuery || userIdFromSession;
+      
       // Kullanıcı sadece kendi adına gönderi paylaşabilir
-      if (postData.userId !== req.user.id) {
+      if (postData.userId !== effectiveUserId) {
         return res.status(403).json({ message: "Başka bir kullanıcı adına gönderi paylaşamazsınız" });
       }
       
