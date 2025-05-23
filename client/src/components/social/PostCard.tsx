@@ -40,6 +40,8 @@ export default function PostCard({ post }: PostCardProps) {
   const { data: likeData } = useQuery({
     queryKey: [`/api/is-liked`, { contentType: "post", contentId: post.id }],
     enabled: !!currentUser,
+    retry: false, // Hata durumunda yeniden deneme yapma
+    refetchOnWindowFocus: false, // Pencere odaklanınca yeniden istek yapma
   });
   
   // likeData değiştiğinde isLiked state'ini güncelle
