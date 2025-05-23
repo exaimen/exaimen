@@ -161,9 +161,9 @@ export default function MyFlashcards() {
   
   // Backend filtreleme tam olarak çalışmıyor, client-side ek filtreleme yapalım
   const filteredFlashcards = flashcards.filter(card => {
-    // Ana sayfa (Ana Konular) ise, tüm kartları göster
+    // Ana sayfa (Ana Konular) ise, HİÇ KART GÖSTERMEYELİM - sadece konular görünsün
     if (parentTopicStack.length === 0) {
-      return true;
+      return false;
     }
     
     // Seçili konu varsa (örneğin Tesla'dayız), SADECE o konuya ait kartları göster
