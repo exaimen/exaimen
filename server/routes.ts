@@ -674,7 +674,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Return empty array instead of null/undefined
       console.log(`API returning ${flashcards?.length || 0} flashcards for user ${userId}`);
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.json(flashcards || []);
     } catch (error) {
       console.error("Error fetching flashcards:", error);
