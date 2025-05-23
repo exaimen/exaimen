@@ -34,7 +34,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       console.log('WebSocket mesaj alındı:', message);
       
       // Mesaj tipine göre işlem yap
-      if (message.type === 'post_created') {
+      if (message.type === 'flashcard_created') {
+        console.log('Yeni kart oluşturuldu!', message.payload);
+        // Kart cache'ini yenile
+        queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+      } else if (message.type === 'flashcards' && message.action === 'create') {
+        console.log('Toplu kartlar oluşturuldu!', message.data);
+        // Kart cache'ini yenile
+        queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+      } else if (message.type === 'post_created') {
         console.log('Yeni gönderi oluşturuldu!', message.payload);
         
         // Yeni oluşturulan gönderiyi direkt olarak mevcut verilere ekleyelim
