@@ -58,6 +58,7 @@ function Router() {
     <Switch>
       {/* Protected routes that require authentication */}
       <ProtectedRoute path="/dashboard" component={MyFlashcards} />
+      <ProtectedRoute path="/my-flashcards" component={MyFlashcards} />
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/focus" component={FocusMode} />
       <Route path="/city" component={BasicCity} />
