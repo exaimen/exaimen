@@ -38,8 +38,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         console.log('Yeni kart oluşturuldu!', message.payload);
         // Sadece final sync mesajında cache'i güncelle (kopyalanmayı önle)
         if (message.isFinalSync) {
-          // ANINDA cache yenile - gecikme yok!
+          // ANINDA cache yenile VE yeni data fetch et
           queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+          queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
         }
         // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
