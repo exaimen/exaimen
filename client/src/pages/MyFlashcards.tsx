@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
+import { Textarea } from "@/components/ui/textarea";
 import { useWebSocket } from "@/context/WebSocketContext";
 import { useAuth } from "@/hooks/use-auth";
 import { BackToTopicsButton } from "@/components/HomeButton";
@@ -821,8 +822,20 @@ export default function MyFlashcards() {
                     className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                   >
                     <div 
-                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1"
                     >
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-gray-500 hover:text-blue-500"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleShareTopic(topic);
+                        }}
+                        title="Konuyu Paylaş"
+                      >
+                        <i className="ri-share-line"></i>
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -1490,6 +1503,62 @@ export default function MyFlashcards() {
         </div>
       )}
       
+      {/* Topic Share Dialog */}
+      <Dialog open={isShareTopicOpen} onOpenChange={setIsShareTopicOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Konuyu Paylaş</DialogTitle>
+            <DialogDescription>
+              "{topicToShare?.name}" konusunu Keşfet sayfasında paylaşın
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="shareContent">Paylaşım Metni</Label>
+              <Textarea
+                id="shareContent"
+                value={shareContent}
+                onChange={(e) => setShareContent(e.target.value)}
+                placeholder="Bu konu hakkında bir şeyler yazın..."
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+            
+            {topicToShare && (
+              <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                <div 
+                  className="h-8 w-8 rounded-md flex items-center justify-center"
+                  style={{ backgroundColor: topicToShare.color }}
+                >
+                  <i className="ri-folder-fill text-white"></i>
+                </div>
+                <div>
+                  <p className="font-medium text-sm">{topicToShare.name}</p>
+                  <p className="text-xs text-gray-500">{topicToShare.path}</p>
+                </div>
+              </div>
+            )}
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setIsShareTopicOpen(false)}
+            >
+              İptal
+            </Button>
+            <Button 
+              onClick={handleSubmitShare}
+              disabled={!shareContent.trim() || shareTopicMutation.isPending}
+            >
+              {shareTopicMutation.isPending ? "Paylaşılıyor..." : "Paylaş"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Flashcard Form */}
       <FlashcardForm 
         isOpen={isFlashcardFormOpen} 
