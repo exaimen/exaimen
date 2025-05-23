@@ -639,8 +639,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`Using authenticated user ID for flashcards: ${userId}`);
         }
       } else if (userId === undefined) {
-        // For demo purposes, if no userId is provided and not authenticated, use userId 1 (the demo user)
-        userId = 1;
+        // Eğer userId belirtilmemişse ve oturum açık değilse, boş dizi döndür
+        return res.json([]);
       }
       
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
