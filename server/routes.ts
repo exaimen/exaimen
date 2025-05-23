@@ -627,27 +627,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
       console.log("Initial userId from query:", userId);
       
-      // If user is authenticated, ensure they can only access their own flashcards
-      if (req.isAuthenticated()) {
-        // If a userId query param was provided but doesn't match the authenticated user's ID,
-        // only allow if the authenticated user is requesting public flashcards
-        if (userId !== undefined && userId !== req.user.id) {
-          console.log(`Authenticated user ${req.user.id} attempted to access flashcards for user ${userId}`);
-          
-          // Only allow accessing flashcards for a different user if explicitly noted as public
-          if (req.query.public !== 'true') {
-            userId = req.user.id; // Force to use the authenticated user's ID
-            console.log(`Overriding requested userId to authenticated user: ${userId}`);
-          }
-        } else if (userId === undefined) {
-          // If no userId was provided but user is authenticated, use their ID
-          userId = req.user.id;
-          console.log(`Using authenticated user ID for flashcards: ${userId}`);
-        }
-      } else if (userId === undefined) {
-        // Eğer userId belirtilmemişse ve oturum açık değilse, boş dizi döndür
+      // Geçici fix: userId varsa direkt kullan, yoksa authentication kontrol et
+      if (userId !== undefined) {
+        console.log(`Using provided userId: ${userId}`);
+      } else if (req.isAuthenticated()) {
+        userId = req.user.id;
+        console.log(`Using authenticated user ID: ${userId}`);
+      } else {
+        console.log("No userId provided and not authenticated, returning empty array");
         return res.json([]);
       }
+      
+      console.log("Final userId being used:", userId);
       
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : undefined;
       const publicOnly = req.query.public === 'true';
