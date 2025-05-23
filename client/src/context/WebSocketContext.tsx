@@ -38,30 +38,10 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         console.log('Yeni kart oluşturuldu!', message.payload);
         // Sadece final sync mesajında cache'i güncelle (kopyalanmayı önle)
         if (message.isFinalSync) {
-          // Sadece yeni kartın ait olduğu konu için cache'i yenile
-          const newCardTopicId = message.payload.topicId;
-          
-          // Sadece ilgili konu için cache'i yenile
-          queryClient.invalidateQueries({ 
-            predicate: (query) => {
-              if (!query.queryKey[0] || typeof query.queryKey[0] !== 'string' || 
-                  !query.queryKey[0].includes('/api/flashcards')) {
-                return false;
-              }
-              
-              // Eğer query belirli bir konu için ise, sadece o konu eşleşirse yenile
-              if (query.queryKey[0].includes(`topicId=${newCardTopicId}`)) {
-                return true;
-              }
-              
-              // Eğer query genel (topicId=null) ise, yenile
-              if (query.queryKey[0].includes('topicId=null')) {
-                return true;
-              }
-              
-              return false;
-            }
-          });
+          // Cache yenileme yerine sadece invalidate et (karışmayı önler)
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+          }, 100);
         }
         // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
