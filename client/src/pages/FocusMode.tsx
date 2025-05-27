@@ -368,9 +368,9 @@ export default function FocusMode() {
       setTimerSeconds(prev => {
         const newTime = prev - 1;
         
-        // Her saniye duvar saati sesi (eğer ses açıksa)
+        // Her saniye TİK TAK sesi (eğer ses açıksa)
         if (soundEnabled && newTime > 0) {
-          // Gerçek duvar saati tik tak sesi
+          // Gerçek tik tak sesi - daha net ve keskin
           try {
             const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
             const oscillator = audioContext.createOscillator();
@@ -379,14 +379,14 @@ export default function FocusMode() {
             oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
             
-            // Duvar saati sesi - daha alçak ve uzun
-            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
-            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.05);
-            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            // Tik tak sesi - keskin ve kısa
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.02);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
             
             oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.2);
+            oscillator.stop(audioContext.currentTime + 0.08);
           } catch (e) {
             // Ses çalamazsa sessiz devam et
           }
