@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import IsometricAsset from "@/components/IsometricAsset";
+import MobileNavigation from "@/components/MobileNavigation";
 
 // Era tanımları
 const ERAS = [
@@ -1340,6 +1341,9 @@ export default function BasicCity() {
           </Button>
         </div>
       )}
+      
+      {/* Mobil navigasyon */}
+      <MobileNavigation />
     </div>
   );
 }
