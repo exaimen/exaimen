@@ -618,9 +618,42 @@ export default function FocusMode() {
       <main className="flex-1">
         <div className="container mx-auto p-4">
           <div className="container max-w-6xl mx-auto px-4 py-8">
-            {/* HAMBURGER MENÜ - SAĞ ÜST */}
-            <div className="absolute top-4 right-4 z-20">
-              <div className="relative" ref={menuRef}>
+            {/* SÜRE BUTONLARI */}
+            <div className="flex flex-col items-center gap-6 mb-8">
+              
+              {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ VE HAMBURGER MENÜ */}
+              <div className="flex flex-wrap justify-center items-center gap-4">
+              
+              <Button 
+                onClick={() => {
+                  setSelectedDuration(3600); // 1 saat
+                  setCustomDuration(60);
+                }}
+                className={`px-6 py-2 text-white ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600 shadow-lg scale-105' : 'bg-green-400 hover:bg-green-500'}`}
+              >
+                1 Saat
+              </Button>
+              <Button 
+                onClick={() => {
+                  setSelectedDuration(7200); // 2 saat
+                  setCustomDuration(120);
+                }}
+                className={`px-6 py-2 text-white ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600 shadow-lg scale-105' : 'bg-blue-400 hover:bg-blue-500'}`}
+              >
+                2 Saat
+              </Button>
+              <Button 
+                onClick={() => {
+                  setSelectedDuration(10800); // 3 saat
+                  setCustomDuration(180);
+                }}
+                className={`px-6 py-2 text-white ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600 shadow-lg scale-105' : 'bg-purple-400 hover:bg-purple-500'}`}
+              >
+                3 Saat
+              </Button>
+              
+              {/* HAMBURGER MENÜ - SÜRE BUTONLARININ SAĞINDA */}
+              <div className="relative ml-4" ref={menuRef}>
                 <Button
                   onClick={() => setShowColorMenu(!showColorMenu)}
                   variant="ghost"
@@ -664,41 +697,6 @@ export default function FocusMode() {
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* SÜRE BUTONLARI */}
-            <div className="flex flex-col items-center gap-6 mb-8">
-              
-              {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ */}
-              <div className="flex flex-wrap justify-center gap-4">
-              
-              <Button 
-                onClick={() => {
-                  setSelectedDuration(3600); // 1 saat
-                  setCustomDuration(60);
-                }}
-                className={`px-6 py-2 text-white ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600 shadow-lg scale-105' : 'bg-green-400 hover:bg-green-500'}`}
-              >
-                1 Saat
-              </Button>
-              <Button 
-                onClick={() => {
-                  setSelectedDuration(7200); // 2 saat
-                  setCustomDuration(120);
-                }}
-                className={`px-6 py-2 text-white ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600 shadow-lg scale-105' : 'bg-blue-400 hover:bg-blue-500'}`}
-              >
-                2 Saat
-              </Button>
-              <Button 
-                onClick={() => {
-                  setSelectedDuration(10800); // 3 saat
-                  setCustomDuration(180);
-                }}
-                className={`px-6 py-2 text-white ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600 shadow-lg scale-105' : 'bg-purple-400 hover:bg-purple-500'}`}
-              >
-                3 Saat
-              </Button>
               </div>
             </div>
             
