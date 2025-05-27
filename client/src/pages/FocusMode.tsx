@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Play, Pause, Trophy, Coins } from "lucide-react";
 import MobileNavigation from "@/components/MobileNavigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -204,124 +205,141 @@ export default function FocusMode() {
       
       <main className="flex-1">
         <div className="container mx-auto p-4">
-          <div className="container max-w-6xl mx-auto px-4 py-8">
-            {/* Üst kısım - screenshot'taki gibi */}
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
-              <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Şehrinizi İnşa Edin</h1>
-              
-              {/* Süre seçimi butonları - Screenshot'taki gibi */}
-              <div className="flex flex-wrap items-center gap-2">
-                <Button 
-                  onClick={() => updateDuration(1)}
-                  className="bg-green-500 hover:bg-green-600 text-white"
-                  disabled={isTimerActive}
-                >
-                  1 Saat
-                </Button>
-                <Button 
-                  onClick={() => updateDuration(2)}
-                  className="bg-blue-500 hover:bg-blue-600 text-white"
-                  disabled={isTimerActive}
-                >
-                  2 Saat
-                </Button>
-                <Button 
-                  onClick={() => updateDuration(3)}
-                  className="bg-purple-500 hover:bg-purple-600 text-white"
-                  disabled={isTimerActive}
-                >
-                  3 Saat
-                </Button>
-                
-                {/* Özel süre girişi - Screenshot'taki gibi */}
-                <Input
-                  type="number"
-                  value={customDuration}
-                  onChange={(e) => setCustomDuration(parseInt(e.target.value) || 5)}
-                  min={5}
-                  max={180}
-                  className="w-16 text-center"
-                  disabled={isTimerActive}
-                />
-                <span className="text-sm text-muted-foreground">dk</span>
-                <Button 
-                  onClick={applyCustomDuration}
-                  className="bg-orange-500 hover:bg-orange-600 text-white"
-                  disabled={isTimerActive}
-                >
-                  Özel Süre
-                </Button>
-              </div>
+          {/* Screenshot'taki tam düzen */}
+          <div className="flex flex-col items-center justify-center space-y-6 mb-8">
+            <div className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent text-4xl font-bold text-center">
+              Şehrinizi İnşa Edin
             </div>
-
-            {/* Timer Dairesi - Screenshot'taki gibi */}
-            <div className="flex flex-col items-center mb-8">
-              <h2 className="text-2xl font-bold mb-6">Odak Zamanlayıcı</h2>
+            
+            {/* Butonlar - Screenshot'taki gibi yan yana */}
+            <div className="flex items-center gap-3 flex-wrap justify-center">
+              <Button 
+                onClick={() => updateDuration(1)}
+                className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium"
+                disabled={isTimerActive}
+              >
+                1 Saat
+              </Button>
+              <Button 
+                onClick={() => updateDuration(2)}
+                className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium"
+                disabled={isTimerActive}
+              >
+                2 Saat
+              </Button>
+              <Button 
+                onClick={() => updateDuration(3)}
+                className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-medium"
+                disabled={isTimerActive}
+              >
+                3 Saat
+              </Button>
               
-              <div className="relative w-64 h-64">
-                {/* Timer Dairesi */}
-                <div className="absolute inset-0 rounded-full border-8 border-gray-200 bg-gradient-to-br from-yellow-50 to-orange-50"></div>
-                
-                {/* Progress Ring */}
-                <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="8"
-                    fill="none"
-                    className="text-orange-400"
-                    strokeDasharray={`${progressPercentage * 2.51} 251`}
-                    strokeLinecap="round"
-                  />
-                </svg>
-                
-                {/* Timer metni - merkezde */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="text-4xl font-bold text-gray-700">
-                    {isTimerActive ? formatTime(timerSeconds) : customDuration}
-                  </div>
-                  <div className="text-sm text-gray-500">
-                    {isTimerActive ? "Kalan Süre" : "dakika"}
+              {/* Özel süre - Screenshot'taki gibi */}
+              <Input
+                type="number"
+                value={customDuration}
+                onChange={(e) => setCustomDuration(parseInt(e.target.value) || 5)}
+                min={5}
+                max={180}
+                className="w-16 text-center border-gray-300"
+                disabled={isTimerActive}
+              />
+              <span className="text-gray-600 font-medium">dk</span>
+              <Button 
+                onClick={applyCustomDuration}
+                className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium"
+                disabled={isTimerActive}
+              >
+                Özel Süre
+              </Button>
+            </div>
+          </div>
+
+          {/* Timer Card - Screenshot'taki gibi */}
+          <div className="max-w-2xl mx-auto">
+            <Card className="p-8 shadow-lg">
+              {/* Timer başlığı */}
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-gray-800">Odak Zamanlayıcı</h2>
+              </div>
+              
+              {/* Timer dairesi - Screenshot'taki gibi */}
+              <div className="flex justify-center mb-8">
+                <div className="relative w-80 h-80">
+                  {/* Arka plan daire - kremsi */}
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-yellow-100 to-orange-100 border-4 border-orange-200"></div>
+                  
+                  {/* Progress ring - turuncu */}
+                  <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="42"
+                      stroke="#f97316"
+                      strokeWidth="4"
+                      fill="none"
+                      strokeDasharray={`${progressPercentage * 2.64} 264`}
+                      strokeLinecap="round"
+                      className="transition-all duration-1000"
+                    />
+                  </svg>
+                  
+                  {/* Küçük noktalar - screenshot'taki gibi */}
+                  <div className="absolute top-4 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-orange-400 rounded-full"></div>
+                  <div className="absolute right-12 top-1/2 transform -translate-y-1/2 w-2 h-2 bg-orange-300 rounded-full"></div>
+                  <div className="absolute bottom-16 left-12 w-2 h-2 bg-orange-300 rounded-full"></div>
+                  <div className="absolute bottom-20 right-20 w-2 h-2 bg-orange-300 rounded-full"></div>
+                  
+                  {/* Büyük turuncu top - sağ tarafta */}
+                  <div className="absolute right-8 top-1/2 transform -translate-y-1/2 w-6 h-6 bg-orange-500 rounded-full shadow-lg"></div>
+                  
+                  {/* Merkez metni */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <div className="text-6xl font-bold text-gray-700">
+                      {isTimerActive ? Math.ceil(timerSeconds / 60) : customDuration}
+                    </div>
+                    <div className="text-lg text-gray-500 mt-2">
+                      dakika
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Başlat/Durdur Butonu */}
-            <div className="flex justify-center space-x-4">
-              <Button
-                onClick={handleToggleTimer}
-                className={`px-8 py-3 text-lg font-semibold ${
-                  isTimerActive 
-                    ? "bg-red-500 hover:bg-red-600" 
-                    : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"
-                }`}
-                size="lg"
-              >
-                {isTimerActive ? (
-                  <>
-                    <Pause className="mr-2 h-5 w-5" /> Durdur
-                  </>
-                ) : (
-                  <>
-                    <Play className="mr-2 h-5 w-5" /> Başlat
-                  </>
-                )}
-              </Button>
-              
-              {timerSeconds > 0 && !isTimerActive && (
+              {/* Başlat/Durdur Butonu */}
+              <div className="flex justify-center space-x-4">
                 <Button
-                  onClick={resetTimer}
-                  variant="outline"
+                  onClick={handleToggleTimer}
+                  className={`px-8 py-3 text-lg font-semibold ${
+                    isTimerActive 
+                      ? "bg-red-500 hover:bg-red-600" 
+                      : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600"
+                  }`}
                   size="lg"
-                  className="px-6 py-3"
                 >
-                  Sıfırla
+                  {isTimerActive ? (
+                    <>
+                      <Pause className="mr-2 h-5 w-5" /> Durdur
+                    </>
+                  ) : (
+                    <>
+                      <Play className="mr-2 h-5 w-5" /> Başlat
+                    </>
+                  )}
                 </Button>
-              )}
-            </div>
+                
+                {timerSeconds > 0 && !isTimerActive && (
+                  <Button
+                    onClick={resetTimer}
+                    variant="outline"
+                    size="lg"
+                    className="px-6 py-3"
+                  >
+                    Sıfırla
+                  </Button>
+                )}
+              </div>
+            </Card>
           </div>
         </div>
       </main>
