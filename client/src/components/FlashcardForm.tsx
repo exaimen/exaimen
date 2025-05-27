@@ -361,7 +361,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                         
                         const items = [
                           <SelectItem key={mainTopic.id} value={mainTopic.id.toString()}>
-                            <span className="font-semibold">{mainTopic.name}</span>
+                            <span className="font-semibold">Ana Konular / {mainTopic.name}</span>
                           </SelectItem>
                         ];
                         
