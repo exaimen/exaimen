@@ -450,11 +450,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                             renderDeepSubTopics(subTopic.id, 1);
                           });
                           
-                          // Ana konular arası boşluk (son ana konu hariç)
-                          if (index < allMainTopics.length - 1) {
+                          // Ana konular arası küçük boşluk (son ana konu hariç)
+                          if (index < allMainTopics.length - 1 && subTopics.length > 0) {
                             result.push(
                               <SelectItem key={`spacing-${mainTopic.id}`} disabled value={`spacing-${mainTopic.id}`}>
-                                <span className="text-transparent">─</span>
+                                <span className="text-transparent text-xs">·</span>
                               </SelectItem>
                             );
                           }
