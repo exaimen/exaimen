@@ -16,6 +16,7 @@ export default function FocusMode() {
   const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre - 60 dakika ile başla
   const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number, isFailure?: boolean }>(null);
   const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
+  const [timerColor, setTimerColor] = useState("#F59E0B"); // Timer rengi - varsayılan amber
   
   // Global ses durumu - closure sorununu çözer
   (window as any).focusSoundEnabled = soundEnabled;
@@ -595,14 +596,43 @@ export default function FocusMode() {
   
   return (
     <div className="min-h-screen flex flex-col">
-      <div className="h-16 border-b flex items-center px-4">
-        <h2 className="text-2xl font-bold">Odaklan</h2>
-      </div>
       <main className="flex-1">
         <div className="container mx-auto p-4">
           <div className="container max-w-6xl mx-auto px-4 py-8">
-            {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ */}
-            <div className="flex flex-wrap justify-center gap-4 mb-8">
+            {/* RENK SEÇİCİ VE SÜRE BUTONLARI */}
+            <div className="flex flex-col items-center gap-6 mb-8">
+              {/* Renk Seçici */}
+              <div className="flex flex-col items-center gap-3">
+                <h3 className="text-lg font-medium text-gray-700">Timer Rengi</h3>
+                <div className="flex gap-3">
+                  {[
+                    { color: "#F59E0B", name: "Amber" },
+                    { color: "#10B981", name: "Yeşil" },
+                    { color: "#3B82F6", name: "Mavi" },
+                    { color: "#8B5CF6", name: "Mor" },
+                    { color: "#EF4444", name: "Kırmızı" },
+                    { color: "#F97316", name: "Turuncu" },
+                    { color: "#06B6D4", name: "Cyan" },
+                    { color: "#84CC16", name: "Lime" }
+                  ].map((colorOption) => (
+                    <button
+                      key={colorOption.color}
+                      onClick={() => setTimerColor(colorOption.color)}
+                      className={`w-8 h-8 rounded-full border-2 transition-all ${
+                        timerColor === colorOption.color 
+                          ? 'border-gray-800 scale-110 shadow-lg' 
+                          : 'border-gray-300 hover:border-gray-500'
+                      }`}
+                      style={{ backgroundColor: colorOption.color }}
+                      title={colorOption.name}
+                    />
+                  ))}
+                </div>
+              </div>
+              
+              {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ */}
+              <div className="flex flex-wrap justify-center gap-4">
+              
               <Button 
                 onClick={() => {
                   setSelectedDuration(3600); // 1 saat
@@ -630,6 +660,7 @@ export default function FocusMode() {
               >
                 3 Saat
               </Button>
+              </div>
             </div>
             
             <div className="flex flex-col lg:flex-row gap-6 justify-center">
@@ -752,7 +783,7 @@ export default function FocusMode() {
                                 cy="50"
                                 r="45"
                                 fill="none"
-                                stroke="#F59E0B"
+                                stroke={timerColor}
                                 strokeWidth="3"
                                 strokeDasharray={`${((customDuration - 5) / 175) * 283} 283`}
                                 strokeDashoffset="0"
@@ -825,7 +856,7 @@ export default function FocusMode() {
                                     cy="50"
                                     r="45"
                                     fill="none"
-                                    stroke="#10B981"
+                                    stroke={timerColor}
                                     strokeWidth="4"
                                     strokeDasharray="283"
                                     strokeDashoffset={283 - (timerSeconds / selectedDuration) * 283}
