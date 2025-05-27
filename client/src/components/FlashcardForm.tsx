@@ -353,115 +353,118 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                     <SelectValue placeholder="Bir konu seçin" />
                   </SelectTrigger>
                   <SelectContent>
-                    {/* Mevcut konumu kontrollerle gösterelim */}
+                    {/* Eğer bir alt konuda isek, otomatik olarak o konu seçili gelsin */}
                     {parentTopicStack.length > 0 && (() => {
-                      // Mevcut konumun ID'sini al
                       const currentLocationId = parentTopicStack[parentTopicStack.length - 1];
-                      
-                      // Bu konu kullanıcıya ait ve hala mevcut mu kontrol et
                       const currentTopic = topics.find(t => 
                         t.id === currentLocationId && 
                         t.userId === currentUser?.id
                       );
                       
-                      // Eğer konu mevcutsa, tam hiyerarşik yol bilgisi ile göster
                       if (!currentTopic) return null;
-                      
-                      // Hiyerarşik yol bilgisini oluştur
-                      const getFullPath = (topicId: number): string => {
-                        const topic = topics.find(t => t.id === topicId);
-                        if (!topic) return "";
-                        
-                        // Yol zaten varsa kullan
-                        if (topic.path) return topic.path;
-                        
-                        // Yoksa yeni oluştur
-                        if (topic.parentId === null) {
-                          return `Ana Konular/${topic.name}`;
-                        } else {
-                          const parentPath = getFullPath(topic.parentId);
-                          return parentPath ? `${parentPath}/${topic.name}` : topic.name;
-                        }
-                      };
-                      
-                      const fullPath = getFullPath(currentLocationId);
                       
                       return (
                         <>
                           <SelectItem value={currentLocationId.toString()}>
                             <span className="font-bold">
-                              {fullPath || `Ana Konular/${currentTopic.name}`}
+                              📍 {currentTopic.path || currentTopic.name} (Mevcut Konum)
                             </span>
                           </SelectItem>
                           <SelectItem value="divider" disabled>
-                            <Separator className="my-1" />
+                            ────────────────
                           </SelectItem>
                         </>
                       );
                     })()}
                     
-                    {/* Sadece kullanıcıya ait aktif konuları listeleyelim */}
-                    {/* Ana konular grubu */}
-                    <SelectItem value="main-topics-header" disabled>
-                      <span className="text-sm text-muted-foreground">Ana Konular</span>
-                    </SelectItem>
-                    {topics
-                      .filter(topic => topic.userId === currentUser?.id && topic.parentId === null) // Sadece ana konular
-                      .filter(topic => parentTopicStack.length === 0 || 
-                               topic.id !== parentTopicStack[parentTopicStack.length - 1]) // Mevcut konum zaten yukarıda gösterildiği için tekrarı önle
-                      .map((topic) => (
-                        <SelectItem key={topic.id} value={topic.id.toString()}>
-                          {`Ana Konular/${topic.name}`}
-                        </SelectItem>
-                    ))}
-                    
-                    {/* Alt konular grubu (düzleştirilmiş hiyerarşi) */}
-                    {topics
-                      .filter(topic => topic.userId === currentUser?.id && topic.parentId !== null) // Sadece alt konular
-                      .filter(topic => parentTopicStack.length === 0 || 
-                               topic.id !== parentTopicStack[parentTopicStack.length - 1]) // Mevcut konum zaten yukarıda gösterildiği için tekrarı önle
-                      .length > 0 && (
-                        <>
-                          <SelectItem value="sub-topics-divider" disabled>
-                            <Separator className="my-1" />
-                          </SelectItem>
-                          <SelectItem value="sub-topics-header" disabled>
-                            <span className="text-sm text-muted-foreground">Alt Konular</span>
-                          </SelectItem>
-                        </>
-                      )
-                    }
-                    
-                    {topics
-                      .filter(topic => topic.userId === currentUser?.id && topic.parentId !== null) // Sadece alt konular
-                      .filter(topic => parentTopicStack.length === 0 || 
-                               topic.id !== parentTopicStack[parentTopicStack.length - 1]) // Mevcut konum zaten yukarıda gösterildiği için tekrarı önle
-                      .map((topic) => {
-                        // Konu yolunu oluştur
-                        const getTopicPath = (topicId: number): string => {
-                          const topic = topics.find(t => t.id === topicId);
-                          if (!topic) return "";
-                          
-                          // Yol zaten varsa kullan
-                          if (topic.path) return topic.path;
-                          
-                          // Yoksa yeni oluştur
-                          if (topic.parentId === null) {
-                            return `Ana Konular/${topic.name}`;
-                          } else {
-                            const parentPath = getTopicPath(topic.parentId);
-                            return parentPath ? `${parentPath}/${topic.name}` : topic.name;
+                    {(() => {
+                      // Aktif konuları filtrele ve sırala
+                      const activeTopics = topics.filter(topic => 
+                        topic.userId === currentUser?.id
+                      );
+                      
+                      // Ana konuları belirtilen sırada organize et
+                      const mainTopicOrder = ['Fizik', 'Biyoloji', 'Tarih', 'Bilgisayar Bilimi', 'Kimya', 'Ədəbiyyat', 'English'];
+                      const mainTopics = mainTopicOrder
+                        .map(name => activeTopics.find(t => t.name === name && t.parentId === null))
+                        .filter(Boolean);
+                      
+                      // Sırada olmayan ana konuları ekle
+                      const otherMainTopics = activeTopics
+                        .filter(t => t.parentId === null && !mainTopicOrder.includes(t.name));
+                      
+                      const allMainTopics = [...mainTopics, ...otherMainTopics];
+                      
+                      // Alt konuları toplama fonksiyonu
+                      const getSubTopics = (parentId: number): any[] => {
+                        return activeTopics
+                          .filter(t => t.parentId === parentId)
+                          .sort((a, b) => a.name.localeCompare(b.name));
+                      };
+                      
+                      // Tüm hiyerarşiyi render et
+                      const renderTopicHierarchy = () => {
+                        const result = [];
+                        
+                        allMainTopics.forEach((mainTopic, index) => {
+                          // Mevcut konum değilse ana konuyu göster
+                          if (parentTopicStack.length === 0 || mainTopic.id !== parentTopicStack[parentTopicStack.length - 1]) {
+                            result.push(
+                              <SelectItem key={mainTopic.id} value={mainTopic.id.toString()}>
+                                <span className="font-semibold">{mainTopic.name}</span>
+                              </SelectItem>
+                            );
                           }
-                        };
+                          
+                          // Alt konuları getir ve render et
+                          const subTopics = getSubTopics(mainTopic.id);
+                          subTopics.forEach(subTopic => {
+                            if (parentTopicStack.length === 0 || subTopic.id !== parentTopicStack[parentTopicStack.length - 1]) {
+                              result.push(
+                                <SelectItem key={subTopic.id} value={subTopic.id.toString()}>
+                                  <span className="ml-4 text-gray-600">
+                                    └ {subTopic.name}
+                                  </span>
+                                </SelectItem>
+                              );
+                            }
+                            
+                            // Daha derin alt konuları render et (recursive)
+                            const renderDeepSubTopics = (parentId: number, level: number) => {
+                              const deepSubs = getSubTopics(parentId);
+                              deepSubs.forEach(deepSub => {
+                                if (parentTopicStack.length === 0 || deepSub.id !== parentTopicStack[parentTopicStack.length - 1]) {
+                                  const indent = '  '.repeat(level + 2);
+                                  result.push(
+                                    <SelectItem key={deepSub.id} value={deepSub.id.toString()}>
+                                      <span className="ml-4 text-gray-500">
+                                        {indent}└ {deepSub.name}
+                                      </span>
+                                    </SelectItem>
+                                  );
+                                }
+                                renderDeepSubTopics(deepSub.id, level + 1);
+                              });
+                            };
+                            
+                            renderDeepSubTopics(subTopic.id, 1);
+                          });
+                          
+                          // Ana konular arası boşluk (son ana konu hariç)
+                          if (index < allMainTopics.length - 1) {
+                            result.push(
+                              <SelectItem key={`spacing-${mainTopic.id}`} disabled value={`spacing-${mainTopic.id}`}>
+                                <span className="text-transparent">─</span>
+                              </SelectItem>
+                            );
+                          }
+                        });
                         
-                        const fullPath = getTopicPath(topic.id);
-                        
-                        return (
-                          <SelectItem key={topic.id} value={topic.id.toString()}>
-                            {fullPath}
-                          </SelectItem>
-                        );
-                      })}
+                        return result;
+                      };
+                      
+                      return renderTopicHierarchy();
+                    })()}
                   </SelectContent>
                 </Select>
               </div>
