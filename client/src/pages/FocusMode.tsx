@@ -381,21 +381,23 @@ export default function FocusMode() {
             oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
             
-            // KÖSTEK SAAT SESİ - gerçek duvar saati
+            // ESKİ DUVAR SAATİ SESİ - çok daha gerçekçi tik-tak
             if (newTime % 2 === 0) {
-              // TİK sesi (daha alçak ve uzun)
-              oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
-              oscillator.frequency.exponentialRampToValueAtTime(300, audioContext.currentTime + 0.1);
+              // TİK sesi (daha derin, ahşap ses)
+              oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+              oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.2);
+              oscillator.type = 'triangle'; // Daha yumuşak, ahşap ton
             } else {
-              // TAK sesi (daha yumuşak)
-              oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
-              oscillator.frequency.exponentialRampToValueAtTime(250, audioContext.currentTime + 0.1);
+              // TAK sesi (hafifçe farklı)
+              oscillator.frequency.setValueAtTime(750, audioContext.currentTime);
+              oscillator.frequency.exponentialRampToValueAtTime(180, audioContext.currentTime + 0.18);
+              oscillator.type = 'triangle';
             }
-            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.005, audioContext.currentTime + 0.25);
             
             oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.15);
+            oscillator.stop(audioContext.currentTime + 0.25);
           } catch (e) {
             // Ses çalamazsa sessiz devam et
           }
