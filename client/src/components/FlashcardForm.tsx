@@ -353,64 +353,61 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                     <SelectValue placeholder="Bir konu seçin" />
                   </SelectTrigger>
                   <SelectContent>
-                    {/* Ana konuları ve alt konuları hiyerarşik olarak göster */}
-                    {topics
-                      .filter(topic => topic.userId === currentUser?.id && topic.parentId === null) // Ana konular
-                      .flatMap((mainTopic, index) => {
-                        const subTopics = topics.filter(t => t.userId === currentUser?.id && t.parentId === mainTopic.id);
+                    {/* Ana konuları ve alt konuları tam hiyerarşik olarak göster */}
+                    {(() => {
+                      const renderTopicHierarchy = () => {
+                        const items: JSX.Element[] = [];
                         
-                        const items = [
-                          <SelectItem key={mainTopic.id} value={mainTopic.id.toString()}>
-                            <span className="font-semibold">Ana Konular / {mainTopic.name}</span>
-                          </SelectItem>
-                        ];
+                        // Ana konuları al
+                        const mainTopics = topics.filter(topic => topic.userId === currentUser?.id && topic.parentId === null);
                         
-                        // Alt konuları ve onların alt konularını özyinelemeli olarak ekle
-                        const addSubTopicsRecursively = (parentId: number, level: number = 1) => {
-                          const childTopics = topics.filter(t => t.userId === currentUser?.id && t.parentId === parentId);
-                          
-                          childTopics.forEach((childTopic) => {
-                            const indent = "  ".repeat(level * 2); // Her seviye için artan girinti
-                            const arrow = "→ ".repeat(level); // Her seviye için ok
-                            
-                            items.push(
-                              <SelectItem key={childTopic.id} value={childTopic.id.toString()}>
-                                <span className="pl-4 text-gray-600">{indent}{arrow}{childTopic.name}</span>
-                              </SelectItem>
-                            );
-                            
-                            // Bu konunun da alt konularını ekle
-                            addSubTopicsRecursively(childTopic.id, level + 1);
-                          });
-                        };
-                        
-                        // Ana konunun alt konularını başlat
-                        addSubTopicsRecursively(mainTopic.id);
-                        
-                        // Ana konular arasında separator ekle (son eleman değilse)
-                        if (index < topics.filter(t => t.userId === currentUser?.id && t.parentId === null).length - 1) {
+                        mainTopics.forEach((mainTopic, mainIndex) => {
+                          // Ana konuyu ekle
                           items.push(
-                            <SelectItem key={`separator-${mainTopic.id}`} value="" disabled>
-                              <span className="text-transparent">─</span>
+                            <SelectItem key={mainTopic.id} value={mainTopic.id.toString()}>
+                              <span className="font-semibold">Ana Konular / {mainTopic.name}</span>
                             </SelectItem>
                           );
-                        }
+                          
+                          // Bu ana konunun tüm alt konularını özyinelemeli olarak ekle
+                          const addChildrenRecursively = (parentId: number, level: number = 1) => {
+                            const children = topics.filter(t => t.userId === currentUser?.id && t.parentId === parentId);
+                            
+                            children.forEach((child) => {
+                              const indentSpaces = "    ".repeat(level); // Her seviye için 4 space
+                              const arrow = "→ ";
+                              
+                              items.push(
+                                <SelectItem key={child.id} value={child.id.toString()}>
+                                  <span className="text-gray-600" style={{ paddingLeft: `${level * 16}px` }}>
+                                    {arrow}{child.name}
+                                  </span>
+                                </SelectItem>
+                              );
+                              
+                              // Bu çocuğun da çocuklarını ekle
+                              addChildrenRecursively(child.id, level + 1);
+                            });
+                          };
+                          
+                          // Ana konunun alt konularını başlat
+                          addChildrenRecursively(mainTopic.id);
+                          
+                          // Ana konular arasında boşluk ekle (son değilse)
+                          if (mainIndex < mainTopics.length - 1) {
+                            items.push(
+                              <SelectItem key={`divider-${mainTopic.id}`} value="" disabled>
+                                <span className="text-gray-300">────────</span>
+                              </SelectItem>
+                            );
+                          }
+                        });
                         
                         return items;
-                      })
-                      .filter(topic => parentTopicStack.length === 0 || 
-                               topic.id !== parentTopicStack[parentTopicStack.length - 1]) // Mevcut konum zaten yukarıda gösterildiği için tekrarı önle
-                      .length > 0 && (
-                        <>
-                          <SelectItem value="sub-topics-divider" disabled>
-                            <Separator className="my-1" />
-                          </SelectItem>
-                          <SelectItem value="sub-topics-header" disabled>
-                            <span className="text-sm text-muted-foreground">Alt Konular</span>
-                          </SelectItem>
-                        </>
-                      )
-                    }
+                      };
+                      
+                      return renderTopicHierarchy();
+                    })()}
                     
                     {topics
                       .filter(topic => topic.userId === currentUser?.id && topic.parentId !== null) // Sadece alt konular
