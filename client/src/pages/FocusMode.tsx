@@ -17,6 +17,7 @@ export default function FocusMode() {
   const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number, isFailure?: boolean }>(null);
   const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null); // Başlangıç zamanı
+  const [graceSecondsLeft, setGraceSecondsLeft] = useState<number | null>(null); // 30 saniye geri sayım
   const { toast } = useToast();
   
   // Get focus sessions history - varsayılan değer ile
@@ -362,6 +363,7 @@ export default function FocusMode() {
     setTimerSeconds(selectedDuration);
     setIsTimerActive(true);
     setSessionStartTime(Date.now()); // Başlangıç zamanını kaydet
+    setGraceSecondsLeft(30); // 30 saniye grace period başlat
     
     // Geri sayım zamanlayıcısı (dakika başına tik tak sesi)
     const interval = setInterval(() => {
@@ -379,14 +381,21 @@ export default function FocusMode() {
             oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
             
-            // Tik tak sesi - keskin ve kısa
-            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
-            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.02);
-            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+            // KÖSTEK SAAT SESİ - gerçek duvar saati
+            if (newTime % 2 === 0) {
+              // TİK sesi (daha alçak ve uzun)
+              oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+              oscillator.frequency.exponentialRampToValueAtTime(300, audioContext.currentTime + 0.1);
+            } else {
+              // TAK sesi (daha yumuşak)
+              oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
+              oscillator.frequency.exponentialRampToValueAtTime(250, audioContext.currentTime + 0.1);
+            }
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
             
             oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.08);
+            oscillator.stop(audioContext.currentTime + 0.15);
           } catch (e) {
             // Ses çalamazsa sessiz devam et
           }
@@ -434,6 +443,16 @@ export default function FocusMode() {
         }
         return newTime;
       });
+      
+      // Grace period sayacını güncelle
+      setGraceSecondsLeft(prev => {
+        if (prev && prev > 0) {
+          return prev - 1;
+        } else if (prev === 1) {
+          return 0; // Grace period bitti
+        }
+        return prev;
+      });
     }, 1000);
     
     // Interval'i kaydet
@@ -466,13 +485,13 @@ export default function FocusMode() {
           description: "İlk 30 saniye içinde durdurdunuz, ceza yok!",
         });
       } else {
-        // 30 saniye sonra - yarı ceza
+        // 30 saniye sonra - TAM CEZA (kaybetsin)
         const totalMinutes = Math.floor(selectedDuration / 60);
         const completedMinutes = Math.floor((selectedDuration - timerSeconds) / 60);
         const rewards = calculateRewards(totalMinutes);
         const penaltyRewards = {
-          coins: Math.floor(rewards.coins / 2),
-          xp: Math.floor(rewards.xp / 2)
+          coins: -rewards.coins, // TAM kaybetsin
+          xp: -rewards.xp // TAM kaybetsin
         };
         
         // BAŞARISIZLIK SESİ
