@@ -825,13 +825,17 @@ export default function FocusMode() {
                           })}
                           
                           {/* 12 pozisyonunda başlangıç işareti */}
-                          <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-amber-500 rounded-full shadow"></div>
+                          <div 
+                            className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full shadow"
+                            style={{ backgroundColor: timerColor }}
+                          ></div>
                           
                           {/* Gösterge - zamanın yerini işaretleyen çember */}
                           {!isTimerActive && (
                             <div 
-                              className="absolute w-6 h-6 rounded-full bg-amber-500 border-2 border-white shadow-lg transition-all duration-300 ease-out"
+                              className="absolute w-6 h-6 rounded-full border-2 border-white shadow-lg transition-all duration-300 ease-out"
                               style={{
+                                backgroundColor: timerColor,
                                 transform: `rotate(${((customDuration - 5) / 175) * 360}deg) translateY(-95px) rotate(-${((customDuration - 5) / 175) * 360}deg)`,
                                 top: '50%',
                                 left: '50%',
@@ -865,7 +869,10 @@ export default function FocusMode() {
                                 </svg>
                               </div>
                               <div className="absolute inset-8 bg-white bg-opacity-90 rounded-full flex flex-col items-center justify-center">
-                                <div className="text-[36px] font-bold text-amber-600 animate-pulse">
+                                <div 
+                                  className="text-[36px] font-bold animate-pulse"
+                                  style={{ color: timerColor }}
+                                >
                                   {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
                                 </div>
                                 <div className="text-sm text-gray-500">kalan süre</div>
