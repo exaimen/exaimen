@@ -741,18 +741,19 @@ export default function MyFlashcards() {
           </div>
           
           {/* Action buttons */}
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex gap-2 md:gap-2 gap-1 flex-wrap md:flex-nowrap">
-              <Button onClick={handleCreateTopic} className="flex-1 md:flex-initial">
+          {/* Desktop layout */}
+          <div className="hidden md:flex justify-between items-center mb-6">
+            <div className="flex gap-2">
+              <Button onClick={handleCreateTopic}>
                 <i className="ri-folder-add-line mr-1"></i> Yeni Konu
               </Button>
-              <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1 md:flex-initial">
+              <Button onClick={handleCreateFlashcard} variant="outline">
                 <i className="ri-add-line mr-1"></i> Yeni Kart
               </Button>
               <Button 
                 onClick={handleCreateWithAI} 
                 variant="secondary"
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 flex-1 md:flex-initial"
+                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
               >
                 <i className="ri-robot-line mr-1"></i> AI ile Oluştur
               </Button>
@@ -761,6 +762,30 @@ export default function MyFlashcards() {
             {parentTopicStack.length > 0 && (
               <BackToTopicsButton size="sm" />
             )}
+          </div>
+          
+          {/* Mobile layout */}
+          <div className="block md:hidden mb-6">
+            <div className="space-y-2">
+              {/* First row: Yeni Konu + Yeni Kart */}
+              <div className="flex gap-2">
+                <Button onClick={handleCreateTopic} className="flex-1">
+                  <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                </Button>
+                <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1">
+                  <i className="ri-add-line mr-1"></i> Yeni Kart
+                </Button>
+              </div>
+              
+              {/* Second row: AI ile Oluştur */}
+              <Button 
+                onClick={handleCreateWithAI} 
+                variant="secondary"
+                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 w-full"
+              >
+                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+              </Button>
+            </div>
           </div>
           
           {/* Ana konular & Alt konular - Ana sayfa */}
