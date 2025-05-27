@@ -370,7 +370,7 @@ export default function FocusMode() {
       setTimerSeconds(prev => {
         const newTime = prev - 1;
         
-        // Her saniye TİK TAK sesi (eğer ses açıksa)
+        // Her saniye TİK TAK sesi (SADECE ses açıksa)
         if (soundEnabled && newTime > 0) {
           // Gerçek tik tak sesi - daha net ve keskin
           try {
@@ -920,7 +920,7 @@ export default function FocusMode() {
                     </CardTitle>
                     <CardDescription>
                       {completedSession.isFailure 
-                        ? `${completedSession.duration} dakika odaklandınız ama erken bıraktınız. Yarı ödül aldınız.`
+                        ? `${completedSession.duration} dakika odaklandınız ama erken bıraktınız.`
                         : `${completedSession.duration} dakika odaklanmayı tamamladınız!`
                       }
                     </CardDescription>
