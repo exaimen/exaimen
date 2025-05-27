@@ -867,7 +867,10 @@ export default function FocusMode() {
                             Odaklanma devam ediyor...
                             <br />Kalan süre: {Math.floor(timerSeconds / 60)} dakika {timerSeconds % 60} saniye
                             {graceSecondsLeft !== null && graceSecondsLeft > 0 && (
-                              <br /><span className="text-orange-600 font-medium">({graceSecondsLeft} saniye güvenli bölge)</span>
+                              <React.Fragment>
+                                <br />
+                                <span className="text-orange-600 font-medium">({graceSecondsLeft} saniye güvenli bölge)</span>
+                              </React.Fragment>
                             )}
                           </p>
                         )}
