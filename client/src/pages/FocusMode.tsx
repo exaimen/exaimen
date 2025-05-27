@@ -694,7 +694,11 @@ export default function FocusMode() {
 
                         {/* Dış daire konteyner */}
                         <div 
-                          className="relative w-64 h-64 mx-auto rounded-full bg-gradient-to-br from-amber-50 to-amber-100 shadow-lg border-2 border-amber-200 touch-manipulation"
+                          className="relative w-64 h-64 mx-auto rounded-full shadow-lg border-2 touch-manipulation"
+                          style={{ 
+                            background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
+                            borderColor: `${timerColor}40`
+                          }}
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
                             e.preventDefault?.();
@@ -847,7 +851,10 @@ export default function FocusMode() {
                           
                           {/* Görsel geri bildirim - kaydırma sırasında efekt */}
                           {isDragging && !isTimerActive && (
-                            <div className="absolute inset-0 rounded-full bg-amber-100 bg-opacity-10 z-5"></div>
+                            <div 
+                              className="absolute inset-0 rounded-full bg-opacity-10 z-5"
+                              style={{ backgroundColor: `${timerColor}20` }}
+                            ></div>
                           )}
                           
                           {/* Zamanlayıcı çalışıyorsa animasyonlu ilerleme */}
