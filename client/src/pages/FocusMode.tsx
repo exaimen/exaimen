@@ -895,7 +895,17 @@ export default function FocusMode() {
                         {!isTimerActive ? (
                           <Button 
                             onClick={handleStartFocus}
-                            className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 py-3 text-lg"
+                            className="w-full py-3 text-lg text-white transition-all duration-200 hover:shadow-lg"
+                            style={{ 
+                              backgroundColor: timerColor,
+                              filter: 'brightness(1)',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.filter = 'brightness(0.9)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.filter = 'brightness(1)';
+                            }}
                           >
                             <Play className="mr-2 h-5 w-5" /> Başlat ({Math.floor(selectedDuration / 60)} dk)
                           </Button>
