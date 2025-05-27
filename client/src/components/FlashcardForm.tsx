@@ -230,14 +230,15 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <div className="max-h-[80vh] overflow-y-auto pr-2">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle>{flashcard ? "Kart Düzenle" : "Yeni Kart Oluştur"}</DialogTitle>
           <DialogDescription>
             Not kartınızı aşağıdaki alanları doldurarak oluşturun.
           </DialogDescription>
         </DialogHeader>
+        
+        <div className="flex-1 overflow-y-auto pr-2">
         
         {/* Önizleme ekranı */}
         {preview && (
@@ -936,32 +937,31 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                 <Label htmlFor="share-publicly">Bu kartı herkesle paylaş</Label>
               </div>
             </div>
-            
-            <DialogFooter className="gap-2">
-              <Button 
-                type="button" 
-                variant="secondary" 
-                onClick={handlePreview}
-                className="z-10" // Z-indeks ekleyerek her zaman görünür olmasını sağlayacak
-              >
-                Önizle
-              </Button>
-              <DialogClose asChild>
-                <Button variant="outline" type="button" className="z-10">İptal</Button>
-              </DialogClose>
-              <Button 
-                type="submit" 
-                disabled={createFlashcardMutation.isPending}
-                className="z-10" // Z-indeks ekleyerek her zaman görünür olmasını sağlayacak
-              >
-                {createFlashcardMutation.isPending 
-                  ? "Kaydediliyor..." 
-                  : (flashcard ? "Güncelle" : "Oluştur")}
-              </Button>
-            </DialogFooter>
           </form>
         )}
         </div>
+        
+        <DialogFooter className="gap-2 flex-shrink-0 mt-4">
+          <Button 
+            type="button" 
+            variant="secondary" 
+            onClick={handlePreview}
+          >
+            Önizle
+          </Button>
+          <DialogClose asChild>
+            <Button variant="outline" type="button">İptal</Button>
+          </DialogClose>
+          <Button 
+            type="submit" 
+            disabled={createFlashcardMutation.isPending}
+            onClick={handleSubmit}
+          >
+            {createFlashcardMutation.isPending 
+              ? "Kaydediliyor..." 
+              : (flashcard ? "Güncelle" : "Oluştur")}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
