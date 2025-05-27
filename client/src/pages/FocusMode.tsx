@@ -368,11 +368,22 @@ export default function FocusMode() {
         
         // Her saniye ses çal (eğer ses açıksa)
         if (soundEnabled && newTime > 0) {
-          // Tik tak sesi - her saniye
+          // Daha gerçek saat sesi - tik tak
           try {
-            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+b+uGwhECNbrf1y');
-            audio.volume = 0.2;
-            audio.play().catch(() => {}); // Ses çalmazsa hata vermesin
+            const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Saat tiki sesi için frekans
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
           } catch (e) {
             // Ses çalamazsa sessiz devam et
           }
@@ -482,14 +493,14 @@ export default function FocusMode() {
       <main className="flex-1">
         <div className="container mx-auto p-4">
           <div className="container max-w-6xl mx-auto px-4 py-8">
-            {/* RESİMDEKİ GİBİ ÜST BUTONLAR */}
+            {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ */}
             <div className="flex flex-wrap justify-center gap-4 mb-8">
               <Button 
                 onClick={() => {
                   setSelectedDuration(3600); // 1 saat
                   setCustomDuration(60);
                 }}
-                className={`px-6 py-2 ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
+                className={`px-6 py-2 text-white ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600 shadow-lg scale-105' : 'bg-green-400 hover:bg-green-500'}`}
               >
                 1 Saat
               </Button>
@@ -498,7 +509,7 @@ export default function FocusMode() {
                   setSelectedDuration(7200); // 2 saat
                   setCustomDuration(120);
                 }}
-                className={`px-6 py-2 ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
+                className={`px-6 py-2 text-white ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600 shadow-lg scale-105' : 'bg-blue-400 hover:bg-blue-500'}`}
               >
                 2 Saat
               </Button>
@@ -507,7 +518,7 @@ export default function FocusMode() {
                   setSelectedDuration(10800); // 3 saat
                   setCustomDuration(180);
                 }}
-                className={`px-6 py-2 ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
+                className={`px-6 py-2 text-white ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600 shadow-lg scale-105' : 'bg-purple-400 hover:bg-purple-500'}`}
               >
                 3 Saat
               </Button>
@@ -522,6 +533,22 @@ export default function FocusMode() {
                       
                       {/* Dairesel Saat Seçici */}
                       <div className="w-full max-w-[500px] mx-auto py-8 px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-6">
+                        {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
+                        <div className="relative">
+                          <Button
+                            onClick={() => setSoundEnabled(!soundEnabled)}
+                            variant="ghost"
+                            size="sm"
+                            className="absolute top-0 right-0 z-10 p-2"
+                          >
+                            {soundEnabled ? (
+                              <Volume2 className="h-5 w-5 text-amber-600" />
+                            ) : (
+                              <VolumeX className="h-5 w-5 text-gray-400" />
+                            )}
+                          </Button>
+                        </div>
+
                         {/* Dış daire konteyner */}
                         <div 
                           className="relative w-64 h-64 mx-auto rounded-full bg-gradient-to-br from-amber-50 to-amber-100 shadow-lg border-2 border-amber-200 touch-manipulation"
@@ -722,23 +749,7 @@ export default function FocusMode() {
                             <Pause className="mr-2 h-5 w-5" /> Durdur
                           </Button>
                         )}
-                        
-                        {/* SES AÇMA/KAPAMA BUTONU */}
-                        <Button
-                          onClick={() => setSoundEnabled(!soundEnabled)}
-                          variant="outline"
-                          className="w-full py-2"
-                        >
-                          {soundEnabled ? (
-                            <>
-                              <Volume2 className="mr-2 h-4 w-4" /> Ses Açık
-                            </>
-                          ) : (
-                            <>
-                              <VolumeX className="mr-2 h-4 w-4" /> Ses Kapalı
-                            </>
-                          )}
-                        </Button>
+
                       </div>
                       
                       {/* Durum bildirimi */}
