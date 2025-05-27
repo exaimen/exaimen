@@ -818,8 +818,9 @@ export default function FocusMode() {
                             return (
                               <div 
                                 key={minute}
-                                className="absolute w-2 h-2 rounded-full bg-amber-500"
+                                className="absolute w-2 h-2 rounded-full"
                                 style={{
+                                  backgroundColor: timerColor,
                                   left: `${x}%`,
                                   top: `${y}%`,
                                   transform: 'translate(-50%, -50%)'
