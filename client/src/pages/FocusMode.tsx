@@ -16,12 +16,6 @@ export default function FocusMode() {
   const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre - 60 dakika ile başla
   const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number, isFailure?: boolean }>(null);
   const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
-  const soundEnabledRef = useRef(true); // Ses durumu referansı
-  
-  // soundEnabled değiştiğinde ref'i de güncelle
-  useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-  }, [soundEnabled]);
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null); // Başlangıç zamanı
   const [graceSecondsLeft, setGraceSecondsLeft] = useState<number | null>(null); // 30 saniye geri sayım
   const { toast } = useToast();
@@ -377,7 +371,7 @@ export default function FocusMode() {
         const newTime = prev - 1;
         
         // Her saniye TİK TAK sesi (SADECE ses açıksa)
-        if (soundEnabledRef.current && newTime > 0) {
+        if (soundEnabled && newTime > 0) {
           // Gerçek tik tak sesi - daha net ve keskin
           try {
             const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -647,11 +641,7 @@ export default function FocusMode() {
                         {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
                         <div className="relative">
                           <Button
-                            onClick={() => {
-                              const newSoundState = !soundEnabled;
-                              setSoundEnabled(newSoundState);
-                              soundEnabledRef.current = newSoundState;
-                            }}
+                            onClick={() => setSoundEnabled(!soundEnabled)}
                             variant="ghost"
                             size="sm"
                             className="absolute top-0 right-0 z-10 p-2"
