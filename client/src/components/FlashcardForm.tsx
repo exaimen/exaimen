@@ -409,36 +409,13 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                       return renderTopicHierarchy();
                     })()}
                     
-                    {topics
-                      .filter(topic => topic.userId === currentUser?.id && topic.parentId !== null) // Sadece alt konular
-                      .filter(topic => parentTopicStack.length === 0 || 
-                               topic.id !== parentTopicStack[parentTopicStack.length - 1]) // Mevcut konum zaten yukarıda gösterildiği için tekrarı önle
-                      .map((topic) => {
-                        // Konu yolunu oluştur
-                        const getTopicPath = (topicId: number): string => {
-                          const topic = topics.find(t => t.id === topicId);
-                          if (!topic) return "";
-                          
-                          // Yol zaten varsa kullan
-                          if (topic.path) return topic.path;
-                          
-                          // Yoksa yeni oluştur
-                          if (topic.parentId === null) {
-                            return `Ana Konular/${topic.name}`;
-                          } else {
-                            const parentPath = getTopicPath(topic.parentId);
-                            return parentPath ? `${parentPath}/${topic.name}` : topic.name;
-                          }
-                        };
-                        
-                        const fullPath = getTopicPath(topic.id);
-                        
-                        return (
-                          <SelectItem key={topic.id} value={topic.id.toString()}>
-                            {fullPath}
-                          </SelectItem>
-                        );
-                      })}
+                    
+                    {/* Eğer hiç konu yoksa uyarı göster */}
+                    {topics.filter(topic => topic.userId === currentUser?.id).length === 0 && (
+                      <SelectItem value="no-topics" disabled>
+                        Henüz konu oluşturulmamış
+                      </SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
