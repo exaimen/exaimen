@@ -525,9 +525,11 @@ export default function FocusMode() {
         
         setTimerSeconds(0);
         setSessionStartTime(null);
+        setGraceSecondsLeft(null);
       }
     } else {
       setTimerSeconds(0);
+      setGraceSecondsLeft(null);
       toast({
         title: "Odaklanma durduruldu",
         description: "İstediğiniz zaman tekrar başlayabilirsiniz.",
@@ -864,6 +866,9 @@ export default function FocusMode() {
                           <p className="text-sm bg-green-100 text-green-800 p-2 rounded">
                             Odaklanma devam ediyor...
                             <br />Kalan süre: {Math.floor(timerSeconds / 60)} dakika {timerSeconds % 60} saniye
+                            {graceSecondsLeft !== null && graceSecondsLeft > 0 && (
+                              <br /><span className="text-orange-600 font-medium">({graceSecondsLeft} saniye güvenli bölge)</span>
+                            )}
                           </p>
                         )}
                       </div>
