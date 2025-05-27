@@ -17,6 +17,11 @@ export default function FocusMode() {
   const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number, isFailure?: boolean }>(null);
   const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
   const soundEnabledRef = useRef(true); // Ses durumu referansı
+  
+  // soundEnabled değiştiğinde ref'i de güncelle
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null); // Başlangıç zamanı
   const [graceSecondsLeft, setGraceSecondsLeft] = useState<number | null>(null); // 30 saniye geri sayım
   const { toast } = useToast();
