@@ -365,14 +365,27 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
                           </SelectItem>
                         ];
                         
-                        // Alt konuları ekle
-                        subTopics.forEach((subTopic) => {
-                          items.push(
-                            <SelectItem key={subTopic.id} value={subTopic.id.toString()}>
-                              <span className="pl-4 text-gray-600">↳ {subTopic.name}</span>
-                            </SelectItem>
-                          );
-                        });
+                        // Alt konuları ve onların alt konularını özyinelemeli olarak ekle
+                        const addSubTopicsRecursively = (parentId: number, level: number = 1) => {
+                          const childTopics = topics.filter(t => t.userId === currentUser?.id && t.parentId === parentId);
+                          
+                          childTopics.forEach((childTopic) => {
+                            const indent = "  ".repeat(level * 2); // Her seviye için artan girinti
+                            const arrow = "→ ".repeat(level); // Her seviye için ok
+                            
+                            items.push(
+                              <SelectItem key={childTopic.id} value={childTopic.id.toString()}>
+                                <span className="pl-4 text-gray-600">{indent}{arrow}{childTopic.name}</span>
+                              </SelectItem>
+                            );
+                            
+                            // Bu konunun da alt konularını ekle
+                            addSubTopicsRecursively(childTopic.id, level + 1);
+                          });
+                        };
+                        
+                        // Ana konunun alt konularını başlat
+                        addSubTopicsRecursively(mainTopic.id);
                         
                         // Ana konular arasında separator ekle (son eleman değilse)
                         if (index < topics.filter(t => t.userId === currentUser?.id && t.parentId === null).length - 1) {
