@@ -19,6 +19,11 @@ export default function FocusMode() {
   // Ses için ref
   const audioRef = useRef<HTMLAudioElement | null>(null);
   
+  // Sürükleme durumu
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartAngle, setDragStartAngle] = useState(0);
+  const [lastPosition, setLastPosition] = useState<{x: number, y: number} | null>(null);
+  
   // Tik tak sesi oluştur
   useEffect(() => {
     audioRef.current = new Audio();
@@ -161,10 +166,81 @@ export default function FocusMode() {
   // Süre seçimi
   const selectDuration = (minutes: number) => {
     if (!isActive) {
-      setSelectedMinutes(minutes);
+      const limitedMinutes = Math.min(Math.max(minutes, 5), 300);
+      setSelectedMinutes(limitedMinutes);
       setRemainingSeconds(0);
     }
   };
+  
+  // Tutacak sürükleme başlatma
+  const handleTimerHandleMouseDown = (e: React.MouseEvent) => {
+    if (isActive) return; // Timer aktifken süre değiştirilemez
+    
+    e.stopPropagation();
+    e.preventDefault();
+    
+    setIsDragging(true);
+    
+    const timerEl = e.currentTarget.closest('.timer-container');
+    if (!timerEl) return;
+    
+    const rect = timerEl.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    const dx = e.clientX - centerX;
+    const dy = e.clientY - centerY;
+    
+    let startAngle = Math.atan2(dy, dx);
+    if (startAngle < 0) startAngle += 2 * Math.PI;
+    
+    setDragStartAngle(startAngle);
+    setLastPosition({ x: e.clientX, y: e.clientY });
+    
+    document.addEventListener("mousemove", handleGlobalMouseMove);
+    document.addEventListener("mouseup", handleGlobalMouseUp);
+  };
+  
+  // Global fare hareketi
+  const handleGlobalMouseMove = (e: MouseEvent) => {
+    if (!isDragging) return;
+    
+    const timerEl = document.querySelector(".timer-container");
+    if (!timerEl) return;
+    
+    const rect = timerEl.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    const dx = e.clientX - centerX;
+    const dy = e.clientY - centerY;
+    
+    let angle = Math.atan2(dy, dx);
+    if (angle < 0) angle += 2 * Math.PI;
+    
+    // Açıyı dakikaya çevir (5-300 arası)
+    const normalizedAngle = (angle + Math.PI / 2) % (2 * Math.PI);
+    const targetMinutes = Math.round(5 + (normalizedAngle / (2 * Math.PI)) * 295);
+    const limitedMinutes = Math.min(Math.max(targetMinutes, 5), 300);
+    
+    setSelectedMinutes(limitedMinutes);
+    setLastPosition({ x: e.clientX, y: e.clientY });
+  };
+  
+  // Global fare bırakma
+  const handleGlobalMouseUp = () => {
+    setIsDragging(false);
+    document.removeEventListener("mousemove", handleGlobalMouseMove);
+    document.removeEventListener("mouseup", handleGlobalMouseUp);
+  };
+  
+  // Temizlik
+  useEffect(() => {
+    return () => {
+      document.removeEventListener("mousemove", handleGlobalMouseMove);
+      document.removeEventListener("mouseup", handleGlobalMouseUp);
+    };
+  }, []);
   
   // Zaman formatı
   const formatTime = (seconds: number) => {
@@ -196,8 +272,8 @@ export default function FocusMode() {
         <div className="flex flex-col items-center mb-8">
           <Card className="w-full max-w-md">
             <CardContent className="p-8 text-center">
-              {/* Dairesel Progress */}
-              <div className="relative w-64 h-64 mx-auto mb-6">
+              {/* Dairesel Tutacaklı Timer */}
+              <div className="relative w-64 h-64 mx-auto mb-6 timer-container">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                   {/* Arka plan daire */}
                   <circle
@@ -221,6 +297,36 @@ export default function FocusMode() {
                     strokeDashoffset={`${2 * Math.PI * 45 * (1 - progressPercentage / 100)}`}
                     className="transition-all duration-300"
                   />
+                  
+                  {/* Tutacak - Süre ayarı için */}
+                  {!isActive && (
+                    <g>
+                      {/* Tutacak çizgisi */}
+                      <line
+                        x1="50"
+                        y1="5"
+                        x2="50"
+                        y2="15"
+                        stroke="#10b981"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        transform={`rotate(${((selectedMinutes - 5) / 295) * 360} 50 50)`}
+                      />
+                      {/* Tutacak noktası */}
+                      <circle
+                        cx="50"
+                        cy="5"
+                        r="6"
+                        fill="#10b981"
+                        stroke="#ffffff"
+                        strokeWidth="2"
+                        className="cursor-pointer hover:scale-110 transition-transform"
+                        transform={`rotate(${((selectedMinutes - 5) / 295) * 360} 50 50)`}
+                        onMouseDown={handleTimerHandleMouseDown}
+                        style={{ transformOrigin: '50px 50px' }}
+                      />
+                    </g>
+                  )}
                 </svg>
                 
                 {/* Zaman gösterimi */}
@@ -231,6 +337,11 @@ export default function FocusMode() {
                   <div className="text-sm text-gray-600 mt-1">
                     {selectedMinutes} dakika
                   </div>
+                  {!isActive && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Tutacağı sürükleyerek ayarlayın
+                    </div>
+                  )}
                 </div>
               </div>
               
