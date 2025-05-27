@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Building, CircleX, RefreshCw, Play, Pause, Trophy, Volume2, VolumeX, Menu } from "lucide-react";
 import { FocusSession } from "@shared/schema";
 import MobileNavigation from "@/components/MobileNavigation";
+import { useLocation } from "wouter";
+import { useAppContext } from "@/context/AppContext";
 
 export default function FocusMode() {
   const [isTimerActive, setIsTimerActive] = useState(false);
@@ -25,6 +27,13 @@ export default function FocusMode() {
   const [graceSecondsLeft, setGraceSecondsLeft] = useState<number | null>(null); // 30 saniye geri sayım
   const { toast } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
+  const [_, setLocation] = useLocation();
+  const { setSelectedTab } = useAppContext();
+
+  // Focus sekmesinin seçili olduğunu garanti et
+  useEffect(() => {
+    setSelectedTab("focus");
+  }, [setSelectedTab]);
   
   // Get focus sessions history - varsayılan değer ile
   const { data: focusSessions = [], isLoading, error } = useQuery({
@@ -615,6 +624,30 @@ export default function FocusMode() {
   
   return (
     <div className="min-h-screen flex flex-col">
+      {/* ÜST NAVİGASYON - SADECE MOBİLDE */}
+      <div className="md:hidden bg-white border-b border-gray-200 p-4">
+        <div className="flex justify-center">
+          <div className="text-2xl font-bold text-primary mb-4">exaimen</div>
+        </div>
+        <nav className="flex justify-center space-x-8">
+          <button 
+            onClick={() => setLocation("/explore")}
+            className="px-4 py-2 text-gray-500 text-sm font-medium hover:text-primary transition-colors"
+          >
+            Keşfet
+          </button>
+          <button className="px-4 py-2 text-primary text-sm font-medium border-b-2 border-primary">
+            Odaklan
+          </button>
+          <button 
+            onClick={() => setLocation("/city")}
+            className="px-4 py-2 text-gray-500 text-sm font-medium hover:text-primary transition-colors"
+          >
+            Şehir
+          </button>
+        </nav>
+      </div>
+      
       <main className="flex-1">
         <div className="container mx-auto p-4">
           <div className="container max-w-6xl mx-auto px-4 py-8">
