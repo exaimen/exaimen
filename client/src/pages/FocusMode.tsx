@@ -205,77 +205,82 @@ export default function FocusMode() {
       <main className="flex-1">
         <div className="container mx-auto p-4">
           <div className="container max-w-6xl mx-auto px-4 py-8">
+            {/* Üst kısım - screenshot'taki gibi */}
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
               <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Şehrinizi İnşa Edin</h1>
               
-              {/* Süre seçimi butonları */}
-              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
-                <div className="space-x-2 flex">
-                  <Button 
-                    onClick={() => updateDuration(1)}
-                    className="bg-green-500 hover:bg-green-600"
-                    disabled={isTimerActive}
-                  >
-                    1 Saat
-                  </Button>
-                  <Button 
-                    onClick={() => updateDuration(2)}
-                    className="bg-blue-500 hover:bg-blue-600"
-                    disabled={isTimerActive}
-                  >
-                    2 Saat
-                  </Button>
-                  <Button 
-                    onClick={() => updateDuration(3)}
-                    className="bg-purple-500 hover:bg-purple-600"
-                    disabled={isTimerActive}
-                  >
-                    3 Saat
-                  </Button>
-                </div>
+              {/* Süre seçimi butonları - Screenshot'taki gibi */}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button 
+                  onClick={() => updateDuration(1)}
+                  className="bg-green-500 hover:bg-green-600 text-white"
+                  disabled={isTimerActive}
+                >
+                  1 Saat
+                </Button>
+                <Button 
+                  onClick={() => updateDuration(2)}
+                  className="bg-blue-500 hover:bg-blue-600 text-white"
+                  disabled={isTimerActive}
+                >
+                  2 Saat
+                </Button>
+                <Button 
+                  onClick={() => updateDuration(3)}
+                  className="bg-purple-500 hover:bg-purple-600 text-white"
+                  disabled={isTimerActive}
+                >
+                  3 Saat
+                </Button>
                 
-                {/* Özel süre girişi */}
-                <div className="flex items-center space-x-2">
-                  <Input
-                    type="number"
-                    value={customDuration}
-                    onChange={(e) => setCustomDuration(parseInt(e.target.value) || 5)}
-                    min={5}
-                    max={180}
-                    className="w-20"
-                    disabled={isTimerActive}
-                  />
-                  <span className="text-sm text-muted-foreground">dk</span>
-                  <Button 
-                    onClick={applyCustomDuration}
-                    className="bg-orange-500 hover:bg-orange-600"
-                    disabled={isTimerActive}
-                  >
-                    Özel Süre
-                  </Button>
-                </div>
+                {/* Özel süre girişi - Screenshot'taki gibi */}
+                <Input
+                  type="number"
+                  value={customDuration}
+                  onChange={(e) => setCustomDuration(parseInt(e.target.value) || 5)}
+                  min={5}
+                  max={180}
+                  className="w-16 text-center"
+                  disabled={isTimerActive}
+                />
+                <span className="text-sm text-muted-foreground">dk</span>
+                <Button 
+                  onClick={applyCustomDuration}
+                  className="bg-orange-500 hover:bg-orange-600 text-white"
+                  disabled={isTimerActive}
+                >
+                  Özel Süre
+                </Button>
               </div>
             </div>
 
-            {/* Timer Komponenti */}
-            <div className="flex justify-center mb-8">
-              <div className="relative">
-                <FocusTimer
-                  selectedDuration={selectedDuration}
-                  customDuration={customDuration}
-                  timerSeconds={timerSeconds}
-                  isDragging={false}
-                  isTimerActive={isTimerActive}
-                  onTimerClick={() => {}}
-                  onTimerDrag={() => {}}
-                  onTimerHandleMouseDown={() => {}}
-                  updateCustomDuration={updateCustomDuration}
-                />
+            {/* Timer Dairesi - Screenshot'taki gibi */}
+            <div className="flex flex-col items-center mb-8">
+              <h2 className="text-2xl font-bold mb-6">Odak Zamanlayıcı</h2>
+              
+              <div className="relative w-64 h-64">
+                {/* Timer Dairesi */}
+                <div className="absolute inset-0 rounded-full border-8 border-gray-200 bg-gradient-to-br from-yellow-50 to-orange-50"></div>
                 
-                {/* Timer metni */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <div className="text-3xl font-bold text-gray-700">
-                    {isTimerActive ? formatTime(timerSeconds) : formatTime(selectedDuration)}
+                {/* Progress Ring */}
+                <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    stroke="currentColor"
+                    strokeWidth="8"
+                    fill="none"
+                    className="text-orange-400"
+                    strokeDasharray={`${progressPercentage * 2.51} 251`}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                
+                {/* Timer metni - merkezde */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div className="text-4xl font-bold text-gray-700">
+                    {isTimerActive ? formatTime(timerSeconds) : customDuration}
                   </div>
                   <div className="text-sm text-gray-500">
                     {isTimerActive ? "Kalan Süre" : "dakika"}
