@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Building, CircleX, RefreshCw, Play, Pause, Trophy } from "lucide-react";
+import { Building, CircleX, RefreshCw, Play, Pause, Trophy, Volume2, VolumeX } from "lucide-react";
 import { FocusSession } from "@shared/schema";
 import MobileNavigation from "@/components/MobileNavigation";
 
@@ -366,12 +366,12 @@ export default function FocusMode() {
       setTimerSeconds(prev => {
         const newTime = prev - 1;
         
-        // Her dakika değişiminde ses çal (60 saniye = 1 dakika)
-        if (newTime % 60 === 0 && newTime > 0) {
-          // Tik tak sesi - basit audio API
+        // Her saniye ses çal (eğer ses açıksa)
+        if (soundEnabled && newTime > 0) {
+          // Tik tak sesi - her saniye
           try {
             const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+b+uGwhECNbrf1y');
-            audio.volume = 0.3;
+            audio.volume = 0.2;
             audio.play().catch(() => {}); // Ses çalmazsa hata vermesin
           } catch (e) {
             // Ses çalamazsa sessiz devam et
@@ -482,33 +482,43 @@ export default function FocusMode() {
       <main className="flex-1">
         <div className="container mx-auto p-4">
           <div className="container max-w-6xl mx-auto px-4 py-8">
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
-              <h1 className="text-3xl font-bold text-gradient mb-4 sm:mb-0">Odak Zamanlayıcı</h1>
-              
-              {!isTimerActive ? (
-                <Button 
-                  onClick={handleStartFocus}
-                  className="w-full sm:w-auto bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600"
-                >
-                  <Play className="mr-2 h-4 w-4" /> Başlat ({Math.floor(selectedDuration / 60)} dk)
-                </Button>
-              ) : (
-                <Button 
-                  onClick={handleStopFocus}
-                  className="w-full sm:w-auto bg-red-500 hover:bg-red-600"
-                >
-                  <Pause className="mr-2 h-4 w-4" /> Durdur
-                </Button>
-              )}
+            {/* RESİMDEKİ GİBİ ÜST BUTONLAR */}
+            <div className="flex flex-wrap justify-center gap-4 mb-8">
+              <Button 
+                onClick={() => {
+                  setSelectedDuration(3600); // 1 saat
+                  setCustomDuration(60);
+                }}
+                className={`px-6 py-2 ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
+              >
+                1 Saat
+              </Button>
+              <Button 
+                onClick={() => {
+                  setSelectedDuration(7200); // 2 saat
+                  setCustomDuration(120);
+                }}
+                className={`px-6 py-2 ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
+              >
+                2 Saat
+              </Button>
+              <Button 
+                onClick={() => {
+                  setSelectedDuration(10800); // 3 saat
+                  setCustomDuration(180);
+                }}
+                className={`px-6 py-2 ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
+              >
+                3 Saat
+              </Button>
             </div>
             
-            <div className="flex flex-col lg:flex-row gap-6">
+            <div className="flex flex-col lg:flex-row gap-6 justify-center">
               {/* Sol kolon - Zamanlayıcı */}
               <div className="lg:w-1/3 mb-6 lg:mb-0">
                 <Card>
                   <CardContent className="p-4">
                     <div className="text-center">
-                      <h3 className="text-xl font-bold mb-4">Odak Zamanlayıcı</h3>
                       
                       {/* Dairesel Saat Seçici */}
                       <div className="w-full max-w-[500px] mx-auto py-8 px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-6">
@@ -693,6 +703,42 @@ export default function FocusMode() {
                             </>
                           )}
                         </div>
+                      </div>
+                      
+                      {/* BAŞLAT BUTONU VE SES KONTROLÜ - TIMER'IN ALTINDA */}
+                      <div className="flex flex-col gap-4 mb-6">
+                        {!isTimerActive ? (
+                          <Button 
+                            onClick={handleStartFocus}
+                            className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 py-3 text-lg"
+                          >
+                            <Play className="mr-2 h-5 w-5" /> Başlat ({Math.floor(selectedDuration / 60)} dk)
+                          </Button>
+                        ) : (
+                          <Button 
+                            onClick={handleStopFocus}
+                            className="w-full bg-red-500 hover:bg-red-600 py-3 text-lg"
+                          >
+                            <Pause className="mr-2 h-5 w-5" /> Durdur
+                          </Button>
+                        )}
+                        
+                        {/* SES AÇMA/KAPAMA BUTONU */}
+                        <Button
+                          onClick={() => setSoundEnabled(!soundEnabled)}
+                          variant="outline"
+                          className="w-full py-2"
+                        >
+                          {soundEnabled ? (
+                            <>
+                              <Volume2 className="mr-2 h-4 w-4" /> Ses Açık
+                            </>
+                          ) : (
+                            <>
+                              <VolumeX className="mr-2 h-4 w-4" /> Ses Kapalı
+                            </>
+                          )}
+                        </Button>
                       </div>
                       
                       {/* Durum bildirimi */}
