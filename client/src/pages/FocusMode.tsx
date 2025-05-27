@@ -15,6 +15,7 @@ export default function FocusMode() {
   const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 60 dakika (60*60 = 3600 saniye)
   const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre - 60 dakika ile başla
   const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number }>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
   const { toast } = useToast();
   
   // Get focus sessions history - varsayılan değer ile
