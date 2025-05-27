@@ -14,8 +14,9 @@ export default function FocusMode() {
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 60 dakika (60*60 = 3600 saniye)
   const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre - 60 dakika ile başla
-  const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number }>(null);
+  const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number, isFailure?: boolean }>(null);
   const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
+  const [sessionStartTime, setSessionStartTime] = useState<number | null>(null); // Başlangıç zamanı
   const { toast } = useToast();
   
   // Get focus sessions history - varsayılan değer ile
@@ -360,15 +361,16 @@ export default function FocusMode() {
     // Geri sayım moduna geç - selectedDuration'dan 0'a kadar
     setTimerSeconds(selectedDuration);
     setIsTimerActive(true);
+    setSessionStartTime(Date.now()); // Başlangıç zamanını kaydet
     
     // Geri sayım zamanlayıcısı (dakika başına tik tak sesi)
     const interval = setInterval(() => {
       setTimerSeconds(prev => {
         const newTime = prev - 1;
         
-        // Her saniye ses çal (eğer ses açıksa)
+        // Her saniye duvar saati sesi (eğer ses açıksa)
         if (soundEnabled && newTime > 0) {
-          // Daha gerçek saat sesi - tik tak
+          // Gerçek duvar saati tik tak sesi
           try {
             const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
             const oscillator = audioContext.createOscillator();
@@ -377,13 +379,14 @@ export default function FocusMode() {
             oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
             
-            // Saat tiki sesi için frekans
-            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            // Duvar saati sesi - daha alçak ve uzun
+            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.05);
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
             
             oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.1);
+            oscillator.stop(audioContext.currentTime + 0.2);
           } catch (e) {
             // Ses çalamazsa sessiz devam et
           }
@@ -398,6 +401,28 @@ export default function FocusMode() {
           const completedMinutes = Math.floor(selectedDuration / 60);
           const rewards = calculateRewards(completedMinutes);
           
+          // BAŞARI SESİ ÇALAR
+          try {
+            const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Başarı sesi - yükselen tonlar
+            oscillator.frequency.setValueAtTime(523, audioContext.currentTime); // C
+            oscillator.frequency.setValueAtTime(659, audioContext.currentTime + 0.2); // E
+            oscillator.frequency.setValueAtTime(784, audioContext.currentTime + 0.4); // G
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.8);
+          } catch (e) {
+            // Ses çalamazsa sessiz devam et
+          }
+
           // Ödül popup'ını göster
           setCompletedSession({
             coins: rewards.coins,
@@ -420,18 +445,75 @@ export default function FocusMode() {
     });
   };
 
-  // Zamanlayıcıyı durdur
+  // Zamanlayıcıyı durdur - 30 saniye grace period sistemi
   const handleStopFocus = () => {
     if ((window as any).focusInterval) {
       clearInterval((window as any).focusInterval);
     }
     setIsTimerActive(false);
-    setTimerSeconds(0);
     
-    toast({
-      title: "Odaklanma durduruldu",
-      description: "İstediğiniz zaman tekrar başlayabilirsiniz.",
-    });
+    // 30 saniye grace period kontrolü
+    if (sessionStartTime) {
+      const elapsedTime = (Date.now() - sessionStartTime) / 1000; // saniye
+      
+      if (elapsedTime <= 30) {
+        // İlk 30 saniye - ceza yok
+        setTimerSeconds(0);
+        setSessionStartTime(null);
+        
+        toast({
+          title: "Odaklanma durduruldu",
+          description: "İlk 30 saniye içinde durdurdunuz, ceza yok!",
+        });
+      } else {
+        // 30 saniye sonra - yarı ceza
+        const totalMinutes = Math.floor(selectedDuration / 60);
+        const completedMinutes = Math.floor((selectedDuration - timerSeconds) / 60);
+        const rewards = calculateRewards(totalMinutes);
+        const penaltyRewards = {
+          coins: Math.floor(rewards.coins / 2),
+          xp: Math.floor(rewards.xp / 2)
+        };
+        
+        // BAŞARISIZLIK SESİ
+        try {
+          const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          // Başarısızlık sesi - düşen tonlar
+          oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.5);
+          gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+          
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.5);
+        } catch (e) {
+          // Ses çalamazsa sessiz devam et
+        }
+        
+        // Başarısızlık popup'ı
+        setCompletedSession({
+          coins: penaltyRewards.coins,
+          xp: penaltyRewards.xp,
+          duration: completedMinutes,
+          isFailure: true
+        });
+        
+        setTimerSeconds(0);
+        setSessionStartTime(null);
+      }
+    } else {
+      setTimerSeconds(0);
+      toast({
+        title: "Odaklanma durduruldu",
+        description: "İstediğiniz zaman tekrar başlayabilirsiniz.",
+      });
+    }
   };
 
   if (isLoading) {
@@ -794,12 +876,24 @@ export default function FocusMode() {
               <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                 <Card className="max-w-md mx-4 bg-white">
                   <CardHeader className="text-center">
-                    <CardTitle className="text-2xl flex items-center justify-center gap-2">
-                      <Trophy className="h-8 w-8 text-yellow-500" />
-                      Tebrikler!
+                    <CardTitle className={`text-2xl flex items-center justify-center gap-2 ${completedSession.isFailure ? 'text-red-600' : 'text-green-600'}`}>
+                      {completedSession.isFailure ? (
+                        <>
+                          <CircleX className="h-8 w-8 text-red-500" />
+                          Başarısız!
+                        </>
+                      ) : (
+                        <>
+                          <Trophy className="h-8 w-8 text-yellow-500" />
+                          Tebrikler!
+                        </>
+                      )}
                     </CardTitle>
                     <CardDescription>
-                      {completedSession.duration} dakika odaklanmayı tamamladınız!
+                      {completedSession.isFailure 
+                        ? `${completedSession.duration} dakika odaklandınız ama erken bıraktınız. Yarı ödül aldınız.`
+                        : `${completedSession.duration} dakika odaklanmayı tamamladınız!`
+                      }
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="text-center">
