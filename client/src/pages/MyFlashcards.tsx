@@ -774,7 +774,7 @@ export default function MyFlashcards() {
                   .map((topic) => (
                     <div 
                       key={topic.id}
-                      className="group relative bg-white min-w-[180px] max-w-[240px] md:min-w-[180px] md:max-w-[240px] min-w-[calc(50%-4px)] max-w-[calc(50%-4px)] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+                      className="group relative bg-white w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                     >
                       <div 
                         className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -891,25 +891,7 @@ export default function MyFlashcards() {
                     <TodoList />
                   </div>
                   
-                  {/* Sağ taraf - Konu açıklaması */}
-                  <div className="lg:col-span-3">
-                    <div className="bg-gray-50 rounded-lg border p-5">
-                      <h3 className="text-xl font-semibold mb-3">Konu Klasörleri</h3>
-                      <p className="text-gray-600 mb-4">
-                        Aşağıdaki konu klasörleri, not kartlarınızı organize etmek için kullanılır. 
-                        Her bir klasöre tıklayarak içeriğini görebilir ve notlarınızı düzenleyebilirsiniz.
-                      </p>
-                      
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="outline" className="px-3 py-1 text-sm">
-                          <i className="ri-folders-line mr-1"></i> {activeTopics.length} adet klasör
-                        </Badge>
-                        <Badge variant="outline" className="px-3 py-1 text-sm">
-                          <i className="ri-file-list-line mr-1"></i> {flashcards.length} adet not kartı
-                        </Badge>
-                      </div>
-                    </div>
-                  </div>
+
                 </div>
               </>
             ) : (
