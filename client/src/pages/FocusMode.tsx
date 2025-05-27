@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Building, CircleX, RefreshCw, Play, Pause, Trophy, Volume2, VolumeX } from "lucide-react";
+import { Building, CircleX, RefreshCw, Play, Pause, Trophy, Volume2, VolumeX, Menu } from "lucide-react";
 import { FocusSession } from "@shared/schema";
 import MobileNavigation from "@/components/MobileNavigation";
 
@@ -17,12 +17,14 @@ export default function FocusMode() {
   const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number, isFailure?: boolean }>(null);
   const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
   const [timerColor, setTimerColor] = useState("#F59E0B"); // Timer rengi - varsayılan amber
+  const [showColorMenu, setShowColorMenu] = useState(false); // Renk menüsü açık/kapalı
   
   // Global ses durumu - closure sorununu çözer
   (window as any).focusSoundEnabled = soundEnabled;
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null); // Başlangıç zamanı
   const [graceSecondsLeft, setGraceSecondsLeft] = useState<number | null>(null); // 30 saniye geri sayım
   const { toast } = useToast();
+  const menuRef = useRef<HTMLDivElement>(null);
   
   // Get focus sessions history - varsayılan değer ile
   const { data: focusSessions = [], isLoading, error } = useQuery({
@@ -86,6 +88,23 @@ export default function FocusMode() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartAngle, setDragStartAngle] = useState(0);
   const [lastAngle, setLastAngle] = useState(0);
+
+  // Menü dışına tıklama algılaması
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowColorMenu(false);
+      }
+    };
+
+    if (showColorMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showColorMenu]);
   const [totalRotation, setTotalRotation] = useState(0);
   const [lastPosition, setLastPosition] = useState<{x: number, y: number} | null>(null);
   
@@ -599,36 +618,56 @@ export default function FocusMode() {
       <main className="flex-1">
         <div className="container mx-auto p-4">
           <div className="container max-w-6xl mx-auto px-4 py-8">
-            {/* RENK SEÇİCİ VE SÜRE BUTONLARI */}
-            <div className="flex flex-col items-center gap-6 mb-8">
-              {/* Renk Seçici */}
-              <div className="flex flex-col items-center gap-3">
-                <h3 className="text-lg font-medium text-gray-700">Timer Rengi</h3>
-                <div className="flex gap-3">
-                  {[
-                    { color: "#F59E0B", name: "Amber" },
-                    { color: "#10B981", name: "Yeşil" },
-                    { color: "#3B82F6", name: "Mavi" },
-                    { color: "#8B5CF6", name: "Mor" },
-                    { color: "#EF4444", name: "Kırmızı" },
-                    { color: "#F97316", name: "Turuncu" },
-                    { color: "#06B6D4", name: "Cyan" },
-                    { color: "#84CC16", name: "Lime" }
-                  ].map((colorOption) => (
-                    <button
-                      key={colorOption.color}
-                      onClick={() => setTimerColor(colorOption.color)}
-                      className={`w-8 h-8 rounded-full border-2 transition-all ${
-                        timerColor === colorOption.color 
-                          ? 'border-gray-800 scale-110 shadow-lg' 
-                          : 'border-gray-300 hover:border-gray-500'
-                      }`}
-                      style={{ backgroundColor: colorOption.color }}
-                      title={colorOption.name}
-                    />
-                  ))}
-                </div>
+            {/* HAMBURGER MENÜ - SAĞ ÜST */}
+            <div className="absolute top-4 right-4 z-20">
+              <div className="relative" ref={menuRef}>
+                <Button
+                  onClick={() => setShowColorMenu(!showColorMenu)}
+                  variant="ghost"
+                  size="sm"
+                  className="p-2 hover:bg-gray-100 rounded-lg"
+                >
+                  <Menu className="h-6 w-6 text-gray-600" />
+                </Button>
+                
+                {/* Renk Seçici Dropdown */}
+                {showColorMenu && (
+                  <div className="absolute right-0 top-12 bg-white rounded-lg shadow-lg border p-4 min-w-[200px] z-30">
+                    <h4 className="text-sm font-medium text-gray-700 mb-3">Timer Rengi</h4>
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { color: "#F59E0B", name: "Amber" },
+                        { color: "#10B981", name: "Yeşil" },
+                        { color: "#3B82F6", name: "Mavi" },
+                        { color: "#8B5CF6", name: "Mor" },
+                        { color: "#EF4444", name: "Kırmızı" },
+                        { color: "#F97316", name: "Turuncu" },
+                        { color: "#06B6D4", name: "Cyan" },
+                        { color: "#84CC16", name: "Lime" }
+                      ].map((colorOption) => (
+                        <button
+                          key={colorOption.color}
+                          onClick={() => {
+                            setTimerColor(colorOption.color);
+                            setShowColorMenu(false);
+                          }}
+                          className={`w-8 h-8 rounded-full border-2 transition-all ${
+                            timerColor === colorOption.color 
+                              ? 'border-gray-800 scale-110 shadow-lg' 
+                              : 'border-gray-300 hover:border-gray-500'
+                          }`}
+                          style={{ backgroundColor: colorOption.color }}
+                          title={colorOption.name}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
+            </div>
+
+            {/* SÜRE BUTONLARI */}
+            <div className="flex flex-col items-center gap-6 mb-8">
               
               {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ */}
               <div className="flex flex-wrap justify-center gap-4">
