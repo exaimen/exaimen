@@ -742,17 +742,17 @@ export default function MyFlashcards() {
           
           {/* Action buttons */}
           <div className="flex justify-between items-center mb-6">
-            <div className="flex gap-2">
-              <Button onClick={handleCreateTopic}>
+            <div className="flex gap-2 md:gap-2 gap-1 flex-wrap md:flex-nowrap">
+              <Button onClick={handleCreateTopic} className="flex-1 md:flex-initial">
                 <i className="ri-folder-add-line mr-1"></i> Yeni Konu
               </Button>
-              <Button onClick={handleCreateFlashcard} variant="outline">
+              <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1 md:flex-initial">
                 <i className="ri-add-line mr-1"></i> Yeni Kart
               </Button>
               <Button 
                 onClick={handleCreateWithAI} 
                 variant="secondary"
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
+                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 flex-1 md:flex-initial"
               >
                 <i className="ri-robot-line mr-1"></i> AI ile Oluştur
               </Button>
@@ -768,13 +768,13 @@ export default function MyFlashcards() {
             // Ana konular - ana sayfada yatay görünüm
             <div className="mb-8">
               <h3 className="text-lg font-semibold mb-4">Ana Konular</h3>
-              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4">
+              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2">
                 {activeTopics
                   .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
                   .map((topic) => (
                     <div 
                       key={topic.id}
-                      className="group relative bg-white min-w-[180px] max-w-[240px] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+                      className="group relative bg-white min-w-[180px] max-w-[240px] md:min-w-[180px] md:max-w-[240px] min-w-[calc(50%-4px)] max-w-[calc(50%-4px)] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                     >
                       <div 
                         className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -913,7 +913,7 @@ export default function MyFlashcards() {
                 </div>
               </>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3">
                 {isFlashcardsLoading ? (
                   [1, 2, 3, 4, 5, 6].map((i) => (
                     <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
@@ -1020,7 +1020,7 @@ export default function MyFlashcards() {
             )}
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
             {getActivePracticeTopics().map((topic) => (
               <ContextMenu key={topic.id}>
                 <ContextMenuTrigger>
@@ -1104,13 +1104,13 @@ export default function MyFlashcards() {
               <h2 className="text-xl font-semibold mb-4">Bu Konuya Ait Kartlar</h2>
               
               {isFlashcardsLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
                   {[1, 2, 3, 4, 5, 6].map((i) => (
                     <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
                   ))}
                 </div>
               ) : getFilteredFlashcardsForPractice().length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
                   {getFilteredFlashcardsForPractice().map((flashcard: FlashcardType) => (
                     <CompactFlashcard 
                       key={flashcard.id} 
