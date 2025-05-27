@@ -790,17 +790,14 @@ export default function MyFlashcards() {
           
           {/* Ana konular & Alt konular - Ana sayfa */}
           {parentTopicStack.length === 0 ? (
-            // Ana konular - ana sayfada yatay görünüm
-            <div className="mb-8">
-              <h3 className="text-lg font-semibold mb-4">Ana Konular</h3>
-              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2">
-                {activeTopics
-                  .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
-                  .map((topic) => (
-                    <div 
-                      key={topic.id}
-                      className="group relative bg-white w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
-                    >
+            // Ana konular - basit liste görünümü
+            <div className="mb-8 space-y-4">
+              {activeTopics
+                .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
+                .map((topic) => (
+                  <div key={topic.id} className="space-y-3">
+                    {/* Ana Konu */}
+                    <div className="group relative bg-white w-full p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer">
                       <div 
                         className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
                       >
@@ -817,25 +814,70 @@ export default function MyFlashcards() {
                         </Button>
                       </div>
                       <div 
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-3"
                         onClick={() => handleOpenTopic(topic)}
                       >
                         <div 
-                          className="h-10 w-10 rounded-md flex items-center justify-center"
-                          style={{ backgroundColor: `${topic.color}` }}
+                          className="h-12 w-12 rounded-md flex items-center justify-center"
+                          style={{ backgroundColor: topic.color }}
                         >
                           <i className="ri-folder-fill text-white text-xl"></i>
                         </div>
-                        <div>
-                          <h3 className="font-medium text-gray-900">{topic.name}</h3>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-lg">{topic.name}</h4>
                           <p className="text-sm text-gray-500">
-                            {flashcards.filter(f => f.topicId === topic.id).length} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                            {flashcards.filter(f => f.topicId === topic.id).length} kart
                           </p>
                         </div>
                       </div>
                     </div>
+                    
+                    {/* Alt Konular - Varsa göster */}
+                    {activeTopics.filter(subTopic => subTopic.parentId === topic.id).length > 0 && (
+                      <div className="ml-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {activeTopics
+                          .filter(subTopic => subTopic.parentId === topic.id)
+                          .map((subTopic) => (
+                            <div 
+                              key={subTopic.id}
+                              className="group relative bg-gray-50 p-3 rounded-lg border border-gray-100 hover:bg-white hover:shadow-sm transition-all cursor-pointer"
+                              onClick={() => handleOpenTopic(subTopic)}
+                            >
+                              <div 
+                                className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6 text-gray-400 hover:text-red-500"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteTopic(subTopic);
+                                  }}
+                                >
+                                  <i className="ri-delete-bin-line text-xs"></i>
+                                </Button>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <div 
+                                  className="h-8 w-8 rounded-md flex items-center justify-center"
+                                  style={{ backgroundColor: subTopic.color }}
+                                >
+                                  <i className="ri-folder-fill text-white text-sm"></i>
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <h5 className="font-medium text-sm text-gray-700 truncate">{subTopic.name}</h5>
+                                  <p className="text-xs text-gray-500">
+                                    {flashcards.filter(f => f.topicId === subTopic.id).length} kart
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
-              </div>
             </div>
           ) : (
             // Alt konular - hiyerarşik görünüm
