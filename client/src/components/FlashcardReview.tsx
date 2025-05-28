@@ -422,7 +422,10 @@ export default function FlashcardReview({
                       padding: '5px',
                       textAlign: 'left',
                       maxWidth: '100%', // İçeriği sınırla
-                      maxHeight: '110px' // Sabit maksimum yükseklik
+                      maxHeight: '110px', // Sabit maksimum yükseklik
+                      border: 'none', // Çerçeve gizle
+                      outline: 'none', // Dış çizgi gizle
+                      boxShadow: 'none' // Gölge gizle
                     }}
                   />
                 </div>
