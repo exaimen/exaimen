@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Mobilde scroll bar'ı gizle */
+/* Mobilde scroll bar'ı gizle ve çerçeveleri kaldır */
 @media (max-width: 768px) {
   /* Webkit tabanlı tarayıcılar (Chrome, Safari, Edge) */
   ::-webkit-scrollbar {
@@ -23,6 +23,20 @@
   
   *::-webkit-scrollbar {
     display: none;
+  }
+  
+  /* Mobilde tüm çerçeveleri gizle */
+  .bg-gray-800 {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  
+  /* Özellikle cevap alanlarındaki çerçeveleri gizle */
+  div[class*="bg-gray-800"] {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
 }
 
