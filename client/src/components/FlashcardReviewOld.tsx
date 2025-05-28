@@ -264,12 +264,12 @@ export default function FlashcardReviewOld({
                 )}
               </div>
               
-              {/* Cevabı göster butonu - alt kısımda sabitlenmiş */}
-              <div className="w-full flex justify-center py-6 bg-gradient-to-t from-black to-transparent">
+              {/* Cevabı göster butonu - mobile responsive */}
+              <div className={`w-full flex justify-center py-4 md:py-6 bg-gradient-to-t ${theme === 'dark' ? 'from-black' : 'from-white'} to-transparent`}>
                 <Button 
                   onClick={handleFlip}
                   variant="outline" 
-                  className="w-full max-w-md mx-4 bg-gray-700 hover:bg-gray-600 py-4 text-xl shadow-lg"
+                  className={`w-full max-w-sm md:max-w-md mx-4 ${theme === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-black border-gray-400'} py-3 md:py-4 text-lg md:text-xl shadow-lg`}
                 >
                   Cevabı Göster
                 </Button>
@@ -338,27 +338,27 @@ export default function FlashcardReviewOld({
                 )}
               </div>
               
-              {/* Zorluk değerlendirme düğmeleri - alt kısımda sabitlenmiş */}
-              <div className="w-full flex justify-center pb-6 pt-4 bg-gradient-to-t from-black to-transparent">
-                <div className="flex space-x-4 md:space-x-8 max-w-md w-full mx-4 justify-between">
+              {/* Zorluk değerlendirme butonları - mobile responsive */}
+              <div className={`w-full flex justify-center pb-4 md:pb-6 pt-3 md:pt-4 bg-gradient-to-t ${theme === 'dark' ? 'from-black' : 'from-white'} to-transparent`}>
+                <div className="flex space-x-2 md:space-x-4 max-w-sm md:max-w-md w-full mx-4 justify-between">
                   <Button
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
-                    className="bg-red-600 hover:bg-red-700 text-white flex-1 py-4 text-lg shadow-lg"
+                    className="bg-red-600 hover:bg-red-700 text-white flex-1 py-3 md:py-4 text-sm md:text-lg shadow-lg"
                   >
                     Zor
                   </Button>
                   <Button
                     onClick={() => handleReview("medium")}
                     disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white flex-1 py-4 text-lg shadow-lg"
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white flex-1 py-3 md:py-4 text-sm md:text-lg shadow-lg"
                   >
                     Orta
                   </Button>
                   <Button
                     onClick={() => handleReview("easy")}
                     disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 text-white flex-1 py-4 text-lg shadow-lg"
+                    className="bg-green-600 hover:bg-green-700 text-white flex-1 py-3 md:py-4 text-sm md:text-lg shadow-lg"
                   >
                     Kolay
                   </Button>
