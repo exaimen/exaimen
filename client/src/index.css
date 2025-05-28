@@ -25,7 +25,17 @@
     display: none;
   }
   
-  /* Sadece oturum modundaki cevap çerçevesini gizle */
+  /* SM2 ve oturum modundaki cevap çerçevelerini gizle */
+  .bg-gray-900 {
+    border: none !important;
+  }
+  
+  /* İç cevap alanları */
+  .prose {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
 }
 
 :root {
