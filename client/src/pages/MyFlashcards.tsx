@@ -405,6 +405,17 @@ export default function MyFlashcards() {
           if (!prev.find(src => src.id === cardId)) {
             const newList = [...prev, card];
             console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
+            
+            // Hemen random flashcards listesine de ekle ki bir sonraki seferde tekrar çıksın
+            setRandomFlashcards(prevRandom => {
+              if (!prevRandom.find(rf => rf.id === cardId)) {
+                const updatedRandom = [...prevRandom, card];
+                console.log(`🔥 Kart ${cardId} random flashcards listesine de eklendi! Yeni uzunluk: ${updatedRandom.length}`);
+                return updatedRandom;
+              }
+              return prevRandom;
+            });
+            
             return newList;
           }
           return prev;
