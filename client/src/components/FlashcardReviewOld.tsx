@@ -196,9 +196,9 @@ export default function FlashcardReviewOld({
             
             <button
               onClick={() => setShowAlgorithm(!showAlgorithm)}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg text-xs transition-colors"
+              className="bg-purple-600 hover:bg-purple-700 text-white px-2 py-0.5 rounded text-xs transition-colors"
             >
-              SM2 Algoritması
+              SM2
             </button>
           </div>
         </div>
