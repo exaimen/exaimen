@@ -659,8 +659,14 @@ export default function MyFlashcards() {
             console.log("Notlar -> Çalışma geçişi: Konu yolu aktarılıyor", parentTopicStack);
             
             if (parentTopicStack.length > 0) {
-              // Tam stack'i koru - tam navigasyon bilgisini sakla
+              // Eğer en az bir konu varsa, bir üst klasöre git (son elemanı at)
               const practiceStack = [...parentTopicStack];
+              
+              // Notun eklendiği konunun bir üst klasörüne git
+              // Ancak kök klasörde değilse (en az 2 seviye varsa)
+              if (practiceStack.length >= 2) {
+                practiceStack.pop(); // Son elemanı at (bir üst klasöre git)
+              }
               
               console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", practiceStack);
               setPracticeParentTopicStack(practiceStack);
@@ -684,16 +690,11 @@ export default function MyFlashcards() {
             }
           } else {
             // Çalışma sekmesinden Notlar sekmesine geçiş
-            console.log("Çalışma -> Notlar geçişi: practiceParentTopicStack:", practiceParentTopicStack);
-            
             if (practiceParentTopicStack.length > 0) {
               resetParentStack();
-              // practiceParentTopicStack'i tekrarları kaldırarak parentTopicStack'e aktar
-              const uniqueStack = [...new Set(practiceParentTopicStack)];
-              uniqueStack.forEach(topicId => {
+              for (const topicId of practiceParentTopicStack) {
                 addToParentStack(topicId);
-              });
-              console.log("Notlar sekmesine geri yüklenen stack (tekrarsız):", uniqueStack);
+              }
             }
           }
         }}>
