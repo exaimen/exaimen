@@ -876,15 +876,12 @@ export default function MyFlashcards() {
                         </div>
                         <div className="flex-1">
                           <h3 className="font-medium text-gray-900">{topic.name}</h3>
-                          <p className="text-sm text-gray-500">
-                            {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
-                          </p>
                           
-                          {/* Çalış butonu - konu adının altında tam enine */}
+                          {/* Çalış butonu - konu adının hemen altında bitişik */}
                           <Button 
                             size="sm"
                             variant="outline"
-                            className="mt-2 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-7 justify-start"
+                            className="mt-1 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-6 justify-start"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleStartStudyForTopic(topic);
@@ -894,6 +891,10 @@ export default function MyFlashcards() {
                             <i className="ri-book-open-line mr-1"></i>
                             Bu Konudan Çalış
                           </Button>
+                          
+                          <p className="text-sm text-gray-500 mt-1">
+                            {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -949,15 +950,12 @@ export default function MyFlashcards() {
                       </div>
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
-                        <p className="text-sm text-gray-500">
-                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
-                        </p>
                         
-                        {/* Çalış butonu - konu adının altında tam enine */}
+                        {/* Çalış butonu - konu adının hemen altında bitişik */}
                         <Button 
                           size="sm"
                           variant="outline"
-                          className="mt-2 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-7 justify-start"
+                          className="mt-1 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-6 justify-start"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleStartStudyForTopic(topic);
@@ -967,6 +965,10 @@ export default function MyFlashcards() {
                           <i className="ri-book-open-line mr-1"></i>
                           Bu Konudan Çalış
                         </Button>
+                        
+                        <p className="text-sm text-gray-500 mt-1">
+                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                        </p>
                       </div>
                     </div>
                   </div>
