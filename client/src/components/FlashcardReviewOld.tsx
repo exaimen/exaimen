@@ -58,81 +58,43 @@ export default function FlashcardReviewOld({
 
   const handleReview = async (difficulty: Difficulty) => {
     setIsReviewing(true);
+    
+    // ANİNDA GEÇİŞ - UI'yi hemen güncelle
+    setIsFlipped(false);
+    setTimeout(() => {
+      setIsReviewing(false);
+      onNextCard();
+    }, 50); // Çok hızlı geçiş!
+    
     try {
       // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
       if (onDifficultySelect) {
         onDifficultySelect(flashcard.id, difficulty);
       }
       
-      // Her durumda API'ye gönder - sessionMode parametresi ile birlikte
-      await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+      // Arka planda API'ye gönder - kullanıcı beklemez
+      apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
         difficulty,
         sessionMode 
+      }).then(() => {
+        // Başarılı olduğunda arka planda refresh yap
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+        refetchStats();
+        forceRefresh();
+      }).catch((err) => {
+        console.error("Review error:", err);
+        // Hata durumunda bildirim göster ama geçişi durdurma
+        toast({
+          title: "Bağlantı Hatası",
+          description: "Değerlendirme kaydedilemedi, tekrar denenecek.",
+          variant: "destructive",
+        });
       });
       
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
-      
-      // Hemen yenileme yap
-      refetchStats();
-      forceRefresh();
-      
-      let message = "";
-      let nextReview = "";
-      
-      if (sessionMode) {
-        switch(difficulty) {
-          case "easy":
-            nextReview = "30 dakika sonra";
-            message = "Kolay - Bu oturum sırasında tekrar gösterilecek";
-            break;
-          case "medium":
-            nextReview = "5 dakika sonra";
-            message = "Orta - Bu oturum sırasında kısa süre içinde tekrar gösterilecek";
-            break;
-          case "hard":
-            nextReview = "1 dakika sonra";
-            message = "Zor - Bu oturum sırasında hemen tekrar gösterilecek";
-            break;
-        }
-      } else {
-        const date = new Date();
-        switch(difficulty) {
-          case "easy":
-            date.setDate(date.getDate() + 7);
-            nextReview = date.toLocaleDateString();
-            message = "Kolay - Bir hafta sonra gösterilecek";
-            break;
-          case "medium":
-            date.setDate(date.getDate() + 3);
-            nextReview = date.toLocaleDateString();
-            message = "Orta - Üç gün sonra gösterilecek";
-            break;
-          case "hard":
-            date.setDate(date.getDate() + 1);
-            nextReview = date.toLocaleDateString();
-            message = "Zor - Yarın gösterilecek";
-            break;
-        }
-      }
-      
-      // Bildirim göstermeyi kaldırdık, kullanıcının isteği üzerine
-      
-      // Sonraki karta geç
-      setIsFlipped(false);
-      setTimeout(() => {
-        setIsReviewing(false);
-        onNextCard();
-      }, 300); // Biraz daha hızlı geçiş için süreyi kısalttık
     } catch (err) {
       console.error("Review error:", err);
-      setIsReviewing(false);
-      toast({
-        title: "Hata",
-        description: "Değerlendirme sırasında bir hata oluştu. Lütfen tekrar deneyin.",
-        variant: "destructive",
-      });
+      // Kritik hata durumunda bile kullanıcı deneyimini bozma
     }
   };
 

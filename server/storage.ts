@@ -585,100 +585,70 @@ export class DatabaseStorage implements IStorage {
     const today = new Date();
     
     if (sessionMode) {
-      // Session mode - ÖZEL ÇALIŞMA METODOLOJİSİ
-      // Zor ve orta kartlar döngüde kalmalı, kolay kartlar döngüden çıkmalı
+      // YENİ OTURUM MODU - Kullanıcının istediği algoritma
       switch (difficulty) {
         case 'easy':
           streak++;
+          // Kolay: O oturumda bir daha gelmesin, oturum bitince 4 gün sonra
+          nextReviewDateObj = addDays(today, 4); 
           
-          // KOLAY zorluk mantığı:
-          // - Eğer bu kart 3+ kez zor yapılmışsa ve kolay streak'i gerekliyse
-          const needsEasyStreak = (currentCard as any).needsEasyStreak || 0;
-          if (needsEasyStreak > 0) {
-            // Bu kartın kolay streak sayacını azalt
-            (currentCard as any).needsEasyStreak = needsEasyStreak - 1;
-            
-            if ((currentCard as any).needsEasyStreak <= 0) {
-              // Artık bu kart tekrar havuzuna girebilir (2 dakika sonra)
-              const twoMinutesInMs = 2 * 60 * 1000;
-              nextReviewDateObj = new Date(today.getTime() + twoMinutesInMs);
-              // hardCount'u sıfırla, fresh start
+          // 3+ kez zor/orta seçilen kartlar için 2 kolay kontrolü
+          if (hardCount >= 3) {
+            // İlk kolay seçimi - hala bir kolay daha gerekli
+            hardCount = hardCount - 1; // Kolay seçimi hardCount'u azaltır
+            if (hardCount <= 1) {
+              // 2 kolay tamamlandı, normal döngüye dön
               hardCount = 0;
-            } else {
-              // Hala daha kolay yapması gerekiyor, uzak tarihe at
-              const thirtyMinutesInMs = 30 * 60 * 1000;
-              nextReviewDateObj = new Date(today.getTime() + thirtyMinutesInMs);
             }
-          } else {
-            // Normal kolay kart - çalışma oturumunun sonuna at
-            const thirtyMinutesInMs = 30 * 60 * 1000;
-            nextReviewDateObj = new Date(today.getTime() + thirtyMinutesInMs);
           }
           break;
-        case 'medium':
-          // ORTA zorluk mantığı:
-          // - Her orta yapılışta sayacı artır
-          // - Aynı oturumda hemen tekrar göster
-          const mediumCount = (currentCard as any).mediumCount || 0;
-          (currentCard as any).mediumCount = mediumCount + 1;
           
-          // Orta kartları hızlıca tekrar göster (2 dakika)
-          const twoMinutesInMs = 2 * 60 * 1000;
-          nextReviewDateObj = new Date(today.getTime() + twoMinutesInMs);
+        case 'medium':
+          // Orta: 5 dakika sonra (veya diğer kartlar bitince)
+          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
+          hardCount++; // Orta da zor gibi sayılır
           break;
+          
         case 'hard':
           streak = 0;
           hardCount++;
-          
-          // ZOR zorluk mantığı:
-          // - 1-2 kez zor: aynı oturumda tekrar sor
-          // - 3+ kez zor: 2 kolay yapmadan tekrar sorma
-          if (hardCount <= 2) {
-            // İlk 2 zor işaretlemede hemen tekrar göster (1 dakika)
-            const oneMinuteInMs = 1 * 60 * 1000;
-            nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs);
-          } else {
-            // 3+ kez zor: çok ileri tarihe at, 2 kolay yapmadan dönmeyecek
-            const oneWeekInMs = 7 * 24 * 60 * 60 * 1000;
-            nextReviewDateObj = new Date(today.getTime() + oneWeekInMs);
-            // Bu kartları tekrar havuzuna almak için işaretliyoruz
-            (currentCard as any).needsEasyStreak = 2; // 2 kolay yapmadan tekrar sorma
-          }
+          // Zor: 10 dakika sonra (veya diğer kartlar bitince)
+          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           break;
+          
         default:
           nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
       }
     } else {
-      // Normal çalışma modu (Anki-benzeri spaced repetition)
-      // Kart daha önce kaç kez çalışıldı - buna göre aralığı ayarla
-      const reviewCount = currentCard.reviewCount || 0;
-      const reviewFactor = Math.max(1, Math.min(5, reviewCount)); // 1-5 arası değer
-      
+      // NORMAL MOD - Kalıcı spaced repetition (4 gün/2 gün/1 gün)
       switch (difficulty) {
         case 'easy':
           streak++;
-          // Kolay kartlar için artan aralıklar (4-8-12-16 gün...)
-          const easyDays = Math.min(16, 4 * reviewFactor);
-          nextReviewDateObj = addDays(today, easyDays);
+          // Kolay: 4 gün sonra
+          nextReviewDateObj = addDays(today, 4);
+          // 3+ kez zor/orta seçilen kartlar için 2 kolay kontrolü
+          if (hardCount >= 3) {
+            hardCount = hardCount - 1;
+            if (hardCount <= 1) {
+              hardCount = 0; // Reset
+            }
+          }
           break;
+          
         case 'medium':
-          // Orta zorlukta kartlar HEMEN gösterilmeli - kullanıcı kontrol edene kadar
-          // Bu kartların öğrenildiğinden emin olana kadar aktif tutulmalı
-          const twoMinutesInMs = 2 * 60 * 1000; // Minimum 2 dakika (sadece bir kere gösterilmesin diye)
-          nextReviewDateObj = new Date(today.getTime() + twoMinutesInMs);
-          console.log(`Orta zorlukta kart ${id} için yeni inceleme zamanı: ${nextReviewDateObj}`);
+          // Orta: 2 gün sonra
+          nextReviewDateObj = addDays(today, 2);
+          hardCount++; // Orta da zor gibi sayılır
           break;
+          
         case 'hard':
           streak = 0;
           hardCount++;
-          // Zor kartlar HEMEN gösterilmeli - kullanıcı kontrol edene kadar
-          // Bu kartların öğrenildiğinden emin olana kadar aktif tutulmalı
-          const oneMinuteInMs = 1 * 60 * 1000; // Minimum 1 dakika (sadece bir kere gösterilmesin diye)
-          nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs);
-          console.log(`Zor kart ${id} için yeni inceleme zamanı: ${nextReviewDateObj}`);
+          // Zor: 1 gün sonra
+          nextReviewDateObj = addDays(today, 1);
           break;
+          
         default:
-          // Default to medium case if difficulty is invalid
           nextReviewDateObj = addDays(today, 1);
       }
     }
