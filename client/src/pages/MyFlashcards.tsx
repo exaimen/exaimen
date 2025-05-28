@@ -412,12 +412,11 @@ export default function MyFlashcards() {
                 const updatedRandom = [...prevRandom, card];
                 console.log(`🔥 Kart ${cardId} random flashcards listesine de eklendi! Yeni uzunluk: ${updatedRandom.length}`);
                 
-                // Eğer sadece 1 kart varsa ve o da zor seçildiyse, index'i sıfırla ki tekrar gösterilsin
+                // Eğer önceden 1 kart varsa ve yeni kart eklendiyse, index'i sıfırla ki tekrar gösterilsin
                 if (prevRandom.length === 1) {
                   console.log(`🎯 Tek kart vardı ve zor seçildi, index sıfırlanıyor...`);
-                  setTimeout(() => {
-                    setCurrentRandomIndex(0);
-                  }, 100);
+                  // Hemen index'i sıfırla ki aynı kart tekrar çıksın
+                  setCurrentRandomIndex(0);
                 }
                 
                 return updatedRandom;
