@@ -690,11 +690,15 @@ export default function MyFlashcards() {
             }
           } else {
             // Çalışma sekmesinden Notlar sekmesine geçiş
+            console.log("Çalışma -> Notlar geçişi: practiceParentTopicStack:", practiceParentTopicStack);
+            
             if (practiceParentTopicStack.length > 0) {
               resetParentStack();
-              for (const topicId of practiceParentTopicStack) {
+              // practiceParentTopicStack'i tam olarak parentTopicStack'e aktar
+              practiceParentTopicStack.forEach(topicId => {
                 addToParentStack(topicId);
-              }
+              });
+              console.log("Notlar sekmesine geri yüklenen stack:", practiceParentTopicStack);
             }
           }
         }}>
