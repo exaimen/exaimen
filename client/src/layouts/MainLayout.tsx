@@ -39,13 +39,13 @@ export default function MainLayout({ children }: MainLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-gray-900">
       {/* Header sadece desktop'ta görünsün */}
       <div className="hidden md:block">
         <Header />
       </div>
-      <main className="flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 bg-white dark:bg-gray-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-white dark:bg-gray-900">
           {/* DesktopNavigation sadece desktop'ta görünsün */}
           <div className="hidden md:block">
             <DesktopNavigation />
