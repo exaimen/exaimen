@@ -2,6 +2,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { 
   MoveRight, 
   BookOpen, 
@@ -66,7 +67,8 @@ export default function LandingPage() {
             exaimen
           </span>
         </div>
-        <div>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Button 
             variant="ghost" 
             onClick={() => navigate("/auth")}

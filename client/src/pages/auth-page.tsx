@@ -18,6 +18,7 @@ import { SiApple } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 import CountrySelector from "@/components/CountrySelector";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Kullanıcı adı en az 3 karakter olmalıdır"),
@@ -149,6 +150,10 @@ export default function AuthPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Theme toggle in top right corner */}
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
       <main className="flex flex-1 items-center justify-center p-4 md:p-8">
         <motion.div 
           className="grid w-full max-w-6xl gap-6 lg:grid-cols-2"
