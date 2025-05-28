@@ -1731,7 +1731,10 @@ export default function MyFlashcards() {
                     handleNextRandomCard();
                   }}
                   sessionMode={true}
-                  onDifficultySelect={handleSessionDifficultySelect}
+                  onDifficultySelect={(cardId, difficulty) => {
+                    console.log(`🚀 PROP ÇAĞRILDI - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    handleSessionDifficultySelect(cardId, difficulty);
+                  }}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
