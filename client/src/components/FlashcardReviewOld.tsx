@@ -257,7 +257,7 @@ export default function FlashcardReviewOld({
                   </div>
                 ) : (
                   <div className="flex items-center justify-center w-full py-10">
-                    <h3 className="text-white text-4xl md:text-5xl px-6 text-center">
+                    <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-4xl md:text-5xl px-6 text-center`}>
                       {flashcard.question || "Soru içeriği"}
                     </h3>
                   </div>
