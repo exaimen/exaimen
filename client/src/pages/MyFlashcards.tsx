@@ -773,7 +773,45 @@ export default function MyFlashcards() {
             }
           }
         }}>
-        {/* Tab navigation removed - everything is now unified under notes */}
+        {/* Header with logo and hamburger menu */}
+        <div className="flex justify-between items-center mb-6 px-2">
+          {/* Logo */}
+          <div className="flex items-center">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mr-3">
+              <i className="ri-book-open-line text-white text-lg"></i>
+            </div>
+            <h1 className="text-xl font-bold text-gray-900">FlashCards</h1>
+          </div>
+          
+          {/* Hamburger Menu */}
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-10 w-10">
+                <i className="ri-menu-line text-xl"></i>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={handleCreateTopic}>
+                <i className="ri-folder-add-line mr-2"></i>
+                Yeni Konu
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleCreateFlashcard}>
+                <i className="ri-add-line mr-2"></i>
+                Yeni Kart
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleCreateWithAI}>
+                <i className="ri-robot-line mr-2"></i>
+                AI ile Oluştur
+              </DropdownMenuItem>
+              {parentTopicStack.length > 0 && (
+                <DropdownMenuItem onClick={handleNavigateHome}>
+                  <i className="ri-home-line mr-2"></i>
+                  Ana Sayfa
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         
         <TabsContent value="notes" className="space-y-4">
           {/* Breadcrumb navigation - Tekrarsız ve iyileştirilmiş */}
@@ -817,54 +855,7 @@ export default function MyFlashcards() {
               );
             })}
           </div>
-          
-          {/* Action buttons */}
-          {/* Desktop layout */}
-          <div className="hidden md:flex justify-between items-center mb-6">
-            <div className="flex gap-2">
-              <Button onClick={handleCreateTopic}>
-                <i className="ri-folder-add-line mr-1"></i> Yeni Konu
-              </Button>
-              <Button onClick={handleCreateFlashcard} variant="outline">
-                <i className="ri-add-line mr-1"></i> Yeni Kart
-              </Button>
-              <Button 
-                onClick={handleCreateWithAI} 
-                variant="secondary"
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
-              >
-                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
-              </Button>
-            </div>
-            
-            {parentTopicStack.length > 0 && (
-              <BackToTopicsButton size="sm" />
-            )}
-          </div>
-          
-          {/* Mobile layout */}
-          <div className="block md:hidden mb-6">
-            <div className="space-y-2">
-              {/* First row: Yeni Konu + Yeni Kart */}
-              <div className="flex gap-2">
-                <Button onClick={handleCreateTopic} className="flex-1">
-                  <i className="ri-folder-add-line mr-1"></i> Yeni Konu
-                </Button>
-                <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1">
-                  <i className="ri-add-line mr-1"></i> Yeni Kart
-                </Button>
-              </div>
-              
-              {/* Second row: AI ile Oluştur */}
-              <Button 
-                onClick={handleCreateWithAI} 
-                variant="secondary"
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 w-full"
-              >
-                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
-              </Button>
-            </div>
-          </div>
+
           
           {/* Ana konular & Alt konular - Ana sayfa */}
           {parentTopicStack.length === 0 ? (
