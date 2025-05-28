@@ -357,7 +357,7 @@ export default function FlashcardReview({
             ) : null}
             
             {/* TAMAMEN YENIDEN DÜZENLENMİŞ CEVAP ALANI - OTURUM MODU UYUMLU - BAĞLANTILARI DÜZELTILDI */}
-            <div className="bg-gray-900 p-2 rounded" style={{border: 'none'}}>
+            <div className="p-2" style={{border: 'none', backgroundColor: 'transparent'}}>
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
               
               {/* OTURUM MODU İÇİN DÜĞMELER - UZUN CEVAPLARDAN ÖNCE GÖSTERİLİR */}
@@ -401,7 +401,7 @@ export default function FlashcardReview({
                     display: 'block',
                     border: 'none', // Çerçeve gizlendi
                     backgroundColor: 'transparent', // Şeffaf arka plan
-                    borderRadius: '4px',
+                    borderRadius: '0px',
                     marginBottom: '20px', // Butonlardan uzaklaştırmak için daha fazla boşluk
                     overflow: 'auto', // Kaydırma çubuğu ekle
                     position: 'relative'
