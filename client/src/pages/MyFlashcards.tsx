@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { BackToTopicsButton } from "@/components/HomeButton";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { 
   Dialog, 
   DialogContent, 
@@ -775,10 +776,13 @@ export default function MyFlashcards() {
         }}>
         {/* Header with logo and hamburger menu */}
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-purple-600">exaimen</h1>
-          <Button variant="ghost" size="icon" className="h-10 w-10">
-            <i className="ri-menu-line text-xl"></i>
-          </Button>
+          <h1 className="text-2xl font-bold text-purple-600 dark:text-purple-400">exaimen</h1>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" className="h-10 w-10">
+              <i className="ri-menu-line text-xl"></i>
+            </Button>
+          </div>
         </div>
         
         <TabsContent value="notes" className="space-y-4">

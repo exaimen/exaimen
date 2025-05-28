@@ -22,6 +22,7 @@ import MobileCity from "./pages/MobileCity";
 import { AppProvider } from "./context/AppContext";
 import { WebSocketProvider } from "./context/WebSocketContext";
 import { LanguageProvider } from "./context/LanguageContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { ProtectedRoute, PublicOnlyRoute } from "./lib/protected-route";
 import { AuthProvider, useAuth } from "./hooks/use-auth";
 import { Loader2 } from "lucide-react";
@@ -167,15 +168,17 @@ function App() {
   }, []);
   
   return (
-    <AuthProvider>
-      <LanguageProvider>
-        <AppProvider>
-          <WebSocketProvider>
-            <Router />
-          </WebSocketProvider>
-        </AppProvider>
-      </LanguageProvider>
-    </AuthProvider>
+    <ThemeProvider defaultTheme="light" storageKey="exaimen-ui-theme">
+      <AuthProvider>
+        <LanguageProvider>
+          <AppProvider>
+            <WebSocketProvider>
+              <Router />
+            </WebSocketProvider>
+          </AppProvider>
+        </LanguageProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
