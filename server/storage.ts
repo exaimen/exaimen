@@ -549,25 +549,60 @@ export class DatabaseStorage implements IStorage {
       switch (difficulty) {
         case 'easy':
           streak++;
-          // Kolay kartları çalışma oturumunun sonuna at
-          // Bu kartlar ancak zor/orta kartlar bittikten sonra tekrar gösterilir
-          const thirtyMinutesInMs = 30 * 60 * 1000;
-          nextReviewDateObj = new Date(today.getTime() + thirtyMinutesInMs);
+          
+          // KOLAY zorluk mantığı:
+          // - Eğer bu kart 3+ kez zor yapılmışsa ve kolay streak'i gerekliyse
+          const needsEasyStreak = (currentCard as any).needsEasyStreak || 0;
+          if (needsEasyStreak > 0) {
+            // Bu kartın kolay streak sayacını azalt
+            (currentCard as any).needsEasyStreak = needsEasyStreak - 1;
+            
+            if ((currentCard as any).needsEasyStreak <= 0) {
+              // Artık bu kart tekrar havuzuna girebilir (2 dakika sonra)
+              const twoMinutesInMs = 2 * 60 * 1000;
+              nextReviewDateObj = new Date(today.getTime() + twoMinutesInMs);
+              // hardCount'u sıfırla, fresh start
+              hardCount = 0;
+            } else {
+              // Hala daha kolay yapması gerekiyor, uzak tarihe at
+              const thirtyMinutesInMs = 30 * 60 * 1000;
+              nextReviewDateObj = new Date(today.getTime() + thirtyMinutesInMs);
+            }
+          } else {
+            // Normal kolay kart - çalışma oturumunun sonuna at
+            const thirtyMinutesInMs = 30 * 60 * 1000;
+            nextReviewDateObj = new Date(today.getTime() + thirtyMinutesInMs);
+          }
           break;
         case 'medium':
-          // Orta kartları kısa süre sonra tekrar göster
-          // Kullanıcı 10 not kartı çalışıyorsa, şimdi 8 kartı kolay olarak işaretlerse
-          // 2 kart kalır - biri orta, biri zor. Bunlar döngüde kalmalı
-          const threeMinutesInMs = 3 * 60 * 1000;
-          nextReviewDateObj = new Date(today.getTime() + threeMinutesInMs);
+          // ORTA zorluk mantığı:
+          // - Her orta yapılışta sayacı artır
+          // - Aynı oturumda hemen tekrar göster
+          const mediumCount = (currentCard as any).mediumCount || 0;
+          (currentCard as any).mediumCount = mediumCount + 1;
+          
+          // Orta kartları hızlıca tekrar göster (2 dakika)
+          const twoMinutesInMs = 2 * 60 * 1000;
+          nextReviewDateObj = new Date(today.getTime() + twoMinutesInMs);
           break;
         case 'hard':
           streak = 0;
           hardCount++;
-          // Zor kartları hemen döngüye al - çalışma oturumu bitmeden
-          // tekrar gösterilmeli
-          const oneMinuteInMs = 1 * 60 * 1000;
-          nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs);
+          
+          // ZOR zorluk mantığı:
+          // - 1-2 kez zor: aynı oturumda tekrar sor
+          // - 3+ kez zor: 2 kolay yapmadan tekrar sorma
+          if (hardCount <= 2) {
+            // İlk 2 zor işaretlemede hemen tekrar göster (1 dakika)
+            const oneMinuteInMs = 1 * 60 * 1000;
+            nextReviewDateObj = new Date(today.getTime() + oneMinuteInMs);
+          } else {
+            // 3+ kez zor: çok ileri tarihe at, 2 kolay yapmadan dönmeyecek
+            const oneWeekInMs = 7 * 24 * 60 * 60 * 1000;
+            nextReviewDateObj = new Date(today.getTime() + oneWeekInMs);
+            // Bu kartları tekrar havuzuna almak için işaretliyoruz
+            (currentCard as any).needsEasyStreak = 2; // 2 kolay yapmadan tekrar sorma
+          }
           break;
         default:
           nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
