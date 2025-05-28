@@ -117,6 +117,11 @@ export default function MyFlashcards() {
   // Kart zorluklarını takip etmek için state'ler
   const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
   
+  // OTURUM ÖZEL TEKRAR SİSTEMİ
+  const [sessionReviewCards, setSessionReviewCards] = useState<FlashcardType[]>([]);
+  const [sessionMode, setSessionMode] = useState(false);
+  const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
+  
   // Real-time updates with polling
   const { forceRefresh } = useWebSocket();
 
@@ -379,6 +384,50 @@ export default function MyFlashcards() {
     setRandomStudyTopic(topic.id);
     setRandomStudyCount(Math.min(10, topicCards.length));
     setIsRandomStudyOpen(true);
+  };
+
+  // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
+  const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
+    // Kart zorluğunu geçmişe ekle
+    setCardDifficultyHistory(prev => ({
+      ...prev,
+      [cardId]: [...(prev[cardId] || []), difficulty]
+    }));
+
+    // Session istatistiklerini güncelle
+    setSessionDifficultyStats(prev => ({
+      easy: prev.easy + (difficulty === 'easy' ? 1 : 0),
+      medium: prev.medium + (difficulty === 'medium' ? 1 : 0),
+      hard: prev.hard + (difficulty === 'hard' ? 1 : 0)
+    }));
+
+    // Zor/orta kartları session review listesine ekle
+    if (difficulty === 'hard' || difficulty === 'medium') {
+      const card = reviewCards.find(c => c.id === cardId);
+      if (card && !sessionReviewCards.find(src => src.id === cardId)) {
+        setSessionReviewCards(prev => [...prev, card]);
+      }
+    }
+  };
+
+  const getSessionReviewCards = (): FlashcardType[] => {
+    // Session sırasında tekrar edilmesi gereken kartları al
+    const reviewable = sessionReviewCards.filter(card => {
+      const history = cardDifficultyHistory[card.id] || [];
+      
+      // 3+ kez zor seçilmişse, 2 kez kolay seçilene kadar tekrar göster
+      const hardCount = history.filter(h => h === 'hard').length;
+      const easyCount = history.filter(h => h === 'easy').length;
+      
+      if (hardCount >= 3) {
+        return easyCount < 2; // 2 kolay yapmadıysa tekrar göster
+      }
+      
+      // 1-2 kez zor veya orta seçilmişse hemen tekrar göster
+      return hardCount > 0 || history.some(h => h === 'medium');
+    });
+
+    return reviewable;
   };
 
 
@@ -1661,9 +1710,18 @@ export default function MyFlashcards() {
                     totalCards: randomFlashcards.length,
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
-                  onNextCard={handleNextRandomCard}
+                  onNextCard={() => {
+                    // Session review kartları varsa onları da ekle
+                    const sessionReviews = getSessionReviewCards();
+                    if (sessionReviews.length > 0 && currentRandomIndex >= randomFlashcards.length - 1) {
+                      // Ana kartlar bittiyse session review kartlarına geç
+                      setRandomFlashcards(prev => [...prev, ...sessionReviews]);
+                      setSessionReviewCards([]); // Temizle
+                    }
+                    handleNextRandomCard();
+                  }}
                   sessionMode={true}
-                  onDifficultySelect={handleFlashcardReview}
+                  onDifficultySelect={handleSessionDifficultySelect}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
