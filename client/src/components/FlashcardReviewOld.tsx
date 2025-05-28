@@ -67,9 +67,16 @@ export default function FlashcardReviewOld({
     }, 50); // Çok hızlı geçiş!
     
     try {
+      console.log(`🔥 FlashcardReviewOld handleReview çağrıldı - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
+      console.log(`🔥 onDifficultySelect fonksiyonu var mı:`, !!onDifficultySelect);
+      
       // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
       if (onDifficultySelect) {
+        console.log(`🔥 onDifficultySelect çağrılıyor...`);
         onDifficultySelect(flashcard.id, difficulty);
+        console.log(`🔥 onDifficultySelect çağrıldı!`);
+      } else {
+        console.log(`🔥 onDifficultySelect fonksiyonu yok!`);
       }
       
       // Arka planda API'ye gönder - kullanıcı beklemez
