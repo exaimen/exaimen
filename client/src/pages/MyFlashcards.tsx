@@ -36,6 +36,7 @@ import {
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReviewOld";
+import FlashcardReviewNew from "@/components/FlashcardReviewNew";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
 
@@ -99,6 +100,12 @@ export default function MyFlashcards() {
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
   const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
   const [shareContent, setShareContent] = useState("");
+
+  // State for review mode (SM2 study)
+  const [isReviewMode, setIsReviewMode] = useState(false);
+  const [reviewCards, setReviewCards] = useState<FlashcardType[]>([]);
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
   
   // Real-time updates with polling
   const { forceRefresh } = useWebSocket();
@@ -1638,6 +1645,40 @@ export default function MyFlashcards() {
         isOpen={isAIFlashcardGeneratorOpen}
         onClose={() => setIsAIFlashcardGeneratorOpen(false)}
       />
+
+      {/* SM2 Review Mode */}
+      {isReviewMode && reviewCards.length > 0 && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          <div className="w-full h-full flex flex-col">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => setIsReviewMode(false)}
+              className="absolute top-2 right-2 text-white z-10 hover:bg-gray-800"
+            >
+              <i className="ri-close-line text-lg"></i>
+            </Button>
+            
+            <div className="flex-1 overflow-hidden">
+              <FlashcardReviewNew
+                flashcards={reviewCards}
+                currentIndex={currentCardIndex}
+                onNext={() => {
+                  if (currentCardIndex < reviewCards.length - 1) {
+                    setCurrentCardIndex(currentCardIndex + 1);
+                    setShowAnswer(false);
+                  } else {
+                    setIsReviewMode(false);
+                  }
+                }}
+                onExit={() => setIsReviewMode(false)}
+                showAnswer={showAnswer}
+                onShowAnswer={() => setShowAnswer(true)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
