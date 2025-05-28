@@ -228,13 +228,13 @@ export default function FlashcardReview({
     >
       <div 
         ref={contentRef} 
-        className="w-full px-4 py-8 flex flex-col items-center"
+        className="w-full px-4 py-8 flex flex-col items-center bg-white dark:bg-gray-900"
         style={{
           transform: `scale(${contentScale})`, 
           transformOrigin: 'center'
         }}
       >
-        <div className="w-full max-w-lg">
+        <div className="w-full max-w-lg bg-white dark:bg-gray-900">
           {!isFlipped ? (
             <div className="w-full flex flex-col items-center">
               {/* Oturum modu başlık ve bilgileri */}
@@ -285,7 +285,7 @@ export default function FlashcardReview({
               {/* Soru içeriği - OTOMATİK FONT BOYUTLANDIRMA İLE */}
               <div className="w-full max-w-lg text-center mt-2 mb-6 flex-grow flex flex-col justify-center">
                 <div 
-                  className="font-medium mb-4"
+                  className="font-medium mb-4 text-black dark:text-white"
                   style={{
                     fontSize: flashcard.question && flashcard.question.length > 100 ? '16px' : '20px',
                     lineHeight: '1.3',
@@ -380,17 +380,17 @@ export default function FlashcardReview({
               {/* Soru ve Cevap içeriği - DAHA YUKARIDA KONUMLANDIRMA */}
               <div className="w-full max-w-lg text-center mt-2 flex-grow flex flex-col justify-center">
                 {/* Soru - gri olarak göster */}
-                <div className="px-4 py-3 bg-gray-800 rounded-md mb-4">
-                  <div className="text-sm text-gray-400 mb-1">Soru:</div>
-                  <div className="text-white">{flashcard.question}</div>
+                <div className="px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-md mb-4">
+                  <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Soru:</div>
+                  <div className="text-black dark:text-white">{flashcard.question}</div>
                 </div>
                 
                 {/* Cevap - SABIT BOYUTLU KONTEYNER İLE */}
                 <div className="mb-4 w-full">
-                  <div className="text-sm text-gray-400 mb-1">Cevap:</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Cevap:</div>
                   <div 
                     ref={answerRef}
-                    className="bg-gray-800 rounded-md p-2 mb-4"
+                    className="bg-gray-100 dark:bg-gray-800 rounded-md p-2 mb-4"
                     style={{
                       border: 'none', 
                       outline: 'none', 
@@ -402,7 +402,7 @@ export default function FlashcardReview({
                     }}
                   >
                     <div 
-                      className="text-white text-left p-1"
+                      className="text-black dark:text-white text-left p-1"
                       style={{ 
                         fontSize: '6px', /* Çok küçük font boyutu */
                         lineHeight: '1.2',
