@@ -357,7 +357,7 @@ export default function FlashcardReview({
             ) : null}
             
             {/* TAMAMEN YENIDEN DÜZENLENMİŞ CEVAP ALANI - OTURUM MODU UYUMLU - BAĞLANTILARI DÜZELTILDI */}
-            <div className="bg-gray-900 p-2 rounded border border-gray-800">
+            <div className="bg-gray-900 p-2 rounded" style={{border: 'none'}}>
               <div className="text-gray-400 text-xs mb-1">Cevap:</div>
               
               {/* OTURUM MODU İÇİN DÜĞMELER - UZUN CEVAPLARDAN ÖNCE GÖSTERİLİR */}
