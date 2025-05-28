@@ -388,6 +388,8 @@ export default function MyFlashcards() {
 
   // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
   const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
+    console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
+    
     // Kart zorluğunu geçmişe ekle
     setCardDifficultyHistory(prev => ({
       ...prev,
@@ -403,11 +405,22 @@ export default function MyFlashcards() {
 
     // Zor/orta kartları session review listesine ekle
     if (difficulty === 'hard' || difficulty === 'medium') {
+      console.log(`⚡ Zor/orta kart tespit edildi: ${difficulty}`);
       const card = randomFlashcards.find(c => c.id === cardId);
+      console.log(`📄 Kart bulundu:`, card ? `Evet (${card.question})` : 'Hayır');
+      console.log(`📊 Mevcut session review liste uzunluğu:`, sessionReviewCards.length);
+      
       if (card && !sessionReviewCards.find(src => src.id === cardId)) {
-        setSessionReviewCards(prev => [...prev, card]);
-        console.log(`Kart ${cardId} session review listesine eklendi (${difficulty})`);
+        setSessionReviewCards(prev => {
+          const newList = [...prev, card];
+          console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
+          return newList;
+        });
+      } else {
+        console.log(`❌ Kart eklenemedi - Kart: ${!!card}, Zaten var: ${!!sessionReviewCards.find(src => src.id === cardId)}`);
       }
+    } else {
+      console.log(`💚 Kolay kart: ${difficulty} - Session listesine eklenmedi`);
     }
   };
 
