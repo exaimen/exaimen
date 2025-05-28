@@ -773,12 +773,7 @@ export default function MyFlashcards() {
             }
           }
         }}>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          <TabsList className="w-full sm:w-auto">
-            <TabsTrigger value="notes" className="flex-1 sm:flex-auto">Notlarım</TabsTrigger>
-            <TabsTrigger value="practice" className="flex-1 sm:flex-auto">Çalışma</TabsTrigger>
-          </TabsList>
-        </div>
+        {/* Tab navigation removed - everything is now unified under notes */}
         
         <TabsContent value="notes" className="space-y-4">
           {/* Breadcrumb navigation - Tekrarsız ve iyileştirilmiş */}
