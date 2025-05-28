@@ -947,14 +947,13 @@ export default function MyFlashcards() {
                       <Button 
                         size="sm"
                         variant="outline"
-                        className="mt-3 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-4 py-2 text-sm h-8 justify-start"
+                        className="mt-3 w-full bg-green-50 hover:bg-green-100 text-green-700 border-green-200 px-4 py-2 text-sm h-8 justify-center"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleStartStudyForTopic(topic);
                         }}
                         disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
                       >
-                        <i className="ri-book-open-line mr-2"></i>
                         Bu Konudan Çalış
                       </Button>
                     </div>
@@ -1020,14 +1019,13 @@ export default function MyFlashcards() {
                     <Button 
                       size="sm"
                       variant="outline"
-                      className="mt-3 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-4 py-2 text-sm h-8 justify-start"
+                      className="mt-3 w-full bg-green-50 hover:bg-green-100 text-green-700 border-green-200 px-4 py-2 text-sm h-8 justify-center"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleStartStudyForTopic(topic);
                       }}
                       disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
                     >
-                      <i className="ri-book-open-line mr-2"></i>
                       Bu Konudan Çalış
                     </Button>
                   </div>
