@@ -888,19 +888,24 @@ export default function MyFlashcards() {
                         className="absolute top-2 right-2 flex gap-1"
                       >
                         {/* Üç nokta menü */}
-                        <DropdownMenu>
+                        <DropdownMenu modal={false}>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-gray-500 hover:text-gray-700"
+                              className="h-8 w-8 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                               onClick={(e) => e.stopPropagation()}
                               title="Daha fazla seçenek"
                             >
                               <i className="ri-more-2-line"></i>
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
+                          <DropdownMenuContent 
+                            align="end" 
+                            side="bottom"
+                            sideOffset={5}
+                            onCloseAutoFocus={(e) => e.preventDefault()}
+                          >
                             <DropdownMenuItem 
                               onClick={(e) => {
                                 e.stopPropagation();
