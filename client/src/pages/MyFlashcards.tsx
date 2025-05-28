@@ -411,6 +411,15 @@ export default function MyFlashcards() {
               if (!prevRandom.find(rf => rf.id === cardId)) {
                 const updatedRandom = [...prevRandom, card];
                 console.log(`🔥 Kart ${cardId} random flashcards listesine de eklendi! Yeni uzunluk: ${updatedRandom.length}`);
+                
+                // Eğer sadece 1 kart varsa ve o da zor seçildiyse, index'i sıfırla ki tekrar gösterilsin
+                if (prevRandom.length === 1) {
+                  console.log(`🎯 Tek kart vardı ve zor seçildi, index sıfırlanıyor...`);
+                  setTimeout(() => {
+                    setCurrentRandomIndex(0);
+                  }, 100);
+                }
+                
                 return updatedRandom;
               }
               return prevRandom;
