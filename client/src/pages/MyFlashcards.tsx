@@ -107,6 +107,9 @@ export default function MyFlashcards() {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   
+  // Kart zorluklarını takip etmek için state'ler
+  const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
+  
   // Real-time updates with polling
   const { forceRefresh } = useWebSocket();
 
@@ -341,6 +344,8 @@ export default function MyFlashcards() {
     setShowAnswer(false);
     setIsReviewMode(true);
   };
+
+
   
   // Edit flashcard
   const handleEditCard = (flashcard: FlashcardType) => {
@@ -437,8 +442,6 @@ export default function MyFlashcards() {
     }
   };
   
-  // Kart zorluklarını takip etmek için state'ler
-  const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
   const [completedCards, setCompletedCards] = useState<number[]>([]);
   
   // Kart değerlendirme geçmişini güncelle
@@ -871,26 +874,27 @@ export default function MyFlashcards() {
                         >
                           <i className="ri-folder-fill text-white text-xl"></i>
                         </div>
-                        <div>
+                        <div className="flex-1">
                           <h3 className="font-medium text-gray-900">{topic.name}</h3>
                           <p className="text-sm text-gray-500">
                             {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                           </p>
+                          
+                          {/* Çalış butonu - konu adının altında */}
+                          <Button 
+                            size="sm"
+                            variant="outline"
+                            className="mt-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-7"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStartStudyForTopic(topic);
+                            }}
+                            disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                          >
+                            <i className="ri-book-open-line mr-1"></i>
+                            Bu Konudan Çalış
+                          </Button>
                         </div>
-                        
-                        {/* Çalış butonu */}
-                        <Button 
-                          size="sm"
-                          className="ml-auto bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 text-xs"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStartStudyForTopic(topic);
-                          }}
-                          disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
-                        >
-                          <i className="ri-book-open-line mr-1"></i>
-                          Çalış
-                        </Button>
                       </div>
                     </div>
                 ))}
@@ -943,26 +947,27 @@ export default function MyFlashcards() {
                       >
                         <i className="ri-folder-fill text-white text-xl"></i>
                       </div>
-                      <div>
+                      <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
                           {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
+                        
+                        {/* Çalış butonu - konu adının altında */}
+                        <Button 
+                          size="sm"
+                          variant="outline"
+                          className="mt-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-7"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleStartStudyForTopic(topic);
+                          }}
+                          disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                        >
+                          <i className="ri-book-open-line mr-1"></i>
+                          Bu Konudan Çalış
+                        </Button>
                       </div>
-                      
-                      {/* Çalış butonu */}
-                      <Button 
-                        size="sm"
-                        className="ml-auto bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 text-xs"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartStudyForTopic(topic);
-                        }}
-                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
-                      >
-                        <i className="ri-book-open-line mr-1"></i>
-                        Çalış
-                      </Button>
                     </div>
                   </div>
                 ))}
@@ -1660,10 +1665,14 @@ export default function MyFlashcards() {
             </Button>
             
             <div className="flex-1 overflow-hidden">
-              <FlashcardReviewNew
-                flashcards={reviewCards}
-                currentIndex={currentCardIndex}
-                onNext={() => {
+              <FlashcardReview
+                flashcard={{
+                  ...reviewCards[currentCardIndex],
+                  currentIndex: currentCardIndex,
+                  totalCards: reviewCards.length,
+                  topicName: topics.find(t => t.id === reviewCards[currentCardIndex].topicId)?.name || "Konu"
+                }}
+                onNextCard={() => {
                   if (currentCardIndex < reviewCards.length - 1) {
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
@@ -1671,9 +1680,9 @@ export default function MyFlashcards() {
                     setIsReviewMode(false);
                   }
                 }}
-                onExit={() => setIsReviewMode(false)}
-                showAnswer={showAnswer}
-                onShowAnswer={() => setShowAnswer(true)}
+                sessionMode={true}
+                onDifficultySelect={handleFlashcardReview}
+                difficultyHistory={cardDifficultyHistory}
               />
             </div>
           </div>
