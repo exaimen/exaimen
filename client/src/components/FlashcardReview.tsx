@@ -213,8 +213,8 @@ export default function FlashcardReview({
                         maxHeight: '120px', 
                         overflow: 'auto',
                         padding: '6px',
-                        backgroundColor: 'rgba(0, 0, 0, 0.1)',
-                        borderRadius: '4px'
+                        backgroundColor: 'transparent',
+                        borderRadius: '0px'
                       }}
                     >
                       <div 
