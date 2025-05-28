@@ -240,7 +240,7 @@ export default function FlashcardReview({
               {/* Oturum modu başlık ve bilgileri */}
               <div className="w-full max-w-lg mb-2">
                 <div className="flex justify-between items-center mb-1">
-                  <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
+                  <h3 className="text-sm font-medium text-black dark:text-white">SM2 Tekrar Çalışması</h3>
                   <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
                 <div className="flex items-center text-xs mb-1 text-gray-400">
@@ -335,7 +335,7 @@ export default function FlashcardReview({
               {/* Oturum modu başlık ve bilgileri */}
               <div className="w-full max-w-lg mb-2">
                 <div className="flex justify-between items-center mb-1">
-                  <h3 className="text-sm font-medium text-white">SM2 Tekrar Çalışması</h3>
+                  <h3 className="text-sm font-medium text-black dark:text-white">SM2 Tekrar Çalışması</h3>
                   <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
                 <div className="flex items-center text-xs mb-1 text-gray-400">
@@ -436,7 +436,7 @@ export default function FlashcardReview({
               
               {/* Zorluk değerlendirme düğmeleri - responsive tasarım */}
               <div className="pb-6 w-full max-w-lg">
-                <div className="text-center mb-2 text-white text-sm">
+                <div className="text-center mb-2 text-black dark:text-white text-sm">
                   Bu kartı ne kadar iyi biliyorsunuz?
                 </div>
                 <div className="grid grid-cols-3 gap-3">
@@ -444,21 +444,21 @@ export default function FlashcardReview({
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
                     variant="destructive"
-                    className="bg-red-600 hover:bg-red-700 w-full"
+                    className="bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 text-white w-full"
                   >
                     Zor
                   </Button>
                   <Button
                     onClick={() => handleReview("medium")}
                     disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white w-full"
+                    className="bg-yellow-600 hover:bg-yellow-700 dark:bg-yellow-600 dark:hover:bg-yellow-700 text-white w-full"
                   >
                     Orta
                   </Button>
                   <Button
                     onClick={() => handleReview("easy")}
                     disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 text-white w-full"
+                    className="bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 text-white w-full"
                   >
                     Kolay
                   </Button>
