@@ -33,6 +33,12 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReviewOld";
@@ -343,6 +349,35 @@ export default function MyFlashcards() {
     setCurrentCardIndex(0);
     setShowAnswer(false);
     setIsReviewMode(true);
+  };
+
+  // Handle random study from topic (with card count selection)
+  const handleRandomStudyFromTopic = (topic: Topic) => {
+    // Get all cards from this topic and its subtopics
+    const topicCards = allFlashcards.filter(card => {
+      // Direct cards
+      if (card.topicId === topic.id) return true;
+      
+      // Cards from subtopics
+      const isInSubtopic = (topicId: number): boolean => {
+        const childTopics = topics.filter(t => t.parentId === topicId);
+        return childTopics.some(child => 
+          card.topicId === child.id || isInSubtopic(child.id)
+        );
+      };
+      
+      return isInSubtopic(topic.id);
+    });
+
+    if (topicCards.length === 0) {
+      alert("Bu konuda çalışmak için kart bulunamadı!");
+      return;
+    }
+
+    // Set topic for random study and open selection dialog
+    setRandomStudyTopic(topic.id);
+    setRandomStudyCount(Math.min(10, topicCards.length));
+    setIsRandomStudyOpen(true);
   };
 
 
@@ -850,8 +885,34 @@ export default function MyFlashcards() {
                       className="group relative bg-white w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                     >
                       <div 
-                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1"
                       >
+                        {/* Üç nokta menü */}
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-gray-500 hover:text-gray-700"
+                              onClick={(e) => e.stopPropagation()}
+                              title="Daha fazla seçenek"
+                            >
+                              <i className="ri-more-2-line"></i>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRandomStudyFromTopic(topic);
+                              }}
+                            >
+                              <i className="ri-shuffle-line mr-2"></i>
+                              Random Çalışma
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        
                         <Button
                           variant="ghost"
                           size="icon"
@@ -1650,6 +1711,110 @@ export default function MyFlashcards() {
         isOpen={isAIFlashcardGeneratorOpen}
         onClose={() => setIsAIFlashcardGeneratorOpen(false)}
       />
+
+      {/* Random Çalışma Sayı Seçimi */}
+      <Dialog open={isRandomStudyOpen} onOpenChange={setIsRandomStudyOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Random Çalışma</DialogTitle>
+            <DialogDescription>
+              {randomStudyTopic && (() => {
+                const topic = topics.find(t => t.id === randomStudyTopic);
+                const totalCards = allFlashcards.filter(card => {
+                  if (card.topicId === randomStudyTopic) return true;
+                  const isInSubtopic = (topicId: number): boolean => {
+                    const childTopics = topics.filter(t => t.parentId === topicId);
+                    return childTopics.some(child => 
+                      card.topicId === child.id || isInSubtopic(child.id)
+                    );
+                  };
+                  return isInSubtopic(randomStudyTopic);
+                }).length;
+                
+                return `${topic?.name} konusundan kaç kart çalışmak istiyorsun? (Toplam: ${totalCards} kart)`;
+              })()}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Kart Sayısı</label>
+              <Select value={randomStudyCount.toString()} onValueChange={(value) => setRandomStudyCount(parseInt(value))}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {randomStudyTopic && (() => {
+                    const totalCards = allFlashcards.filter(card => {
+                      if (card.topicId === randomStudyTopic) return true;
+                      const isInSubtopic = (topicId: number): boolean => {
+                        const childTopics = topics.filter(t => t.parentId === topicId);
+                        return childTopics.some(child => 
+                          card.topicId === child.id || isInSubtopic(child.id)
+                        );
+                      };
+                      return isInSubtopic(randomStudyTopic);
+                    }).length;
+                    
+                    const options = [];
+                    for (let i = 5; i <= Math.min(totalCards, 50); i += 5) {
+                      options.push(
+                        <SelectItem key={i} value={i.toString()}>
+                          {i} kart
+                        </SelectItem>
+                      );
+                    }
+                    if (totalCards > 0 && !options.find(opt => opt.key === totalCards)) {
+                      options.push(
+                        <SelectItem key={totalCards} value={totalCards.toString()}>
+                          Tümü ({totalCards} kart)
+                        </SelectItem>
+                      );
+                    }
+                    return options;
+                  })()}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsRandomStudyOpen(false)}>
+              İptal
+            </Button>
+            <Button 
+              onClick={() => {
+                if (randomStudyTopic) {
+                  // Get all cards from topic and subtopics
+                  const topicCards = allFlashcards.filter(card => {
+                    if (card.topicId === randomStudyTopic) return true;
+                    const isInSubtopic = (topicId: number): boolean => {
+                      const childTopics = topics.filter(t => t.parentId === topicId);
+                      return childTopics.some(child => 
+                        card.topicId === child.id || isInSubtopic(child.id)
+                      );
+                    };
+                    return isInSubtopic(randomStudyTopic);
+                  });
+                  
+                  // Shuffle and take the selected count
+                  const shuffledCards = [...topicCards].sort(() => Math.random() - 0.5);
+                  const selectedCards = shuffledCards.slice(0, randomStudyCount);
+                  
+                  // Start review with selected cards
+                  setReviewCards(selectedCards);
+                  setCurrentCardIndex(0);
+                  setShowAnswer(false);
+                  setIsReviewMode(true);
+                  setIsRandomStudyOpen(false);
+                }
+              }}
+            >
+              Çalışmaya Başla
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* SM2 Review Mode */}
       {isReviewMode && reviewCards.length > 0 && (
