@@ -402,12 +402,20 @@ export default function MyFlashcards() {
       // Zor/orta kartları session review listesine ekle
       if (difficulty === 'hard' || difficulty === 'medium') {
         setSessionReviewCards(prev => {
+          // Kart zaten session listesinde var mı?
           if (!prev.find(src => src.id === cardId)) {
             const newList = [...prev, card];
             console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
             
             // ZOR/ORTA KART SEÇİLDİ - HEMEN TEKRAR GÖSTER
             console.log(`🎯 Zor/orta kart seçildi - Index tekrar aynı karta dönecek`);
+            
+            // Kartı completed listesinden çıkar
+            setCompletedCards(prev => {
+              const filtered = prev.filter(id => id !== cardId);
+              console.log(`🔥 Kart ${cardId} completed listesinden çıkarıldı`);
+              return filtered;
+            });
             
             // Index'i bir önceki karta çek ki aynı kart tekrar gösterilsin
             setTimeout(() => {
