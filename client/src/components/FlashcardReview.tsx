@@ -393,7 +393,7 @@ export default function FlashcardReview({
               {/* SABİT KONTEYNER - TÜM KARTLAR İÇİN - YENİDEN YAPILANDI, HEP SABIT YÜKSEKLİK */}
               {flashcard.answer ? (
                 <div 
-                  className="prose prose-invert prose-sm max-w-none"
+                  className="max-w-none"
                   ref={containerRef}
                   style={{
                     height: '120px', // Sabit yükseklik - her durumda
