@@ -412,23 +412,11 @@ export default function MyFlashcards() {
   };
 
   const getSessionReviewCards = (): FlashcardType[] => {
-    // Session sırasında tekrar edilmesi gereken kartları al
-    const reviewable = sessionReviewCards.filter(card => {
-      const history = cardDifficultyHistory[card.id] || [];
-      
-      // 3+ kez zor seçilmişse, 2 kez kolay seçilene kadar tekrar göster
-      const hardCount = history.filter(h => h === 'hard').length;
-      const easyCount = history.filter(h => h === 'easy').length;
-      
-      if (hardCount >= 3) {
-        return easyCount < 2; // 2 kolay yapmadıysa tekrar göster
-      }
-      
-      // 1-2 kez zor veya orta seçilmişse hemen tekrar göster
-      return hardCount > 0 || history.some(h => h === 'medium');
-    });
-
-    return reviewable;
+    // BASIT YAKLAŞIM: Session review listesindeki tüm kartları döndür
+    console.log('getSessionReviewCards çağrıldı, mevcut kartlar:', sessionReviewCards.length);
+    console.log('Session review kartları:', sessionReviewCards.map(c => `${c.id}: ${c.question}`));
+    
+    return sessionReviewCards;
   };
 
 
