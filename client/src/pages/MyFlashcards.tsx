@@ -694,11 +694,12 @@ export default function MyFlashcards() {
             
             if (practiceParentTopicStack.length > 0) {
               resetParentStack();
-              // practiceParentTopicStack'i tam olarak parentTopicStack'e aktar
-              practiceParentTopicStack.forEach(topicId => {
+              // practiceParentTopicStack'i tekrarları kaldırarak parentTopicStack'e aktar
+              const uniqueStack = [...new Set(practiceParentTopicStack)];
+              uniqueStack.forEach(topicId => {
                 addToParentStack(topicId);
               });
-              console.log("Notlar sekmesine geri yüklenen stack:", practiceParentTopicStack);
+              console.log("Notlar sekmesine geri yüklenen stack (tekrarsız):", uniqueStack);
             }
           }
         }}>
