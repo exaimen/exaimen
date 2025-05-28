@@ -7,6 +7,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
+import { useTheme } from "@/context/ThemeContext";
 import ReactMarkdown from 'react-markdown';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import 'react-lazy-load-image-component/src/effects/blur.css';
@@ -43,6 +44,7 @@ export default function FlashcardReview({
   const answerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
+  const { theme } = useTheme();
   
   // Zorluk istatistiklerini almaya gerek yok - artık yerel state'ten hesaplanıyor
   const { refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
@@ -224,17 +226,17 @@ export default function FlashcardReview({
   return (
     <div 
       ref={cardRef} 
-      className={`perspective-1000 w-full h-auto flex flex-col items-center bg-white dark:bg-black min-h-screen ${isFlipped ? 'card-flip' : ''}`}
+      className={`perspective-1000 w-full h-auto flex flex-col items-center ${theme === 'dark' ? 'bg-black' : 'bg-white'} min-h-screen ${isFlipped ? 'card-flip' : ''}`}
     >
       <div 
         ref={contentRef} 
-        className="w-full px-4 py-8 flex flex-col items-center bg-white dark:bg-black min-h-screen"
+        className={`w-full px-4 py-8 flex flex-col items-center ${theme === 'dark' ? 'bg-black' : 'bg-white'} min-h-screen`}
         style={{
           transform: `scale(${contentScale})`, 
           transformOrigin: 'center'
         }}
       >
-        <div className="w-full max-w-lg bg-white dark:bg-black min-h-screen">
+        <div className={`w-full max-w-lg ${theme === 'dark' ? 'bg-black' : 'bg-white'} min-h-screen`}>
           {!isFlipped ? (
             <div className="w-full flex flex-col items-center">
               {/* Oturum modu başlık ve bilgileri */}
