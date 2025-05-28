@@ -32,18 +32,18 @@
     box-shadow: none !important;
   }
   
-  /* Flashcard cevap alanındaki tüm div çerçevelerini şeffaf yap */
-  .max-w-none div {
+  /* SADECE SM2 çalışma modundaki cevap alanı çerçevelerini şeffaf yap */
+  .max-w-none div[style*="height: 120px"] {
     border: 1px solid transparent !important;
     outline: none !important;
     box-shadow: none !important;
     background: transparent !important;
   }
   
-  /* Tüm div elementlerinin çerçevelerini şeffaf yap */
-  div {
-    border-color: transparent !important;
-    outline-color: transparent !important;
+  .max-w-none div[style*="height: 120px"] div {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
 }
 
