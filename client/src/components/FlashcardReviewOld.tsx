@@ -73,8 +73,11 @@ export default function FlashcardReviewOld({
       // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
       if (onDifficultySelect) {
         console.log(`🔥 onDifficultySelect çağrılıyor...`);
-        onDifficultySelect(flashcard.id, difficulty);
-        console.log(`🔥 onDifficultySelect çağrıldı!`);
+        // React state sorununu önlemek için setTimeout ile çağır
+        setTimeout(() => {
+          onDifficultySelect(flashcard.id, difficulty);
+          console.log(`🔥 onDifficultySelect çağrıldı!`);
+        }, 10);
       } else {
         console.log(`🔥 onDifficultySelect fonksiyonu yok!`);
       }
