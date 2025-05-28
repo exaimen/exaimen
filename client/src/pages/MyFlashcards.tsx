@@ -947,12 +947,23 @@ export default function MyFlashcards() {
                       <Button 
                         size="sm"
                         variant="outline"
-                        className="mt-3 w-full bg-green-50 hover:bg-green-100 text-green-700 border-green-200 px-4 py-2 text-sm h-8 justify-center"
+                        className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                        style={{
+                          backgroundColor: `${topic.color}20`,
+                          borderColor: `${topic.color}40`,
+                          color: topic.color,
+                        }}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleStartStudyForTopic(topic);
                         }}
                         disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = `${topic.color}30`;
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = `${topic.color}20`;
+                        }}
                       >
                         Bu Konudan Çalış
                       </Button>
@@ -1019,12 +1030,23 @@ export default function MyFlashcards() {
                     <Button 
                       size="sm"
                       variant="outline"
-                      className="mt-3 w-full bg-green-50 hover:bg-green-100 text-green-700 border-green-200 px-4 py-2 text-sm h-8 justify-center"
+                      className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                      style={{
+                        backgroundColor: `${topic.color}20`,
+                        borderColor: `${topic.color}40`,
+                        color: topic.color,
+                      }}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleStartStudyForTopic(topic);
                       }}
                       disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = `${topic.color}30`;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = `${topic.color}20`;
+                      }}
                     >
                       Bu Konudan Çalış
                     </Button>
