@@ -386,7 +386,38 @@ export default function MyFlashcards() {
     setIsRandomStudyOpen(true);
   };
 
-  // GLOBAL EVENT LİSTENER - Session review kartlarını dinle
+  // BASİT ÇÖZÜM - Repeat card event listener
+  useEffect(() => {
+    const handleRepeatCard = (event: CustomEvent) => {
+      const { card, difficulty } = event.detail;
+      console.log(`🎯 BASİT ÇÖZÜM - Zor kart listenin sonuna ekleniyor: ${card.id}`);
+      
+      // Kartı completed listesinden çıkar
+      setCompletedCards(prev => {
+        const filtered = prev.filter(id => id !== card.id);
+        console.log(`🔥 Kart ${card.id} completed listesinden çıkarıldı`);
+        return filtered;
+      });
+      
+      // Kartı listenin sonuna ekle
+      setRandomFlashcards(prev => {
+        // Kart zaten listede var mı?
+        if (!prev.find(c => c.id === card.id)) {
+          const newList = [...prev, card];
+          console.log(`✅ Kart ${card.id} listenin sonuna eklendi! Yeni uzunluk: ${newList.length}`);
+          return newList;
+        } else {
+          console.log(`⚠️ Kart ${card.id} zaten listede var`);
+          return prev;
+        }
+      });
+    };
+
+    window.addEventListener('repeat-card', handleRepeatCard as EventListener);
+    return () => window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
+  }, []);
+
+  // ESKI GLOBAL EVENT LİSTENER - Session review kartlarını dinle
   useEffect(() => {
     const handleSessionReviewCard = (event: CustomEvent) => {
       const { cardId, card, difficulty } = event.detail;

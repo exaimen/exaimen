@@ -80,18 +80,23 @@ export default function FlashcardReviewOld({
         }, 10);
       }
       
-      // ZOR/ORTA KARTLAR İÇİN GLOBAL EVENT GÖNDER
+      // ZOR/ORTA KARTLAR İÇİN BASİT ÇÖZÜM - KARTLARI LİSTENİN SONUNA EKLE
       if (difficulty === 'hard' || difficulty === 'medium') {
-        console.log(`🌍 GLOBAL EVENT GÖNDERİLİYOR - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
-        window.dispatchEvent(new CustomEvent('flashcard-reviewed', {
-          detail: { 
-            cardId: flashcard.id, 
-            card: flashcard,
-            difficulty: difficulty 
-          }
-        }));
-      } else {
-        console.log(`🔥 onDifficultySelect fonksiyonu yok!`);
+        console.log(`🎯 ZOR KART SEÇİLDİ - LİSTEYE EKLENİYOR: ${flashcard.id}`);
+        
+        // Parent component'e bildir - listede tekrar göster
+        if (onDifficultySelect) {
+          // Kartı "tamamlanmamış" olarak işaretle ve listenin sonuna ekle
+          setTimeout(() => {
+            // React state güncellemesini geciktir
+            window.dispatchEvent(new CustomEvent('repeat-card', {
+              detail: { 
+                card: flashcard,
+                difficulty: difficulty 
+              }
+            }));
+          }, 50);
+        }
       }
       
       // Arka planda API'ye gönder - kullanıcı beklemez
