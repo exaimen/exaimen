@@ -885,7 +885,7 @@ export default function MyFlashcards() {
                       className="group relative bg-white w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                     >
                       <div 
-                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1"
+                        className="absolute top-2 right-2 flex gap-1"
                       >
                         {/* Üç nokta menü */}
                         <DropdownMenu>
@@ -947,14 +947,14 @@ export default function MyFlashcards() {
                       <Button 
                         size="sm"
                         variant="outline"
-                        className="mt-2 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-6 justify-start"
+                        className="mt-3 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-4 py-2 text-sm h-8 justify-start"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleStartStudyForTopic(topic);
                         }}
                         disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
                       >
-                        <i className="ri-book-open-line mr-1"></i>
+                        <i className="ri-book-open-line mr-2"></i>
                         Bu Konudan Çalış
                       </Button>
                     </div>
@@ -1020,14 +1020,14 @@ export default function MyFlashcards() {
                     <Button 
                       size="sm"
                       variant="outline"
-                      className="mt-2 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-3 py-1 text-xs h-6 justify-start"
+                      className="mt-3 w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 px-4 py-2 text-sm h-8 justify-start"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleStartStudyForTopic(topic);
                       }}
                       disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
                     >
-                      <i className="ri-book-open-line mr-1"></i>
+                      <i className="ri-book-open-line mr-2"></i>
                       Bu Konudan Çalış
                     </Button>
                   </div>
