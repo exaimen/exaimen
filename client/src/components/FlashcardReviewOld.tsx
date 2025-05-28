@@ -148,7 +148,7 @@ export default function FlashcardReviewOld({
         {onClose && (
           <button 
             onClick={onClose} 
-            className={`absolute right-0 top-0 p-2 ${theme === 'dark' ? 'text-white' : 'text-black'}`}
+            className="absolute right-0 top-0 p-2 text-white"
             aria-label="Kapat"
           >
             <X size={24} />
@@ -156,32 +156,32 @@ export default function FlashcardReviewOld({
         )}
         
         {/* Kart başlığı - Daha compakt ve küçük */}
-        <div className={`flex justify-between items-start px-4 pt-4 pb-2 bg-gradient-to-b ${theme === 'dark' ? 'from-black/70' : 'from-white/70'} to-transparent absolute top-0 left-0 right-0 z-10`}>
+        <div className="flex justify-between items-start px-4 pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
           <div>
-            <h2 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-lg md:text-lg text-sm font-semibold`}>SM2 Tekrar Çalışması</h2>
-            <div className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} text-xs`}>
+            <h2 className="text-white text-lg font-semibold">SM2 Tekrar Çalışması</h2>
+            <div className="text-gray-400 text-xs">
               Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1} • {flashcard.topicName || "Konu"}
             </div>
           </div>
           
-          {/* Kart bilgileri - mobile responsive */}
-          <div className="flex space-x-1 md:space-x-2 items-center">
-            <div className={`${theme === 'dark' ? 'bg-[#1e293b]' : 'bg-gray-200'} text-center px-1 md:px-2 py-1 rounded-sm text-xs`}>
-              <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>No: </span>
-              <span className={`${theme === 'dark' ? 'text-white' : 'text-black'}`}>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}</span>
+          {/* Kart bilgileri - yan yana daha küçük */}
+          <div className="flex space-x-2 items-center">
+            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+              <span className="text-gray-400">No: </span>
+              <span className="text-white">{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}</span>
             </div>
             
-            <div className={`${theme === 'dark' ? 'bg-[#1e293b]' : 'bg-gray-200'} text-center px-1 md:px-2 py-1 rounded-sm text-xs`}>
-              <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Zorluk: </span>
+            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+              <span className="text-gray-400">Zorluk: </span>
               {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
               {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
               {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
               {flashcard.difficulty === 'new' && (<span className="text-blue-400">Yeni</span>)}
             </div>
             
-            <div className={`${theme === 'dark' ? 'bg-[#1e293b]' : 'bg-gray-200'} text-center px-1 md:px-2 py-1 rounded-sm text-xs`}>
-              <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Tekrar: </span>
-              <span className={`${theme === 'dark' ? 'text-white' : 'text-black'}`}>{flashcard.reviewCount || 0}</span>
+            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+              <span className="text-gray-400">Tekrar: </span>
+              <span className="text-white">{flashcard.reviewCount || 0}</span>
             </div>
             
             <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-sm">Oturum</span>
@@ -257,19 +257,19 @@ export default function FlashcardReviewOld({
                   </div>
                 ) : (
                   <div className="flex items-center justify-center w-full py-10">
-                    <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-2xl md:text-4xl lg:text-5xl px-4 md:px-6 text-center leading-relaxed`}>
+                    <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-4xl md:text-5xl px-6 text-center`}>
                       {flashcard.question || "Soru içeriği"}
                     </h3>
                   </div>
                 )}
               </div>
               
-              {/* Cevabı göster butonu - mobile responsive */}
-              <div className={`w-full flex justify-center py-4 md:py-6 bg-gradient-to-t ${theme === 'dark' ? 'from-black' : 'from-white'} to-transparent`}>
+              {/* Cevabı göster butonu - alt kısımda sabitlenmiş */}
+              <div className="w-full flex justify-center py-6 bg-gradient-to-t from-black to-transparent">
                 <Button 
                   onClick={handleFlip}
                   variant="outline" 
-                  className={`w-full max-w-sm md:max-w-md mx-4 ${theme === 'dark' ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-black border-gray-400'} py-3 md:py-4 text-lg md:text-xl shadow-lg`}
+                  className="w-full max-w-md mx-4 bg-gray-700 hover:bg-gray-600 py-4 text-xl shadow-lg"
                 >
                   Cevabı Göster
                 </Button>
@@ -338,27 +338,27 @@ export default function FlashcardReviewOld({
                 )}
               </div>
               
-              {/* Zorluk değerlendirme butonları - mobile responsive */}
-              <div className={`w-full flex justify-center pb-4 md:pb-6 pt-3 md:pt-4 bg-gradient-to-t ${theme === 'dark' ? 'from-black' : 'from-white'} to-transparent`}>
-                <div className="flex space-x-2 md:space-x-4 max-w-sm md:max-w-md w-full mx-4 justify-between">
+              {/* Zorluk değerlendirme düğmeleri - alt kısımda sabitlenmiş */}
+              <div className="w-full flex justify-center pb-6 pt-4 bg-gradient-to-t from-black to-transparent">
+                <div className="flex space-x-4 md:space-x-8 max-w-md w-full mx-4 justify-between">
                   <Button
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
-                    className="bg-red-600 hover:bg-red-700 text-white flex-1 py-3 md:py-4 text-sm md:text-lg shadow-lg"
+                    className="bg-red-600 hover:bg-red-700 text-white flex-1 py-4 text-lg shadow-lg"
                   >
                     Zor
                   </Button>
                   <Button
                     onClick={() => handleReview("medium")}
                     disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white flex-1 py-3 md:py-4 text-sm md:text-lg shadow-lg"
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white flex-1 py-4 text-lg shadow-lg"
                   >
                     Orta
                   </Button>
                   <Button
                     onClick={() => handleReview("easy")}
                     disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 text-white flex-1 py-3 md:py-4 text-sm md:text-lg shadow-lg"
+                    className="bg-green-600 hover:bg-green-700 text-white flex-1 py-4 text-lg shadow-lg"
                   >
                     Kolay
                   </Button>
