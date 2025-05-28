@@ -789,7 +789,6 @@ export default function MyFlashcards() {
               className="h-8 px-2 text-gray-500 hover:text-gray-900"
               onClick={handleNavigateHome}
             >
-              <i className="ri-home-line mr-1"></i>
               Ana Sayfa
             </Button>
             
