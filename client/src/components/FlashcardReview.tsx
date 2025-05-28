@@ -400,7 +400,7 @@ export default function FlashcardReview({
                     maxHeight: '120px',
                     display: 'block',
                     border: 'none', // Çerçeve gizlendi
-                    backgroundColor: 'rgba(0, 0, 0, 0.15)', // Biraz daha belirgin arka plan
+                    backgroundColor: 'transparent', // Şeffaf arka plan
                     borderRadius: '4px',
                     marginBottom: '20px', // Butonlardan uzaklaştırmak için daha fazla boşluk
                     overflow: 'auto', // Kaydırma çubuğu ekle
