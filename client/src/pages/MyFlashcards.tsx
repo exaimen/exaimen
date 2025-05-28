@@ -392,12 +392,9 @@ export default function MyFlashcards() {
       const { card, difficulty } = event.detail;
       console.log(`🎯 BASİT ÇÖZÜM - Zor kart listenin sonuna ekleniyor: ${card.id}`);
       
-      // Kartı completed listesinden çıkar
-      setCompletedCards(prev => {
-        const filtered = prev.filter(id => id !== card.id);
-        console.log(`🔥 Kart ${card.id} completed listesinden çıkarıldı`);
-        return filtered;
-      });
+      // TÜM COMPLETED KARTLARI TEMİZLE - Kullanıcı baştan başlasın
+      setCompletedCards([]);
+      console.log(`🔥 TÜM completed kartlar temizlendi - Kullanıcı baştan başlayacak`);
       
       // Kartı listenin sonuna ekle
       setRandomFlashcards(prev => {
@@ -411,6 +408,10 @@ export default function MyFlashcards() {
           return prev;
         }
       });
+      
+      // Index'i başa çek ki kullanıcı baştan başlasın
+      setCurrentRandomIndex(0);
+      console.log(`🔄 Index başa alındı - Kullanıcı baştan başlayacak`);
     };
 
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
