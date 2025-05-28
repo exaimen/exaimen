@@ -203,7 +203,7 @@ export default function FlashcardReview({
                 </div>
                 
                 {/* Cevap - sınırlı yükseklikte scrollable */}
-                <div className="bg-gray-900 p-2 rounded border border-gray-800 mb-4">
+                <div className="bg-gray-900 p-2 rounded border border-transparent mb-4">
                   <div className="text-gray-400 text-xs mb-1">Cevap:</div>
                   {flashcard.answer ? (
                     <div 
