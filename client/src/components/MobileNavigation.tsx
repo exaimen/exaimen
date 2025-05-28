@@ -29,13 +29,13 @@ export default function MobileNavigation() {
   };
 
   return (
-    <div className="md:hidden bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-10">
+    <div className="md:hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 fixed bottom-0 left-0 right-0 z-10">
       <nav className="flex justify-between">
         <button 
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
             selectedTab === "my-flashcards"
               ? "text-primary border-t-2 border-primary"
-              : "text-gray-500 hover:text-gray-900"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
           }`}
           onClick={navigateToFlashcards}
         >
@@ -46,7 +46,7 @@ export default function MobileNavigation() {
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
             selectedTab === "explore"
               ? "text-primary border-t-2 border-primary"
-              : "text-gray-500 hover:text-gray-900"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
           }`}
           onClick={() => handleTabChange("explore", "/explore")}
         >
@@ -57,7 +57,7 @@ export default function MobileNavigation() {
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
             selectedTab === "focus"
               ? "text-primary border-t-2 border-primary"
-              : "text-gray-500 hover:text-gray-900"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
           }`}
           onClick={() => handleTabChange("focus", "/focus")}
         >
@@ -68,7 +68,7 @@ export default function MobileNavigation() {
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
             selectedTab === "city"
               ? "text-primary border-t-2 border-primary"
-              : "text-gray-500 hover:text-gray-900"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
           }`}
           onClick={() => handleTabChange("city", "/city")}
         >
@@ -79,7 +79,7 @@ export default function MobileNavigation() {
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${
             selectedTab === "profile"
               ? "text-primary border-t-2 border-primary"
-              : "text-gray-500 hover:text-gray-900"
+              : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
           }`}
           onClick={() => handleTabChange("profile", "/profile")}
         >

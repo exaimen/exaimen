@@ -264,11 +264,11 @@ export default function TodoList() {
         
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
-            <Badge variant="outline" className="bg-blue-50">
+            <Badge variant="outline" className="bg-blue-50 dark:bg-blue-900/30 text-black dark:text-white">
               {completedTodos}/{totalTodos} Tamamlandı
             </Badge>
             {completionPercentage > 0 && (
-              <Badge variant={completionPercentage === 100 ? "success" : "secondary"} className="bg-opacity-90">
+              <Badge variant={completionPercentage === 100 ? "success" : "secondary"} className="bg-opacity-90 text-black dark:text-white">
                 %{completionPercentage}
               </Badge>
             )}
@@ -314,7 +314,7 @@ export default function TodoList() {
                 .map(todo => (
                   <div 
                     key={todo.id} 
-                    className="flex items-center justify-between p-2 rounded border border-gray-100 bg-gray-50 group"
+                    className="flex items-center justify-between p-2 rounded border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 group"
                   >
                     <div className="flex items-center space-x-2 flex-1">
                       <Checkbox 
@@ -324,7 +324,7 @@ export default function TodoList() {
                       />
                       <Label 
                         htmlFor={`todo-${todo.id}`}
-                        className="cursor-pointer flex-1"
+                        className="cursor-pointer flex-1 text-black dark:text-white"
                       >
                         {todo.text}
                       </Label>
@@ -338,7 +338,7 @@ export default function TodoList() {
                 .map(todo => (
                   <div 
                     key={todo.id} 
-                    className="flex items-center justify-between p-2 rounded border border-gray-100 bg-gray-50/50 group"
+                    className="flex items-center justify-between p-2 rounded border border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 group"
                   >
                     <div className="flex items-center space-x-2 flex-1">
                       <Checkbox 
