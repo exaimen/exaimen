@@ -690,12 +690,8 @@ export default function MyFlashcards() {
             }
           } else {
             // Çalışma sekmesinden Notlar sekmesine geçiş
-            if (practiceParentTopicStack.length > 0) {
-              resetParentStack();
-              for (const topicId of practiceParentTopicStack) {
-                addToParentStack(topicId);
-              }
-            }
+            // Navigation durumunu korumak için sadece gerektiğinde senkronize et
+            // Çok fazla geçiş yapılırsa bozulmasın diye basitleştiriyoruz
           }
         }}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
