@@ -880,14 +880,14 @@ export default function MyFlashcards() {
           {parentTopicStack.length === 0 ? (
             // Ana konular - ana sayfada yatay görünüm
             <div className="mb-8">
-              <h3 className="text-lg font-semibold mb-4">Ana Konular</h3>
+              <h3 className="text-lg font-semibold mb-4 dark:text-white">Ana Konular</h3>
               <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2">
                 {activeTopics
                   .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
                   .map((topic) => (
                     <div 
                       key={topic.id}
-                      className="group relative bg-white w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+                      className="group relative bg-white dark:bg-gray-800 w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow transition-all cursor-pointer"
                     >
                       <div 
                         className="absolute top-2 right-2 flex gap-1"
@@ -946,8 +946,8 @@ export default function MyFlashcards() {
                           <i className="ri-folder-fill text-white text-xl"></i>
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-medium text-gray-900">{topic.name}</h3>
-                          <p className="text-sm text-gray-500">
+                          <h3 className="font-medium text-gray-900 dark:text-white">{topic.name}</h3>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
                             {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                           </p>
                         </div>
@@ -1194,7 +1194,7 @@ export default function MyFlashcards() {
               <ContextMenu key={topic.id}>
                 <ContextMenuTrigger>
                   <div 
-                    className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                    className="bg-white dark:bg-gray-800 p-5 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all cursor-pointer"
                     onClick={() => handleStudyTopicClick(topic)}
                   >
                     <div className="flex items-center gap-3 mb-4">
@@ -1205,8 +1205,8 @@ export default function MyFlashcards() {
                         <i className="ri-folder-fill text-white text-xl"></i>
                       </div>
                       <div>
-                        <h3 className="font-medium text-lg">{topic.name}</h3>
-                        <p className="text-xs text-gray-500">
+                        <h3 className="font-medium text-lg dark:text-white">{topic.name}</h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
                           {topics.filter(t => t.parentId === topic.id).length > 0 ? 
                             "Alt konuları görmek için çift tıklayın" : 
                             "Bu konudan çalışmak için tıklayın"}
@@ -1216,14 +1216,14 @@ export default function MyFlashcards() {
                     
                     <div className="space-y-2 mb-4">
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Toplam Kart:</span>
-                        <span className="font-medium">
+                        <span className="text-gray-500 dark:text-gray-400">Toplam Kart:</span>
+                        <span className="font-medium dark:text-white">
                           {getTotalCardsInTopicAndSubtopics(topic.id)}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Bu Konudaki Kartlar:</span>
-                        <span className="font-medium">
+                        <span className="text-gray-500 dark:text-gray-400">Bu Konudaki Kartlar:</span>
+                        <span className="font-medium dark:text-white">
                           {flashcards.filter(f => f.topicId === topic.id).length}
                         </span>
                       </div>
