@@ -658,21 +658,15 @@ export default function MyFlashcards() {
             // Çalışma kısmında Fizik -> Tesla'ya götür (bir üst klasöre)
             console.log("Notlar -> Çalışma geçişi: Konu yolu aktarılıyor", parentTopicStack);
             
-            // Tam yolu kaydet (Notlar sekmesindeki tam konumu)
-            setPracticeParentTopicStack([...parentTopicStack]);
-            
             if (parentTopicStack.length > 0) {
-              // Çalışma sekmesinde bir üst klasöre git
-              // Ancak kök klasörde değilse (en az 2 seviye varsa)
-              if (parentTopicStack.length >= 2) {
-                // parentTopicStack'i bir üst seviyeye çıkar
-                resetParentStack();
-                const upperLevel = parentTopicStack.slice(0, -1);
-                for (const topicId of upperLevel) {
-                  addToParentStack(topicId);
-                }
-                console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", upperLevel);
-              }
+              // Tam stack'i koru - tam navigasyon bilgisini sakla
+              const practiceStack = [...parentTopicStack];
+              
+              console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", practiceStack);
+              setPracticeParentTopicStack(practiceStack);
+            } else {
+              // Hiç konu seçilmemişse, boş stack ile devam et
+              setPracticeParentTopicStack([]);
             }
             
             // Alt konulardaki notların çalışma modunda görünmesi için
@@ -690,16 +684,16 @@ export default function MyFlashcards() {
             }
           } else {
             // Çalışma sekmesinden Notlar sekmesine geçiş
+            console.log("Çalışma -> Notlar geçişi: practiceParentTopicStack:", practiceParentTopicStack);
+            
             if (practiceParentTopicStack.length > 0) {
-              console.log("Çalışma -> Notlar geçişi: practiceParentTopicStack:", practiceParentTopicStack);
-              
-              // Çalışma sekmesindeki konumu Notlar sekmesine aktar (aynı seviyede kal)
-              console.log("Notlar sekmesine aktarılan stack:", practiceParentTopicStack);
-              
               resetParentStack();
-              for (const topicId of practiceParentTopicStack) {
+              // practiceParentTopicStack'i tekrarları kaldırarak parentTopicStack'e aktar
+              const uniqueStack = [...new Set(practiceParentTopicStack)];
+              uniqueStack.forEach(topicId => {
                 addToParentStack(topicId);
-              }
+              });
+              console.log("Notlar sekmesine geri yüklenen stack (tekrarsız):", uniqueStack);
             }
           }
         }}>

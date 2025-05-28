@@ -52,7 +52,10 @@ function AppProvider({ children }: { children: ReactNode }) {
 
   // Add parent topic ID to stack
   const addToParentStack = (id: number) => {
-    setParentTopicStack([...parentTopicStack, id]);
+    // Tekrar eklenmesini önle
+    if (!parentTopicStack.includes(id)) {
+      setParentTopicStack([...parentTopicStack, id]);
+    }
   };
 
   // Remove the last parent topic ID from stack
