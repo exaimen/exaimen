@@ -189,7 +189,7 @@ export default function FlashcardReviewOld({
         </div>
         
         {/* Kartların çalışma durumu bilgisi ve algoritma açıklaması */}
-        <div className="absolute top-16 left-0 right-0 flex justify-between px-4 z-10">
+        <div className="absolute top-20 left-0 right-0 flex justify-between px-4 z-10">
           <div className="bg-black/40 text-white px-3 py-2 rounded-lg backdrop-blur-sm text-xs flex items-center space-x-3">
             <div>
               <span className="text-green-400">Tamamlanan:</span> {(flashcard.currentIndex || 0)}
