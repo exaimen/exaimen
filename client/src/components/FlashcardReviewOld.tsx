@@ -5,6 +5,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
+import { useTheme } from "@/context/ThemeContext";
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import 'react-lazy-load-image-component/src/effects/blur.css';
 import { X, ChevronDown } from "lucide-react";
@@ -39,6 +40,7 @@ export default function FlashcardReviewOld({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
+  const { theme } = useTheme();
   
   // Zorluk istatistiklerini almaya gerek yok - artık yerel state'ten hesaplanıyor
   const { refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
@@ -140,7 +142,7 @@ export default function FlashcardReviewOld({
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col z-50 bg-black p-0">
+    <div className={`fixed inset-0 flex flex-col z-50 ${theme === 'dark' ? 'bg-black' : 'bg-white'} p-0`}>
       <div className="relative w-full h-full mx-auto">
         {/* Kapatma butonu */}
         {onClose && (
