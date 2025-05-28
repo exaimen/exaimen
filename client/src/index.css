@@ -25,8 +25,15 @@
     display: none;
   }
   
-  /* Sadece SM2 cevap alanındaki çerçeveyi gizle */
+  /* SM2 cevap alanındaki tüm çerçeveleri gizle */
   .prose-invert.prose-sm {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  
+  /* Flashcard cevap alanındaki tüm div çerçevelerini gizle */
+  .max-w-none div {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
