@@ -665,11 +665,14 @@ export default function MyFlashcards() {
               // Çalışma sekmesinde bir üst klasöre git
               // Ancak kök klasörde değilse (en az 2 seviye varsa)
               if (parentTopicStack.length >= 2) {
-                // Çalışma görünümü için bir üst klasöre git
-                // Ama tam yol zaten practiceParentTopicStack'te kaydedildi
+                // parentTopicStack'i bir üst seviyeye çıkar
+                resetParentStack();
+                const upperLevel = parentTopicStack.slice(0, -1);
+                for (const topicId of upperLevel) {
+                  addToParentStack(topicId);
+                }
+                console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", upperLevel);
               }
-              
-              console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", parentTopicStack.slice(0, -1));
             }
             
             // Alt konulardaki notların çalışma modunda görünmesi için
