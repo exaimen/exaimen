@@ -132,11 +132,19 @@ export default function MyFlashcards() {
     refetchOnWindowFocus: true,
     refetchOnMount: true
   });
+
+  // Tüm kartları al (kart sayısı hesabı için)
+  const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
+    enabled: !!currentUser,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true
+  });
   
   // Rekursif olarak bir konuya ve alt konularına ait toplam kart sayısını hesapla
   const getTotalCardsInTopicAndSubtopics = (topicId: number): number => {
-    // Bu konuya doğrudan ait kartların sayısı
-    const directCards = flashcards.filter(f => f.topicId === topicId).length;
+    // Bu konuya doğrudan ait kartların sayısı (tüm kartlardan filtrele)
+    const directCards = allFlashcards.filter(f => f.topicId === topicId).length;
     
     // Alt konuları bul
     const childTopics = topics.filter(t => t.parentId === topicId);
