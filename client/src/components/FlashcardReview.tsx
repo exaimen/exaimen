@@ -66,6 +66,7 @@ export default function FlashcardReview({
     try {
       await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, {
         difficulty,
+        sessionMode: sessionMode || false
       });
 
       if (!sessionMode) {
