@@ -829,7 +829,7 @@ export default function MyFlashcards() {
                         <div>
                           <h3 className="font-medium text-gray-900">{topic.name}</h3>
                           <p className="text-sm text-gray-500">
-                            {flashcards.filter(f => f.topicId === topic.id).length} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                            {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                           </p>
                         </div>
                       </div>
