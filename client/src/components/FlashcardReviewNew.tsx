@@ -390,8 +390,11 @@ export default function FlashcardReview({
                   <div className="text-sm text-gray-400 mb-1">Cevap:</div>
                   <div 
                     ref={answerRef}
-                    className="bg-gray-800 rounded-md p-2 mb-4 border border-gray-700"
+                    className="bg-gray-800 rounded-md p-2 mb-4"
                     style={{
+                      border: 'none', 
+                      outline: 'none', 
+                      boxShadow: 'none',
                       maxHeight: '100px', /* ÖNEMLİ - Yüksekliği kesin olarak sınırlandır */
                       width: '100%',
                       position: 'relative',
