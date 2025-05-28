@@ -887,14 +887,7 @@ export default function MyFlashcards() {
                       <div>
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          {flashcards.filter(f => f.topicId === topic.id).length} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
-                        </p>
-                        <p className="text-xs text-gray-400 mt-1">
-                          Toplam {flashcards.filter(f => 
-                            topics.filter(t => t.parentId === topic.id || t.id === topic.id)
-                              .map(t => t.id)
-                              .includes(f.topicId)
-                          ).length} kart (alt konularla)
+                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
