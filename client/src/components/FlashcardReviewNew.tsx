@@ -254,9 +254,9 @@ export default function FlashcardReview({
               {/* Kart Bilgileri - Ekran görüntüsüne uyarlandı */}
               <div className="grid grid-cols-3 gap-2 mb-4 w-full max-w-lg">
                 {/* Kart No */}
-                <div className="bg-gray-800 rounded-sm p-2 flex flex-col items-center justify-center h-16">
-                  <div className="text-gray-400 text-[11px] mb-1">Kart No</div>
-                  <div className="font-medium text-sm">
+                <div className="bg-gray-800 dark:bg-gray-700 rounded-sm p-2 flex flex-col items-center justify-center h-16">
+                  <div className="text-gray-400 dark:text-gray-300 text-[11px] mb-1">Kart No</div>
+                  <div className="font-medium text-sm text-white">
                     {sessionMode && (
                       <>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</>
                     )}
@@ -265,8 +265,8 @@ export default function FlashcardReview({
                 </div>
                 
                 {/* Zorluk - yatay görünüm */}
-                <div className="bg-gray-800 rounded-sm p-2 flex flex-col items-center justify-center h-16">
-                  <div className="text-gray-400 text-[11px] mb-1">Zorluk</div>
+                <div className="bg-gray-800 dark:bg-gray-700 rounded-sm p-2 flex flex-col items-center justify-center h-16">
+                  <div className="text-gray-400 dark:text-gray-300 text-[11px] mb-1">Zorluk</div>
                   <div className="font-medium text-sm whitespace-nowrap">
                     {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
                     {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
@@ -276,9 +276,9 @@ export default function FlashcardReview({
                 </div>
                 
                 {/* Tekrar - optimum boyutta */}
-                <div className="bg-gray-800 rounded-sm p-2 flex flex-col items-center justify-center h-16">
-                  <div className="text-gray-400 text-[11px] mb-1">Tekrar</div>
-                  <div className="font-medium text-sm">{flashcard.reviewCount || 0}</div>
+                <div className="bg-gray-800 dark:bg-gray-700 rounded-sm p-2 flex flex-col items-center justify-center h-16">
+                  <div className="text-gray-400 dark:text-gray-300 text-[11px] mb-1">Tekrar</div>
+                  <div className="font-medium text-sm text-white">{flashcard.reviewCount || 0}</div>
                 </div>
               </div>
               
@@ -349,9 +349,9 @@ export default function FlashcardReview({
               {/* Kart Bilgileri - Ekran görüntüsüne uyarlandı */}
               <div className="grid grid-cols-3 gap-2 mb-4 w-full max-w-lg">
                 {/* Kart No */}
-                <div className="bg-gray-800 rounded-sm p-2 flex flex-col items-center justify-center h-16">
-                  <div className="text-gray-400 text-[11px] mb-1">Kart No</div>
-                  <div className="font-medium text-sm">
+                <div className="bg-gray-800 dark:bg-gray-700 rounded-sm p-2 flex flex-col items-center justify-center h-16">
+                  <div className="text-gray-400 dark:text-gray-300 text-[11px] mb-1">Kart No</div>
+                  <div className="font-medium text-sm text-white">
                     {sessionMode && (
                       <>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</>
                     )}
@@ -360,8 +360,8 @@ export default function FlashcardReview({
                 </div>
                 
                 {/* Zorluk - yatay görünüm */}
-                <div className="bg-gray-800 rounded-sm p-2 flex flex-col items-center justify-center h-16">
-                  <div className="text-gray-400 text-[11px] mb-1">Zorluk</div>
+                <div className="bg-gray-800 dark:bg-gray-700 rounded-sm p-2 flex flex-col items-center justify-center h-16">
+                  <div className="text-gray-400 dark:text-gray-300 text-[11px] mb-1">Zorluk</div>
                   <div className="font-medium text-sm whitespace-nowrap">
                     {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
                     {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
@@ -371,9 +371,9 @@ export default function FlashcardReview({
                 </div>
                 
                 {/* Tekrar - optimum boyutta */}
-                <div className="bg-gray-800 rounded-sm p-2 flex flex-col items-center justify-center h-16">
-                  <div className="text-gray-400 text-[11px] mb-1">Tekrar</div>
-                  <div className="font-medium text-sm">{flashcard.reviewCount || 0}</div>
+                <div className="bg-gray-800 dark:bg-gray-700 rounded-sm p-2 flex flex-col items-center justify-center h-16">
+                  <div className="text-gray-400 dark:text-gray-300 text-[11px] mb-1">Tekrar</div>
+                  <div className="font-medium text-sm text-white">{flashcard.reviewCount || 0}</div>
                 </div>
               </div>
               
