@@ -426,22 +426,58 @@ export class DatabaseStorage implements IStorage {
   async getFlashcardsDueForReview(userId: number): Promise<Flashcard[]> {
     const today = new Date();
     
-    // Önce günü ve saati kullanarak şimdi incelenmesi gereken flashcardları al
-    return await db.select().from(flashcards)
-      .where(and(
-        eq(flashcards.userId, userId),
-        // Tarihin yanı sıra saati de kontrol et - bu, dakika bazında değerlendirmeleri sağlar
-        sql`${flashcards.nextReviewDate} IS NOT NULL AND ${flashcards.nextReviewDate} <= NOW()`
-      ))
-      .orderBy(
-        // Önce zorluk seviyesine göre sırala (zor ve orta kartlar önce)
-        desc(sql`CASE WHEN ${flashcards.difficulty} = 'hard' THEN 3 
-                      WHEN ${flashcards.difficulty} = 'medium' THEN 2 
-                      WHEN ${flashcards.difficulty} = 'easy' THEN 1 
-                      ELSE 0 END`),
-        // Sonra inceleme tarihine göre sırala (önce en eski)
-        asc(flashcards.nextReviewDate)
-      );
+    // SESSION MODU için özel mantık:
+    // 1. Zor/Orta kartları hemen getir (süre aşımına bakmadan)
+    // 2. Kolay kartları sadece süresi gelmiş olanları getir
+    
+    // Önce tüm kartları al
+    const allCards = await db.select().from(flashcards)
+      .where(eq(flashcards.userId, userId));
+    
+    const dueCards: typeof allCards = [];
+    
+    for (const card of allCards) {
+      const nextReviewDate = new Date(card.nextReviewDate || 0);
+      const isTimeUp = nextReviewDate <= today;
+      
+      // ZOR ve ORTA kartlar için: session mode mantığı
+      if (card.difficulty === 'hard' || card.difficulty === 'medium') {
+        // Eğer bu kartın hardCount > 0 veya son review bugün içindeyse
+        // ve session mode'da çalışıyorsak, süre aşımına bakmadan getir
+        const lastReviewedToday = card.lastReviewed && 
+          new Date(card.lastReviewed).toDateString() === today.toDateString();
+        
+        if (lastReviewedToday || isTimeUp) {
+          dueCards.push(card);
+        }
+      } 
+      // KOLAY kartlar için: normal süre kontrolü
+      else if (isTimeUp) {
+        dueCards.push(card);
+      }
+      // YENİ kartlar için: hemen getir
+      else if (card.difficulty === 'new' && isTimeUp) {
+        dueCards.push(card);
+      }
+    }
+    
+    // Öncelik sıralaması: Zor > Orta > Yeni > Kolay
+    return dueCards.sort((a, b) => {
+      const getPriority = (card: typeof a) => {
+        if (card.difficulty === 'hard') return 4;
+        if (card.difficulty === 'medium') return 3;
+        if (card.difficulty === 'new') return 2;
+        return 1; // easy
+      };
+      
+      const priorityDiff = getPriority(b) - getPriority(a);
+      if (priorityDiff !== 0) return priorityDiff;
+      
+      // Aynı öncelikte ise tarihe göre sırala
+      const aDate = new Date(a.nextReviewDate || 0);
+      const bDate = new Date(b.nextReviewDate || 0);
+      return aDate.getTime() - bDate.getTime();
+    });
   }
 
   async getFlashcardsByTopic(topicId: number, includeChildTopics: boolean = false): Promise<Flashcard[]> {
