@@ -653,45 +653,25 @@ export default function MyFlashcards() {
           
           // Sekmeler arası geçişte konu hiyerarşisini senkronize et
           if (value === "practice") {
-            // Notlar sekmesindeki konu yolunu practice sekmesine aktar, ancak
-            // İstediği gibi çalışması için: Fizik -> Tesla -> Edison not eklenmişse,
-            // Çalışma kısmında Fizik -> Tesla'ya götür (bir üst klasöre)
-            console.log("Notlar -> Çalışma geçişi: Konu yolu aktarılıyor", parentTopicStack);
-            
+            // Notlar → Çalışma geçişi: Bir üst seviyeye çık ve ana navigation'ı güncelle
             if (parentTopicStack.length > 0) {
-              // Eğer en az bir konu varsa, bir üst klasöre git (son elemanı at)
-              const practiceStack = [...parentTopicStack];
-              
-              // Notun eklendiği konunun bir üst klasörüne git
-              // Ancak kök klasörde değilse (en az 2 seviye varsa)
-              if (practiceStack.length >= 2) {
-                practiceStack.pop(); // Son elemanı at (bir üst klasöre git)
+              // Bir üst klasöre git (son elemanı at)
+              const newStack = [...parentTopicStack];
+              if (newStack.length >= 2) {
+                newStack.pop(); // Son elemanı at
               }
               
-              console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", practiceStack);
-              setPracticeParentTopicStack(practiceStack);
-            } else {
-              // Hiç konu seçilmemişse, boş stack ile devam et
-              setPracticeParentTopicStack([]);
+              console.log("Çalışma sekmesine geçiş: Ana navigation güncelleniyor", newStack);
+              
+              // Ana navigation stack'ini güncelle
+              resetParentStack();
+              for (const topicId of newStack) {
+                addToParentStack(topicId);
+              }
+              
+              // Practice stack'ini de aynı yap
+              setPracticeParentTopicStack(newStack);
             }
-            
-            // Alt konulardaki notların çalışma modunda görünmesi için
-            // Konuya ait notları belirle ve göster - gerekirse üst konuyu al
-            const parentTopicId = parentTopicStack.length >= 2 
-              ? parentTopicStack[parentTopicStack.length - 2] // Bir üst klasörün ID'si
-              : (parentTopicStack.length === 1 ? parentTopicStack[0] : null);
-            
-            const parentTopic = parentTopicId 
-              ? topics.find(t => t.id === parentTopicId) 
-              : null;
-            
-            if (parentTopic) {
-              console.log("Çalışma konusu olarak ayarlandı:", parentTopic.name);
-            }
-          } else {
-            // Çalışma sekmesinden Notlar sekmesine geçiş
-            // Navigation durumunu korumak için sadece gerektiğinde senkronize et
-            // Çok fazla geçiş yapılırsa bozulmasın diye basitleştiriyoruz
           }
         }}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -1101,43 +1081,7 @@ export default function MyFlashcards() {
             ))}
           </div>
           
-          {/* Çalışma sekmesindeki alt konuların kartları */}
-          {practiceParentTopicStack.length > 0 && (
-            <>
-              <Separator className="my-6" />
-              <h2 className="text-xl font-semibold mb-4">Bu Konuya Ait Kartlar</h2>
-              
-              {isFlashcardsLoading ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
-                  ))}
-                </div>
-              ) : getFilteredFlashcardsForPractice().length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
-                  {getFilteredFlashcardsForPractice().map((flashcard: FlashcardType) => (
-                    <CompactFlashcard 
-                      key={flashcard.id} 
-                      flashcard={flashcard}
-                      onClick={() => {
-                        // Tek karta geçip çalışma başlatma
-                        setRandomFlashcards([flashcard]);
-                        setCurrentRandomIndex(0);
-                        setIsRandomStudyActive(true);
-                      }}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-10 bg-gray-50 rounded-lg">
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">Not kartı bulunamadı</h3>
-                  <p className="text-gray-500 mb-6">
-                    Bu konuya ait henüz not kartı eklenmemiş.
-                  </p>
-                </div>
-              )}
-            </>
-          )}
+
           
           {getActivePracticeTopics().length === 0 && (
             <div className="text-center py-12 bg-gray-50 rounded-lg">
