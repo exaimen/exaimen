@@ -241,7 +241,7 @@ export default function FlashcardReview({
               <div className="w-full max-w-lg mb-2">
                 <div className="flex justify-between items-center mb-1">
                   <h3 className="text-sm font-medium text-black dark:text-white">SM2 Tekrar Çalışması</h3>
-                  <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
+                  <span className="bg-green-600 dark:bg-green-700 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
                 <div className="flex items-center text-xs mb-1 text-gray-400">
                   {/* Dinamik kart bilgisi */}
@@ -336,7 +336,7 @@ export default function FlashcardReview({
               <div className="w-full max-w-lg mb-2">
                 <div className="flex justify-between items-center mb-1">
                   <h3 className="text-sm font-medium text-black dark:text-white">SM2 Tekrar Çalışması</h3>
-                  <span className="bg-green-600 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
+                  <span className="bg-green-600 dark:bg-green-700 text-white text-xs px-2 py-0.5 rounded">Oturum Modu</span>
                 </div>
                 <div className="flex items-center text-xs mb-1 text-gray-400">
                   {/* Dinamik kart bilgisi */}
