@@ -399,7 +399,7 @@ export default function FlashcardReview({
                     height: '120px', // Sabit yükseklik - her durumda
                     maxHeight: '120px',
                     display: 'block',
-                    border: '1px solid rgba(59, 130, 246, 0.3)', // Hafif mavi kenarlık - görünürlük için
+                    border: 'none', // Çerçeve gizlendi
                     backgroundColor: 'rgba(0, 0, 0, 0.15)', // Biraz daha belirgin arka plan
                     borderRadius: '4px',
                     marginBottom: '20px', // Butonlardan uzaklaştırmak için daha fazla boşluk
