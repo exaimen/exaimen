@@ -1716,19 +1716,26 @@ export default function MyFlashcards() {
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
                   onNextCard={() => {
-                    // Session review kartları kontrol et ve ekle
+                    // Session review kartları kontrol et
                     const sessionReviews = getSessionReviewCards();
-                    console.log(`Ana kart indeksi: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}, Session review: ${sessionReviews.length}`);
+                    console.log(`📊 Ana kart indeksi: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}, Session review: ${sessionReviews.length}`);
                     
-                    // Ana kartlar bitmek üzereyse session review kartlarını ekle
-                    if (sessionReviews.length > 0 && currentRandomIndex >= randomFlashcards.length - 1) {
-                      console.log('Ana kartlar bitti, session review kartları ekleniyor:', sessionReviews);
+                    // HER GEÇIŞTE session review kartlarını kontrol et ve ekle
+                    if (sessionReviews.length > 0) {
+                      console.log('🔄 Session review kartları ana listeye ekleniyor:', sessionReviews.map(c => c.id));
                       setRandomFlashcards(prev => {
-                        const newCards = [...prev, ...sessionReviews];
-                        console.log('Yeni kart listesi uzunluğu:', newCards.length);
-                        return newCards;
+                        // Aynı kartları tekrar eklememek için kontrol et
+                        const existingIds = prev.map(c => c.id);
+                        const newCards = sessionReviews.filter(sr => !existingIds.includes(sr.id));
+                        if (newCards.length > 0) {
+                          const updatedList = [...prev, ...newCards];
+                          console.log('🎯 Yeni kartlar eklendi, liste uzunluğu:', updatedList.length);
+                          return updatedList;
+                        }
+                        return prev;
                       });
-                      setSessionReviewCards([]); // Temizle
+                      // Session review kartlarını temizle
+                      setSessionReviewCards([]);
                     }
                     
                     handleNextRandomCard();
