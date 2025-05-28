@@ -426,11 +426,7 @@ export class DatabaseStorage implements IStorage {
   async getFlashcardsDueForReview(userId: number): Promise<Flashcard[]> {
     const today = new Date();
     
-    // SESSION MODU için özel mantık:
-    // 1. Zor/Orta kartları hemen getir (süre aşımına bakmadan)
-    // 2. Kolay kartları sadece süresi gelmiş olanları getir
-    
-    // Önce tüm kartları al
+    // Tüm kartları al
     const allCards = await db.select().from(flashcards)
       .where(eq(flashcards.userId, userId));
     
@@ -440,26 +436,35 @@ export class DatabaseStorage implements IStorage {
       const nextReviewDate = new Date(card.nextReviewDate || 0);
       const isTimeUp = nextReviewDate <= today;
       
-      // ZOR ve ORTA kartlar için: session mode mantığı
-      if (card.difficulty === 'hard' || card.difficulty === 'medium') {
-        // Eğer bu kartın hardCount > 0 veya son review bugün içindeyse
-        // ve session mode'da çalışıyorsak, süre aşımına bakmadan getir
+      // ZOR kartlar: Bugün çalışılmışsa HEMEN getir
+      if (card.difficulty === 'hard') {
         const lastReviewedToday = card.lastReviewed && 
           new Date(card.lastReviewed).toDateString() === today.toDateString();
         
+        // Bugün çalışıldıysa VEYA süresi geldiyse getir
         if (lastReviewedToday || isTimeUp) {
           dueCards.push(card);
         }
-      } 
-      // KOLAY kartlar için: normal süre kontrolü
+      }
+      // ORTA kartlar: Bugün çalışılmışsa HEMEN getir  
+      else if (card.difficulty === 'medium') {
+        const lastReviewedToday = card.lastReviewed && 
+          new Date(card.lastReviewed).toDateString() === today.toDateString();
+        
+        // Bugün çalışıldıysa VEYA süresi geldiyse getir
+        if (lastReviewedToday || isTimeUp) {
+          dueCards.push(card);
+        }
+      }
+      // YENİ ve KOLAY kartlar: Sadece süresi gelmiş olanlar
       else if (isTimeUp) {
         dueCards.push(card);
       }
-      // YENİ kartlar için: hemen getir
-      else if (card.difficulty === 'new' && isTimeUp) {
-        dueCards.push(card);
-      }
     }
+    
+    console.log(`Tekrar için bulunan kartlar: ${dueCards.length} adet`);
+    console.log(`Zor kartlar: ${dueCards.filter(c => c.difficulty === 'hard').length}`);
+    console.log(`Orta kartlar: ${dueCards.filter(c => c.difficulty === 'medium').length}`);
     
     // Öncelik sıralaması: Zor > Orta > Yeni > Kolay
     return dueCards.sort((a, b) => {
