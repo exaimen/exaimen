@@ -224,17 +224,17 @@ export default function FlashcardReview({
   return (
     <div 
       ref={cardRef} 
-      className={`perspective-1000 w-full h-auto flex flex-col items-center ${isFlipped ? 'card-flip' : ''}`}
+      className={`perspective-1000 w-full h-auto flex flex-col items-center bg-white dark:bg-black ${isFlipped ? 'card-flip' : ''}`}
     >
       <div 
         ref={contentRef} 
-        className="w-full px-4 py-8 flex flex-col items-center bg-white dark:bg-gray-900"
+        className="w-full px-4 py-8 flex flex-col items-center bg-white dark:bg-black"
         style={{
           transform: `scale(${contentScale})`, 
           transformOrigin: 'center'
         }}
       >
-        <div className="w-full max-w-lg bg-white dark:bg-gray-900">
+        <div className="w-full max-w-lg bg-white dark:bg-black">
           {!isFlipped ? (
             <div className="w-full flex flex-col items-center">
               {/* Oturum modu başlık ve bilgileri */}
