@@ -207,7 +207,7 @@ export default function FlashcardReview({
                   <div className="text-gray-400 text-xs mb-1">Cevap:</div>
                   {flashcard.answer ? (
                     <div 
-                      className="prose prose-invert prose-sm max-w-none"
+                      className="max-w-none"
                       style={{
                         height: '120px',
                         maxHeight: '120px', 
