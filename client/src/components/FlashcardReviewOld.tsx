@@ -78,6 +78,18 @@ export default function FlashcardReviewOld({
           onDifficultySelect(flashcard.id, difficulty);
           console.log(`🔥 onDifficultySelect çağrıldı!`);
         }, 10);
+      }
+      
+      // ZOR/ORTA KARTLAR İÇİN GLOBAL EVENT GÖNDER
+      if (difficulty === 'hard' || difficulty === 'medium') {
+        console.log(`🌍 GLOBAL EVENT GÖNDERİLİYOR - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
+        window.dispatchEvent(new CustomEvent('flashcard-reviewed', {
+          detail: { 
+            cardId: flashcard.id, 
+            card: flashcard,
+            difficulty: difficulty 
+          }
+        }));
       } else {
         console.log(`🔥 onDifficultySelect fonksiyonu yok!`);
       }
