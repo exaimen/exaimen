@@ -32,11 +32,18 @@
     box-shadow: none !important;
   }
   
-  /* Flashcard cevap alanındaki tüm div çerçevelerini gizle */
+  /* Flashcard cevap alanındaki tüm div çerçevelerini şeffaf yap */
   .max-w-none div {
-    border: none !important;
+    border: 1px solid transparent !important;
     outline: none !important;
     box-shadow: none !important;
+    background: transparent !important;
+  }
+  
+  /* Tüm div elementlerinin çerçevelerini şeffaf yap */
+  div {
+    border-color: transparent !important;
+    outline-color: transparent !important;
   }
 }
 
