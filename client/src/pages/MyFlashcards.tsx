@@ -773,7 +773,13 @@ export default function MyFlashcards() {
             }
           }
         }}>
-        {/* Tab navigation removed - everything is now unified under notes */}
+        {/* Header with logo and hamburger menu */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-purple-600">exaimen</h1>
+          <Button variant="ghost" size="icon" className="h-10 w-10">
+            <i className="ri-menu-line text-xl"></i>
+          </Button>
+        </div>
         
         <TabsContent value="notes" className="space-y-4">
           {/* Breadcrumb navigation - Tekrarsız ve iyileştirilmiş */}
@@ -783,7 +789,8 @@ export default function MyFlashcards() {
               className="h-8 px-2 text-gray-500 hover:text-gray-900"
               onClick={handleNavigateHome}
             >
-              Ana Konular
+              <i className="ri-home-line mr-1"></i>
+              Ana Sayfa
             </Button>
             
             {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
