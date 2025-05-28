@@ -404,7 +404,9 @@ export default function FlashcardReview({
                     borderRadius: '0px',
                     marginBottom: '20px', // Butonlardan uzaklaştırmak için daha fazla boşluk
                     overflow: 'auto', // Kaydırma çubuğu ekle
-                    position: 'relative'
+                    position: 'relative',
+                    outline: 'none', // Dış çizgi gizle
+                    boxShadow: 'none' // Gölge gizle
                   }}
                 >
                   <div 
