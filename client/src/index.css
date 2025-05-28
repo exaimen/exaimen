@@ -25,21 +25,11 @@
     display: none;
   }
   
-  /* SM2 ve oturum modundaki TÜM çerçeveleri gizle */
-  .bg-gray-900, .bg-gray-800, .bg-gray-700 {
-    border: none !important;
-  }
-  
-  /* İç cevap alanları */
-  .prose, .prose-invert {
+  /* Sadece SM2 cevap alanındaki çerçeveyi gizle */
+  .prose-invert.prose-sm {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
-  }
-  
-  /* Tüm div'lerdeki çerçeveleri gizle */
-  div[style*="border"] {
-    border: none !important;
   }
 }
 
