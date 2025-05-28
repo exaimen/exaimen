@@ -86,7 +86,17 @@ export default function FlashcardReviewOld({
       apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
         difficulty,
         sessionMode 
-      }).then(() => {
+      }).then((response) => {
+        // Session mode'da zor/orta kartları global state'e ekle
+        if (sessionMode && (difficulty === 'hard' || difficulty === 'medium')) {
+          // Global state'e session review kartı ekle
+          const sessionReviewEvent = new CustomEvent('addSessionReviewCard', {
+            detail: { cardId: flashcard.id, card: flashcard, difficulty }
+          });
+          window.dispatchEvent(sessionReviewEvent);
+          console.log(`✅ Session review kartı global event ile eklendi: ${flashcard.id} (${difficulty})`);
+        }
+        
         // Başarılı olduğunda arka planda refresh yap
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
         queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });

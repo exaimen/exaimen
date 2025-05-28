@@ -386,42 +386,45 @@ export default function MyFlashcards() {
     setIsRandomStudyOpen(true);
   };
 
+  // GLOBAL EVENT LİSTENER - Session review kartlarını dinle
+  useEffect(() => {
+    const handleSessionReviewCard = (event: CustomEvent) => {
+      const { cardId, card, difficulty } = event.detail;
+      console.log(`🌍 Global event alındı - Kart: ${cardId}, Zorluk: ${difficulty}`);
+      
+      // Session istatistiklerini güncelle
+      setSessionDifficultyStats(prev => ({
+        easy: prev.easy + (difficulty === 'easy' ? 1 : 0),
+        medium: prev.medium + (difficulty === 'medium' ? 1 : 0),
+        hard: prev.hard + (difficulty === 'hard' ? 1 : 0)
+      }));
+
+      // Zor/orta kartları session review listesine ekle
+      if (difficulty === 'hard' || difficulty === 'medium') {
+        setSessionReviewCards(prev => {
+          if (!prev.find(src => src.id === cardId)) {
+            const newList = [...prev, card];
+            console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
+            return newList;
+          }
+          return prev;
+        });
+      }
+    };
+
+    // Event listener ekle
+    window.addEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
+    };
+  }, []);
+
   // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
   const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
     console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
-    
-    // Kart zorluğunu geçmişe ekle
-    setCardDifficultyHistory(prev => ({
-      ...prev,
-      [cardId]: [...(prev[cardId] || []), difficulty]
-    }));
-
-    // Session istatistiklerini güncelle
-    setSessionDifficultyStats(prev => ({
-      easy: prev.easy + (difficulty === 'easy' ? 1 : 0),
-      medium: prev.medium + (difficulty === 'medium' ? 1 : 0),
-      hard: prev.hard + (difficulty === 'hard' ? 1 : 0)
-    }));
-
-    // Zor/orta kartları session review listesine ekle
-    if (difficulty === 'hard' || difficulty === 'medium') {
-      console.log(`⚡ Zor/orta kart tespit edildi: ${difficulty}`);
-      const card = randomFlashcards.find(c => c.id === cardId);
-      console.log(`📄 Kart bulundu:`, card ? `Evet (${card.question})` : 'Hayır');
-      console.log(`📊 Mevcut session review liste uzunluğu:`, sessionReviewCards.length);
-      
-      if (card && !sessionReviewCards.find(src => src.id === cardId)) {
-        setSessionReviewCards(prev => {
-          const newList = [...prev, card];
-          console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
-          return newList;
-        });
-      } else {
-        console.log(`❌ Kart eklenemedi - Kart: ${!!card}, Zaten var: ${!!sessionReviewCards.find(src => src.id === cardId)}`);
-      }
-    } else {
-      console.log(`💚 Kolay kart: ${difficulty} - Session listesine eklenmedi`);
-    }
+    // Bu fonksiyon artık sadece fallback - asıl iş global event ile yapılıyor
   };
 
   const getSessionReviewCards = (): FlashcardType[] => {
