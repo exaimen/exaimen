@@ -728,12 +728,12 @@ export default function MyFlashcards() {
               Ana Konular
             </Button>
             
-            {/* Tam konu yolunu göster (tekrarlı olanları temizleyerek) */}
-            {parentTopicStack.map((topicId, index) => {
-              // Eğer bu konu daha sonra tekrar geliyorsa, bu ilk görünümünü atla
-              const nextOccurrence = parentTopicStack.indexOf(topicId, index + 1);
-              if (nextOccurrence !== -1) {
-                return null; // Bu konunun daha sonraki görünümü var, bu ilkini atla
+            {/* Konuları benzersiz şekilde göster (son konu hariç - o sayfada görünüyor) */}
+            {Array.from(new Set(parentTopicStack)).slice(0, -1).map((topicId, index) => {
+              // Tekrarlı konuları atla, sadece üst klasörleri göster
+              const lastIndexOfTopic = parentTopicStack.lastIndexOf(topicId);
+              if (lastIndexOfTopic !== parentTopicStack.indexOf(topicId)) {
+                return null; // Tekrarlanan konuyu atla
               }
               
               return (
