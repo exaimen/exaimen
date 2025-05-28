@@ -406,13 +406,23 @@ export default function MyFlashcards() {
             const newList = [...prev, card];
             console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
             
-            // Eğer sadece 1 kart varsa, direkt index'i sıfırla ki tekrar gösterilsin
-            if (randomFlashcards.length === 1 && currentRandomIndex === 0) {
-              console.log(`🎯 Tek kart var ve zor seçildi, index sıfırlanıyor...`);
-              // Index'i -1 yap sonra 0 yap ki re-render tetiklensin
-              setCurrentRandomIndex(-1);
-              setTimeout(() => setCurrentRandomIndex(0), 50);
-            }
+            // ZOR/ORTA KART SEÇİLDİ - HEMEN TEKRAR GÖSTER
+            console.log(`🎯 Zor/orta kart seçildi - Index tekrar aynı karta dönecek`);
+            
+            // Index'i bir önceki karta çek ki aynı kart tekrar gösterilsin
+            setTimeout(() => {
+              if (currentRandomIndex > 0) {
+                setCurrentRandomIndex(currentRandomIndex - 1);
+                console.log(`🔄 Index geri alındı: ${currentRandomIndex - 1}`);
+              } else {
+                // İlk karttaysak, index'i -1 yap sonra 0'a getir
+                setCurrentRandomIndex(-1);
+                setTimeout(() => {
+                  setCurrentRandomIndex(0);
+                  console.log(`🔄 İlk kart tekrar gösteriliyor`);
+                }, 50);
+              }
+            }, 100);
             
             // Hemen random flashcards listesine de ekle ki bir sonraki seferde tekrar çıksın
             setRandomFlashcards(prevRandom => {
