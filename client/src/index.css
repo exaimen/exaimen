@@ -25,15 +25,29 @@
     display: none;
   }
   
-  /* Mobilde tüm çerçeveleri gizle */
-  .bg-gray-800 {
+  /* Mobilde TÜM çerçeveleri zorla gizle */
+  * {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
   }
   
-  /* Özellikle cevap alanlarındaki çerçeveleri gizle */
-  div[class*="bg-gray-800"] {
+  /* Özellikle gri arka planlar */
+  .bg-gray-800, .bg-gray-700, .bg-gray-900 {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  
+  /* Tüm div'ler */
+  div {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  
+  /* Cevap içeren tüm elemanlar */
+  [class*="rounded"], [class*="border"] {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
