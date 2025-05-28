@@ -403,9 +403,10 @@ export default function MyFlashcards() {
 
     // Zor/orta kartları session review listesine ekle
     if (difficulty === 'hard' || difficulty === 'medium') {
-      const card = reviewCards.find(c => c.id === cardId);
+      const card = randomFlashcards.find(c => c.id === cardId);
       if (card && !sessionReviewCards.find(src => src.id === cardId)) {
         setSessionReviewCards(prev => [...prev, card]);
+        console.log(`Kart ${cardId} session review listesine eklendi (${difficulty})`);
       }
     }
   };
@@ -1711,13 +1712,21 @@ export default function MyFlashcards() {
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
                   onNextCard={() => {
-                    // Session review kartları varsa onları da ekle
+                    // Session review kartları kontrol et ve ekle
                     const sessionReviews = getSessionReviewCards();
+                    console.log(`Ana kart indeksi: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}, Session review: ${sessionReviews.length}`);
+                    
+                    // Ana kartlar bitmek üzereyse session review kartlarını ekle
                     if (sessionReviews.length > 0 && currentRandomIndex >= randomFlashcards.length - 1) {
-                      // Ana kartlar bittiyse session review kartlarına geç
-                      setRandomFlashcards(prev => [...prev, ...sessionReviews]);
+                      console.log('Ana kartlar bitti, session review kartları ekleniyor:', sessionReviews);
+                      setRandomFlashcards(prev => {
+                        const newCards = [...prev, ...sessionReviews];
+                        console.log('Yeni kart listesi uzunluğu:', newCards.length);
+                        return newCards;
+                      });
                       setSessionReviewCards([]); // Temizle
                     }
+                    
                     handleNextRandomCard();
                   }}
                   sessionMode={true}
