@@ -304,6 +304,36 @@ export default function MyFlashcards() {
   const handleCreateWithAI = () => {
     setIsAIFlashcardGeneratorOpen(true);
   };
+
+  // Start study for a specific topic
+  const handleStartStudyForTopic = (topic: Topic) => {
+    // Get all cards for this topic and its subtopics
+    const topicCards = allFlashcards.filter(card => {
+      // Direct cards
+      if (card.topicId === topic.id) return true;
+      
+      // Cards from subtopics
+      const isInSubtopic = (topicId: number): boolean => {
+        const childTopics = topics.filter(t => t.parentId === topicId);
+        return childTopics.some(child => 
+          card.topicId === child.id || isInSubtopic(child.id)
+        );
+      };
+      
+      return isInSubtopic(topic.id);
+    });
+
+    if (topicCards.length === 0) {
+      alert("Bu konuda çalışmak için kart bulunamadı!");
+      return;
+    }
+
+    // Start review with all cards from this topic
+    setReviewCards(topicCards);
+    setCurrentCardIndex(0);
+    setShowAnswer(false);
+    setIsReviewMode(true);
+  };
   
   // Edit flashcard
   const handleEditCard = (flashcard: FlashcardType) => {
@@ -912,6 +942,20 @@ export default function MyFlashcards() {
                           {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
+                      
+                      {/* Çalış butonu */}
+                      <Button 
+                        size="sm"
+                        className="ml-auto bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStartStudyForTopic(topic);
+                        }}
+                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                      >
+                        <i className="ri-book-open-line mr-1"></i>
+                        Çalış
+                      </Button>
                     </div>
                   </div>
                 ))}
