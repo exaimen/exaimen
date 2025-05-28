@@ -148,7 +148,7 @@ export default function FlashcardReviewOld({
         {onClose && (
           <button 
             onClick={onClose} 
-            className="absolute right-0 top-0 p-2 text-white"
+            className={`absolute right-0 top-0 p-2 ${theme === 'dark' ? 'text-white' : 'text-black'}`}
             aria-label="Kapat"
           >
             <X size={24} />
@@ -156,32 +156,32 @@ export default function FlashcardReviewOld({
         )}
         
         {/* Kart başlığı - Daha compakt ve küçük */}
-        <div className="flex justify-between items-start px-4 pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
+        <div className={`flex justify-between items-start px-4 pt-4 pb-2 bg-gradient-to-b ${theme === 'dark' ? 'from-black/70' : 'from-white/70'} to-transparent absolute top-0 left-0 right-0 z-10`}>
           <div>
-            <h2 className="text-white text-lg font-semibold">SM2 Tekrar Çalışması</h2>
-            <div className="text-gray-400 text-xs">
+            <h2 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-lg md:text-lg text-sm font-semibold`}>SM2 Tekrar Çalışması</h2>
+            <div className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} text-xs`}>
               Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1} • {flashcard.topicName || "Konu"}
             </div>
           </div>
           
-          {/* Kart bilgileri - yan yana daha küçük */}
-          <div className="flex space-x-2 items-center">
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
-              <span className="text-gray-400">No: </span>
-              <span className="text-white">{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}</span>
+          {/* Kart bilgileri - mobile responsive */}
+          <div className="flex space-x-1 md:space-x-2 items-center">
+            <div className={`${theme === 'dark' ? 'bg-[#1e293b]' : 'bg-gray-200'} text-center px-1 md:px-2 py-1 rounded-sm text-xs`}>
+              <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>No: </span>
+              <span className={`${theme === 'dark' ? 'text-white' : 'text-black'}`}>{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}</span>
             </div>
             
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
-              <span className="text-gray-400">Zorluk: </span>
+            <div className={`${theme === 'dark' ? 'bg-[#1e293b]' : 'bg-gray-200'} text-center px-1 md:px-2 py-1 rounded-sm text-xs`}>
+              <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Zorluk: </span>
               {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
               {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
               {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
               {flashcard.difficulty === 'new' && (<span className="text-blue-400">Yeni</span>)}
             </div>
             
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
-              <span className="text-gray-400">Tekrar: </span>
-              <span className="text-white">{flashcard.reviewCount || 0}</span>
+            <div className={`${theme === 'dark' ? 'bg-[#1e293b]' : 'bg-gray-200'} text-center px-1 md:px-2 py-1 rounded-sm text-xs`}>
+              <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Tekrar: </span>
+              <span className={`${theme === 'dark' ? 'text-white' : 'text-black'}`}>{flashcard.reviewCount || 0}</span>
             </div>
             
             <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-sm">Oturum</span>
@@ -257,7 +257,7 @@ export default function FlashcardReviewOld({
                   </div>
                 ) : (
                   <div className="flex items-center justify-center w-full py-10">
-                    <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-4xl md:text-5xl px-6 text-center`}>
+                    <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-2xl md:text-4xl lg:text-5xl px-4 md:px-6 text-center leading-relaxed`}>
                       {flashcard.question || "Soru içeriği"}
                     </h3>
                   </div>
