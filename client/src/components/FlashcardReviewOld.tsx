@@ -155,17 +155,10 @@ export default function FlashcardReviewOld({
           </button>
         )}
         
-        {/* Kart başlığı - Mobil responsive */}
-        <div className="flex flex-col sm:flex-row justify-between items-start px-3 sm:px-4 pt-3 sm:pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
-          <div className="mb-2 sm:mb-0">
-            <h2 className="text-white text-base sm:text-lg font-semibold">SM2 Tekrar Çalışması</h2>
-            <div className="text-gray-400 text-xs sm:text-sm">
-              Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1} • {flashcard.topicName || "Konu"}
-            </div>
-          </div>
-          
+        {/* Kart bilgileri - Header kısmı */}
+        <div className="flex justify-center px-3 sm:px-4 pt-3 sm:pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
           {/* Kart bilgileri - Mobilde grid, desktop'ta flex */}
-          <div className="grid grid-cols-2 sm:flex gap-2 items-center w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:flex gap-2 items-center">
             <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
               <span className="text-gray-400">No: </span>
               <span className="text-white">{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</span>
