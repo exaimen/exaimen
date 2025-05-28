@@ -192,6 +192,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
         description: flashcard 
           ? "Kart başarıyla güncellendi!" 
           : "Kart başarıyla oluşturuldu!",
+        duration: 2000, // 2 saniye
       });
       
       // Tüm flashcard verilerini yenile - en güvenli yöntem
