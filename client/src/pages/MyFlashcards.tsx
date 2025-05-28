@@ -601,6 +601,23 @@ export default function MyFlashcards() {
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
     } else {
+      // Session review kartları var mı kontrol et
+      const sessionReviews = getSessionReviewCards();
+      console.log(`🎯 Oturum bitiş kontrolü - Session review kartları: ${sessionReviews.length}`);
+      
+      if (sessionReviews.length > 0) {
+        // Session review kartları var, onları ekle ve devam et
+        console.log(`🔄 Session review kartları ekleniyor, oturum devam ediyor...`);
+        setRandomFlashcards(prev => {
+          const existingIds = prev.map(c => c.id);
+          const newCards = sessionReviews.filter(sr => !existingIds.includes(sr.id));
+          return [...prev, ...newCards];
+        });
+        setSessionReviewCards([]); // Temizle
+        setCurrentRandomIndex(currentRandomIndex + 1); // Sonraki karta geç
+        return; // Oturumu bitirme
+      }
+      
       // Çalışma seansı normalde bitmeli, ancak zorluk nedeniyle tekrar edilecek kartlar var mı diye kontrol et
       
       // Tüm kartlar tamamlandı mı?
@@ -610,6 +627,7 @@ export default function MyFlashcards() {
       
       if (allCardsCompleted) {
         // Gerçekten çalışma sona erdi
+        console.log(`✅ Oturum tamamlandı - Tüm kartlar bitti`);
         setIsRandomStudyActive(false);
         
         // Zorluk istatistiklerini sıfırla
