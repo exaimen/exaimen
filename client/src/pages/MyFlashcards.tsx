@@ -658,21 +658,18 @@ export default function MyFlashcards() {
             // Çalışma kısmında Fizik -> Tesla'ya götür (bir üst klasöre)
             console.log("Notlar -> Çalışma geçişi: Konu yolu aktarılıyor", parentTopicStack);
             
+            // Tam yolu kaydet (Notlar sekmesindeki tam konumu)
+            setPracticeParentTopicStack([...parentTopicStack]);
+            
             if (parentTopicStack.length > 0) {
-              // Eğer en az bir konu varsa, bir üst klasöre git (son elemanı at)
-              const practiceStack = [...parentTopicStack];
-              
-              // Notun eklendiği konunun bir üst klasörüne git
+              // Çalışma sekmesinde bir üst klasöre git
               // Ancak kök klasörde değilse (en az 2 seviye varsa)
-              if (practiceStack.length >= 2) {
-                practiceStack.pop(); // Son elemanı at (bir üst klasöre git)
+              if (parentTopicStack.length >= 2) {
+                // Çalışma görünümü için bir üst klasöre git
+                // Ama tam yol zaten practiceParentTopicStack'te kaydedildi
               }
               
-              console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", practiceStack);
-              setPracticeParentTopicStack(practiceStack);
-            } else {
-              // Hiç konu seçilmemişse, boş stack ile devam et
-              setPracticeParentTopicStack([]);
+              console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", parentTopicStack.slice(0, -1));
             }
             
             // Alt konulardaki notların çalışma modunda görünmesi için
