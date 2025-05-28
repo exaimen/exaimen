@@ -156,15 +156,15 @@ export default function FlashcardReviewOld({
         )}
         
         {/* Kart bilgileri - Header kısmı */}
-        <div className="flex justify-center px-3 sm:px-4 pt-3 sm:pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
-          {/* Kart bilgileri - Mobilde grid, desktop'ta flex */}
-          <div className="grid grid-cols-2 sm:flex gap-2 items-center">
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+        <div className="px-3 sm:px-4 pt-3 sm:pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
+          {/* Üst sıra: No, Zorluk, Kart Sayısı - tam genişlik */}
+          <div className="flex gap-2 items-center w-full mb-2">
+            <div className="bg-[#1e293b] text-center px-3 py-1 rounded-sm text-xs flex-1">
               <span className="text-gray-400">No: </span>
               <span className="text-white">{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</span>
             </div>
             
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+            <div className="bg-[#1e293b] text-center px-3 py-1 rounded-sm text-xs flex-1">
               <span className="text-gray-400">Zorluk: </span>
               {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
               {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
@@ -172,36 +172,34 @@ export default function FlashcardReviewOld({
               {flashcard.difficulty === 'new' && (<span className="text-blue-400">Yeni</span>)}
             </div>
             
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+            <div className="bg-[#1e293b] text-center px-3 py-1 rounded-sm text-xs flex-1">
               <span className="text-gray-400">Tekrar: </span>
               <span className="text-white">{flashcard.reviewCount || 0}</span>
             </div>
-            
-            <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-sm">Oturum</span>
-          </div>
-        </div>
-        
-        {/* Kartların çalışma durumu bilgisi ve algoritma açıklaması */}
-        <div className="absolute top-35 left-0 right-0 flex justify-between px-4 z-10">
-          <div className="bg-black/40 text-white px-3 py-2 rounded-lg backdrop-blur-sm text-xs flex items-center space-x-3">
-            <div>
-              <span className="text-green-400">Tamamlanan:</span> {(flashcard.currentIndex || 0)}
-            </div>
-            <div>|</div>
-            <div>
-              <span className="text-yellow-400">Kalan:</span> {((flashcard.totalCards || 1) - (flashcard.currentIndex || 0)) - 1}
-            </div>
-            <div>|</div>
-            <div>
-              <span className="text-blue-400">Toplam:</span> {flashcard.totalCards || 1}
-            </div>
           </div>
           
-          <div 
-            onClick={() => setShowAlgorithm(!showAlgorithm)} 
-            className="bg-black/40 text-white px-3 py-2 rounded-lg backdrop-blur-sm text-xs cursor-pointer hover:bg-black/60"
-          >
-            SM2 Algoritması <ChevronDown className="h-3 w-3 inline ml-1" />
+          {/* Alt sıra: Tamamlanan bilgisi */}
+          <div className="flex justify-between items-center w-full">
+            <div className="bg-black/40 text-white px-3 py-1 rounded-lg backdrop-blur-sm text-xs flex items-center space-x-3">
+              <div>
+                <span className="text-green-400">Tamamlanan:</span> {(flashcard.currentIndex || 0)}
+              </div>
+              <div className="text-gray-300">|</div>
+              <div>
+                <span className="text-yellow-400">Kalan:</span> {Math.max(0, (flashcard.totalCards || 1) - (flashcard.currentIndex || 0))}
+              </div>
+              <div className="text-gray-300">|</div>
+              <div>
+                <span className="text-blue-400">Toplam:</span> {flashcard.totalCards || 1}
+              </div>
+            </div>
+            
+            <button
+              onClick={() => setShowAlgorithm(!showAlgorithm)}
+              className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg text-xs transition-colors"
+            >
+              SM2 Algoritması
+            </button>
           </div>
         </div>
         
