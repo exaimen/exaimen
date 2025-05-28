@@ -840,6 +840,20 @@ export default function MyFlashcards() {
                             {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                           </p>
                         </div>
+                        
+                        {/* Çalış butonu */}
+                        <Button 
+                          size="sm"
+                          className="ml-auto bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 text-xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleStartStudyForTopic(topic);
+                          }}
+                          disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                        >
+                          <i className="ri-book-open-line mr-1"></i>
+                          Çalış
+                        </Button>
                       </div>
                     </div>
                 ))}
