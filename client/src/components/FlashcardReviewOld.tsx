@@ -155,36 +155,36 @@ export default function FlashcardReviewOld({
           </button>
         )}
         
-        {/* Kart başlığı - Daha compakt ve küçük */}
-        <div className="flex justify-between items-start px-4 pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
-          <div>
-            <h2 className="text-white text-lg font-semibold">SM2 Tekrar Çalışması</h2>
-            <div className="text-gray-400 text-xs">
+        {/* Kart başlığı - Mobil responsive */}
+        <div className="flex flex-col sm:flex-row justify-between items-start px-3 sm:px-4 pt-3 sm:pt-4 pb-2 bg-gradient-to-b from-black/70 to-transparent absolute top-0 left-0 right-0 z-10">
+          <div className="mb-2 sm:mb-0">
+            <h2 className="text-white text-base sm:text-lg font-semibold">SM2 Tekrar Çalışması</h2>
+            <div className="text-gray-400 text-xs sm:text-sm">
               Kart {(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1} • {flashcard.topicName || "Konu"}
             </div>
           </div>
           
-          {/* Kart bilgileri - yan yana daha küçük */}
-          <div className="flex space-x-2 items-center">
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+          {/* Kart bilgileri - Mobil için daha geniş ve büyük */}
+          <div className="flex flex-wrap gap-1 sm:gap-2 items-center w-full sm:w-auto">
+            <div className="bg-[#1e293b] text-center px-2 sm:px-2 py-1 rounded-sm text-xs min-w-[60px]">
               <span className="text-gray-400">No: </span>
-              <span className="text-white">{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}</span>
+              <span className="text-white font-semibold">{(flashcard.currentIndex !== undefined ? flashcard.currentIndex + 1 : 1)}/{flashcard.totalCards || 1}</span>
             </div>
             
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+            <div className="bg-[#1e293b] text-center px-2 sm:px-2 py-1 rounded-sm text-xs min-w-[70px]">
               <span className="text-gray-400">Zorluk: </span>
-              {flashcard.difficulty === 'hard' && (<span className="text-red-400">Zor</span>)}
-              {flashcard.difficulty === 'medium' && (<span className="text-yellow-400">Orta</span>)}
-              {flashcard.difficulty === 'easy' && (<span className="text-green-400">Kolay</span>)}
-              {flashcard.difficulty === 'new' && (<span className="text-blue-400">Yeni</span>)}
+              {flashcard.difficulty === 'hard' && (<span className="text-red-400 font-semibold">Zor</span>)}
+              {flashcard.difficulty === 'medium' && (<span className="text-yellow-400 font-semibold">Orta</span>)}
+              {flashcard.difficulty === 'easy' && (<span className="text-green-400 font-semibold">Kolay</span>)}
+              {flashcard.difficulty === 'new' && (<span className="text-blue-400 font-semibold">Yeni</span>)}
             </div>
             
-            <div className="bg-[#1e293b] text-center px-2 py-1 rounded-sm text-xs">
+            <div className="bg-[#1e293b] text-center px-2 sm:px-2 py-1 rounded-sm text-xs min-w-[60px]">
               <span className="text-gray-400">Tekrar: </span>
-              <span className="text-white">{flashcard.reviewCount || 0}</span>
+              <span className="text-white font-semibold">{flashcard.reviewCount || 0}</span>
             </div>
             
-            <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-sm">Oturum</span>
+            <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-sm font-semibold">Oturum</span>
           </div>
         </div>
         
