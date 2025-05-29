@@ -66,8 +66,14 @@ export default function FlashcardReviewOld({
     // Hemen sonraki karta geç
     setIsFlipped(false);
     setIsReviewing(false);
-    console.log(`🚀 onNextCard çağrılıyor...`);
-    onNextCard();
+    console.log(`🚀 onNextCard çağrılıyor... Fonksiyon tipi:`, typeof onNextCard);
+    console.log(`🚀 onNextCard fonksiyonu:`, onNextCard);
+    try {
+      onNextCard();
+      console.log(`✅ onNextCard başarıyla çağrıldı`);
+    } catch (error) {
+      console.error(`❌ onNextCard çağrısında hata:`, error);
+    }
     
     try {
       console.log(`🔥 onDifficultySelect fonksiyonu var mı:`, !!onDifficultySelect);
