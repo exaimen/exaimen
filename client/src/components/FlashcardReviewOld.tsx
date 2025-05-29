@@ -58,16 +58,18 @@ export default function FlashcardReviewOld({
 
   const handleReview = async (difficulty: Difficulty) => {
     setIsReviewing(true);
+    console.log(`🔥 FlashcardReviewOld handleReview çağrıldı - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
+    console.log(`🔥 onNextCard fonksiyonu var mı:`, !!onNextCard);
     
-    // HER DURUMDA SONRAKİ KARTA GEÇ - Zor kartlar oturum sonunda gelecek
+    // Hemen sonraki karta geç
     setIsFlipped(false);
     setTimeout(() => {
       setIsReviewing(false);
+      console.log(`🚀 onNextCard çağrılıyor...`);
       onNextCard();
     }, 50);
     
     try {
-      console.log(`🔥 FlashcardReviewOld handleReview çağrıldı - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
       console.log(`🔥 onDifficultySelect fonksiyonu var mı:`, !!onDifficultySelect);
       
       // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
