@@ -1923,14 +1923,26 @@ export default function MyFlashcards() {
                     if (difficulty === 'hard') {
                       const currentCard = randomFlashcards[currentRandomIndex];
                       if (currentCard) {
-                        addHardCard(currentCard);
-                        console.log(`✅ ZOR KART EKLENDİ: ${currentCard.id}`);
+                        setHardCardsInSession(prev => {
+                          // Kart zaten listede varsa ekleme
+                          if (prev.find(c => c.id === currentCard.id)) {
+                            console.log(`⚠️ Kart zaten zor listede: ${currentCard.id}`);
+                            return prev;
+                          }
+                          console.log(`✅ ZOR KART EKLENDİ: ${currentCard.id}`);
+                          console.log(`📝 Toplam zor kart sayısı: ${prev.length + 1}`);
+                          return [...prev, currentCard];
+                        });
                       }
                     }
                     
-                    // SADECE KARTA İLERLE - duplikasyonu kaldır
+                    // SADECE KARTA İLERLE 
                     console.log(`🔥🔥🔥 ZORLUK SEÇİLDİ - KARTA İLERLENİYOR!!!`);
-                    handleNextRandomCard();
+                    
+                    // Async olarak çağır - state güncellemesinin tamamlanması için
+                    setTimeout(() => {
+                      handleNextRandomCard();
+                    }, 10);
                   }}
                   difficultyHistory={cardDifficultyHistory}
                 />
