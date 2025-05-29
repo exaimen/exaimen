@@ -133,7 +133,7 @@ export default function FlashcardReviewOld({
       console.log(`🚀 onNextCard var mı:`, !!onNextCard);
       console.log(`🚀 onNextCard tipi:`, typeof onNextCard);
       
-      if (onNextCard) {
+      if (typeof onNextCard === 'function') {
         console.log(`🚀 onNextCard çağrılıyor - kart ilerletiliyor...`);
         try {
           onNextCard();
@@ -142,7 +142,7 @@ export default function FlashcardReviewOld({
           console.error(`❌ onNextCard çağrılırken hata:`, error);
         }
       } else {
-        console.log(`⚠️ onNextCard fonksiyonu null - event ile çöz`);
+        console.log(`⚠️ onNextCard fonksiyonu function değil - event ile çöz`);
         window.dispatchEvent(new CustomEvent('nextCard'));
       }
     } catch (error) {
