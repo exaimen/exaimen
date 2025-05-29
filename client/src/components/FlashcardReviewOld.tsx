@@ -117,9 +117,9 @@ export default function FlashcardReviewOld({
     try {
       console.log(`🔥 onDifficultySelect fonksiyonu var mı:`, !!onDifficultySelect);
       
-      // ZOR KART İSE LOCALSTORAGE'A KAYDET
-      if (sessionMode && difficulty === 'hard') {
-        console.log(`🔥 ZOR KART - localStorage'a kaydediliyor: ${flashcard.id}`);
+      // ZOR/ORTA KART İSE LOCALSTORAGE'A KAYDET
+      if (sessionMode && (difficulty === 'hard' || difficulty === 'medium')) {
+        console.log(`🔥 ${difficulty.toUpperCase()} KART - localStorage'a kaydediliyor: ${flashcard.id}`);
         
         // Mevcut listeyi al
         const existingData = localStorage.getItem('sessionReviewCards');
@@ -129,7 +129,7 @@ export default function FlashcardReviewOld({
         if (!sessionReviews.find((c: any) => c.id === flashcard.id)) {
           sessionReviews.push(flashcard);
           localStorage.setItem('sessionReviewCards', JSON.stringify(sessionReviews));
-          console.log(`✅ Zor kart ${flashcard.id} localStorage'a kaydedildi! Toplam: ${sessionReviews.length}`);
+          console.log(`✅ ${difficulty.toUpperCase()} kart ${flashcard.id} localStorage'a kaydedildi! Toplam: ${sessionReviews.length}`);
         } else {
           console.log(`⚠️ Kart ${flashcard.id} zaten localStorage'da var`);
         }
