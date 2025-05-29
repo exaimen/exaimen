@@ -671,32 +671,27 @@ export default function MyFlashcards() {
       setIsRandomStudyActive(false);
     }
   };
-          
-          const aLastDifficulty = aHistory.length > 0 ? aHistory[aHistory.length - 1] : "medium";
-          const bLastDifficulty = bHistory.length > 0 ? bHistory[bHistory.length - 1] : "medium";
-          
-          // Zorluk sıralaması: hard > medium > easy
-          const difficultyOrder = { hard: 3, medium: 2, easy: 1 };
-          
-          return difficultyOrder[aLastDifficulty as keyof typeof difficultyOrder] - 
-                 difficultyOrder[bLastDifficulty as keyof typeof difficultyOrder];
-        });
-        
-        // Tekrar çalışılacak kartları ayarla ve ilk karttan başla
-        setRandomFlashcards(sortedRemainingCards);
-        setCurrentRandomIndex(0);
-        
-        // Kullanıcıya bildir
-        // Kullanıcıya bildirim göndermeyi tamamen kaldırdık
-        console.log(`Çalışmaya devam: ${sortedRemainingCards.length} adet öğrenilmemiş kart.`);
+
+  // Simple hard card functionality
+  const addHardCard = (card: FlashcardType) => {
+    setHardCardsInSession(prev => {
+      if (prev.find(c => c.id === card.id)) return prev;
+      console.log(`✅ ZOR KART EKLENDİ: ${card.id}`);
+      return [...prev, card];
+    });
+  };
+
+  // Flashcard review handler
+  const handleFlashcardReview = (cardId: number, difficulty: string) => {
+    console.log(`📝 handleFlashcardReview: ${cardId} -> ${difficulty}`);
+    
+    // If hard difficulty, add to session review
+    if (difficulty === 'hard') {
+      const currentCard = randomFlashcards[currentRandomIndex];
+      if (currentCard && currentCard.id === cardId) {
+        addHardCard(currentCard);
       }
     }
-  };
-  
-  // Flashcard değerlendirme işleyicisi
-  const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    // Kart değerlendirme geçmişini güncelle
-    updateCardDifficultyHistory(cardId, difficulty);
   };
   
   // Get topic name by ID

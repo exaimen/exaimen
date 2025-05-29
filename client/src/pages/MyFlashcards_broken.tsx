@@ -1,0 +1,2006 @@
+import { useState, useRef, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "@/hooks/use-toast";
+import { Textarea } from "@/components/ui/textarea";
+import { useWebSocket } from "@/context/WebSocketContext";
+import { useAuth } from "@/hooks/use-auth";
+import { BackToTopicsButton } from "@/components/HomeButton";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogFooter,
+  DialogDescription
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import Flashcard from "@/components/Flashcard";
+import FlashcardForm from "@/components/FlashcardForm";
+import FlashcardReview from "@/components/FlashcardReviewOld";
+import FlashcardReviewNew from "@/components/FlashcardReviewNew";
+import CompactFlashcard from "@/components/CompactFlashcard";
+import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
+
+import { useAppContext } from "@/context/AppContext";
+import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import TodoList from "@/components/TodoList";
+
+export default function MyFlashcards() {
+  const queryClient = useQueryClient();
+  const { 
+    currentUser, 
+    topics,
+    activeTopics,
+    parentTopicStack,
+    addToParentStack,
+    removeFromParentStack,
+    resetParentStack,
+    studyMode,
+    setStudyMode
+  } = useAppContext();
+  
+  // Random study session state (must be defined before useEffect)
+  const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
+  
+  // BASİT ZOR KART SİSTEMİ
+  const [hardCardsInSession, setHardCardsInSession] = useState<FlashcardType[]>([]);
+  
+  // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
+  useEffect(() => {
+    const shouldNavigateHome = localStorage.getItem("navigate_to_home");
+    if (shouldNavigateHome === "true" && !isRandomStudyActive) {
+      // Ana sayfaya git (ama sadece aktif çalışma oturumu yoksa)
+      resetParentStack();
+      // İşlem tamamlandı, localStorage'dan temizle
+      localStorage.removeItem("navigate_to_home");
+    }
+  }, [resetParentStack, isRandomStudyActive]);
+
+  // State for flashcard operations
+  const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
+  const [isAIFlashcardGeneratorOpen, setIsAIFlashcardGeneratorOpen] = useState(false);
+  const [selectedFlashcard, setSelectedFlashcard] = useState<FlashcardType | undefined>(undefined);
+  
+  // State for topic operations
+  const [isTopicFormOpen, setIsTopicFormOpen] = useState(false);
+  const [newTopicName, setNewTopicName] = useState("");
+  const [newTopicColor, setNewTopicColor] = useState("#4F46E5");
+  const [isDeleteTopicDialogOpen, setIsDeleteTopicDialogOpen] = useState(false);
+  const [topicToDelete, setTopicToDelete] = useState<Topic | null>(null);
+  
+  // State for practice mode
+  const [practiceParentTopicStack, setPracticeParentTopicStack] = useState<number[]>([]);
+  const [doubleClickTimeout, setDoubleClickTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [isCustomStudyOpen, setIsCustomStudyOpen] = useState(false);
+  const [selectedStudyTopic, setSelectedStudyTopic] = useState<Topic | null>(null);
+  
+  // State for random study
+  const [isRandomStudyOpen, setIsRandomStudyOpen] = useState(false);
+  const [randomStudyTopic, setRandomStudyTopic] = useState<number | null>(null);
+  const [randomStudyCount, setRandomStudyCount] = useState(10);
+  const [randomFlashcards, setRandomFlashcards] = useState<FlashcardType[]>([]);
+  const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
+  
+  // State for topic sharing
+  const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
+  const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
+  const [shareContent, setShareContent] = useState("");
+
+  // State for review mode (SM2 study)
+  const [isReviewMode, setIsReviewMode] = useState(false);
+  const [reviewCards, setReviewCards] = useState<FlashcardType[]>([]);
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
+  
+  // Kart zorluklarını takip etmek için state'ler
+  const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
+  
+  // OTURUM ÖZEL TEKRAR SİSTEMİ
+  const [sessionReviewCards, setSessionReviewCards] = useState<FlashcardType[]>([]);
+  const [sessionMode, setSessionMode] = useState(false);
+  const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
+  
+  // Real-time updates with polling
+  const { forceRefresh } = useWebSocket();
+
+  // Get current parent ID
+  const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
+  
+  // Fetch user's flashcards based on current topic selection
+  const requestParams = {
+    userId: currentUser?.id,
+    topicId: currentParentId, // Eğer bir konu seçilmişse, o konuya ait kartları getir
+    includeChildTopics: false // Sadece seçili konuya ait kartları getir, alt konulara ait olanları getirme
+  };
+  
+  // Debug için API parametrelerini göster
+  console.log("API isteği parametreleri:", requestParams);
+  
+  const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
+    enabled: !!currentUser,
+    // Use normal fetch behavior, no polling
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnReconnect: true
+  });
+  
+  // Fetch difficulty statistics
+  const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
+    queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
+    enabled: !!currentUser,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true
+  });
+
+  // Tüm kartları al (kart sayısı hesabı için)
+  const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
+    enabled: !!currentUser,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true
+  });
+  
+  // Rekursif olarak bir konuya ve alt konularına ait toplam kart sayısını hesapla
+  const getTotalCardsInTopicAndSubtopics = (topicId: number): number => {
+    // Bu konuya doğrudan ait kartların sayısı (tüm kartlardan filtrele)
+    const directCards = allFlashcards.filter(f => f.topicId === topicId).length;
+    
+    // Alt konuları bul
+    const childTopics = topics.filter(t => t.parentId === topicId);
+    
+    // Alt konulardaki kartları rekursif olarak say
+    const childCards = childTopics.reduce((total, childTopic) => {
+      return total + getTotalCardsInTopicAndSubtopics(childTopic.id);
+    }, 0);
+    
+    // Toplam kartlar (doğrudan kartlar + alt konulardaki kartlar)
+    return directCards + childCards;
+  };
+
+  // Get current parent name for breadcrumb
+  const getCurrentParentName = (): string => {
+    if (parentTopicStack.length === 0) return "Ana Konular";
+    
+    const parentId = parentTopicStack[parentTopicStack.length - 1];
+    const parent = topics.find(t => t.id === parentId);
+    return parent?.name || "Konu";
+  };
+  
+  // Backend filtreleme tam olarak çalışmıyor, client-side ek filtreleme yapalım
+  const filteredFlashcards = flashcards.filter(card => {
+    // Ana sayfa (Ana Konular) ise, HİÇ KART GÖSTERMEYELİM - sadece konular görünsün
+    if (parentTopicStack.length === 0) {
+      return false;
+    }
+    
+    // Seçili konu varsa (örneğin Tesla'dayız), SADECE o konuya ait kartları göster
+    // Farklı konulara ait kartları GÖSTERMEYELİM (örneğin İblis kartlarını Tesla içinde göstermeyelim)
+    return card.topicId === currentParentId;
+  });
+  
+  // Create new topic
+  const createTopicMutation = useMutation({
+    mutationFn: async () => {
+      if (!currentUser) throw new Error("User not logged in");
+      
+      // Calculate the path based on parent topic
+      let path = newTopicName;
+      if (currentParentId) {
+        const parentTopic = topics.find(t => t.id === currentParentId);
+        if (parentTopic) {
+          path = `${parentTopic.path}/${newTopicName}`;
+        }
+      }
+      
+      const response = await apiRequest("POST", "/api/topics", {
+        name: newTopicName,
+        color: newTopicColor,
+        userId: currentUser.id,
+        parentId: currentParentId,
+        path: path
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to create topic");
+      }
+      
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      setIsTopicFormOpen(false);
+      setNewTopicName("");
+    }
+  });
+  
+  // Delete topic
+  const deleteTopicMutation = useMutation({
+    mutationFn: async (topicId: number) => {
+      const response = await apiRequest("DELETE", `/api/topics/${topicId}`);
+      if (!response.ok) {
+        throw new Error("Failed to delete topic");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      setIsDeleteTopicDialogOpen(false);
+      setTopicToDelete(null);
+    }
+  });
+  
+  // Delete flashcard
+  const deleteFlashcardMutation = useMutation({
+    mutationFn: async (flashcardId: number) => {
+      const response = await apiRequest("DELETE", `/api/flashcards/${flashcardId}`);
+      if (!response.ok) {
+        throw new Error("Failed to delete flashcard");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+    }
+  });
+  
+  // Share topic mutation
+  const shareTopicMutation = useMutation({
+    mutationFn: async (data: { content: string; contentReferenceId: number; contentReferenceType: string }) => {
+      const response = await apiRequest("POST", "/api/posts", {
+        content: data.content,
+        contentReferenceId: data.contentReferenceId,
+        contentReferenceType: data.contentReferenceType,
+        userId: currentUser?.id,
+        type: "topic_share",
+        title: `${data.contentReferenceType === 'topic' ? 'Konu' : 'İçerik'} Paylaşımı`
+      });
+      if (!response.ok) {
+        throw new Error("Failed to share topic");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Konu paylaşıldı!",
+        description: "Konunuz Keşfet sayfasında görünecek.",
+      });
+      setIsShareTopicOpen(false);
+      setTopicToShare(null);
+      setShareContent("");
+    },
+    onError: () => {
+      toast({
+        title: "Hata!",
+        description: "Konu paylaşılırken bir hata oluştu.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Open topic folder
+  const handleOpenTopic = (topic: Topic) => {
+    addToParentStack(topic.id);
+  };
+  
+  // Go back to parent folder
+  const handleNavigateBack = () => {
+    removeFromParentStack();
+  };
+  
+  // Go to home folder
+  const handleNavigateHome = () => {
+    resetParentStack();
+  };
+  
+  // Create new flashcard
+  const handleCreateFlashcard = () => {
+    setSelectedFlashcard(undefined);
+    setIsFlashcardFormOpen(true);
+  };
+  
+  // Create flashcards with AI
+  const handleCreateWithAI = () => {
+    setIsAIFlashcardGeneratorOpen(true);
+  };
+
+  // Start study for a specific topic
+  const handleStartStudyForTopic = (topic: Topic) => {
+    // Get all cards for this topic and its subtopics
+    const topicCards = allFlashcards.filter(card => {
+      // Direct cards
+      if (card.topicId === topic.id) return true;
+      
+      // Cards from subtopics
+      const isInSubtopic = (topicId: number): boolean => {
+        const childTopics = topics.filter(t => t.parentId === topicId);
+        return childTopics.some(child => 
+          card.topicId === child.id || isInSubtopic(child.id)
+        );
+      };
+      
+      return isInSubtopic(topic.id);
+    });
+
+    if (topicCards.length === 0) {
+      alert("Bu konuda çalışmak için kart bulunamadı!");
+      return;
+    }
+
+    // Start review with all cards from this topic
+    setReviewCards(topicCards);
+    setCurrentCardIndex(0);
+    setShowAnswer(false);
+    setIsReviewMode(true);
+  };
+
+  // Handle random study from topic (with card count selection)
+  const handleRandomStudyFromTopic = (topic: Topic) => {
+    // Get all cards from this topic and its subtopics
+    const topicCards = allFlashcards.filter(card => {
+      // Direct cards
+      if (card.topicId === topic.id) return true;
+      
+      // Cards from subtopics
+      const isInSubtopic = (topicId: number): boolean => {
+        const childTopics = topics.filter(t => t.parentId === topicId);
+        return childTopics.some(child => 
+          card.topicId === child.id || isInSubtopic(child.id)
+        );
+      };
+      
+      return isInSubtopic(topic.id);
+    });
+
+    if (topicCards.length === 0) {
+      alert("Bu konuda çalışmak için kart bulunamadı!");
+      return;
+    }
+
+    // Set topic for random study and open selection dialog
+    setRandomStudyTopic(topic.id);
+    setRandomStudyCount(Math.min(10, topicCards.length));
+    setIsRandomStudyOpen(true);
+  };
+
+  // BASİT ÇÖZÜM - Repeat card event listener
+  useEffect(() => {
+    const handleRepeatCard = (event: CustomEvent) => {
+      const { card, difficulty } = event.detail;
+      console.log(`🎯 BASİT ÇÖZÜM - Zor kart listenin sonuna ekleniyor: ${card.id}`);
+      
+      // ZOR KARTI MEVCUT INDEX'TEN SONRA ÖNCE GETIRIR
+      setRandomFlashcards(prev => {
+        // Kart zaten listede var mı?
+        if (!prev.find(c => c.id === card.id)) {
+          // Mevcut index'ten sonra hemen ekle
+          const currentCards = prev.slice(0, currentRandomIndex + 1);
+          const remainingCards = prev.slice(currentRandomIndex + 1);
+          const newList = [...currentCards, card, ...remainingCards];
+          console.log(`✅ Zor kart ${card.id} sonraki sıraya eklendi! Index: ${currentRandomIndex + 1}, Toplam: ${newList.length}`);
+          return newList;
+        } else {
+          console.log(`⚠️ Kart ${card.id} zaten listede var`);
+          return prev;
+        }
+      });
+      
+      console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
+    };
+
+    window.addEventListener('repeat-card', handleRepeatCard as EventListener);
+    return () => window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
+  }, []);
+
+  // ESKI GLOBAL EVENT LİSTENER - Session review kartlarını dinle
+  useEffect(() => {
+    const handleSessionReviewCard = (event: CustomEvent) => {
+      const { cardId, card, difficulty } = event.detail;
+      console.log(`🌍 Global event alındı - Kart: ${cardId}, Zorluk: ${difficulty}`);
+      
+      // Session istatistiklerini güncelle
+      setSessionDifficultyStats(prev => ({
+        easy: prev.easy + (difficulty === 'easy' ? 1 : 0),
+        medium: prev.medium + (difficulty === 'medium' ? 1 : 0),
+        hard: prev.hard + (difficulty === 'hard' ? 1 : 0)
+      }));
+
+      // Kart zorluk geçmişini güncelle
+      setCardDifficultyHistory(prev => ({
+        ...prev,
+        [cardId]: [...(prev[cardId] || []), difficulty]
+      }));
+      
+      // Zor/orta kartları session review listesine ekle
+      if (difficulty === 'hard' || difficulty === 'medium') {
+        setSessionReviewCards(prev => {
+          // Kart zaten session listesinde var mı?
+          if (!prev.find(src => src.id === cardId)) {
+            const newList = [...prev, card];
+            console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
+            return newList;
+          }
+          return prev;
+        });
+      }
+      
+      // Kolay seçildiğinde kartı tamamlanmış olarak işaretle ama doğrulama kontrolü yap
+      if (difficulty === 'easy') {
+        const cardHistory = (cardDifficultyHistory[cardId] || []).concat([difficulty]);
+        const recentHardMediumCount = cardHistory.slice(-4, -1).filter(d => d === 'hard' || d === 'medium').length;
+        
+        if (recentHardMediumCount >= 3) {
+          // 3 kez zor/orta seçilmiş, doğrulama gerekiyor
+          console.log(`🔄 Kart ${cardId} için doğrulama gerekiyor (3 kez zor/orta seçilmiş)`);
+          setSessionReviewCards(prev => {
+            if (!prev.find(src => src.id === cardId)) {
+              return [...prev, card];
+            }
+            return prev;
+          });
+        } else {
+          console.log(`✅ Kart ${cardId} başarıyla tamamlandı - doğrulama gerekmedi`);
+        }
+      }
+    };
+
+    // Event listener ekle
+    window.addEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
+    };
+  }, []);
+
+  // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
+  const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
+    console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
+    // Bu fonksiyon artık sadece fallback - asıl iş global event ile yapılıyor
+  };
+
+  const getSessionReviewCards = (): FlashcardType[] => {
+    // BASIT YAKLAŞIM: Session review listesindeki tüm kartları döndür
+    console.log('getSessionReviewCards çağrıldı, mevcut kartlar:', sessionReviewCards.length);
+    console.log('Session review kartları:', sessionReviewCards.map(c => `${c.id}: ${c.question}`));
+    
+    return sessionReviewCards;
+  };
+
+
+  
+  // Edit flashcard
+  const handleEditCard = (flashcard: FlashcardType) => {
+    setSelectedFlashcard(flashcard);
+    setIsFlashcardFormOpen(true);
+  };
+  
+  // Delete flashcard
+  const handleDeleteCard = (flashcardId: number) => {
+    if (confirm("Bu flash kartı silmek istediğinizden emin misiniz?")) {
+      deleteFlashcardMutation.mutate(flashcardId);
+    }
+  };
+  
+  // Create new topic
+  const handleCreateTopic = () => {
+    setIsTopicFormOpen(true);
+  };
+  
+  // Submit new topic
+  const handleSubmitTopic = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newTopicName.trim()) {
+      createTopicMutation.mutate();
+    }
+  };
+  
+  // Share topic function
+  const handleShareTopic = (topic: Topic) => {
+    setTopicToShare(topic);
+    setShareContent(`"${topic.name}" konusunu paylaşıyorum! 📚`);
+    setIsShareTopicOpen(true);
+  };
+  
+  // Submit topic share
+  const handleSubmitShare = () => {
+    if (topicToShare && shareContent.trim()) {
+      shareTopicMutation.mutate({
+        content: shareContent,
+        contentReferenceId: topicToShare.id,
+        contentReferenceType: "topic"
+      });
+    }
+  };
+  
+  // Delete topic
+  const handleDeleteTopic = (topic: Topic) => {
+    setTopicToDelete(topic);
+    setIsDeleteTopicDialogOpen(true);
+  };
+  
+  // Confirm delete topic
+  const confirmDeleteTopic = () => {
+    if (topicToDelete) {
+      deleteTopicMutation.mutate(topicToDelete.id);
+      // Dialog'u hemen kapat - kullanıcının sil butonuna basmasına gerek kalmasın
+      setIsDeleteTopicDialogOpen(false);
+    }
+  };
+  
+  // Start random study
+  const handleStartRandomStudy = () => {
+    setIsRandomStudyOpen(true);
+  };
+  
+  // Submit random study
+  const handleSubmitRandomStudy = () => {
+    let topicSpecificFlashcards: FlashcardType[] = [];
+    
+    if (randomStudyTopic) {
+      // Get flashcards for the specific topic
+      topicSpecificFlashcards = flashcards.filter(card => card.topicId === randomStudyTopic);
+    } else {
+      // Get all flashcards
+      topicSpecificFlashcards = [...flashcards];
+    }
+    
+    // Shuffle array
+    const shuffled = [...topicSpecificFlashcards].sort(() => 0.5 - Math.random());
+    
+    // Get subset
+    const count = Math.min(randomStudyCount, shuffled.length);
+    const selected = shuffled.slice(0, count);
+    
+    if (selected.length > 0) {
+      setRandomFlashcards(selected);
+      setCurrentRandomIndex(0);
+      setIsRandomStudyOpen(false);
+      setIsRandomStudyActive(true);
+    } else {
+      // No cards to study
+      alert("Çalışmak için kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
+      setIsRandomStudyOpen(false);
+    }
+  };
+  
+  const [completedCards, setCompletedCards] = useState<number[]>([]);
+  
+  // Kart değerlendirme geçmişini güncelle
+  const updateCardDifficultyHistory = (cardId: number, difficulty: string) => {
+    setCardDifficultyHistory(prev => {
+      const history = prev[cardId] || [];
+      const newHistory = [...history, difficulty];
+      
+      // En son 3 değerlendirmeyi tut
+      const limitedHistory = newHistory.slice(-3);
+      
+      return {
+        ...prev,
+        [cardId]: limitedHistory
+      };
+    });
+    
+    // Kolay işaretlenen ve tutarlı olan kartları "tamam" olarak işaretle
+    checkAndMarkCardComplete(cardId, difficulty);
+  };
+  
+  // Kartın "tamam" olarak işaretlenip işaretlenmeyeceğini kontrol et
+  const checkAndMarkCardComplete = (cardId: number, currentDifficulty: string) => {
+    // Mevcut kart geçmişi
+    const history = cardDifficultyHistory[cardId] || [];
+    
+    // Kart ilk kez değerlendiriliyorsa ve kolay seçildiyse, hemen tamamlandı say
+    if (history.length === 0 && currentDifficulty === "easy") {
+      setCompletedCards(prev => [...prev, cardId]);
+      return;
+    }
+    
+    // Eğer son 3 değerlendirme art arda orta/zor ise ve şimdi kolay seçildiyse,
+    // doğrulama için bir kez daha göster
+    if (currentDifficulty === "easy" && history.length >= 3) {
+      // Son 3 değerlendirmeyi kontrol et
+      const lastThree = history.slice(-3);
+      const nonEasyCount = lastThree.filter(d => d !== "easy").length;
+      
+      // Eğer son 3 değerlendirme hiç kolay içermiyorsa (hepsi orta/zor)
+      if (nonEasyCount === 3) {
+        // Kolay seçildiğinde doğrulama için bir sonraki turda tekrar göster
+        // (yani şimdi tamamlandı olarak işaretleme)
+        return;
+      }
+    }
+    
+    // Diğer durumlarda eğer kolay seçildiyse, kartı tamamlandı say
+    if (currentDifficulty === "easy") {
+      setCompletedCards(prev => [...prev, cardId]);
+    }
+  };
+  
+  // Next random card
+  const handleNextRandomCard = () => {
+    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    
+    // Aktif çalışma oturumu sırasında navigate_to_home flag'ini temizle
+    if (isRandomStudyActive) {
+      localStorage.removeItem("navigate_to_home");
+    }
+    
+    if (currentRandomIndex < randomFlashcards.length - 1) {
+      setCurrentRandomIndex(currentRandomIndex + 1);
+      console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
+    } else {
+      // Zor kartlar varsa onları ekle ve devam et
+      if (hardCardsInSession.length > 0) {
+        console.log(`🔄 ZOR KARTLAR EKLENİYOR: ${hardCardsInSession.map(c => c.id).join(', ')}`);
+        setRandomFlashcards(prev => [...prev, ...hardCardsInSession]);
+        setHardCardsInSession([]);
+        setCurrentRandomIndex(currentRandomIndex + 1);
+        return;
+      }
+      
+      console.log(`✅ Oturum tamamlandı - Tüm kartlar bitti`);
+      setIsRandomStudyActive(false);
+    }
+  };
+
+  // Simple hard card functionality
+  const addHardCard = (card: FlashcardType) => {
+    setHardCardsInSession(prev => {
+      if (prev.find(c => c.id === card.id)) return prev;
+      console.log(`✅ ZOR KART EKLENDİ: ${card.id}`);
+      return [...prev, card];
+    });
+  };
+
+  // Flashcard review handler
+  const handleFlashcardReview = (cardId: number, difficulty: string) => {
+    console.log(`📝 handleFlashcardReview: ${cardId} -> ${difficulty}`);
+    
+    // If hard difficulty, add to session review
+    if (difficulty === 'hard') {
+      const currentCard = randomFlashcards[currentRandomIndex];
+      if (currentCard && currentCard.id === cardId) {
+        addHardCard(currentCard);
+      }
+    }
+  };
+  
+  // Get topic name by ID
+  const getTopicNameById = (topicId: number): string => {
+    const topic = topics.find(t => t.id === topicId);
+    return topic ? topic.name : "Unknown Topic";
+  };
+  
+  // Handle click on study topic (for double-click functionality)
+  const handleStudyTopicClick = (topic: Topic) => {
+    if (doubleClickTimeout) {
+      // Double click detected
+      clearTimeout(doubleClickTimeout);
+      setDoubleClickTimeout(null);
+      
+      // Open subtopics
+      handleOpenStudyTopic(topic);
+    } else {
+      // First click, set timeout for potential second click
+      const timeout = setTimeout(() => {
+        // Single click action: select topic for study
+        setSelectedStudyTopic(topic);
+        setDoubleClickTimeout(null);
+      }, 250);
+      
+      setDoubleClickTimeout(timeout);
+    }
+  };
+  
+  // Open study topic folder (double-click)
+  const handleOpenStudyTopic = (topic: Topic) => {
+    // Check if there are actually subtopics
+    const hasSubtopics = topics.some(t => t.parentId === topic.id);
+    
+    if (hasSubtopics) {
+      setPracticeParentTopicStack([...practiceParentTopicStack, topic.id]);
+    } else {
+      // If no subtopics, start study with this topic
+      startStudyWithTopic(topic);
+    }
+  };
+  
+  // Navigate back in practice mode
+  const handleNavigateBackInPractice = () => {
+    if (practiceParentTopicStack.length > 0) {
+      setPracticeParentTopicStack(practiceParentTopicStack.slice(0, -1));
+    }
+  };
+  
+  // Reset practice navigation
+  const handleResetPracticeNavigation = () => {
+    setPracticeParentTopicStack([]);
+  };
+  
+  // Get practice current parent ID
+  const getPracticeCurrentParentId = (): number | null => {
+    return practiceParentTopicStack.length === 0 
+      ? null 
+      : practiceParentTopicStack[practiceParentTopicStack.length - 1];
+  };
+  
+  // Get active topics for practice
+  const getActivePracticeTopics = (): Topic[] => {
+    const currentParentId = getPracticeCurrentParentId();
+    return topics.filter(topic => topic.parentId === currentParentId);
+  };
+  
+  // Çalışma sekmesi için kart filtresi - "Notlarım" kısmındaki gibi sadece seçili konuya ait kartları gösterir
+  const getFilteredFlashcardsForPractice = (): FlashcardType[] => {
+    const currentPracticeTopicId = getPracticeCurrentParentId();
+    
+    if (!currentPracticeTopicId) {
+      // Ana konuları görüntülerken, hiçbir kartı göstermeyelim
+      return [];
+    }
+    
+    // ÖNEMLİ DEĞİŞİKLİK: Artık sadece seçili konuya ait kartları gösteriyoruz (alt konuları değil)
+    // Bu değişiklik, "Notlarım" kısmındaki gibi tam olarak sadece o konuya ait kartları gösterir
+    return flashcards.filter(card => card.topicId === currentPracticeTopicId);
+  };
+  
+  // Start study with a specific topic
+  const startStudyWithTopic = (topic: Topic) => {
+    // Get flashcards for this topic ONLY (to match the UI filtering approach)
+    const topicFlashcards = flashcards.filter(card => {
+      // Only include cards from the exact topic (not from child topics)
+      return card.topicId === topic.id;
+    });
+    
+    if (topicFlashcards.length === 0) {
+      alert("Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
+      return;
+    }
+    
+    // Sort by review date, prioritizing cards that need review
+    const sortedCards = [...topicFlashcards].sort((a, b) => {
+      if (!a.nextReviewDate) return 1;
+      if (!b.nextReviewDate) return -1;
+      return new Date(a.nextReviewDate).getTime() - new Date(b.nextReviewDate).getTime();
+    });
+    
+    // Take the first 20 cards that need review the most
+    const cardsToStudy = sortedCards.slice(0, 20);
+    
+    setRandomFlashcards(cardsToStudy);
+    setCurrentRandomIndex(0);
+    setIsRandomStudyActive(true);
+  };
+  
+  // Helper function to get all child topic IDs recursively
+  const getAllChildTopicIds = (topicId: number): number[] => {
+    const directChildren = topics.filter(t => t.parentId === topicId);
+    
+    if (directChildren.length === 0) {
+      return [];
+    }
+    
+    const directChildrenIds = directChildren.map(t => t.id);
+    let allChildrenIds = [...directChildrenIds];
+    
+    // Recursively get IDs of all descendants
+    for (const childId of directChildrenIds) {
+      const grandchildrenIds = getAllChildTopicIds(childId);
+      allChildrenIds = [...allChildrenIds, ...grandchildrenIds];
+    }
+    
+    return allChildrenIds;
+  };
+  
+  // Start custom study
+  const handleStartCustomStudy = (topic: Topic) => {
+    setSelectedStudyTopic(topic);
+    setIsCustomStudyOpen(true);
+  };
+  
+  return (
+    <div className="animate-fadeIn">
+      <Tabs defaultValue="notes" onValueChange={(value) => {
+          setStudyMode(value as "notes" | "practice");
+          
+          // Sekmeler arası geçişte konu hiyerarşisini senkronize et
+          if (value === "practice") {
+            // Notlar sekmesindeki konu yolunu practice sekmesine aktar, ancak
+            // İstediği gibi çalışması için: Fizik -> Tesla -> Edison not eklenmişse,
+            // Çalışma kısmında Fizik -> Tesla'ya götür (bir üst klasöre)
+            console.log("Notlar -> Çalışma geçişi: Konu yolu aktarılıyor", parentTopicStack);
+            
+            if (parentTopicStack.length > 0) {
+              // Eğer en az bir konu varsa, bir üst klasöre git (son elemanı at)
+              const practiceStack = [...parentTopicStack];
+              
+              // Notun eklendiği konunun bir üst klasörüne git
+              // Ancak kök klasörde değilse (en az 2 seviye varsa)
+              if (practiceStack.length >= 2) {
+                practiceStack.pop(); // Son elemanı at (bir üst klasöre git)
+              }
+              
+              console.log("Çalışma sekmesine geçiş için oluşturulan konu yolu:", practiceStack);
+              setPracticeParentTopicStack(practiceStack);
+            } else {
+              // Hiç konu seçilmemişse, boş stack ile devam et
+              setPracticeParentTopicStack([]);
+            }
+            
+            // Alt konulardaki notların çalışma modunda görünmesi için
+            // Konuya ait notları belirle ve göster - gerekirse üst konuyu al
+            const parentTopicId = parentTopicStack.length >= 2 
+              ? parentTopicStack[parentTopicStack.length - 2] // Bir üst klasörün ID'si
+              : (parentTopicStack.length === 1 ? parentTopicStack[0] : null);
+            
+            const parentTopic = parentTopicId 
+              ? topics.find(t => t.id === parentTopicId) 
+              : null;
+            
+            if (parentTopic) {
+              console.log("Çalışma konusu olarak ayarlandı:", parentTopic.name);
+            }
+          } else {
+            // Çalışma sekmesinden Notlar sekmesine geçiş
+            if (practiceParentTopicStack.length > 0) {
+              resetParentStack();
+              for (const topicId of practiceParentTopicStack) {
+                addToParentStack(topicId);
+              }
+            }
+          }
+        }}>
+        {/* Header with logo and hamburger menu */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-purple-600 dark:text-purple-400">exaimen</h1>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" className="h-10 w-10">
+              <i className="ri-menu-line text-xl"></i>
+            </Button>
+          </div>
+        </div>
+        
+        <TabsContent value="notes" className="space-y-4">
+          {/* Breadcrumb navigation - Tekrarsız ve iyileştirilmiş */}
+          <div className="flex items-center text-sm mb-4 flex-wrap">
+            <Button 
+              variant="ghost" 
+              className="h-8 px-2 text-gray-500 hover:text-gray-900"
+              onClick={handleNavigateHome}
+            >
+              Ana Sayfa
+            </Button>
+            
+            {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
+            {Array.from(new Set(parentTopicStack)).map((topicId, index) => {
+              // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
+              const lastIndexOfTopic = parentTopicStack.lastIndexOf(topicId);
+              // Eğer bu, konunun son görünümü değilse atlayalım
+              if (lastIndexOfTopic !== parentTopicStack.indexOf(topicId, index)) {
+                return null; // Tekrarlanan konuyu atlayalım
+              }
+              
+              return (
+                <div key={`breadcrumb-notes-${topicId}-${index}`} className="flex items-center">
+                  <span className="mx-1 text-gray-400">/</span>
+                  <Button
+                    variant="ghost"
+                    className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                    onClick={() => {
+                      // Bu konuma git (sonraki klasörleri kaldır)
+                      const topicIndex = parentTopicStack.indexOf(topicId);
+                      resetParentStack();
+                      // Sadece bu konuma kadar olanları ekle
+                      for (let i = 0; i <= topicIndex; i++) {
+                        addToParentStack(parentTopicStack[i]);
+                      }
+                    }}
+                  >
+                    {getTopicNameById(topicId)}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+          
+          {/* Action buttons */}
+          {/* Desktop layout */}
+          <div className="hidden md:flex justify-between items-center mb-6">
+            <div className="flex gap-2">
+              <Button onClick={handleCreateTopic}>
+                <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+              </Button>
+              <Button onClick={handleCreateFlashcard} variant="outline">
+                <i className="ri-add-line mr-1"></i> Yeni Kart
+              </Button>
+              <Button 
+                onClick={handleCreateWithAI} 
+                variant="secondary"
+                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
+              >
+                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+              </Button>
+            </div>
+            
+            {parentTopicStack.length > 0 && (
+              <BackToTopicsButton size="sm" />
+            )}
+          </div>
+          
+          {/* Mobile layout */}
+          <div className="block md:hidden mb-6">
+            <div className="space-y-2">
+              {/* First row: Yeni Konu + Yeni Kart */}
+              <div className="flex gap-2">
+                <Button onClick={handleCreateTopic} className="flex-1">
+                  <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                </Button>
+                <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1">
+                  <i className="ri-add-line mr-1"></i> Yeni Kart
+                </Button>
+              </div>
+              
+              {/* Second row: AI ile Oluştur */}
+              <Button 
+                onClick={handleCreateWithAI} 
+                variant="secondary"
+                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 w-full"
+              >
+                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+              </Button>
+            </div>
+          </div>
+          
+          {/* Ana konular & Alt konular - Ana sayfa */}
+          {parentTopicStack.length === 0 ? (
+            // Ana konular - ana sayfada yatay görünüm
+            <div className="mb-8">
+              <h3 className="text-lg font-semibold mb-4 dark:text-white">Ana Konular</h3>
+              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2">
+                {activeTopics
+                  .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
+                  .map((topic) => (
+                    <div 
+                      key={topic.id}
+                      className="group relative bg-white dark:bg-gray-800 w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow transition-all cursor-pointer"
+                    >
+                      <div 
+                        className="absolute top-2 right-2 flex gap-1"
+                      >
+                        {/* Üç nokta menü */}
+                        <DropdownMenu modal={false}>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                              onClick={(e) => e.stopPropagation()}
+                              title="Daha fazla seçenek"
+                            >
+                              <i className="ri-more-2-line"></i>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent 
+                            align="end" 
+                            side="bottom"
+                            sideOffset={5}
+                            onCloseAutoFocus={(e) => e.preventDefault()}
+                          >
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRandomStudyFromTopic(topic);
+                              }}
+                            >
+                              <i className="ri-shuffle-line mr-2"></i>
+                              Random Çalışma
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-gray-500 hover:text-red-500"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteTopic(topic);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line"></i>
+                        </Button>
+                      </div>
+                      <div 
+                        className="flex items-center gap-2"
+                        onClick={() => handleOpenTopic(topic)}
+                      >
+                        <div 
+                          className="h-10 w-10 rounded-md flex items-center justify-center"
+                          style={{ backgroundColor: `${topic.color}` }}
+                        >
+                          <i className="ri-folder-fill text-white text-xl"></i>
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-medium text-gray-900 dark:text-white">{topic.name}</h3>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {/* Çalış butonu - konu kutusunun dışında altında */}
+                      <Button 
+                        size="sm"
+                        variant="outline"
+                        className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                        style={{
+                          backgroundColor: `${topic.color}20`,
+                          borderColor: `${topic.color}40`,
+                          color: topic.color,
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStartStudyForTopic(topic);
+                        }}
+                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = `${topic.color}30`;
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = `${topic.color}20`;
+                        }}
+                      >
+                        Bu Konudan Çalış
+                      </Button>
+                    </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            // Alt konular - hiyerarşik görünüm
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+              {activeTopics
+                .filter(topic => topic.userId === currentUser?.id)
+                .map((topic) => (
+                  <div 
+                    key={topic.id}
+                    className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
+                  >
+                    <div 
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1"
+                    >
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-gray-500 hover:text-blue-500"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleShareTopic(topic);
+                        }}
+                        title="Konuyu Paylaş"
+                      >
+                        <i className="ri-share-line"></i>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-gray-500 hover:text-red-500"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteTopic(topic);
+                        }}
+                      >
+                        <i className="ri-delete-bin-line"></i>
+                      </Button>
+                    </div>
+                    <div 
+                      className="flex items-center gap-2"
+                      onClick={() => handleOpenTopic(topic)}
+                    >
+                      <div 
+                        className="h-10 w-10 rounded-md flex items-center justify-center"
+                        style={{ backgroundColor: `${topic.color}` }}
+                      >
+                        <i className="ri-folder-fill text-white text-xl"></i>
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-medium text-gray-900">{topic.name}</h3>
+                        <p className="text-sm text-gray-500">
+                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {/* Çalış butonu - konu kutusunun dışında altında */}
+                    <Button 
+                      size="sm"
+                      variant="outline"
+                      className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                      style={{
+                        backgroundColor: `${topic.color}20`,
+                        borderColor: `${topic.color}40`,
+                        color: topic.color,
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStartStudyForTopic(topic);
+                      }}
+                      disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = `${topic.color}30`;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = `${topic.color}20`;
+                      }}
+                    >
+                      Bu Konudan Çalış
+                    </Button>
+                  </div>
+                ))}
+            </div>
+          )}
+
+          <Separator className="my-6" />
+          
+          {/* Ana sayfa'da sadece Yapılacaklar Listesi ve Konu Klasörleri */}
+          <div className="grid grid-cols-1 gap-6">
+            {/* Sadece Ana Sayfa'da Yapılacaklar Listesini Göster */}
+            {parentTopicStack.length === 0 ? (
+              <>
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                  {/* Sol taraf - Yapılacaklar Listesi */}
+                  <div className="lg:col-span-1">
+                    <TodoList />
+                  </div>
+                  
+
+                </div>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3">
+                {isFlashcardsLoading ? (
+                  [1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
+                  ))
+                ) : filteredFlashcards.length > 0 ? (
+                  filteredFlashcards.map((flashcard: FlashcardType) => (
+                    <div key={flashcard.id} className="relative group">
+                      <CompactFlashcard 
+                        flashcard={flashcard} 
+                        onClick={() => handleEditCard(flashcard)}
+                      />
+                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditCard(flashcard);
+                          }}
+                        >
+                          <i className="ri-pencil-line text-xs"></i>
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCard(flashcard.id);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="flex justify-center col-span-full">
+                    <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
+                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="practice" className="space-y-4">
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-2">Çalışmaya Başla</h2>
+            <p className="text-gray-600 mb-4">
+              Kartlarını gözden geçir, bilgini test et ve öğrenme sürecini hızlandır.
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={handleStartRandomStudy} variant="default">
+                <i className="ri-shuffle-line mr-1"></i> Rastgele Çalış
+              </Button>
+            </div>
+          </div>
+          
+          {/* Practice mode breadcrumb - İyileştirilmiş tam yolu gösteren breadcrumb */}
+          <div className="flex justify-between items-center text-sm mb-4 flex-wrap">
+            <div className="flex items-center flex-wrap">
+              <Button 
+                variant="ghost" 
+                className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                onClick={handleResetPracticeNavigation}
+              >
+                Ana Konular
+              </Button>
+            
+              {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
+              {Array.from(new Set(practiceParentTopicStack)).map((topicId, index) => {
+                // Eğer bu konu, konu hiyerarşisinde daha sonra tekrar geliyorsa, atlayalım
+                const lastIndexOfTopic = practiceParentTopicStack.lastIndexOf(topicId);
+                // Eğer bu, konunun son görünümü değilse atlayalım
+                if (lastIndexOfTopic !== practiceParentTopicStack.indexOf(topicId, index)) {
+                  return null; // Tekrarlanan konuyu atlayalım
+                }
+                
+                return (
+                  <div key={`breadcrumb-practice-${topicId}-${index}`} className="flex items-center">
+                    <span className="mx-1 text-gray-400">/</span>
+                    <Button
+                      variant="ghost"
+                      className="h-8 px-2 text-gray-500 hover:text-gray-900"
+                      onClick={() => {
+                        // Bu konuma git (sonraki klasörleri kaldır)
+                        const topicIndex = practiceParentTopicStack.indexOf(topicId);
+                        setPracticeParentTopicStack(practiceParentTopicStack.slice(0, topicIndex + 1));
+                      }}
+                    >
+                      {getTopicNameById(topicId)}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {practiceParentTopicStack.length > 0 && (
+              <BackToTopicsButton size="sm" />
+            )}
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+            {getActivePracticeTopics().map((topic) => (
+              <ContextMenu key={topic.id}>
+                <ContextMenuTrigger>
+                  <div 
+                    className="bg-white dark:bg-gray-800 p-5 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                    onClick={() => handleStudyTopicClick(topic)}
+                  >
+                    <div className="flex items-center gap-3 mb-4">
+                      <div 
+                        className="h-10 w-10 rounded-md flex items-center justify-center"
+                        style={{ backgroundColor: topic.color }}
+                      >
+                        <i className="ri-folder-fill text-white text-xl"></i>
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-lg dark:text-white">{topic.name}</h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {topics.filter(t => t.parentId === topic.id).length > 0 ? 
+                            "Alt konuları görmek için çift tıklayın" : 
+                            "Bu konudan çalışmak için tıklayın"}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2 mb-4">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500 dark:text-gray-400">Toplam Kart:</span>
+                        <span className="font-medium dark:text-white">
+                          {getTotalCardsInTopicAndSubtopics(topic.id)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500 dark:text-gray-400">Bu Konudaki Kartlar:</span>
+                        <span className="font-medium dark:text-white">
+                          {flashcards.filter(f => f.topicId === topic.id).length}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <Button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startStudyWithTopic(topic);
+                      }}
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                    >
+                      Bu Konudan Çalış
+                    </Button>
+                  </div>
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                  <ContextMenuItem onClick={() => startStudyWithTopic(topic)}>
+                    <i className="ri-book-open-line mr-2"></i> Konudan Çalış
+                  </ContextMenuItem>
+                  <ContextMenuItem onClick={() => handleStartCustomStudy(topic)}>
+                    <i className="ri-settings-line mr-2"></i> Özel Çalışma
+                  </ContextMenuItem>
+                  {topics.filter(t => t.parentId === topic.id).length > 0 && (
+                    <ContextMenuItem onClick={() => handleOpenStudyTopic(topic)}>
+                      <i className="ri-folder-open-line mr-2"></i> Alt Konuları Göster
+                    </ContextMenuItem>
+                  )}
+                  <ContextMenuItem onClick={() => {
+                    setRandomStudyTopic(topic.id);
+                    setRandomStudyCount(10);
+                    handleStartRandomStudy();
+                  }}>
+                    <i className="ri-shuffle-line mr-2"></i> Rastgele Çalış
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              </ContextMenu>
+            ))}
+          </div>
+          
+          {/* Çalışma sekmesindeki alt konuların kartları */}
+          {practiceParentTopicStack.length > 0 && (
+            <>
+              <Separator className="my-6" />
+              <h2 className="text-xl font-semibold mb-4">Bu Konuya Ait Kartlar</h2>
+              
+              {isFlashcardsLoading ? (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
+                  ))}
+                </div>
+              ) : getFilteredFlashcardsForPractice().length > 0 ? (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
+                  {getFilteredFlashcardsForPractice().map((flashcard: FlashcardType) => (
+                    <CompactFlashcard 
+                      key={flashcard.id} 
+                      flashcard={flashcard}
+                      onClick={() => {
+                        // Tek karta geçip çalışma başlatma
+                        setRandomFlashcards([flashcard]);
+                        setCurrentRandomIndex(0);
+                        setIsRandomStudyActive(true);
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-10 bg-gray-50 rounded-lg">
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Not kartı bulunamadı</h3>
+                  <p className="text-gray-500 mb-6">
+                    Bu konuya ait henüz not kartı eklenmemiş.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+          
+          {getActivePracticeTopics().length === 0 && (
+            <div className="text-center py-12 bg-gray-50 rounded-lg">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Bu kategoride içerik bulunamadı</h3>
+              <p className="text-gray-500">
+                Görüntülemek için ana konulardan birini seçin.
+              </p>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+      
+      {/* New Topic Dialog */}
+      <Dialog open={isTopicFormOpen} onOpenChange={setIsTopicFormOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Yeni Konu Oluştur</DialogTitle>
+            <DialogDescription>
+              {currentParentId 
+                ? `"${getCurrentParentName()}" altında yeni bir konu oluşturun.` 
+                : "Ana klasörde yeni bir konu oluşturun."}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleSubmitTopic} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="topic-name">Konu Adı</Label>
+              <Input 
+                id="topic-name"
+                placeholder="Konu adını girin" 
+                value={newTopicName}
+                onChange={(e) => setNewTopicName(e.target.value)}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="topic-color">Renk</Label>
+              <div className="flex gap-2">
+                {["#4F46E5", "#10B981", "#F97316", "#8B5CF6", "#EC4899", "#EF4444"].map(color => (
+                  <div
+                    key={color}
+                    className={`h-8 w-8 rounded-full cursor-pointer transition-all ${
+                      newTopicColor === color ? "ring-2 ring-offset-2 ring-gray-400" : ""
+                    }`}
+                    style={{ backgroundColor: color }}
+                    onClick={() => setNewTopicColor(color)}
+                  />
+                ))}
+              </div>
+            </div>
+            
+            <DialogFooter>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setIsTopicFormOpen(false)}
+              >
+                İptal
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={!newTopicName.trim() || createTopicMutation.isPending}
+              >
+                {createTopicMutation.isPending ? "Oluşturuluyor..." : "Oluştur"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Delete Topic Dialog */}
+      <Dialog open={isDeleteTopicDialogOpen} onOpenChange={setIsDeleteTopicDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Konuyu Sil</DialogTitle>
+            <DialogDescription>
+              Bu işlem {topicToDelete?.name} konusunu ve içindeki tüm alt konuları silecektir. Bu işlem geri alınamaz.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsDeleteTopicDialogOpen(false)}
+            >
+              İptal
+            </Button>
+            <Button 
+              type="button" 
+              variant="destructive"
+              onClick={confirmDeleteTopic}
+              disabled={deleteTopicMutation.isPending}
+            >
+              {deleteTopicMutation.isPending ? "Siliniyor..." : "Sil"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Random Study Setup Dialog */}
+      <Dialog open={isRandomStudyOpen} onOpenChange={setIsRandomStudyOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rastgele Çalışma</DialogTitle>
+            <DialogDescription>
+              Rastgele kartlarla çalışmak için ayarları yapın.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="study-topic">Konu</Label>
+              <Select value={randomStudyTopic?.toString() || "all"} onValueChange={(value) => setRandomStudyTopic(value === "all" ? null : parseInt(value))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tüm konular" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tüm konular</SelectItem>
+                  {topics.filter(t => t.parentId === null).map((topic) => (
+                    <SelectItem key={topic.id} value={topic.id.toString()}>
+                      {topic.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="study-count">Kart Sayısı</Label>
+              <div className="flex gap-2">
+                <Select 
+                  value={
+                    randomStudyCount === 5 || randomStudyCount === 10 || 
+                    randomStudyCount === 20 || randomStudyCount === 50 
+                      ? randomStudyCount.toString() 
+                      : "custom"
+                  } 
+                  onValueChange={(value) => {
+                    if (value === "custom") {
+                      // Custom seçildiğinde mevcut değeri koru, sadece UI değişecek
+                      return;
+                    }
+                    setRandomStudyCount(parseInt(value));
+                  }}
+                >
+                  <SelectTrigger className="flex-1">
+                    <SelectValue placeholder="10 kart" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">5 kart</SelectItem>
+                    <SelectItem value="10">10 kart</SelectItem>
+                    <SelectItem value="20">20 kart</SelectItem>
+                    <SelectItem value="50">50 kart</SelectItem>
+                    <SelectItem value="custom">Özel sayı...</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  type="number"
+                  min="1"
+                  max="500"
+                  className="w-24"
+                  value={randomStudyCount.toString()}
+                  onChange={(e) => {
+                    let value = parseInt(e.target.value);
+                    if (!isNaN(value) && value > 0) {
+                      // Mevcut kart sayısından fazla olan bir değer girilirse, maksimum mevcut kart sayısını kullan
+                      const availableCardsCount = randomStudyTopic 
+                        ? flashcards.filter(card => card.topicId === randomStudyTopic).length 
+                        : flashcards.length;
+                      
+                      // Maksimum mevcut kart sayısını kontrol et
+                      if (value > availableCardsCount) {
+                        value = availableCardsCount;
+                      }
+                      
+                      setRandomStudyCount(value);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsRandomStudyOpen(false)}
+            >
+              İptal
+            </Button>
+            <Button 
+              type="button" 
+              onClick={handleSubmitRandomStudy}
+            >
+              Başla
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Custom Study Dialog */}
+      <Dialog open={isCustomStudyOpen} onOpenChange={setIsCustomStudyOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Özel Çalışma</DialogTitle>
+            <DialogDescription>
+              {selectedStudyTopic ? `"${selectedStudyTopic.name}" konusundan çalışmak için seçenekleri belirleyin.` : "Çalışmak için seçenekleri belirleyin."}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="grid gap-2">
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(20);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Yeni kartları artır</span>
+                  <span className="text-sm text-gray-500">Bugün çalışacağınız yeni kart limitini artırın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(10);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Tekrar kartlarını artır</span>
+                  <span className="text-sm text-gray-500">Bugün tekrar edeceğiniz kart limitini artırın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(30);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Unutulan kartları tekrar et</span>
+                  <span className="text-sm text-gray-500">Unuttuğunuz kartları tekrar çalışın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(15);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Önceden çalış</span>
+                  <span className="text-sm text-gray-500">Yaklaşan kartları şimdiden çalışın</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(5);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Yeni kartları önizle</span>
+                  <span className="text-sm text-gray-500">Henüz çalışmadığınız kartları görüntüleyin</span>
+                </div>
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left h-auto py-3 px-4"
+                onClick={() => {
+                  if (selectedStudyTopic) {
+                    setRandomStudyTopic(selectedStudyTopic.id);
+                    setRandomStudyCount(50);
+                    setIsCustomStudyOpen(false);
+                    handleSubmitRandomStudy();
+                  }
+                }}
+              >
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Tüm kartları rastgele çalış</span>
+                  <span className="text-sm text-gray-500">Kartları rastgele sırayla çalışın (cram modu)</span>
+                </div>
+              </Button>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsCustomStudyOpen(false)}
+            >
+              İptal
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Random Study Mode */}
+      {isRandomStudyActive && randomFlashcards.length > 0 && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          <div className="w-full h-full flex flex-col">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => setIsRandomStudyActive(false)}
+              className="absolute top-2 right-2 text-white z-10 hover:bg-gray-800"
+            >
+              <i className="ri-close-line text-lg"></i>
+            </Button>
+            
+            <div className="flex-1 overflow-hidden">
+                <FlashcardReview
+                  flashcard={{
+                    ...randomFlashcards[currentRandomIndex],
+                    currentIndex: currentRandomIndex,
+                    totalCards: randomFlashcards.length,
+                    topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
+                  }}
+                  onNextCard={handleNextRandomCard}
+                  sessionMode={true}
+                  onDifficultySelect={(cardId, difficulty) => {
+                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    
+                    // Zor seçilirse kartı kaydet
+                    if (difficulty === 'hard') {
+                      const currentCard = randomFlashcards[currentRandomIndex];
+                      if (currentCard) {
+                        addHardCard(currentCard);
+                      }
+                    }
+                    
+                    // Eski sistem de çalışsın
+                    handleSessionDifficultySelect(cardId, difficulty);
+                  }}
+                  difficultyHistory={cardDifficultyHistory}
+                />
+            </div>
+            
+            {/* We now hide the bottom button since FlashcardReview component has its own buttons */}
+          </div>
+        </div>
+      )}
+      
+      {/* Topic Share Dialog */}
+      <Dialog open={isShareTopicOpen} onOpenChange={setIsShareTopicOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Konuyu Paylaş</DialogTitle>
+            <DialogDescription>
+              "{topicToShare?.name}" konusunu Keşfet sayfasında paylaşın
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="shareContent">Paylaşım Metni</Label>
+              <Textarea
+                id="shareContent"
+                value={shareContent}
+                onChange={(e) => setShareContent(e.target.value)}
+                placeholder="Bu konu hakkında bir şeyler yazın..."
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+            
+            {topicToShare && (
+              <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                <div 
+                  className="h-8 w-8 rounded-md flex items-center justify-center"
+                  style={{ backgroundColor: topicToShare.color }}
+                >
+                  <i className="ri-folder-fill text-white"></i>
+                </div>
+                <div>
+                  <p className="font-medium text-sm">{topicToShare.name}</p>
+                  <p className="text-xs text-gray-500">{topicToShare.path}</p>
+                </div>
+              </div>
+            )}
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setIsShareTopicOpen(false)}
+            >
+              İptal
+            </Button>
+            <Button 
+              onClick={handleSubmitShare}
+              disabled={!shareContent.trim() || shareTopicMutation.isPending}
+            >
+              {shareTopicMutation.isPending ? "Paylaşılıyor..." : "Paylaş"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Flashcard Form */}
+      <FlashcardForm 
+        isOpen={isFlashcardFormOpen} 
+        onClose={() => setIsFlashcardFormOpen(false)}
+        flashcard={selectedFlashcard}
+      />
+      
+      {/* AI ile Kart Oluşturucu */}
+      <AIFlashcardGenerator
+        isOpen={isAIFlashcardGeneratorOpen}
+        onClose={() => setIsAIFlashcardGeneratorOpen(false)}
+      />
+
+      {/* Random Çalışma Sayı Seçimi */}
+      <Dialog open={isRandomStudyOpen} onOpenChange={setIsRandomStudyOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Random Çalışma</DialogTitle>
+            <DialogDescription>
+              {randomStudyTopic && (() => {
+                const topic = topics.find(t => t.id === randomStudyTopic);
+                const totalCards = allFlashcards.filter(card => {
+                  if (card.topicId === randomStudyTopic) return true;
+                  const isInSubtopic = (topicId: number): boolean => {
+                    const childTopics = topics.filter(t => t.parentId === topicId);
+                    return childTopics.some(child => 
+                      card.topicId === child.id || isInSubtopic(child.id)
+                    );
+                  };
+                  return isInSubtopic(randomStudyTopic);
+                }).length;
+                
+                return `${topic?.name} konusundan kaç kart çalışmak istiyorsun? (Toplam: ${totalCards} kart)`;
+              })()}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Kart Sayısı</label>
+              <Select value={randomStudyCount.toString()} onValueChange={(value) => setRandomStudyCount(parseInt(value))}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {randomStudyTopic && (() => {
+                    const totalCards = allFlashcards.filter(card => {
+                      if (card.topicId === randomStudyTopic) return true;
+                      const isInSubtopic = (topicId: number): boolean => {
+                        const childTopics = topics.filter(t => t.parentId === topicId);
+                        return childTopics.some(child => 
+                          card.topicId === child.id || isInSubtopic(child.id)
+                        );
+                      };
+                      return isInSubtopic(randomStudyTopic);
+                    }).length;
+                    
+                    const options = [];
+                    for (let i = 5; i <= Math.min(totalCards, 50); i += 5) {
+                      options.push(
+                        <SelectItem key={i} value={i.toString()}>
+                          {i} kart
+                        </SelectItem>
+                      );
+                    }
+                    if (totalCards > 0 && !options.find(opt => opt.key === totalCards)) {
+                      options.push(
+                        <SelectItem key={totalCards} value={totalCards.toString()}>
+                          Tümü ({totalCards} kart)
+                        </SelectItem>
+                      );
+                    }
+                    return options;
+                  })()}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsRandomStudyOpen(false)}>
+              İptal
+            </Button>
+            <Button 
+              onClick={() => {
+                if (randomStudyTopic) {
+                  // Get all cards from topic and subtopics
+                  const topicCards = allFlashcards.filter(card => {
+                    if (card.topicId === randomStudyTopic) return true;
+                    const isInSubtopic = (topicId: number): boolean => {
+                      const childTopics = topics.filter(t => t.parentId === topicId);
+                      return childTopics.some(child => 
+                        card.topicId === child.id || isInSubtopic(child.id)
+                      );
+                    };
+                    return isInSubtopic(randomStudyTopic);
+                  });
+                  
+                  // Shuffle and take the selected count
+                  const shuffledCards = [...topicCards].sort(() => Math.random() - 0.5);
+                  const selectedCards = shuffledCards.slice(0, randomStudyCount);
+                  
+                  // Start review with selected cards
+                  setReviewCards(selectedCards);
+                  setCurrentCardIndex(0);
+                  setShowAnswer(false);
+                  setIsReviewMode(true);
+                  setIsRandomStudyOpen(false);
+                }
+              }}
+            >
+              Çalışmaya Başla
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* SM2 Review Mode */}
+      {isReviewMode && reviewCards.length > 0 && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          <div className="w-full h-full flex flex-col">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => setIsReviewMode(false)}
+              className="absolute top-2 right-2 text-white z-10 hover:bg-gray-800"
+            >
+              <i className="ri-close-line text-lg"></i>
+            </Button>
+            
+            <div className="flex-1 overflow-hidden">
+              <FlashcardReview
+                flashcard={{
+                  ...reviewCards[currentCardIndex],
+                  currentIndex: currentCardIndex,
+                  totalCards: reviewCards.length,
+                  topicName: topics.find(t => t.id === reviewCards[currentCardIndex].topicId)?.name || "Konu"
+                }}
+                onNextCard={() => {
+                  if (currentCardIndex < reviewCards.length - 1) {
+                    setCurrentCardIndex(currentCardIndex + 1);
+                    setShowAnswer(false);
+                  } else {
+                    setIsReviewMode(false);
+                  }
+                }}
+                sessionMode={true}
+                onDifficultySelect={handleFlashcardReview}
+                difficultyHistory={cardDifficultyHistory}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
