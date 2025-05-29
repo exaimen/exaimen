@@ -582,70 +582,105 @@ export class DatabaseStorage implements IStorage {
     let nextReviewDateObj: Date;
     let streak = currentCard.streak || 0;
     let hardCount = currentCard.hardCount || 0;
+    let mediumCount = currentCard.mediumCount || 0;
+    let easyCount = currentCard.easyCount || 0;
     const today = new Date();
     
     if (sessionMode) {
-      // YENİ OTURUM MODU - Kullanıcının istediği algoritma
+      // OTURUM MODU - Kullanıcının yeni algoritması
       switch (difficulty) {
         case 'easy':
-          streak++;
-          // Kolay: O oturumda bir daha gelmesin, oturum bitince 4 gün sonra
-          nextReviewDateObj = addDays(today, 4); 
+          easyCount++;
           
           // 3+ kez zor/orta seçilen kartlar için 2 kolay kontrolü
-          if (hardCount >= 3) {
-            // İlk kolay seçimi - hala bir kolay daha gerekli
-            hardCount = hardCount - 1; // Kolay seçimi hardCount'u azaltır
-            if (hardCount <= 1) {
-              // 2 kolay tamamlandı, normal döngüye dön
+          if (hardCount >= 3 || mediumCount >= 3) {
+            if (easyCount >= 2) {
+              // 2 kolay tamamlandı, normal döngüye dön - 4 gün sonra
+              nextReviewDateObj = addDays(today, 4);
               hardCount = 0;
+              mediumCount = 0;
+              easyCount = 0;
+            } else {
+              // İlk kolay - o oturumda tekrar gelmesin ama doğrulama için beklet
+              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 dakika sonra doğrulama
             }
+          } else {
+            // Normal kolay - 4 gün sonra
+            nextReviewDateObj = addDays(today, 4);
+            streak++;
           }
           break;
           
         case 'medium':
-          // Orta: 5 dakika sonra (veya diğer kartlar bitince)
-          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
-          hardCount++; // Orta da zor gibi sayılır
+          mediumCount++;
+          // Orta: 10 dakika sonra (veya diğer kartlar bitince)
+          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           break;
           
         case 'hard':
-          streak = 0;
           hardCount++;
-          // Zor: 10 dakika sonra (veya diğer kartlar bitince)
-          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
+          // Zor: 5 dakika sonra (veya diğer kartlar bitince)
+          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
+          streak = 0;
           break;
           
         default:
-          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
+          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
       }
     } else {
-      // NORMAL MOD - Kalıcı spaced repetition (4 gün/2 gün/1 gün)
+      // NORMAL MOD - Oturum sonrası spaced repetition
       switch (difficulty) {
         case 'easy':
-          streak++;
-          // Kolay: 4 gün sonra
-          nextReviewDateObj = addDays(today, 4);
-          // 3+ kez zor/orta seçilen kartlar için 2 kolay kontrolü
-          if (hardCount >= 3) {
-            hardCount = hardCount - 1;
-            if (hardCount <= 1) {
-              hardCount = 0; // Reset
+          easyCount++;
+          
+          // Kolay seçim sayısına göre algoritmayı belirle
+          if (hardCount >= 3 || mediumCount >= 3) {
+            if (easyCount >= 2) {
+              // 3 kez zor/orta + 2 kez kolay = 1 gün sonra
+              nextReviewDateObj = addDays(today, 1);
+              hardCount = 0;
+              mediumCount = 0;
+              easyCount = 0;
+            } else {
+              // İlk kolay ama doğrulama gerekli - 1 gün sonra
+              nextReviewDateObj = addDays(today, 1);
             }
+          } else if (mediumCount >= 1 && mediumCount <= 2) {
+            // 1-2 kez orta + kolay = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+            mediumCount = 0;
+            easyCount = 0;
+          } else {
+            // Sadece kolay = 4 gün sonra
+            nextReviewDateObj = addDays(today, 4);
+            easyCount = 0;
           }
+          streak++;
           break;
           
         case 'medium':
-          // Orta: 2 gün sonra
-          nextReviewDateObj = addDays(today, 2);
-          hardCount++; // Orta da zor gibi sayılır
+          mediumCount++;
+          // Orta seçim sayısına göre süre belirle
+          if (mediumCount >= 3) {
+            // 3 kez orta = 1 gün sonra (kolay bekleme moduna geç)
+            nextReviewDateObj = addDays(today, 1);
+          } else {
+            // 1-2 kez orta = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+          }
           break;
           
         case 'hard':
-          streak = 0;
           hardCount++;
-          // Zor: 1 gün sonra
-          nextReviewDateObj = addDays(today, 1);
+          // Zor da orta ile aynı kurallar
+          if (hardCount >= 3) {
+            // 3 kez zor = 1 gün sonra (kolay bekleme moduna geç)
+            nextReviewDateObj = addDays(today, 1);
+          } else {
+            // 1-2 kez zor = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+          }
+          streak = 0;
           break;
           
         default:
@@ -663,6 +698,8 @@ export class DatabaseStorage implements IStorage {
       nextReviewDate,
       streak,
       hardCount,
+      mediumCount,
+      easyCount,
       lastReviewed,
       reviewCount: (currentCard.reviewCount || 0) + 1
     };

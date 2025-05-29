@@ -65,6 +65,8 @@ export const flashcards = pgTable("flashcards", {
   reviewCount: integer("review_count").default(0).notNull(), // Total number of reviews
   lastReviewed: timestamp("last_reviewed"), // When the card was last reviewed
   hardCount: integer("hard_count").default(0).notNull(), // Count of times marked as hard
+  mediumCount: integer("medium_count").default(0).notNull(), // Count of times marked as medium
+  easyCount: integer("easy_count").default(0).notNull(), // Count of times marked as easy
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
