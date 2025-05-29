@@ -1917,32 +1917,38 @@ export default function MyFlashcards() {
                   }}
                   sessionMode={true}
                   onDifficultySelect={(cardId, difficulty) => {
-                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    console.log(`🚀 onDifficultySelect ÇAĞRILDI - Kart: ${cardId}, Zorluk: ${difficulty}`);
                     
-                    // Zor seçilirse kartı kaydet
+                    // ZOR KART EKLEMEYİ BAS VE BASIT YAP
                     if (difficulty === 'hard') {
-                      const currentCard = randomFlashcards[currentRandomIndex];
-                      if (currentCard) {
+                      // cardId ile kartı bul
+                      const targetCard = randomFlashcards.find(card => card.id === cardId);
+                      console.log(`🔍 Hedef kart bulundu mu:`, !!targetCard);
+                      console.log(`🔍 Hedef kart ID:`, targetCard?.id);
+                      console.log(`🔍 Hedef kart soru:`, targetCard?.question);
+                      
+                      if (targetCard) {
+                        console.log(`📝 ZOR KART EKLENİYOR: ${targetCard.id}`);
                         setHardCardsInSession(prev => {
-                          // Kart zaten listede varsa ekleme
-                          if (prev.find(c => c.id === currentCard.id)) {
-                            console.log(`⚠️ Kart zaten zor listede: ${currentCard.id}`);
+                          // Duplikasyon kontrolü
+                          if (prev.find(c => c.id === targetCard.id)) {
+                            console.log(`⚠️ KART ZATEN ZOR LİSTEDE: ${targetCard.id}`);
                             return prev;
                           }
-                          console.log(`✅ ZOR KART EKLENDİ: ${currentCard.id}`);
-                          console.log(`📝 Toplam zor kart sayısı: ${prev.length + 1}`);
-                          return [...prev, currentCard];
+                          console.log(`✅ ZOR KART BAŞARIYLA EKLENDİ: ${targetCard.id}`);
+                          console.log(`📊 TOPLAM ZOR KART SAYISI: ${prev.length + 1}`);
+                          return [...prev, targetCard];
                         });
+                      } else {
+                        console.log(`❌ ZOR KART BULUNAMADI: ${cardId}`);
                       }
                     }
                     
-                    // SADECE KARTA İLERLE 
-                    console.log(`🔥🔥🔥 ZORLUK SEÇİLDİ - KARTA İLERLENİYOR!!!`);
-                    
-                    // Async olarak çağır - state güncellemesinin tamamlanması için
+                    // KARTA İLERLE
+                    console.log(`🔄 KARTA İLERLENİYOR...`);
                     setTimeout(() => {
                       handleNextRandomCard();
-                    }, 10);
+                    }, 50); // Daha uzun bekle
                   }}
                   difficultyHistory={cardDifficultyHistory}
                 />
