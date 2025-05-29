@@ -1817,8 +1817,11 @@ export default function MyFlashcards() {
                         const existingIds = prev.map(c => c.id);
                         const newCards = sessionReviews.filter(sr => !existingIds.includes(sr.id));
                         if (newCards.length > 0) {
-                          const updatedList = [...prev, ...newCards];
-                          console.log('🎯 Yeni kartlar eklendi, liste uzunluğu:', updatedList.length);
+                          // ZOR KARTLARI ÖNCELİKLİ HALE GETİR - Mevcut indeksten hemen sonra ekle
+                          const currentCards = prev.slice(0, currentRandomIndex + 1);
+                          const remainingCards = prev.slice(currentRandomIndex + 1);
+                          const updatedList = [...currentCards, ...newCards, ...remainingCards];
+                          console.log('🎯 Yeni kartlar ÖNCELİKLİ olarak eklendi, liste uzunluğu:', updatedList.length);
                           return updatedList;
                         }
                         return prev;
