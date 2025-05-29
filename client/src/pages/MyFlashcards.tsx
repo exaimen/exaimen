@@ -459,6 +459,8 @@ export default function MyFlashcards() {
       if (sessionReviewData) {
         const sessionReviews = JSON.parse(sessionReviewData);
         console.log(`🔥 ZOR KARTLAR VAR: ${sessionReviews.length}`);
+        console.log(`🔥 sessionReviews içeriği:`, sessionReviews);
+        console.log(`🔥 sessionReviews.length > 0:`, sessionReviews.length > 0);
         
         if (sessionReviews.length > 0) {
           console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
