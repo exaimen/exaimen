@@ -642,12 +642,15 @@ export default function MyFlashcards() {
   
   // Next random card
   const handleNextRandomCard = () => {
+    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
+      console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
     } else {
       // Session review kartları var mı kontrol et
       const sessionReviews = getSessionReviewCards();
-      console.log(`🎯 Oturum bitiş kontrolü - Session review kartları: ${sessionReviews.length}`);
+      console.log(`🎯 OTURUM BİTİŞ KONTROLÜ - Session review kartları: ${sessionReviews.length}`);
       
       if (sessionReviews.length > 0) {
         // Session review kartları var, onları ekle ve devam et
