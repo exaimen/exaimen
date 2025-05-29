@@ -567,6 +567,53 @@ export default function MyFlashcards() {
     };
   }, []);
 
+  // EVENT HANDLER FONKSİYONLARI
+  const handleEndSession = () => {
+    console.log(`✅ OTURUM SONLANDI EVENT'İ ALINDI!`);
+    setIsRandomStudyActive(false);
+  };
+
+  const handleNextCard = () => {
+    console.log(`➡️ SONRAKI KART EVENT'İ ALINDI!`);
+    handleNextRandomCard();
+  };
+
+  const handleCheckSessionEnd = () => {
+    console.log(`🔍 OTURUM BİTİŞ KONTROLÜ EVENT'İ ALINDI!`);
+    
+    // localStorage'dan zor kartları kontrol et
+    const sessionReviewData = localStorage.getItem('sessionReviewCards');
+    console.log(`🔍 sessionReviewData:`, sessionReviewData);
+    
+    if (sessionReviewData) {
+      const sessionReviews = JSON.parse(sessionReviewData);
+      console.log(`🔥 ZOR KARTLAR VAR: ${sessionReviews.length}`);
+      console.log(`🔥 sessionReviews içeriği:`, sessionReviews);
+      console.log(`🔥 sessionReviews.length > 0:`, sessionReviews.length > 0);
+      
+      if (sessionReviews.length > 0) {
+        console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
+        
+        localStorage.removeItem('sessionReviewCards');
+        console.log(`🗑️ localStorage temizlendi`);
+        
+        // TAMAMEN YENİ LİSTE OLUŞTUR - zor kartları başa al
+        setRandomFlashcards(sessionReviews);
+        console.log(`📋 Liste tamamen değiştirildi! Sadece zor kartlar: ${sessionReviews.length}`);
+        
+        // Index'i sıfırla
+        setCurrentRandomIndex(0);
+        console.log(`➡️ Index sıfırlandı - ilk zor karttan başlanıyor`);
+        
+        console.log(`➡️ Zor kartlar tekrar gösterilmeye başlandı`);
+        return;
+      }
+    }
+    
+    console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
+    setIsRandomStudyActive(false);
+  };
+
   // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
   const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
     console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
