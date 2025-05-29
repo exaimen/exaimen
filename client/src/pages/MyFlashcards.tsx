@@ -6,7 +6,6 @@ import { useWebSocket } from "@/context/WebSocketContext";
 import { useAuth } from "@/hooks/use-auth";
 import { BackToTopicsButton } from "@/components/HomeButton";
 import { Button } from "@/components/ui/button";
-import FlashcardReviewOld from "@/components/FlashcardReviewOld";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { 
@@ -417,216 +416,13 @@ export default function MyFlashcards() {
       console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
     };
 
-    const handleContinueWithHardCards = (event: CustomEvent) => {
-      console.log(`🔥 ZOR KARTLAR İLE DEVAM ET EVENT'İ ALINDI!`);
-      const hardCards = event.detail.hardCards;
-      console.log(`📋 Zor kartlar ekleniyor:`, hardCards.map(c => `${c.id}: ${c.question}`));
-      
-      setRandomFlashcards(prev => {
-        const newList = [...prev, ...hardCards];
-        console.log(`✅ Yeni liste oluşturuldu! Toplam: ${newList.length}`);
-        return newList;
-      });
-      
-      localStorage.removeItem('sessionReviewCards');
-      console.log(`🗑️ localStorage temizlendi`);
-      
-      // Sonraki karta geç
-      setCurrentRandomIndex(prev => {
-        const newIndex = prev + 1;
-        console.log(`➡️ Sonraki karta geçiliyor... Index: ${prev} -> ${newIndex}`);
-        return newIndex;
-      });
-    };
-
-    const handleEndSession = () => {
-      console.log(`✅ OTURUM SONLANDI EVENT'İ ALINDI!`);
-      setIsRandomStudyActive(false);
-    };
-
-    const handleNextCard = () => {
-      console.log(`➡️ SONRAKI KART EVENT'İ ALINDI!`);
-      handleNextRandomCard();
-    };
-
-    const handleCheckSessionEnd = () => {
-      console.log(`🔍 OTURUM BİTİŞ KONTROLÜ EVENT'İ ALINDI!`);
-      
-      // localStorage'dan zor kartları kontrol et
-      const sessionReviewData = localStorage.getItem('sessionReviewCards');
-      console.log(`🔍 sessionReviewData:`, sessionReviewData);
-      
-      if (sessionReviewData) {
-        const sessionReviews = JSON.parse(sessionReviewData);
-        console.log(`🔥 ZOR KARTLAR VAR: ${sessionReviews.length}`);
-        console.log(`🔥 sessionReviews içeriği:`, sessionReviews);
-        console.log(`🔥 sessionReviews.length > 0:`, sessionReviews.length > 0);
-        
-        if (sessionReviews.length > 0) {
-          console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
-          
-          localStorage.removeItem('sessionReviewCards');
-          console.log(`🗑️ localStorage temizlendi`);
-          
-          // TAMAMEN YENİ LİSTE OLUŞTUR - zor kartları başa al
-          setRandomFlashcards(sessionReviews);
-          console.log(`📋 Liste tamamen değiştirildi! Sadece zor kartlar: ${sessionReviews.length}`);
-          
-          // Index'i sıfırla
-          setCurrentRandomIndex(0);
-          console.log(`➡️ Index sıfırlandı - ilk zor karttan başlanıyor`);
-          
-          console.log(`➡️ Zor kartlar tekrar gösterilmeye başlandı`);
-          return;
-        }
-      }
-      
-      console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
-      setIsRandomStudyActive(false);
-    };
-
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
-    window.addEventListener('continueWithHardCards', handleContinueWithHardCards as EventListener);
-    window.addEventListener('endSession', handleEndSession as EventListener);
-    window.addEventListener('nextCard', handleNextCard as EventListener);
-    window.addEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
-    
-    return () => {
-      window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
-      window.removeEventListener('continueWithHardCards', handleContinueWithHardCards as EventListener);
-      window.removeEventListener('endSession', handleEndSession as EventListener);
-      window.removeEventListener('nextCard', handleNextCard as EventListener);
-      window.removeEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
-    };
+    return () => window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
   }, []);
 
-  // ESKI GLOBAL EVENT LİSTENER - Session review kartlarını dinle
-  useEffect(() => {
-    const handleSessionReviewCard = (event: CustomEvent) => {
-      const { cardId, card, difficulty } = event.detail;
-      console.log(`🌍 Global event alındı - Kart: ${cardId}, Zorluk: ${difficulty}`);
-      
-      // Session istatistiklerini güncelle
-      setSessionDifficultyStats(prev => ({
-        easy: prev.easy + (difficulty === 'easy' ? 1 : 0),
-        medium: prev.medium + (difficulty === 'medium' ? 1 : 0),
-        hard: prev.hard + (difficulty === 'hard' ? 1 : 0)
-      }));
+  // Old global event system removed - using only hardCardsInSession now
 
-      // Kart zorluk geçmişini güncelle
-      setCardDifficultyHistory(prev => ({
-        ...prev,
-        [cardId]: [...(prev[cardId] || []), difficulty]
-      }));
-      
-      // Zor/orta kartları session review listesine ekle
-      if (difficulty === 'hard' || difficulty === 'medium') {
-        setSessionReviewCards(prev => {
-          // Kart zaten session listesinde var mı?
-          if (!prev.find(src => src.id === cardId)) {
-            const newList = [...prev, card];
-            console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
-            return newList;
-          }
-          return prev;
-        });
-      }
-      
-      // Kolay seçildiğinde kartı tamamlanmış olarak işaretle ama doğrulama kontrolü yap
-      if (difficulty === 'easy') {
-        const cardHistory = (cardDifficultyHistory[cardId] || []).concat([difficulty]);
-        const recentHardMediumCount = cardHistory.slice(-4, -1).filter(d => d === 'hard' || d === 'medium').length;
-        
-        if (recentHardMediumCount >= 3) {
-          // 3 kez zor/orta seçilmiş, doğrulama gerekiyor
-          console.log(`🔄 Kart ${cardId} için doğrulama gerekiyor (3 kez zor/orta seçilmiş)`);
-          setSessionReviewCards(prev => {
-            if (!prev.find(src => src.id === cardId)) {
-              return [...prev, card];
-            }
-            return prev;
-          });
-        } else {
-          console.log(`✅ Kart ${cardId} başarıyla tamamlandı - doğrulama gerekmedi`);
-        }
-      }
-    };
-
-    // Event listener ekle
-    window.addEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
-    window.addEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
-    window.addEventListener('endSession', handleEndSession as EventListener);
-    window.addEventListener('nextCard', handleNextCard as EventListener);
-    
-    // Cleanup
-    return () => {
-      window.removeEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
-      window.removeEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
-      window.removeEventListener('endSession', handleEndSession as EventListener);
-      window.removeEventListener('nextCard', handleNextCard as EventListener);
-    };
-  }, []);
-
-  // EVENT HANDLER FONKSİYONLARI
-  const handleEndSession = () => {
-    console.log(`✅ OTURUM SONLANDI EVENT'İ ALINDI!`);
-    setIsRandomStudyActive(false);
-  };
-
-  const handleNextCard = () => {
-    console.log(`➡️ SONRAKI KART EVENT'İ ALINDI!`);
-    handleNextRandomCard();
-  };
-
-  const handleCheckSessionEnd = () => {
-    console.log(`🔍 OTURUM BİTİŞ KONTROLÜ EVENT'İ ALINDI!`);
-    
-    // localStorage'dan zor kartları kontrol et
-    const sessionReviewData = localStorage.getItem('sessionReviewCards');
-    console.log(`🔍 sessionReviewData:`, sessionReviewData);
-    
-    if (sessionReviewData) {
-      const sessionReviews = JSON.parse(sessionReviewData);
-      console.log(`🔥 ZOR KARTLAR VAR: ${sessionReviews.length}`);
-      console.log(`🔥 sessionReviews içeriği:`, sessionReviews);
-      console.log(`🔥 sessionReviews.length > 0:`, sessionReviews.length > 0);
-      
-      if (sessionReviews.length > 0) {
-        console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
-        
-        localStorage.removeItem('sessionReviewCards');
-        console.log(`🗑️ localStorage temizlendi`);
-        
-        // TAMAMEN YENİ LİSTE OLUŞTUR - zor kartları başa al
-        setRandomFlashcards(sessionReviews);
-        console.log(`📋 Liste tamamen değiştirildi! Sadece zor kartlar: ${sessionReviews.length}`);
-        
-        // Index'i sıfırla
-        setCurrentRandomIndex(0);
-        console.log(`➡️ Index sıfırlandı - ilk zor karttan başlanıyor`);
-        
-        console.log(`➡️ Zor kartlar tekrar gösterilmeye başlandı`);
-        return;
-      }
-    }
-    
-    console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
-    setIsRandomStudyActive(false);
-  };
-
-  // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
-  const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
-    console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
-    // Bu fonksiyon artık kullanılmıyor - onDifficultySelect direkt çalışıyor
-  };
-
-  const getSessionReviewCards = (): FlashcardType[] => {
-    // SADECE hardCardsInSession kullan - basit ve kesin
-    console.log('getSessionReviewCards çağrıldı, hard kartlar:', hardCardsInSession.length);
-    console.log('hardCardsInSession içeriği:', hardCardsInSession.map(c => `${c.id}: ${c.question}`));
-    
-    return hardCardsInSession;
-  };
+  // Session review functions removed - using hardCardsInSession instead
 
 
   
@@ -780,7 +576,7 @@ export default function MyFlashcards() {
   
   // Next random card
   const handleNextRandomCard = () => {
-    console.log(`🔥🔥🔥 handleNextRandomCard FONKSİYONU ÇAĞRILDI!!! Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
     
     // Aktif çalışma oturumu sırasında navigate_to_home flag'ini temizle
     if (isRandomStudyActive) {
@@ -791,24 +587,12 @@ export default function MyFlashcards() {
       setCurrentRandomIndex(currentRandomIndex + 1);
       console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
     } else {
-      // Zor kartlar var mı kontrol et
-      console.log(`🎯 OTURUM BİTİŞ KONTROLÜ - Zor kartlar: ${hardCardsInSession.length}`);
-      console.log(`🔍 Zor kartlar detayı:`, hardCardsInSession.map(c => `${c.id}: ${c.question}`));
-      
+      // Zor kartlar varsa onları ekle ve devam et
       if (hardCardsInSession.length > 0) {
-        // ZOR KARTLAR VAR - OTURUM DEVAM ETSİN
-        console.log(`🔥 ZOR KARTLAR BULUNDU - OTURUM DEVAM EDİYOR!`);
-        console.log(`📋 Tekrar edilecek zor kartlar:`, hardCardsInSession.map(c => `${c.id}: ${c.question}`));
-        
-        // Zor kartları listeye ekle ve temizle
-        setRandomFlashcards(prev => {
-          const newList = [...prev, ...hardCardsInSession];
-          console.log(`📋 YENİ LİSTE OLUŞTURULDU: ${newList.length} kart`);
-          return newList;
-        });
-        setHardCardsInSession([]); // Zor kartları temizle
-        setCurrentRandomIndex(currentRandomIndex + 1); // Sonraki karta geç
-        console.log(`🚀 Zor kartlar eklendi, index: ${currentRandomIndex + 1}`);
+        console.log(`🔄 ZOR KARTLAR EKLENİYOR: ${hardCardsInSession.map(c => c.id).join(', ')}`);
+        setRandomFlashcards(prev => [...prev, ...hardCardsInSession]);
+        setHardCardsInSession([]);
+        setCurrentRandomIndex(currentRandomIndex + 1);
         return;
       }
       
@@ -1904,55 +1688,28 @@ export default function MyFlashcards() {
             </Button>
             
             <div className="flex-1 overflow-hidden">
-                <FlashcardReviewOld
+                <FlashcardReview
                   flashcard={{
                     ...randomFlashcards[currentRandomIndex],
                     currentIndex: currentRandomIndex,
                     totalCards: randomFlashcards.length,
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
-                  onNextCard={() => {
-                    console.log(`🔥🔥🔥 DIRECT onNextCard ÇAĞRILDI!!!`);
-                    handleNextRandomCard();
-                  }}
+                  onNextCard={handleNextRandomCard}
                   sessionMode={true}
                   onDifficultySelect={(cardId, difficulty) => {
-                    // EKRANDA GÖRÜNÜR MESAJ GÖSTER
+                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    
+                    // Zor seçilirse kartı kaydet
                     if (difficulty === 'hard') {
-                      const targetCard = randomFlashcards.find(card => card.id === cardId);
-                      if (targetCard) {
-                        setHardCardsInSession(prev => {
-                          if (prev.find(c => c.id === targetCard.id)) {
-                            // Kart zaten var, toast göster
-                            toast({
-                              title: "⚠️ Bu kart zaten zor listede",
-                              description: `Kart: ${targetCard.question}`,
-                              duration: 2000,
-                            });
-                            return prev;
-                          }
-                          // Başarılı ekleme, toast göster
-                          toast({
-                            title: "✅ Zor kart eklendi!",
-                            description: `Kart "${targetCard.question}" session sonunda tekrar gösterilecek. Toplam zor kart: ${prev.length + 1}`,
-                            duration: 3000,
-                          });
-                          return [...prev, targetCard];
-                        });
-                      } else {
-                        toast({
-                          title: "❌ Hata",
-                          description: "Kart bulunamadı",
-                          variant: "destructive",
-                          duration: 2000,
-                        });
+                      const currentCard = randomFlashcards[currentRandomIndex];
+                      if (currentCard) {
+                        addHardCard(currentCard);
                       }
                     }
                     
-                    // KARTA İLERLE
-                    setTimeout(() => {
-                      handleNextRandomCard();
-                    }, 100);
+                    // Eski sistem de çalışsın
+                    handleSessionDifficultySelect(cardId, difficulty);
                   }}
                   difficultyHistory={cardDifficultyHistory}
                 />
