@@ -1776,6 +1776,28 @@ export default function MyFlashcards() {
                   }}
                   onNextCard={() => {
                     console.log(`🎯 ANONYMOUS FUNCTION ÇAĞRILDI!`);
+                    
+                    // SON KART KONTROLÜ
+                    const isLastCard = currentRandomIndex >= randomFlashcards.length - 1;
+                    console.log(`🔍 Son kart kontrolü: ${currentRandomIndex + 1}/${randomFlashcards.length}, Son kart: ${isLastCard}`);
+                    
+                    if (isLastCard) {
+                      const sessionReviews = getSessionReviewCards();
+                      console.log(`🎯 SON KART - Session review kartları: ${sessionReviews.length}`);
+                      
+                      if (sessionReviews.length > 0) {
+                        console.log(`🔥 ZOR KARTLAR VAR - TEKRAR GÖSTER!`);
+                        setRandomFlashcards(prev => [...prev, ...sessionReviews]);
+                        setSessionReviewCards([]);
+                        setCurrentRandomIndex(currentRandomIndex + 1);
+                        return;
+                      } else {
+                        console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
+                        setIsRandomStudyActive(false);
+                        return;
+                      }
+                    }
+                    
                     handleNextRandomCard();
                   }}
                   sessionMode={true}

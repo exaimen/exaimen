@@ -69,24 +69,11 @@ export default function FlashcardReviewOld({
     console.log(`🚀 onNextCard çağrılıyor... Fonksiyon tipi:`, typeof onNextCard);
     console.log(`🚀 onNextCard fonksiyonu:`, onNextCard);
     
-    // SESSION MODE'DA ZOR KARTLAR İÇİN KONTROL
-    if (sessionMode && difficulty === 'hard') {
-      console.log(`⚠️ ZOR KART - onNextCard çağrılmadan önce 1 saniye bekle`);
-      setTimeout(() => {
-        try {
-          onNextCard();
-          console.log(`✅ onNextCard başarıyla çağrıldı (ZOR KART)`);
-        } catch (error) {
-          console.error(`❌ onNextCard çağrısında hata:`, error);
-        }
-      }, 1000);
-    } else {
-      try {
-        onNextCard();
-        console.log(`✅ onNextCard başarıyla çağrıldı`);
-      } catch (error) {
-        console.error(`❌ onNextCard çağrısında hata:`, error);
-      }
+    try {
+      onNextCard();
+      console.log(`✅ onNextCard başarıyla çağrıldı`);
+    } catch (error) {
+      console.error(`❌ onNextCard çağrısında hata:`, error);
     }
     
     try {
