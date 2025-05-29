@@ -647,7 +647,7 @@ export default function MyFlashcards() {
   
   // Next random card
   const handleNextRandomCard = () => {
-    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    console.log(`🔥🔥🔥 handleNextRandomCard FONKSİYONU ÇAĞRILDI!!! Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
     
     // Aktif çalışma oturumu sırasında navigate_to_home flag'ini temizle
     if (isRandomStudyActive) {
