@@ -469,6 +469,8 @@ export default function MyFlashcards() {
       [cardId]: [...(prev[cardId] || []), difficulty]
     }));
     
+    const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
+    
     // If difficulty is hard or medium, add to hardCardsInSession with timer
     if (difficulty === 'hard' || difficulty === 'medium') {
       const card = reviewCards.find(c => c.id === cardId);
@@ -492,15 +494,33 @@ export default function MyFlashcards() {
         }));
       }
     } else if (difficulty === 'easy') {
-      // Remove from hardCardsInSession if marked as easy
-      setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
+      // Check if card was marked hard/medium 3+ times
+      const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+      const easyCount = currentHistory.filter(d => d === 'easy').length;
       
-      // Remove from timers
-      setCardTimers(prev => {
-        const newTimers = {...prev};
-        delete newTimers[cardId];
-        return newTimers;
-      });
+      if (hardMediumCount >= 3 && easyCount === 1) {
+        // Need confirmation - add card back for one more review
+        const card = reviewCards.find(c => c.id === cardId);
+        if (card) {
+          setHardCardsInSession(prev => {
+            if (!prev.find(c => c.id === cardId)) {
+              console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings`);
+              return [...prev, card];
+            }
+            return prev;
+          });
+        }
+      } else {
+        // Remove from hardCardsInSession if marked as easy (and confirmed if needed)
+        setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
+        
+        // Remove from timers
+        setCardTimers(prev => {
+          const newTimers = {...prev};
+          delete newTimers[cardId];
+          return newTimers;
+        });
+      }
     }
   };
 
