@@ -89,6 +89,9 @@ export default function FlashcardReviewOld({
     console.log(`🚀 onNextCard fonksiyonu:`, onNextCard);
     
     // SON KART KONTROLÜ VE ZOR KART YÖNETİMİ
+    console.log(`🔍 currentIndex tipi: ${typeof flashcard.currentIndex}, değeri: ${flashcard.currentIndex}`);
+    console.log(`🔍 totalCards tipi: ${typeof flashcard.totalCards}, değeri: ${flashcard.totalCards}`);
+    
     if (flashcard.currentIndex !== undefined && flashcard.totalCards !== undefined) {
       const isLastCard = flashcard.currentIndex >= flashcard.totalCards - 1;
       console.log(`🔍 SON KART KONTROLÜ: ${flashcard.currentIndex + 1}/${flashcard.totalCards}, Son kart: ${isLastCard}`);
@@ -101,6 +104,8 @@ export default function FlashcardReviewOld({
         window.dispatchEvent(new CustomEvent('checkSessionEnd'));
         // return; kaldırıldı - kart ilerlemeli
       }
+    } else {
+      console.log(`❌ currentIndex veya totalCards undefined - son kart kontrolü yapılamıyor`);
     }
     
     try {
