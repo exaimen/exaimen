@@ -65,11 +65,9 @@ export default function FlashcardReviewOld({
     
     // Hemen sonraki karta geç
     setIsFlipped(false);
-    setTimeout(() => {
-      setIsReviewing(false);
-      console.log(`🚀 onNextCard çağrılıyor...`);
-      onNextCard();
-    }, 50);
+    setIsReviewing(false);
+    console.log(`🚀 onNextCard çağrılıyor...`);
+    onNextCard();
     
     try {
       console.log(`🔥 onDifficultySelect fonksiyonu var mı:`, !!onDifficultySelect);
