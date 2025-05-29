@@ -554,10 +554,16 @@ export default function MyFlashcards() {
 
     // Event listener ekle
     window.addEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
+    window.addEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
+    window.addEventListener('endSession', handleEndSession as EventListener);
+    window.addEventListener('nextCard', handleNextCard as EventListener);
     
     // Cleanup
     return () => {
       window.removeEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
+      window.removeEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
+      window.removeEventListener('endSession', handleEndSession as EventListener);
+      window.removeEventListener('nextCard', handleNextCard as EventListener);
     };
   }, []);
 
