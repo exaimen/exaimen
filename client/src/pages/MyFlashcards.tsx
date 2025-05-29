@@ -473,12 +473,9 @@ export default function MyFlashcards() {
           localStorage.removeItem('sessionReviewCards');
           console.log(`🗑️ localStorage temizlendi`);
           
-          // Index'i güncelleme - sonraki karta geç
-          setCurrentRandomIndex(prev => {
-            const newIndex = prev + 1;
-            console.log(`➡️ Index güncellendi: ${prev} -> ${newIndex}`);
-            return newIndex;
-          });
+          // Index'i sıfırla - ilk zor karttan başla
+          setCurrentRandomIndex(0);
+          console.log(`➡️ Index sıfırlandı - ilk zor karttan başlanıyor`);
           
           console.log(`➡️ Zor kartlar tekrar gösterilmeye başlandı`);
           return;
