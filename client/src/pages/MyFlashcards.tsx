@@ -428,6 +428,12 @@ export default function MyFlashcards() {
         hard: prev.hard + (difficulty === 'hard' ? 1 : 0)
       }));
 
+      // Kart zorluk geçmişini güncelle
+      setCardDifficultyHistory(prev => ({
+        ...prev,
+        [cardId]: [...(prev[cardId] || []), difficulty]
+      }));
+      
       // Zor/orta kartları session review listesine ekle
       if (difficulty === 'hard' || difficulty === 'medium') {
         setSessionReviewCards(prev => {
@@ -435,38 +441,29 @@ export default function MyFlashcards() {
           if (!prev.find(src => src.id === cardId)) {
             const newList = [...prev, card];
             console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
-            
-            // ZOR/ORTA KART SEÇİLDİ - HEMEN TEKRAR GÖSTER
-            console.log(`🎯 Zor/orta kart seçildi - Index tekrar aynı karta dönecek`);
-            
-            // Kartı completed listesinden çıkar
-            setCompletedCards(prev => {
-              const filtered = prev.filter(id => id !== cardId);
-              console.log(`🔥 Kart ${cardId} completed listesinden çıkarıldı`);
-              return filtered;
-            });
-            
-            // Index'i bir önceki karta çek ki aynı kart tekrar gösterilsin
-            setTimeout(() => {
-              if (currentRandomIndex > 0) {
-                setCurrentRandomIndex(currentRandomIndex - 1);
-                console.log(`🔄 Index geri alındı: ${currentRandomIndex - 1}`);
-              } else {
-                // İlk karttaysak, index'i -1 yap sonra 0'a getir
-                setCurrentRandomIndex(-1);
-                setTimeout(() => {
-                  setCurrentRandomIndex(0);
-                  console.log(`🔄 İlk kart tekrar gösteriliyor`);
-                }, 50);
-              }
-            }, 100);
-            
-            // Bu kısım gereksiz - artık diğer event listener hallediyor
-            
             return newList;
           }
           return prev;
         });
+      }
+      
+      // Kolay seçildiğinde kartı tamamlanmış olarak işaretle ama doğrulama kontrolü yap
+      if (difficulty === 'easy') {
+        const cardHistory = (cardDifficultyHistory[cardId] || []).concat([difficulty]);
+        const recentHardMediumCount = cardHistory.slice(-4, -1).filter(d => d === 'hard' || d === 'medium').length;
+        
+        if (recentHardMediumCount >= 3) {
+          // 3 kez zor/orta seçilmiş, doğrulama gerekiyor
+          console.log(`🔄 Kart ${cardId} için doğrulama gerekiyor (3 kez zor/orta seçilmiş)`);
+          setSessionReviewCards(prev => {
+            if (!prev.find(src => src.id === cardId)) {
+              return [...prev, card];
+            }
+            return prev;
+          });
+        } else {
+          console.log(`✅ Kart ${cardId} başarıyla tamamlandı - doğrulama gerekmedi`);
+        }
       }
     };
 
