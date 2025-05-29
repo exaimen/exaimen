@@ -445,12 +445,7 @@ export default function MyFlashcards() {
           return prev;
         });
         
-        // Show toast notification
-        toast({
-          title: "Kart tekrar için eklendi",
-          description: `Bu kart oturum sonunda tekrar gösterilecek.`,
-          duration: 2000,
-        });
+        // Silent addition - no toast notification needed
       }
     }
   };
