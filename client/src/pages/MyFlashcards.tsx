@@ -430,7 +430,13 @@ export default function MyFlashcards() {
       
       localStorage.removeItem('sessionReviewCards');
       console.log(`🗑️ localStorage temizlendi`);
-      console.log(`➡️ Sonraki karta geçiliyor... Yeni index: ${currentRandomIndex + 1}`);
+      
+      // Sonraki karta geç
+      setCurrentRandomIndex(prev => {
+        const newIndex = prev + 1;
+        console.log(`➡️ Sonraki karta geçiliyor... Index: ${prev} -> ${newIndex}`);
+        return newIndex;
+      });
     };
 
     const handleEndSession = () => {
