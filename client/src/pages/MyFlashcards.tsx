@@ -1767,7 +1767,7 @@ export default function MyFlashcards() {
             </Button>
             
             <div className="flex-1 overflow-hidden">
-                <FlashcardReview
+                <FlashcardReviewOld
                   flashcard={{
                     ...randomFlashcards[currentRandomIndex],
                     currentIndex: currentRandomIndex,
