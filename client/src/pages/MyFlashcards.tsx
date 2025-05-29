@@ -1915,20 +1915,34 @@ export default function MyFlashcards() {
                     console.log(`🔍 Son kart kontrolü: ${currentRandomIndex + 1}/${randomFlashcards.length}, Son kart: ${isLastCard}`);
                     
                     if (isLastCard) {
-                      const sessionReviews = getSessionReviewCards();
-                      console.log(`🎯 SON KART - Session review kartları: ${sessionReviews.length}`);
+                      // localStorage'dan zor kartları kontrol et
+                      const sessionReviewData = localStorage.getItem('sessionReviewCards');
+                      console.log(`🔍 localStorage sessionReviewCards:`, sessionReviewData);
                       
-                      if (sessionReviews.length > 0) {
-                        console.log(`🔥 ZOR KARTLAR VAR - TEKRAR GÖSTER!`);
-                        setRandomFlashcards(prev => [...prev, ...sessionReviews]);
-                        setSessionReviewCards([]);
-                        setCurrentRandomIndex(currentRandomIndex + 1);
-                        return;
-                      } else {
-                        console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
-                        setIsRandomStudyActive(false);
-                        return;
+                      if (sessionReviewData) {
+                        const sessionReviews = JSON.parse(sessionReviewData);
+                        console.log(`🔥 LOCALSTORAGE'DAN ZOR KARTLAR BULUNDU: ${sessionReviews.length}`);
+                        
+                        if (sessionReviews.length > 0) {
+                          console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
+                          
+                          localStorage.removeItem('sessionReviewCards');
+                          console.log(`🗑️ localStorage temizlendi`);
+                          
+                          // TAMAMEN YENİ LİSTE OLUŞTUR - zor kartları başa al
+                          setRandomFlashcards(sessionReviews);
+                          console.log(`📋 Liste tamamen değiştirildi! Sadece zor kartlar: ${sessionReviews.length}`);
+                          
+                          // Index'i sıfırla
+                          setCurrentRandomIndex(0);
+                          console.log(`➡️ Index sıfırlandı - ilk zor karttan başlanıyor`);
+                          return;
+                        }
                       }
+                      
+                      console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
+                      setIsRandomStudyActive(false);
+                      return;
                     }
                     
                     handleNextRandomCard();
