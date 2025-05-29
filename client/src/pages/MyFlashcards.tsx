@@ -392,16 +392,15 @@ export default function MyFlashcards() {
       const { card, difficulty } = event.detail;
       console.log(`🎯 BASİT ÇÖZÜM - Zor kart listenin sonuna ekleniyor: ${card.id}`);
       
-      // TÜM COMPLETED KARTLARI TEMİZLE - Kullanıcı baştan başlasın
-      setCompletedCards([]);
-      console.log(`🔥 TÜM completed kartlar temizlendi - Kullanıcı baştan başlayacak`);
-      
-      // Kartı listenin sonuna ekle
+      // ZOR KARTI MEVCUT INDEX'TEN SONRA ÖNCE GETIRIR
       setRandomFlashcards(prev => {
         // Kart zaten listede var mı?
         if (!prev.find(c => c.id === card.id)) {
-          const newList = [...prev, card];
-          console.log(`✅ Kart ${card.id} listenin sonuna eklendi! Yeni uzunluk: ${newList.length}`);
+          // Mevcut index'ten sonra hemen ekle
+          const currentCards = prev.slice(0, currentRandomIndex + 1);
+          const remainingCards = prev.slice(currentRandomIndex + 1);
+          const newList = [...currentCards, card, ...remainingCards];
+          console.log(`✅ Zor kart ${card.id} sonraki sıraya eklendi! Index: ${currentRandomIndex + 1}, Toplam: ${newList.length}`);
           return newList;
         } else {
           console.log(`⚠️ Kart ${card.id} zaten listede var`);
@@ -409,9 +408,7 @@ export default function MyFlashcards() {
         }
       });
       
-      // Index'i başa çek ki kullanıcı baştan başlasın
-      setCurrentRandomIndex(0);
-      console.log(`🔄 Index başa alındı - Kullanıcı baştan başlayacak`);
+      console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
     };
 
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
