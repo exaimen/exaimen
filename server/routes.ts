@@ -684,6 +684,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
+
   app.get("/api/flashcards/:id", async (req: Request, res: Response) => {
     try {
       const flashcardId = parseInt(req.params.id);
@@ -824,28 +826,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get flashcards due for review today (for topic card counts)
-  app.get("/api/flashcards/due-today", async (req: Request, res: Response) => {
-    try {
-      const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
-      
-      if (!userId) {
-        if (req.isAuthenticated()) {
-          const authenticatedUserId = req.user.id;
-          const dueCards = await storage.getFlashcardsDueForReview(authenticatedUserId);
-          return res.json(dueCards);
-        } else {
-          return res.json([]);
-        }
-      }
-      
-      const dueCards = await storage.getFlashcardsDueForReview(userId);
-      res.json(dueCards);
-    } catch (error) {
-      console.error("Error getting due flashcards:", error);
-      res.status(500).json({ message: "Failed to get due flashcards" });
-    }
-  });
+
 
   app.delete("/api/flashcards/:id", async (req: Request, res: Response) => {
     try {

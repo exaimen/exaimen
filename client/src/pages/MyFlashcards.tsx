@@ -156,7 +156,7 @@ export default function MyFlashcards() {
 
   // Fetch due cards for topic counts
   const { data: dueCards = [], isLoading: isDueCardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards/due-today?userId=${currentUser?.id}`],
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&due=true`],
     enabled: !!currentUser,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
