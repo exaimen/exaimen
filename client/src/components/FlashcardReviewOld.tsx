@@ -42,6 +42,8 @@ export default function FlashcardReviewOld({
   const { forceRefresh } = useWebSocket();
   const { theme } = useTheme();
   
+  console.log(`🎯 FlashcardReviewOld component rendered for card: ${flashcard.id}, sessionMode: ${sessionMode}`);
+  
   // Zorluk istatistiklerini almaya gerek yok - artık yerel state'ten hesaplanıyor
   const { refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty"],
