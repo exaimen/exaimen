@@ -95,30 +95,9 @@ export default function FlashcardReviewOld({
       if (isLastCard && sessionMode) {
         console.log(`🎯 SON KART BULUNDU - ZOR KARTLARI KONTROL ET`);
         
-        // Session storage'dan zor kartları al
-        console.log(`🔍 localStorage kontrol ediliyor...`);
-        const sessionReviewData = localStorage.getItem('sessionReviewCards');
-        console.log(`🔍 sessionReviewData:`, sessionReviewData);
-        
-        if (sessionReviewData) {
-          const sessionReviews = JSON.parse(sessionReviewData);
-          console.log(`🔥 ZOR KARTLAR VAR: ${sessionReviews.length}`);
-          console.log(`🔥 Zor kartların detayı:`, sessionReviews.map((c: any) => `${c.id}: ${c.question}`));
-          
-          if (sessionReviews.length > 0) {
-            console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
-            // onNextCard'ı çağırmadan window'a event gönder
-            window.dispatchEvent(new CustomEvent('continueWithHardCards', { 
-              detail: { hardCards: sessionReviews } 
-            }));
-            return; // Erken çık
-          }
-        } else {
-          console.log(`⚠️ localStorage'da sessionReviewCards yok`);
-        }
-        
-        console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
-        window.dispatchEvent(new CustomEvent('endSession'));
+        // Sadece oturum bitiş event'ini gönder
+        console.log(`✅ SON KART TAMAMLANDI - OTURUM KONTROL EDİLECEK`);
+        window.dispatchEvent(new CustomEvent('checkSessionEnd'));
         return;
       }
     }

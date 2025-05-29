@@ -449,16 +449,43 @@ export default function MyFlashcards() {
       handleNextRandomCard();
     };
 
+    const handleCheckSessionEnd = () => {
+      console.log(`🔍 OTURUM BİTİŞ KONTROLÜ EVENT'İ ALINDI!`);
+      
+      // localStorage'dan zor kartları kontrol et
+      const sessionReviewData = localStorage.getItem('sessionReviewCards');
+      console.log(`🔍 sessionReviewData:`, sessionReviewData);
+      
+      if (sessionReviewData) {
+        const sessionReviews = JSON.parse(sessionReviewData);
+        console.log(`🔥 ZOR KARTLAR VAR: ${sessionReviews.length}`);
+        
+        if (sessionReviews.length > 0) {
+          console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
+          // Zor kartları listeye ekle
+          setRandomFlashcards(prev => [...prev, ...sessionReviews]);
+          localStorage.removeItem('sessionReviewCards');
+          setCurrentRandomIndex(prev => prev + 1);
+          return;
+        }
+      }
+      
+      console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
+      setIsRandomStudyActive(false);
+    };
+
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
     window.addEventListener('continueWithHardCards', handleContinueWithHardCards as EventListener);
     window.addEventListener('endSession', handleEndSession as EventListener);
     window.addEventListener('nextCard', handleNextCard as EventListener);
+    window.addEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
     
     return () => {
       window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
       window.removeEventListener('continueWithHardCards', handleContinueWithHardCards as EventListener);
       window.removeEventListener('endSession', handleEndSession as EventListener);
       window.removeEventListener('nextCard', handleNextCard as EventListener);
+      window.removeEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
     };
   }, [currentRandomIndex]);
 
