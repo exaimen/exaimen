@@ -88,6 +88,12 @@ export default function FlashcardReviewOld({
     console.log(`🚀 onNextCard çağrılıyor... Fonksiyon tipi:`, typeof onNextCard);
     console.log(`🚀 onNextCard fonksiyonu:`, onNextCard);
     
+    // onDifficultySelect çağır
+    if (onDifficultySelect) {
+      console.log(`🔥🔥🔥 onDifficultySelect ÇAĞRILIYOR!!!`);
+      onDifficultySelect(flashcard.id, difficulty);
+    }
+    
     // SON KART KONTROLÜ VE ZOR KART YÖNETİMİ
     console.log(`🔍 currentIndex tipi: ${typeof flashcard.currentIndex}, değeri: ${flashcard.currentIndex}`);
     console.log(`🔍 totalCards tipi: ${typeof flashcard.totalCards}, değeri: ${flashcard.totalCards}`);
