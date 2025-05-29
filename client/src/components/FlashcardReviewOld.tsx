@@ -43,6 +43,7 @@ export default function FlashcardReviewOld({
   const { theme } = useTheme();
   
   console.log(`🎯 FlashcardReviewOld component rendered for card: ${flashcard.id}, sessionMode: ${sessionMode}`);
+  console.log(`🎯 currentIndex: ${flashcard.currentIndex}, totalCards: ${flashcard.totalCards}`);
   console.log(`🎯 onNextCard prop:`, onNextCard);
   console.log(`🎯 onNextCard type:`, typeof onNextCard);
   
