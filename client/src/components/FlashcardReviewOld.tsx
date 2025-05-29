@@ -130,10 +130,17 @@ export default function FlashcardReviewOld({
       }
       
       // SONRA KARTA İLERLE
+      console.log(`🚀 onNextCard var mı:`, !!onNextCard);
+      console.log(`🚀 onNextCard tipi:`, typeof onNextCard);
+      
       if (onNextCard) {
         console.log(`🚀 onNextCard çağrılıyor - kart ilerletiliyor...`);
-        onNextCard();
-        console.log(`✅ onNextCard başarıyla çağrıldı`);
+        try {
+          onNextCard();
+          console.log(`✅ onNextCard başarıyla çağrıldı`);
+        } catch (error) {
+          console.error(`❌ onNextCard çağrılırken hata:`, error);
+        }
       } else {
         console.log(`⚠️ onNextCard fonksiyonu null - event ile çöz`);
         window.dispatchEvent(new CustomEvent('nextCard'));
