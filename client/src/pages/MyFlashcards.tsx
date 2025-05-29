@@ -69,13 +69,13 @@ export default function MyFlashcards() {
   // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
   useEffect(() => {
     const shouldNavigateHome = localStorage.getItem("navigate_to_home");
-    if (shouldNavigateHome === "true") {
-      // Ana sayfaya git
+    if (shouldNavigateHome === "true" && !isRandomStudyActive) {
+      // Ana sayfaya git (ama sadece aktif çalışma oturumu yoksa)
       resetParentStack();
       // İşlem tamamlandı, localStorage'dan temizle
       localStorage.removeItem("navigate_to_home");
     }
-  }, [resetParentStack]);
+  }, [resetParentStack, isRandomStudyActive]);
 
   // State for flashcard operations
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
@@ -642,8 +642,12 @@ export default function MyFlashcards() {
   
   // Next random card
   const handleNextRandomCard = () => {
-    console.log(`🔍 handleNextRandomCard ÇAĞRILDI!!! - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
-    alert(`handleNextRandomCard çağrıldı! Index: ${currentRandomIndex}`);
+    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    
+    // Aktif çalışma oturumu sırasında navigate_to_home flag'ini temizle
+    if (isRandomStudyActive) {
+      localStorage.removeItem("navigate_to_home");
+    }
     
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
