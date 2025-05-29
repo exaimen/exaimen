@@ -1791,34 +1791,7 @@ export default function MyFlashcards() {
                     totalCards: randomFlashcards.length,
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
-                  onNextCard={() => {
-                    // Session review kartları kontrol et
-                    const sessionReviews = getSessionReviewCards();
-                    console.log(`📊 Ana kart indeksi: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}, Session review: ${sessionReviews.length}`);
-                    
-                    // HER GEÇIŞTE session review kartlarını kontrol et ve ekle
-                    if (sessionReviews.length > 0) {
-                      console.log('🔄 Session review kartları ana listeye ekleniyor:', sessionReviews.map(c => c.id));
-                      setRandomFlashcards(prev => {
-                        // Aynı kartları tekrar eklememek için kontrol et
-                        const existingIds = prev.map(c => c.id);
-                        const newCards = sessionReviews.filter(sr => !existingIds.includes(sr.id));
-                        if (newCards.length > 0) {
-                          // ZOR KARTLARI ÖNCELİKLİ HALE GETİR - Mevcut indeksten hemen sonra ekle
-                          const currentCards = prev.slice(0, currentRandomIndex + 1);
-                          const remainingCards = prev.slice(currentRandomIndex + 1);
-                          const updatedList = [...currentCards, ...newCards, ...remainingCards];
-                          console.log('🎯 Yeni kartlar ÖNCELİKLİ olarak eklendi, liste uzunluğu:', updatedList.length);
-                          return updatedList;
-                        }
-                        return prev;
-                      });
-                      // Session review kartlarını temizle
-                      setSessionReviewCards([]);
-                    }
-                    
-                    handleNextRandomCard();
-                  }}
+                  onNextCard={handleNextRandomCard}
                   sessionMode={true}
                   onDifficultySelect={(cardId, difficulty) => {
                     console.log(`🚀 PROP ÇAĞRILDI - Kart: ${cardId}, Zorluk: ${difficulty}`);
