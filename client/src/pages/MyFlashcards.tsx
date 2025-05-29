@@ -113,6 +113,10 @@ export default function MyFlashcards() {
   const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
   const [shareContent, setShareContent] = useState("");
 
+  // State for topic statistics
+  const [isTopicStatsOpen, setIsTopicStatsOpen] = useState(false);
+  const [selectedTopicForStats, setSelectedTopicForStats] = useState<Topic | null>(null);
+
   // State for review mode (SM2 study)
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [reviewCards, setReviewCards] = useState<FlashcardType[]>([]);
@@ -621,6 +625,63 @@ export default function MyFlashcards() {
     return count;
   };
 
+  // Function to get detailed statistics for a topic and its children
+  const getTopicStatistics = (topicId: number) => {
+    if (!allFlashcards || allFlashcards.length === 0) {
+      return {
+        totalCards: 0,
+        directCards: 0,
+        childCards: 0,
+        difficultyStats: { easy: 0, medium: 0, hard: 0, new: 0 },
+        reviewStats: { totalReviews: 0, avgReviews: 0 },
+        streakStats: { maxStreak: 0, avgStreak: 0 }
+      };
+    }
+    
+    // Get all cards for this topic and its children
+    const getAllCardsForTopicRecursive = (targetTopicId: number): FlashcardType[] => {
+      const directCards = allFlashcards.filter(card => card.topicId === targetTopicId);
+      const childTopics = topics.filter((t: Topic) => t.parentId === targetTopicId);
+      
+      let allCards = [...directCards];
+      for (const child of childTopics) {
+        allCards = [...allCards, ...getAllCardsForTopicRecursive(child.id)];
+      }
+      
+      return allCards;
+    };
+    
+    const allTopicCards = getAllCardsForTopicRecursive(topicId);
+    const directCards = allFlashcards.filter(card => card.topicId === topicId);
+    
+    // Calculate difficulty distribution
+    const difficultyStats = {
+      easy: allTopicCards.filter(card => card.difficulty === 'easy').length,
+      medium: allTopicCards.filter(card => card.difficulty === 'medium').length,
+      hard: allTopicCards.filter(card => card.difficulty === 'hard').length,
+      new: allTopicCards.filter(card => card.difficulty === 'new').length
+    };
+    
+    // Calculate review statistics
+    const totalReviews = allTopicCards.reduce((sum, card) => sum + (card.reviewCount || 0), 0);
+    const avgReviews = allTopicCards.length > 0 ? Math.round(totalReviews / allTopicCards.length * 10) / 10 : 0;
+    
+    // Calculate streak statistics
+    const streaks = allTopicCards.map(card => card.streak || 0);
+    const maxStreak = streaks.length > 0 ? Math.max(...streaks) : 0;
+    const avgStreak = streaks.length > 0 ? Math.round(streaks.reduce((sum, streak) => sum + streak, 0) / streaks.length * 10) / 10 : 0;
+    
+    return {
+      totalCards: allTopicCards.length,
+      directCards: directCards.length,
+      childCards: allTopicCards.length - directCards.length,
+      difficultyStats,
+      reviewStats: { totalReviews, avgReviews },
+      streakStats: { maxStreak, avgStreak },
+      cards: allTopicCards
+    };
+  };
+
   // Submit random study
   const handleSubmitRandomStudy = () => {
     let topicSpecificFlashcards: FlashcardType[] = [];
@@ -1073,6 +1134,16 @@ export default function MyFlashcards() {
                             >
                               <i className="ri-shuffle-line mr-2"></i>
                               Random Çalışma
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedTopicForStats(topic);
+                                setIsTopicStatsOpen(true);
+                              }}
+                            >
+                              <i className="ri-bar-chart-line mr-2"></i>
+                              İstatistikler
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -2066,6 +2137,160 @@ export default function MyFlashcards() {
           </div>
         </div>
       )}
+
+      {/* Topic Statistics Dialog */}
+      <Dialog open={isTopicStatsOpen} onOpenChange={setIsTopicStatsOpen}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <i className="ri-bar-chart-line"></i>
+              {selectedTopicForStats?.name} - İstatistikler
+            </DialogTitle>
+            <DialogDescription>
+              Bu konudaki kartların detaylı istatistikleri ve performans verileri
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedTopicForStats && (() => {
+            const stats = getTopicStatistics(selectedTopicForStats.id);
+            const dueCount = getTotalDueCardsForTopicAndChildren(selectedTopicForStats.id);
+            
+            return (
+              <div className="space-y-6">
+                {/* Genel İstatistikler */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg text-center">
+                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                      {stats.totalCards}
+                    </div>
+                    <div className="text-sm text-blue-600 dark:text-blue-400">Toplam Kart</div>
+                  </div>
+                  
+                  <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg text-center">
+                    <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                      {dueCount}
+                    </div>
+                    <div className="text-sm text-green-600 dark:text-green-400">Bugün Çalışılacak</div>
+                  </div>
+                  
+                  <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg text-center">
+                    <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                      {stats.reviewStats.totalReviews}
+                    </div>
+                    <div className="text-sm text-purple-600 dark:text-purple-400">Toplam İnceleme</div>
+                  </div>
+                  
+                  <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg text-center">
+                    <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+                      {stats.streakStats.maxStreak}
+                    </div>
+                    <div className="text-sm text-orange-600 dark:text-orange-400">En Yüksek Seri</div>
+                  </div>
+                </div>
+
+                {/* Zorluk Dağılımı */}
+                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                  <h3 className="font-semibold mb-4 flex items-center gap-2">
+                    <i className="ri-pie-chart-line"></i>
+                    Zorluk Dağılımı
+                  </h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-green-600">{stats.difficultyStats.easy}</div>
+                      <div className="text-sm text-gray-600 dark:text-gray-400">Kolay</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-yellow-600">{stats.difficultyStats.medium}</div>
+                      <div className="text-sm text-gray-600 dark:text-gray-400">Orta</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-red-600">{stats.difficultyStats.hard}</div>
+                      <div className="text-sm text-gray-600 dark:text-gray-400">Zor</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-gray-600">{stats.difficultyStats.new}</div>
+                      <div className="text-sm text-gray-600 dark:text-gray-400">Yeni</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Detaylı Kart Listesi */}
+                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                  <h3 className="font-semibold mb-4 flex items-center gap-2">
+                    <i className="ri-list-check"></i>
+                    Kart Detayları
+                  </h3>
+                  <div className="max-h-60 overflow-y-auto space-y-2">
+                    {stats.cards.map((card) => (
+                      <div key={card.id} className="bg-white dark:bg-gray-700 p-3 rounded border text-sm">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="font-medium truncate pr-2">{card.question}</div>
+                          <Badge 
+                            variant={
+                              card.difficulty === 'easy' ? 'default' :
+                              card.difficulty === 'medium' ? 'secondary' :
+                              card.difficulty === 'hard' ? 'destructive' : 'outline'
+                            }
+                            className="shrink-0"
+                          >
+                            {card.difficulty === 'easy' ? 'Kolay' :
+                             card.difficulty === 'medium' ? 'Orta' :
+                             card.difficulty === 'hard' ? 'Zor' : 'Yeni'}
+                          </Badge>
+                        </div>
+                        <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+                          <span>İnceleme: {card.reviewCount || 0}</span>
+                          <span>Seri: {card.streak || 0}</span>
+                          <span>
+                            H:{card.hardCount || 0} | O:{card.mediumCount || 0} | K:{card.easyCount || 0}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Ortalama İstatistikler */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                    <h4 className="font-semibold mb-2">Ortalama Performans</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>Ortalama İnceleme:</span>
+                        <span className="font-medium">{stats.reviewStats.avgReviews}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Ortalama Seri:</span>
+                        <span className="font-medium">{stats.streakStats.avgStreak}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                    <h4 className="font-semibold mb-2">Kart Dağılımı</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>Doğrudan Kartlar:</span>
+                        <span className="font-medium">{stats.directCards}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Alt Konu Kartları:</span>
+                        <span className="font-medium">{stats.childCards}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsTopicStatsOpen(false)}>
+              Kapat
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
