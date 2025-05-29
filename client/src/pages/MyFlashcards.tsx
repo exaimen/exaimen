@@ -618,6 +618,10 @@ export default function MyFlashcards() {
   const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
     console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
     // Bu fonksiyon artık sadece fallback - asıl iş global event ile yapılıyor
+    
+    // DİREKT KARTA İLERLE - SON ÇÖZÜM
+    console.log(`🔥🔥🔥 SON ÇÖZÜM - DİREKT handleNextRandomCard ÇAĞRILIYOR!!!`);
+    handleNextRandomCard();
   };
 
   const getSessionReviewCards = (): FlashcardType[] => {
