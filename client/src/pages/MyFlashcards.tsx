@@ -496,7 +496,7 @@ export default function MyFlashcards() {
       window.removeEventListener('nextCard', handleNextCard as EventListener);
       window.removeEventListener('checkSessionEnd', handleCheckSessionEnd as EventListener);
     };
-  }, [currentRandomIndex]);
+  }, []);
 
   // ESKI GLOBAL EVENT LİSTENER - Session review kartlarını dinle
   useEffect(() => {
