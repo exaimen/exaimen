@@ -420,9 +420,17 @@ export default function MyFlashcards() {
     const handleContinueWithHardCards = (event: CustomEvent) => {
       console.log(`🔥 ZOR KARTLAR İLE DEVAM ET EVENT'İ ALINDI!`);
       const hardCards = event.detail.hardCards;
-      setRandomFlashcards(prev => [...prev, ...hardCards]);
+      console.log(`📋 Zor kartlar ekleniyor:`, hardCards.map(c => `${c.id}: ${c.question}`));
+      
+      setRandomFlashcards(prev => {
+        const newList = [...prev, ...hardCards];
+        console.log(`✅ Yeni liste oluşturuldu! Toplam: ${newList.length}`);
+        return newList;
+      });
+      
       localStorage.removeItem('sessionReviewCards');
-      setCurrentRandomIndex(currentRandomIndex + 1);
+      console.log(`🗑️ localStorage temizlendi`);
+      console.log(`➡️ Sonraki karta geçiliyor... Yeni index: ${currentRandomIndex + 1}`);
     };
 
     const handleEndSession = () => {
