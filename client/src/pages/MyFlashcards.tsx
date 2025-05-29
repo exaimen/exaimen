@@ -148,6 +148,12 @@ export default function MyFlashcards() {
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
     enabled: !!currentUser,
     // Use normal fetch behavior, no polling
+  });
+
+  // Fetch due cards for topic counts
+  const { data: dueCards = [], isLoading: isDueCardsLoading } = useQuery<FlashcardType[]>({
+    queryKey: [`/api/flashcards/due-today?userId=${currentUser?.id}`],
+    enabled: !!currentUser,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
     refetchOnReconnect: true
@@ -590,6 +596,31 @@ export default function MyFlashcards() {
     setIsRandomStudyOpen(true);
   };
   
+  // Function to count due cards for each topic
+  const getDueCardsCountForTopic = (topicId: number): number => {
+    if (!dueCards || dueCards.length === 0) return 0;
+    return dueCards.filter(card => card.topicId === topicId).length;
+  };
+
+  // Function to count total due cards for topic and its children
+  const getTotalDueCardsForTopicAndChildren = (topicId: number): number => {
+    if (!dueCards || dueCards.length === 0) return 0;
+    
+    const topic = allTopics.find(t => t.id === topicId);
+    if (!topic) return 0;
+    
+    // Get direct cards for this topic
+    let count = getDueCardsCountForTopic(topicId);
+    
+    // Get cards from child topics recursively
+    const childTopics = allTopics.filter(t => t.parentId === topicId);
+    for (const child of childTopics) {
+      count += getTotalDueCardsForTopicAndChildren(child.id);
+    }
+    
+    return count;
+  };
+
   // Submit random study
   const handleSubmitRandomStudy = () => {
     let topicSpecificFlashcards: FlashcardType[] = [];
