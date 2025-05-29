@@ -95,10 +95,10 @@ export default function FlashcardReviewOld({
       if (isLastCard && sessionMode) {
         console.log(`🎯 SON KART BULUNDU - ZOR KARTLARI KONTROL ET`);
         
-        // Sadece oturum bitiş event'ini gönder
+        // Oturum bitiş event'ini gönder ama return etme
         console.log(`✅ SON KART TAMAMLANDI - OTURUM KONTROL EDİLECEK`);
         window.dispatchEvent(new CustomEvent('checkSessionEnd'));
-        return;
+        // return; kaldırıldı - kart ilerlemeli
       }
     }
     
