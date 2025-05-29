@@ -66,6 +66,9 @@ export default function MyFlashcards() {
     setStudyMode
   } = useAppContext();
   
+  // Random study session state (must be defined before useEffect)
+  const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
+  
   // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
   useEffect(() => {
     const shouldNavigateHome = localStorage.getItem("navigate_to_home");
@@ -101,7 +104,6 @@ export default function MyFlashcards() {
   const [randomStudyCount, setRandomStudyCount] = useState(10);
   const [randomFlashcards, setRandomFlashcards] = useState<FlashcardType[]>([]);
   const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
-  const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
   
   // State for topic sharing
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
