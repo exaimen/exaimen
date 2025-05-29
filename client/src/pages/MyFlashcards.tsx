@@ -483,15 +483,32 @@ export default function MyFlashcards() {
     
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
     
+    // Check if this is the last card in the session
+    const isLastCard = currentCardIndex >= reviewCards.length - 1;
+    
     // If difficulty is hard or medium, add to hardCardsInSession with timer
     if (difficulty === 'hard' || difficulty === 'medium') {
       const card = reviewCards.find(c => c.id === cardId);
       if (card) {
         setHardCardsInSession(prev => {
-          // Only add if not already in the list
+          const updatedHardCards = prev.find(c => c.id === cardId) ? prev : [...prev, card];
+          
+          // If this is the last card and we now have hard cards, continue session
+          if (isLastCard && updatedHardCards.length > 0) {
+            console.log(`📚 Last card completed! ${updatedHardCards.length} hard cards to repeat`);
+            
+            // Use setTimeout to ensure state updates after this function completes
+            setTimeout(() => {
+              setReviewCards([...updatedHardCards]);
+              setCurrentCardIndex(0);
+              setShowAnswer(false);
+              setHardCardsInSession([]);
+            }, 50);
+          }
+          
           if (!prev.find(c => c.id === cardId)) {
             console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
-            return [...prev, card];
+            return updatedHardCards;
           }
           return prev;
         });
@@ -515,9 +532,24 @@ export default function MyFlashcards() {
         const card = reviewCards.find(c => c.id === cardId);
         if (card) {
           setHardCardsInSession(prev => {
+            const updatedHardCards = prev.find(c => c.id === cardId) ? prev : [...prev, card];
+            
+            // If this is the last card and we now have hard cards, continue session
+            if (isLastCard && updatedHardCards.length > 0) {
+              console.log(`📚 Last card completed! ${updatedHardCards.length} hard cards to repeat`);
+              
+              // Use setTimeout to ensure state updates after this function completes
+              setTimeout(() => {
+                setReviewCards([...updatedHardCards]);
+                setCurrentCardIndex(0);
+                setShowAnswer(false);
+                setHardCardsInSession([]);
+              }, 50);
+            }
+            
             if (!prev.find(c => c.id === cardId)) {
               console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings`);
-              return [...prev, card];
+              return updatedHardCards;
             }
             return prev;
           });
@@ -532,6 +564,14 @@ export default function MyFlashcards() {
           delete newTimers[cardId];
           return newTimers;
         });
+        
+        // If this is the last card and no hard cards remain, end session
+        if (isLastCard) {
+          console.log(`✅ Session completed - no more cards to repeat`);
+          setTimeout(() => {
+            setIsReviewMode(false);
+          }, 50);
+        }
       }
     }
   };
@@ -2108,38 +2148,27 @@ export default function MyFlashcards() {
                   topicName: topics.find(t => t.id === reviewCards[currentCardIndex].topicId)?.name || "Konu"
                 }}
                 onNextCard={() => {
-                  console.log(`🔍 currentIndex tipi: ${typeof currentCardIndex}, değeri: ${currentCardIndex}`);
-                  console.log(`🔍 totalCards tipi: ${typeof reviewCards.length}, değeri: ${reviewCards.length}`);
-                  console.log(`🔍 SON KART KONTROLÜ: ${currentCardIndex + 1}/${reviewCards.length}, Son kart: ${currentCardIndex >= reviewCards.length - 1}`);
-                  
                   if (currentCardIndex < reviewCards.length - 1) {
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
                   } else {
-                    console.log(`🎯 SON KART BULUNDU - ZOR KARTLARI KONTROL ET`);
-                    console.log(`Current hardCardsInSession length: ${hardCardsInSession.length}`);
-                    
-                    // Use setTimeout to ensure state updates have completed
-                    setTimeout(() => {
-                      if (hardCardsInSession.length > 0) {
-                        console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
-                        
-                        // Replace reviewCards with hard cards
-                        setReviewCards([...hardCardsInSession]);
-                        setCurrentCardIndex(0);
-                        setShowAnswer(false);
-                        
-                        // Clear hard cards list since we're now reviewing them
-                        setHardCardsInSession([]);
-                        
-                        // No notification - silent transition
-                      } else {
-                        console.log(`✅ Session completed - no hard cards to repeat`);
-                        setIsReviewMode(false);
-                      }
-                    }, 100); // Small delay to ensure state updates complete
-                    
-                    console.log(`✅ SON KART TAMAMLANDI - OTURUM KONTROL EDİLECEK`);
+                    // Session ended - check if there are hard cards to repeat
+                    if (hardCardsInSession.length > 0) {
+                      console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
+                      
+                      // Replace reviewCards with hard cards
+                      setReviewCards([...hardCardsInSession]);
+                      setCurrentCardIndex(0);
+                      setShowAnswer(false);
+                      
+                      // Clear hard cards list since we're now reviewing them
+                      setHardCardsInSession([]);
+                      
+                      // No notification - silent transition
+                    } else {
+                      console.log(`✅ Session completed - no hard cards to repeat`);
+                      setIsReviewMode(false);
+                    }
                   }
                 }}
                 sessionMode={true}
