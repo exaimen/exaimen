@@ -62,6 +62,7 @@ export default function FlashcardReviewOld({
   };
 
   const handleReview = async (difficulty: Difficulty) => {
+    console.log(`🔥🔥🔥 HANDLEREVIEW ÇAĞRILDI!!! - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
     setIsReviewing(true);
     console.log(`🔥 FlashcardReviewOld handleReview çağrıldı - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
     console.log(`🔥 onNextCard fonksiyonu var mı:`, !!onNextCard);
