@@ -59,12 +59,22 @@ export default function FlashcardReviewOld({
   const handleReview = async (difficulty: Difficulty) => {
     setIsReviewing(true);
     
-    // ANİNDA GEÇİŞ - UI'yi hemen güncelle
-    setIsFlipped(false);
-    setTimeout(() => {
-      setIsReviewing(false);
-      onNextCard();
-    }, 50); // Çok hızlı geçiş!
+    // ZOR KART SEÇİLDİYSE HEMEN TEKRAR GÖSTER
+    if (difficulty === 'hard' || difficulty === 'medium') {
+      // Kısa animasyon sonrası aynı kartı tekrar göster
+      setIsFlipped(false);
+      setTimeout(() => {
+        setIsReviewing(false);
+        // onNextCard() çağırmıyoruz - aynı kart kalıyor
+      }, 300);
+    } else {
+      // Normal kartlar için sonraki karta geç
+      setIsFlipped(false);
+      setTimeout(() => {
+        setIsReviewing(false);
+        onNextCard();
+      }, 50);
+    }
     
     try {
       console.log(`🔥 FlashcardReviewOld handleReview çağrıldı - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
