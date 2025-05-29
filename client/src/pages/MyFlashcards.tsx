@@ -1907,46 +1907,7 @@ export default function MyFlashcards() {
                     totalCards: randomFlashcards.length,
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
-                  onNextCard={() => {
-                    console.log(`🎯 ANONYMOUS FUNCTION ÇAĞRILDI!`);
-                    
-                    // SON KART KONTROLÜ
-                    const isLastCard = currentRandomIndex >= randomFlashcards.length - 1;
-                    console.log(`🔍 Son kart kontrolü: ${currentRandomIndex + 1}/${randomFlashcards.length}, Son kart: ${isLastCard}`);
-                    
-                    if (isLastCard) {
-                      // localStorage'dan zor kartları kontrol et
-                      const sessionReviewData = localStorage.getItem('sessionReviewCards');
-                      console.log(`🔍 localStorage sessionReviewCards:`, sessionReviewData);
-                      
-                      if (sessionReviewData) {
-                        const sessionReviews = JSON.parse(sessionReviewData);
-                        console.log(`🔥 LOCALSTORAGE'DAN ZOR KARTLAR BULUNDU: ${sessionReviews.length}`);
-                        
-                        if (sessionReviews.length > 0) {
-                          console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
-                          
-                          localStorage.removeItem('sessionReviewCards');
-                          console.log(`🗑️ localStorage temizlendi`);
-                          
-                          // TAMAMEN YENİ LİSTE OLUŞTUR - zor kartları başa al
-                          setRandomFlashcards(sessionReviews);
-                          console.log(`📋 Liste tamamen değiştirildi! Sadece zor kartlar: ${sessionReviews.length}`);
-                          
-                          // Index'i sıfırla
-                          setCurrentRandomIndex(0);
-                          console.log(`➡️ Index sıfırlandı - ilk zor karttan başlanıyor`);
-                          return;
-                        }
-                      }
-                      
-                      console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
-                      setIsRandomStudyActive(false);
-                      return;
-                    }
-                    
-                    handleNextRandomCard();
-                  }}
+                  onNextCard={handleNextRandomCard}
                   sessionMode={true}
                   onDifficultySelect={(cardId, difficulty) => {
                     console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
