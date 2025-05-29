@@ -126,6 +126,7 @@ export default function MyFlashcards() {
   const [sessionReviewCards, setSessionReviewCards] = useState<FlashcardType[]>([]);
   const [sessionMode, setSessionMode] = useState(false);
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
+  const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   
   // Real-time updates with polling
   const { forceRefresh } = useWebSocket();
@@ -420,7 +421,43 @@ export default function MyFlashcards() {
     return () => window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
   }, []);
 
-  // Old global event system removed - using only hardCardsInSession now
+  // Timer effect to check for cards that need to be reshown
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = Date.now();
+      Object.entries(cardTimers).forEach(([cardIdStr, timer]) => {
+        const cardId = parseInt(cardIdStr);
+        const timePassed = now - timer.time;
+        
+        // Hard cards: 5 minutes (300000ms), Medium cards: 10 minutes (600000ms)
+        const threshold = timer.difficulty === 'hard' ? 300000 : 600000;
+        
+        if (timePassed >= threshold) {
+          // Find the card and add it back to current review if not already there
+          const card = hardCardsInSession.find(c => c.id === cardId);
+          if (card && currentCardIndex < reviewCards.length - 1) {
+            // Insert the card right after current position
+            setReviewCards(prev => {
+              const newCards = [...prev];
+              newCards.splice(currentCardIndex + 1, 0, card);
+              return newCards;
+            });
+            
+            // Remove from timers
+            setCardTimers(prev => {
+              const newTimers = {...prev};
+              delete newTimers[cardId];
+              return newTimers;
+            });
+            
+            console.log(`⏰ Card ${cardId} (${timer.difficulty}) reshown after ${Math.round(timePassed/60000)} minutes`);
+          }
+        }
+      });
+    }, 30000); // Check every 30 seconds
+    
+    return () => clearInterval(interval);
+  }, [cardTimers, hardCardsInSession, currentCardIndex, reviewCards]);
 
   // Handle flashcard review and add hard cards to session
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
@@ -432,7 +469,7 @@ export default function MyFlashcards() {
       [cardId]: [...(prev[cardId] || []), difficulty]
     }));
     
-    // If difficulty is hard or medium, add to hardCardsInSession
+    // If difficulty is hard or medium, add to hardCardsInSession with timer
     if (difficulty === 'hard' || difficulty === 'medium') {
       const card = reviewCards.find(c => c.id === cardId);
       if (card) {
@@ -445,8 +482,25 @@ export default function MyFlashcards() {
           return prev;
         });
         
-        // Silent addition - no toast notification needed
+        // Set timer for this card
+        setCardTimers(prev => ({
+          ...prev,
+          [cardId]: {
+            time: Date.now(),
+            difficulty: difficulty
+          }
+        }));
       }
+    } else if (difficulty === 'easy') {
+      // Remove from hardCardsInSession if marked as easy
+      setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
+      
+      // Remove from timers
+      setCardTimers(prev => {
+        const newTimers = {...prev};
+        delete newTimers[cardId];
+        return newTimers;
+      });
     }
   };
 
@@ -1946,12 +2000,7 @@ export default function MyFlashcards() {
                       // Clear hard cards list since we're now reviewing them
                       setHardCardsInSession([]);
                       
-                      // Show notification
-                      toast({
-                        title: "Zor kartlar tekrarı",
-                        description: `${hardCardsInSession.length} zor kart tekrar gösteriliyor.`,
-                        duration: 3000,
-                      });
+                      // No notification - silent transition
                     } else {
                       console.log(`✅ Session completed - no hard cards to repeat`);
                       setIsReviewMode(false);
