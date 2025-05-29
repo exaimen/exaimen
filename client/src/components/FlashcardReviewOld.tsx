@@ -80,23 +80,9 @@ export default function FlashcardReviewOld({
         }, 10);
       }
       
-      // ZOR/ORTA KARTLAR İÇİN BASİT ÇÖZÜM - KARTLARI LİSTENİN SONUNA EKLE
-      if (difficulty === 'hard' || difficulty === 'medium') {
-        console.log(`🎯 ZOR KART SEÇİLDİ - LİSTEYE EKLENİYOR: ${flashcard.id}`);
-        
-        // Parent component'e bildir - listede tekrar göster
-        if (onDifficultySelect) {
-          // Kartı "tamamlanmamış" olarak işaretle ve listenin sonuna ekle
-          setTimeout(() => {
-            // React state güncellemesini geciktir
-            window.dispatchEvent(new CustomEvent('repeat-card', {
-              detail: { 
-                card: flashcard,
-                difficulty: difficulty 
-              }
-            }));
-          }, 50);
-        }
+      // ZOR/ORTA KARTLAR SESSION SONUNDA TEKRAR GELMELİ
+      if (sessionMode && (difficulty === 'hard' || difficulty === 'medium')) {
+        console.log(`🎯 ZOR KART SEÇİLDİ - OTURUM SONUNDA TEKRAR GELECEKTİ: ${flashcard.id}`);
       }
       
       // Arka planda API'ye gönder - kullanıcı beklemez
