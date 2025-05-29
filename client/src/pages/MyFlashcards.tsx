@@ -661,17 +661,22 @@ export default function MyFlashcards() {
       // Session review kartları var mı kontrol et
       const sessionReviews = getSessionReviewCards();
       console.log(`🎯 OTURUM BİTİŞ KONTROLÜ - Session review kartları: ${sessionReviews.length}`);
+      console.log(`🔍 Session review kartları detayı:`, sessionReviews.map(c => `${c.id}: ${c.question}`));
       
       if (sessionReviews.length > 0) {
         // Session review kartları var, onları ekle ve devam et
         console.log(`🔄 Session review kartları ekleniyor, oturum devam ediyor...`);
+        console.log(`📋 Eklenecek kartlar:`, sessionReviews.map(c => c.id));
+        
         setRandomFlashcards(prev => {
           const existingIds = prev.map(c => c.id);
           const newCards = sessionReviews.filter(sr => !existingIds.includes(sr.id));
+          console.log(`✅ Yeni kartlar eklendi, toplam: ${prev.length + newCards.length}`);
           return [...prev, ...newCards];
         });
         setSessionReviewCards([]); // Temizle
         setCurrentRandomIndex(currentRandomIndex + 1); // Sonraki karta geç
+        console.log(`🚀 Index güncellendi: ${currentRandomIndex + 1}`);
         return; // Oturumu bitirme
       }
       
