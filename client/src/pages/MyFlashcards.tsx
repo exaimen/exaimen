@@ -461,17 +461,7 @@ export default function MyFlashcards() {
               }
             }, 100);
             
-            // Hemen random flashcards listesine de ekle ki bir sonraki seferde tekrar çıksın
-            setRandomFlashcards(prevRandom => {
-              if (!prevRandom.find(rf => rf.id === cardId)) {
-                const updatedRandom = [...prevRandom, card];
-                console.log(`🔥 Kart ${cardId} random flashcards listesine de eklendi! Yeni uzunluk: ${updatedRandom.length}`);
-                return updatedRandom;
-              } else {
-                console.log(`⚠️ Kart ${cardId} zaten random listesinde var, eklenmedi`);
-              }
-              return prevRandom;
-            });
+            // Bu kısım gereksiz - artık diğer event listener hallediyor
             
             return newList;
           }
