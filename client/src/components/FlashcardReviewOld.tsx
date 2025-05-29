@@ -109,21 +109,9 @@ export default function FlashcardReviewOld({
     }
     
     try {
-      if (onNextCard) {
-        onNextCard();
-        console.log(`✅ onNextCard başarıyla çağrıldı`);
-      } else {
-        console.log(`⚠️ onNextCard fonksiyonu null - event ile çöz`);
-        window.dispatchEvent(new CustomEvent('nextCard'));
-      }
-    } catch (error) {
-      console.error(`❌ onNextCard çağrısında hata:`, error);
-    }
-    
-    try {
       console.log(`🔥 onDifficultySelect fonksiyonu var mı:`, !!onDifficultySelect);
       
-      // ZOR/ORTA KART İSE LOCALSTORAGE'A KAYDET
+      // ÖNCE ZOR/ORTA KART İSE LOCALSTORAGE'A KAYDET
       if (sessionMode && (difficulty === 'hard' || difficulty === 'medium')) {
         console.log(`🔥 ${difficulty.toUpperCase()} KART - localStorage'a kaydediliyor: ${flashcard.id}`);
         
@@ -140,7 +128,21 @@ export default function FlashcardReviewOld({
           console.log(`⚠️ Kart ${flashcard.id} zaten localStorage'da var`);
         }
       }
+      
+      // SONRA KARTA İLERLE
+      if (onNextCard) {
+        console.log(`🚀 onNextCard çağrılıyor - kart ilerletiliyor...`);
+        onNextCard();
+        console.log(`✅ onNextCard başarıyla çağrıldı`);
+      } else {
+        console.log(`⚠️ onNextCard fonksiyonu null - event ile çöz`);
+        window.dispatchEvent(new CustomEvent('nextCard'));
+      }
+    } catch (error) {
+      console.error(`❌ onNextCard çağrısında hata:`, error);
+    }
 
+    try {
       // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
       if (onDifficultySelect) {
         console.log(`🔥 onDifficultySelect çağrılıyor...`);
