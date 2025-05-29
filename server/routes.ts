@@ -1022,11 +1022,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Zorluk istatistikleri için endpoint
   app.get("/api/stats/difficulty", async (req: Request, res: Response) => {
     try {
-      const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
-      if (isNaN(userId)) {
-        return res.status(400).json({ message: "Invalid user ID" });
+      let userId: number;
+      
+      if (req.query.userId) {
+        userId = parseInt(req.query.userId as string);
+        if (isNaN(userId)) {
+          return res.status(400).json({ message: "Invalid user ID" });
+        }
+      } else if (req.isAuthenticated()) {
+        userId = req.user.id;
+      } else {
+        return res.status(401).json({ message: "User ID required or user must be authenticated" });
       }
       
+      console.log(`Stats difficulty request for user ${userId}`);
       const stats = await storage.getDifficultyStats(userId);
       res.json(stats);
     } catch (error) {
