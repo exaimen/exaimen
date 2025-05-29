@@ -165,10 +165,12 @@ export default function MyFlashcards() {
   
   // Fetch difficulty statistics
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
-    queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
+    queryKey: [`/api/stats/difficulty?userId=${currentUser?.id}`],
     enabled: !!currentUser,
     refetchOnWindowFocus: true,
-    refetchOnMount: true
+    refetchOnMount: true,
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache results
   });
 
   // Tüm kartları al (kart sayısı hesabı için)

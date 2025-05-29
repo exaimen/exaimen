@@ -770,43 +770,28 @@ export class DatabaseStorage implements IStorage {
     const allCards = await db.select().from(flashcards)
       .where(eq(flashcards.userId, userId));
     
-    // Zorluk seviyelerine göre grupla
+    console.log(`Difficulty stats for user ${userId}: Found ${allCards.length} total cards`);
+    
+    // Zorluk seviyelerine göre grupla - TÜM kartları say, sadece aktif olanları değil
     const stats = {
       easy: 0,
       medium: 0,
       hard: 0
     };
     
-    // Çalışılacak kartları say - sadece çalışmaya başlandığında istatistik gösterir
-    let activeCards = 0;
-    
-    // Her kartı zorluk seviyesine göre say (sadece aktif çalışma kartlarını)
+    // Her kartı zorluk seviyesine göre say
     for (const card of allCards) {
-      // Kart aktif olarak çalışılacak mı kontrol et
-      const now = new Date();
-      const isActive = 
-        card.nextReviewDate === null || 
-        (card.nextReviewDate && new Date(card.nextReviewDate) <= now) ||
-        card.difficulty === 'medium' || 
-        card.difficulty === 'hard';
-      
-      if (isActive) {
-        activeCards++;
-        if (card.difficulty === 'easy') {
-          stats.easy++;
-        } else if (card.difficulty === 'medium') {
-          stats.medium++;
-        } else if (card.difficulty === 'hard') {
-          stats.hard++;
-        }
+      if (card.difficulty === 'easy') {
+        stats.easy++;
+      } else if (card.difficulty === 'medium') {
+        stats.medium++;
+      } else if (card.difficulty === 'hard') {
+        stats.hard++;
       }
+      // 'new' kartları sayma, sadece reviewed kartları
     }
     
-    // Eğer aktif kart yoksa, istatistikleri sıfırla
-    if (activeCards === 0) {
-      return { easy: 0, medium: 0, hard: 0 };
-    }
-    
+    console.log(`Difficulty stats result:`, stats);
     return stats;
   }
 
