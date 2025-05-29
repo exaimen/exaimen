@@ -71,9 +71,44 @@ export default function FlashcardReviewOld({
     console.log(`🚀 onNextCard çağrılıyor... Fonksiyon tipi:`, typeof onNextCard);
     console.log(`🚀 onNextCard fonksiyonu:`, onNextCard);
     
+    // SON KART KONTROLÜ VE ZOR KART YÖNETİMİ
+    if (flashcard.currentIndex !== undefined && flashcard.totalCards !== undefined) {
+      const isLastCard = flashcard.currentIndex >= flashcard.totalCards - 1;
+      console.log(`🔍 SON KART KONTROLÜ: ${flashcard.currentIndex + 1}/${flashcard.totalCards}, Son kart: ${isLastCard}`);
+      
+      if (isLastCard && sessionMode) {
+        console.log(`🎯 SON KART BULUNDU - ZOR KARTLARI KONTROL ET`);
+        
+        // Session storage'dan zor kartları al
+        const sessionReviewData = localStorage.getItem('sessionReviewCards');
+        if (sessionReviewData) {
+          const sessionReviews = JSON.parse(sessionReviewData);
+          console.log(`🔥 ZOR KARTLAR VAR: ${sessionReviews.length}`);
+          
+          if (sessionReviews.length > 0) {
+            console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
+            // onNextCard'ı çağırmadan window'a event gönder
+            window.dispatchEvent(new CustomEvent('continueWithHardCards', { 
+              detail: { hardCards: sessionReviews } 
+            }));
+            return; // Erken çık
+          }
+        }
+        
+        console.log(`✅ TÜM KARTLAR BİTTİ - OTURUM KAPANIYOR`);
+        window.dispatchEvent(new CustomEvent('endSession'));
+        return;
+      }
+    }
+    
     try {
-      onNextCard();
-      console.log(`✅ onNextCard başarıyla çağrıldı`);
+      if (onNextCard) {
+        onNextCard();
+        console.log(`✅ onNextCard başarıyla çağrıldı`);
+      } else {
+        console.log(`⚠️ onNextCard fonksiyonu null - event ile çöz`);
+        window.dispatchEvent(new CustomEvent('nextCard'));
+      }
     } catch (error) {
       console.error(`❌ onNextCard çağrısında hata:`, error);
     }
