@@ -1917,38 +1917,42 @@ export default function MyFlashcards() {
                   }}
                   sessionMode={true}
                   onDifficultySelect={(cardId, difficulty) => {
-                    console.log(`🚀 onDifficultySelect ÇAĞRILDI - Kart: ${cardId}, Zorluk: ${difficulty}`);
-                    
-                    // ZOR KART EKLEMEYİ BAS VE BASIT YAP
+                    // EKRANDA GÖRÜNÜR MESAJ GÖSTER
                     if (difficulty === 'hard') {
-                      // cardId ile kartı bul
                       const targetCard = randomFlashcards.find(card => card.id === cardId);
-                      console.log(`🔍 Hedef kart bulundu mu:`, !!targetCard);
-                      console.log(`🔍 Hedef kart ID:`, targetCard?.id);
-                      console.log(`🔍 Hedef kart soru:`, targetCard?.question);
-                      
                       if (targetCard) {
-                        console.log(`📝 ZOR KART EKLENİYOR: ${targetCard.id}`);
                         setHardCardsInSession(prev => {
-                          // Duplikasyon kontrolü
                           if (prev.find(c => c.id === targetCard.id)) {
-                            console.log(`⚠️ KART ZATEN ZOR LİSTEDE: ${targetCard.id}`);
+                            // Kart zaten var, toast göster
+                            toast({
+                              title: "⚠️ Bu kart zaten zor listede",
+                              description: `Kart: ${targetCard.question}`,
+                              duration: 2000,
+                            });
                             return prev;
                           }
-                          console.log(`✅ ZOR KART BAŞARIYLA EKLENDİ: ${targetCard.id}`);
-                          console.log(`📊 TOPLAM ZOR KART SAYISI: ${prev.length + 1}`);
+                          // Başarılı ekleme, toast göster
+                          toast({
+                            title: "✅ Zor kart eklendi!",
+                            description: `Kart "${targetCard.question}" session sonunda tekrar gösterilecek. Toplam zor kart: ${prev.length + 1}`,
+                            duration: 3000,
+                          });
                           return [...prev, targetCard];
                         });
                       } else {
-                        console.log(`❌ ZOR KART BULUNAMADI: ${cardId}`);
+                        toast({
+                          title: "❌ Hata",
+                          description: "Kart bulunamadı",
+                          variant: "destructive",
+                          duration: 2000,
+                        });
                       }
                     }
                     
                     // KARTA İLERLE
-                    console.log(`🔄 KARTA İLERLENİYOR...`);
                     setTimeout(() => {
                       handleNextRandomCard();
-                    }, 50); // Daha uzun bekle
+                    }, 100);
                   }}
                   difficultyHistory={cardDifficultyHistory}
                 />
