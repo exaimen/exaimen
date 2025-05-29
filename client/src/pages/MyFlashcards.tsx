@@ -422,7 +422,38 @@ export default function MyFlashcards() {
 
   // Old global event system removed - using only hardCardsInSession now
 
-  // Session review functions removed - using hardCardsInSession instead
+  // Handle flashcard review and add hard cards to session
+  const handleFlashcardReview = (cardId: number, difficulty: string) => {
+    console.log(`🎯 handleFlashcardReview called - Card: ${cardId}, Difficulty: ${difficulty}`);
+    
+    // Update difficulty history
+    setCardDifficultyHistory(prev => ({
+      ...prev,
+      [cardId]: [...(prev[cardId] || []), difficulty]
+    }));
+    
+    // If difficulty is hard or medium, add to hardCardsInSession
+    if (difficulty === 'hard' || difficulty === 'medium') {
+      const card = reviewCards.find(c => c.id === cardId);
+      if (card) {
+        setHardCardsInSession(prev => {
+          // Only add if not already in the list
+          if (!prev.find(c => c.id === cardId)) {
+            console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
+            return [...prev, card];
+          }
+          return prev;
+        });
+        
+        // Show toast notification
+        toast({
+          title: "Kart tekrar için eklendi",
+          description: `Bu kart oturum sonunda tekrar gösterilecek.`,
+          duration: 2000,
+        });
+      }
+    }
+  };
 
 
   
@@ -610,18 +641,7 @@ export default function MyFlashcards() {
     });
   };
 
-  // Flashcard review handler
-  const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`📝 handleFlashcardReview: ${cardId} -> ${difficulty}`);
-    
-    // If hard difficulty, add to session review
-    if (difficulty === 'hard') {
-      const currentCard = randomFlashcards[currentRandomIndex];
-      if (currentCard && currentCard.id === cardId) {
-        addHardCard(currentCard);
-      }
-    }
-  };
+  // Duplicate function removed - using the main handleFlashcardReview function above
   
   // Get topic name by ID
   const getTopicNameById = (topicId: number): string => {
@@ -1919,7 +1939,28 @@ export default function MyFlashcards() {
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
                   } else {
-                    setIsReviewMode(false);
+                    // Session ended - check if there are hard cards to repeat
+                    if (hardCardsInSession.length > 0) {
+                      console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
+                      
+                      // Replace reviewCards with hard cards
+                      setReviewCards([...hardCardsInSession]);
+                      setCurrentCardIndex(0);
+                      setShowAnswer(false);
+                      
+                      // Clear hard cards list since we're now reviewing them
+                      setHardCardsInSession([]);
+                      
+                      // Show notification
+                      toast({
+                        title: "Zor kartlar tekrarı",
+                        description: `${hardCardsInSession.length} zor kart tekrar gösteriliyor.`,
+                        duration: 3000,
+                      });
+                    } else {
+                      console.log(`✅ Session completed - no hard cards to repeat`);
+                      setIsReviewMode(false);
+                    }
                   }
                 }}
                 sessionMode={true}
