@@ -617,11 +617,7 @@ export default function MyFlashcards() {
   // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
   const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
     console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
-    // Bu fonksiyon artık sadece fallback - asıl iş global event ile yapılıyor
-    
-    // DİREKT KARTA İLERLE - SON ÇÖZÜM
-    console.log(`🔥🔥🔥 SON ÇÖZÜM - DİREKT handleNextRandomCard ÇAĞRILIYOR!!!`);
-    handleNextRandomCard();
+    // Bu fonksiyon artık kullanılmıyor - onDifficultySelect direkt çalışıyor
   };
 
   const getSessionReviewCards = (): FlashcardType[] => {
@@ -1924,14 +1920,12 @@ export default function MyFlashcards() {
                       const currentCard = randomFlashcards[currentRandomIndex];
                       if (currentCard) {
                         addHardCard(currentCard);
+                        console.log(`✅ ZOR KART EKLENDİ: ${currentCard.id}`);
                       }
                     }
                     
-                    // Eski sistem de çalışsın
-                    handleSessionDifficultySelect(cardId, difficulty);
-                    
-                    // DİREKT KARTA İLERLE - onNextCard çalışmıyor
-                    console.log(`🔥🔥🔥 DİREKT MANUEL İLERLEME BAŞLADI!!!`);
+                    // SADECE KARTA İLERLE - duplikasyonu kaldır
+                    console.log(`🔥🔥🔥 ZORLUK SEÇİLDİ - KARTA İLERLENİYOR!!!`);
                     handleNextRandomCard();
                   }}
                   difficultyHistory={cardDifficultyHistory}
