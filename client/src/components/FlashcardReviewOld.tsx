@@ -65,6 +65,22 @@ export default function FlashcardReviewOld({
     console.log(`🔥 FlashcardReviewOld handleReview çağrıldı - Kart: ${flashcard.id}, Zorluk: ${difficulty}`);
     console.log(`🔥 onNextCard fonksiyonu var mı:`, !!onNextCard);
     
+    // ZOR KART İSE LOCALSTORAGE'A KAYDET - EN BAŞTA YAP
+    if (sessionMode && difficulty === 'hard') {
+      console.log(`🔥 ZOR KART - localStorage'a kaydediliyor: ${flashcard.id}`);
+      
+      const existingData = localStorage.getItem('sessionReviewCards');
+      let sessionReviews = existingData ? JSON.parse(existingData) : [];
+      
+      if (!sessionReviews.find((c: any) => c.id === flashcard.id)) {
+        sessionReviews.push(flashcard);
+        localStorage.setItem('sessionReviewCards', JSON.stringify(sessionReviews));
+        console.log(`✅ Zor kart ${flashcard.id} localStorage'a kaydedildi! Toplam: ${sessionReviews.length}`);
+      } else {
+        console.log(`⚠️ Kart ${flashcard.id} zaten localStorage'da var`);
+      }
+    }
+    
     // Hemen sonraki karta geç
     setIsFlipped(false);
     setIsReviewing(false);
