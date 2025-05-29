@@ -2108,27 +2108,38 @@ export default function MyFlashcards() {
                   topicName: topics.find(t => t.id === reviewCards[currentCardIndex].topicId)?.name || "Konu"
                 }}
                 onNextCard={() => {
+                  console.log(`🔍 currentIndex tipi: ${typeof currentCardIndex}, değeri: ${currentCardIndex}`);
+                  console.log(`🔍 totalCards tipi: ${typeof reviewCards.length}, değeri: ${reviewCards.length}`);
+                  console.log(`🔍 SON KART KONTROLÜ: ${currentCardIndex + 1}/${reviewCards.length}, Son kart: ${currentCardIndex >= reviewCards.length - 1}`);
+                  
                   if (currentCardIndex < reviewCards.length - 1) {
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
                   } else {
-                    // Session ended - check if there are hard cards to repeat
-                    if (hardCardsInSession.length > 0) {
-                      console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
-                      
-                      // Replace reviewCards with hard cards
-                      setReviewCards([...hardCardsInSession]);
-                      setCurrentCardIndex(0);
-                      setShowAnswer(false);
-                      
-                      // Clear hard cards list since we're now reviewing them
-                      setHardCardsInSession([]);
-                      
-                      // No notification - silent transition
-                    } else {
-                      console.log(`✅ Session completed - no hard cards to repeat`);
-                      setIsReviewMode(false);
-                    }
+                    console.log(`🎯 SON KART BULUNDU - ZOR KARTLARI KONTROL ET`);
+                    console.log(`Current hardCardsInSession length: ${hardCardsInSession.length}`);
+                    
+                    // Use setTimeout to ensure state updates have completed
+                    setTimeout(() => {
+                      if (hardCardsInSession.length > 0) {
+                        console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
+                        
+                        // Replace reviewCards with hard cards
+                        setReviewCards([...hardCardsInSession]);
+                        setCurrentCardIndex(0);
+                        setShowAnswer(false);
+                        
+                        // Clear hard cards list since we're now reviewing them
+                        setHardCardsInSession([]);
+                        
+                        // No notification - silent transition
+                      } else {
+                        console.log(`✅ Session completed - no hard cards to repeat`);
+                        setIsReviewMode(false);
+                      }
+                    }, 100); // Small delay to ensure state updates complete
+                    
+                    console.log(`✅ SON KART TAMAMLANDI - OTURUM KONTROL EDİLECEK`);
                   }
                 }}
                 sessionMode={true}
