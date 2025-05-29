@@ -1925,6 +1925,10 @@ export default function MyFlashcards() {
                     
                     // Eski sistem de çalışsın
                     handleSessionDifficultySelect(cardId, difficulty);
+                    
+                    // DİREKT KARTA İLERLE - onNextCard çalışmıyor
+                    console.log(`🔥🔥🔥 DİREKT MANUEL İLERLEME BAŞLADI!!!`);
+                    handleNextRandomCard();
                   }}
                   difficultyHistory={cardDifficultyHistory}
                 />
