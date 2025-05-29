@@ -69,6 +69,9 @@ export default function MyFlashcards() {
   // Random study session state (must be defined before useEffect)
   const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
   
+  // BASİT ZOR KART SİSTEMİ
+  const [hardCardsInSession, setHardCardsInSession] = useState<FlashcardType[]>([]);
+  
   // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
   useEffect(() => {
     const shouldNavigateHome = localStorage.getItem("navigate_to_home");
@@ -655,49 +658,19 @@ export default function MyFlashcards() {
       setCurrentRandomIndex(currentRandomIndex + 1);
       console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
     } else {
-      // Session review kartları var mı kontrol et
-      const sessionReviews = getSessionReviewCards();
-      console.log(`🎯 OTURUM BİTİŞ KONTROLÜ - Session review kartları: ${sessionReviews.length}`);
-      
-      if (sessionReviews.length > 0) {
-        // Session review kartları var, onları ekle ve devam et
-        console.log(`🔄 Session review kartları ekleniyor, oturum devam ediyor...`);
-        setRandomFlashcards(prev => {
-          const existingIds = prev.map(c => c.id);
-          const newCards = sessionReviews.filter(sr => !existingIds.includes(sr.id));
-          return [...prev, ...newCards];
-        });
-        setSessionReviewCards([]); // Temizle
-        setCurrentRandomIndex(currentRandomIndex + 1); // Sonraki karta geç
-        return; // Oturumu bitirme
+      // Zor kartlar varsa onları ekle ve devam et
+      if (hardCardsInSession.length > 0) {
+        console.log(`🔄 ZOR KARTLAR EKLENİYOR: ${hardCardsInSession.map(c => c.id).join(', ')}`);
+        setRandomFlashcards(prev => [...prev, ...hardCardsInSession]);
+        setHardCardsInSession([]);
+        setCurrentRandomIndex(currentRandomIndex + 1);
+        return;
       }
       
-      // Çalışma seansı normalde bitmeli, ancak zorluk nedeniyle tekrar edilecek kartlar var mı diye kontrol et
-      
-      // Tüm kartlar tamamlandı mı?
-      const allCardsCompleted = randomFlashcards.every(card => 
-        completedCards.includes(card.id)
-      );
-      
-      if (allCardsCompleted) {
-        // Gerçekten çalışma sona erdi
-        console.log(`✅ Oturum tamamlandı - Tüm kartlar bitti`);
-        setIsRandomStudyActive(false);
-        
-        // Zorluk istatistiklerini sıfırla
-        queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
-      } else {
-        // Hala öğrenilmemiş kartlar var, onları tekrar göster
-        
-        // Tamamlanmamış kartları filtrele
-        const remainingCards = randomFlashcards.filter(card => 
-          !completedCards.includes(card.id)
-        );
-        
-        // Sıralama: Önce zor, sonra orta, en son kolay kartlar
-        const sortedRemainingCards = [...remainingCards].sort((a, b) => {
-          const aHistory = cardDifficultyHistory[a.id] || [];
-          const bHistory = cardDifficultyHistory[b.id] || [];
+      console.log(`✅ Oturum tamamlandı - Tüm kartlar bitti`);
+      setIsRandomStudyActive(false);
+    }
+  };
           
           const aLastDifficulty = aHistory.length > 0 ? aHistory[aHistory.length - 1] : "medium";
           const bLastDifficulty = bHistory.length > 0 ? bHistory[bHistory.length - 1] : "medium";
@@ -1801,7 +1774,17 @@ export default function MyFlashcards() {
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
                   onDifficultySelect={(cardId, difficulty) => {
-                    console.log(`🚀 PROP ÇAĞRILDI - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    
+                    // Zor seçilirse kartı kaydet
+                    if (difficulty === 'hard') {
+                      const currentCard = randomFlashcards[currentRandomIndex];
+                      if (currentCard) {
+                        addHardCard(currentCard);
+                      }
+                    }
+                    
+                    // Eski sistem de çalışsın
                     handleSessionDifficultySelect(cardId, difficulty);
                   }}
                   difficultyHistory={cardDifficultyHistory}
