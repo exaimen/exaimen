@@ -621,11 +621,11 @@ export default function MyFlashcards() {
   };
 
   const getSessionReviewCards = (): FlashcardType[] => {
-    // BASIT YAKLAŞIM: Session review listesindeki tüm kartları döndür
-    console.log('getSessionReviewCards çağrıldı, mevcut kartlar:', sessionReviewCards.length);
-    console.log('Session review kartları:', sessionReviewCards.map(c => `${c.id}: ${c.question}`));
+    // SADECE hardCardsInSession kullan - basit ve kesin
+    console.log('getSessionReviewCards çağrıldı, hard kartlar:', hardCardsInSession.length);
+    console.log('hardCardsInSession içeriği:', hardCardsInSession.map(c => `${c.id}: ${c.question}`));
     
-    return sessionReviewCards;
+    return hardCardsInSession;
   };
 
 
@@ -791,23 +791,22 @@ export default function MyFlashcards() {
       setCurrentRandomIndex(currentRandomIndex + 1);
       console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
     } else {
-      // Session review kartları var mı kontrol et
-      const sessionReviews = getSessionReviewCards();
-      console.log(`🎯 OTURUM BİTİŞ KONTROLÜ - Session review kartları: ${sessionReviews.length}`);
-      console.log(`🔍 Session review kartları detayı:`, sessionReviews.map(c => `${c.id}: ${c.question}`));
+      // Zor kartlar var mı kontrol et
+      console.log(`🎯 OTURUM BİTİŞ KONTROLÜ - Zor kartlar: ${hardCardsInSession.length}`);
+      console.log(`🔍 Zor kartlar detayı:`, hardCardsInSession.map(c => `${c.id}: ${c.question}`));
       
-      if (sessionReviews.length > 0) {
+      if (hardCardsInSession.length > 0) {
         // ZOR KARTLAR VAR - OTURUM DEVAM ETSİN
         console.log(`🔥 ZOR KARTLAR BULUNDU - OTURUM DEVAM EDİYOR!`);
-        console.log(`📋 Tekrar edilecek zor kartlar:`, sessionReviews.map(c => `${c.id}: ${c.question}`));
+        console.log(`📋 Tekrar edilecek zor kartlar:`, hardCardsInSession.map(c => `${c.id}: ${c.question}`));
         
-        // Zor kartları listeye ekle ve session review'leri temizle
+        // Zor kartları listeye ekle ve temizle
         setRandomFlashcards(prev => {
-          const newList = [...prev, ...sessionReviews];
+          const newList = [...prev, ...hardCardsInSession];
           console.log(`📋 YENİ LİSTE OLUŞTURULDU: ${newList.length} kart`);
           return newList;
         });
-        setSessionReviewCards([]); // Temizle
+        setHardCardsInSession([]); // Zor kartları temizle
         setCurrentRandomIndex(currentRandomIndex + 1); // Sonraki karta geç
         console.log(`🚀 Zor kartlar eklendi, index: ${currentRandomIndex + 1}`);
         return;
