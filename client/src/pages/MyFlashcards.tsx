@@ -463,17 +463,14 @@ export default function MyFlashcards() {
         if (sessionReviews.length > 0) {
           console.log(`🚀 ZOR KARTLAR TEKRAR GÖSTERİLECEK!`);
           
-          // Zor kartları listeye ekle
-          setRandomFlashcards(prev => {
-            const newList = [...prev, ...sessionReviews];
-            console.log(`📋 Zor kartlar eklendi! Yeni toplam: ${newList.length}`);
-            return newList;
-          });
-          
           localStorage.removeItem('sessionReviewCards');
           console.log(`🗑️ localStorage temizlendi`);
           
-          // Index'i sıfırla - ilk zor karttan başla
+          // TAMAMEN YENİ LİSTE OLUŞTUR - zor kartları başa al
+          setRandomFlashcards(sessionReviews);
+          console.log(`📋 Liste tamamen değiştirildi! Sadece zor kartlar: ${sessionReviews.length}`);
+          
+          // Index'i sıfırla
           setCurrentRandomIndex(0);
           console.log(`➡️ Index sıfırlandı - ilk zor karttan başlanıyor`);
           
