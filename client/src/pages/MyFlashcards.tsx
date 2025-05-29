@@ -6,6 +6,7 @@ import { useWebSocket } from "@/context/WebSocketContext";
 import { useAuth } from "@/hooks/use-auth";
 import { BackToTopicsButton } from "@/components/HomeButton";
 import { Button } from "@/components/ui/button";
+import FlashcardReviewOld from "@/components/FlashcardReviewOld";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { 

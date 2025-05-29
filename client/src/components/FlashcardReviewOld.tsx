@@ -43,6 +43,8 @@ export default function FlashcardReviewOld({
   const { theme } = useTheme();
   
   console.log(`🎯 FlashcardReviewOld component rendered for card: ${flashcard.id}, sessionMode: ${sessionMode}`);
+  console.log(`🎯 onNextCard prop:`, onNextCard);
+  console.log(`🎯 onNextCard type:`, typeof onNextCard);
   
   // Zorluk istatistiklerini almaya gerek yok - artık yerel state'ten hesaplanıyor
   const { refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
