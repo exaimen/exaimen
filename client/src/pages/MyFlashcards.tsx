@@ -801,10 +801,15 @@ export default function MyFlashcards() {
         console.log(`🔥 ZOR KARTLAR BULUNDU - OTURUM DEVAM EDİYOR!`);
         console.log(`📋 Tekrar edilecek zor kartlar:`, sessionReviews.map(c => `${c.id}: ${c.question}`));
         
-        setRandomFlashcards(prev => [...prev, ...sessionReviews]);
+        // Zor kartları listeye ekle ve session review'leri temizle
+        setRandomFlashcards(prev => {
+          const newList = [...prev, ...sessionReviews];
+          console.log(`📋 YENİ LİSTE OLUŞTURULDU: ${newList.length} kart`);
+          return newList;
+        });
         setSessionReviewCards([]); // Temizle
         setCurrentRandomIndex(currentRandomIndex + 1); // Sonraki karta geç
-        console.log(`🚀 Zor kartlar eklendi, devam ediliyor...`);
+        console.log(`🚀 Zor kartlar eklendi, index: ${currentRandomIndex + 1}`);
         return;
       }
       
