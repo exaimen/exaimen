@@ -606,14 +606,14 @@ export default function MyFlashcards() {
   const getTotalDueCardsForTopicAndChildren = (topicId: number): number => {
     if (!dueCards || dueCards.length === 0) return 0;
     
-    const topic = allTopics.find(t => t.id === topicId);
+    const topic = topics.find((t: Topic) => t.id === topicId);
     if (!topic) return 0;
     
     // Get direct cards for this topic
     let count = getDueCardsCountForTopic(topicId);
     
     // Get cards from child topics recursively
-    const childTopics = allTopics.filter(t => t.parentId === topicId);
+    const childTopics = topics.filter((t: Topic) => t.parentId === topicId);
     for (const child of childTopics) {
       count += getTotalDueCardsForTopicAndChildren(child.id);
     }
@@ -1121,7 +1121,7 @@ export default function MyFlashcards() {
                           e.stopPropagation();
                           handleStartStudyForTopic(topic);
                         }}
-                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                        disabled={getTotalDueCardsForTopicAndChildren(topic.id) === 0}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor = `${topic.color}30`;
                         }}
@@ -1185,7 +1185,7 @@ export default function MyFlashcards() {
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          {getTotalDueCardsForTopicAndChildren(topic.id)} bugün • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
@@ -1204,7 +1204,7 @@ export default function MyFlashcards() {
                         e.stopPropagation();
                         handleStartStudyForTopic(topic);
                       }}
-                      disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                      disabled={getTotalDueCardsForTopicAndChildren(topic.id) === 0}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = `${topic.color}30`;
                       }}
