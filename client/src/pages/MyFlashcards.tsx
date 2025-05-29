@@ -417,9 +417,36 @@ export default function MyFlashcards() {
       console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
     };
 
+    const handleContinueWithHardCards = (event: CustomEvent) => {
+      console.log(`🔥 ZOR KARTLAR İLE DEVAM ET EVENT'İ ALINDI!`);
+      const hardCards = event.detail.hardCards;
+      setRandomFlashcards(prev => [...prev, ...hardCards]);
+      localStorage.removeItem('sessionReviewCards');
+      setCurrentRandomIndex(currentRandomIndex + 1);
+    };
+
+    const handleEndSession = () => {
+      console.log(`✅ OTURUM SONLANDI EVENT'İ ALINDI!`);
+      setIsRandomStudyActive(false);
+    };
+
+    const handleNextCard = () => {
+      console.log(`➡️ SONRAKI KART EVENT'İ ALINDI!`);
+      handleNextRandomCard();
+    };
+
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
-    return () => window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
-  }, []);
+    window.addEventListener('continueWithHardCards', handleContinueWithHardCards as EventListener);
+    window.addEventListener('endSession', handleEndSession as EventListener);
+    window.addEventListener('nextCard', handleNextCard as EventListener);
+    
+    return () => {
+      window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
+      window.removeEventListener('continueWithHardCards', handleContinueWithHardCards as EventListener);
+      window.removeEventListener('endSession', handleEndSession as EventListener);
+      window.removeEventListener('nextCard', handleNextCard as EventListener);
+    };
+  }, [currentRandomIndex]);
 
   // ESKI GLOBAL EVENT LİSTENER - Session review kartlarını dinle
   useEffect(() => {
