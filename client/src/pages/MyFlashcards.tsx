@@ -1907,7 +1907,10 @@ export default function MyFlashcards() {
                     totalCards: randomFlashcards.length,
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
-                  onNextCard={handleNextRandomCard}
+                  onNextCard={() => {
+                    console.log(`🔥🔥🔥 DIRECT onNextCard ÇAĞRILDI!!!`);
+                    handleNextRandomCard();
+                  }}
                   sessionMode={true}
                   onDifficultySelect={(cardId, difficulty) => {
                     console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
