@@ -642,7 +642,8 @@ export default function MyFlashcards() {
   
   // Next random card
   const handleNextRandomCard = () => {
-    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    console.log(`🔍 handleNextRandomCard ÇAĞRILDI!!! - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    alert(`handleNextRandomCard çağrıldı! Index: ${currentRandomIndex}`);
     
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
