@@ -592,23 +592,9 @@ export class DatabaseStorage implements IStorage {
         case 'easy':
           easyCount++;
           
-          // 3+ kez zor/orta seçilen kartlar için 2 kolay kontrolü
-          if (hardCount >= 3 || mediumCount >= 3) {
-            if (easyCount >= 2) {
-              // 2 kolay tamamlandı, normal döngüye dön - 4 gün sonra
-              nextReviewDateObj = addDays(today, 4);
-              hardCount = 0;
-              mediumCount = 0;
-              easyCount = 0;
-            } else {
-              // İlk kolay - o oturumda tekrar gelmesin ama doğrulama için beklet
-              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 dakika sonra doğrulama
-            }
-          } else {
-            // Normal kolay - 4 gün sonra
-            nextReviewDateObj = addDays(today, 4);
-            streak++;
-          }
+          // Session mode'da sayaçları koru, sadece next review date ayarla
+          nextReviewDateObj = addDays(today, 4);
+          streak++;
           break;
           
         case 'medium':
