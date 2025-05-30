@@ -1816,20 +1816,7 @@ export default function MyFlashcards() {
                   }}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
-                  onDifficultySelect={(cardId, difficulty) => {
-                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
-                    
-                    // Zor seçilirse kartı kaydet
-                    if (difficulty === 'hard') {
-                      const currentCard = randomFlashcards[currentRandomIndex];
-                      if (currentCard) {
-                        addHardCard(currentCard);
-                      }
-                    }
-                    
-                    // Eski sistem de çalışsın
-                    handleFlashcardReview(cardId, difficulty);
-                  }}
+                  onDifficultySelect={handleFlashcardReview}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
