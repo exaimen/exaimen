@@ -498,23 +498,33 @@ export default function MyFlashcards() {
       const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
       const easyCount = currentHistory.filter(d => d === 'easy').length;
       
-      if (hardMediumCount >= 3 && easyCount === 1) {
-        // Need confirmation - add card back for one more review
-        const card = reviewCards.find(c => c.id === cardId);
-        if (card) {
-          setHardCardsInSession(prev => {
-            if (!prev.find(c => c.id === cardId)) {
-              console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings`);
-              return [...prev, card];
-            }
-            return prev;
+      if (hardMediumCount >= 3) {
+        if (easyCount === 1) {
+          // First easy after 3+ hard/medium - need confirmation, keep in session
+          const card = reviewCards.find(c => c.id === cardId);
+          if (card) {
+            setHardCardsInSession(prev => {
+              if (!prev.find(c => c.id === cardId)) {
+                console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings (first easy)`);
+                return [...prev, card];
+              }
+              return prev;
+            });
+          }
+          console.log(`⚠️ Card ${cardId} marked easy for first time after ${hardMediumCount} hard/medium - keeping for confirmation`);
+        } else if (easyCount >= 2) {
+          // Second easy - confirmed, remove from session
+          setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
+          setCardTimers(prev => {
+            const newTimers = {...prev};
+            delete newTimers[cardId];
+            return newTimers;
           });
+          console.log(`✅ Card ${cardId} confirmed easy after ${hardMediumCount} hard/medium ratings - removing from session`);
         }
       } else {
-        // Remove from hardCardsInSession if marked as easy (and confirmed if needed)
+        // Less than 3 hard/medium ratings - remove normally
         setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
-        
-        // Remove from timers
         setCardTimers(prev => {
           const newTimers = {...prev};
           delete newTimers[cardId];
