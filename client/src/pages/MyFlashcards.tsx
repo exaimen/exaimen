@@ -418,14 +418,17 @@ export default function MyFlashcards() {
       console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
     };
 
-    // Session restart with hard cards event
+    // Session restart with hard cards event - maintain original order
     const handleRestartSessionWithHardCards = (event: CustomEvent) => {
       const { hardCards } = event.detail;
       console.log(`🔄 Session restarting with ${hardCards.length} hard cards`);
       
       if (hardCards.length > 0) {
+        // Kartları orijinal sırasında tut - karıştırma
+        const orderedHardCards = hardCards.sort((a: any, b: any) => a.id - b.id);
+        
         // Review modunda session'ı yeniden başlat
-        setReviewCards(hardCards);
+        setReviewCards(orderedHardCards);
         setCurrentCardIndex(0);
         setShowAnswer(false);
         
@@ -434,7 +437,7 @@ export default function MyFlashcards() {
           localStorage.removeItem('sessionReviewCards');
         }, 100);
         
-        console.log(`✅ Session restarted with hard cards`);
+        console.log(`✅ Session restarted with hard cards in original order`);
       }
     };
 
