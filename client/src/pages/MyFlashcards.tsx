@@ -748,8 +748,7 @@ export default function MyFlashcards() {
       if (allHardCards.length > 0) {
         console.log(`🔄 ${allHardCards.length} ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
         setRandomFlashcards(prev => [...prev, ...allHardCards]);
-        setHardCardsInSession([]);
-        hardCardsRef.current = [];
+        // hardCardsInSession ve hardCardsRef'i temizleme - kartlar kendi KOLAY sayılarına göre çıkacak
         setCurrentRandomIndex(currentRandomIndex + 1);
         return;
       }
