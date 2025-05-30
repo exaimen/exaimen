@@ -37,15 +37,26 @@ export default function FlashcardReview({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
-  // Theme detection - check if dark mode is preferred
+  // Theme detection - use system preference or localStorage
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('theme');
+      if (saved) {
+        return saved === 'dark';
+      }
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
     return true; // Default to dark
   });
   
   const theme = isDarkMode ? 'dark' : 'light';
+  
+  // Save theme preference
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('theme', theme);
+    }
+  }, [theme]);
   
   // Oturum modu için konsola debug çıktısı
   useEffect(() => {
@@ -143,16 +154,19 @@ export default function FlashcardReview({
           </div>
           
           <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setIsDarkMode(!isDarkMode)}
-              className={`p-2 rounded-full ${
-                theme === 'dark' 
-                  ? 'hover:bg-gray-700 text-gray-300' 
-                  : 'hover:bg-gray-200 text-gray-600'
-              } transition-colors`}
-            >
-              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
+            {/* Oturum modunda tema değiştirme butonu gösterme */}
+            {!sessionMode && (
+              <button
+                onClick={() => setIsDarkMode(!isDarkMode)}
+                className={`p-2 rounded-full ${
+                  theme === 'dark' 
+                    ? 'hover:bg-gray-700 text-gray-300' 
+                    : 'hover:bg-gray-200 text-gray-600'
+                } transition-colors`}
+              >
+                {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            )}
             <button
               onClick={() => setShowAlgorithm(!showAlgorithm)}
               className={`p-2 rounded-full ${
@@ -189,14 +203,14 @@ export default function FlashcardReview({
       {!isFlipped ? (
         <>
           {/* Soru içeriği - tam ekran için optimize edilmiş */}
-          <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-250px)] p-0 relative">
-            {/* Soru içeriği - ortada konumlandırıldı */}
-            <div className="flex-grow flex items-center justify-center w-full py-4">
+          <div className="flex flex-col h-full min-h-[calc(100vh-180px)]">
+            {/* Soru içeriği - daha fazla alan kaplar */}
+            <div className="flex-grow flex items-center justify-center w-full py-8">
               {/* Soru resmi veya text */}
               {flashcard.questionImageUrl ? (
                 <div className="flex items-center justify-center w-full"> 
                   <img
-                    className="rounded-md object-contain max-h-[30vh] max-w-[90%]"
+                    className="rounded-md object-contain max-h-[40vh] max-w-[90%]"
                     src={flashcard.questionImageUrl}
                     alt="Soru resmi"
                     onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -210,16 +224,16 @@ export default function FlashcardReview({
                   />
                 </div>
               ) : (
-                <div className="flex items-center justify-center w-full py-10">
-                  <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-4xl md:text-5xl px-6 text-center`}>
+                <div className="flex items-center justify-center w-full">
+                  <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-4xl md:text-5xl lg:text-6xl px-6 text-center font-medium leading-tight`}>
                     {flashcard.question || "Soru içeriği"}
                   </h3>
                 </div>
               )}
             </div>
               
-            {/* Alt kısım - buton ve bilgi - daha aşağıda konumlandırıldı */}
-            <div className="flex-shrink-0 p-8 text-center w-full">
+            {/* Alt kısım - buton daha aşağıda, ekranın altına yakın */}
+            <div className="flex-shrink-0 pb-12 pt-4 px-8 text-center w-full">
               <Button 
                 onClick={() => setIsFlipped(true)}
                 className={`w-full text-lg py-6 font-medium ${
