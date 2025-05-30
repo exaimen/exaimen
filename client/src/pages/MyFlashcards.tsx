@@ -481,7 +481,11 @@ export default function MyFlashcards() {
           if (!prev.find(c => c.id === cardId)) {
             console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
             const newList = [...prev, card];
-            hardCardsRef.current = newList;
+            // Ref'i doğru şekilde güncelle
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+              console.log(`🔄 hardCardsRef updated: ${newList.map(c => c.id).join(', ')}`);
+            }, 0);
             return newList;
           } else {
             console.log(`⚠️ Card ${cardId} already in session`);
@@ -502,7 +506,10 @@ export default function MyFlashcards() {
             if (!prev.find(c => c.id === cardId)) {
               console.log(`⚠️ Card ${cardId} marked easy for first time after ${hardMediumCount} hard/medium - keeping for confirmation`);
               const newList = [...prev, card];
-              hardCardsRef.current = newList;
+              setTimeout(() => {
+                hardCardsRef.current = newList;
+                console.log(`🔄 hardCardsRef updated for confirmation: ${newList.map(c => c.id).join(', ')}`);
+              }, 0);
               return newList;
             }
             return prev;
@@ -512,7 +519,10 @@ export default function MyFlashcards() {
         // Normal kolay işaretleme veya doğrulanmış kolay - session'dan çıkar
         setHardCardsInSession(prev => {
           const newList = prev.filter(c => c.id !== cardId);
-          hardCardsRef.current = newList;
+          setTimeout(() => {
+            hardCardsRef.current = newList;
+            console.log(`🔄 hardCardsRef updated after easy: ${newList.map(c => c.id).join(', ')}`);
+          }, 0);
           if (easyCount >= 2 && hardMediumCount >= 3) {
             console.log(`✅ Card ${cardId} confirmed easy after ${hardMediumCount} hard/medium ratings - removing from session`);
           } else {
