@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
 import ReactMarkdown from 'react-markdown';
 // import { useTheme } from "next-themes";
-import { X, Info } from "lucide-react";
+import { X, Info, Sun, Moon } from "lucide-react";
 
 // Difficulty types for flashcard reviews
 type Difficulty = "easy" | "medium" | "hard";
@@ -37,8 +37,15 @@ export default function FlashcardReview({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
-  // Use dark theme by default for the session mode
-  const theme = 'dark';
+  // Theme detection - check if dark mode is preferred
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return true; // Default to dark
+  });
+  
+  const theme = isDarkMode ? 'dark' : 'light';
   
   // Oturum modu için konsola debug çıktısı
   useEffect(() => {
@@ -137,6 +144,16 @@ export default function FlashcardReview({
           
           <div className="flex items-center space-x-2">
             <button
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className={`p-2 rounded-full ${
+                theme === 'dark' 
+                  ? 'hover:bg-gray-700 text-gray-300' 
+                  : 'hover:bg-gray-200 text-gray-600'
+              } transition-colors`}
+            >
+              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
               onClick={() => setShowAlgorithm(!showAlgorithm)}
               className={`p-2 rounded-full ${
                 theme === 'dark' 
@@ -201,20 +218,20 @@ export default function FlashcardReview({
               )}
             </div>
               
-            {/* Alt kısım - buton ve bilgi */}
-            <div className="flex-shrink-0 p-6 text-center w-full">
+            {/* Alt kısım - buton ve bilgi - daha aşağıda konumlandırıldı */}
+            <div className="flex-shrink-0 p-8 text-center w-full">
               <Button 
                 onClick={() => setIsFlipped(true)}
                 className={`w-full text-lg py-6 font-medium ${
                   theme === 'dark' 
                     ? 'bg-white text-black hover:bg-gray-200' 
                     : 'bg-black text-white hover:bg-gray-800'
-                } transition-all duration-200 shadow-lg`}
+                } transition-all duration-200 shadow-lg rounded-xl`}
               >
                 Cevabı Göster
               </Button>
               
-              <p className={`mt-4 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`mt-6 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Cevabı düşündükten sonra kartı çevirin
               </p>
             </div>
@@ -254,13 +271,13 @@ export default function FlashcardReview({
               )}
             </div>
               
-            {/* Alt kısım - zorluk butonları */}
-            <div className="flex-shrink-0 p-6 w-full">
-              <div className="grid grid-cols-3 gap-3">
+            {/* Alt kısım - zorluk butonları - Cevabı Göster ile aynı hizada */}
+            <div className="flex-shrink-0 p-8 w-full">
+              <div className="grid grid-cols-3 gap-4">
                 <Button
                   onClick={() => handleReview("hard")}
                   disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium transition-all duration-200"
+                  className="bg-red-600 hover:bg-red-700 text-white py-6 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
                 >
                   {isReviewing ? "..." : "Zor"}
                 </Button>
@@ -268,7 +285,7 @@ export default function FlashcardReview({
                 <Button
                   onClick={() => handleReview("medium")}
                   disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-base font-medium transition-all duration-200"
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-6 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
                 >
                   {isReviewing ? "..." : "Orta"}
                 </Button>
@@ -276,13 +293,13 @@ export default function FlashcardReview({
                 <Button
                   onClick={() => handleReview("easy")}
                   disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-medium transition-all duration-200"
+                  className="bg-green-600 hover:bg-green-700 text-white py-6 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
                 >
                   {isReviewing ? "..." : "Kolay"}
                 </Button>
               </div>
               
-              <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`mt-6 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Bu kartı ne kadar iyi biliyorsunuz?
               </p>
             </div>
