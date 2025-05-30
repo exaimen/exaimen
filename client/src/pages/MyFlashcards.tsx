@@ -472,70 +472,94 @@ export default function MyFlashcards() {
     
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
     
-    // Zorluk değerlendirme mantığı
+    // If difficulty is hard or medium, add to hardCardsInSession with timer
     if (difficulty === 'hard' || difficulty === 'medium') {
-      // Zor/orta kartları session'a ekle
-      const card = randomFlashcards.find(c => c.id === cardId);
+      const card = reviewCards.find(c => c.id === cardId);
       if (card) {
         setHardCardsInSession(prev => {
+          // Only add if not already in the list
           if (!prev.find(c => c.id === cardId)) {
             console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
             const newList = [...prev, card];
-            // Ref'i doğru şekilde güncelle
+            // DÜZELTME: Ref'i doğru şekilde güncelle
             setTimeout(() => {
               hardCardsRef.current = newList;
-              console.log(`🔄 hardCardsRef updated: ${newList.map(c => c.id).join(', ')}`);
             }, 0);
             return newList;
           } else {
-            console.log(`⚠️ Card ${cardId} already in session`);
+            // Kart zaten listede var, sadece timer'ı güncelle
+            console.log(`⚠️ Card ${cardId} already in session, updating timer`);
             return prev;
           }
         });
+        
+        // Set timer for this card
+        setCardTimers(prev => ({
+          ...prev,
+          [cardId]: {
+            time: Date.now(),
+            difficulty: difficulty
+          }
+        }));
       }
     } else if (difficulty === 'easy') {
-      // Kolay kartlar için doğrulama sistemi
+      // Check if card was marked hard/medium 3+ times
       const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
       const easyCount = currentHistory.filter(d => d === 'easy').length;
       
-      if (hardMediumCount >= 3 && easyCount === 1) {
-        // İlk kolay seçimi - doğrulama için session'da tut
-        const card = randomFlashcards.find(c => c.id === cardId);
-        if (card) {
+      if (hardMediumCount >= 3) {
+        if (easyCount === 1) {
+          // First easy after 3+ hard/medium - need confirmation, keep in session
+          const card = reviewCards.find(c => c.id === cardId);
+          if (card) {
+            setHardCardsInSession(prev => {
+              if (!prev.find(c => c.id === cardId)) {
+                console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings (first easy)`);
+                const newList = [...prev, card];
+                // DÜZELTME: Ref'i doğru şekilde güncelle
+                setTimeout(() => {
+                  hardCardsRef.current = newList;
+                }, 0);
+                return newList;
+              }
+              return prev;
+            });
+          }
+          console.log(`⚠️ Card ${cardId} marked easy for first time after ${hardMediumCount} hard/medium - keeping for confirmation`);
+        } else if (easyCount >= 2) {
+          // Second easy - confirmed, remove from session
           setHardCardsInSession(prev => {
-            if (!prev.find(c => c.id === cardId)) {
-              console.log(`⚠️ Card ${cardId} marked easy for first time after ${hardMediumCount} hard/medium - keeping for confirmation`);
-              const newList = [...prev, card];
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-                console.log(`🔄 hardCardsRef updated for confirmation: ${newList.map(c => c.id).join(', ')}`);
-              }, 0);
-              return newList;
-            }
-            return prev;
+            const newList = prev.filter(c => c.id !== cardId);
+            // DÜZELTME: Ref'i doğru şekilde güncelle
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
+            return newList;
           });
+          setCardTimers(prev => {
+            const newTimers = {...prev};
+            delete newTimers[cardId];
+            return newTimers;
+          });
+          console.log(`✅ Card ${cardId} confirmed easy after ${hardMediumCount} hard/medium ratings - removing from session`);
         }
       } else {
-        // Normal kolay işaretleme veya doğrulanmış kolay - session'dan çıkar
+        // Less than 3 hard/medium ratings - remove normally
         setHardCardsInSession(prev => {
           const newList = prev.filter(c => c.id !== cardId);
+          // DÜZELTME: Ref'i doğru şekilde güncelle
           setTimeout(() => {
             hardCardsRef.current = newList;
-            console.log(`🔄 hardCardsRef updated after easy: ${newList.map(c => c.id).join(', ')}`);
           }, 0);
-          if (easyCount >= 2 && hardMediumCount >= 3) {
-            console.log(`✅ Card ${cardId} confirmed easy after ${hardMediumCount} hard/medium ratings - removing from session`);
-          } else {
-            console.log(`✅ Card ${cardId} removed from session (less than 3 hard/medium)`);
-          }
           return newList;
         });
+        setCardTimers(prev => {
+          const newTimers = {...prev};
+          delete newTimers[cardId];
+          return newTimers;
+        });
+        console.log(`✅ Card ${cardId} removed from session (less than 3 hard/medium)`);
       }
-    }
-    
-    // Session bittiğini kontrol et
-    if (currentRandomIndex >= randomFlashcards.length - 1) {
-      console.log(`✅ Session completed - ${hardCardsRef.current.length} hard cards to repeat`);
     }
   };
 
@@ -704,25 +728,29 @@ export default function MyFlashcards() {
       setCurrentRandomIndex(currentRandomIndex + 1);
       console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
     } else {
-      // Session sonu - zor kartları kontrol et
-      const hardCards = hardCardsRef.current;
+      // Ref'ten güncel zor kartları al
+      const currentHardCards = hardCardsRef.current;
+      const stateHardCards = hardCardsInSession;
       
       console.log(`🔍 Oturum sonu kontrol:`);
-      console.log(`🔍 - Zor kartlar: ${hardCards.map(c => c.id).join(', ')}`);
+      console.log(`🔍 - Ref kartları: ${currentHardCards.map(c => c.id).join(', ')}`);
+      console.log(`🔍 - State kartları: ${stateHardCards.map(c => c.id).join(', ')}`);
       
-      // Zor kartlar varsa yeni tur başlat
-      if (hardCards.length > 0) {
-        console.log(`🔄 ${hardCards.length} ZOR KART İLE YENİ TUR BAŞLATIYOR: ${hardCards.map(c => c.id).join(', ')}`);
-        
-        // Zor kartları yeni tur olarak ayarla
-        setRandomFlashcards([...hardCards]);
-        setCurrentRandomIndex(0);
-        
-        // Zor kart listesini temizle
+      // Her iki listeyi de birleştir
+      const currentHardCardIds = currentHardCards.map(c => c.id);
+      const stateHardCardIds = stateHardCards.map(c => c.id);
+      const allHardCardIds = Array.from(new Set([...currentHardCardIds, ...stateHardCardIds]));
+      const allHardCards = [...currentHardCards, ...stateHardCards.filter(c => !currentHardCards.find(hc => hc.id === c.id))];
+      
+      console.log(`🔍 - Birleşik kart ID'leri: ${allHardCardIds.join(', ')}`);
+      
+      // Zor kartlar varsa onları ekle ve devam et
+      if (allHardCards.length > 0) {
+        console.log(`🔄 ${allHardCards.length} ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
+        setRandomFlashcards(prev => [...prev, ...allHardCards]);
         setHardCardsInSession([]);
         hardCardsRef.current = [];
-        
-        console.log(`✅ Yeni tur başladı - ${hardCards.length} kart`);
+        setCurrentRandomIndex(currentRandomIndex + 1);
         return;
       }
       
@@ -1816,7 +1844,20 @@ export default function MyFlashcards() {
                   }}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
-                  onDifficultySelect={handleFlashcardReview}
+                  onDifficultySelect={(cardId, difficulty) => {
+                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    
+                    // Zor seçilirse kartı kaydet
+                    if (difficulty === 'hard') {
+                      const currentCard = randomFlashcards[currentRandomIndex];
+                      if (currentCard) {
+                        addHardCard(currentCard);
+                      }
+                    }
+                    
+                    // Eski sistem de çalışsın
+                    handleFlashcardReview(cardId, difficulty);
+                  }}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
