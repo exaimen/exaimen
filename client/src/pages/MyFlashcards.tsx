@@ -42,7 +42,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
-import FlashcardReview from "@/components/FlashcardReviewOld";
+import FlashcardReview from "@/components/FlashcardReview";
 import FlashcardReviewNew from "@/components/FlashcardReviewNew";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
