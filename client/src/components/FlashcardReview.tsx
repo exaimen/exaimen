@@ -78,7 +78,7 @@ export default function FlashcardReview({
         setIsFlipped(false);
         onNextCard();
         setIsReviewing(false);
-      }, 300);
+      }, 100);
       
     } catch (error) {
       console.error("Review error:", error);
