@@ -481,10 +481,16 @@ export default function MyFlashcards() {
           if (!prev.find(c => c.id === cardId)) {
             console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
             const newList = [...prev, card];
-            hardCardsRef.current = newList;
+            // DÜZELTME: Ref'i doğru şekilde güncelle
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
             return newList;
+          } else {
+            // Kart zaten listede var, sadece timer'ı güncelle
+            console.log(`⚠️ Card ${cardId} already in session, updating timer`);
+            return prev;
           }
-          return prev;
         });
         
         // Set timer for this card
@@ -510,7 +516,10 @@ export default function MyFlashcards() {
               if (!prev.find(c => c.id === cardId)) {
                 console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings (first easy)`);
                 const newList = [...prev, card];
-                hardCardsRef.current = newList;
+                // DÜZELTME: Ref'i doğru şekilde güncelle
+                setTimeout(() => {
+                  hardCardsRef.current = newList;
+                }, 0);
                 return newList;
               }
               return prev;
@@ -521,7 +530,10 @@ export default function MyFlashcards() {
           // Second easy - confirmed, remove from session
           setHardCardsInSession(prev => {
             const newList = prev.filter(c => c.id !== cardId);
-            hardCardsRef.current = newList;
+            // DÜZELTME: Ref'i doğru şekilde güncelle
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
             return newList;
           });
           setCardTimers(prev => {
@@ -535,7 +547,10 @@ export default function MyFlashcards() {
         // Less than 3 hard/medium ratings - remove normally
         setHardCardsInSession(prev => {
           const newList = prev.filter(c => c.id !== cardId);
-          hardCardsRef.current = newList;
+          // DÜZELTME: Ref'i doğru şekilde güncelle
+          setTimeout(() => {
+            hardCardsRef.current = newList;
+          }, 0);
           return newList;
         });
         setCardTimers(prev => {
@@ -543,6 +558,7 @@ export default function MyFlashcards() {
           delete newTimers[cardId];
           return newTimers;
         });
+        console.log(`✅ Card ${cardId} removed from session (less than 3 hard/medium)`);
       }
     }
   };
@@ -1821,7 +1837,7 @@ export default function MyFlashcards() {
                     }
                     
                     // Eski sistem de çalışsın
-                    handleSessionDifficultySelect(cardId, difficulty);
+                    handleFlashcardReview(cardId, difficulty);
                   }}
                   difficultyHistory={cardDifficultyHistory}
                 />
@@ -1953,7 +1969,7 @@ export default function MyFlashcards() {
                         </SelectItem>
                       );
                     }
-                    if (totalCards > 0 && !options.find(opt => opt.key === totalCards)) {
+                    if (totalCards > 0 && !options.find(opt => opt.key === totalCards.toString())) {
                       options.push(
                         <SelectItem key={totalCards} value={totalCards.toString()}>
                           Tümü ({totalCards} kart)
