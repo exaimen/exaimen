@@ -74,11 +74,10 @@ export default function FlashcardReview({
         onDifficultySelect(flashcard.id, difficulty);
       }
       
-      setTimeout(() => {
-        setIsFlipped(false);
-        onNextCard();
-        setIsReviewing(false);
-      }, 100);
+      // Hemen karta geç, API isteği arka planda devam etsin
+      setIsFlipped(false);
+      onNextCard();
+      setIsReviewing(false);
       
     } catch (error) {
       console.error("Review error:", error);
