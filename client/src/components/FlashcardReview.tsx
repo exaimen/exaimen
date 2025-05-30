@@ -53,41 +53,31 @@ export default function FlashcardReview({
     enabled: false,
   });
 
-  const handleReview = async (difficulty: Difficulty) => {
+  const handleReview = (difficulty: Difficulty) => {
     if (isReviewing) return;
     
-    setIsReviewing(true);
+    console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
     
-    try {
-      console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
-      
-      const response = await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-        difficulty,
-        sessionMode 
-      });
-      
+    // HEMEN karta geç - hiç beklemeden
+    if (onDifficultySelect) {
+      onDifficultySelect(flashcard.id, difficulty);
+    }
+    
+    setIsFlipped(false);
+    onNextCard();
+    
+    // API isteğini arka planda gönder
+    apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+      difficulty,
+      sessionMode 
+    }).then((response) => {
       if (response && forceRefresh) {
         forceRefresh();
       }
-      
-      if (onDifficultySelect) {
-        onDifficultySelect(flashcard.id, difficulty);
-      }
-      
-      // Hemen karta geç, API isteği arka planda devam etsin
-      setIsFlipped(false);
-      onNextCard();
-      setIsReviewing(false);
-      
-    } catch (error) {
+    }).catch((error) => {
       console.error("Review error:", error);
-      toast({
-        title: "Değerlendirme başarısız",
-        description: "Kart değerlendirmesi kaydedilemedi. Lütfen tekrar deneyin.",
-        variant: "destructive",
-      });
-      setIsReviewing(false);
-    }
+      // Hata durumunda bile kullanıcıyı engellemiyoruz
+    });
   };
 
   // Markdown içeriğindeki bağlantıları düzenle
