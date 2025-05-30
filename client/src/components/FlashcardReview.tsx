@@ -7,8 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
 import ReactMarkdown from 'react-markdown';
-import { useTheme } from "@/context/ThemeContext";
-import { X, Info, Sun, Moon } from "lucide-react";
+// import { useTheme } from "next-themes";
+import { X, Info } from "lucide-react";
 
 // Difficulty types for flashcard reviews
 type Difficulty = "easy" | "medium" | "hard";
@@ -37,13 +37,8 @@ export default function FlashcardReview({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
-  // Ana uygulamanın tema sistemini kullan
-  const { theme: mainTheme, setTheme } = useTheme();
-  
-  // Tema durumunu belirle (system ise otomatik algıla)
-  const theme = mainTheme === 'system' 
-    ? (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    : mainTheme;
+  // Use dark theme by default for the session mode
+  const theme = 'dark';
   
   // Oturum modu için konsola debug çıktısı
   useEffect(() => {
@@ -141,19 +136,6 @@ export default function FlashcardReview({
           </div>
           
           <div className="flex items-center space-x-2">
-            {/* Oturum modunda tema değiştirme butonu gösterme */}
-            {!sessionMode && (
-              <button
-                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className={`p-2 rounded-full ${
-                  theme === 'dark' 
-                    ? 'hover:bg-gray-700 text-gray-300' 
-                    : 'hover:bg-gray-200 text-gray-600'
-                } transition-colors`}
-              >
-                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-            )}
             <button
               onClick={() => setShowAlgorithm(!showAlgorithm)}
               className={`p-2 rounded-full ${
@@ -190,14 +172,14 @@ export default function FlashcardReview({
       {!isFlipped ? (
         <>
           {/* Soru içeriği - tam ekran için optimize edilmiş */}
-          <div className="flex flex-col h-full min-h-[calc(100vh-180px)]">
-            {/* Soru içeriği - daha fazla alan kaplar */}
-            <div className="flex-grow flex items-center justify-center w-full py-8">
+          <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-250px)] p-0 relative">
+            {/* Soru içeriği - ortada konumlandırıldı */}
+            <div className="flex-grow flex items-center justify-center w-full py-4">
               {/* Soru resmi veya text */}
               {flashcard.questionImageUrl ? (
                 <div className="flex items-center justify-center w-full"> 
                   <img
-                    className="rounded-md object-contain max-h-[40vh] max-w-[90%]"
+                    className="rounded-md object-contain max-h-[30vh] max-w-[90%]"
                     src={flashcard.questionImageUrl}
                     alt="Soru resmi"
                     onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -211,36 +193,30 @@ export default function FlashcardReview({
                   />
                 </div>
               ) : (
-                <div className="flex items-center justify-center w-full">
-                  <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-4xl md:text-5xl lg:text-6xl px-6 text-center font-medium leading-tight`}>
+                <div className="flex items-center justify-center w-full py-10">
+                  <h3 className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-4xl md:text-5xl px-6 text-center`}>
                     {flashcard.question || "Soru içeriği"}
                   </h3>
                 </div>
               )}
             </div>
               
-            {/* Alt kısım - buton biraz yukarıda */}
-            <div className={`fixed bottom-16 left-0 right-0 ${
-              theme === 'dark' 
-                ? 'bg-gray-900/95 border-gray-700' 
-                : 'bg-white/95 border-gray-200'
-            } border-t backdrop-blur-sm p-6`}>
-              <div className="max-w-md mx-auto">
-                <Button 
-                  onClick={() => setIsFlipped(true)}
-                  className={`w-full text-lg py-4 font-medium ${
-                    theme === 'dark' 
-                      ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                      : 'bg-blue-600 text-white hover:bg-blue-700'
-                  } transition-all duration-200 shadow-lg rounded-xl`}
-                >
-                  Cevabı Göster
-                </Button>
-                
-                <p className={`mt-3 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  Cevabı düşündükten sonra kartı çevirin
-                </p>
-              </div>
+            {/* Alt kısım - buton ve bilgi */}
+            <div className="flex-shrink-0 p-6 text-center w-full">
+              <Button 
+                onClick={() => setIsFlipped(true)}
+                className={`w-full text-lg py-6 font-medium ${
+                  theme === 'dark' 
+                    ? 'bg-white text-black hover:bg-gray-200' 
+                    : 'bg-black text-white hover:bg-gray-800'
+                } transition-all duration-200 shadow-lg`}
+              >
+                Cevabı Göster
+              </Button>
+              
+              <p className={`mt-4 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                Cevabı düşündükten sonra kartı çevirin
+              </p>
             </div>
           </div>
         </>
@@ -278,43 +254,37 @@ export default function FlashcardReview({
               )}
             </div>
               
-            {/* Alt kısım - zorluk butonları biraz yukarıda */}
-            <div className={`fixed bottom-16 left-0 right-0 ${
-              theme === 'dark' 
-                ? 'bg-gray-900/95 border-gray-700' 
-                : 'bg-white/95 border-gray-200'
-            } border-t backdrop-blur-sm p-6`}>
-              <div className="max-w-md mx-auto">
-                <div className="grid grid-cols-3 gap-4">
-                  <Button
-                    onClick={() => handleReview("hard")}
-                    disabled={isReviewing}
-                    className="bg-red-600 hover:bg-red-700 text-white py-4 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
-                  >
-                    {isReviewing ? "..." : "Zor"}
-                  </Button>
-                  
-                  <Button
-                    onClick={() => handleReview("medium")}
-                    disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
-                  >
-                    {isReviewing ? "..." : "Orta"}
-                  </Button>
-                  
-                  <Button
-                    onClick={() => handleReview("easy")}
-                    disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 text-white py-4 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
-                  >
-                    {isReviewing ? "..." : "Kolay"}
-                  </Button>
-                </div>
+            {/* Alt kısım - zorluk butonları */}
+            <div className="flex-shrink-0 p-6 w-full">
+              <div className="grid grid-cols-3 gap-3">
+                <Button
+                  onClick={() => handleReview("hard")}
+                  disabled={isReviewing}
+                  className="bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium transition-all duration-200"
+                >
+                  {isReviewing ? "..." : "Zor"}
+                </Button>
                 
-                <p className={`mt-3 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  Bu kartı ne kadar iyi biliyorsunuz?
-                </p>
+                <Button
+                  onClick={() => handleReview("medium")}
+                  disabled={isReviewing}
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-base font-medium transition-all duration-200"
+                >
+                  {isReviewing ? "..." : "Orta"}
+                </Button>
+                
+                <Button
+                  onClick={() => handleReview("easy")}
+                  disabled={isReviewing}
+                  className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-medium transition-all duration-200"
+                >
+                  {isReviewing ? "..." : "Kolay"}
+                </Button>
               </div>
+              
+              <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                Bu kartı ne kadar iyi biliyorsunuz?
+              </p>
             </div>
           </div>
         </>

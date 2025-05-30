@@ -472,23 +472,35 @@ export default function MyFlashcards() {
     
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
     
-    // If difficulty is hard or medium, add to hardCardsInSession
+    // If difficulty is hard or medium, add to hardCardsInSession with timer
     if (difficulty === 'hard' || difficulty === 'medium') {
-      const card = randomFlashcards[currentRandomIndex];
-      if (card && card.id === cardId) {
+      const card = reviewCards.find(c => c.id === cardId);
+      if (card) {
         setHardCardsInSession(prev => {
           // Only add if not already in the list
           if (!prev.find(c => c.id === cardId)) {
             console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
             const newList = [...prev, card];
-            // Update ref immediately
-            hardCardsRef.current = newList;
+            // DÜZELTME: Ref'i doğru şekilde güncelle
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
             return newList;
           } else {
-            console.log(`⚠️ Card ${cardId} already in session`);
+            // Kart zaten listede var, sadece timer'ı güncelle
+            console.log(`⚠️ Card ${cardId} already in session, updating timer`);
             return prev;
           }
         });
+        
+        // Set timer for this card
+        setCardTimers(prev => ({
+          ...prev,
+          [cardId]: {
+            time: Date.now(),
+            difficulty: difficulty
+          }
+        }));
       }
     } else if (difficulty === 'easy') {
       // Check if card was marked hard/medium 3+ times
@@ -498,14 +510,16 @@ export default function MyFlashcards() {
       if (hardMediumCount >= 3) {
         if (easyCount === 1) {
           // First easy after 3+ hard/medium - need confirmation, keep in session
-          const card = randomFlashcards[currentRandomIndex];
-          if (card && card.id === cardId) {
+          const card = reviewCards.find(c => c.id === cardId);
+          if (card) {
             setHardCardsInSession(prev => {
               if (!prev.find(c => c.id === cardId)) {
                 console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings (first easy)`);
                 const newList = [...prev, card];
-                // Update ref immediately
-                hardCardsRef.current = newList;
+                // DÜZELTME: Ref'i doğru şekilde güncelle
+                setTimeout(() => {
+                  hardCardsRef.current = newList;
+                }, 0);
                 return newList;
               }
               return prev;
@@ -516,9 +530,16 @@ export default function MyFlashcards() {
           // Second easy - confirmed, remove from session
           setHardCardsInSession(prev => {
             const newList = prev.filter(c => c.id !== cardId);
-            // Update ref immediately
-            hardCardsRef.current = newList;
+            // DÜZELTME: Ref'i doğru şekilde güncelle
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
             return newList;
+          });
+          setCardTimers(prev => {
+            const newTimers = {...prev};
+            delete newTimers[cardId];
+            return newTimers;
           });
           console.log(`✅ Card ${cardId} confirmed easy after ${hardMediumCount} hard/medium ratings - removing from session`);
         }
@@ -526,9 +547,16 @@ export default function MyFlashcards() {
         // Less than 3 hard/medium ratings - remove normally
         setHardCardsInSession(prev => {
           const newList = prev.filter(c => c.id !== cardId);
-          // Update ref immediately
-          hardCardsRef.current = newList;
+          // DÜZELTME: Ref'i doğru şekilde güncelle
+          setTimeout(() => {
+            hardCardsRef.current = newList;
+          }, 0);
           return newList;
+        });
+        setCardTimers(prev => {
+          const newTimers = {...prev};
+          delete newTimers[cardId];
+          return newTimers;
         });
         console.log(`✅ Card ${cardId} removed from session (less than 3 hard/medium)`);
       }
