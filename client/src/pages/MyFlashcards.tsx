@@ -726,11 +726,16 @@ export default function MyFlashcards() {
       setCurrentRandomIndex(currentRandomIndex + 1);
       console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
     } else {
+      // Ref'ten güncel zor kartları al
+      const currentHardCards = hardCardsRef.current;
+      console.log(`🔍 Oturum sonu kontrol - Zor kartlar: ${currentHardCards.map(c => c.id).join(', ')}`);
+      
       // Zor kartlar varsa onları ekle ve devam et
-      if (hardCardsInSession.length > 0) {
-        console.log(`🔄 ZOR KARTLAR EKLENİYOR: ${hardCardsInSession.map(c => c.id).join(', ')}`);
-        setRandomFlashcards(prev => [...prev, ...hardCardsInSession]);
+      if (currentHardCards.length > 0) {
+        console.log(`🔄 ZOR KARTLAR EKLENİYOR: ${currentHardCards.map(c => c.id).join(', ')}`);
+        setRandomFlashcards(prev => [...prev, ...currentHardCards]);
         setHardCardsInSession([]);
+        hardCardsRef.current = [];
         setCurrentRandomIndex(currentRandomIndex + 1);
         return;
       }
