@@ -220,7 +220,7 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - buton ekranın en altına yakın */}
-            <div className="flex-shrink-0 pb-16 pt-8 px-8 w-full">
+            <div className="absolute bottom-0 left-0 right-0 pb-8 pt-4 px-8 w-full">
               <div className="text-center">
                 <Button 
                   onClick={() => setIsFlipped(true)}
@@ -234,7 +234,7 @@ export default function FlashcardReview({
                 </Button>
               </div>
               
-              <p className={`mt-6 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Cevabı düşündükten sonra kartı çevirin
               </p>
             </div>
@@ -275,7 +275,7 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - zorluk butonları - Cevabı Göster ile aynı hizada */}
-            <div className="flex-shrink-0 pb-16 pt-8 px-8 w-full">
+            <div className="absolute bottom-0 left-0 right-0 pb-8 pt-4 px-8 w-full">
               <div className="grid grid-cols-3 gap-4">
                 <Button
                   onClick={() => handleReview("hard")}
@@ -302,7 +302,7 @@ export default function FlashcardReview({
                 </Button>
               </div>
               
-              <p className={`mt-6 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Bu kartı ne kadar iyi biliyorsunuz?
               </p>
             </div>
