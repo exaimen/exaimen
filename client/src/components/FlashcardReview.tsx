@@ -59,16 +59,28 @@ export default function FlashcardReview({
   });
 
   const handleReview = (difficulty: Difficulty) => {
-    if (isReviewing) return;
+    console.log(`🔥🔥🔥 HANDLEREVIEW ÇAĞRILDI!!! - Kart: ${flashcard.id}, Difficulty: ${difficulty}`);
+    console.log(`🔥 isReviewing durumu: ${isReviewing}`);
+    console.log(`🔥 onDifficultySelect mevcut mu: ${!!onDifficultySelect}`);
     
-    console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
-    
-    // HEMEN karta geç - hiç beklemeden
-    if (onDifficultySelect) {
-      onDifficultySelect(flashcard.id, difficulty);
+    if (isReviewing) {
+      console.log(`⚠️ isReviewing true olduğu için çıkılıyor`);
+      return;
     }
     
+    setIsReviewing(true);
+    
+    // onDifficultySelect çağır (ana algoritma)
+    if (onDifficultySelect) {
+      console.log(`🎯 onDifficultySelect çağrılıyor...`);
+      onDifficultySelect(flashcard.id, difficulty);
+    } else {
+      console.log(`⚠️ onDifficultySelect fonksiyonu yok!`);
+    }
+    
+    // Kart geçişi
     setIsFlipped(false);
+    setIsReviewing(false);
     onNextCard();
     
     // API isteğini arka planda gönder
@@ -76,12 +88,12 @@ export default function FlashcardReview({
       difficulty,
       sessionMode 
     }).then((response) => {
+      console.log(`✅ API response alındı`);
       if (response && forceRefresh) {
         forceRefresh();
       }
     }).catch((error) => {
       console.error("Review error:", error);
-      // Hata durumunda bile kullanıcıyı engellemiyoruz
     });
   };
 
