@@ -220,17 +220,19 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - buton ekranın en altına yakın */}
-            <div className="flex-shrink-0 pb-16 pt-8 px-8 text-center w-full">
-              <Button 
-                onClick={() => setIsFlipped(true)}
-                className={`w-full text-lg py-6 font-medium ${
-                  theme === 'dark' 
-                    ? 'bg-white text-black hover:bg-gray-200' 
-                    : 'bg-black text-white hover:bg-gray-800'
-                } transition-all duration-200 shadow-lg rounded-xl`}
-              >
-                Cevabı Göster
-              </Button>
+            <div className="flex-shrink-0 pb-16 pt-8 px-8 w-full">
+              <div className="text-center">
+                <Button 
+                  onClick={() => setIsFlipped(true)}
+                  className={`w-full text-lg py-6 font-medium ${
+                    theme === 'dark' 
+                      ? 'bg-white text-black hover:bg-gray-200' 
+                      : 'bg-black text-white hover:bg-gray-800'
+                  } transition-all duration-200 shadow-lg rounded-xl`}
+                >
+                  Cevabı Göster
+                </Button>
+              </div>
               
               <p className={`mt-6 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                 Cevabı düşündükten sonra kartı çevirin
