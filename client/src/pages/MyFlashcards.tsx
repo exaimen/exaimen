@@ -2019,22 +2019,25 @@ export default function MyFlashcards() {
                     setShowAnswer(false);
                   } else {
                     // Session ended - check if there are hard cards to repeat
-                    if (hardCardsInSession.length > 0) {
-                      console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
-                      
-                      // Replace reviewCards with hard cards
-                      setReviewCards([...hardCardsInSession]);
-                      setCurrentCardIndex(0);
-                      setShowAnswer(false);
-                      
-                      // Clear hard cards list since we're now reviewing them
-                      setHardCardsInSession([]);
-                      
-                      // No notification - silent transition
-                    } else {
-                      console.log(`✅ Session completed - no hard cards to repeat`);
-                      setIsReviewMode(false);
-                    }
+                    // Wait a moment for state updates to complete
+                    setTimeout(() => {
+                      if (hardCardsInSession.length > 0) {
+                        console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
+                        
+                        // Replace reviewCards with hard cards
+                        setReviewCards([...hardCardsInSession]);
+                        setCurrentCardIndex(0);
+                        setShowAnswer(false);
+                        
+                        // Clear hard cards list since we're now reviewing them
+                        setHardCardsInSession([]);
+                        
+                        // No notification - silent transition
+                      } else {
+                        console.log(`✅ Session completed - no hard cards to repeat`);
+                        setIsReviewMode(false);
+                      }
+                    }, 100);
                   }
                 }}
                 sessionMode={true}
