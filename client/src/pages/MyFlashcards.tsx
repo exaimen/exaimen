@@ -113,10 +113,6 @@ export default function MyFlashcards() {
   const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
   const [shareContent, setShareContent] = useState("");
 
-  // State for topic statistics
-  const [isTopicStatsOpen, setIsTopicStatsOpen] = useState(false);
-  const [selectedTopicForStats, setSelectedTopicForStats] = useState<Topic | null>(null);
-
   // State for review mode (SM2 study)
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [reviewCards, setReviewCards] = useState<FlashcardType[]>([]);
@@ -152,12 +148,6 @@ export default function MyFlashcards() {
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
     enabled: !!currentUser,
     // Use normal fetch behavior, no polling
-  });
-
-  // Fetch due cards for topic counts
-  const { data: dueCards = [], isLoading: isDueCardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&due=true`],
-    enabled: !!currentUser,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
     refetchOnReconnect: true
@@ -165,12 +155,10 @@ export default function MyFlashcards() {
   
   // Fetch difficulty statistics
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
-    queryKey: [`/api/stats/difficulty?userId=${currentUser?.id}`],
+    queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
     enabled: !!currentUser,
     refetchOnWindowFocus: true,
-    refetchOnMount: true,
-    staleTime: 0, // Always fetch fresh data
-    gcTime: 0, // Don't cache results
+    refetchOnMount: true
   });
 
   // Tüm kartları al (kart sayısı hesabı için)
@@ -483,32 +471,15 @@ export default function MyFlashcards() {
     
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
     
-    // Check if this is the last card in the session
-    const isLastCard = currentCardIndex >= reviewCards.length - 1;
-    
     // If difficulty is hard or medium, add to hardCardsInSession with timer
     if (difficulty === 'hard' || difficulty === 'medium') {
       const card = reviewCards.find(c => c.id === cardId);
       if (card) {
         setHardCardsInSession(prev => {
-          const updatedHardCards = prev.find(c => c.id === cardId) ? prev : [...prev, card];
-          
-          // If this is the last card and we now have hard cards, continue session
-          if (isLastCard && updatedHardCards.length > 0) {
-            console.log(`📚 Last card completed! ${updatedHardCards.length} hard cards to repeat`);
-            
-            // Use setTimeout to ensure state updates after this function completes
-            setTimeout(() => {
-              setReviewCards([...updatedHardCards]);
-              setCurrentCardIndex(0);
-              setShowAnswer(false);
-              setHardCardsInSession([]);
-            }, 50);
-          }
-          
+          // Only add if not already in the list
           if (!prev.find(c => c.id === cardId)) {
             console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
-            return updatedHardCards;
+            return [...prev, card];
           }
           return prev;
         });
@@ -532,24 +503,9 @@ export default function MyFlashcards() {
         const card = reviewCards.find(c => c.id === cardId);
         if (card) {
           setHardCardsInSession(prev => {
-            const updatedHardCards = prev.find(c => c.id === cardId) ? prev : [...prev, card];
-            
-            // If this is the last card and we now have hard cards, continue session
-            if (isLastCard && updatedHardCards.length > 0) {
-              console.log(`📚 Last card completed! ${updatedHardCards.length} hard cards to repeat`);
-              
-              // Use setTimeout to ensure state updates after this function completes
-              setTimeout(() => {
-                setReviewCards([...updatedHardCards]);
-                setCurrentCardIndex(0);
-                setShowAnswer(false);
-                setHardCardsInSession([]);
-              }, 50);
-            }
-            
             if (!prev.find(c => c.id === cardId)) {
               console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings`);
-              return updatedHardCards;
+              return [...prev, card];
             }
             return prev;
           });
@@ -564,14 +520,6 @@ export default function MyFlashcards() {
           delete newTimers[cardId];
           return newTimers;
         });
-        
-        // If this is the last card and no hard cards remain, end session
-        if (isLastCard) {
-          console.log(`✅ Session completed - no more cards to repeat`);
-          setTimeout(() => {
-            setIsReviewMode(false);
-          }, 50);
-        }
       }
     }
   };
@@ -642,88 +590,6 @@ export default function MyFlashcards() {
     setIsRandomStudyOpen(true);
   };
   
-  // Function to count due cards for each topic
-  const getDueCardsCountForTopic = (topicId: number): number => {
-    if (!dueCards || dueCards.length === 0) return 0;
-    return dueCards.filter(card => card.topicId === topicId).length;
-  };
-
-  // Function to count total due cards for topic and its children
-  const getTotalDueCardsForTopicAndChildren = (topicId: number): number => {
-    if (!dueCards || dueCards.length === 0) return 0;
-    
-    const topic = topics.find((t: Topic) => t.id === topicId);
-    if (!topic) return 0;
-    
-    // Get direct cards for this topic
-    let count = getDueCardsCountForTopic(topicId);
-    
-    // Get cards from child topics recursively
-    const childTopics = topics.filter((t: Topic) => t.parentId === topicId);
-    for (const child of childTopics) {
-      count += getTotalDueCardsForTopicAndChildren(child.id);
-    }
-    
-    return count;
-  };
-
-  // Function to get detailed statistics for a topic and its children
-  const getTopicStatistics = (topicId: number) => {
-    if (!allFlashcards || allFlashcards.length === 0) {
-      return {
-        totalCards: 0,
-        directCards: 0,
-        childCards: 0,
-        difficultyStats: { easy: 0, medium: 0, hard: 0, new: 0 },
-        reviewStats: { totalReviews: 0, avgReviews: 0 },
-        streakStats: { maxStreak: 0, avgStreak: 0 }
-      };
-    }
-    
-    // Get all cards for this topic and its children
-    const getAllCardsForTopicRecursive = (targetTopicId: number): FlashcardType[] => {
-      const directCards = allFlashcards.filter(card => card.topicId === targetTopicId);
-      const childTopics = topics.filter((t: Topic) => t.parentId === targetTopicId);
-      
-      let allCards = [...directCards];
-      for (const child of childTopics) {
-        allCards = [...allCards, ...getAllCardsForTopicRecursive(child.id)];
-      }
-      
-      return allCards;
-    };
-    
-    const allTopicCards = getAllCardsForTopicRecursive(topicId);
-    const directCards = allFlashcards.filter(card => card.topicId === topicId);
-    
-    // Calculate difficulty distribution
-    const difficultyStats = {
-      easy: allTopicCards.filter(card => card.difficulty === 'easy').length,
-      medium: allTopicCards.filter(card => card.difficulty === 'medium').length,
-      hard: allTopicCards.filter(card => card.difficulty === 'hard').length,
-      new: allTopicCards.filter(card => card.difficulty === 'new').length
-    };
-    
-    // Calculate review statistics
-    const totalReviews = allTopicCards.reduce((sum, card) => sum + (card.reviewCount || 0), 0);
-    const avgReviews = allTopicCards.length > 0 ? Math.round(totalReviews / allTopicCards.length * 10) / 10 : 0;
-    
-    // Calculate streak statistics
-    const streaks = allTopicCards.map(card => card.streak || 0);
-    const maxStreak = streaks.length > 0 ? Math.max(...streaks) : 0;
-    const avgStreak = streaks.length > 0 ? Math.round(streaks.reduce((sum, streak) => sum + streak, 0) / streaks.length * 10) / 10 : 0;
-    
-    return {
-      totalCards: allTopicCards.length,
-      directCards: directCards.length,
-      childCards: allTopicCards.length - directCards.length,
-      difficultyStats,
-      reviewStats: { totalReviews, avgReviews },
-      streakStats: { maxStreak, avgStreak },
-      cards: allTopicCards
-    };
-  };
-
   // Submit random study
   const handleSubmitRandomStudy = () => {
     let topicSpecificFlashcards: FlashcardType[] = [];
@@ -1177,16 +1043,6 @@ export default function MyFlashcards() {
                               <i className="ri-shuffle-line mr-2"></i>
                               Random Çalışma
                             </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedTopicForStats(topic);
-                                setIsTopicStatsOpen(true);
-                              }}
-                            >
-                              <i className="ri-bar-chart-line mr-2"></i>
-                              İstatistikler
-                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                         
@@ -1234,7 +1090,7 @@ export default function MyFlashcards() {
                           e.stopPropagation();
                           handleStartStudyForTopic(topic);
                         }}
-                        disabled={getTotalDueCardsForTopicAndChildren(topic.id) === 0}
+                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor = `${topic.color}30`;
                         }}
@@ -1298,7 +1154,7 @@ export default function MyFlashcards() {
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          {getTotalDueCardsForTopicAndChildren(topic.id)} bugün • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
@@ -1317,7 +1173,7 @@ export default function MyFlashcards() {
                         e.stopPropagation();
                         handleStartStudyForTopic(topic);
                       }}
-                      disabled={getTotalDueCardsForTopicAndChildren(topic.id) === 0}
+                      disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = `${topic.color}30`;
                       }}
@@ -2179,160 +2035,6 @@ export default function MyFlashcards() {
           </div>
         </div>
       )}
-
-      {/* Topic Statistics Dialog */}
-      <Dialog open={isTopicStatsOpen} onOpenChange={setIsTopicStatsOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <i className="ri-bar-chart-line"></i>
-              {selectedTopicForStats?.name} - İstatistikler
-            </DialogTitle>
-            <DialogDescription>
-              Bu konudaki kartların detaylı istatistikleri ve performans verileri
-            </DialogDescription>
-          </DialogHeader>
-          
-          {selectedTopicForStats && (() => {
-            const stats = getTopicStatistics(selectedTopicForStats.id);
-            const dueCount = getTotalDueCardsForTopicAndChildren(selectedTopicForStats.id);
-            
-            return (
-              <div className="space-y-6">
-                {/* Genel İstatistikler */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                      {stats.totalCards}
-                    </div>
-                    <div className="text-sm text-blue-600 dark:text-blue-400">Toplam Kart</div>
-                  </div>
-                  
-                  <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-                      {dueCount}
-                    </div>
-                    <div className="text-sm text-green-600 dark:text-green-400">Bugün Çalışılacak</div>
-                  </div>
-                  
-                  <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
-                      {stats.reviewStats.totalReviews}
-                    </div>
-                    <div className="text-sm text-purple-600 dark:text-purple-400">Toplam İnceleme</div>
-                  </div>
-                  
-                  <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-                      {stats.streakStats.maxStreak}
-                    </div>
-                    <div className="text-sm text-orange-600 dark:text-orange-400">En Yüksek Seri</div>
-                  </div>
-                </div>
-
-                {/* Zorluk Dağılımı */}
-                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                  <h3 className="font-semibold mb-4 flex items-center gap-2">
-                    <i className="ri-pie-chart-line"></i>
-                    Zorluk Dağılımı
-                  </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-green-600">{stats.difficultyStats.easy}</div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">Kolay</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-yellow-600">{stats.difficultyStats.medium}</div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">Orta</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-red-600">{stats.difficultyStats.hard}</div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">Zor</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-gray-600">{stats.difficultyStats.new}</div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">Yeni</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Detaylı Kart Listesi */}
-                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                  <h3 className="font-semibold mb-4 flex items-center gap-2">
-                    <i className="ri-list-check"></i>
-                    Kart Detayları
-                  </h3>
-                  <div className="max-h-60 overflow-y-auto space-y-2">
-                    {stats.cards.map((card) => (
-                      <div key={card.id} className="bg-white dark:bg-gray-700 p-3 rounded border text-sm">
-                        <div className="flex justify-between items-start mb-2">
-                          <div className="font-medium truncate pr-2">{card.question}</div>
-                          <Badge 
-                            variant={
-                              card.difficulty === 'easy' ? 'default' :
-                              card.difficulty === 'medium' ? 'secondary' :
-                              card.difficulty === 'hard' ? 'destructive' : 'outline'
-                            }
-                            className="shrink-0"
-                          >
-                            {card.difficulty === 'easy' ? 'Kolay' :
-                             card.difficulty === 'medium' ? 'Orta' :
-                             card.difficulty === 'hard' ? 'Zor' : 'Yeni'}
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
-                          <span>İnceleme: {card.reviewCount || 0}</span>
-                          <span>Seri: {card.streak || 0}</span>
-                          <span>
-                            H:{card.hardCount || 0} | O:{card.mediumCount || 0} | K:{card.easyCount || 0}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Ortalama İstatistikler */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                    <h4 className="font-semibold mb-2">Ortalama Performans</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span>Ortalama İnceleme:</span>
-                        <span className="font-medium">{stats.reviewStats.avgReviews}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Ortalama Seri:</span>
-                        <span className="font-medium">{stats.streakStats.avgStreak}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                    <h4 className="font-semibold mb-2">Kart Dağılımı</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span>Doğrudan Kartlar:</span>
-                        <span className="font-medium">{stats.directCards}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Alt Konu Kartları:</span>
-                        <span className="font-medium">{stats.childCards}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
-          
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsTopicStatsOpen(false)}>
-              Kapat
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -628,7 +628,7 @@ export class DatabaseStorage implements IStorage {
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
       }
     } else {
-      // NORMAL MOD - Yeni spaced repetition kuralları
+      // NORMAL MOD - Oturum sonrası spaced repetition
       switch (difficulty) {
         case 'easy':
           easyCount++;
@@ -636,7 +636,7 @@ export class DatabaseStorage implements IStorage {
           // Kolay seçim sayısına göre algoritmayı belirle
           if (hardCount >= 3 || mediumCount >= 3) {
             if (easyCount >= 2) {
-              // 3+ kez zor/orta + 2 kez kolay = 1 gün sonra (doğrulama tamamlandı)
+              // 3 kez zor/orta + 2 kez kolay = 1 gün sonra
               nextReviewDateObj = addDays(today, 1);
               hardCount = 0;
               mediumCount = 0;
@@ -645,18 +645,13 @@ export class DatabaseStorage implements IStorage {
               // İlk kolay ama doğrulama gerekli - 1 gün sonra
               nextReviewDateObj = addDays(today, 1);
             }
-          } else if (mediumCount >= 1 && mediumCount <= 2 && hardCount === 0) {
+          } else if (mediumCount >= 1 && mediumCount <= 2) {
             // 1-2 kez orta + kolay = 2 gün sonra
             nextReviewDateObj = addDays(today, 2);
             mediumCount = 0;
             easyCount = 0;
-          } else if (hardCount >= 1 && hardCount <= 2 && mediumCount === 0) {
-            // 1-2 kez zor + kolay = 1 gün sonra
-            nextReviewDateObj = addDays(today, 1);
-            hardCount = 0;
-            easyCount = 0;
           } else {
-            // İlk sefer kolay = 4 gün sonra
+            // Sadece kolay = 4 gün sonra
             nextReviewDateObj = addDays(today, 4);
             easyCount = 0;
           }
@@ -665,14 +660,26 @@ export class DatabaseStorage implements IStorage {
           
         case 'medium':
           mediumCount++;
-          // Orta seçim - 2 gün sonra
-          nextReviewDateObj = addDays(today, 2);
+          // Orta seçim sayısına göre süre belirle
+          if (mediumCount >= 3) {
+            // 3 kez orta = 1 gün sonra (kolay bekleme moduna geç)
+            nextReviewDateObj = addDays(today, 1);
+          } else {
+            // 1-2 kez orta = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+          }
           break;
           
         case 'hard':
           hardCount++;
-          // Zor seçim - 1 gün sonra
-          nextReviewDateObj = addDays(today, 1);
+          // Zor da orta ile aynı kurallar
+          if (hardCount >= 3) {
+            // 3 kez zor = 1 gün sonra (kolay bekleme moduna geç)
+            nextReviewDateObj = addDays(today, 1);
+          } else {
+            // 1-2 kez zor = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+          }
           streak = 0;
           break;
           
@@ -770,28 +777,43 @@ export class DatabaseStorage implements IStorage {
     const allCards = await db.select().from(flashcards)
       .where(eq(flashcards.userId, userId));
     
-    console.log(`Difficulty stats for user ${userId}: Found ${allCards.length} total cards`);
-    
-    // Zorluk seviyelerine göre grupla - TÜM kartları say, sadece aktif olanları değil
+    // Zorluk seviyelerine göre grupla
     const stats = {
       easy: 0,
       medium: 0,
       hard: 0
     };
     
-    // Her kartı zorluk seviyesine göre say
+    // Çalışılacak kartları say - sadece çalışmaya başlandığında istatistik gösterir
+    let activeCards = 0;
+    
+    // Her kartı zorluk seviyesine göre say (sadece aktif çalışma kartlarını)
     for (const card of allCards) {
-      if (card.difficulty === 'easy') {
-        stats.easy++;
-      } else if (card.difficulty === 'medium') {
-        stats.medium++;
-      } else if (card.difficulty === 'hard') {
-        stats.hard++;
+      // Kart aktif olarak çalışılacak mı kontrol et
+      const now = new Date();
+      const isActive = 
+        card.nextReviewDate === null || 
+        (card.nextReviewDate && new Date(card.nextReviewDate) <= now) ||
+        card.difficulty === 'medium' || 
+        card.difficulty === 'hard';
+      
+      if (isActive) {
+        activeCards++;
+        if (card.difficulty === 'easy') {
+          stats.easy++;
+        } else if (card.difficulty === 'medium') {
+          stats.medium++;
+        } else if (card.difficulty === 'hard') {
+          stats.hard++;
+        }
       }
-      // 'new' kartları sayma, sadece reviewed kartları
     }
     
-    console.log(`Difficulty stats result:`, stats);
+    // Eğer aktif kart yoksa, istatistikleri sıfırla
+    if (activeCards === 0) {
+      return { easy: 0, medium: 0, hard: 0 };
+    }
+    
     return stats;
   }
 

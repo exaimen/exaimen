@@ -684,8 +684,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-
-
   app.get("/api/flashcards/:id", async (req: Request, res: Response) => {
     try {
       const flashcardId = parseInt(req.params.id);
@@ -825,8 +823,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to update flashcard review status" });
     }
   });
-
-
 
   app.delete("/api/flashcards/:id", async (req: Request, res: Response) => {
     try {
@@ -1022,20 +1018,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Zorluk istatistikleri için endpoint
   app.get("/api/stats/difficulty", async (req: Request, res: Response) => {
     try {
-      let userId: number;
-      
-      if (req.query.userId) {
-        userId = parseInt(req.query.userId as string);
-        if (isNaN(userId)) {
-          return res.status(400).json({ message: "Invalid user ID" });
-        }
-      } else if (req.isAuthenticated()) {
-        userId = req.user.id;
-      } else {
-        return res.status(401).json({ message: "User ID required or user must be authenticated" });
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
       }
       
-      console.log(`Stats difficulty request for user ${userId}`);
       const stats = await storage.getDifficultyStats(userId);
       res.json(stats);
     } catch (error) {

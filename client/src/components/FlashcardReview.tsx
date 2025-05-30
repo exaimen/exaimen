@@ -47,12 +47,12 @@ export default function FlashcardReview({
     }
   }, [sessionMode, flashcard]);
   
-  // API'den istatistik almak için (sadece session mode dışında)
+  // API'den istatistik almak için
   const { refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
-    queryKey: [`/api/stats/difficulty?userId=${flashcard.userId}`],
+    queryKey: ["/api/stats/difficulty"],
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    enabled: !sessionMode && !!flashcard.userId,
+    enabled: !sessionMode,
   });
 
   const handleFlip = () => {
