@@ -71,6 +71,7 @@ export default function MyFlashcards() {
   
   // BASİT ZOR KART SİSTEMİ
   const [hardCardsInSession, setHardCardsInSession] = useState<FlashcardType[]>([]);
+  const hardCardsRef = useRef<FlashcardType[]>([]);
   
   // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
   useEffect(() => {
@@ -479,7 +480,9 @@ export default function MyFlashcards() {
           // Only add if not already in the list
           if (!prev.find(c => c.id === cardId)) {
             console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
-            return [...prev, card];
+            const newList = [...prev, card];
+            hardCardsRef.current = newList;
+            return newList;
           }
           return prev;
         });
@@ -506,7 +509,9 @@ export default function MyFlashcards() {
             setHardCardsInSession(prev => {
               if (!prev.find(c => c.id === cardId)) {
                 console.log(`🔄 Card ${cardId} needs confirmation after 3+ hard/medium ratings (first easy)`);
-                return [...prev, card];
+                const newList = [...prev, card];
+                hardCardsRef.current = newList;
+                return newList;
               }
               return prev;
             });
@@ -514,7 +519,11 @@ export default function MyFlashcards() {
           console.log(`⚠️ Card ${cardId} marked easy for first time after ${hardMediumCount} hard/medium - keeping for confirmation`);
         } else if (easyCount >= 2) {
           // Second easy - confirmed, remove from session
-          setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
+          setHardCardsInSession(prev => {
+            const newList = prev.filter(c => c.id !== cardId);
+            hardCardsRef.current = newList;
+            return newList;
+          });
           setCardTimers(prev => {
             const newTimers = {...prev};
             delete newTimers[cardId];
@@ -524,7 +533,11 @@ export default function MyFlashcards() {
         }
       } else {
         // Less than 3 hard/medium ratings - remove normally
-        setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
+        setHardCardsInSession(prev => {
+          const newList = prev.filter(c => c.id !== cardId);
+          hardCardsRef.current = newList;
+          return newList;
+        });
         setCardTimers(prev => {
           const newTimers = {...prev};
           delete newTimers[cardId];
@@ -2019,25 +2032,24 @@ export default function MyFlashcards() {
                     setShowAnswer(false);
                   } else {
                     // Session ended - check if there are hard cards to repeat
-                    // Wait a moment for state updates to complete
-                    setTimeout(() => {
-                      if (hardCardsInSession.length > 0) {
-                        console.log(`📚 Session ended! ${hardCardsInSession.length} hard cards to repeat`);
-                        
-                        // Replace reviewCards with hard cards
-                        setReviewCards([...hardCardsInSession]);
-                        setCurrentCardIndex(0);
-                        setShowAnswer(false);
-                        
-                        // Clear hard cards list since we're now reviewing them
-                        setHardCardsInSession([]);
-                        
-                        // No notification - silent transition
-                      } else {
-                        console.log(`✅ Session completed - no hard cards to repeat`);
-                        setIsReviewMode(false);
-                      }
-                    }, 100);
+                    // Use ref for immediate access to current hard cards
+                    if (hardCardsRef.current.length > 0) {
+                      console.log(`📚 Session ended! ${hardCardsRef.current.length} hard cards to repeat`);
+                      
+                      // Replace reviewCards with hard cards
+                      setReviewCards([...hardCardsRef.current]);
+                      setCurrentCardIndex(0);
+                      setShowAnswer(false);
+                      
+                      // Clear hard cards list since we're now reviewing them
+                      setHardCardsInSession([]);
+                      hardCardsRef.current = [];
+                      
+                      // No notification - silent transition
+                    } else {
+                      console.log(`✅ Session completed - no hard cards to repeat`);
+                      setIsReviewMode(false);
+                    }
                   }
                 }}
                 sessionMode={true}
