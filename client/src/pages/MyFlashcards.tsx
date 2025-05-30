@@ -464,13 +464,14 @@ export default function MyFlashcards() {
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
     console.log(`🎯 handleFlashcardReview called - Card: ${cardId}, Difficulty: ${difficulty}`);
     
+    // Calculate current history with the new difficulty added
+    const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
+    
     // Update difficulty history
     setCardDifficultyHistory(prev => ({
       ...prev,
-      [cardId]: [...(prev[cardId] || []), difficulty]
+      [cardId]: currentHistory
     }));
-    
-    const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
     
     // If difficulty is hard or medium, add to hardCardsInSession with timer
     if (difficulty === 'hard' || difficulty === 'medium') {
