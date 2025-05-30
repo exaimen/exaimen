@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
 import ReactMarkdown from 'react-markdown';
-// import { useTheme } from "next-themes";
+import { useTheme } from "@/context/ThemeContext";
 import { X, Info, Sun, Moon } from "lucide-react";
 
 // Difficulty types for flashcard reviews
@@ -37,26 +37,13 @@ export default function FlashcardReview({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
-  // Theme detection - use system preference or localStorage
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('theme');
-      if (saved) {
-        return saved === 'dark';
-      }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    return true; // Default to dark
-  });
+  // Ana uygulamanın tema sistemini kullan
+  const { theme: mainTheme, setTheme } = useTheme();
   
-  const theme = isDarkMode ? 'dark' : 'light';
-  
-  // Save theme preference
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('theme', theme);
-    }
-  }, [theme]);
+  // Tema durumunu belirle (system ise otomatik algıla)
+  const theme = mainTheme === 'system' 
+    ? (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : mainTheme;
   
   // Oturum modu için konsola debug çıktısı
   useEffect(() => {
@@ -157,14 +144,14 @@ export default function FlashcardReview({
             {/* Oturum modunda tema değiştirme butonu gösterme */}
             {!sessionMode && (
               <button
-                onClick={() => setIsDarkMode(!isDarkMode)}
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 className={`p-2 rounded-full ${
                   theme === 'dark' 
                     ? 'hover:bg-gray-700 text-gray-300' 
                     : 'hover:bg-gray-200 text-gray-600'
                 } transition-colors`}
               >
-                {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
             )}
             <button
