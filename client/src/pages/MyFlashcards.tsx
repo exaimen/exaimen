@@ -393,7 +393,7 @@ export default function MyFlashcards() {
     setIsRandomStudyOpen(true);
   };
 
-  // Session algorithms event listeners
+  // BASİT ÇÖZÜM - Repeat card event listener
   useEffect(() => {
     const handleRepeatCard = (event: CustomEvent) => {
       const { card, difficulty } = event.detail;
@@ -418,50 +418,8 @@ export default function MyFlashcards() {
       console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
     };
 
-    // Session restart with hard cards event - maintain original order
-    const handleRestartSessionWithHardCards = (event: CustomEvent) => {
-      const { hardCards } = event.detail;
-      console.log(`🔄 Session restarting with ${hardCards.length} hard cards`);
-      
-      if (hardCards.length > 0) {
-        // Kartları orijinal sırasında tut - karıştırma
-        const orderedHardCards = hardCards.sort((a: any, b: any) => a.id - b.id);
-        
-        // Review modunda session'ı yeniden başlat
-        setReviewCards(orderedHardCards);
-        setCurrentCardIndex(0);
-        setShowAnswer(false);
-        
-        // Hard cards listesini temizle
-        setTimeout(() => {
-          localStorage.removeItem('sessionReviewCards');
-        }, 100);
-        
-        console.log(`✅ Session restarted with hard cards in original order`);
-      }
-    };
-
-    // Session completed event
-    const handleSessionCompleted = () => {
-      console.log(`🎉 Session completed - no more hard cards`);
-      setIsReviewMode(false);
-      localStorage.removeItem('sessionReviewCards');
-      
-      toast({
-        title: "Oturum Tamamlandı!",
-        description: "Tüm kartları başarıyla tamamladınız.",
-      });
-    };
-
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
-    window.addEventListener('restartSessionWithHardCards', handleRestartSessionWithHardCards as EventListener);
-    window.addEventListener('sessionCompleted', handleSessionCompleted as EventListener);
-    
-    return () => {
-      window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
-      window.removeEventListener('restartSessionWithHardCards', handleRestartSessionWithHardCards as EventListener);
-      window.removeEventListener('sessionCompleted', handleSessionCompleted as EventListener);
-    };
+    return () => window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
   }, []);
 
   // Timer effect to check for cards that need to be reshown

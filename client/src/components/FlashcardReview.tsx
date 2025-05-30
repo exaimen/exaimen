@@ -63,64 +63,7 @@ export default function FlashcardReview({
     
     console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
     
-    // Session modunda hard/medium kartları için özel işlem
-    if (sessionMode && (difficulty === 'hard' || difficulty === 'medium')) {
-      console.log(`✅ Card ${flashcard.id} ${difficulty} olarak işaretlendi - session sonunda tekrar gelecek`);
-      
-      // Session kartlarını localStorage'a kaydet
-      const existingData = localStorage.getItem('sessionReviewCards');
-      let sessionReviews = existingData ? JSON.parse(existingData) : [];
-      
-      // Kart zaten listede var mı kontrol et
-      if (!sessionReviews.find((c: any) => c.id === flashcard.id)) {
-        sessionReviews.push({
-          ...flashcard,
-          sessionDifficulty: difficulty,
-          reviewedAt: Date.now()
-        });
-        localStorage.setItem('sessionReviewCards', JSON.stringify(sessionReviews));
-        console.log(`✅ ${difficulty} kart ${flashcard.id} session listesine eklendi! Toplam: ${sessionReviews.length}`);
-      }
-    }
-    
-    // Easy kartlar için session'dan çıkar
-    if (sessionMode && difficulty === 'easy') {
-      const existingData = localStorage.getItem('sessionReviewCards');
-      if (existingData) {
-        let sessionReviews = JSON.parse(existingData);
-        sessionReviews = sessionReviews.filter((c: any) => c.id !== flashcard.id);
-        localStorage.setItem('sessionReviewCards', JSON.stringify(sessionReviews));
-        console.log(`✅ Card ${flashcard.id} removed from session (less than 3 hard/medium)`);
-      }
-    }
-    
-    // Session bitiş kontrolü
-    if (flashcard.currentIndex !== undefined && flashcard.totalCards !== undefined) {
-      const isLastCard = flashcard.currentIndex >= flashcard.totalCards - 1;
-      
-      if (isLastCard && sessionMode) {
-        console.log(`✅ Session completed - no hard cards to repeat`);
-        setTimeout(() => {
-          const sessionData = localStorage.getItem('sessionReviewCards');
-          if (sessionData) {
-            const hardCards = JSON.parse(sessionData);
-            if (hardCards.length > 0) {
-              console.log(`🔄 Restarting session with ${hardCards.length} hard cards`);
-              // Session yeniden başlatma eventi gönder
-              window.dispatchEvent(new CustomEvent('restartSessionWithHardCards', {
-                detail: { hardCards }
-              }));
-              return;
-            }
-          }
-          // Tüm kartlar kolay ise session'ı sonlandır
-          localStorage.removeItem('sessionReviewCards');
-          window.dispatchEvent(new CustomEvent('sessionCompleted'));
-        }, 100);
-      }
-    }
-    
-    // Karta ilerle
+    // HEMEN karta geç - hiç beklemeden
     if (onDifficultySelect) {
       onDifficultySelect(flashcard.id, difficulty);
     }
@@ -138,6 +81,7 @@ export default function FlashcardReview({
       }
     }).catch((error) => {
       console.error("Review error:", error);
+      // Hata durumunda bile kullanıcıyı engellemiyoruz
     });
   };
 
