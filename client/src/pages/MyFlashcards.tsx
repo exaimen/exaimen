@@ -130,7 +130,7 @@ export default function MyFlashcards() {
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   
   // Real-time updates with polling
-  const { forceRefresh } = useWebSocket();
+  const { forceRefresh, lastMessage } = useWebSocket();
 
   // Get current parent ID
   const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
@@ -500,6 +500,38 @@ export default function MyFlashcards() {
       window.removeEventListener('websocket-message', handleMessage);
     };
   }, []);
+
+  // WebSocket listener using lastMessage hook
+  useEffect(() => {
+    if (lastMessage && lastMessage.type === 'flashcard_reviewed') {
+      const { flashcard } = lastMessage.payload;
+      
+      // If this is a session mode easy rating, check if card should be removed
+      if (flashcard.difficulty === 'easy') {
+        const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
+        const easyCount = flashcard.easyCount || 0;
+        
+        console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
+        
+        if (hardMediumCount >= 1 && easyCount >= 2) {
+          // Card has hard/medium ratings and now has 2+ easy ratings - remove from session
+          setHardCardsInSession(prev => {
+            const newList = prev.filter(c => c.id !== flashcard.id);
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
+            return newList;
+          });
+          setCardTimers(prev => {
+            const newTimers = {...prev};
+            delete newTimers[flashcard.id];
+            return newTimers;
+          });
+          console.log(`✅ Card ${flashcard.id} removed from session after 2 easy ratings (server data)`);
+        }
+      }
+    }
+  }, [lastMessage]);
 
   // Handle flashcard review and add hard cards to session
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
