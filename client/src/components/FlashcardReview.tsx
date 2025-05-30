@@ -220,14 +220,18 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - buton tam ekranın altında sabit konum */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-6">
+            <div className={`fixed bottom-0 left-0 right-0 ${
+              theme === 'dark' 
+                ? 'bg-gray-900 border-gray-700' 
+                : 'bg-white border-gray-200'
+            } border-t p-6`}>
               <div className="max-w-md mx-auto">
                 <Button 
                   onClick={() => setIsFlipped(true)}
                   className={`w-full text-lg py-4 font-medium ${
                     theme === 'dark' 
-                      ? 'bg-white text-black hover:bg-gray-200' 
-                      : 'bg-black text-white hover:bg-gray-800'
+                      ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                      : 'bg-blue-600 text-white hover:bg-blue-700'
                   } transition-all duration-200 shadow-lg rounded-xl`}
                 >
                   Cevabı Göster
@@ -275,7 +279,11 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - zorluk butonları tam ekranın altında sabit konum */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-6">
+            <div className={`fixed bottom-0 left-0 right-0 ${
+              theme === 'dark' 
+                ? 'bg-gray-900 border-gray-700' 
+                : 'bg-white border-gray-200'
+            } border-t p-6`}>
               <div className="max-w-md mx-auto">
                 <div className="grid grid-cols-3 gap-4">
                   <Button
