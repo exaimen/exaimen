@@ -219,12 +219,12 @@ export default function FlashcardReview({
               )}
             </div>
               
-            {/* Alt kısım - buton tam ekranın altında sabit konum */}
-            <div className={`fixed bottom-0 left-0 right-0 ${
+            {/* Alt kısım - buton biraz yukarıda */}
+            <div className={`fixed bottom-16 left-0 right-0 ${
               theme === 'dark' 
-                ? 'bg-gray-900 border-gray-700' 
-                : 'bg-white border-gray-200'
-            } border-t p-6`}>
+                ? 'bg-gray-900/95 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            } border-t backdrop-blur-sm p-6`}>
               <div className="max-w-md mx-auto">
                 <Button 
                   onClick={() => setIsFlipped(true)}
@@ -278,12 +278,12 @@ export default function FlashcardReview({
               )}
             </div>
               
-            {/* Alt kısım - zorluk butonları tam ekranın altında sabit konum */}
-            <div className={`fixed bottom-0 left-0 right-0 ${
+            {/* Alt kısım - zorluk butonları biraz yukarıda */}
+            <div className={`fixed bottom-16 left-0 right-0 ${
               theme === 'dark' 
-                ? 'bg-gray-900 border-gray-700' 
-                : 'bg-white border-gray-200'
-            } border-t p-6`}>
+                ? 'bg-gray-900/95 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            } border-t backdrop-blur-sm p-6`}>
               <div className="max-w-md mx-auto">
                 <div className="grid grid-cols-3 gap-4">
                   <Button
