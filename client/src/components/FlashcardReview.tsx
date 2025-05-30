@@ -219,12 +219,12 @@ export default function FlashcardReview({
               )}
             </div>
               
-            {/* Alt kısım - buton ekranın en altına yakın */}
-            <div className="absolute bottom-0 left-0 right-0 pb-8 pt-4 px-8 w-full">
-              <div className="text-center">
+            {/* Alt kısım - buton tam ekranın altında sabit konum */}
+            <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-6">
+              <div className="max-w-md mx-auto">
                 <Button 
                   onClick={() => setIsFlipped(true)}
-                  className={`w-full text-lg py-6 font-medium ${
+                  className={`w-full text-lg py-4 font-medium ${
                     theme === 'dark' 
                       ? 'bg-white text-black hover:bg-gray-200' 
                       : 'bg-black text-white hover:bg-gray-800'
@@ -232,11 +232,11 @@ export default function FlashcardReview({
                 >
                   Cevabı Göster
                 </Button>
+                
+                <p className={`mt-3 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Cevabı düşündükten sonra kartı çevirin
+                </p>
               </div>
-              
-              <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                Cevabı düşündükten sonra kartı çevirin
-              </p>
             </div>
           </div>
         </>
@@ -274,37 +274,39 @@ export default function FlashcardReview({
               )}
             </div>
               
-            {/* Alt kısım - zorluk butonları - Cevabı Göster ile aynı hizada */}
-            <div className="absolute bottom-0 left-0 right-0 pb-8 pt-4 px-8 w-full">
-              <div className="grid grid-cols-3 gap-4">
-                <Button
-                  onClick={() => handleReview("hard")}
-                  disabled={isReviewing}
-                  className="bg-red-600 hover:bg-red-700 text-white py-6 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
-                >
-                  {isReviewing ? "..." : "Zor"}
-                </Button>
+            {/* Alt kısım - zorluk butonları tam ekranın altında sabit konum */}
+            <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-6">
+              <div className="max-w-md mx-auto">
+                <div className="grid grid-cols-3 gap-4">
+                  <Button
+                    onClick={() => handleReview("hard")}
+                    disabled={isReviewing}
+                    className="bg-red-600 hover:bg-red-700 text-white py-4 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
+                  >
+                    {isReviewing ? "..." : "Zor"}
+                  </Button>
+                  
+                  <Button
+                    onClick={() => handleReview("medium")}
+                    disabled={isReviewing}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
+                  >
+                    {isReviewing ? "..." : "Orta"}
+                  </Button>
+                  
+                  <Button
+                    onClick={() => handleReview("easy")}
+                    disabled={isReviewing}
+                    className="bg-green-600 hover:bg-green-700 text-white py-4 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
+                  >
+                    {isReviewing ? "..." : "Kolay"}
+                  </Button>
+                </div>
                 
-                <Button
-                  onClick={() => handleReview("medium")}
-                  disabled={isReviewing}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white py-6 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
-                >
-                  {isReviewing ? "..." : "Orta"}
-                </Button>
-                
-                <Button
-                  onClick={() => handleReview("easy")}
-                  disabled={isReviewing}
-                  className="bg-green-600 hover:bg-green-700 text-white py-6 text-lg font-medium transition-all duration-200 rounded-xl shadow-lg"
-                >
-                  {isReviewing ? "..." : "Kolay"}
-                </Button>
+                <p className={`mt-3 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Bu kartı ne kadar iyi biliyorsunuz?
+                </p>
               </div>
-              
-              <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                Bu kartı ne kadar iyi biliyorsunuz?
-              </p>
             </div>
           </div>
         </>
