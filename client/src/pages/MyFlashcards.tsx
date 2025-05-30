@@ -737,7 +737,9 @@ export default function MyFlashcards() {
       console.log(`🔍 - State kartları: ${stateHardCards.map(c => c.id).join(', ')}`);
       
       // Her iki listeyi de birleştir
-      const allHardCardIds = [...new Set([...currentHardCards.map(c => c.id), ...stateHardCards.map(c => c.id)])];
+      const currentHardCardIds = currentHardCards.map(c => c.id);
+      const stateHardCardIds = stateHardCards.map(c => c.id);
+      const allHardCardIds = Array.from(new Set([...currentHardCardIds, ...stateHardCardIds]));
       const allHardCards = [...currentHardCards, ...stateHardCards.filter(c => !currentHardCards.find(hc => hc.id === c.id))];
       
       console.log(`🔍 - Birleşik kart ID'leri: ${allHardCardIds.join(', ')}`);
@@ -2039,7 +2041,7 @@ export default function MyFlashcards() {
       </Dialog>
 
       {/* SM2 Review Mode */}
-      {isReviewMode && reviewCards.length > 0 && (
+      {isReviewMode && reviewCards.length > 0 && !isRandomStudyActive && (
         <div className="fixed inset-0 z-50 overflow-hidden">
           <div className="w-full h-full flex flex-col">
             <Button 
