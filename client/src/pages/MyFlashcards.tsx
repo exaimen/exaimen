@@ -502,140 +502,77 @@ export default function MyFlashcards() {
     };
   }, []);
 
-  // WebSocket listener using lastMessage hook
+  // SIMPLIFIED WebSocket listener - trust server algorithm
   useEffect(() => {
     if (lastMessage && lastMessage.type === 'flashcard_reviewed') {
       const { flashcard } = lastMessage.payload;
       
-      // If this is a session mode easy rating, check if card should be removed
-      if (flashcard.difficulty === 'easy') {
-        const hardCount = flashcard.hardCount || 0;
-        const easyCount = flashcard.easyCount || 0;
+      console.log(`📊 WebSocket: Card ${flashcard.id} reviewed, nextReviewDate: ${flashcard.nextReviewDate}`);
+      
+      // Check if card is completed (nextReviewDate in future means completed for session)
+      const nextReviewDate = new Date(flashcard.nextReviewDate);
+      const now = new Date();
+      
+      // If nextReviewDate is more than 1 hour in future, card is completed
+      if (nextReviewDate.getTime() - now.getTime() > 3600000) {
+        console.log(`✅ Card ${flashcard.id} completed by server algorithm - removing from session`);
         
-        console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${hardCount}, easyCount=${easyCount}`);
+        // Remove from hard session
+        setHardCardsInSession(prev => {
+          const newList = prev.filter(c => c.id !== flashcard.id);
+          setTimeout(() => {
+            hardCardsRef.current = newList;
+          }, 0);
+          return newList;
+        });
         
-        if (hardCount >= 1 && easyCount >= 2) {
-          // Card has hard ratings and now has 2+ easy ratings - remove from session
-          setHardCardsInSession(prev => {
+        // Remove from current session if in hard session
+        if (isHardSessionActive) {
+          setRandomFlashcards(prev => {
             const newList = prev.filter(c => c.id !== flashcard.id);
-            setTimeout(() => {
-              hardCardsRef.current = newList;
-            }, 0);
+            
+            // Adjust index if needed
+            if (currentRandomIndex >= newList.length && newList.length > 0) {
+              setCurrentRandomIndex(0);
+            }
+            
             return newList;
           });
-          
-          // CRITICAL FIX: Remove card from current randomFlashcards if in hard session
-          if (isHardSessionActive) {
-            setRandomFlashcards(prev => {
-              const newList = prev.filter(c => c.id !== flashcard.id);
-              console.log(`🔧 Card ${flashcard.id} removed from hard session randomFlashcards`);
-              
-              // If current card was removed and we're at or past it, adjust index
-              if (currentRandomIndex >= newList.length && newList.length > 0) {
-                setCurrentRandomIndex(0);
-                console.log(`🔧 Reset index to 0 after card removal`);
-              }
-              
-              return newList;
-            });
-          }
-          
-          setCardTimers(prev => {
-            const newTimers = {...prev};
-            delete newTimers[flashcard.id];
-            return newTimers;
-          });
-          console.log(`✅ Card ${flashcard.id} removed from session after 2 easy ratings (server data)`);
         }
       }
     }
   }, [lastMessage]);
 
-  // Handle flashcard review and add hard cards to session
+  // SIMPLIFIED: Handle flashcard review - let server algorithm decide
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
     console.log(`🎯 handleFlashcardReview called - Card: ${cardId}, Difficulty: ${difficulty}`);
     
-    // Calculate current history with the new difficulty added
-    const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
-    
-    // Update difficulty history
-    setCardDifficultyHistory(prev => ({
-      ...prev,
-      [cardId]: currentHistory
-    }));
-    
-    // If difficulty is hard, add to hardCardsInSession ONLY if not already there AND not in hard session mode
+    // SIMPLE LOGIC: If hard, add to end session queue. Server will handle the rest.
     if (difficulty === 'hard' && !isHardSessionActive) {
       const card = reviewCards.find(c => c.id === cardId) || randomFlashcards.find(c => c.id === cardId);
       if (card) {
         setHardCardsInSession(prev => {
-          // Check if card is already in hard session
           if (prev.find(c => c.id === cardId)) {
-            console.log(`⚠️ Card ${cardId} already in hard session - not adding again`);
+            console.log(`⚠️ Card ${cardId} already in hard session`);
             return prev;
           }
           
           const newList = [...prev, card];
-          console.log(`➕ Adding card ${cardId} to hard session for first time`);
-          console.log(`📋 Hard queue order: [${newList.map(c => c.id).join(', ')}]`);
+          console.log(`➕ Adding card ${cardId} to hard session queue`);
           
-          // Update ref immediately
           setTimeout(() => {
             hardCardsRef.current = newList;
           }, 0);
           return newList;
         });
-        
-        // Set timer for this card
-        setCardTimers(prev => ({
-          ...prev,
-          [cardId]: {
-            time: Date.now(),
-            difficulty: difficulty
-          }
-        }));
-      }
-    } else if (difficulty === 'hard' && isHardSessionActive) {
-      console.log(`🔒 Hard session active - card ${cardId} stays in current session only`);
-    } else if (difficulty === 'easy') {
-      // Check if card was marked hard at least once
-      const hardCount = currentHistory.filter(d => d === 'hard').length;
-      const easyCount = currentHistory.filter(d => d === 'easy').length;
-      
-      if (hardCount >= 1) {
-        // Card was marked hard at least once - keep in session but check removal after API response
-        const card = reviewCards.find(c => c.id === cardId);
-        if (card) {
-          setHardCardsInSession(prev => {
-            if (!prev.find(c => c.id === cardId)) {
-              console.log(`🔄 Card ${cardId} needs confirmation after ${hardCount} hard ratings`);
-              const newList = [...prev, card];
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
-            }
-            return prev;
-          });
-        }
-        console.log(`⚠️ Card ${cardId} marked easy but had ${hardCount} hard - keeping for confirmation (${easyCount}/2 easy)`);
-      } else {
-        // No hard ratings - remove normally
-        setHardCardsInSession(prev => {
-          const newList = prev.filter(c => c.id !== cardId);
-          setTimeout(() => {
-            hardCardsRef.current = newList;
-          }, 0);
-          return newList;
-        });
-        setCardTimers(prev => {
-          const newTimers = {...prev};
-          delete newTimers[cardId];
-          return newTimers;
-        });
-        console.log(`✅ Card ${cardId} removed from session (no hard ratings)`);
       }
     }
+    
+    // Server will handle all the complex logic - just let it decide
+    console.log(`✅ Server will handle card ${cardId} with difficulty ${difficulty}`);
+    
+    // Remove the card from hard session if server says it's completed
+    // This will be handled by WebSocket listener based on server response
   };
 
 
