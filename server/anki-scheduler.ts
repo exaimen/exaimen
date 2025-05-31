@@ -25,9 +25,9 @@ export interface Card {
 }
 
 export class AnkiScheduler {
-  // Learning steps in minutes
-  private _newSteps = [1, 10];
-  private _rlrnSteps = [10];
+  // Learning steps in minutes - simplified for session mode
+  private _newSteps = [1]; // Only 1 step for faster graduation
+  private _rlrnSteps = [1];
   
   // Intervals
   private _graduatingIvl = 1;
