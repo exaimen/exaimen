@@ -608,20 +608,22 @@ export default function MyFlashcards() {
         break;
     }
 
-    // shouldRepeat kontrolü - GÜNCEL state ile
+    // shouldRepeat kontrolü - HER KART BAĞIMSIZ
     const shouldRepeatCard = () => {
+      // Eğer 2 KOLAY aldıysa, artık tekrar etmesin
       if (updatedState.easyCount >= 2) {
-        console.log(`📝 Card ${cardId} has ${updatedState.easyCount} easy answers - no more repeats needed`);
+        console.log(`📝 Card ${cardId} has ${updatedState.easyCount} easy answers - COMPLETED`);
         return false;
       }
-      const hardMediumTotal = updatedState.hardCount + updatedState.mediumCount;
-      console.log(`📝 Card ${cardId} - hardMedium: ${hardMediumTotal}, currentRepeats: ${updatedState.currentRepeats}, maxRepeats: ${updatedState.maxRepeats}`);
       
-      if (hardMediumTotal > updatedState.currentRepeats && updatedState.currentRepeats < updatedState.maxRepeats) {
-        console.log(`📝 Card ${cardId} should repeat: YES`);
+      // ZOR veya ORTA aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
+      const hasHardOrMedium = updatedState.hardCount > 0 || updatedState.mediumCount > 0;
+      if (hasHardOrMedium) {
+        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - SHOULD REPEAT`);
         return true;
       }
-      console.log(`📝 Card ${cardId} should repeat: NO`);
+      
+      console.log(`📝 Card ${cardId} - no hard/medium yet - NO REPEAT NEEDED`);
       return false;
     };
 
