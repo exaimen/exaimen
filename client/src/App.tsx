@@ -10,6 +10,7 @@ import Profile from "./pages/Profile";
 import ProfileSettings from "./pages/ProfileSettings";
 import CountrySettings from "./pages/CountrySettings";
 import MoodTracker from "./pages/MoodTracker";
+import Statistics from "./pages/Statistics";
 import LandingPage from "./pages/landing-page";
 import AuthPage from "./pages/auth-page";
 import AuthTest from "./pages/auth-test";
@@ -66,6 +67,7 @@ function Router() {
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
+      <ProtectedRoute path="/statistics" component={Statistics} />
       <ProtectedRoute path="/settings/profile" component={ProfileSettings} />
       <ProtectedRoute path="/settings/countries" component={CountrySettings} />
       <ProtectedRoute path="/liked" component={() => <Redirect to="/profile" />} />
