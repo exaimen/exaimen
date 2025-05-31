@@ -559,7 +559,7 @@ export default function MyFlashcards() {
       
       // If card reaches 3+ hard/medium, move to confirmation list and remove from current cards
       if (hardMediumCount >= 3) {
-        const card = randomFlashcards.find(c => c.id === cardId);
+        const card = reviewCards.find(c => c.id === cardId) || randomFlashcards.find(c => c.id === cardId);
         if (card) {
           console.log(`🚫 Card ${cardId} reached 3+ H/M - moving to confirmation list`);
           
