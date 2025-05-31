@@ -489,10 +489,18 @@ export class DatabaseStorage implements IStorage {
         const lastReviewedToday = card.lastReviewed && 
           new Date(card.lastReviewed).toDateString() === today.toDateString();
         
-        // Bugün çalışıldıysa ve henüz 4 gün geçmemişse GETİRME
-        if (lastReviewedToday && !isTimeUp) {
-          // Bu kartı getirme - 4 gün beklesin
+        // KOLAY kartlar için özel kontrol: 
+        // - Eğer hard/medium geçmişi varsa ve 2 KOLAY rating almışsa 4 gün beklemeli
+        const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
+        const easyCount = card.easyCount || 0;
+        
+        if (hardMediumCount >= 1 && easyCount >= 2) {
+          // 2 kolay aldıktan sonra 4 gün beklemeli - sadece süre dolmuşsa getir
+          if (isTimeUp) {
+            dueCards.push(card);
+          }
         } else if (isTimeUp) {
+          // Normal kolay kartlar - sadece süre dolmuşsa getir
           dueCards.push(card);
         }
       }
