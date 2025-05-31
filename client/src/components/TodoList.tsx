@@ -27,6 +27,17 @@ interface Todo {
 }
 
 export default function TodoList() {
+  return (
+    <div className="container mx-auto p-6">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold mb-6">Yapılacaklar</h1>
+        <TodoListComponent />
+      </div>
+    </div>
+  );
+}
+
+function TodoListComponent() {
   // Local storage'dan todo'ları yükleme
   const [todos, setTodos] = useState<Todo[]>(() => {
     const savedTodos = localStorage.getItem("todos");

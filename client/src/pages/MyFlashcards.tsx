@@ -96,6 +96,7 @@ export default function MyFlashcards() {
     // Modal açıldığında istatistikleri yükle
     useEffect(() => {
       if (isStatsModalOpen && currentUser?.id && currentUser.id > 0) {
+        console.log("📊 Modal açıldı, istatistikleri yükleniyor...");
         refetchTopicStats();
       }
     }, [isStatsModalOpen, currentUser?.id, refetchTopicStats]);
