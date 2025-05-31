@@ -538,97 +538,32 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-  // SIRALAMA DÜZELTMESİ - Handle flashcard review
+  // YENİ OTURUM MODU - Basit ve çalışan sistem
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 SIRALAMA FIX - Card: ${cardId}, Difficulty: ${difficulty}`);
-    console.log(`🔍 DEBUG: Function called successfully with card ${cardId}`);
-    console.log(`🔍 TIMESTAMP: ${new Date().toISOString()}`);
+    console.log(`🎯 YENİ OTURUM - Card: ${cardId}, Difficulty: ${difficulty}`);
     
-    // Calculate current history with the new difficulty added
-    const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
+    const card = randomFlashcards.find(c => c.id === cardId);
+    if (!card) return;
     
-    // Update difficulty history
-    setCardDifficultyHistory(prev => ({
-      ...prev,
-      [cardId]: currentHistory
-    }));
+    // Veritabanından mevcut hard/medium sayıları
+    const dbHard = card.hardCount || 0;
+    const dbMedium = card.mediumCount || 0;
+    const totalHardMedium = dbHard + dbMedium;
     
-    // Get card's database counts + session counts
-    const card = reviewCards.find(c => c.id === cardId) || randomFlashcards.find(c => c.id === cardId);
-    const dbHardCount = card?.hardCount || 0;
-    const dbMediumCount = card?.mediumCount || 0;
-    const sessionHardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
-    const totalHardMediumCount = dbHardCount + dbMediumCount + sessionHardMediumCount;
+    console.log(`📊 Card ${cardId}: Hard=${dbHard}, Medium=${dbMedium}, Total=${totalHardMedium}`);
     
-    console.log(`📊 Card ${cardId}: DB(H:${dbHardCount}, M:${dbMediumCount}) + Session(${sessionHardMediumCount}) = Total(${totalHardMediumCount})`);
-    
-    if (difficulty === 'hard' || difficulty === 'medium') {
-      console.log(`🔴 Card ${cardId} marked ${difficulty} (Total H/M: ${totalHardMediumCount})`);
+    // Eğer kart zor/orta işaretlendi ve toplam zor/orta sayısı 3+
+    if ((difficulty === 'hard' || difficulty === 'medium') && totalHardMedium >= 3) {
+      console.log(`🚫 Card ${cardId} has 3+ hard/medium - moving to end of session`);
       
-      // If card reaches 3+ hard/medium total, move to confirmation list and remove from current cards
-      if (totalHardMediumCount >= 3) {
-        if (card) {
-          console.log(`🚫 Card ${cardId} reached 3+ H/M - moving to confirmation list`);
-          
-          // Add to confirmation list
-          setCardsNeedingConfirmation(prev => {
-            if (!prev.find(c => c.id === cardId)) {
-              return [...prev, card];
-            }
-            return prev;
-          });
-          
-          // Remove from current cards to fix ordering AND advance to next card
-          setRandomFlashcards(prev => {
-            const newCards = prev.filter(c => c.id !== cardId);
-            console.log(`🔄 Card ${cardId} removed from session. Remaining: ${newCards.length}`);
-            
-            // Check if this was the last normal card
-            if (newCards.length === 0) {
-              console.log(`🎯 All normal cards finished! Checking for confirmation cards...`);
-              // Let handleNextRandomCard handle adding confirmation cards
-              setTimeout(() => {
-                handleNextRandomCard();
-              }, 100);
-            }
-            
-            return newCards;
-          });
+      // Kartı bekletme listesine ekle
+      setCardsNeedingConfirmation(prev => {
+        if (!prev.find(c => c.id === cardId)) {
+          console.log(`✅ Added card ${cardId} to confirmation list`);
+          return [...prev, card];
         }
-      } else {
-        // Normal hard/medium - add to hardCardsInSession
-        if (card) {
-          setHardCardsInSession(prev => {
-            if (!prev.find(c => c.id === cardId)) {
-              const newList = [...prev, card];
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
-            }
-            return prev;
-          });
-        }
-      }
-    } else if (difficulty === 'easy') {
-      console.log(`🟢 Card ${cardId} marked EASY (Total H/M: ${totalHardMediumCount})`);
-      
-      const sessionHardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
-      if (sessionHardMediumCount >= 1 || dbHardCount > 0 || dbMediumCount > 0) {
-        // Card was marked hard/medium - keep in session for WebSocket check
-        if (card) {
-          setHardCardsInSession(prev => {
-            if (!prev.find(c => c.id === cardId)) {
-              const newList = [...prev, card];
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
-            }
-            return prev;
-          });
-        }
-      }
+        return prev;
+      });
     }
   };
 
@@ -784,9 +719,8 @@ export default function MyFlashcards() {
   
   // SIRALAMA DÜZELTMESİ - Next card logic
   const handleNextRandomCard = () => {
-    console.log(`🔍 SIRALAMA FIX - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
-    console.log(`🔍 cardsNeedingConfirmation: ${cardsNeedingConfirmation.map(c => c.id).join(', ')}`);
-    console.log(`🔍 hardCardsInSession: ${hardCardsInSession.map(c => c.id).join(', ')}`);
+    console.log(`🔍 YENİ SISTEM - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    console.log(`🔍 Bekletme listesi: ${cardsNeedingConfirmation.map(c => c.id).join(', ')}`);
     
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
@@ -795,21 +729,9 @@ export default function MyFlashcards() {
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
     } else {
-      // Normal kartlar bitti - önce normal zor kartları ekle
-      const currentHardCards = hardCardsRef.current;
-      const stateHardCards = hardCardsInSession;
-      const allHardCards = [...currentHardCards, ...stateHardCards.filter(c => !currentHardCards.find(hc => hc.id === c.id))];
-      
-      if (allHardCards.length > 0) {
-        console.log(`🔄 ${allHardCards.length} NORMAL ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
-        setRandomFlashcards(prev => [...prev, ...allHardCards]);
-        setCurrentRandomIndex(currentRandomIndex + 1);
-        return;
-      }
-      
-      // Normal zor kartlar da bitti - şimdi doğrulama kartlarını ekle
+      // Normal kartlar bitti - bekletme listesindeki kartları ekle
       if (cardsNeedingConfirmation.length > 0) {
-        console.log(`🎯 ${cardsNeedingConfirmation.length} DOĞRULAMA KARTI EKLENİYOR: ${cardsNeedingConfirmation.map(c => c.id).join(', ')}`);
+        console.log(`🎯 OTURUM SONU: ${cardsNeedingConfirmation.length} bekletme kartı ekleniyor`);
         setRandomFlashcards(prev => [...prev, ...cardsNeedingConfirmation]);
         setCardsNeedingConfirmation([]); // Listeden temizle
         setCurrentRandomIndex(currentRandomIndex + 1);
