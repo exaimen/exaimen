@@ -94,17 +94,13 @@ export default function FlashcardReview({
         sessionMode 
       });
         
-        // Invalidate queries to refresh data
-        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
-        
-        // Hemen yenileme yap
-        refetchStats();
-        forceRefresh();
-      } else {
-        // Oturum modundaysak sadece yerel zorluk istatistiklerini güncelle
-        refetchStats();
-      }
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+      
+      // Hemen yenileme yap
+      refetchStats();
+      forceRefresh();
       
       let message = "";
       let nextReview = "";
