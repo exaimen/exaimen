@@ -123,11 +123,14 @@ export default function MyFlashcards() {
   // Kart zorluklarını takip etmek için state'ler
   const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
   
-  // OTURUM ÖZEL TEKRAR SİSTEMİ - İKİ KUYRUK
+  // OTURUM ÖZEL TEKRAR SİSTEMİ
   const [sessionReviewCards, setSessionReviewCards] = useState<FlashcardType[]>([]);
   const [sessionMode, setSessionMode] = useState(false);
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
+  
+  // SIRALAMA DÜZELTMESİ - 3+ ZOR kartları bekletme listesi
+  const [cardsNeedingConfirmation, setCardsNeedingConfirmation] = useState<FlashcardType[]>([]);
   
 
   
@@ -535,9 +538,9 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-  // ESKİ SİSTEM - Handle flashcard review with WebSocket fix
+  // SIRALAMA DÜZELTMESİ - Handle flashcard review
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 handleFlashcardReview - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`🎯 SIRALAMA FIX - Card: ${cardId}, Difficulty: ${difficulty}`);
     
     // Calculate current history with the new difficulty added
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
@@ -548,25 +551,47 @@ export default function MyFlashcards() {
       [cardId]: currentHistory
     }));
     
-    // If difficulty is hard or medium, add to hardCardsInSession 
+    // Count hard/medium in history
+    const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+    
     if (difficulty === 'hard' || difficulty === 'medium') {
-      const card = reviewCards.find(c => c.id === cardId);
-      if (card) {
-        setHardCardsInSession(prev => {
-          if (!prev.find(c => c.id === cardId)) {
-            console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
-            const newList = [...prev, card];
-            setTimeout(() => {
-              hardCardsRef.current = newList;
-            }, 0);
-            return newList;
-          }
-          return prev;
-        });
+      console.log(`🔴 Card ${cardId} marked ${difficulty} (Total H/M: ${hardMediumCount})`);
+      
+      // If card reaches 3+ hard/medium, move to confirmation list and remove from current cards
+      if (hardMediumCount >= 3) {
+        const card = randomFlashcards.find(c => c.id === cardId);
+        if (card) {
+          console.log(`🚫 Card ${cardId} reached 3+ H/M - moving to confirmation list`);
+          
+          // Add to confirmation list
+          setCardsNeedingConfirmation(prev => {
+            if (!prev.find(c => c.id === cardId)) {
+              return [...prev, card];
+            }
+            return prev;
+          });
+          
+          // Remove from current cards to fix ordering
+          setRandomFlashcards(prev => prev.filter(c => c.id !== cardId));
+        }
+      } else {
+        // Normal hard/medium - add to hardCardsInSession
+        const card = reviewCards.find(c => c.id === cardId);
+        if (card) {
+          setHardCardsInSession(prev => {
+            if (!prev.find(c => c.id === cardId)) {
+              const newList = [...prev, card];
+              setTimeout(() => {
+                hardCardsRef.current = newList;
+              }, 0);
+              return newList;
+            }
+            return prev;
+          });
+        }
       }
     } else if (difficulty === 'easy') {
-      // Check if card was marked hard/medium at least once
-      const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+      console.log(`🟢 Card ${cardId} marked EASY (Total H/M: ${hardMediumCount})`);
       
       if (hardMediumCount >= 1) {
         // Card was marked hard/medium - keep in session for WebSocket check
@@ -583,7 +608,6 @@ export default function MyFlashcards() {
             return prev;
           });
         }
-        console.log(`⚠️ Card ${cardId} marked easy but had ${hardMediumCount} hard/medium - keeping for WebSocket confirmation`);
       }
     }
   };
@@ -738,11 +762,11 @@ export default function MyFlashcards() {
     }
   };
   
-  // ESKİ SİSTEM GERİ GETİRİLDİ - Next card logic  
+  // SIRALAMA DÜZELTMESİ - Next card logic
   const handleNextRandomCard = () => {
-    console.log(`🔍 handleNextRandomCard - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    console.log(`🔍 SIRALAMA FIX - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    console.log(`🔍 cardsNeedingConfirmation: ${cardsNeedingConfirmation.map(c => c.id).join(', ')}`);
     console.log(`🔍 hardCardsInSession: ${hardCardsInSession.map(c => c.id).join(', ')}`);
-    console.log(`🔍 hardCardsRef.current: ${hardCardsRef.current.map(c => c.id).join(', ')}`);
     
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
@@ -751,27 +775,28 @@ export default function MyFlashcards() {
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
     } else {
-      // Session ended - check if there are hard cards to repeat
+      // Normal kartlar bitti - önce normal zor kartları ekle
       const currentHardCards = hardCardsRef.current;
       const stateHardCards = hardCardsInSession;
-      
-      console.log(`🔍 Oturum sonu kontrol:`);
-      console.log(`🔍 - Ref kartları: ${currentHardCards.map(c => c.id).join(', ')}`);
-      console.log(`🔍 - State kartları: ${stateHardCards.map(c => c.id).join(', ')}`);
-      
-      // Her iki listeyi de birleştir
-      const allHardCardIds = Array.from(new Set([...currentHardCards.map(c => c.id), ...stateHardCards.map(c => c.id)]));
       const allHardCards = [...currentHardCards, ...stateHardCards.filter(c => !currentHardCards.find(hc => hc.id === c.id))];
       
-      // Zor kartlar varsa onları ekle ve devam et
       if (allHardCards.length > 0) {
-        console.log(`🔄 ${allHardCards.length} ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
+        console.log(`🔄 ${allHardCards.length} NORMAL ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
         setRandomFlashcards(prev => [...prev, ...allHardCards]);
         setCurrentRandomIndex(currentRandomIndex + 1);
         return;
       }
       
-      console.log(`✅ Oturum tamamlandı - Hiç zor kart yok`);
+      // Normal zor kartlar da bitti - şimdi doğrulama kartlarını ekle
+      if (cardsNeedingConfirmation.length > 0) {
+        console.log(`🎯 ${cardsNeedingConfirmation.length} DOĞRULAMA KARTI EKLENİYOR: ${cardsNeedingConfirmation.map(c => c.id).join(', ')}`);
+        setRandomFlashcards(prev => [...prev, ...cardsNeedingConfirmation]);
+        setCardsNeedingConfirmation([]); // Listeden temizle
+        setCurrentRandomIndex(currentRandomIndex + 1);
+        return;
+      }
+      
+      console.log(`✅ Oturum tamamlandı - Tüm kartlar bitti`);
       setIsRandomStudyActive(false);
     }
   };
@@ -892,6 +917,9 @@ export default function MyFlashcards() {
     setRandomFlashcards(cardsToStudy);
     setCurrentRandomIndex(0);
     setIsRandomStudyActive(true);
+    
+    // Oturum başlarken bekletme listesini temizle
+    setCardsNeedingConfirmation([]);
   };
   
   // Helper function to get all child topic IDs recursively
