@@ -1,6 +1,7 @@
 import { useAppContext } from "@/context/AppContext";
 import { Bell, MoreVertical } from "lucide-react";
 import { Link } from "wouter";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,11 +23,9 @@ export default function Header() {
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <button className="p-1 rounded-full text-gray-500 hover:text-primary focus:outline-none">
-              <Bell className="h-5 w-5" />
-            </button>
+            <ThemeToggle />
             
-            {/* 3-dot menu with Statistics */}
+            {/* 3-dot menu with Todo, Statistics, etc. */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-gray-500 hover:text-primary">

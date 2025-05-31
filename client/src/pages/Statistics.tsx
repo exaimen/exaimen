@@ -21,7 +21,7 @@ export default function Statistics() {
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty", currentUser?.id, selectedTopicId],
     queryFn: async () => {
-      if (!currentUser?.id) return { easy: 0, medium: 0, hard: 0 };
+      if (!currentUser?.id) throw new Error('No user ID');
       
       const url = selectedTopicId 
         ? `/api/stats/difficulty?userId=${currentUser.id}&topicId=${selectedTopicId}`
@@ -30,18 +30,19 @@ export default function Statistics() {
       if (!response.ok) throw new Error('Failed to fetch stats');
       return response.json();
     },
-    enabled: !!currentUser?.id,
+    enabled: !!currentUser?.id && currentUser.id > 0,
+    retry: false,
     refetchOnWindowFocus: false,
-    refetchInterval: false
+    refetchInterval: false,
+    staleTime: 30000
   });
 
   // WebSocket dinleyicisi - kart çalışıldığında istatistikleri güncelle
   useEffect(() => {
-    if (lastMessage?.type === 'flashcard_reviewed') {
-      console.log("📊 İstatistik sayfası: WebSocket'ten kart review mesajı alındı");
+    if (lastMessage?.type === 'flashcard_reviewed' && currentUser?.id) {
       refetchStats();
     }
-  }, [lastMessage, refetchStats]);
+  }, [lastMessage, refetchStats, currentUser?.id]);
 
   // Helper function to get total cards including child topics
   const getTotalCardsWithChildren = (topicId: number): number => {
