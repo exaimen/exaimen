@@ -563,7 +563,11 @@ export default function MyFlashcards() {
     console.log(`🎯 ALGORITHM - Processing card ${cardId} with difficulty: ${difficulty}`);
     
     const card = randomFlashcards.find(c => c.id === cardId);
-    if (!card) return;
+    if (!card) {
+      console.log(`❌ Card ${cardId} not found in randomFlashcards array`);
+      return;
+    }
+    console.log(`✅ Card ${cardId} found:`, card.question);
 
     // Kart durumunu al veya başlat
     const currentState = cardStates[cardId] || {
