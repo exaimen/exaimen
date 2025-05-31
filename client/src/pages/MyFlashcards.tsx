@@ -123,11 +123,17 @@ export default function MyFlashcards() {
   // Kart zorluklarını takip etmek için state'ler
   const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
   
-  // OTURUM ÖZEL TEKRAR SİSTEMİ
+  // OTURUM ÖZEL TEKRAR SİSTEMİ - İKİ KUYRUK
   const [sessionReviewCards, setSessionReviewCards] = useState<FlashcardType[]>([]);
   const [sessionMode, setSessionMode] = useState(false);
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
+  
+  // İki ayrı kuyruk sistemi
+  const [normalQueue, setNormalQueue] = useState<FlashcardType[]>([]);
+  const [confirmationQueue, setConfirmationQueue] = useState<FlashcardType[]>([]);
+  const [currentQueueType, setCurrentQueueType] = useState<'normal' | 'confirmation'>('normal');
+  const [cardConfirmationCount, setCardConfirmationCount] = useState<{[key: number]: number}>({});
   
   // Real-time updates with polling
   const { forceRefresh, lastMessage } = useWebSocket();
@@ -924,6 +930,12 @@ export default function MyFlashcards() {
     
     // Take the first 20 cards that need review the most
     const cardsToStudy = sortedCards.slice(0, 20);
+    
+    // İki kuyruk sistemi ile başlat
+    setNormalQueue([...cardsToStudy]);
+    setConfirmationQueue([]);
+    setCurrentQueueType('normal');
+    setCardConfirmationCount({});
     
     setRandomFlashcards(cardsToStudy);
     setCurrentRandomIndex(0);
