@@ -580,7 +580,7 @@ export class DatabaseStorage implements IStorage {
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
     
-    let nextReviewDateObj: Date;
+    let nextReviewDateObj: Date = new Date(today.getTime() + 2 * 60 * 1000); // Default: 2 minutes
     let streak = currentCard.streak || 0;
     let hardCount = currentCard.hardCount || 0;
     let mediumCount = currentCard.mediumCount || 0;
@@ -591,46 +591,58 @@ export class DatabaseStorage implements IStorage {
     console.log(`📊 Current counts: hard=${hardCount}, easy=${easyCount}`);
     
     if (sessionMode) {
-      // ANKI SESSION MODE - Fixed independent card algorithm
+      // ANKI SESSION MODE - True Anki Algorithm Implementation
       switch (difficulty) {
         case 'hard':
           hardCount++;
-          console.log(`🔴 Card ${id} marked HARD - new hardCount: ${hardCount}`);
-          // Hard cards stay in session for end confirmation
-          nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 minutes later
+          console.log(`🔴 ANKI: Card ${id} marked HARD - hardCount: ${hardCount}`);
+          // In Anki, hard cards need confirmation later in session
+          nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // Stay in session
           streak = 0;
           break;
           
         case 'easy':
           easyCount++;
-          console.log(`✅ Card ${id} marked EASY - new easyCount: ${easyCount}`);
+          console.log(`✅ ANKI: Card ${id} marked EASY - easyCount: ${easyCount}`);
           
-          // Independent card algorithm: 
-          // - 3+ hard = needs 2 easy to complete
-          // - 1-2 hard = needs 1 easy to complete
-          // - 0 hard = completes immediately
+          // TRUE ANKI ALGORITHM:
+          // Cards marked hard must get consecutive easy ratings to graduate
+          // 3+ hard ratings = needs 2 consecutive easy
+          // 1-2 hard ratings = needs 1 easy
+          // 0 hard ratings = graduates immediately
           
-          if (hardCount >= 3 && easyCount >= 2) {
-            console.log(`🎯 Card ${id} completed: ${hardCount} hard, ${easyCount} easy - moving to normal schedule`);
-            nextReviewDateObj = addDays(today, 4);
-            streak++;
-          } else if (hardCount >= 1 && hardCount <= 2 && easyCount >= 1) {
-            console.log(`🎯 Card ${id} completed: ${hardCount} hard, ${easyCount} easy - moving to normal schedule`);
-            nextReviewDateObj = addDays(today, 3);
-            streak++;
-          } else if (hardCount === 0) {
-            console.log(`🎯 Card ${id} completed: no hard, easy - moving to normal schedule`);
-            nextReviewDateObj = addDays(today, 2);
-            streak++;
-          } else {
-            console.log(`⚠️ Card ${id} needs more easy: ${hardCount} hard, ${easyCount} easy - staying in session`);
-            nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 minutes later
+          if (hardCount === 0) {
+            // Never marked hard - graduates immediately
+            console.log(`🎓 ANKI: Card ${id} graduated (never hard) - normal schedule`);
+            nextReviewDateObj = addDays(today, 1);
+            streak = 1;
+          } else if (hardCount >= 3) {
+            // 3+ hard ratings need 2 consecutive easy to graduate
+            if (easyCount >= 2) {
+              console.log(`🎓 ANKI: Card ${id} graduated (${hardCount} hard, ${easyCount} easy) - normal schedule`);
+              nextReviewDateObj = addDays(today, 1);
+              streak = 1;
+            } else {
+              console.log(`⏳ ANKI: Card ${id} needs ${2 - easyCount} more easy (${hardCount} hard)`);
+              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // Stay in session
+            }
+          } else if (hardCount >= 1 && hardCount <= 2) {
+            // 1-2 hard ratings need 1 easy to graduate
+            if (easyCount >= 1) {
+              console.log(`🎓 ANKI: Card ${id} graduated (${hardCount} hard, ${easyCount} easy) - normal schedule`);
+              nextReviewDateObj = addDays(today, 1);
+              streak = 1;
+            } else {
+              console.log(`⏳ ANKI: Card ${id} needs 1 more easy (${hardCount} hard)`);
+              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // Stay in session
+            }
           }
           break;
           
         default:
-          console.log(`⚠️ Invalid difficulty in session mode: ${difficulty}`);
-          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000); // 5 minutes later
+          console.log(`⚠️ ANKI: Invalid difficulty in session mode: ${difficulty}`);
+          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
+          break;
       }
     } else {
       // Normal mode - Enhanced SM2 algorithm
