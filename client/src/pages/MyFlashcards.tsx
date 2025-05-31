@@ -509,15 +509,15 @@ export default function MyFlashcards() {
       
       console.log(`📊 WebSocket: Card ${flashcard.id} reviewed, nextReviewDate: ${flashcard.nextReviewDate}`);
       
-      // ANKI ALGORITHM: Check if card graduated from session
+      // ANKI CORE: Check if card graduated from learning
       const nextReviewDate = new Date(flashcard.nextReviewDate);
       const now = new Date();
       
-      // In Anki session mode:
-      // - Graduated cards get 1+ day future date
-      // - Session cards get 2 minutes future date
-      // So any card with 1+ hour future date has graduated
-      if (nextReviewDate.getTime() - now.getTime() > 3600000) {
+      // Anki Core graduation check:
+      // - Learning cards get millisecond-based due dates
+      // - Graduated cards get day-based dates (much further in future)
+      // If nextReviewDate is more than 12 hours away, card has graduated
+      if (nextReviewDate.getTime() - now.getTime() > 43200000) {
         console.log(`✅ Card ${flashcard.id} completed by server algorithm - removing from session`);
         
         // Remove from hard session

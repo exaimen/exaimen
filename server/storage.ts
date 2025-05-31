@@ -580,112 +580,72 @@ export class DatabaseStorage implements IStorage {
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
     
-    const today = new Date();
-    let nextReviewDateObj: Date = new Date(today.getTime() + 2 * 60 * 1000); // Default: 2 minutes
-    let streak = currentCard.streak || 0;
+    // Import Anki core
+    const { AnkiScheduler, toAnkiCard, fromAnkiCard } = await import('./anki-core.js');
+    
+    console.log(`🎯 ANKI CORE: Card ${id} review: ${difficulty}, sessionMode: ${sessionMode}`);
+    
+    // Convert flashcard to Anki format
+    const ankiCard = toAnkiCard(currentCard);
+    
+    // Set card state based on current session
+    if (sessionMode) {
+      ankiCard.queue = 1; // Learning queue
+      ankiCard.type = 1;  // Learning type
+      ankiCard.left = 2;  // Two steps in learning
+    }
+    
+    // Map our difficulty to Anki ease
+    let ease: number;
+    switch (difficulty) {
+      case 'hard':
+        ease = 1; // Again - restart learning
+        break;
+      case 'easy':
+        ease = 3; // Good - advance in learning
+        break;
+      default:
+        ease = 3;
+    }
+    
+    // Use Anki scheduler
+    const scheduler = new AnkiScheduler();
+    const updatedAnkiCard = scheduler.answerCard(ankiCard, ease);
+    
+    console.log(`📊 ANKI CORE: Card ${id} queue=${updatedAnkiCard.queue}, type=${updatedAnkiCard.type}, due=${updatedAnkiCard.due}`);
+    
+    // Convert back to our format
+    const updatedFlashcard = fromAnkiCard(updatedAnkiCard, currentCard);
+    
+    // Determine final difficulty and counts
+    let finalDifficulty = difficulty;
     let hardCount = currentCard.hardCount || 0;
-    let mediumCount = currentCard.mediumCount || 0;
     let easyCount = currentCard.easyCount || 0;
     
-    console.log(`🎯 Card ${id} review: ${difficulty}, sessionMode: ${sessionMode}`);
-    console.log(`📊 Current counts: hard=${hardCount}, easy=${easyCount}`);
+    if (difficulty === 'hard') {
+      hardCount++;
+    } else if (difficulty === 'easy') {
+      easyCount++;
+    }
     
-    if (sessionMode) {
-      // ANKI SESSION MODE - True Anki Algorithm Implementation
-      switch (difficulty) {
-        case 'hard':
-          hardCount++;
-          console.log(`🔴 ANKI: Card ${id} marked HARD - hardCount: ${hardCount}`);
-          // In Anki, hard cards need confirmation later in session
-          nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // Stay in session
-          streak = 0;
-          break;
-          
-        case 'easy':
-          easyCount++;
-          console.log(`✅ ANKI: Card ${id} marked EASY - easyCount: ${easyCount}`);
-          
-          // TRUE ANKI ALGORITHM:
-          // Cards marked hard must get consecutive easy ratings to graduate
-          // 3+ hard ratings = needs 2 consecutive easy
-          // 1-2 hard ratings = needs 1 easy
-          // 0 hard ratings = graduates immediately
-          
-          if (hardCount === 0) {
-            // Never marked hard - graduates immediately
-            console.log(`🎓 ANKI: Card ${id} graduated (never hard) - normal schedule`);
-            nextReviewDateObj = addDays(today, 1);
-            streak = 1;
-          } else if (hardCount >= 3) {
-            // 3+ hard ratings need 2 consecutive easy to graduate
-            if (easyCount >= 2) {
-              console.log(`🎓 ANKI: Card ${id} graduated (${hardCount} hard, ${easyCount} easy) - normal schedule`);
-              nextReviewDateObj = addDays(today, 1);
-              streak = 1;
-            } else {
-              console.log(`⏳ ANKI: Card ${id} needs ${2 - easyCount} more easy (${hardCount} hard)`);
-              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // Stay in session
-            }
-          } else if (hardCount >= 1 && hardCount <= 2) {
-            // 1-2 hard ratings need 1 easy to graduate
-            if (easyCount >= 1) {
-              console.log(`🎓 ANKI: Card ${id} graduated (${hardCount} hard, ${easyCount} easy) - normal schedule`);
-              nextReviewDateObj = addDays(today, 1);
-              streak = 1;
-            } else {
-              console.log(`⏳ ANKI: Card ${id} needs 1 more easy (${hardCount} hard)`);
-              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // Stay in session
-            }
-          }
-          break;
-          
-        default:
-          console.log(`⚠️ ANKI: Invalid difficulty in session mode: ${difficulty}`);
-          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
-          break;
-      }
-    } else {
-      // Normal mode - Enhanced SM2 algorithm
-      switch (difficulty) {
-        case 'easy':
-          streak++;
-          easyCount++;
-          if (streak === 1) {
-            nextReviewDateObj = addDays(today, 1);
-          } else if (streak === 2) {
-            nextReviewDateObj = addDays(today, 6);
-          } else {
-            const interval = Math.round(Math.max(1, streak * 2.5));
-            nextReviewDateObj = addDays(today, interval);
-          }
-          break;
-        case 'medium':
-          streak = Math.max(1, streak);
-          mediumCount++;
-          const mediumInterval = Math.round(Math.max(1, streak * 1.3));
-          nextReviewDateObj = addDays(today, mediumInterval);
-          break;
-        case 'hard':
-          streak = 0;
-          hardCount++;
-          nextReviewDateObj = addDays(today, 1);
-          break;
-        default:
-          nextReviewDateObj = addDays(today, 1);
-      }
+    // Check if card graduated from learning
+    if (sessionMode && updatedAnkiCard.queue === 2) {
+      console.log(`🎓 ANKI CORE: Card ${id} graduated from learning - moving to review`);
+    } else if (sessionMode && updatedAnkiCard.queue === 1) {
+      console.log(`⏳ ANKI CORE: Card ${id} staying in learning - due: ${new Date(updatedAnkiCard.due)}`);
     }
 
-    // Update the flashcard in the database
+    // Update the flashcard in the database with Anki results
     const result = await db.update(flashcards)
       .set({
-        difficulty,
-        nextReviewDate: nextReviewDateObj,
-        streak,
-        reviewCount: (currentCard.reviewCount || 0) + 1,
-        lastReviewed: today,
-        hardCount,
-        mediumCount,
-        easyCount
+        difficulty: finalDifficulty,
+        nextReviewDate: updatedFlashcard.nextReviewDate,
+        streak: updatedFlashcard.streak,
+        reviewCount: updatedFlashcard.reviewCount,
+        lastReviewed: new Date(),
+        hardCount: hardCount,
+        easyCount: easyCount,
+        mediumCount: currentCard.mediumCount || 0
       })
       .where(eq(flashcards.id, id))
       .returning();
