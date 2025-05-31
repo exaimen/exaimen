@@ -24,14 +24,6 @@ export default function Header() {
           </div>
           <div className="flex items-center space-x-2">
             <ThemeToggle />
-            
-            <button className="ml-2 flex items-center">
-              <img 
-                className="h-8 w-8 rounded-full object-cover"
-                src={currentUser?.avatarUrl || "https://api.dicebear.com/7.x/avataaars/svg?seed=anonymous"} 
-                alt="User avatar"
-              />
-            </button>
           </div>
         </div>
       </div>

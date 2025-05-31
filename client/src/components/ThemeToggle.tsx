@@ -1,4 +1,4 @@
-import { Moon, Sun, MoreVertical } from "lucide-react";
+import { Moon, Sun, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/context/ThemeContext";
 import { Link } from "wouter";
@@ -28,7 +28,7 @@ export function ThemeToggle() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="h-9 w-9">
-            <MoreVertical className="h-4 w-4" />
+            <Menu className="h-4 w-4" />
             <span className="sr-only">Menü</span>
           </Button>
         </DropdownMenuTrigger>
