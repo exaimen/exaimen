@@ -58,13 +58,11 @@ export default function FlashcardReview({
     
     console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
     
-    // TEST: Force call to handleFlashcardReview directly
-    console.log(`🔍 Testing direct call`);
     if (onDifficultySelect) {
       console.log(`🔍 Calling onDifficultySelect with card ${flashcard.id} and difficulty ${difficulty}`);
       onDifficultySelect(flashcard.id, difficulty);
     } else {
-      console.log(`🔍 onDifficultySelect is not provided!`);
+      console.log(`🔍 ERROR: onDifficultySelect is NOT PROVIDED!`);
     }
     
     setIsFlipped(false);
