@@ -129,24 +129,27 @@ export default function MyFlashcards() {
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   
-  // YENİ ALGORİTMA - ChatGPT mantığı için state
-  const [cardHistory, setCardHistory] = useState<{
-    [id: number]: { easy: number; hardTotal: number; hardRepeats: number };
+  // YENİ ALGORİTMA - Tam Uygulama
+  const [cardStates, setCardStates] = useState<{
+    [id: number]: {
+      hardCount: number;
+      mediumCount: number;
+      easyCount: number;
+      maxRepeats: number;
+      currentRepeats: number;
+    };
   }>({});
 
-  // ChatGPT ALGORİTMASI - Helper functions
-  const getMaxRepeats = (hardTotal: number): number => {
-    if (hardTotal <= 2) return 1;
-    if (hardTotal <= 5) return 2;
-    if (hardTotal <= 8) return 3;
-    return Math.floor(hardTotal / 3);
-  };
-
-  const getRequiredEasy = (hardTotal: number): number => {
-    if (hardTotal <= 2) return 1;
-    if (hardTotal <= 5) return 2;
-    if (hardTotal <= 8) return 3;
-    return Math.ceil(hardTotal / 3);
+  // Kart tekrar edilmeli mi kontrolü
+  const shouldRepeat = (cardId: number) => {
+    const state = cardStates[cardId];
+    if (!state) return false;
+    
+    if (state.easyCount >= 2) return false;
+    if ((state.hardCount + state.mediumCount) > state.currentRepeats && state.currentRepeats < state.maxRepeats) {
+      return true;
+    }
+    return false;
   };
   
 
@@ -555,58 +558,70 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-  // YENİ ALGORİTMA - ChatGPT mantığı ile handle flashcard review
+  // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 NEW ALGORITHM - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`🎯 ALGORITHM - Processing card ${cardId} with difficulty: ${difficulty}`);
     
     const card = randomFlashcards.find(c => c.id === cardId);
     if (!card) return;
 
-    const current = cardHistory[cardId] || {
-      easy: 0,
-      hardTotal: 0,
-      hardRepeats: 0,
+    // Kart durumunu al veya başlat
+    const currentState = cardStates[cardId] || {
+      hardCount: 0,
+      mediumCount: 0,
+      easyCount: 0,
+      maxRepeats: 3,
+      currentRepeats: 0
     };
-    const updated = { ...current };
 
-    if (difficulty === 'hard' || difficulty === 'medium') {
-      updated.hardTotal += 1;
-      console.log(`🔴 Card ${cardId} marked ${difficulty} - Total hard/medium: ${updated.hardTotal}`);
-
-      const maxRepeats = getMaxRepeats(updated.hardTotal);
-      const alreadyQueued = randomFlashcards.slice(currentRandomIndex + 1).some(c => c.id === card.id);
-      console.log(`📊 Card ${cardId} - Max repeats allowed: ${maxRepeats}, Current repeats: ${updated.hardRepeats}, Already queued: ${alreadyQueued}`);
-      
-      if (updated.hardRepeats < maxRepeats && !alreadyQueued) {
-        console.log(`🔄 Adding card ${cardId} to queue for repeat (${updated.hardRepeats + 1}/${maxRepeats})`);
-        setRandomFlashcards((prev) => [...prev, card]);
-        updated.hardRepeats += 1;
-      } else {
-        if (alreadyQueued) {
-          console.log(`⚠️ Card ${cardId} already in queue, not adding again`);
-        } else {
-          console.log(`⛔ Card ${cardId} reached max repeats (${maxRepeats})`);
-        }
-      }
-    } else if (difficulty === 'easy') {
-      updated.easy += 1;
-      const requiredEasy = getRequiredEasy(updated.hardTotal);
-      const alreadyQueued = randomFlashcards.slice(currentRandomIndex + 1).some(c => c.id === card.id);
-      console.log(`🟢 Card ${cardId} marked easy - Easy count: ${updated.easy}/${requiredEasy}, Already queued: ${alreadyQueued}`);
-
-      if (updated.easy < requiredEasy && !alreadyQueued) {
-        console.log(`🔄 Card ${cardId} needs more easy ratings - adding to queue`);
-        setRandomFlashcards((prev) => [...prev, card]);
-      } else if (updated.easy >= requiredEasy) {
-        console.log(`✅ Card ${cardId} completed! (${updated.easy} easy ratings, ${updated.hardTotal} hard/medium)`);
-      } else if (alreadyQueued) {
-        console.log(`⚠️ Card ${cardId} already in queue for easy confirmation`);
-      }
+    // Yanıtı işle
+    switch(difficulty) {
+      case 'hard':
+        currentState.hardCount++;
+        console.log(`🔴 Card ${cardId} hardCount: ${currentState.hardCount}`);
+        break;
+      case 'medium':
+        currentState.mediumCount++;
+        console.log(`🟡 Card ${cardId} mediumCount: ${currentState.mediumCount}`);
+        break;
+      case 'easy':
+        currentState.easyCount++;
+        console.log(`🟢 Card ${cardId} easyCount: ${currentState.easyCount}`);
+        break;
     }
 
-    // Update card history
-    setCardHistory((prev) => ({ ...prev, [cardId]: updated }));
-    console.log(`📊 Card ${cardId} history updated:`, updated);
+    // shouldRepeat kontrolü - GÜNCEL state ile
+    const updatedState = { ...currentState };
+    const shouldRepeatCard = () => {
+      if (updatedState.easyCount >= 2) return false;
+      if ((updatedState.hardCount + updatedState.mediumCount) > updatedState.currentRepeats && updatedState.currentRepeats < updatedState.maxRepeats) {
+        return true;
+      }
+      return false;
+    };
+
+    // Tekrar kararı
+    const alreadyQueued = randomFlashcards.slice(currentRandomIndex + 1).some(c => c.id === cardId);
+    
+    if (shouldRepeatCard() && !alreadyQueued) {
+      updatedState.currentRepeats++;
+      console.log(`🔄 Adding card ${cardId} to queue (repeat ${updatedState.currentRepeats}/${updatedState.maxRepeats})`);
+      setRandomFlashcards(prev => [...prev, card]);
+    } else if (updatedState.easyCount >= 2) {
+      console.log(`✅ Card ${cardId} completed! (${updatedState.easyCount} easy answers)`);
+    } else if (alreadyQueued) {
+      console.log(`⚠️ Card ${cardId} already in queue`);
+    } else {
+      console.log(`⛔ Card ${cardId} no more repeats needed`);
+    }
+
+    // Kart durumunu güncelle
+    setCardStates(prev => ({
+      ...prev,
+      [cardId]: updatedState
+    }));
+
+    console.log(`📊 Card ${cardId} state:`, updatedState);
   };
 
 
@@ -889,8 +904,8 @@ export default function MyFlashcards() {
     // Take the first 20 cards that need review the most
     const cardsToStudy = sortedCards.slice(0, 20);
     
-    // YENİ: ChatGPT algoritması için sıfırla
-    setCardHistory({});
+    // YENİ ALGORİTMA: Kart durumlarını sıfırla
+    setCardStates({});
     setHardCardsInSession([]);
     hardCardsRef.current = [];
     setCardDifficultyHistory({});

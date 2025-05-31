@@ -1,0 +1,112 @@
+🎯 Hedeflerimiz
+Sıralı Kart Sunumu: Kartlar belirli bir sırayla sunulmalı ve bu sıra, kullanıcı yanıtlarına göre dinamik olarak güncellenmeli.
+
+Zor ve Orta Yanıtlar İçin Tekrar: Bir karta "Zor" veya "Orta" yanıtı verildiğinde, bu kart belirli bir sayıda tekrar edilmeli.
+
+Kolay Yanıtlar İçin Sınırlı Tekrar: Bir karta "Kolay" yanıtı verildiğinde, bu kart en fazla iki kez tekrar edilmeli.
+
+Dinamik Tekrar Sayısı: Kartın aldığı "Zor" ve "Orta" yanıt sayısına göre tekrar sayısı dinamik olarak belirlenmeli.
+
+Kullanıcı Davranışına Uyum: Algoritma, kullanıcı yanıtlarına göre esnek olmalı ve öğrenme sürecini optimize etmeli.
+
+🧠 Önerilen Algoritma Yapısı
+1. Kart Durumu Takibi
+Her kart için aşağıdaki bilgileri takip edeceğiz:
+
+id: Kartın benzersiz kimliği
+
+hardCount: "Zor" yanıt sayısı
+
+mediumCount: "Orta" yanıt sayısı
+
+easyCount: "Kolay" yanıt sayısı
+
+maxRepeats: Maksimum tekrar sayısı
+
+currentRepeats: Şu ana kadar yapılan tekrar sayısı
+GitHub
++2
+GitHub
++2
+Vikipedi
++2
+GitHub
++5
+Vikipedi
++5
+GitHub
++5
+
+2. Yanıt İşleme
+Her kullanıcı yanıtında:
+
+Zor veya Orta: hardCount veya mediumCount artırılır.
+
+Kolay: easyCount artırılır.
+
+3. Tekrar Kararı
+Kartın tekrar edilip edilmeyeceği aşağıdaki kurallara göre belirlenir:
+
+hardCount + mediumCount toplamı, belirli bir eşiği aşmamışsa ve currentRepeats < maxRepeats ise, kart tekrar edilir.
+
+easyCount ≥ 2 ise, kart tekrar edilmez.
+
+4. Sıra Yönetimi
+Tekrar edilmesi gereken kartlar, mevcut sıranın sonuna eklenir. Bu, kartların sıralı bir şekilde sunulmasını sağlar.
+
+🔄 Örnek Uygulama
+Aşağıda, bu algoritmayı temel alan basit bir JavaScript örneği bulunmaktadır:
+
+javascript
+Kopyala
+Düzenle
+class Flashcard {
+  constructor(id) {
+    this.id = id;
+    this.hardCount = 0;
+    this.mediumCount = 0;
+    this.easyCount = 0;
+    this.maxRepeats = 3;
+    this.currentRepeats = 0;
+  }
+
+  shouldRepeat() {
+    if (this.easyCount >= 2) return false;
+    if ((this.hardCount + this.mediumCount) > this.currentRepeats && this.currentRepeats < this.maxRepeats) {
+      return true;
+    }
+    return false;
+  }
+}
+
+function processAnswer(card, answer) {
+  switch(answer) {
+    case 'hard':
+      card.hardCount++;
+      break;
+    case 'medium':
+      card.mediumCount++;
+      break;
+    case 'easy':
+      card.easyCount++;
+      break;
+  }
+
+  if (card.shouldRepeat()) {
+    card.currentRepeats++;
+    // Kartı sıranın sonuna ekle
+    queue.push(card);
+  }
+}
+
+// Örnek kullanım
+let queue = [new Flashcard(1), new Flashcard(2), new Flashcard(3)];
+
+while (queue.length > 0) {
+  let currentCard = queue.shift();
+  // Kullanıcıdan yanıt al (örneğin, 'hard', 'medium', 'easy')
+  let userAnswer = getUserAnswer(currentCard);
+  processAnswer(currentCard, userAnswer);
+}
+📌 Sonuç
+Bu algoritma, senin belirttiğin kuralları ve FSRS4Anki gibi modern tekrar sistemlerinin prensiplerini birleştirerek, özelleştirilmiş ve etkili bir öğrenme deneyimi sunmayı hedefliyor. Eğer istersen, bu algoritmayı React veya başka bir platformda tam entegre bir şekilde uygulamak için daha fazla yardımcı olabilirim.
