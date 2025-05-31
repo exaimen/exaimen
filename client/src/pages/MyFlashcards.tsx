@@ -172,7 +172,7 @@ export default function MyFlashcards() {
   console.log("API isteği parametreleri:", requestParams);
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false&due=true`],
     enabled: !!currentUser,
     // Use normal fetch behavior, no polling
     refetchOnWindowFocus: true,
@@ -1135,44 +1135,7 @@ export default function MyFlashcards() {
             </div>
           </div>
           
-          {/* İstatistikler - Ana sayfa üstünde */}
-          {parentTopicStack.length === 0 && (
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold dark:text-white">İstatistikler</h3>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => window.location.href = '/statistics'}
-                  className="text-sm"
-                >
-                  <i className="ri-bar-chart-line mr-2"></i>
-                  Detaylı İstatistikler
-                </Button>
-              </div>
-              
-              <div className="grid grid-cols-3 gap-4 mb-4">
-                <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg text-center">
-                  <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-                    {difficultyStats?.easy || 0}
-                  </div>
-                  <div className="text-sm text-green-600 dark:text-green-400">Kolay</div>
-                </div>
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg text-center">
-                  <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                    {difficultyStats?.medium || 0}
-                  </div>
-                  <div className="text-sm text-yellow-600 dark:text-yellow-400">Orta</div>
-                </div>
-                <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg text-center">
-                  <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-                    {difficultyStats?.hard || 0}
-                  </div>
-                  <div className="text-sm text-red-600 dark:text-red-400">Zor</div>
-                </div>
-              </div>
-            </div>
-          )}
+
 
           {/* Ana konular & Alt konular - Ana sayfa */}
           {parentTopicStack.length === 0 ? (
@@ -1209,6 +1172,10 @@ export default function MyFlashcards() {
                             sideOffset={5}
                             onCloseAutoFocus={(e) => e.preventDefault()}
                           >
+                            <DropdownMenuItem onClick={() => window.location.href = '/statistics'}>
+                              <i className="ri-bar-chart-line mr-2"></i>
+                              İstatistikler
+                            </DropdownMenuItem>
                             <DropdownMenuItem 
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1292,18 +1259,41 @@ export default function MyFlashcards() {
                     <div 
                       className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1"
                     >
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-gray-500 hover:text-blue-500"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleShareTopic(topic);
-                        }}
-                        title="Konuyu Paylaş"
-                      >
-                        <i className="ri-share-line"></i>
-                      </Button>
+                      {/* Üç nokta menü */}
+                      <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                            onClick={(e) => e.stopPropagation()}
+                            title="Daha fazla seçenek"
+                          >
+                            <i className="ri-more-2-line"></i>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent 
+                          align="end" 
+                          side="bottom"
+                          sideOffset={5}
+                          onCloseAutoFocus={(e) => e.preventDefault()}
+                        >
+                          <DropdownMenuItem onClick={() => window.location.href = '/statistics'}>
+                            <i className="ri-bar-chart-line mr-2"></i>
+                            İstatistikler
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShareTopic(topic);
+                            }}
+                          >
+                            <i className="ri-share-line mr-2"></i>
+                            Konuyu Paylaş
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      
                       <Button
                         variant="ghost"
                         size="icon"
