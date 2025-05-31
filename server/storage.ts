@@ -580,69 +580,54 @@ export class DatabaseStorage implements IStorage {
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
     
-    // Import Anki core
+    // PURE ANKI IMPLEMENTATION - No custom logic
     const { AnkiScheduler, toAnkiCard, fromAnkiCard } = await import('./anki-core.js');
     
-    console.log(`🎯 ANKI: Card ${id} review: ${difficulty}, sessionMode: ${sessionMode}`);
-    
-    // Convert flashcard to Anki format - preserve existing state
+    // Convert to pure Anki format
     const ankiCard = toAnkiCard(currentCard);
     
-    // Map difficulty to Anki ease values
-    let ease: number;
-    switch (difficulty) {
-      case 'hard':
-        ease = 1; // Again button
-        break;
-      case 'medium':
-        ease = 2; // Hard button  
-        break;
-      case 'easy':
-        ease = 3; // Good button
-        break;
-      default:
-        ease = 3;
+    // Set to new learning state if session mode
+    if (sessionMode && ankiCard.queue !== 1) {
+      ankiCard.queue = 1;
+      ankiCard.type = 1;
+      ankiCard.left = 2;
+      ankiCard.due = Date.now() + (1 * 60 * 1000); // 1 minute
     }
     
-    // Use pure Anki scheduler
+    // Map to Anki ease
+    const ease = difficulty === 'hard' ? 1 : difficulty === 'medium' ? 2 : 3;
+    
+    // Use ONLY Anki scheduler
     const scheduler = new AnkiScheduler();
-    const updatedAnkiCard = scheduler.answerCard(ankiCard, ease);
+    const ankiResult = scheduler.answerCard(ankiCard, ease);
     
-    console.log(`🎯 ANKI: Card ${id} -> queue=${updatedAnkiCard.queue}, type=${updatedAnkiCard.type}, due=${updatedAnkiCard.due}`);
+    console.log(`ANKI: Card ${id} queue=${ankiResult.queue}, type=${ankiResult.type}, due=${ankiResult.due}`);
     
-    // Convert back to our format
-    const updatedFlashcard = fromAnkiCard(updatedAnkiCard, currentCard);
+    // Convert back
+    const updated = fromAnkiCard(ankiResult, currentCard);
     
-    // Statistics tracking only
+    // Track stats
     let hardCount = currentCard.hardCount || 0;
     let easyCount = currentCard.easyCount || 0;
+    if (difficulty === 'hard') hardCount++;
+    if (difficulty === 'easy') easyCount++;
     
-    if (difficulty === 'hard') {
-      hardCount++;
-    } else if (difficulty === 'easy') {
-      easyCount++;
-    }
+    // Anki graduation check
+    const isGraduated = sessionMode && ankiResult.queue === 2;
     
-    // Pure Anki graduation logic
-    let isGraduated = false;
-    if (sessionMode) {
-      // Anki graduation: queue=2 means review (graduated from learning)
-      isGraduated = (updatedAnkiCard.queue === 2);
-      
-      if (isGraduated) {
-        console.log(`🎓 ANKI: Card ${id} GRADUATED to review queue`);
-      } else {
-        console.log(`⏳ ANKI: Card ${id} continues learning, due: ${new Date(updatedAnkiCard.due)}`);
-      }
+    if (isGraduated) {
+      console.log(`ANKI GRADUATED: Card ${id}`);
+    } else {
+      console.log(`ANKI LEARNING: Card ${id} due ${new Date(ankiResult.due)}`);
     }
 
-    // Update the flashcard in the database with Anki results
-    const result = await db.update(flashcards)
+    // Update database with Anki results
+    const dbResult = await db.update(flashcards)
       .set({
         difficulty: difficulty,
-        nextReviewDate: updatedFlashcard.nextReviewDate,
-        streak: updatedFlashcard.streak,
-        reviewCount: updatedFlashcard.reviewCount,
+        nextReviewDate: updated.nextReviewDate,
+        streak: updated.streak,
+        reviewCount: updated.reviewCount,
         lastReviewed: new Date(),
         hardCount: hardCount,
         easyCount: easyCount,
@@ -651,7 +636,7 @@ export class DatabaseStorage implements IStorage {
       .where(eq(flashcards.id, id))
       .returning();
 
-    const updatedCard = result.length > 0 ? result[0] : undefined;
+    const updatedCard = dbResult.length > 0 ? dbResult[0] : undefined;
     
     // Return card with graduation status for WebSocket broadcast
     if (updatedCard) {
