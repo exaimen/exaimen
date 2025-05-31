@@ -25,6 +25,35 @@ export default function Header() {
           <div className="flex items-center space-x-2">
             <ThemeToggle />
             
+            {/* Hamburger menü (ortadaki) */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-gray-500 hover:text-primary">
+                  <MoreVertical className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link href="/todos" className="flex items-center cursor-pointer">
+                    <i className="ri-todo-line mr-2"></i>
+                    To-Do List
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/profile" className="flex items-center cursor-pointer">
+                    <i className="ri-user-line mr-2"></i>
+                    Profil
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/settings/profile" className="flex items-center cursor-pointer">
+                    <i className="ri-settings-line mr-2"></i>
+                    Ayarlar
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
             <button className="ml-2 flex items-center">
               <img 
                 className="h-8 w-8 rounded-full object-cover"
