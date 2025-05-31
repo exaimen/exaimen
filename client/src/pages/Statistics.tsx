@@ -26,6 +26,40 @@ export default function Statistics() {
     }
   }, [lastMessage, refetchStats]);
 
+  // Helper function to get total cards including child topics
+  const getTotalCardsWithChildren = (topicId: number): number => {
+    const topic = topics.find(t => t.id === topicId);
+    if (!topic) return 0;
+    
+    // Direct cards in this topic
+    let totalCards = topic.totalCardCount || 0;
+    
+    // Add cards from child topics recursively
+    const childTopics = topics.filter(t => t.parentId === topicId);
+    for (const child of childTopics) {
+      totalCards += getTotalCardsWithChildren(child.id);
+    }
+    
+    return totalCards;
+  };
+
+  // Helper function to get today's cards including child topics
+  const getTodayCardsWithChildren = (topicId: number): number => {
+    const topic = topics.find(t => t.id === topicId);
+    if (!topic) return 0;
+    
+    // Direct cards in this topic
+    let todayCards = topic.todayCardCount || 0;
+    
+    // Add cards from child topics recursively
+    const childTopics = topics.filter(t => t.parentId === topicId);
+    for (const child of childTopics) {
+      todayCards += getTodayCardsWithChildren(child.id);
+    }
+    
+    return todayCards;
+  };
+
   // Calculate total cards from topics
   const totalCards = topics.reduce((sum, topic) => sum + (topic.totalCardCount || 0), 0);
   const todayCards = topics.reduce((sum, topic) => sum + (topic.todayCardCount || 0), 0);
@@ -147,11 +181,25 @@ export default function Statistics() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                       <div className="bg-white p-2 rounded border">
                         <div className="font-medium text-gray-700">Toplam Kart</div>
-                        <div className="text-xl font-bold text-gray-900">{topic.totalCardCount || 0}</div>
+                        <div className="text-xl font-bold text-gray-900">
+                          {topic.parentId === null ? getTotalCardsWithChildren(topic.id) : (topic.totalCardCount || 0)}
+                        </div>
+                        {topic.parentId === null && getTotalCardsWithChildren(topic.id) !== (topic.totalCardCount || 0) && (
+                          <div className="text-xs text-gray-500">
+                            (Alt konularla birlikte)
+                          </div>
+                        )}
                       </div>
                       <div className="bg-white p-2 rounded border">
                         <div className="font-medium text-blue-700">Bugün Çalışılacak</div>
-                        <div className="text-xl font-bold text-blue-600">{topic.todayCardCount || 0}</div>
+                        <div className="text-xl font-bold text-blue-600">
+                          {topic.parentId === null ? getTodayCardsWithChildren(topic.id) : (topic.todayCardCount || 0)}
+                        </div>
+                        {topic.parentId === null && getTodayCardsWithChildren(topic.id) !== (topic.todayCardCount || 0) && (
+                          <div className="text-xs text-blue-500">
+                            (Alt konularla birlikte)
+                          </div>
+                        )}
                       </div>
                       <div className="bg-white p-2 rounded border">
                         <div className="font-medium text-green-700">Alt Konular</div>
