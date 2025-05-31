@@ -597,7 +597,14 @@ export class DatabaseStorage implements IStorage {
     
     // Use GitHub Anki scheduler
     const scheduler = new AnkiScheduler();
-    const result = scheduler.answerCard(ankiCard, ease);
+    let result = scheduler.answerCard(ankiCard, ease);
+    
+    // Session mode: Force graduation on EASY
+    if (sessionMode && difficulty === 'easy') {
+      result.queue = 2; // Force graduation
+      result.type = 2;
+      result.due = Date.now() + 86400000; // 1 day
+    }
     
     console.log(`GITHUB_ANKI: Card ${id} queue=${result.queue}, type=${result.type}, due=${result.due}`);
     
