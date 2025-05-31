@@ -58,13 +58,16 @@ export default function FlashcardReview({
     
     console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
     
-    // HEMEN karta geç - hiç beklemeden
+    // Call algorithm first
     if (onDifficultySelect) {
       onDifficultySelect(flashcard.id, difficulty);
     }
     
     setIsFlipped(false);
-    onNextCard();
+    // Don't immediately call onNextCard() - let algorithm handle it
+    setTimeout(() => {
+      onNextCard();
+    }, 100);
     
     // API isteğini arka planda gönder
     apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
