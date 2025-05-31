@@ -667,6 +667,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (dueOnly) {
         flashcards = await storage.getFlashcardsDueForReview(userId);
+        // Eğer topicId belirtilmişse, sadece o konuya ait kartları filtrele
+        if (topicId && !isNaN(topicId)) {
+          flashcards = flashcards.filter(card => card.topicId === topicId);
+        }
       } else if (publicOnly) {
         flashcards = await storage.getPublicFlashcards();
       } else if (topicId) {
@@ -1032,15 +1036,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Zorluk istatistikleri için endpoint
+  // Zorluk istatistikleri için endpoint - konu bazlı
   app.get("/api/stats/difficulty", async (req: Request, res: Response) => {
     try {
       const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
+      const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : null;
+      
       if (isNaN(userId)) {
         return res.status(400).json({ message: "Invalid user ID" });
       }
       
-      const stats = await storage.getDifficultyStats(userId);
+      let stats;
+      if (topicId && !isNaN(topicId)) {
+        // Belirli konu için istatistik
+        const dueCards = await storage.getFlashcardsDueForReview(userId);
+        const topicCards = dueCards.filter(card => card.topicId === topicId);
+        
+        stats = {
+          easy: topicCards.filter(c => c.difficulty === 'easy' || c.difficulty === 'new').length,
+          medium: topicCards.filter(c => c.difficulty === 'medium').length,
+          hard: topicCards.filter(c => c.difficulty === 'hard').length
+        };
+      } else {
+        // Genel istatistik
+        stats = await storage.getDifficultyStats(userId);
+      }
       
       // Cache kontrolü - gerçek zamanlı için no-cache
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
