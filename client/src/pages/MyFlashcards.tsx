@@ -513,9 +513,9 @@ export default function MyFlashcards() {
       // Server logs show: "queue=1" = learning, "queue=2" = graduated
       // Instead of guessing from dates, wait for explicit graduation signal
       
-      console.log(`📊 ANKI: Card ${flashcard.id} - checking graduation status`);
+      console.log(`📊 ANKI: Card ${flashcard.id} - graduation status: ${(flashcard as any).isGraduated}`);
       
-      // Check if server explicitly marked card as graduated
+      // Use server's Anki graduation decision
       const shouldRemoveFromSession = (flashcard as any).isGraduated === true;
       
       if (shouldRemoveFromSession) {
