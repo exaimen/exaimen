@@ -513,7 +513,8 @@ export default function MyFlashcards() {
       const nextReviewDate = new Date(flashcard.nextReviewDate);
       const now = new Date();
       
-      // If nextReviewDate is more than 1 hour in future, card is completed
+      // If nextReviewDate is more than 1 hour in future, card is completed for session
+      // Server sets 2-4 days for completed cards vs 2 minutes for session cards
       if (nextReviewDate.getTime() - now.getTime() > 3600000) {
         console.log(`✅ Card ${flashcard.id} completed by server algorithm - removing from session`);
         
