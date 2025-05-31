@@ -542,6 +542,7 @@ export default function MyFlashcards() {
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
     console.log(`🎯 SIRALAMA FIX - Card: ${cardId}, Difficulty: ${difficulty}`);
     console.log(`🔍 DEBUG: Function called successfully with card ${cardId}`);
+    console.log(`🔍 TIMESTAMP: ${new Date().toISOString()}`);
     
     // Calculate current history with the new difficulty added
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
@@ -908,11 +909,15 @@ export default function MyFlashcards() {
   
   // Start study with a specific topic
   const startStudyWithTopic = (topic: Topic) => {
+    console.log(`🚀 BAŞLATIYOR: ${topic.name} konusundan çalışma başlatılıyor`);
+    
     // Get flashcards for this topic ONLY (to match the UI filtering approach)
     const topicFlashcards = flashcards.filter(card => {
       // Only include cards from the exact topic (not from child topics)
       return card.topicId === topic.id;
     });
+    
+    console.log(`🚀 KART SAYISI: ${topicFlashcards.length} kart bulundu`);
     
     if (topicFlashcards.length === 0) {
       alert("Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
@@ -929,12 +934,17 @@ export default function MyFlashcards() {
     // Take the first 20 cards that need review the most
     const cardsToStudy = sortedCards.slice(0, 20);
     
+    console.log(`🚀 ÇALIŞMA KARTLARI: ${cardsToStudy.length} kart seçildi`);
+    console.log(`🚀 İLK KART: ${cardsToStudy[0]?.id} - ${cardsToStudy[0]?.question}`);
+    
     setRandomFlashcards(cardsToStudy);
     setCurrentRandomIndex(0);
     setIsRandomStudyActive(true);
     
     // Oturum başlarken bekletme listesini temizle
     setCardsNeedingConfirmation([]);
+    
+    console.log(`🚀 OTURUM BAŞLATILDI: isRandomStudyActive=true`);
   };
   
   // Helper function to get all child topic IDs recursively
