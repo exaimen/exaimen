@@ -1293,30 +1293,78 @@ export default function MyFlashcards() {
                         </div>
                       </div>
                       
-                      {/* Çalış butonu - konu kutusunun dışında altında */}
-                      <Button 
-                        size="sm"
-                        variant="outline"
-                        className="mt-1 w-full px-4 py-2 text-sm h-8 justify-center border"
-                        style={{
-                          backgroundColor: `${topic.color}20`,
-                          borderColor: `${topic.color}40`,
-                          color: topic.color,
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartStudyForTopic(topic);
-                        }}
-                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = `${topic.color}30`;
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.backgroundColor = `${topic.color}20`;
-                        }}
-                      >
-                        Bu Konudan Çalış
-                      </Button>
+                      {/* Butonlar */}
+                      <div className="flex gap-2 mt-1">
+                        <Button 
+                          size="sm"
+                          variant="outline"
+                          className="flex-1 px-4 py-2 text-sm h-8 justify-center border"
+                          style={{
+                            backgroundColor: `${topic.color}20`,
+                            borderColor: `${topic.color}40`,
+                            color: topic.color,
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleStartStudyForTopic(topic);
+                          }}
+                          disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = `${topic.color}30`;
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = `${topic.color}20`;
+                          }}
+                        >
+                          Bu Konudan Çalış
+                        </Button>
+                        
+                        {/* 3 nokta menüsü */}
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="h-8 w-8 p-0"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <i className="ri-more-2-line text-sm"></i>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent 
+                            align="end"
+                            side="bottom"
+                            sideOffset={5}
+                            onCloseAutoFocus={(e) => e.preventDefault()}
+                          >
+                            <DropdownMenuItem asChild>
+                              <Link to="/statistics" className="flex items-center w-full">
+                                <i className="ri-bar-chart-line mr-2"></i>
+                                İstatistikler
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShareTopic(topic);
+                              }}
+                            >
+                              <i className="ri-share-line mr-2"></i>
+                              Paylaş
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteTopic(topic);
+                              }}
+                              className="text-red-600"
+                            >
+                              <i className="ri-delete-bin-line mr-2"></i>
+                              Sil
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
                     </div>
                 ))}
               </div>
