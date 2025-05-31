@@ -1337,9 +1337,11 @@ export default function MyFlashcards() {
                           sideOffset={5}
                           onCloseAutoFocus={(e) => e.preventDefault()}
                         >
-                          <DropdownMenuItem onClick={() => window.location.href = '/statistics'}>
-                            <i className="ri-bar-chart-line mr-2"></i>
-                            İstatistikler
+                          <DropdownMenuItem>
+                            <Link href="/statistics" className="flex items-center w-full">
+                              <i className="ri-bar-chart-line mr-2"></i>
+                              İstatistikler
+                            </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem 
                             onClick={(e) => {
