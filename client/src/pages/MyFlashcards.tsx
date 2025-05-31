@@ -574,25 +574,33 @@ export default function MyFlashcards() {
       console.log(`🔴 Card ${cardId} marked ${difficulty} - Total hard/medium: ${updated.hardTotal}`);
 
       const maxRepeats = getMaxRepeats(updated.hardTotal);
-      console.log(`📊 Card ${cardId} - Max repeats allowed: ${maxRepeats}, Current repeats: ${updated.hardRepeats}`);
+      const alreadyQueued = randomFlashcards.slice(currentRandomIndex + 1).some(c => c.id === card.id);
+      console.log(`📊 Card ${cardId} - Max repeats allowed: ${maxRepeats}, Current repeats: ${updated.hardRepeats}, Already queued: ${alreadyQueued}`);
       
-      if (updated.hardRepeats < maxRepeats) {
+      if (updated.hardRepeats < maxRepeats && !alreadyQueued) {
         console.log(`🔄 Adding card ${cardId} to queue for repeat (${updated.hardRepeats + 1}/${maxRepeats})`);
         setRandomFlashcards((prev) => [...prev, card]);
         updated.hardRepeats += 1;
       } else {
-        console.log(`⛔ Card ${cardId} reached max repeats (${maxRepeats})`);
+        if (alreadyQueued) {
+          console.log(`⚠️ Card ${cardId} already in queue, not adding again`);
+        } else {
+          console.log(`⛔ Card ${cardId} reached max repeats (${maxRepeats})`);
+        }
       }
     } else if (difficulty === 'easy') {
       updated.easy += 1;
       const requiredEasy = getRequiredEasy(updated.hardTotal);
-      console.log(`🟢 Card ${cardId} marked easy - Easy count: ${updated.easy}/${requiredEasy}`);
+      const alreadyQueued = randomFlashcards.slice(currentRandomIndex + 1).some(c => c.id === card.id);
+      console.log(`🟢 Card ${cardId} marked easy - Easy count: ${updated.easy}/${requiredEasy}, Already queued: ${alreadyQueued}`);
 
-      if (updated.easy < requiredEasy) {
+      if (updated.easy < requiredEasy && !alreadyQueued) {
         console.log(`🔄 Card ${cardId} needs more easy ratings - adding to queue`);
         setRandomFlashcards((prev) => [...prev, card]);
-      } else {
+      } else if (updated.easy >= requiredEasy) {
         console.log(`✅ Card ${cardId} completed! (${updated.easy} easy ratings, ${updated.hardTotal} hard/medium)`);
+      } else if (alreadyQueued) {
+        console.log(`⚠️ Card ${cardId} already in queue for easy confirmation`);
       }
     }
 
