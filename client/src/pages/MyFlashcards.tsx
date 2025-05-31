@@ -541,6 +541,7 @@ export default function MyFlashcards() {
   // SIRALAMA DÜZELTMESİ - Handle flashcard review
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
     console.log(`🎯 SIRALAMA FIX - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`🔍 DEBUG: Function called successfully with card ${cardId}`);
     
     // Calculate current history with the new difficulty added
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
