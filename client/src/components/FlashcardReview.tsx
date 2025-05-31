@@ -207,7 +207,7 @@ export default function FlashcardReview({
             <div className="flex-shrink-0 p-6 text-center w-full">
               <Button 
                 onClick={() => setIsFlipped(true)}
-                className={`w-full text-lg py-6 font-medium ${
+                className={`w-full text-lg py-4 font-medium ${
                   theme === 'dark' 
                     ? 'bg-white text-black hover:bg-gray-200' 
                     : 'bg-black text-white hover:bg-gray-800'
