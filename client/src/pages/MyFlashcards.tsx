@@ -751,11 +751,9 @@ export default function MyFlashcards() {
     }
   };
   
-  // ESKİ SİSTEM GERİ GETİRİLDİ - Next card logic  
+  // YENİ ALGORİTMA - ChatGPT mantığı ile next card logic
   const handleNextRandomCard = () => {
-    console.log(`🔍 handleNextRandomCard - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
-    console.log(`🔍 hardCardsInSession: ${hardCardsInSession.map(c => c.id).join(', ')}`);
-    console.log(`🔍 hardCardsRef.current: ${hardCardsRef.current.map(c => c.id).join(', ')}`);
+    console.log(`🔍 NEW ALGORITHM Next Card - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
     
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
@@ -763,28 +761,9 @@ export default function MyFlashcards() {
     
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
+      console.log(`➡️ Next card: ${currentRandomIndex + 1}`);
     } else {
-      // Session ended - check if there are hard cards to repeat
-      const currentHardCards = hardCardsRef.current;
-      const stateHardCards = hardCardsInSession;
-      
-      console.log(`🔍 Oturum sonu kontrol:`);
-      console.log(`🔍 - Ref kartları: ${currentHardCards.map(c => c.id).join(', ')}`);
-      console.log(`🔍 - State kartları: ${stateHardCards.map(c => c.id).join(', ')}`);
-      
-      // Her iki listeyi de birleştir
-      const allHardCardIds = Array.from(new Set([...currentHardCards.map(c => c.id), ...stateHardCards.map(c => c.id)]));
-      const allHardCards = [...currentHardCards, ...stateHardCards.filter(c => !currentHardCards.find(hc => hc.id === c.id))];
-      
-      // Zor kartlar varsa onları ekle ve devam et
-      if (allHardCards.length > 0) {
-        console.log(`🔄 ${allHardCards.length} ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
-        setRandomFlashcards(prev => [...prev, ...allHardCards]);
-        setCurrentRandomIndex(currentRandomIndex + 1);
-        return;
-      }
-      
-      console.log(`✅ Oturum tamamlandı - Hiç zor kart yok`);
+      console.log(`✅ Tüm kartlar tamamlandı! Oturum sonu.`);
       setIsRandomStudyActive(false);
     }
   };
