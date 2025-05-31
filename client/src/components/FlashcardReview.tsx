@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
 import ReactMarkdown from 'react-markdown';
-// import { useTheme } from "next-themes";
+import { useTheme } from "next-themes";
 import { X, Info } from "lucide-react";
 
 // Difficulty types for flashcard reviews
@@ -37,8 +37,7 @@ export default function FlashcardReview({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
-  // Use dark theme by default for the session mode
-  const theme = 'dark';
+  const { theme } = useTheme();
   
   // Oturum modu için konsola debug çıktısı
   useEffect(() => {
