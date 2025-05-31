@@ -574,34 +574,44 @@ export default function MyFlashcards() {
       currentRepeats: 0
     };
 
-    // Yanıtı işle
+    // Yanıtı işle ve güncel durumu hazırla
+    const updatedState = { ...currentState };
+    
     switch(difficulty) {
       case 'hard':
-        currentState.hardCount++;
-        console.log(`🔴 Card ${cardId} hardCount: ${currentState.hardCount}`);
+        updatedState.hardCount++;
+        console.log(`🔴 Card ${cardId} hardCount: ${updatedState.hardCount}`);
         break;
       case 'medium':
-        currentState.mediumCount++;
-        console.log(`🟡 Card ${cardId} mediumCount: ${currentState.mediumCount}`);
+        updatedState.mediumCount++;
+        console.log(`🟡 Card ${cardId} mediumCount: ${updatedState.mediumCount}`);
         break;
       case 'easy':
-        currentState.easyCount++;
-        console.log(`🟢 Card ${cardId} easyCount: ${currentState.easyCount}`);
+        updatedState.easyCount++;
+        console.log(`🟢 Card ${cardId} easyCount: ${updatedState.easyCount}`);
         break;
     }
 
     // shouldRepeat kontrolü - GÜNCEL state ile
-    const updatedState = { ...currentState };
     const shouldRepeatCard = () => {
-      if (updatedState.easyCount >= 2) return false;
-      if ((updatedState.hardCount + updatedState.mediumCount) > updatedState.currentRepeats && updatedState.currentRepeats < updatedState.maxRepeats) {
+      if (updatedState.easyCount >= 2) {
+        console.log(`📝 Card ${cardId} has ${updatedState.easyCount} easy answers - no more repeats needed`);
+        return false;
+      }
+      const hardMediumTotal = updatedState.hardCount + updatedState.mediumCount;
+      console.log(`📝 Card ${cardId} - hardMedium: ${hardMediumTotal}, currentRepeats: ${updatedState.currentRepeats}, maxRepeats: ${updatedState.maxRepeats}`);
+      
+      if (hardMediumTotal > updatedState.currentRepeats && updatedState.currentRepeats < updatedState.maxRepeats) {
+        console.log(`📝 Card ${cardId} should repeat: YES`);
         return true;
       }
+      console.log(`📝 Card ${cardId} should repeat: NO`);
       return false;
     };
 
     // Tekrar kararı
     const alreadyQueued = randomFlashcards.slice(currentRandomIndex + 1).some(c => c.id === cardId);
+    console.log(`📝 Card ${cardId} already in queue: ${alreadyQueued}`);
     
     if (shouldRepeatCard() && !alreadyQueued) {
       updatedState.currentRepeats++;
