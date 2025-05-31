@@ -1354,7 +1354,7 @@ export default function MyFlashcards() {
                           onCloseAutoFocus={(e) => e.preventDefault()}
                         >
                           <DropdownMenuItem asChild>
-                            <Link to="/statistics" className="flex items-center w-full">
+                            <Link to={`/statistics?topic=${topic.id}`} className="flex items-center w-full">
                               <i className="ri-bar-chart-line mr-2"></i>
                               İstatistikler
                             </Link>
@@ -1633,7 +1633,7 @@ export default function MyFlashcards() {
                     <i className="ri-shuffle-line mr-2"></i> Rastgele Çalış
                   </ContextMenuItem>
                   <ContextMenuItem asChild>
-                    <Link to="/statistics" className="flex items-center w-full">
+                    <Link to={`/statistics?topic=${topic.id}`} className="flex items-center w-full">
                       <i className="ri-bar-chart-line mr-2"></i>
                       İstatistikler
                     </Link>

@@ -5,10 +5,17 @@ import { BackToTopicsButton } from "@/components/HomeButton";
 import { useAppContext } from "@/context/AppContext";
 import { useWebSocket } from "@/context/WebSocketContext";
 import { useEffect } from "react";
+import { useSearch } from "wouter";
 
 export default function Statistics() {
   const { currentUser, topics } = useAppContext();
   const { lastMessage } = useWebSocket();
+  const search = useSearch();
+  
+  // Parse URL parameters to get selected topic
+  const urlParams = new URLSearchParams(search);
+  const selectedTopicId = urlParams.get('topic') ? parseInt(urlParams.get('topic')!) : null;
+  const selectedTopic = selectedTopicId ? topics.find(t => t.id === selectedTopicId) : null;
 
   // Fetch difficulty statistics
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
@@ -67,7 +74,18 @@ export default function Statistics() {
   return (
     <div className="container mx-auto p-4 max-w-4xl">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">İstatistikler</h1>
+        <div>
+          <h1 className="text-2xl font-bold">İstatistikler</h1>
+          {selectedTopic && (
+            <p className="text-sm text-gray-500 mt-1">
+              <span 
+                className="inline-block w-3 h-3 rounded-sm mr-2" 
+                style={{ backgroundColor: selectedTopic.color }}
+              ></span>
+              {selectedTopic.name} konusu için detaylı istatistikler
+            </p>
+          )}
+        </div>
         <BackToTopicsButton />
       </div>
 
@@ -145,14 +163,16 @@ export default function Statistics() {
           </CardContent>
         </Card>
 
-        {/* All Topics with Detailed Statistics */}
+        {/* Topic-specific or All Topics Statistics */}
         <Card className="md:col-span-2 lg:col-span-3">
           <CardHeader>
-            <CardTitle className="text-lg">Tüm Konular - Detaylı İstatistikler</CardTitle>
+            <CardTitle className="text-lg">
+              {selectedTopic ? `${selectedTopic.name} - Detaylı İstatistikler` : 'Tüm Konular - Detaylı İstatistikler'}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {topics
+              {(selectedTopic ? [selectedTopic] : topics)
                 .sort((a, b) => (b.todayCardCount || 0) - (a.todayCardCount || 0))
                 .map(topic => (
                   <div key={topic.id} className="p-4 bg-gray-50 rounded-lg border">
