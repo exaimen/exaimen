@@ -35,7 +35,7 @@ export function ThemeToggle() {
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
             <Link href="/todos" className="flex items-center cursor-pointer">
-              Yapılacaklar
+              To-Do List
             </Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
