@@ -538,33 +538,11 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-  // YENİ OTURUM MODU - Basit ve çalışan sistem
+  // OTURUM MODU - Algoritma burada kodlanacak
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 YENİ OTURUM - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`🎯 OTURUM MODU - Card: ${cardId}, Difficulty: ${difficulty}`);
     
-    const card = randomFlashcards.find(c => c.id === cardId);
-    if (!card) return;
-    
-    // Veritabanından mevcut hard/medium sayıları
-    const dbHard = card.hardCount || 0;
-    const dbMedium = card.mediumCount || 0;
-    const totalHardMedium = dbHard + dbMedium;
-    
-    console.log(`📊 Card ${cardId}: Hard=${dbHard}, Medium=${dbMedium}, Total=${totalHardMedium}`);
-    
-    // Eğer kart zor/orta işaretlendi ve toplam zor/orta sayısı 3+
-    if ((difficulty === 'hard' || difficulty === 'medium') && totalHardMedium >= 3) {
-      console.log(`🚫 Card ${cardId} has 3+ hard/medium - moving to end of session`);
-      
-      // Kartı bekletme listesine ekle
-      setCardsNeedingConfirmation(prev => {
-        if (!prev.find(c => c.id === cardId)) {
-          console.log(`✅ Added card ${cardId} to confirmation list`);
-          return [...prev, card];
-        }
-        return prev;
-      });
-    }
+    // Buraya senin algoritman gelecek
   };
 
 
@@ -717,11 +695,8 @@ export default function MyFlashcards() {
     }
   };
   
-  // SIRALAMA DÜZELTMESİ - Next card logic
+  // Sonraki karta geç - basit mantık
   const handleNextRandomCard = () => {
-    console.log(`🔍 YENİ SISTEM - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
-    console.log(`🔍 Bekletme listesi: ${cardsNeedingConfirmation.map(c => c.id).join(', ')}`);
-    
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
     }
@@ -729,16 +704,6 @@ export default function MyFlashcards() {
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
     } else {
-      // Normal kartlar bitti - bekletme listesindeki kartları ekle
-      if (cardsNeedingConfirmation.length > 0) {
-        console.log(`🎯 OTURUM SONU: ${cardsNeedingConfirmation.length} bekletme kartı ekleniyor`);
-        setRandomFlashcards(prev => [...prev, ...cardsNeedingConfirmation]);
-        setCardsNeedingConfirmation([]); // Listeden temizle
-        setCurrentRandomIndex(currentRandomIndex + 1);
-        return;
-      }
-      
-      console.log(`✅ Oturum tamamlandı - Tüm kartlar bitti`);
       setIsRandomStudyActive(false);
     }
   };
