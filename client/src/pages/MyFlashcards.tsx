@@ -638,6 +638,9 @@ export default function MyFlashcards() {
       // Add to the correct array based on study mode
       if (isReviewMode) {
         setReviewCards(prev => [...prev, card]);
+        // Also add to hardCardsRef for compatibility with existing system
+        hardCardsRef.current = [...hardCardsRef.current, card];
+        console.log(`🔄 Also added to hardCardsRef, total: ${hardCardsRef.current.length}`);
       } else if (isRandomStudyActive) {
         setRandomFlashcards(prev => [...prev, card]);
       }
