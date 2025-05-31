@@ -3,17 +3,28 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BackToTopicsButton } from "@/components/HomeButton";
 import { useAppContext } from "@/context/AppContext";
+import { useWebSocket } from "@/context/WebSocketContext";
+import { useEffect } from "react";
 
 export default function Statistics() {
   const { currentUser, topics } = useAppContext();
+  const { lastMessage } = useWebSocket();
 
   // Fetch difficulty statistics
-  const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
+  const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
     enabled: !!currentUser,
     refetchOnWindowFocus: true,
     refetchOnMount: true
   });
+
+  // WebSocket dinleyicisi - kart çalışıldığında istatistikleri güncelle
+  useEffect(() => {
+    if (lastMessage?.type === 'flashcard_reviewed') {
+      console.log("📊 İstatistik sayfası: WebSocket'ten kart review mesajı alındı");
+      refetchStats();
+    }
+  }, [lastMessage, refetchStats]);
 
   // Calculate total cards from topics
   const totalCards = topics.reduce((sum, topic) => sum + (topic.totalCardCount || 0), 0);
