@@ -1495,8 +1495,6 @@ export default function MyFlashcards() {
             </div>
           )}
 
-          <Separator className="my-6" />
-          
           {/* Ana sayfa'da konu klasörleri */}
           <div className="grid grid-cols-1 gap-6">
             {parentTopicStack.length === 0 ? (
