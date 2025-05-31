@@ -565,7 +565,7 @@ export default function MyFlashcards() {
     console.log(`📊 Current arrays - reviewCards: ${reviewCards.length}, randomFlashcards: ${randomFlashcards.length}`);
     
     // Look in all possible arrays to find the card
-    const currentCards = isReviewMode ? reviewCards : randomFlashcards;
+    const currentCards = isReviewMode ? reviewCards : (isRandomStudyActive ? randomFlashcards : allFlashcards);
     let card = currentCards.find(c => c.id === cardId);
     
     // If not found, try all flashcards array as fallback
@@ -626,7 +626,7 @@ export default function MyFlashcards() {
     };
 
     // Tekrar kararı - doğru array'i kullan
-    const currentCardsArray = isReviewMode ? reviewCards : randomFlashcards;
+    const currentCardsArray = isReviewMode ? reviewCards : (isRandomStudyActive ? randomFlashcards : allFlashcards);
     const currentIndexVar = isReviewMode ? currentCardIndex : currentRandomIndex;
     const alreadyQueued = currentCardsArray.slice(currentIndexVar + 1).some(c => c.id === cardId);
     console.log(`📝 Card ${cardId} already in queue: ${alreadyQueued}`);
@@ -638,7 +638,7 @@ export default function MyFlashcards() {
       // Add to the correct array based on study mode
       if (isReviewMode) {
         setReviewCards(prev => [...prev, card]);
-      } else {
+      } else if (isRandomStudyActive) {
         setRandomFlashcards(prev => [...prev, card]);
       }
     } else if (updatedState.easyCount >= 2) {
