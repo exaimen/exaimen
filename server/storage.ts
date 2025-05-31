@@ -574,7 +574,7 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0 ? result[0] : undefined;
   }
 
-  async updateFlashcardReviewStatus(id: number, difficulty: string, sessionMode: boolean = false): Promise<Flashcard | undefined> {
+  async updateFlashcardReviewStatus(id: number, difficulty: string, sessionMode: boolean = false, fsrsData?: any): Promise<Flashcard | undefined> {
     // Get the current flashcard
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
@@ -586,26 +586,39 @@ export class DatabaseStorage implements IStorage {
     let easyCount = currentCard.easyCount || 0;
     const today = new Date();
     
-    if (sessionMode) {
-      // OTURUM MODU - Kullanıcının yeni algoritması
+    // FSRS data if provided
+    let fsrsStability = currentCard.fsrsStability || 0;
+    let fsrsDifficulty = currentCard.fsrsDifficulty || 0;
+    let fsrsScheduledDays = currentCard.fsrsScheduledDays || 0;
+    let fsrsReps = currentCard.fsrsReps || 0;
+    let fsrsLapses = currentCard.fsrsLapses || 0;
+    let fsrsState = currentCard.fsrsState || 0;
+    
+    if (fsrsData) {
+      // Update with FSRS algorithm data
+      fsrsStability = fsrsData.fsrsStability || fsrsStability;
+      fsrsDifficulty = fsrsData.fsrsDifficulty || fsrsDifficulty;
+      fsrsScheduledDays = fsrsData.fsrsScheduledDays || fsrsScheduledDays;
+      fsrsReps = fsrsData.fsrsReps || fsrsReps;
+      fsrsLapses = fsrsData.fsrsLapses || fsrsLapses;
+      fsrsState = fsrsData.fsrsState || fsrsState;
+      nextReviewDateObj = fsrsData.nextReviewDate || today;
+    } else if (sessionMode) {
+      // OTURUM MODU - Legacy system
       switch (difficulty) {
         case 'easy':
           easyCount++;
-          
-          // Session mode'da sayaçları koru, sadece next review date ayarla
           nextReviewDateObj = addDays(today, 4);
           streak++;
           break;
           
         case 'medium':
           mediumCount++;
-          // Orta: 10 dakika sonra (veya diğer kartlar bitince)
           nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           break;
           
         case 'hard':
           hardCount++;
-          // Zor: 5 dakika sonra (veya diğer kartlar bitince)
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
           streak = 0;
           break;
@@ -687,7 +700,14 @@ export class DatabaseStorage implements IStorage {
       mediumCount,
       easyCount,
       lastReviewed,
-      reviewCount: (currentCard.reviewCount || 0) + 1
+      reviewCount: (currentCard.reviewCount || 0) + 1,
+      // FSRS fields
+      fsrsStability,
+      fsrsDifficulty,
+      fsrsScheduledDays,
+      fsrsReps,
+      fsrsLapses,
+      fsrsState
     };
     
     return this.updateFlashcard(id, updates);

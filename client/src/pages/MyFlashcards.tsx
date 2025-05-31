@@ -690,6 +690,143 @@ export default function MyFlashcards() {
     }
   };
   
+  // FSRS Algorithm Integration - Bu Konudan Çalış
+  const handleFlashcardReview = async (cardId: number, difficulty: string) => {
+    console.log(`🎯 FSRS ALGORITHM - Card: ${cardId}, Difficulty: ${difficulty}`);
+    
+    const card = randomFlashcards.find(c => c.id === cardId);
+    if (!card) return;
+    
+    // FSRS Rating mapping: Turkish to FSRS
+    let fsrsRating = 3; // Good (default)
+    switch (difficulty) {
+      case 'hard':
+        fsrsRating = 1; // Again
+        break;
+      case 'medium':
+        fsrsRating = 2; // Hard
+        break;
+      case 'easy':
+        fsrsRating = 4; // Easy
+        break;
+      default:
+        fsrsRating = 3; // Good
+    }
+    
+    // Apply FSRS algorithm
+    const fsrsCard = {
+      due: new Date(card.nextReviewDate || new Date()),
+      stability: card.fsrsStability || 0,
+      difficulty: card.fsrsDifficulty || 0,
+      elapsed_days: card.fsrsElapsedDays || 0,
+      scheduled_days: card.fsrsScheduledDays || 0,
+      reps: card.fsrsReps || 0,
+      lapses: card.fsrsLapses || 0,
+      state: card.fsrsState || 0,
+      last_review: card.lastReviewed ? new Date(card.lastReviewed) : undefined
+    };
+    
+    // Calculate FSRS parameters (implementing algorithm)
+    const w = [0.2172, 1.1771, 3.2602, 16.1507, 7.0114, 0.57, 2.0966, 0.0069, 1.5261, 0.112, 1.0178, 1.849, 0.1133, 0.3127, 2.2934, 0.2191, 3.0004, 0.7536, 0.3332, 0.1437, 0.2];
+    const requestRetention = 0.9;
+    const maximumInterval = 36500;
+    const DECAY = -w[20];
+    const FACTOR = Math.pow(0.9, 1 / DECAY) - 1;
+    
+    let newStability = 0;
+    let newDifficulty = 0;
+    let scheduledDays = 0;
+    const now = new Date();
+    
+    if (fsrsCard.state === 0) { // New card
+      // Init difficulty and stability
+      newDifficulty = Math.min(Math.max(Number((w[4] - (fsrsRating - 3) * w[5]).toFixed(2)), 1), 10);
+      newStability = Math.max(w[fsrsRating - 1], 0.1);
+      
+      if (fsrsRating === 1) { // Again
+        scheduledDays = 0; // Review tomorrow
+      } else {
+        scheduledDays = Math.min(Math.max(Math.round(newStability / FACTOR * (Math.pow(requestRetention, 1 / DECAY) - 1)), 1), maximumInterval);
+      }
+    } else { // Review card
+      const elapsedDays = Math.max(0, Math.floor((now.getTime() - fsrsCard.due.getTime()) / (24 * 60 * 60 * 1000)));
+      const retrievability = Math.pow(1 + FACTOR * elapsedDays / fsrsCard.stability, DECAY);
+      
+      if (fsrsRating === 1) { // Again
+        newDifficulty = Math.min(Math.max(Number((fsrsCard.difficulty + w[6]).toFixed(2)), 1), 10);
+        newStability = w[13] * Math.pow(fsrsCard.difficulty, -w[14]) * Math.pow(fsrsCard.stability + 1, w[15]) * Math.exp((1 - retrievability) * w[16]);
+        scheduledDays = 0; // Review tomorrow
+      } else {
+        // Calculate difficulty change
+        let difficultyChange = 0;
+        if (fsrsRating === 2) difficultyChange = -w[7]; // Hard
+        else if (fsrsRating === 3) difficultyChange = -w[8]; // Good
+        else if (fsrsRating === 4) difficultyChange = -w[9]; // Easy
+        
+        newDifficulty = Math.min(Math.max(Number((fsrsCard.difficulty + difficultyChange).toFixed(2)), 1), 10);
+        
+        // Calculate new stability
+        let hardPenalty = 1;
+        let easyBonus = 1;
+        if (fsrsRating === 2) hardPenalty = w[15]; // Hard penalty
+        if (fsrsRating === 4) easyBonus = w[16]; // Easy bonus
+        
+        newStability = fsrsCard.stability * (1 + Math.exp(w[10]) * 
+          (11 - fsrsCard.difficulty) * 
+          Math.pow(fsrsCard.stability, -w[11]) * 
+          (Math.exp((1 - retrievability) * w[12]) - 1) * 
+          hardPenalty * 
+          easyBonus);
+        
+        scheduledDays = Math.min(Math.max(Math.round(newStability / FACTOR * (Math.pow(requestRetention, 1 / DECAY) - 1)), 1), maximumInterval);
+      }
+    }
+    
+    // Update card with FSRS values
+    const updatedCard = {
+      ...card,
+      fsrsStability: Math.round(newStability * 100), // Store as integer (x100)
+      fsrsDifficulty: Math.round(newDifficulty * 100), // Store as integer (x100)
+      fsrsScheduledDays: scheduledDays,
+      fsrsReps: (fsrsCard.reps || 0) + 1,
+      fsrsLapses: fsrsRating === 1 ? (fsrsCard.lapses || 0) + 1 : (fsrsCard.lapses || 0),
+      fsrsState: fsrsRating === 1 ? (fsrsCard.state === 0 ? 1 : 3) : 2, // Learning/Relearning or Review
+      nextReviewDate: new Date(now.getTime() + scheduledDays * 24 * 60 * 60 * 1000),
+      lastReviewed: now
+    };
+    
+    console.log(`✅ FSRS - Updated card ${cardId}: Stability=${newStability.toFixed(2)}, Difficulty=${newDifficulty.toFixed(2)}, Days=${scheduledDays}`);
+    
+    // Update the flashcard list
+    setRandomFlashcards(prev => prev.map(c => c.id === cardId ? updatedCard : c));
+    
+    // Send FSRS data to backend
+    const fsrsBackendData = {
+      fsrsStability: Math.round(newStability * 100),
+      fsrsDifficulty: Math.round(newDifficulty * 100),
+      fsrsScheduledDays: scheduledDays,
+      fsrsReps: (fsrsCard.reps || 0) + 1,
+      fsrsLapses: fsrsRating === 1 ? (fsrsCard.lapses || 0) + 1 : (fsrsCard.lapses || 0),
+      fsrsState: fsrsRating === 1 ? (fsrsCard.state === 0 ? 1 : 3) : 2,
+      nextReviewDate: new Date(now.getTime() + scheduledDays * 24 * 60 * 60 * 1000)
+    };
+    
+    // Update backend with FSRS data
+    try {
+      await fetch(`/api/flashcards/${cardId}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          difficulty: difficulty,
+          sessionMode: true,
+          fsrsData: fsrsBackendData
+        })
+      });
+    } catch (error) {
+      console.error('FSRS backend update failed:', error);
+    }
+  };
+
   // Sonraki karta geç - basit mantık
   const handleNextRandomCard = () => {
     if (isRandomStudyActive) {
@@ -1800,7 +1937,7 @@ export default function MyFlashcards() {
                   }}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
-                  onDifficultySelect={undefined}
+                  onDifficultySelect={handleFlashcardReview}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
