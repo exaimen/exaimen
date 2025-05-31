@@ -586,19 +586,37 @@ export class DatabaseStorage implements IStorage {
     let easyCount = currentCard.easyCount || 0;
     const today = new Date();
     
+    console.log(`🎯 Card ${id} review: ${difficulty}, sessionMode: ${sessionMode}`);
+    console.log(`📊 Current counts: hard=${hardCount}, easy=${easyCount}`);
+    
     if (sessionMode) {
       // OTURUM MODU - Sadece ZOR ve KOLAY
       switch (difficulty) {
         case 'easy':
           easyCount++;
-          // Session mode'da sayaçları koru, sadece next review date ayarla
-          nextReviewDateObj = addDays(today, 4);
+          console.log(`✅ Card ${id} marked EASY - new easyCount: ${easyCount}`);
+          
+          // Eğer 3+ kez hard seçildiyse, 2 kez easy gerekli
+          if (hardCount >= 3) {
+            if (easyCount >= 2) {
+              console.log(`🎯 Card ${id} completed: 3+ hard, 2+ easy - moving to normal schedule`);
+              nextReviewDateObj = addDays(today, 4); // Normal spaced repetition'a geç
+            } else {
+              console.log(`⚠️ Card ${id} needs 1 more easy (${easyCount}/2 after ${hardCount} hard)`);
+              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 dakika sonra tekrar sor
+            }
+          } else {
+            // 1-2 kez hard seçildiyse, 1 kez easy yeterli
+            console.log(`✅ Card ${id} completed: ${hardCount} hard, 1 easy - moving to normal schedule`);
+            nextReviewDateObj = addDays(today, 4);
+          }
           streak++;
           break;
           
         case 'hard':
           hardCount++;
-          // Zor: 5 dakika sonra (veya diğer kartlar bitince)
+          console.log(`🔴 Card ${id} marked HARD - new hardCount: ${hardCount}`);
+          // Hard seçilen kartlar oturum sonuna gider
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
           streak = 0;
           break;
@@ -610,58 +628,19 @@ export class DatabaseStorage implements IStorage {
           streak = 0;
       }
     } else {
-      // NORMAL MOD - Oturum sonrası spaced repetition
+      // NORMAL MOD - Oturum sonrası spaced repetition (sadece hard ve easy)
       switch (difficulty) {
         case 'easy':
           easyCount++;
-          
-          // Kolay seçim sayısına göre algoritmayı belirle
-          if (hardCount >= 3 || mediumCount >= 3) {
-            if (easyCount >= 2) {
-              // 3 kez zor/orta + 2 kez kolay = 1 gün sonra
-              nextReviewDateObj = addDays(today, 1);
-              hardCount = 0;
-              mediumCount = 0;
-              easyCount = 0;
-            } else {
-              // İlk kolay ama doğrulama gerekli - 1 gün sonra
-              nextReviewDateObj = addDays(today, 1);
-            }
-          } else if (mediumCount >= 1 && mediumCount <= 2) {
-            // 1-2 kez orta + kolay = 2 gün sonra
-            nextReviewDateObj = addDays(today, 2);
-            mediumCount = 0;
-            easyCount = 0;
-          } else {
-            // Sadece kolay = 4 gün sonra
-            nextReviewDateObj = addDays(today, 4);
-            easyCount = 0;
-          }
+          console.log(`✅ Normal mode: Card ${id} marked EASY`);
+          nextReviewDateObj = addDays(today, 4);
           streak++;
-          break;
-          
-        case 'medium':
-          mediumCount++;
-          // Orta seçim sayısına göre süre belirle
-          if (mediumCount >= 3) {
-            // 3 kez orta = 1 gün sonra (kolay bekleme moduna geç)
-            nextReviewDateObj = addDays(today, 1);
-          } else {
-            // 1-2 kez orta = 2 gün sonra
-            nextReviewDateObj = addDays(today, 2);
-          }
           break;
           
         case 'hard':
           hardCount++;
-          // Zor da orta ile aynı kurallar
-          if (hardCount >= 3) {
-            // 3 kez zor = 1 gün sonra (kolay bekleme moduna geç)
-            nextReviewDateObj = addDays(today, 1);
-          } else {
-            // 1-2 kez zor = 2 gün sonra
-            nextReviewDateObj = addDays(today, 2);
-          }
+          console.log(`🔴 Normal mode: Card ${id} marked HARD`);
+          nextReviewDateObj = addDays(today, 1);
           streak = 0;
           break;
           
