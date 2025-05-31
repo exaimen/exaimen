@@ -17,11 +17,13 @@ export default function Statistics() {
   const selectedTopicId = urlParams.get('topic') ? parseInt(urlParams.get('topic')!) : null;
   const selectedTopic = selectedTopicId ? topics.find(t => t.id === selectedTopicId) : null;
 
-  // Fetch difficulty statistics
+  // Fetch difficulty statistics - sadece manuel olarak çağrılacak
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty", currentUser?.id, selectedTopicId],
     queryFn: async () => {
-      if (!currentUser?.id) throw new Error('No user ID');
+      if (!currentUser?.id || currentUser.id <= 0) {
+        throw new Error('No valid user ID');
+      }
       
       const url = selectedTopicId 
         ? `/api/stats/difficulty?userId=${currentUser.id}&topicId=${selectedTopicId}`
@@ -30,11 +32,11 @@ export default function Statistics() {
       if (!response.ok) throw new Error('Failed to fetch stats');
       return response.json();
     },
-    enabled: !!currentUser?.id && currentUser.id > 0,
+    enabled: false, // Sadece manuel çağrı
     retry: false,
     refetchOnWindowFocus: false,
     refetchInterval: false,
-    staleTime: 30000
+    staleTime: Infinity // Cache süresiz
   });
 
   // WebSocket dinleyicisi - kart çalışıldığında istatistikleri güncelle

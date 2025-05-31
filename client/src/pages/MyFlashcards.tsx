@@ -75,7 +75,9 @@ export default function MyFlashcards() {
     const { data: topicStats = { easy: 0, medium: 0, hard: 0 }, refetch: refetchTopicStats } = useQuery<{easy: number, medium: number, hard: number}>({
       queryKey: ["/api/stats/difficulty", currentUser?.id, selectedStatsTopic?.id],
       queryFn: async () => {
-        if (!currentUser?.id) return { easy: 0, medium: 0, hard: 0 };
+        if (!currentUser?.id || currentUser.id <= 0) {
+          throw new Error('No valid user ID');
+        }
         
         const url = selectedStatsTopic 
           ? `/api/stats/difficulty?userId=${currentUser.id}&topicId=${selectedStatsTopic.id}`
@@ -84,17 +86,26 @@ export default function MyFlashcards() {
         if (!response.ok) throw new Error('Failed to fetch stats');
         return response.json();
       },
-      enabled: !!currentUser?.id && isStatsModalOpen,
+      enabled: false, // Sadece manuel çağrı
+      retry: false,
       refetchOnWindowFocus: false,
-      refetchInterval: false
+      refetchInterval: false,
+      staleTime: Infinity
     });
+
+    // Modal açıldığında istatistikleri yükle
+    useEffect(() => {
+      if (isStatsModalOpen && currentUser?.id && currentUser.id > 0) {
+        refetchTopicStats();
+      }
+    }, [isStatsModalOpen, currentUser?.id, refetchTopicStats]);
 
     // WebSocket dinleyicisi - kart çalışıldığında istatistikleri güncelle
     useEffect(() => {
-      if (lastMessage?.type === 'flashcard_reviewed' && isStatsModalOpen) {
+      if (lastMessage?.type === 'flashcard_reviewed' && isStatsModalOpen && currentUser?.id && currentUser.id > 0) {
         refetchTopicStats();
       }
-    }, [lastMessage, isStatsModalOpen, refetchTopicStats]);
+    }, [lastMessage, isStatsModalOpen, refetchTopicStats, currentUser?.id]);
 
     const totalCards = topicStats.easy + topicStats.medium + topicStats.hard;
 
