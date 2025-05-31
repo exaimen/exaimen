@@ -1050,16 +1050,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let stats;
       if (topicId && !isNaN(topicId)) {
-        // Belirli konu için istatistik (alt konuları da dahil et)
+        // Belirli konu için gerçek yanıt sayıları (alt konuları da dahil et)
         const topicCards = await storage.getFlashcardsByTopic(topicId, true);
         
         stats = {
-          easy: topicCards.filter(c => c.difficulty === 'easy' || c.difficulty === 'new').length,
-          medium: topicCards.filter(c => c.difficulty === 'medium').length,
-          hard: topicCards.filter(c => c.difficulty === 'hard').length
+          easy: topicCards.reduce((sum, card) => sum + (card.easyCount || 0), 0),
+          medium: topicCards.reduce((sum, card) => sum + (card.mediumCount || 0), 0),
+          hard: topicCards.reduce((sum, card) => sum + (card.hardCount || 0), 0)
         };
       } else {
-        // Genel istatistik
+        // Genel gerçek yanıt sayıları
         stats = await storage.getDifficultyStats(userId);
       }
       

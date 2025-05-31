@@ -11,7 +11,7 @@ import ProfileSettings from "./pages/ProfileSettings";
 import CountrySettings from "./pages/CountrySettings";
 import MoodTracker from "./pages/MoodTracker";
 import Statistics from "./pages/Statistics";
-import TodoList from "./components/TodoList";
+import TodoList from "./pages/TodoList";
 import LandingPage from "./pages/landing-page";
 import AuthPage from "./pages/auth-page";
 import AuthTest from "./pages/auth-test";
