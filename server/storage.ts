@@ -359,6 +359,34 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(topics).where(eq(topics.userId, userId));
   }
 
+  // Bugün çalışılacak kartları konu bazında say
+  async getTopicsWithTodayCards(userId: number): Promise<(Topic & { todayCardCount: number; totalCardCount: number })[]> {
+    const topics = await this.getTopicsByUser(userId);
+    const today = new Date();
+    
+    const topicsWithCounts = await Promise.all(
+      topics.map(async (topic) => {
+        // Bu konudaki tüm kartları al
+        const allTopicCards = await db.select().from(flashcards)
+          .where(eq(flashcards.topicId, topic.id));
+        
+        // Bugün çalışılacak kartları filtrele
+        const todayCards = allTopicCards.filter(card => {
+          const nextReviewDate = new Date(card.nextReviewDate || 0);
+          return nextReviewDate <= today;
+        });
+        
+        return {
+          ...topic,
+          todayCardCount: todayCards.length,
+          totalCardCount: allTopicCards.length
+        };
+      })
+    );
+    
+    return topicsWithCounts;
+  }
+
   async getTopicsByParent(parentId: number | null): Promise<Topic[]> {
     if (parentId === null) {
       return await db.select().from(topics).where(isNull(topics.parentId));
@@ -614,57 +642,50 @@ export class DatabaseStorage implements IStorage {
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
       }
     } else {
-      // NORMAL MOD - Oturum sonrası spaced repetition
+      // NORMAL MOD - Oturum sonrası yeni zamanlama kuralları
       switch (difficulty) {
         case 'easy':
           easyCount++;
           
-          // Kolay seçim sayısına göre algoritmayı belirle
-          if (hardCount >= 3 || mediumCount >= 3) {
-            if (easyCount >= 2) {
-              // 3 kez zor/orta + 2 kez kolay = 1 gün sonra
-              nextReviewDateObj = addDays(today, 1);
-              hardCount = 0;
-              mediumCount = 0;
-              easyCount = 0;
-            } else {
-              // İlk kolay ama doğrulama gerekli - 1 gün sonra
-              nextReviewDateObj = addDays(today, 1);
-            }
-          } else if (mediumCount >= 1 && mediumCount <= 2) {
-            // 1-2 kez orta + kolay = 2 gün sonra
-            nextReviewDateObj = addDays(today, 2);
-            mediumCount = 0;
-            easyCount = 0;
-          } else {
-            // Sadece kolay = 4 gün sonra
+          // YENİ KURALLAR - Kullanıcının istekleri
+          // İlk KOLAY = 4 gün bekle
+          if (hardCount === 0 && mediumCount === 0 && easyCount === 1) {
             nextReviewDateObj = addDays(today, 4);
-            easyCount = 0;
+          }
+          // Karışık durumlar (herhangi bir kombinasyon) = 1 gün bekle
+          else if ((hardCount > 0 || mediumCount > 0) && easyCount >= 1) {
+            nextReviewDateObj = addDays(today, 1);
+          }
+          else {
+            // Diğer durumlarda standart = 4 gün
+            nextReviewDateObj = addDays(today, 4);
           }
           streak++;
           break;
           
         case 'medium':
           mediumCount++;
-          // Orta seçim sayısına göre süre belirle
-          if (mediumCount >= 3) {
-            // 3 kez orta = 1 gün sonra (kolay bekleme moduna geç)
-            nextReviewDateObj = addDays(today, 1);
-          } else {
-            // 1-2 kez orta = 2 gün sonra
+          
+          // 2x ORTA = 2 gün bekle
+          if (mediumCount >= 2) {
             nextReviewDateObj = addDays(today, 2);
+          }
+          // Tek orta = hemen gözükebilir (kısa süre)
+          else {
+            nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           }
           break;
           
         case 'hard':
           hardCount++;
-          // Zor da orta ile aynı kurallar
-          if (hardCount >= 3) {
-            // 3 kez zor = 1 gün sonra (kolay bekleme moduna geç)
-            nextReviewDateObj = addDays(today, 1);
-          } else {
-            // 1-2 kez zor = 2 gün sonra
+          
+          // 2x ZOR = 2 gün bekle
+          if (hardCount >= 2) {
             nextReviewDateObj = addDays(today, 2);
+          }
+          // Tek zor = hemen gözükebilir (kısa süre)  
+          else {
+            nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
           }
           streak = 0;
           break;
