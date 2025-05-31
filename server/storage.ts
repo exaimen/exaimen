@@ -629,10 +629,13 @@ export class DatabaseStorage implements IStorage {
     }
     
     // Check if card graduated from learning
+    let isGraduated = false;
     if (sessionMode && updatedAnkiCard.queue === 2) {
       console.log(`🎓 ANKI CORE: Card ${id} graduated from learning - moving to review`);
+      isGraduated = true;
     } else if (sessionMode && updatedAnkiCard.queue === 1) {
       console.log(`⏳ ANKI CORE: Card ${id} staying in learning - due: ${new Date(updatedAnkiCard.due)}`);
+      isGraduated = false;
     }
 
     // Update the flashcard in the database with Anki results
@@ -650,7 +653,14 @@ export class DatabaseStorage implements IStorage {
       .where(eq(flashcards.id, id))
       .returning();
 
-    return result.length > 0 ? result[0] : undefined;
+    const updatedCard = result.length > 0 ? result[0] : undefined;
+    
+    // Return card with graduation status for WebSocket broadcast
+    if (updatedCard) {
+      (updatedCard as any).isGraduated = isGraduated;
+    }
+    
+    return updatedCard;
   }
 
   async getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}> {
