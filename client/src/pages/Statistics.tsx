@@ -100,41 +100,67 @@ export default function Statistics() {
           </CardContent>
         </Card>
 
-        {/* Topics with Today's Cards */}
+        {/* All Topics with Detailed Statistics */}
         <Card className="md:col-span-2 lg:col-span-3">
           <CardHeader>
-            <CardTitle className="text-lg">Bugün Çalışılacak Kartları Olan Konular</CardTitle>
+            <CardTitle className="text-lg">Tüm Konular - Detaylı İstatistikler</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {topics
-                .filter(topic => (topic.todayCardCount || 0) > 0)
                 .sort((a, b) => (b.todayCardCount || 0) - (a.todayCardCount || 0))
                 .map(topic => (
-                  <div key={topic.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <div 
-                        className="h-6 w-6 rounded-sm flex items-center justify-center"
-                        style={{ backgroundColor: topic.color }}
-                      >
-                        <i className="ri-folder-fill text-white text-sm"></i>
+                  <div key={topic.id} className="p-4 bg-gray-50 rounded-lg border">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center space-x-3">
+                        <div 
+                          className="h-6 w-6 rounded-sm flex items-center justify-center"
+                          style={{ backgroundColor: topic.color }}
+                        >
+                          <i className="ri-folder-fill text-white text-sm"></i>
+                        </div>
+                        <span className="font-medium text-lg">{topic.name}</span>
                       </div>
-                      <span className="font-medium">{topic.name}</span>
+                      <div className="flex items-center space-x-2">
+                        {(topic.todayCardCount || 0) > 0 ? (
+                          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                            Bugün: {topic.todayCardCount || 0}
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="bg-gray-100 text-gray-500 border-gray-200">
+                            Bugün: 0
+                          </Badge>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-4">
-                      <span className="text-sm text-gray-500">
-                        Toplam: {topic.totalCardCount || 0}
-                      </span>
-                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                        Bugün: {topic.todayCardCount || 0}
-                      </Badge>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                      <div className="bg-white p-2 rounded border">
+                        <div className="font-medium text-gray-700">Toplam Kart</div>
+                        <div className="text-xl font-bold text-gray-900">{topic.totalCardCount || 0}</div>
+                      </div>
+                      <div className="bg-white p-2 rounded border">
+                        <div className="font-medium text-blue-700">Bugün Çalışılacak</div>
+                        <div className="text-xl font-bold text-blue-600">{topic.todayCardCount || 0}</div>
+                      </div>
+                      <div className="bg-white p-2 rounded border">
+                        <div className="font-medium text-green-700">Alt Konular</div>
+                        <div className="text-xl font-bold text-green-600">
+                          {topics.filter(t => t.parentId === topic.id).length}
+                        </div>
+                      </div>
+                      <div className="bg-white p-2 rounded border">
+                        <div className="font-medium text-purple-700">Konu Yolu</div>
+                        <div className="text-sm text-purple-600 truncate">
+                          {topic.path || topic.name}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}
-              {topics.filter(topic => (topic.todayCardCount || 0) > 0).length === 0 && (
+              {topics.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
-                  <i className="ri-calendar-check-line text-4xl mb-2"></i>
-                  <p>Bugün çalışılacak kart bulunamadı</p>
+                  <i className="ri-folder-line text-4xl mb-2"></i>
+                  <p>Henüz konu oluşturulmamış</p>
                 </div>
               )}
             </div>
