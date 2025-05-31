@@ -2320,6 +2320,9 @@ export default function MyFlashcards() {
           </div>
         </div>
       )}
+      
+      {/* Statistics Modal */}
+      <StatsModal />
     </div>
   );
 }
