@@ -68,11 +68,19 @@ export default function MyFlashcards() {
     setStudyMode
   } = useAppContext();
   
-  // TopicStatsPopup bileşeni
-  const TopicStatsPopup = ({ topicId, topicName }: { topicId: number, topicName: string }) => {
+  // Statistics Modal Component
+  const StatsModal = () => {
     const { data: topicStats = { easy: 0, medium: 0, hard: 0 } } = useQuery<{easy: number, medium: number, hard: number}>({
-      queryKey: ["/api/stats/difficulty", { userId: currentUser?.id, topicId }],
-      enabled: !!currentUser,
+      queryKey: ["/api/stats/difficulty", currentUser?.id, selectedStatsTopic?.id],
+      queryFn: async () => {
+        const url = selectedStatsTopic 
+          ? `/api/stats/difficulty?userId=${currentUser?.id}&topicId=${selectedStatsTopic.id}`
+          : `/api/stats/difficulty?userId=${currentUser?.id}`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Failed to fetch stats');
+        return response.json();
+      },
+      enabled: !!currentUser && isStatsModalOpen,
       refetchOnWindowFocus: true,
       refetchOnMount: true
     });
@@ -80,49 +88,68 @@ export default function MyFlashcards() {
     const totalCards = topicStats.easy + topicStats.medium + topicStats.hard;
 
     return (
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="w-full mb-2 text-xs h-7"
-            disabled={totalCards === 0}
-          >
-            <i className="ri-bar-chart-line mr-1"></i>
-            İstatistikler ({totalCards})
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-64" align="center">
-          <div className="space-y-3">
-            <h4 className="font-medium text-sm">{topicName} - İstatistikler</h4>
+      <Dialog open={isStatsModalOpen} onOpenChange={setStatsModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <i className="ri-bar-chart-line"></i>
+              <span>İstatistikler</span>
+            </DialogTitle>
+            <DialogDescription>
+              {selectedStatsTopic ? `${selectedStatsTopic.name} konusu için detaylı istatistikler` : 'Genel istatistikler'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {selectedStatsTopic && (
+              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <div 
+                  className="w-4 h-4 rounded-sm"
+                  style={{ backgroundColor: selectedStatsTopic.color }}
+                ></div>
+                <span className="font-medium">{selectedStatsTopic.name}</span>
+              </div>
+            )}
             
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="bg-green-50 dark:bg-green-900/20 p-2 rounded">
-                <div className="text-lg font-bold text-green-600 dark:text-green-400">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg text-center">
+                <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                   {topicStats.easy}
                 </div>
-                <div className="text-xs text-green-600 dark:text-green-400">Kolay</div>
+                <div className="text-sm text-green-600 dark:text-green-400">Kolay</div>
               </div>
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded">
-                <div className="text-lg font-bold text-yellow-600 dark:text-yellow-400">
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg text-center">
+                <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
                   {topicStats.medium}
                 </div>
-                <div className="text-xs text-yellow-600 dark:text-yellow-400">Orta</div>
+                <div className="text-sm text-yellow-600 dark:text-yellow-400">Orta</div>
               </div>
-              <div className="bg-red-50 dark:bg-red-900/20 p-2 rounded">
-                <div className="text-lg font-bold text-red-600 dark:text-red-400">
+              <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg text-center">
+                <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                   {topicStats.hard}
                 </div>
-                <div className="text-xs text-red-600 dark:text-red-400">Zor</div>
+                <div className="text-sm text-red-600 dark:text-red-400">Zor</div>
               </div>
             </div>
             
-            <div className="text-xs text-gray-500 text-center">
-              Toplam bugün çalışılacak: {totalCards} kart
+            <div className="p-3 bg-blue-50 rounded-lg">
+              <div className="text-center">
+                <div className="text-lg font-bold text-blue-600">
+                  {totalCards}
+                </div>
+                <div className="text-sm text-blue-600">Toplam Kart</div>
+              </div>
             </div>
+            
+            {totalCards === 0 && (
+              <div className="text-center py-4 text-gray-500">
+                <i className="ri-file-text-line text-2xl mb-2"></i>
+                <p>Bu konuda henüz kart bulunmuyor</p>
+              </div>
+            )}
           </div>
-        </PopoverContent>
-      </Popover>
+        </DialogContent>
+      </Dialog>
     );
   };
   
@@ -148,6 +175,10 @@ export default function MyFlashcards() {
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
   const [isAIFlashcardGeneratorOpen, setIsAIFlashcardGeneratorOpen] = useState(false);
   const [selectedFlashcard, setSelectedFlashcard] = useState<FlashcardType | undefined>(undefined);
+  
+  // Statistics modal state
+  const [isStatsModalOpen, setStatsModalOpen] = useState(false);
+  const [selectedStatsTopic, setSelectedStatsTopic] = useState<Topic | null>(null);
   
   // State for topic operations
   const [isTopicFormOpen, setIsTopicFormOpen] = useState(false);
@@ -1257,8 +1288,15 @@ export default function MyFlashcards() {
                               <i className="ri-shuffle-line mr-2"></i>
                               Random Çalışma
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <TopicStatsPopup topicId={topic.id} topicName={topic.name} />
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setStatsModalOpen(true);
+                                setSelectedStatsTopic(topic);
+                              }}
+                            >
+                              <i className="ri-bar-chart-line mr-2"></i>
+                              İstatistikler
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -1353,11 +1391,15 @@ export default function MyFlashcards() {
                           sideOffset={5}
                           onCloseAutoFocus={(e) => e.preventDefault()}
                         >
-                          <DropdownMenuItem asChild>
-                            <Link to={`/statistics?topic=${topic.id}`} className="flex items-center w-full">
-                              <i className="ri-bar-chart-line mr-2"></i>
-                              İstatistikler
-                            </Link>
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setStatsModalOpen(true);
+                              setSelectedStatsTopic(topic);
+                            }}
+                          >
+                            <i className="ri-bar-chart-line mr-2"></i>
+                            İstatistikler
                           </DropdownMenuItem>
                           <DropdownMenuItem 
                             onClick={(e) => {

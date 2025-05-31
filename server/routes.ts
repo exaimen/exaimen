@@ -1039,20 +1039,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Zorluk istatistikleri için endpoint - konu bazlı
   app.get("/api/stats/difficulty", async (req: Request, res: Response) => {
     try {
-      const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : null;
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : null;
       
       console.log(`📊 Stats request: userId=${userId}, topicId=${topicId}`);
       
-      if (isNaN(userId)) {
-        return res.status(400).json({ message: "Invalid user ID" });
+      if (!userId || isNaN(userId)) {
+        return res.status(400).json({ message: "Valid user ID is required" });
       }
       
       let stats;
       if (topicId && !isNaN(topicId)) {
         // Belirli konu için istatistik
-        const dueCards = await storage.getFlashcardsDueForReview(userId);
-        const topicCards = dueCards.filter(card => card.topicId === topicId);
+        const allCards = await storage.getFlashcards(userId);
+        const topicCards = allCards.filter(card => card.topicId === topicId);
         
         stats = {
           easy: topicCards.filter(c => c.difficulty === 'easy' || c.difficulty === 'new').length,
