@@ -57,13 +57,6 @@ export default function MyFlashcards() {
   const [randomStudyTopic, setRandomStudyTopic] = useState<number | null>(null);
   const [randomStudyCount, setRandomStudyCount] = useState(10);
   
-  // OTURUM MODU - Session mode for studying
-  const [isSessionActive, setIsSessionActive] = useState(false);
-  const [sessionCards, setSessionCards] = useState<FlashcardType[]>([]);
-  const [currentSessionIndex, setCurrentSessionIndex] = useState(0);
-  const [reviewQueue, setReviewQueue] = useState<FlashcardType[]>([]);
-  const [sessionStats, setSessionStats] = useState({ total: 0, completed: 0, remaining: 0 });
-  
   // Pagination and filtering
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -154,114 +147,6 @@ export default function MyFlashcards() {
     setCurrentCardIndex(0);
     setShowAnswer(false);
     setIsReviewMode(true);
-  };
-
-  // OTURUM MODU ALGORİTMASI
-  
-  // Start session with specific topic
-  const startSession = (topic: Topic) => {
-    const topicFlashcards = flashcards.filter(card => card.topicId === topic.id);
-    
-    if (topicFlashcards.length === 0) {
-      alert("Bu konuda çalışılacak kart bulunamadı.");
-      return;
-    }
-    
-    // Sort cards by difficulty and review date
-    const scheduledCards = [...topicFlashcards].sort((a, b) => {
-      // New cards first
-      if (a.difficulty === 'new' && b.difficulty !== 'new') return -1;
-      if (b.difficulty === 'new' && a.difficulty !== 'new') return 1;
-      
-      // Hard cards next
-      if (a.difficulty === 'hard' && b.difficulty !== 'hard') return -1;
-      if (b.difficulty === 'hard' && a.difficulty !== 'hard') return 1;
-      
-      // Then by review date
-      if (!a.nextReviewDate) return 1;
-      if (!b.nextReviewDate) return -1;
-      return new Date(a.nextReviewDate).getTime() - new Date(b.nextReviewDate).getTime();
-    });
-    
-    const cardsToStudy = scheduledCards.slice(0, 20);
-    
-    setSessionCards(cardsToStudy);
-    setCurrentSessionIndex(0);
-    setReviewQueue([]);
-    setSessionStats({
-      total: cardsToStudy.length,
-      completed: 0,
-      remaining: cardsToStudy.length
-    });
-    setIsSessionActive(true);
-  };
-  
-  // Handle card review in session
-  const handleSessionCardReview = async (cardId: number, difficulty: 'easy' | 'medium' | 'hard') => {
-    console.log(`🎯 SESSION REVIEW: Card ${cardId} marked as ${difficulty}`);
-    
-    const currentCard = sessionCards[currentSessionIndex];
-    if (!currentCard || currentCard.id !== cardId) return;
-    
-    // Apply session algorithm - add hard/medium cards to review queue
-    if (difficulty === 'hard' || difficulty === 'medium') {
-      setReviewQueue(prev => {
-        if (prev.find(c => c.id === cardId)) return prev;
-        return [...prev, currentCard];
-      });
-    }
-    
-    // Review the card in backend
-    try {
-      await apiRequest(`/api/flashcards/${cardId}/review`, {
-        method: 'POST',
-        body: { difficulty }
-      });
-      
-      queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-      forceRefresh();
-    } catch (error) {
-      console.error('Card review error:', error);
-    }
-    
-    // Move to next card
-    handleNextSessionCard();
-  };
-  
-  // Move to next card in session
-  const handleNextSessionCard = () => {
-    const nextIndex = currentSessionIndex + 1;
-    
-    if (nextIndex < sessionCards.length) {
-      // Continue with original cards
-      setCurrentSessionIndex(nextIndex);
-      setSessionStats(prev => ({
-        ...prev,
-        completed: nextIndex,
-        remaining: prev.total - nextIndex + reviewQueue.length
-      }));
-    } else if (reviewQueue.length > 0) {
-      // Start reviewing queued cards
-      console.log(`🔄 SESSION: Starting review queue with ${reviewQueue.length} cards`);
-      setSessionCards(prev => [...prev, ...reviewQueue]);
-      setReviewQueue([]);
-      setCurrentSessionIndex(nextIndex);
-      setSessionStats(prev => ({
-        ...prev,
-        total: prev.total + reviewQueue.length,
-        completed: nextIndex,
-        remaining: reviewQueue.length
-      }));
-    } else {
-      // Session completed
-      console.log("✅ SESSION: Session completed");
-      setIsSessionActive(false);
-      toast({
-        title: "Oturum tamamlandı!",
-        description: "Tüm kartları gözden geçirdiniz.",
-      });
-    }
   };
   
   // Get topics for practice based on current navigation
@@ -1057,31 +942,17 @@ export default function MyFlashcards() {
                               </div>
                               
                               {topicCardCount > 0 && (
-                                <div className="space-y-2">
-                                  <Button 
-                                    size="sm" 
-                                    className="w-full"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      startStudyWithTopic(topic);
-                                    }}
-                                  >
-                                    <BookOpen className="w-4 h-4 mr-2" />
-                                    Normal Çalışma
-                                  </Button>
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    className="w-full"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      startSession(topic);
-                                    }}
-                                  >
-                                    <Target className="w-4 h-4 mr-2" />
-                                    Oturum Modu
-                                  </Button>
-                                </div>
+                                <Button 
+                                  size="sm" 
+                                  className="w-full"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    startStudyWithTopic(topic);
+                                  }}
+                                >
+                                  <BookOpen className="w-4 h-4 mr-2" />
+                                  Çalışmaya Başla
+                                </Button>
                               )}
                             </div>
                           )}
@@ -1142,55 +1013,8 @@ export default function MyFlashcards() {
         </div>
       </div>
 
-      {/* Session Mode */}
-      {isSessionActive && sessionCards.length > 0 && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
-          <div className="w-full h-full flex flex-col">
-            <Button 
-              variant="ghost" 
-              size="icon"
-              onClick={() => setIsSessionActive(false)}
-              className="absolute top-2 right-2 text-white z-10 hover:bg-gray-800"
-            >
-              <i className="ri-close-line text-lg"></i>
-            </Button>
-            
-            <div className="flex-1 overflow-hidden">
-              <FlashcardReviewNew
-                flashcard={{
-                  ...sessionCards[currentSessionIndex],
-                  currentIndex: currentSessionIndex,
-                  totalCards: sessionCards.length,
-                  topicName: topics.find(t => t.id === sessionCards[currentSessionIndex].topicId)?.name || "Oturum Modu"
-                }}
-                onNextCard={handleNextSessionCard}
-                sessionMode={true}
-                onDifficultySelect={handleSessionCardReview}
-              />
-            </div>
-            
-            {/* Session Stats */}
-            <div className="absolute bottom-4 left-4 right-4 bg-black/80 text-white p-3 rounded-lg max-w-sm mx-auto">
-              <div className="text-sm">
-                <div className="font-medium mb-1">Oturum Modu</div>
-                <div className="text-xs text-gray-300">
-                  Tamamlanan: {sessionStats.completed}/{sessionStats.total}
-                  {reviewQueue.length > 0 && ` • Tekrar kuyruğu: ${reviewQueue.length}`}
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-2 mt-2">
-                  <div 
-                    className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                    style={{ width: `${(sessionStats.completed / sessionStats.total) * 100}%` }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* SM2 Review Mode */}
-      {isReviewMode && reviewCards.length > 0 && !isSessionActive && (
+      {isReviewMode && reviewCards.length > 0 && (
         <div className="fixed inset-0 z-50 overflow-hidden">
           <div className="w-full h-full flex flex-col">
             <Button 
