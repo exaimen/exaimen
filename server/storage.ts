@@ -580,31 +580,29 @@ export class DatabaseStorage implements IStorage {
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
     
-    // PURE ANKI IMPLEMENTATION - No custom logic
-    const { AnkiScheduler, toAnkiCard, fromAnkiCard } = await import('./anki-core.js');
+    // GitHub Anki scheduler only
+    const { AnkiScheduler, convertToAnkiCard, convertFromAnkiCard } = await import('./anki-scheduler.js');
     
-    // Convert to pure Anki format
-    const ankiCard = toAnkiCard(currentCard);
+    // Convert to GitHub Anki format
+    const ankiCard = convertToAnkiCard(currentCard);
     
-    // Set to new learning state if session mode
-    if (sessionMode && ankiCard.queue !== 1) {
-      ankiCard.queue = 1;
-      ankiCard.type = 1;
-      ankiCard.left = 2;
-      ankiCard.due = Date.now() + (1 * 60 * 1000); // 1 minute
+    // Force learning state for session mode
+    if (sessionMode) {
+      ankiCard.queue = 0; // New card
+      ankiCard.type = 0;
     }
     
-    // Map to Anki ease
+    // Map to standard Anki ease
     const ease = difficulty === 'hard' ? 1 : difficulty === 'medium' ? 2 : 3;
     
-    // Use ONLY Anki scheduler
+    // Use GitHub Anki scheduler
     const scheduler = new AnkiScheduler();
-    const ankiResult = scheduler.answerCard(ankiCard, ease);
+    const result = scheduler.answerCard(ankiCard, ease);
     
-    console.log(`ANKI: Card ${id} queue=${ankiResult.queue}, type=${ankiResult.type}, due=${ankiResult.due}`);
+    console.log(`GITHUB_ANKI: Card ${id} queue=${result.queue}, type=${result.type}, due=${result.due}`);
     
     // Convert back
-    const updated = fromAnkiCard(ankiResult, currentCard);
+    const updated = convertFromAnkiCard(result, currentCard);
     
     // Track stats
     let hardCount = currentCard.hardCount || 0;
@@ -612,13 +610,13 @@ export class DatabaseStorage implements IStorage {
     if (difficulty === 'hard') hardCount++;
     if (difficulty === 'easy') easyCount++;
     
-    // Anki graduation check
-    const isGraduated = sessionMode && ankiResult.queue === 2;
+    // GitHub Anki graduation check
+    const isGraduated = sessionMode && result.queue === 2;
     
     if (isGraduated) {
-      console.log(`ANKI GRADUATED: Card ${id}`);
+      console.log(`GITHUB_ANKI GRADUATED: Card ${id}`);
     } else {
-      console.log(`ANKI LEARNING: Card ${id} due ${new Date(ankiResult.due)}`);
+      console.log(`GITHUB_ANKI LEARNING: Card ${id} due ${new Date(result.due)}`);
     }
 
     // Update database with Anki results
