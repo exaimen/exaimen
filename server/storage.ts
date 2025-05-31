@@ -591,46 +591,46 @@ export class DatabaseStorage implements IStorage {
     console.log(`📊 Current counts: hard=${hardCount}, easy=${easyCount}`);
     
     if (sessionMode) {
-      // ANKI-INSPIRED SESSION ALGORITHM
-      const isHard = difficulty === 'hard';
-      const isEasy = difficulty === 'easy';
-      
-      if (isHard) {
-        hardCount++;
-        console.log(`🔴 Card ${id} marked HARD - new hardCount: ${hardCount}`);
-        
-        // Process hard answer with Anki session scheduler
-        const result = sessionScheduler.processAnswer(id, true, hardCount, easyCount);
-        
-        // Always keep in session after hard
-        nextReviewDateObj = addDays(today, 0);
-      } else if (isEasy) {
-        easyCount++;
-        console.log(`✅ Card ${id} marked EASY - new easyCount: ${easyCount}`);
-        
-        // Process easy answer with Anki session scheduler
-        const result = sessionScheduler.processAnswer(id, false, hardCount, easyCount);
-        
-        if (result.shouldRemoveFromSession) {
-          // Card completed in session - move to normal schedule
-          if (hardCount >= 3) {
-            console.log(`🎯 Card ${id} completed: 3+ hard, 2+ easy - moving to normal schedule`);
+      // ANKI SESSION MODE - Fixed independent card algorithm
+      switch (difficulty) {
+        case 'hard':
+          hardCount++;
+          console.log(`🔴 Card ${id} marked HARD - new hardCount: ${hardCount}`);
+          // Hard cards stay in session for end confirmation
+          nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 minutes later
+          streak = 0;
+          break;
+          
+        case 'easy':
+          easyCount++;
+          console.log(`✅ Card ${id} marked EASY - new easyCount: ${easyCount}`);
+          
+          // Independent card algorithm: 
+          // - 3+ hard = needs 2 easy to complete
+          // - 1-2 hard = needs 1 easy to complete
+          // - 0 hard = completes immediately
+          
+          if (hardCount >= 3 && easyCount >= 2) {
+            console.log(`🎯 Card ${id} completed: ${hardCount} hard, ${easyCount} easy - moving to normal schedule`);
             nextReviewDateObj = addDays(today, 4);
-          } else if (hardCount >= 1) {
-            console.log(`🎯 Card ${id} completed: 1-2 hard, 1+ easy - moving to normal schedule`);
+            streak++;
+          } else if (hardCount >= 1 && hardCount <= 2 && easyCount >= 1) {
+            console.log(`🎯 Card ${id} completed: ${hardCount} hard, ${easyCount} easy - moving to normal schedule`);
             nextReviewDateObj = addDays(today, 3);
-          } else {
+            streak++;
+          } else if (hardCount === 0) {
             console.log(`🎯 Card ${id} completed: no hard, easy - moving to normal schedule`);
             nextReviewDateObj = addDays(today, 2);
+            streak++;
+          } else {
+            console.log(`⚠️ Card ${id} needs more easy: ${hardCount} hard, ${easyCount} easy - staying in session`);
+            nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 minutes later
           }
-          streak++;
-        } else {
-          // Keep in session
-          nextReviewDateObj = addDays(today, 0);
-        }
-      } else {
-        console.log(`⚠️ Invalid difficulty in session mode: ${difficulty}`);
-        nextReviewDateObj = addDays(today, 0);
+          break;
+          
+        default:
+          console.log(`⚠️ Invalid difficulty in session mode: ${difficulty}`);
+          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000); // 5 minutes later
       }
     } else {
       // Normal mode - Enhanced SM2 algorithm
@@ -667,10 +667,10 @@ export class DatabaseStorage implements IStorage {
     const result = await db.update(flashcards)
       .set({
         difficulty,
-        nextReviewDate: nextReviewDateObj.toISOString(),
+        nextReviewDate: nextReviewDateObj,
         streak,
         reviewCount: (currentCard.reviewCount || 0) + 1,
-        lastReviewed: today.toISOString(),
+        lastReviewed: today,
         hardCount,
         mediumCount,
         easyCount
