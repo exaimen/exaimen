@@ -551,15 +551,20 @@ export default function MyFlashcards() {
       [cardId]: currentHistory
     }));
     
-    // Count hard/medium in history
-    const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+    // Get card's database counts + session counts
+    const card = reviewCards.find(c => c.id === cardId) || randomFlashcards.find(c => c.id === cardId);
+    const dbHardCount = card?.hardCount || 0;
+    const dbMediumCount = card?.mediumCount || 0;
+    const sessionHardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+    const totalHardMediumCount = dbHardCount + dbMediumCount + sessionHardMediumCount;
+    
+    console.log(`📊 Card ${cardId}: DB(H:${dbHardCount}, M:${dbMediumCount}) + Session(${sessionHardMediumCount}) = Total(${totalHardMediumCount})`);
     
     if (difficulty === 'hard' || difficulty === 'medium') {
-      console.log(`🔴 Card ${cardId} marked ${difficulty} (Total H/M: ${hardMediumCount})`);
+      console.log(`🔴 Card ${cardId} marked ${difficulty} (Total H/M: ${totalHardMediumCount})`);
       
-      // If card reaches 3+ hard/medium, move to confirmation list and remove from current cards
-      if (hardMediumCount >= 3) {
-        const card = reviewCards.find(c => c.id === cardId) || randomFlashcards.find(c => c.id === cardId);
+      // If card reaches 3+ hard/medium total, move to confirmation list and remove from current cards
+      if (totalHardMediumCount >= 3) {
         if (card) {
           console.log(`🚫 Card ${cardId} reached 3+ H/M - moving to confirmation list`);
           
@@ -586,7 +591,6 @@ export default function MyFlashcards() {
         }
       } else {
         // Normal hard/medium - add to hardCardsInSession
-        const card = reviewCards.find(c => c.id === cardId);
         if (card) {
           setHardCardsInSession(prev => {
             if (!prev.find(c => c.id === cardId)) {
@@ -601,11 +605,11 @@ export default function MyFlashcards() {
         }
       }
     } else if (difficulty === 'easy') {
-      console.log(`🟢 Card ${cardId} marked EASY (Total H/M: ${hardMediumCount})`);
+      console.log(`🟢 Card ${cardId} marked EASY (Total H/M: ${totalHardMediumCount})`);
       
-      if (hardMediumCount >= 1) {
+      const sessionHardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+      if (sessionHardMediumCount >= 1 || dbHardCount > 0 || dbMediumCount > 0) {
         // Card was marked hard/medium - keep in session for WebSocket check
-        const card = reviewCards.find(c => c.id === cardId);
         if (card) {
           setHardCardsInSession(prev => {
             if (!prev.find(c => c.id === cardId)) {
