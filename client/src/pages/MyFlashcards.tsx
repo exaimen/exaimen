@@ -581,11 +581,15 @@ export default function MyFlashcards() {
           // Remove from current cards to fix ordering AND advance to next card
           setRandomFlashcards(prev => {
             const newCards = prev.filter(c => c.id !== cardId);
+            console.log(`🔄 Card ${cardId} removed from session. Remaining: ${newCards.length}`);
             
-            // If we removed the current card, we need to handle the index
-            if (prev[currentRandomIndex]?.id === cardId) {
-              console.log(`🔄 Current card removed, staying at same index for next card`);
-              // Don't change index, the next card will automatically appear at current index
+            // Check if this was the last normal card
+            if (newCards.length === 0) {
+              console.log(`🎯 All normal cards finished! Checking for confirmation cards...`);
+              // Let handleNextRandomCard handle adding confirmation cards
+              setTimeout(() => {
+                handleNextRandomCard();
+              }, 100);
             }
             
             return newCards;
