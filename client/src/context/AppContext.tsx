@@ -67,7 +67,7 @@ function AppProvider({ children }: { children: ReactNode }) {
 
   // Fetch topics with today's card counts
   const { data: topicsData } = useQuery<(Topic & { todayCardCount: number; totalCardCount: number })[]>({
-    queryKey: ["/api/topics-with-counts", { userId: currentUser?.id }],
+    queryKey: [`/api/topics-with-counts?userId=${currentUser?.id}`],
     enabled: !!currentUser
   });
 

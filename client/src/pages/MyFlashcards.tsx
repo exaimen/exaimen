@@ -1474,15 +1474,21 @@ export default function MyFlashcards() {
                     
                     <div className="space-y-2 mb-4">
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500 dark:text-gray-400">Toplam Kart:</span>
-                        <span className="font-medium dark:text-white">
-                          {getTotalCardsInTopicAndSubtopics(topic.id)}
+                        <span className="text-gray-500 dark:text-gray-400">Bugün Çalışılacak:</span>
+                        <span className="font-medium text-blue-600 dark:text-blue-400">
+                          {(topic as any).todayCardCount || 0} kart
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500 dark:text-gray-400">Bu Konudaki Kartlar:</span>
+                        <span className="text-gray-500 dark:text-gray-400">Toplam Kart:</span>
                         <span className="font-medium dark:text-white">
-                          {flashcards.filter(f => f.topicId === topic.id).length}
+                          {(topic as any).totalCardCount || 0}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500 dark:text-gray-400">Alt Konular:</span>
+                        <span className="font-medium dark:text-white">
+                          {topics.filter(t => t.parentId === topic.id).length}
                         </span>
                       </div>
                     </div>
