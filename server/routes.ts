@@ -1041,6 +1041,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const stats = await storage.getDifficultyStats(userId);
+      
+      // Cache kontrolü - gerçek zamanlı için no-cache
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       res.json(stats);
     } catch (error) {
       console.error("Error fetching difficulty stats:", error);

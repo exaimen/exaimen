@@ -1135,6 +1135,45 @@ export default function MyFlashcards() {
             </div>
           </div>
           
+          {/* İstatistikler - Ana sayfa üstünde */}
+          {parentTopicStack.length === 0 && (
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold dark:text-white">İstatistikler</h3>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => window.location.href = '/statistics'}
+                  className="text-sm"
+                >
+                  <i className="ri-bar-chart-line mr-2"></i>
+                  Detaylı İstatistikler
+                </Button>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg text-center">
+                  <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                    {difficultyStats?.easy || 0}
+                  </div>
+                  <div className="text-sm text-green-600 dark:text-green-400">Kolay</div>
+                </div>
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg text-center">
+                  <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+                    {difficultyStats?.medium || 0}
+                  </div>
+                  <div className="text-sm text-yellow-600 dark:text-yellow-400">Orta</div>
+                </div>
+                <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg text-center">
+                  <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+                    {difficultyStats?.hard || 0}
+                  </div>
+                  <div className="text-sm text-red-600 dark:text-red-400">Zor</div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Ana konular & Alt konular - Ana sayfa */}
           {parentTopicStack.length === 0 ? (
             // Ana konular - ana sayfada yatay görünüm
@@ -1365,34 +1404,17 @@ export default function MyFlashcards() {
                         >
                           <i className="ri-pencil-line text-xs"></i>
                         </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <i className="ri-more-line text-xs"></i>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => window.location.href = '/statistics'}>
-                              <i className="ri-bar-chart-line mr-2"></i>
-                              İstatistikler
-                            </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDeleteCard(flashcard.id);
-                              }}
-                              className="text-red-600 focus:text-red-600"
-                            >
-                              <i className="ri-delete-bin-line mr-2"></i>
-                              Sil
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCard(flashcard.id);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                        </Button>
                       </div>
                     </div>
                   ))

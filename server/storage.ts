@@ -797,11 +797,10 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
   
-  // Zorluk istatistiklerini hesapla (kolay, orta, zor)
+  // Zorluk istatistiklerini hesapla (kolay, orta, zor) - Gerçek zamanlı
   async getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}> {
-    // Kullanıcının tüm flashcardlarını getir
-    const allCards = await db.select().from(flashcards)
-      .where(eq(flashcards.userId, userId));
+    // Kullanıcının bugün çalışabileceği kartları getir
+    const dueCards = await this.getFlashcardsDueForReview(userId);
     
     // Zorluk seviyelerine göre grupla
     const stats = {
@@ -810,34 +809,19 @@ export class DatabaseStorage implements IStorage {
       hard: 0
     };
     
-    // Çalışılacak kartları say - sadece çalışmaya başlandığında istatistik gösterir
-    let activeCards = 0;
-    
-    // Her kartı zorluk seviyesine göre say (sadece aktif çalışma kartlarını)
-    for (const card of allCards) {
-      // Kart aktif olarak çalışılacak mı kontrol et
-      const now = new Date();
-      const isActive = 
-        card.nextReviewDate === null || 
-        (card.nextReviewDate && new Date(card.nextReviewDate) <= now) ||
-        card.difficulty === 'medium' || 
-        card.difficulty === 'hard';
-      
-      if (isActive) {
-        activeCards++;
-        if (card.difficulty === 'easy') {
-          stats.easy++;
-        } else if (card.difficulty === 'medium') {
-          stats.medium++;
-        } else if (card.difficulty === 'hard') {
-          stats.hard++;
-        }
+    // Her kartı zorluk seviyesine göre say
+    for (const card of dueCards) {
+      if (card.difficulty === 'easy') {
+        stats.easy++;
+      } else if (card.difficulty === 'medium') {
+        stats.medium++;
+      } else if (card.difficulty === 'hard') {
+        stats.hard++;
       }
-    }
-    
-    // Eğer aktif kart yoksa, istatistikleri sıfırla
-    if (activeCards === 0) {
-      return { easy: 0, medium: 0, hard: 0 };
+      // 'new' kartları da sayıp easy'e ekleyebiliriz
+      else if (card.difficulty === 'new') {
+        stats.easy++;
+      }
     }
     
     return stats;
