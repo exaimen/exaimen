@@ -1050,9 +1050,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let stats;
       if (topicId && !isNaN(topicId)) {
-        // Belirli konu için istatistik
-        const allCards = await storage.getFlashcards(userId);
-        const topicCards = allCards.filter(card => card.topicId === topicId);
+        // Belirli konu için istatistik (alt konuları da dahil et)
+        const topicCards = await storage.getFlashcardsByTopic(topicId, true);
         
         stats = {
           easy: topicCards.filter(c => c.difficulty === 'easy' || c.difficulty === 'new').length,
