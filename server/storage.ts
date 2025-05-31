@@ -366,9 +366,8 @@ export class DatabaseStorage implements IStorage {
     
     const topicsWithCounts = await Promise.all(
       topics.map(async (topic) => {
-        // Bu konudaki tüm kartları al
-        const allTopicCards = await db.select().from(flashcards)
-          .where(eq(flashcards.topicId, topic.id));
+        // Bu konudaki TÜM kartları al (alt konular dahil)
+        const allTopicCards = await this.getFlashcardsByTopic(topic.id, true);
         
         // Bugün çalışılacak kartları filtrele - getFlashcardsDueForReview mantığını kullan
         const todayCards = allTopicCards.filter(card => {

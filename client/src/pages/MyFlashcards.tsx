@@ -1241,7 +1241,7 @@ export default function MyFlashcards() {
                               <i className="ri-shuffle-line mr-2"></i>
                               Random Çalışma
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
+                            <DropdownMenuItem>
                               <TopicStatsPopup topicId={topic.id} topicName={topic.name} />
                             </DropdownMenuItem>
                           </DropdownMenuContent>
