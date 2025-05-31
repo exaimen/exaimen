@@ -562,10 +562,12 @@ export default function MyFlashcards() {
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
     console.log(`🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: ${cardId}, Difficulty: ${difficulty}`);
     
-    const card = randomFlashcards.find(c => c.id === cardId);
+    // Look in the correct array based on study mode
+    const currentCards = isReviewMode ? reviewCards : randomFlashcards;
+    const card = currentCards.find(c => c.id === cardId);
     if (!card) {
-      console.log(`❌ Card ${cardId} not found in randomFlashcards array`);
-      console.log(`📋 Available cards:`, randomFlashcards.map(c => c.id));
+      console.log(`❌ Card ${cardId} not found in current cards array`);
+      console.log(`📋 Review mode: ${isReviewMode}, Available cards:`, currentCards.map(c => c.id));
       return;
     }
     console.log(`✅ Card ${cardId} found:`, card.question);
