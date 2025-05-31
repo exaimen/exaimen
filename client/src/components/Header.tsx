@@ -35,20 +35,7 @@ export default function Header() {
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
                   <Link href="/todos" className="flex items-center cursor-pointer">
-                    <i className="ri-todo-line mr-2"></i>
                     To-Do List
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/profile" className="flex items-center cursor-pointer">
-                    <i className="ri-user-line mr-2"></i>
-                    Profil
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/settings/profile" className="flex items-center cursor-pointer">
-                    <i className="ri-settings-line mr-2"></i>
-                    Ayarlar
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
