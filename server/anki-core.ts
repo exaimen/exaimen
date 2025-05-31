@@ -254,8 +254,21 @@ export function toAnkiCard(flashcard: any): AnkiCard {
  * Anki kartını flashcard formatına çevir
  */
 export function fromAnkiCard(ankiCard: AnkiCard, originalFlashcard: any): any {
-  const msPerDay = 1000 * 60 * 60 * 24;
-  const nextReviewDate = new Date(ankiCard.due * msPerDay);
+  let nextReviewDate: Date;
+  
+  if (ankiCard.queue === 1) {
+    // Learning kartları - due değeri millisecond timestamp
+    nextReviewDate = new Date(ankiCard.due);
+  } else {
+    // Review kartları - due değeri gün cinsinden
+    const msPerDay = 1000 * 60 * 60 * 24;
+    nextReviewDate = new Date(ankiCard.due * msPerDay);
+  }
+  
+  // Geçersiz tarih kontrolü
+  if (isNaN(nextReviewDate.getTime())) {
+    nextReviewDate = new Date(Date.now() + 2 * 60 * 1000); // 2 dakika sonra
+  }
   
   return {
     ...originalFlashcard,
