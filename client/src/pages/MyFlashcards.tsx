@@ -796,12 +796,20 @@ export default function MyFlashcards() {
       
       console.log(`🔍 - Birleşik kart ID'leri: ${allHardCardIds.join(', ')}`);
       
-      // Zor kartlar varsa onları ekle ve devam et
+      // Zor kartlar varsa onları yeni döngü olarak başlat
       if (allHardCards.length > 0) {
-        console.log(`🔄 ${allHardCards.length} ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
-        setRandomFlashcards(prev => [...prev, ...allHardCards]);
-        // hardCardsInSession ve hardCardsRef'i temizleme - kartlar kendi KOLAY sayılarına göre çıkacak
-        setCurrentRandomIndex(currentRandomIndex + 1);
+        console.log(`🔄 YENİ DÖNGÜ BAŞLIYOR: ${allHardCards.length} ZOR KART: ${allHardCards.map(c => c.id).join(', ')}`);
+        
+        // Hard kartları yeni bir döngü olarak ayarla
+        setRandomFlashcards(allHardCards);
+        setCurrentRandomIndex(0);
+        
+        // Hard kartları state'den temizle
+        setHardCardsInSession([]);
+        setTimeout(() => {
+          hardCardsRef.current = [];
+        }, 0);
+        
         return;
       }
       
