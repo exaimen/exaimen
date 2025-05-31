@@ -591,82 +591,122 @@ export class DatabaseStorage implements IStorage {
     console.log(`📊 Current counts: hard=${hardCount}, easy=${easyCount}`);
     
     if (sessionMode) {
-      // OTURUM MODU - Sadece ZOR ve KOLAY
-      switch (difficulty) {
-        case 'easy':
-          easyCount++;
-          console.log(`✅ Card ${id} marked EASY - new easyCount: ${easyCount}`);
-          
-          // Eğer 3+ kez hard seçildiyse, 2 kez easy gerekli
+      // ANKI-INSPIRED SESSION ALGORITHM
+      const isHard = difficulty === 'hard';
+      const isEasy = difficulty === 'easy';
+      
+      if (isHard) {
+        hardCount++;
+        console.log(`🔴 Card ${id} marked HARD - new hardCount: ${hardCount}`);
+        
+        // Process hard answer with Anki session scheduler
+        const result = sessionScheduler.processAnswer(id, true, hardCount, easyCount);
+        
+        // Always keep in session after hard
+        nextReviewDateObj = addDays(today, 0);
+      } else if (isEasy) {
+        easyCount++;
+        console.log(`✅ Card ${id} marked EASY - new easyCount: ${easyCount}`);
+        
+        // Process easy answer with Anki session scheduler
+        const result = sessionScheduler.processAnswer(id, false, hardCount, easyCount);
+        
+        if (result.shouldRemoveFromSession) {
+          // Card completed in session - move to normal schedule
           if (hardCount >= 3) {
-            if (easyCount >= 2) {
-              console.log(`🎯 Card ${id} completed: 3+ hard, 2+ easy - moving to normal schedule`);
-              nextReviewDateObj = addDays(today, 4); // Normal spaced repetition'a geç
-            } else {
-              console.log(`⚠️ Card ${id} needs 1 more easy (${easyCount}/2 after ${hardCount} hard)`);
-              nextReviewDateObj = new Date(today.getTime() + 2 * 60 * 1000); // 2 dakika sonra tekrar sor
-            }
-          } else {
-            // 1-2 kez hard seçildiyse, 1 kez easy yeterli
-            console.log(`✅ Card ${id} completed: ${hardCount} hard, 1 easy - moving to normal schedule`);
+            console.log(`🎯 Card ${id} completed: 3+ hard, 2+ easy - moving to normal schedule`);
             nextReviewDateObj = addDays(today, 4);
+          } else if (hardCount >= 1) {
+            console.log(`🎯 Card ${id} completed: 1-2 hard, 1+ easy - moving to normal schedule`);
+            nextReviewDateObj = addDays(today, 3);
+          } else {
+            console.log(`🎯 Card ${id} completed: no hard, easy - moving to normal schedule`);
+            nextReviewDateObj = addDays(today, 2);
           }
           streak++;
-          break;
-          
-        case 'hard':
-          hardCount++;
-          console.log(`🔴 Card ${id} marked HARD - new hardCount: ${hardCount}`);
-          // Hard seçilen kartlar oturum sonuna gider
-          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
-          streak = 0;
-          break;
-          
-        default:
-          // Varsayılan olarak hard gibi davran
-          hardCount++;
-          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
-          streak = 0;
+        } else {
+          // Keep in session
+          nextReviewDateObj = addDays(today, 0);
+        }
+      } else {
+        console.log(`⚠️ Invalid difficulty in session mode: ${difficulty}`);
+        nextReviewDateObj = addDays(today, 0);
       }
     } else {
-      // NORMAL MOD - Oturum sonrası spaced repetition (sadece hard ve easy)
+      // Normal mode - Enhanced SM2 algorithm
       switch (difficulty) {
         case 'easy':
-          easyCount++;
-          console.log(`✅ Normal mode: Card ${id} marked EASY`);
-          nextReviewDateObj = addDays(today, 4);
           streak++;
+          easyCount++;
+          if (streak === 1) {
+            nextReviewDateObj = addDays(today, 1);
+          } else if (streak === 2) {
+            nextReviewDateObj = addDays(today, 6);
+          } else {
+            const interval = Math.round(Math.max(1, streak * 2.5));
+            nextReviewDateObj = addDays(today, interval);
+          }
           break;
-          
+        case 'medium':
+          streak = Math.max(1, streak);
+          mediumCount++;
+          const mediumInterval = Math.round(Math.max(1, streak * 1.3));
+          nextReviewDateObj = addDays(today, mediumInterval);
+          break;
         case 'hard':
-          hardCount++;
-          console.log(`🔴 Normal mode: Card ${id} marked HARD`);
-          nextReviewDateObj = addDays(today, 1);
           streak = 0;
+          hardCount++;
+          nextReviewDateObj = addDays(today, 1);
           break;
-          
         default:
           nextReviewDateObj = addDays(today, 1);
       }
     }
+
+    // Update the flashcard in the database
+    const result = await db.update(flashcards)
+      .set({
+        difficulty,
+        nextReviewDate: nextReviewDateObj.toISOString(),
+        streak,
+        reviewCount: (currentCard.reviewCount || 0) + 1,
+        lastReviewed: today.toISOString(),
+        hardCount,
+        mediumCount,
+        easyCount
+      })
+      .where(eq(flashcards.id, id))
+      .returning();
+
+    return result.length > 0 ? result[0] : undefined;
+  }
+
+  async getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}> {
+    const cards = await db.select().from(flashcards).where(eq(flashcards.userId, userId));
     
-    // Get Date objects for database
-    const nextReviewDate = nextReviewDateObj;
-    const lastReviewed = today;
-    
-    // Update the flashcard
-    const updates: Partial<Flashcard> = {
-      difficulty,
-      nextReviewDate,
-      streak,
-      hardCount,
-      mediumCount,
-      easyCount,
-      lastReviewed,
-      reviewCount: (currentCard.reviewCount || 0) + 1
+    const stats = {
+      easy: 0,
+      medium: 0,
+      hard: 0
     };
     
-    return this.updateFlashcard(id, updates);
+    cards.forEach(card => {
+      if (card.difficulty === 'easy') stats.easy++;
+      else if (card.difficulty === 'medium') stats.medium++;
+      else if (card.difficulty === 'hard') stats.hard++;
+    });
+    
+    return stats;
+  }
+
+  async deleteFlashcard(id: number): Promise<boolean> {
+    try {
+      await db.delete(flashcards).where(eq(flashcards.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting flashcard:", error);
+      return false;
+    }
   }
 
   async deleteFlashcard(id: number): Promise<boolean> {
