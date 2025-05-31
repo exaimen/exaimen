@@ -560,11 +560,12 @@ export default function MyFlashcards() {
 
   // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 ALGORITHM - Processing card ${cardId} with difficulty: ${difficulty}`);
+    console.log(`🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: ${cardId}, Difficulty: ${difficulty}`);
     
     const card = randomFlashcards.find(c => c.id === cardId);
     if (!card) {
       console.log(`❌ Card ${cardId} not found in randomFlashcards array`);
+      console.log(`📋 Available cards:`, randomFlashcards.map(c => c.id));
       return;
     }
     console.log(`✅ Card ${cardId} found:`, card.question);
