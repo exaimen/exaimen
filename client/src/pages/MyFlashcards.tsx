@@ -571,8 +571,18 @@ export default function MyFlashcards() {
             return prev;
           });
           
-          // Remove from current cards to fix ordering
-          setRandomFlashcards(prev => prev.filter(c => c.id !== cardId));
+          // Remove from current cards to fix ordering AND advance to next card
+          setRandomFlashcards(prev => {
+            const newCards = prev.filter(c => c.id !== cardId);
+            
+            // If we removed the current card, we need to handle the index
+            if (prev[currentRandomIndex]?.id === cardId) {
+              console.log(`🔄 Current card removed, staying at same index for next card`);
+              // Don't change index, the next card will automatically appear at current index
+            }
+            
+            return newCards;
+          });
         }
       } else {
         // Normal hard/medium - add to hardCardsInSession
