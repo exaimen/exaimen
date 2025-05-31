@@ -985,11 +985,25 @@ export default function MyFlashcards() {
     // Get flashcards for this topic ONLY (to match the UI filtering approach)
     const topicFlashcards = flashcards.filter(card => {
       // Only include cards from the exact topic (not from child topics)
-      return card.topicId === topic.id;
+      if (card.topicId !== topic.id) return false;
+      
+      // KOLAY ALGORİTMASI: Eğer kart "easy" difficulty'de ve nextReviewDate gelecekteyse, çalışmaya dahil etme
+      if (card.difficulty === 'easy' && card.nextReviewDate) {
+        const nextReviewDate = new Date(card.nextReviewDate);
+        const now = new Date();
+        
+        // Eğer nextReviewDate gelecekteyse (4 gün sonra), bu kartı çalışmaya dahil etme
+        if (nextReviewDate > now) {
+          console.log(`⛔ KOLAY kart ${card.id} çalışmaya dahil edilmedi - ${nextReviewDate.toLocaleDateString()} tarihine kadar beklemeli`);
+          return false;
+        }
+      }
+      
+      return true;
     });
     
     if (topicFlashcards.length === 0) {
-      alert("Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
+      alert("Bu konuda çalışılacak kart bulunamadı. KOLAY kartlar 4 gün sonra tekrar çalışılabilir.");
       return;
     }
     
@@ -1002,6 +1016,8 @@ export default function MyFlashcards() {
     
     // Take the first 20 cards that need review the most
     const cardsToStudy = sortedCards.slice(0, 20);
+    
+    console.log(`📚 ${topic.name} konusundan ${cardsToStudy.length} kart çalışmaya hazırlandı`);
     
     // YENİ ALGORİTMA: Kart durumlarını sıfırla
     setCardStates({});
@@ -1337,8 +1353,8 @@ export default function MyFlashcards() {
                           sideOffset={5}
                           onCloseAutoFocus={(e) => e.preventDefault()}
                         >
-                          <DropdownMenuItem>
-                            <Link href="/statistics" className="flex items-center w-full">
+                          <DropdownMenuItem asChild>
+                            <Link to="/statistics" className="flex items-center w-full">
                               <i className="ri-bar-chart-line mr-2"></i>
                               İstatistikler
                             </Link>
