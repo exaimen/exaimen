@@ -1241,6 +1241,9 @@ export default function MyFlashcards() {
                               <i className="ri-shuffle-line mr-2"></i>
                               Random Çalışma
                             </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <TopicStatsPopup topicId={topic.id} topicName={topic.name} />
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                         
@@ -1273,9 +1276,6 @@ export default function MyFlashcards() {
                           </p>
                         </div>
                       </div>
-                      
-                      {/* İstatistikler Pop-up */}
-                      <TopicStatsPopup topicId={topic.id} topicName={topic.name} />
                       
                       {/* Çalış butonu - konu kutusunun dışında altında */}
                       <Button 
@@ -1382,9 +1382,6 @@ export default function MyFlashcards() {
                         </p>
                       </div>
                     </div>
-                    
-                    {/* İstatistikler Pop-up */}
-                    <TopicStatsPopup topicId={topic.id} topicName={topic.name} />
                     
                     {/* Çalış butonu - konu kutusunun dışında altında */}
                     <Button 

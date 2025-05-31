@@ -484,23 +484,11 @@ export class DatabaseStorage implements IStorage {
           dueCards.push(card);
         }
       }
-      // KOLAY kartlar: Oturum sonrası zamanlama kontrolü
+      // KOLAY kartlar: İlk defa kolay verilen kartlar 4 gün beklemeli
       else if (card.difficulty === 'easy') {
-        const lastReviewedToday = card.lastReviewed && 
-          new Date(card.lastReviewed).toDateString() === today.toDateString();
-        
-        // KOLAY kartlar için özel kontrol: 
-        // - Eğer hard/medium geçmişi varsa ve 2 KOLAY rating almışsa 4 gün beklemeli
-        const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
-        const easyCount = card.easyCount || 0;
-        
-        if (hardMediumCount >= 1 && easyCount >= 2) {
-          // 2 kolay aldıktan sonra 4 gün beklemeli - sadece süre dolmuşsa getir
-          if (isTimeUp) {
-            dueCards.push(card);
-          }
-        } else if (isTimeUp) {
-          // Normal kolay kartlar - sadece süre dolmuşsa getir
+        // KOLAY kartlar HİÇBİR ZAMAN bugün tekrar sorulmamalı
+        // Sadece nextReviewDate gelmiş olanlar sorulmalı
+        if (isTimeUp) {
           dueCards.push(card);
         }
       }
