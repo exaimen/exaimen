@@ -123,14 +123,11 @@ export default function MyFlashcards() {
   // Kart zorluklarını takip etmek için state'ler
   const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
   
-  // OTURUM ÖZEL TEKRAR SİSTEMİ
+  // OTURUM ÖZEL TEKRAR SİSTEMİ - İKİ KUYRUK
   const [sessionReviewCards, setSessionReviewCards] = useState<FlashcardType[]>([]);
   const [sessionMode, setSessionMode] = useState(false);
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
-  
-  // SIRALAMA DÜZELTMESİ - 3+ ZOR kartları bekletme listesi
-  const [cardsNeedingConfirmation, setCardsNeedingConfirmation] = useState<FlashcardType[]>([]);
   
 
   
@@ -538,7 +535,58 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-
+  // ESKİ SİSTEM - Handle flashcard review with WebSocket fix
+  const handleFlashcardReview = (cardId: number, difficulty: string) => {
+    console.log(`🎯 handleFlashcardReview - Card: ${cardId}, Difficulty: ${difficulty}`);
+    
+    // Calculate current history with the new difficulty added
+    const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
+    
+    // Update difficulty history
+    setCardDifficultyHistory(prev => ({
+      ...prev,
+      [cardId]: currentHistory
+    }));
+    
+    // If difficulty is hard or medium, add to hardCardsInSession 
+    if (difficulty === 'hard' || difficulty === 'medium') {
+      const card = reviewCards.find(c => c.id === cardId);
+      if (card) {
+        setHardCardsInSession(prev => {
+          if (!prev.find(c => c.id === cardId)) {
+            console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
+            const newList = [...prev, card];
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
+            return newList;
+          }
+          return prev;
+        });
+      }
+    } else if (difficulty === 'easy') {
+      // Check if card was marked hard/medium at least once
+      const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+      
+      if (hardMediumCount >= 1) {
+        // Card was marked hard/medium - keep in session for WebSocket check
+        const card = reviewCards.find(c => c.id === cardId);
+        if (card) {
+          setHardCardsInSession(prev => {
+            if (!prev.find(c => c.id === cardId)) {
+              const newList = [...prev, card];
+              setTimeout(() => {
+                hardCardsRef.current = newList;
+              }, 0);
+              return newList;
+            }
+            return prev;
+          });
+        }
+        console.log(`⚠️ Card ${cardId} marked easy but had ${hardMediumCount} hard/medium - keeping for WebSocket confirmation`);
+      }
+    }
+  };
 
 
   
@@ -690,8 +738,12 @@ export default function MyFlashcards() {
     }
   };
   
-  // Sonraki karta geç - basit mantık
+  // ESKİ SİSTEM GERİ GETİRİLDİ - Next card logic  
   const handleNextRandomCard = () => {
+    console.log(`🔍 handleNextRandomCard - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    console.log(`🔍 hardCardsInSession: ${hardCardsInSession.map(c => c.id).join(', ')}`);
+    console.log(`🔍 hardCardsRef.current: ${hardCardsRef.current.map(c => c.id).join(', ')}`);
+    
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
     }
@@ -699,6 +751,27 @@ export default function MyFlashcards() {
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
     } else {
+      // Session ended - check if there are hard cards to repeat
+      const currentHardCards = hardCardsRef.current;
+      const stateHardCards = hardCardsInSession;
+      
+      console.log(`🔍 Oturum sonu kontrol:`);
+      console.log(`🔍 - Ref kartları: ${currentHardCards.map(c => c.id).join(', ')}`);
+      console.log(`🔍 - State kartları: ${stateHardCards.map(c => c.id).join(', ')}`);
+      
+      // Her iki listeyi de birleştir
+      const allHardCardIds = Array.from(new Set([...currentHardCards.map(c => c.id), ...stateHardCards.map(c => c.id)]));
+      const allHardCards = [...currentHardCards, ...stateHardCards.filter(c => !currentHardCards.find(hc => hc.id === c.id))];
+      
+      // Zor kartlar varsa onları ekle ve devam et
+      if (allHardCards.length > 0) {
+        console.log(`🔄 ${allHardCards.length} ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
+        setRandomFlashcards(prev => [...prev, ...allHardCards]);
+        setCurrentRandomIndex(currentRandomIndex + 1);
+        return;
+      }
+      
+      console.log(`✅ Oturum tamamlandı - Hiç zor kart yok`);
       setIsRandomStudyActive(false);
     }
   };
@@ -795,15 +868,11 @@ export default function MyFlashcards() {
   
   // Start study with a specific topic
   const startStudyWithTopic = (topic: Topic) => {
-    console.log(`🚀 BAŞLATIYOR: ${topic.name} konusundan çalışma başlatılıyor`);
-    
     // Get flashcards for this topic ONLY (to match the UI filtering approach)
     const topicFlashcards = flashcards.filter(card => {
       // Only include cards from the exact topic (not from child topics)
       return card.topicId === topic.id;
     });
-    
-    console.log(`🚀 KART SAYISI: ${topicFlashcards.length} kart bulundu`);
     
     if (topicFlashcards.length === 0) {
       alert("Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
@@ -820,17 +889,9 @@ export default function MyFlashcards() {
     // Take the first 20 cards that need review the most
     const cardsToStudy = sortedCards.slice(0, 20);
     
-    console.log(`🚀 ÇALIŞMA KARTLARI: ${cardsToStudy.length} kart seçildi`);
-    console.log(`🚀 İLK KART: ${cardsToStudy[0]?.id} - ${cardsToStudy[0]?.question}`);
-    
     setRandomFlashcards(cardsToStudy);
     setCurrentRandomIndex(0);
     setIsRandomStudyActive(true);
-    
-    // Oturum başlarken bekletme listesini temizle
-    setCardsNeedingConfirmation([]);
-    
-    console.log(`🚀 OTURUM BAŞLATILDI: isRandomStudyActive=true`);
   };
   
   // Helper function to get all child topic IDs recursively
@@ -1800,7 +1861,20 @@ export default function MyFlashcards() {
                   }}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
-                  onDifficultySelect={undefined}
+                  onDifficultySelect={(cardId, difficulty) => {
+                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
+                    
+                    // Zor seçilirse kartı kaydet
+                    if (difficulty === 'hard') {
+                      const currentCard = randomFlashcards[currentRandomIndex];
+                      if (currentCard) {
+                        addHardCard(currentCard);
+                      }
+                    }
+                    
+                    // Eski sistem de çalışsın
+                    handleFlashcardReview(cardId, difficulty);
+                  }}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
@@ -2031,7 +2105,7 @@ export default function MyFlashcards() {
                   }
                 }}
                 sessionMode={true}
-                onDifficultySelect={undefined}
+                onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
               />
             </div>

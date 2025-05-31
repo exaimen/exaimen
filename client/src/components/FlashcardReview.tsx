@@ -58,11 +58,9 @@ export default function FlashcardReview({
     
     console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
     
+    // HEMEN karta geç - hiç beklemeden
     if (onDifficultySelect) {
-      console.log(`🔍 Calling onDifficultySelect with card ${flashcard.id} and difficulty ${difficulty}`);
       onDifficultySelect(flashcard.id, difficulty);
-    } else {
-      console.log(`🔍 ERROR: onDifficultySelect is NOT PROVIDED!`);
     }
     
     setIsFlipped(false);
