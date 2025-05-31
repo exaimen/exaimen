@@ -561,12 +561,21 @@ export default function MyFlashcards() {
   // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
     console.log(`🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`📊 Current mode - isReviewMode: ${isReviewMode}, isRandomStudyActive: ${isRandomStudyActive}`);
+    console.log(`📊 Current arrays - reviewCards: ${reviewCards.length}, randomFlashcards: ${randomFlashcards.length}`);
     
-    // Look in the correct array based on study mode
+    // Look in all possible arrays to find the card
     const currentCards = isReviewMode ? reviewCards : randomFlashcards;
-    const card = currentCards.find(c => c.id === cardId);
+    let card = currentCards.find(c => c.id === cardId);
+    
+    // If not found, try all flashcards array as fallback
     if (!card) {
-      console.log(`❌ Card ${cardId} not found in current cards array`);
+      card = allFlashcards.find(c => c.id === cardId);
+      console.log(`🔍 Card ${cardId} found in allFlashcards: ${!!card}`);
+    }
+    
+    if (!card) {
+      console.log(`❌ Card ${cardId} not found anywhere`);
       console.log(`📋 Review mode: ${isReviewMode}, Available cards:`, currentCards.map(c => c.id));
       return;
     }
