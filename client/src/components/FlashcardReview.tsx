@@ -204,7 +204,7 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - buton ve bilgi */}
-            <div className="flex-shrink-0 pb-24 pt-20 px-6 text-center w-full">
+            <div className="flex-shrink-0 pb-32 pt-24 px-6 text-center w-full">
               <Button 
                 onClick={() => setIsFlipped(true)}
                 className={`w-full text-lg py-4 font-medium ${
@@ -257,7 +257,7 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - zorluk butonları */}
-            <div className="flex-shrink-0 pb-24 pt-20 px-6 w-full">
+            <div className="flex-shrink-0 pb-32 pt-24 px-6 w-full">
               <div className="grid grid-cols-3 gap-3">
                 <Button
                   onClick={() => handleReview("hard")}
