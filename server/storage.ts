@@ -816,34 +816,26 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
   
-  // Zorluk istatistiklerini hesapla (kolay, orta, zor) - Gerçek zamanlı
+  // Zorluk istatistiklerini hesapla - GERÇEK CEVAP SAYILARI
   async getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}> {
-    // Kullanıcının TÜM kartlarını getir (sadece bugünkü değil)
+    // Kullanıcının TÜM kartlarını getir
     const allCards = await this.getFlashcards(userId);
     
-    // Zorluk seviyelerine göre grupla
+    // Her zorluk seviyesindeki TOPLAM CEVAP SAYISINI hesapla
     const stats = {
       easy: 0,
-      medium: 0,
+      medium: 0, 
       hard: 0
     };
     
-    // Her kartı zorluk seviyesine göre say
+    // Her kartın gerçek cevap sayılarını topla
     for (const card of allCards) {
-      if (card.difficulty === 'easy') {
-        stats.easy++;
-      } else if (card.difficulty === 'medium') {
-        stats.medium++;
-      } else if (card.difficulty === 'hard') {
-        stats.hard++;
-      }
-      // 'new' kartları da sayıp easy'e ekleyebiliriz
-      else if (card.difficulty === 'new') {
-        stats.easy++;
-      }
+      stats.easy += card.easyCount || 0;    // Kolay cevap sayısı
+      stats.medium += card.mediumCount || 0; // Orta cevap sayısı  
+      stats.hard += card.hardCount || 0;     // Zor cevap sayısı
     }
     
-    console.log(`📊 Zorluk istatistikleri hesaplandı: easy=${stats.easy}, medium=${stats.medium}, hard=${stats.hard}`);
+    console.log(`📊 GERÇEK İstatistikler - Easy: ${stats.easy}, Medium: ${stats.medium}, Hard: ${stats.hard}`);
     return stats;
   }
 
