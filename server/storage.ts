@@ -587,20 +587,13 @@ export class DatabaseStorage implements IStorage {
     const today = new Date();
     
     if (sessionMode) {
-      // OTURUM MODU - Kullanıcının yeni algoritması
+      // OTURUM MODU - Sadece ZOR ve KOLAY
       switch (difficulty) {
         case 'easy':
           easyCount++;
-          
           // Session mode'da sayaçları koru, sadece next review date ayarla
           nextReviewDateObj = addDays(today, 4);
           streak++;
-          break;
-          
-        case 'medium':
-          mediumCount++;
-          // Orta: 10 dakika sonra (veya diğer kartlar bitince)
-          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           break;
           
         case 'hard':
@@ -611,7 +604,10 @@ export class DatabaseStorage implements IStorage {
           break;
           
         default:
+          // Varsayılan olarak hard gibi davran
+          hardCount++;
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
+          streak = 0;
       }
     } else {
       // NORMAL MOD - Oturum sonrası spaced repetition

@@ -508,13 +508,13 @@ export default function MyFlashcards() {
       
       // If this is a session mode easy rating, check if card should be removed
       if (flashcard.difficulty === 'easy') {
-        const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
+        const hardCount = flashcard.hardCount || 0;
         const easyCount = flashcard.easyCount || 0;
         
-        console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
+        console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${hardCount}, easyCount=${easyCount}`);
         
-        if (hardMediumCount >= 1 && easyCount >= 2) {
-          // Card has hard/medium ratings and now has 2+ easy ratings - remove from session
+        if (hardCount >= 1 && easyCount >= 2) {
+          // Card has hard ratings and now has 2+ easy ratings - remove from session
           setHardCardsInSession(prev => {
             const newList = prev.filter(c => c.id !== flashcard.id);
             setTimeout(() => {
@@ -546,8 +546,8 @@ export default function MyFlashcards() {
       [cardId]: currentHistory
     }));
     
-    // If difficulty is hard or medium, add to hardCardsInSession with timer
-    if (difficulty === 'hard' || difficulty === 'medium') {
+    // If difficulty is hard, add to hardCardsInSession with timer
+    if (difficulty === 'hard') {
       const card = reviewCards.find(c => c.id === cardId);
       if (card) {
         setHardCardsInSession(prev => {
@@ -577,17 +577,17 @@ export default function MyFlashcards() {
         }));
       }
     } else if (difficulty === 'easy') {
-      // Check if card was marked hard/medium at least once
-      const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+      // Check if card was marked hard at least once
+      const hardCount = currentHistory.filter(d => d === 'hard').length;
       const easyCount = currentHistory.filter(d => d === 'easy').length;
       
-      if (hardMediumCount >= 1) {
-        // Card was marked hard/medium at least once - keep in session but check removal after API response
+      if (hardCount >= 1) {
+        // Card was marked hard at least once - keep in session but check removal after API response
         const card = reviewCards.find(c => c.id === cardId);
         if (card) {
           setHardCardsInSession(prev => {
             if (!prev.find(c => c.id === cardId)) {
-              console.log(`🔄 Card ${cardId} needs confirmation after ${hardMediumCount} hard/medium ratings`);
+              console.log(`🔄 Card ${cardId} needs confirmation after ${hardCount} hard ratings`);
               const newList = [...prev, card];
               setTimeout(() => {
                 hardCardsRef.current = newList;
@@ -597,9 +597,9 @@ export default function MyFlashcards() {
             return prev;
           });
         }
-        console.log(`⚠️ Card ${cardId} marked easy but had ${hardMediumCount} hard/medium - keeping for confirmation (${easyCount}/2 easy)`);
+        console.log(`⚠️ Card ${cardId} marked easy but had ${hardCount} hard - keeping for confirmation (${easyCount}/2 easy)`);
       } else {
-        // No hard/medium ratings - remove normally
+        // No hard ratings - remove normally
         setHardCardsInSession(prev => {
           const newList = prev.filter(c => c.id !== cardId);
           setTimeout(() => {
@@ -612,7 +612,7 @@ export default function MyFlashcards() {
           delete newTimers[cardId];
           return newTimers;
         });
-        console.log(`✅ Card ${cardId} removed from session (no hard/medium ratings)`);
+        console.log(`✅ Card ${cardId} removed from session (no hard ratings)`);
       }
     }
   };
