@@ -546,16 +546,19 @@ export default function MyFlashcards() {
       [cardId]: currentHistory
     }));
     
-    // If difficulty is hard, add to hardCardsInSession with proper round-robin
+    // If difficulty is hard, add to hardCardsInSession ONLY if not already there
     if (difficulty === 'hard') {
-      const card = reviewCards.find(c => c.id === cardId);
+      const card = reviewCards.find(c => c.id === cardId) || randomFlashcards.find(c => c.id === cardId);
       if (card) {
         setHardCardsInSession(prev => {
-          // ROUND-ROBIN FIX: Remove card if already exists, then add to end
-          const filteredList = prev.filter(c => c.id !== cardId);
-          const newList = [...filteredList, card];
+          // Check if card is already in hard session
+          if (prev.find(c => c.id === cardId)) {
+            console.log(`⚠️ Card ${cardId} already in hard session - not adding again`);
+            return prev;
+          }
           
-          console.log(`🔄 Round-robin: Card ${cardId} moved to end of hard queue`);
+          const newList = [...prev, card];
+          console.log(`➕ Adding card ${cardId} to hard session for first time`);
           console.log(`📋 Hard queue order: [${newList.map(c => c.id).join(', ')}]`);
           
           // Update ref immediately
