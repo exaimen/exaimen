@@ -642,22 +642,21 @@ export class DatabaseStorage implements IStorage {
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
       }
     } else {
-      // NORMAL MOD - Oturum sonrası yeni zamanlama kuralları
+      // OTURUM SONRASI ZAMANLAMA - Kullanıcının tam istekleri
       switch (difficulty) {
         case 'easy':
           easyCount++;
           
-          // YENİ KURALLAR - Kullanıcının istekleri
-          // İlk KOLAY = 4 gün bekle
-          if (hardCount === 0 && mediumCount === 0 && easyCount === 1) {
+          // KURAL 1: İlk seferde KOLAY = 4 gün bekle
+          if (easyCount === 1 && hardCount === 0 && mediumCount === 0) {
             nextReviewDateObj = addDays(today, 4);
           }
-          // Karışık durumlar (herhangi bir kombinasyon) = 1 gün bekle
-          else if ((hardCount > 0 || mediumCount > 0) && easyCount >= 1) {
+          // KURAL 3: Karışık durumlar = 1 gün bekle
+          else if (hardCount > 0 || mediumCount > 0) {
             nextReviewDateObj = addDays(today, 1);
           }
+          // Sadece KOLAY'lar varsa = 4 gün
           else {
-            // Diğer durumlarda standart = 4 gün
             nextReviewDateObj = addDays(today, 4);
           }
           streak++;
@@ -666,11 +665,15 @@ export class DatabaseStorage implements IStorage {
         case 'medium':
           mediumCount++;
           
-          // 2x ORTA = 2 gün bekle
-          if (mediumCount >= 2) {
+          // KURAL 2: 2 kez ORTA = 2 gün bekle
+          if (mediumCount >= 2 && hardCount === 0 && easyCount === 0) {
             nextReviewDateObj = addDays(today, 2);
           }
-          // Tek orta = hemen gözükebilir (kısa süre)
+          // KURAL 3: Karışık durumlar = 1 gün bekle
+          else if (hardCount > 0 || easyCount > 0) {
+            nextReviewDateObj = addDays(today, 1);
+          }
+          // Tek ORTA = tekrar gözüksün
           else {
             nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           }
@@ -679,11 +682,15 @@ export class DatabaseStorage implements IStorage {
         case 'hard':
           hardCount++;
           
-          // 2x ZOR = 2 gün bekle
-          if (hardCount >= 2) {
+          // KURAL 2: 2 kez ZOR = 2 gün bekle
+          if (hardCount >= 2 && mediumCount === 0 && easyCount === 0) {
             nextReviewDateObj = addDays(today, 2);
           }
-          // Tek zor = hemen gözükebilir (kısa süre)  
+          // KURAL 3: Karışık durumlar = 1 gün bekle
+          else if (mediumCount > 0 || easyCount > 0) {
+            nextReviewDateObj = addDays(today, 1);
+          }
+          // Tek ZOR = tekrar gözüksün
           else {
             nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
           }
