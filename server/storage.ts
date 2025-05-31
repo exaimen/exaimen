@@ -608,43 +608,43 @@ export class DatabaseStorage implements IStorage {
         ease = 3;
     }
     
-    // Use Anki scheduler
-    const scheduler = new AnkiScheduler();
-    const updatedAnkiCard = scheduler.answerCard(ankiCard, ease);
-    
-    console.log(`📊 ANKI CORE: Card ${id} queue=${updatedAnkiCard.queue}, type=${updatedAnkiCard.type}, due=${updatedAnkiCard.due}`);
-    
-    // Convert back to our format
-    const updatedFlashcard = fromAnkiCard(updatedAnkiCard, currentCard);
-    
-    // Determine final difficulty and counts
-    let finalDifficulty = difficulty;
+    // SIMPLE SESSION LOGIC: Track each card independently
     let hardCount = currentCard.hardCount || 0;
     let easyCount = currentCard.easyCount || 0;
+    let isGraduated = false;
     
     if (difficulty === 'hard') {
       hardCount++;
+      console.log(`🔴 SIMPLE: Card ${id} marked HARD - total: ${hardCount} HARD, ${easyCount} EASY`);
     } else if (difficulty === 'easy') {
       easyCount++;
+      console.log(`🟢 SIMPLE: Card ${id} marked EASY - total: ${hardCount} HARD, ${easyCount} EASY`);
+      
+      // Check graduation during session only
+      if (sessionMode) {
+        if (hardCount >= 3 && easyCount >= 2) {
+          isGraduated = true;
+          console.log(`🎓 SIMPLE: Card ${id} GRADUATED (${hardCount} HARD + ${easyCount} EASY >= 2)`);
+        } else if (hardCount <= 2 && easyCount >= 1) {
+          isGraduated = true;
+          console.log(`🎓 SIMPLE: Card ${id} GRADUATED (${hardCount} HARD + ${easyCount} EASY >= 1)`);
+        } else {
+          console.log(`⏳ SIMPLE: Card ${id} needs more EASY (${hardCount} HARD + ${easyCount} EASY not enough)`);
+        }
+      }
     }
     
-    // Check if card graduated from learning
-    let isGraduated = false;
-    if (sessionMode && updatedAnkiCard.queue === 2) {
-      console.log(`🎓 ANKI CORE: Card ${id} graduated from learning - moving to review`);
-      isGraduated = true;
-    } else if (sessionMode && updatedAnkiCard.queue === 1) {
-      console.log(`⏳ ANKI CORE: Card ${id} staying in learning - due: ${new Date(updatedAnkiCard.due)}`);
-      isGraduated = false;
-    }
+    // Simple next review calculation
+    const baseInterval = difficulty === 'easy' ? 1 : difficulty === 'medium' ? 1 : 0.5;
+    const nextReviewDate = new Date(Date.now() + baseInterval * 24 * 60 * 60 * 1000);
 
     // Update the flashcard in the database with Anki results
     const result = await db.update(flashcards)
       .set({
-        difficulty: finalDifficulty,
-        nextReviewDate: updatedFlashcard.nextReviewDate,
-        streak: updatedFlashcard.streak,
-        reviewCount: updatedFlashcard.reviewCount,
+        difficulty: difficulty,
+        nextReviewDate: nextReviewDate,
+        streak: difficulty === 'easy' ? (currentCard.streak || 0) + 1 : 0,
+        reviewCount: (currentCard.reviewCount || 0) + 1,
         lastReviewed: new Date(),
         hardCount: hardCount,
         easyCount: easyCount,
