@@ -713,11 +713,11 @@ export default function MyFlashcards() {
         fsrsRating = 3; // Good
     }
     
-    // Apply FSRS algorithm
+    // Apply FSRS algorithm - Convert integer values back to decimal
     const fsrsCard = {
       due: new Date(card.nextReviewDate || new Date()),
-      stability: card.fsrsStability || 0,
-      difficulty: card.fsrsDifficulty || 0,
+      stability: (card.fsrsStability || 0) / 100, // Convert back from integer storage
+      difficulty: (card.fsrsDifficulty || 0) / 100, // Convert back from integer storage
       elapsed_days: card.fsrsElapsedDays || 0,
       scheduled_days: card.fsrsScheduledDays || 0,
       reps: card.fsrsReps || 0,
