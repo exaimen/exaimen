@@ -72,6 +72,7 @@ export default function MyFlashcards() {
   // BASİT ZOR KART SİSTEMİ
   const [hardCardsInSession, setHardCardsInSession] = useState<FlashcardType[]>([]);
   const hardCardsRef = useRef<FlashcardType[]>([]);
+  const [isHardSessionActive, setIsHardSessionActive] = useState(false);
   
   // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
   useEffect(() => {
@@ -546,8 +547,8 @@ export default function MyFlashcards() {
       [cardId]: currentHistory
     }));
     
-    // If difficulty is hard, add to hardCardsInSession ONLY if not already there
-    if (difficulty === 'hard') {
+    // If difficulty is hard, add to hardCardsInSession ONLY if not already there AND not in hard session mode
+    if (difficulty === 'hard' && !isHardSessionActive) {
       const card = reviewCards.find(c => c.id === cardId) || randomFlashcards.find(c => c.id === cardId);
       if (card) {
         setHardCardsInSession(prev => {
@@ -577,6 +578,8 @@ export default function MyFlashcards() {
           }
         }));
       }
+    } else if (difficulty === 'hard' && isHardSessionActive) {
+      console.log(`🔒 Hard session active - card ${cardId} stays in current session only`);
     } else if (difficulty === 'easy') {
       // Check if card was marked hard at least once
       const hardCount = currentHistory.filter(d => d === 'hard').length;
@@ -799,15 +802,16 @@ export default function MyFlashcards() {
       
       console.log(`🔍 - Birleşik kart ID'leri: ${allHardCardIds.join(', ')}`);
       
-      // Zor kartlar varsa onları yeni döngü olarak başlat
+      // Zor kartlar varsa onları tamamen ayrı bir session olarak başlat
       if (allHardCards.length > 0) {
-        console.log(`🔄 YENİ DÖNGÜ BAŞLIYOR: ${allHardCards.length} ZOR KART: ${allHardCards.map(c => c.id).join(', ')}`);
+        console.log(`🔄 HARD SESSION BAŞLIYOR: ${allHardCards.length} ZOR KART: ${allHardCards.map(c => c.id).join(', ')}`);
         
-        // Hard kartları yeni bir döngü olarak ayarla
+        // Hard session'ı aktif et
+        setIsHardSessionActive(true);
         setRandomFlashcards(allHardCards);
         setCurrentRandomIndex(0);
         
-        // Hard kartları state'den temizle
+        // Hard kartları state'den temizle - artık randomFlashcards'da
         setHardCardsInSession([]);
         setTimeout(() => {
           hardCardsRef.current = [];
@@ -818,6 +822,7 @@ export default function MyFlashcards() {
       
       console.log(`✅ Oturum tamamlandı - Hiç zor kart yok`);
       setIsRandomStudyActive(false);
+      setIsHardSessionActive(false);
     }
   };
 
