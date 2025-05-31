@@ -806,8 +806,9 @@ export default function MyFlashcards() {
       if (allHardCards.length > 0) {
         console.log(`🔄 HARD SESSION BAŞLIYOR: ${allHardCards.length} ZOR KART: ${allHardCards.map(c => c.id).join(', ')}`);
         
-        // Hard session'ı aktif et
+        // Hard session'ı aktif et ve normal session'ı duraklat
         setIsHardSessionActive(true);
+        setIsRandomStudyActive(false); // Normal session'ı duraklat
         setRandomFlashcards(allHardCards);
         setCurrentRandomIndex(0);
         
@@ -820,9 +821,9 @@ export default function MyFlashcards() {
         return;
       }
       
-      console.log(`✅ Oturum tamamlandı - Hiç zor kart yok`);
-      setIsRandomStudyActive(false);
+      console.log(`✅ Hard session tamamlandı - Normal session'a dönülüyor`);
       setIsHardSessionActive(false);
+      setIsRandomStudyActive(true); // Normal session'ı tekrar aktif et
     }
   };
 
