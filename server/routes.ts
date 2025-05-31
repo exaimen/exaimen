@@ -1042,6 +1042,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
       const topicId = req.query.topicId ? parseInt(req.query.topicId as string) : null;
       
+      console.log(`📊 Stats request: userId=${userId}, topicId=${topicId}`);
+      
       if (isNaN(userId)) {
         return res.status(400).json({ message: "Invalid user ID" });
       }
@@ -1061,6 +1063,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Genel istatistik
         stats = await storage.getDifficultyStats(userId);
       }
+      
+      console.log(`📊 Calculated stats for user ${userId}:`, stats);
       
       // Cache kontrolü - gerçek zamanlı için no-cache
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');

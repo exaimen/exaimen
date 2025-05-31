@@ -818,8 +818,8 @@ export class DatabaseStorage implements IStorage {
   
   // Zorluk istatistiklerini hesapla (kolay, orta, zor) - Gerçek zamanlı
   async getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}> {
-    // Kullanıcının bugün çalışabileceği kartları getir
-    const dueCards = await this.getFlashcardsDueForReview(userId);
+    // Kullanıcının TÜM kartlarını getir (sadece bugünkü değil)
+    const allCards = await this.getFlashcards(userId);
     
     // Zorluk seviyelerine göre grupla
     const stats = {
@@ -829,7 +829,7 @@ export class DatabaseStorage implements IStorage {
     };
     
     // Her kartı zorluk seviyesine göre say
-    for (const card of dueCards) {
+    for (const card of allCards) {
       if (card.difficulty === 'easy') {
         stats.easy++;
       } else if (card.difficulty === 'medium') {
@@ -843,6 +843,7 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
+    console.log(`📊 Zorluk istatistikleri hesaplandı: easy=${stats.easy}, medium=${stats.medium}, hard=${stats.hard}`);
     return stats;
   }
 
