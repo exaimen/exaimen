@@ -174,7 +174,7 @@ export default function FlashcardReview({
       {!isFlipped ? (
         <>
           {/* Soru içeriği - tam ekran için optimize edilmiş */}
-          <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-250px)] p-0 relative">
+          <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-200px)] p-0 relative">
             {/* Soru içeriği - ortada konumlandırıldı */}
             <div className="flex-grow flex items-center justify-center w-full py-4">
               {/* Soru resmi veya text */}
@@ -204,7 +204,7 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - buton ve bilgi */}
-            <div className="flex-shrink-0 p-6 text-center w-full">
+            <div className="flex-shrink-0 pb-8 pt-4 px-6 text-center w-full">
               <Button 
                 onClick={() => setIsFlipped(true)}
                 className={`w-full text-lg py-4 font-medium ${
@@ -225,7 +225,7 @@ export default function FlashcardReview({
       ) : (
         <>
           {/* Cevap içeriği - tam ekran için optimize edilmiş */}
-          <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-350px)] p-0 relative">
+          <div className="flex flex-col items-center justify-between h-full min-h-[calc(100vh-200px)] p-0 relative">
             {/* Cevap içeriği - ortada konumlandırıldı */}
             <div className="flex-grow flex items-center justify-center w-full py-4">
               {/* Cevap resmi veya text */}
@@ -257,7 +257,7 @@ export default function FlashcardReview({
             </div>
               
             {/* Alt kısım - zorluk butonları */}
-            <div className="flex-shrink-0 p-6 w-full">
+            <div className="flex-shrink-0 pb-8 pt-4 px-6 w-full">
               <div className="grid grid-cols-3 gap-3">
                 <Button
                   onClick={() => handleReview("hard")}
