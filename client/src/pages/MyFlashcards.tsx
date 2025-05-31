@@ -539,9 +539,9 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-  // Handle flashcard review and add hard cards to session
+  // YENİ KUYRUK SİSTEMİ - Handle flashcard review
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 handleFlashcardReview called - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`🎯 NEW QUEUE - Card: ${cardId}, Difficulty: ${difficulty}`);
     
     // Calculate current history with the new difficulty added
     const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
@@ -552,73 +552,60 @@ export default function MyFlashcards() {
       [cardId]: currentHistory
     }));
     
-    // If difficulty is hard or medium, add to hardCardsInSession with timer
+    // Count hard/medium/easy in history
+    const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
+    const easyCount = currentHistory.filter(d => d === 'easy').length;
+    
     if (difficulty === 'hard' || difficulty === 'medium') {
-      const card = reviewCards.find(c => c.id === cardId);
-      if (card) {
-        setHardCardsInSession(prev => {
-          // Only add if not already in the list
-          if (!prev.find(c => c.id === cardId)) {
-            console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
-            const newList = [...prev, card];
-            // DÜZELTME: Ref'i doğru şekilde güncelle
-            setTimeout(() => {
-              hardCardsRef.current = newList;
-            }, 0);
-            return newList;
-          } else {
-            // Kart zaten listede var, sadece timer'ı güncelle
-            console.log(`⚠️ Card ${cardId} already in session, updating timer`);
-            return prev;
-          }
-        });
-        
-        // Set timer for this card
-        setCardTimers(prev => ({
-          ...prev,
-          [cardId]: {
-            time: Date.now(),
-            difficulty: difficulty
-          }
-        }));
-      }
-    } else if (difficulty === 'easy') {
-      // Check if card was marked hard/medium at least once
-      const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
-      const easyCount = currentHistory.filter(d => d === 'easy').length;
+      console.log(`🔴 Card ${cardId} marked ${difficulty} (Total H/M: ${hardMediumCount})`);
       
-      if (hardMediumCount >= 1) {
-        // Card was marked hard/medium at least once - keep in session but check removal after API response
-        const card = reviewCards.find(c => c.id === cardId);
+      // If card has 3+ hard/medium, move to confirmation queue
+      if (hardMediumCount >= 3) {
+        const card = normalQueue.find(c => c.id === cardId);
         if (card) {
-          setHardCardsInSession(prev => {
+          console.log(`🎯 Card ${cardId} moving to CONFIRMATION QUEUE (3+ H/M)`);
+          
+          // Remove from normal queue
+          setNormalQueue(prev => prev.filter(c => c.id !== cardId));
+          
+          // Add to confirmation queue if not already there
+          setConfirmationQueue(prev => {
             if (!prev.find(c => c.id === cardId)) {
-              console.log(`🔄 Card ${cardId} needs confirmation after ${hardMediumCount} hard/medium ratings`);
-              const newList = [...prev, card];
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
+              return [...prev, card];
             }
             return prev;
           });
+          
+          // Reset confirmation count for this card
+          setCardConfirmationCount(prev => ({
+            ...prev,
+            [cardId]: 0
+          }));
         }
-        console.log(`⚠️ Card ${cardId} marked easy but had ${hardMediumCount} hard/medium - keeping for confirmation (${easyCount}/2 easy)`);
-      } else {
-        // No hard/medium ratings - remove normally
-        setHardCardsInSession(prev => {
-          const newList = prev.filter(c => c.id !== cardId);
-          setTimeout(() => {
-            hardCardsRef.current = newList;
-          }, 0);
-          return newList;
-        });
-        setCardTimers(prev => {
-          const newTimers = {...prev};
-          delete newTimers[cardId];
-          return newTimers;
-        });
-        console.log(`✅ Card ${cardId} removed from session (no hard/medium ratings)`);
+      }
+    } else if (difficulty === 'easy') {
+      console.log(`🟢 Card ${cardId} marked EASY (Total H/M: ${hardMediumCount}, Easy: ${easyCount})`);
+      
+      // If card is in confirmation queue
+      if (confirmationQueue.find(c => c.id === cardId)) {
+        const currentConfirmations = (cardConfirmationCount[cardId] || 0) + 1;
+        console.log(`✅ Card ${cardId} confirmation: ${currentConfirmations}/2`);
+        
+        setCardConfirmationCount(prev => ({
+          ...prev,
+          [cardId]: currentConfirmations
+        }));
+        
+        // If 2 confirmations reached, remove from confirmation queue
+        if (currentConfirmations >= 2) {
+          console.log(`🎉 Card ${cardId} COMPLETED - removing from session`);
+          setConfirmationQueue(prev => prev.filter(c => c.id !== cardId));
+          setCardConfirmationCount(prev => {
+            const newCount = {...prev};
+            delete newCount[cardId];
+            return newCount;
+          });
+        }
       }
     }
   };
@@ -773,48 +760,45 @@ export default function MyFlashcards() {
     }
   };
   
-  // Next random card
+  // YENİ KUYRUK SİSTEMİ - Next card logic
   const handleNextRandomCard = () => {
-    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
-    console.log(`🔍 hardCardsInSession state: ${hardCardsInSession.map(c => c.id).join(', ')}`);
-    console.log(`🔍 hardCardsRef.current: ${hardCardsRef.current.map(c => c.id).join(', ')}`);
+    console.log(`🎯 NEW QUEUE - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    console.log(`📊 Normal queue: ${normalQueue.length}, Confirmation queue: ${confirmationQueue.length}`);
+    console.log(`📊 Current queue type: ${currentQueueType}`);
     
-    // Aktif çalışma oturumu sırasında navigate_to_home flag'ini temizle
+    // Clear navigation flag during active study
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
     }
     
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
-      console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
+      console.log(`➡️ Next card: ${currentRandomIndex + 1}`);
     } else {
-      // Ref'ten güncel zor kartları al
-      const currentHardCards = hardCardsRef.current;
-      const stateHardCards = hardCardsInSession;
-      
-      console.log(`🔍 Oturum sonu kontrol:`);
-      console.log(`🔍 - Ref kartları: ${currentHardCards.map(c => c.id).join(', ')}`);
-      console.log(`🔍 - State kartları: ${stateHardCards.map(c => c.id).join(', ')}`);
-      
-      // Her iki listeyi de birleştir
-      const currentHardCardIds = currentHardCards.map(c => c.id);
-      const stateHardCardIds = stateHardCards.map(c => c.id);
-      const allHardCardIds = Array.from(new Set([...currentHardCardIds, ...stateHardCardIds]));
-      const allHardCards = [...currentHardCards, ...stateHardCards.filter(c => !currentHardCards.find(hc => hc.id === c.id))];
-      
-      console.log(`🔍 - Birleşik kart ID'leri: ${allHardCardIds.join(', ')}`);
-      
-      // Zor kartlar varsa onları ekle ve devam et
-      if (allHardCards.length > 0) {
-        console.log(`🔄 ${allHardCards.length} ZOR KART EKLENİYOR: ${allHardCards.map(c => c.id).join(', ')}`);
-        setRandomFlashcards(prev => [...prev, ...allHardCards]);
-        // hardCardsInSession ve hardCardsRef'i temizleme - kartlar kendi KOLAY sayılarına göre çıkacak
-        setCurrentRandomIndex(currentRandomIndex + 1);
+      // Session ended - check queue transitions
+      if (currentQueueType === 'normal' && normalQueue.length === 0 && confirmationQueue.length > 0) {
+        // Switch to confirmation queue
+        console.log(`🔄 Switching to CONFIRMATION QUEUE with ${confirmationQueue.length} cards`);
+        setCurrentQueueType('confirmation');
+        setRandomFlashcards([...confirmationQueue]);
+        setCurrentRandomIndex(0);
         return;
+      } else if (currentQueueType === 'confirmation' && confirmationQueue.length === 0) {
+        // All done
+        console.log(`✅ Session completed - all queues empty`);
+        setIsRandomStudyActive(false);
+        return;
+      } else if (currentQueueType === 'confirmation' && confirmationQueue.length > 0) {
+        // Continue with remaining confirmation cards
+        console.log(`🔄 Continuing with ${confirmationQueue.length} remaining confirmation cards`);
+        setRandomFlashcards([...confirmationQueue]);
+        setCurrentRandomIndex(0);
+        return;
+      } else {
+        // End session
+        console.log(`✅ Session ended`);
+        setIsRandomStudyActive(false);
       }
-      
-      console.log(`✅ Oturum tamamlandı - Hiç zor kart yok`);
-      setIsRandomStudyActive(false);
     }
   };
 
