@@ -801,14 +801,18 @@ export default function MyFlashcards() {
     setRandomFlashcards(prev => prev.map(c => c.id === cardId ? updatedCard : c));
     
     // FSRS: If card rated as Again (hard), add to session review list
+    console.log(`🔍 FSRS Rating Check: ${fsrsRating} (1=Again/Hard)`);
     if (fsrsRating === 1) { // Again rating means difficult
       setCardsNeedingConfirmation(prev => {
         if (!prev.find(c => c.id === cardId)) {
           console.log(`🔄 FSRS - Added card ${cardId} to session end review (Again rating)`);
           return [...prev, updatedCard];
         }
+        console.log(`⚠️ FSRS - Card ${cardId} already in confirmation list`);
         return prev;
       });
+    } else {
+      console.log(`ℹ️ FSRS - Card ${cardId} not added to confirmation (rating: ${fsrsRating})`);
     }
     
     // Send FSRS data to backend
