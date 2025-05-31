@@ -486,6 +486,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Topics with today card counts
+  app.get("/api/topics-with-counts", async (req: Request, res: Response) => {
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "userId is required" });
+      }
+      
+      const topicsWithCounts = await storage.getTopicsWithTodayCards(userId);
+      res.json(topicsWithCounts);
+    } catch (error) {
+      console.error("Error getting topics with counts:", error);
+      res.status(500).json({ message: "Failed to get topics with counts" });
+    }
+  });
+
   app.get("/api/topics/:id", async (req: Request, res: Response) => {
     try {
       const topicId = parseInt(req.params.id);

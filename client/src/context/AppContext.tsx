@@ -11,11 +11,11 @@ interface AppContextType {
   isModalOpen: boolean;
   openModal: () => void;
   closeModal: () => void;
-  topics: Topic[];
+  topics: (Topic & { todayCardCount: number; totalCardCount: number })[];
   selectedTopicId: number | null;
   setSelectedTopicId: (id: number | null) => void;
-  activeTopics: Topic[];
-  setActiveTopics: (topics: Topic[]) => void;
+  activeTopics: (Topic & { todayCardCount: number; totalCardCount: number })[];
+  setActiveTopics: (topics: (Topic & { todayCardCount: number; totalCardCount: number })[]) => void;
   parentTopicStack: number[];
   addToParentStack: (id: number) => void;
   removeFromParentStack: () => void;
@@ -42,8 +42,8 @@ function AppProvider({ children }: { children: ReactNode }) {
   const [selectedTab, setSelectedTab] = useState("my-flashcards");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
-  const [topics, setTopics] = useState<Topic[]>([]);
-  const [activeTopics, setActiveTopics] = useState<Topic[]>([]);
+  const [topics, setTopics] = useState<(Topic & { todayCardCount: number; totalCardCount: number })[]>([]);
+  const [activeTopics, setActiveTopics] = useState<(Topic & { todayCardCount: number; totalCardCount: number })[]>([]);
   const [parentTopicStack, setParentTopicStack] = useState<number[]>([]);
   const [studyMode, setStudyMode] = useState<"notes" | "practice">("notes");
   
@@ -65,9 +65,10 @@ function AppProvider({ children }: { children: ReactNode }) {
     setParentTopicStack([]);
   };
 
-  // Fetch topics
-  const { data: topicsData } = useQuery<Topic[]>({
-    queryKey: ["/api/topics"]
+  // Fetch topics with today's card counts
+  const { data: topicsData } = useQuery<(Topic & { todayCardCount: number; totalCardCount: number })[]>({
+    queryKey: ["/api/topics-with-counts", { userId: currentUser?.id }],
+    enabled: !!currentUser
   });
 
   // Set topics when data is loaded
