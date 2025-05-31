@@ -292,12 +292,12 @@ export default function MyFlashcards() {
     refetchOnReconnect: true
   });
   
-  // Fetch difficulty statistics
+  // Fetch difficulty statistics - disabled to prevent constant API calls
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
-    enabled: !!currentUser,
-    refetchOnWindowFocus: true,
-    refetchOnMount: true
+    enabled: false, // Sadece modal açıldığında yüklenecek
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   // Tüm kartları al (kart sayısı hesabı için)
