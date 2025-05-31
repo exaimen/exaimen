@@ -19,11 +19,14 @@ export default function Statistics() {
 
   // Fetch difficulty statistics
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading, refetch: refetchStats } = useQuery<{easy: number, medium: number, hard: number}>({
-    queryKey: ["/api/stats/difficulty"],
+    queryKey: ["/api/stats/difficulty", currentUser?.id],
     queryFn: async () => {
+      console.log(`🔍 Statistics API çağrısı yapılıyor, userId: ${currentUser?.id}`);
       const response = await fetch(`/api/stats/difficulty?userId=${currentUser?.id}`);
       if (!response.ok) throw new Error('Failed to fetch stats');
-      return response.json();
+      const data = await response.json();
+      console.log(`📊 Statistics API yanıtı:`, data);
+      return data;
     },
     enabled: !!currentUser,
     refetchOnWindowFocus: true,
