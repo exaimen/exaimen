@@ -83,17 +83,16 @@ export default function FlashcardReview({
   const handleReview = async (difficulty: Difficulty) => {
     setIsReviewing(true);
     try {
-      // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
+      // Her zaman onDifficultySelect çağır (sıralama düzeltmesi için)
       if (onDifficultySelect) {
         onDifficultySelect(flashcard.id, difficulty);
       }
       
-      // Oturum modu true ise veritabanına yazmayı atla
-      if (!sessionMode) {
-        await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-          difficulty,
-          sessionMode 
-        });
+      // API'ye de gönder
+      await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+        difficulty,
+        sessionMode 
+      });
         
         // Invalidate queries to refresh data
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
