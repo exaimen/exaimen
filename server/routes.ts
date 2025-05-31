@@ -30,16 +30,7 @@ import { eq } from "drizzle-orm";
 // Schema for flashcard review updates
 const reviewSchema = z.object({
   difficulty: z.enum(['easy', 'medium', 'hard']),
-  sessionMode: z.boolean().optional().default(false),
-  fsrsData: z.object({
-    fsrsStability: z.number().optional(),
-    fsrsDifficulty: z.number().optional(),
-    fsrsScheduledDays: z.number().optional(),
-    fsrsReps: z.number().optional(),
-    fsrsLapses: z.number().optional(),
-    fsrsState: z.number().optional(),
-    nextReviewDate: z.date().optional()
-  }).optional()
+  sessionMode: z.boolean().optional().default(false)
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -803,8 +794,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedFlashcard = await storage.updateFlashcardReviewStatus(
         flashcardId, 
         reviewData.difficulty,
-        reviewData.sessionMode,
-        reviewData.fsrsData
+        reviewData.sessionMode
       );
       
       // İstatistikleri güncelle

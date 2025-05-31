@@ -58,15 +58,7 @@ export const flashcards = pgTable("flashcards", {
   isPublic: boolean("is_public").default(false).notNull(),
   likes: integer("likes").default(0).notNull(),
   saves: integer("saves").default(0).notNull(),
-  // FSRS fields
-  fsrsStability: integer("fsrs_stability").default(0), // FSRS stability value
-  fsrsDifficulty: integer("fsrs_difficulty").default(0), // FSRS difficulty value  
-  fsrsElapsedDays: integer("fsrs_elapsed_days").default(0), // Days since last review
-  fsrsScheduledDays: integer("fsrs_scheduled_days").default(0), // Days until next review
-  fsrsReps: integer("fsrs_reps").default(0), // Number of repetitions
-  fsrsLapses: integer("fsrs_lapses").default(0), // Number of lapses
-  fsrsState: integer("fsrs_state").default(0), // Card state (0=new, 1=learning, 2=review, 3=relearning)
-  // Legacy fields (kept for compatibility)
+  // Spaced repetition fields
   difficulty: text("difficulty").default("new").notNull(), // 'new', 'easy', 'medium', 'hard'
   nextReviewDate: timestamp("next_review_date"), // When to review this card next
   streak: integer("streak").default(0).notNull(), // How many consecutive times card was marked easy
