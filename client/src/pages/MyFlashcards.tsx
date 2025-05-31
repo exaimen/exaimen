@@ -70,20 +70,31 @@ export default function MyFlashcards() {
   
   // Statistics Modal Component
   const StatsModal = () => {
-    const { data: topicStats = { easy: 0, medium: 0, hard: 0 } } = useQuery<{easy: number, medium: number, hard: number}>({
+    const { lastMessage } = useWebSocket();
+    
+    const { data: topicStats = { easy: 0, medium: 0, hard: 0 }, refetch: refetchTopicStats } = useQuery<{easy: number, medium: number, hard: number}>({
       queryKey: ["/api/stats/difficulty", currentUser?.id, selectedStatsTopic?.id],
       queryFn: async () => {
+        if (!currentUser?.id) return { easy: 0, medium: 0, hard: 0 };
+        
         const url = selectedStatsTopic 
-          ? `/api/stats/difficulty?userId=${currentUser?.id}&topicId=${selectedStatsTopic.id}`
-          : `/api/stats/difficulty?userId=${currentUser?.id}`;
+          ? `/api/stats/difficulty?userId=${currentUser.id}&topicId=${selectedStatsTopic.id}`
+          : `/api/stats/difficulty?userId=${currentUser.id}`;
         const response = await fetch(url);
         if (!response.ok) throw new Error('Failed to fetch stats');
         return response.json();
       },
-      enabled: !!currentUser && isStatsModalOpen,
-      refetchOnWindowFocus: true,
-      refetchOnMount: true
+      enabled: !!currentUser?.id && isStatsModalOpen,
+      refetchOnWindowFocus: false,
+      refetchInterval: false
     });
+
+    // WebSocket dinleyicisi - kart çalışıldığında istatistikleri güncelle
+    useEffect(() => {
+      if (lastMessage?.type === 'flashcard_reviewed' && isStatsModalOpen) {
+        refetchTopicStats();
+      }
+    }, [lastMessage, isStatsModalOpen, refetchTopicStats]);
 
     const totalCards = topicStats.easy + topicStats.medium + topicStats.hard;
 

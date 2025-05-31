@@ -35,6 +35,12 @@ export default function Header() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
+                  <Link href="/todo" className="flex items-center cursor-pointer">
+                    <i className="ri-todo-line mr-2"></i>
+                    Yapılacaklar
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link href="/statistics" className="flex items-center cursor-pointer">
                     <i className="ri-bar-chart-line mr-2"></i>
                     İstatistikler
