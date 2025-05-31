@@ -523,6 +523,23 @@ export default function MyFlashcards() {
             }, 0);
             return newList;
           });
+          
+          // CRITICAL FIX: Remove card from current randomFlashcards if in hard session
+          if (isHardSessionActive) {
+            setRandomFlashcards(prev => {
+              const newList = prev.filter(c => c.id !== flashcard.id);
+              console.log(`🔧 Card ${flashcard.id} removed from hard session randomFlashcards`);
+              
+              // If current card was removed and we're at or past it, adjust index
+              if (currentRandomIndex >= newList.length && newList.length > 0) {
+                setCurrentRandomIndex(0);
+                console.log(`🔧 Reset index to 0 after card removal`);
+              }
+              
+              return newList;
+            });
+          }
+          
           setCardTimers(prev => {
             const newTimers = {...prev};
             delete newTimers[flashcard.id];
