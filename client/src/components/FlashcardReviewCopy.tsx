@@ -372,7 +372,7 @@ export default function FlashcardReview({
                 <div className="text-center mb-2 text-white text-sm">
                   Bu kartı ne kadar iyi biliyorsunuz?
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-4">
                   <Button
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
@@ -380,13 +380,6 @@ export default function FlashcardReview({
                     className="bg-red-600 hover:bg-red-700 w-full"
                   >
                     Zor
-                  </Button>
-                  <Button
-                    onClick={() => handleReview("medium")}
-                    disabled={isReviewing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white w-full"
-                  >
-                    Orta
                   </Button>
                   <Button
                     onClick={() => handleReview("easy")}
