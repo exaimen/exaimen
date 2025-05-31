@@ -1,0 +1,155 @@
+Zor ve Orta yanıtlarını aynı sayar (zor gibi)
+
+Tekrar miktarını Zor+Orta sayısına göre belirler
+
+Kart ancak yeterli Kolay cevabı aldıktan sonra çıkar
+
+UI’da artık Zor, Orta, Kolay butonları var
+
+Replit veya Vite + React projesi için uygundur (App.tsx olarak da kullanılabilir)
+
+✅ Güncellenmiş MyFlashcards.tsx
+tsx
+Kopyala
+Düzenle
+import React, { useState } from "react";
+
+// 🎓 Demo flashcardlar
+const initialFlashcards = [
+  { id: 1, question: "Başkent nedir?", answer: "Bir ülkenin yönetim merkezidir." },
+  { id: 2, question: "Atom nedir?", answer: "Maddenin en küçük yapı taşıdır." },
+  { id: 3, question: "React nedir?", answer: "Bir JavaScript kütüphanesidir." },
+];
+
+type Flashcard = {
+  id: number;
+  question: string;
+  answer: string;
+};
+
+type Rating = "easy" | "medium" | "hard";
+
+export default function MyFlashcards() {
+  const [randomFlashcards, setRandomFlashcards] = useState<Flashcard[]>([...initialFlashcards]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [cardHistory, setCardHistory] = useState<{
+    [id: number]: { easy: number; hardTotal: number; hardRepeats: number };
+  }>({});
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  // Tekrar hakkı (ZOR+ORTA sayısına göre)
+  const getMaxRepeats = (hardTotal: number): number => {
+    if (hardTotal <= 2) return 1;
+    if (hardTotal <= 5) return 2;
+    if (hardTotal <= 8) return 3;
+    return Math.floor(hardTotal / 3);
+  };
+
+  // Gerekli KOLAY sayısı (ZOR+ORTA’ya göre)
+  const getRequiredEasy = (hardTotal: number): number => {
+    if (hardTotal <= 2) return 1;
+    if (hardTotal <= 5) return 2;
+    if (hardTotal <= 8) return 3;
+    return Math.ceil(hardTotal / 3);
+  };
+
+  const handleReview = (card: Flashcard, rating: Rating) => {
+    const current = cardHistory[card.id] || {
+      easy: 0,
+      hardTotal: 0,
+      hardRepeats: 0,
+    };
+    const updated = { ...current };
+
+    if (rating === "hard" || rating === "medium") {
+      updated.hardTotal += 1;
+
+      const maxRepeats = getMaxRepeats(updated.hardTotal);
+      if (updated.hardRepeats < maxRepeats) {
+        setRandomFlashcards((prev) => [...prev, card]);
+        updated.hardRepeats += 1;
+      }
+    } else if (rating === "easy") {
+      updated.easy += 1;
+      const requiredEasy = getRequiredEasy(updated.hardTotal);
+
+      if (updated.easy < requiredEasy) {
+        // Doğrulama için sıraya sok
+        setRandomFlashcards((prev) => [...prev, card]);
+      }
+    }
+
+    setCardHistory((prev) => ({ ...prev, [card.id]: updated }));
+    setCurrentIndex((prev) => prev + 1);
+    setShowAnswer(false);
+  };
+
+  const currentCard = randomFlashcards[currentIndex];
+
+  return (
+    <div style={{ maxWidth: 500, margin: "0 auto", padding: 20 }}>
+      <h2>Anki Çalışma Sistemi (Zor/Orta Dinamik Tekrar)</h2>
+
+      {currentCard ? (
+        <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 20, marginTop: 20 }}>
+          <h3>{currentCard.question}</h3>
+
+          {showAnswer ? (
+            <>
+              <p><strong>Cevap:</strong> {currentCard.answer}</p>
+              <div style={{ display: "flex", gap: 10 }}>
+                <button onClick={() => handleReview(currentCard, "hard")}>Zor</button>
+                <button onClick={() => handleReview(currentCard, "medium")}>Orta</button>
+                <button onClick={() => handleReview(currentCard, "easy")}>Kolay</button>
+              </div>
+            </>
+          ) : (
+            <button onClick={() => setShowAnswer(true)}>Cevabı Göster</button>
+          )}
+        </div>
+      ) : (
+        <div style={{ marginTop: 50 }}>
+          <h3>✅ Tüm kartlar tamamlandı!</h3>
+          <button onClick={() => {
+            setCardHistory({});
+            setRandomFlashcards([...initialFlashcards]);
+            setCurrentIndex(0);
+            setShowAnswer(false);
+          }}>Baştan Başla</button>
+        </div>
+      )}
+
+      {/* Debug için geçmiş bilgisi */}
+      <pre style={{ marginTop: 20, fontSize: 12 }}>
+        {JSON.stringify(cardHistory, null, 2)}
+      </pre>
+    </div>
+  );
+}
+✅ Özellik Özeti
+Zor ve Orta = aynı davranır
+
+Zor+Orta sayısına göre sıraya tekrar alınır
+
+Kolay sayısı yeterliyse tamamen çıkarılır
+
+Tüm geçmiş JSON olarak debug için ekranda gösterilir
+
+🛠 Kullanım (Replit veya Vite)
+Replit’te bir React + TypeScript projesi aç
+
+Bu dosyayı App.tsx olarak yapıştır
+
+npm install → sonra npm run dev (veya Replit’te “Run”)
+
+İstersen:
+
+LocalStorage’a kayıt
+
+WebSocket senkronizasyonu
+
+“Konudan çalış” entegrasyonu
+
+gibi daha gelişmiş özellikler de ekleyebilirim.
+
+Hazır mısın? Sonraki adım nedir?

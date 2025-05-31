@@ -129,6 +129,26 @@ export default function MyFlashcards() {
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   
+  // YENİ ALGORİTMA - ChatGPT mantığı için state
+  const [cardHistory, setCardHistory] = useState<{
+    [id: number]: { easy: number; hardTotal: number; hardRepeats: number };
+  }>({});
+
+  // ChatGPT ALGORİTMASI - Helper functions
+  const getMaxRepeats = (hardTotal: number): number => {
+    if (hardTotal <= 2) return 1;
+    if (hardTotal <= 5) return 2;
+    if (hardTotal <= 8) return 3;
+    return Math.floor(hardTotal / 3);
+  };
+
+  const getRequiredEasy = (hardTotal: number): number => {
+    if (hardTotal <= 2) return 1;
+    if (hardTotal <= 5) return 2;
+    if (hardTotal <= 8) return 3;
+    return Math.ceil(hardTotal / 3);
+  };
+  
 
   
   // Real-time updates with polling
@@ -535,57 +555,50 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-  // ESKİ SİSTEM - Handle flashcard review with WebSocket fix
+  // YENİ ALGORİTMA - ChatGPT mantığı ile handle flashcard review
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 handleFlashcardReview - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`🎯 NEW ALGORITHM - Card: ${cardId}, Difficulty: ${difficulty}`);
     
-    // Calculate current history with the new difficulty added
-    const currentHistory = [...(cardDifficultyHistory[cardId] || []), difficulty];
-    
-    // Update difficulty history
-    setCardDifficultyHistory(prev => ({
-      ...prev,
-      [cardId]: currentHistory
-    }));
-    
-    // If difficulty is hard or medium, add to hardCardsInSession 
+    const card = randomFlashcards.find(c => c.id === cardId);
+    if (!card) return;
+
+    const current = cardHistory[cardId] || {
+      easy: 0,
+      hardTotal: 0,
+      hardRepeats: 0,
+    };
+    const updated = { ...current };
+
     if (difficulty === 'hard' || difficulty === 'medium') {
-      const card = reviewCards.find(c => c.id === cardId);
-      if (card) {
-        setHardCardsInSession(prev => {
-          if (!prev.find(c => c.id === cardId)) {
-            console.log(`✅ Adding ${difficulty} card ${cardId} to session for repeat`);
-            const newList = [...prev, card];
-            setTimeout(() => {
-              hardCardsRef.current = newList;
-            }, 0);
-            return newList;
-          }
-          return prev;
-        });
+      updated.hardTotal += 1;
+      console.log(`🔴 Card ${cardId} marked ${difficulty} - Total hard/medium: ${updated.hardTotal}`);
+
+      const maxRepeats = getMaxRepeats(updated.hardTotal);
+      console.log(`📊 Card ${cardId} - Max repeats allowed: ${maxRepeats}, Current repeats: ${updated.hardRepeats}`);
+      
+      if (updated.hardRepeats < maxRepeats) {
+        console.log(`🔄 Adding card ${cardId} to queue for repeat (${updated.hardRepeats + 1}/${maxRepeats})`);
+        setRandomFlashcards((prev) => [...prev, card]);
+        updated.hardRepeats += 1;
+      } else {
+        console.log(`⛔ Card ${cardId} reached max repeats (${maxRepeats})`);
       }
     } else if (difficulty === 'easy') {
-      // Check if card was marked hard/medium at least once
-      const hardMediumCount = currentHistory.filter(d => d === 'hard' || d === 'medium').length;
-      
-      if (hardMediumCount >= 1) {
-        // Card was marked hard/medium - keep in session for WebSocket check
-        const card = reviewCards.find(c => c.id === cardId);
-        if (card) {
-          setHardCardsInSession(prev => {
-            if (!prev.find(c => c.id === cardId)) {
-              const newList = [...prev, card];
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
-            }
-            return prev;
-          });
-        }
-        console.log(`⚠️ Card ${cardId} marked easy but had ${hardMediumCount} hard/medium - keeping for WebSocket confirmation`);
+      updated.easy += 1;
+      const requiredEasy = getRequiredEasy(updated.hardTotal);
+      console.log(`🟢 Card ${cardId} marked easy - Easy count: ${updated.easy}/${requiredEasy}`);
+
+      if (updated.easy < requiredEasy) {
+        console.log(`🔄 Card ${cardId} needs more easy ratings - adding to queue`);
+        setRandomFlashcards((prev) => [...prev, card]);
+      } else {
+        console.log(`✅ Card ${cardId} completed! (${updated.easy} easy ratings, ${updated.hardTotal} hard/medium)`);
       }
     }
+
+    // Update card history
+    setCardHistory((prev) => ({ ...prev, [cardId]: updated }));
+    console.log(`📊 Card ${cardId} history updated:`, updated);
   };
 
 
@@ -866,7 +879,7 @@ export default function MyFlashcards() {
     return flashcards.filter(card => card.topicId === currentPracticeTopicId);
   };
   
-  // Start study with a specific topic
+  // YENİ ALGORİTMA - ChatGPT mantığı ile Start study with a specific topic
   const startStudyWithTopic = (topic: Topic) => {
     // Get flashcards for this topic ONLY (to match the UI filtering approach)
     const topicFlashcards = flashcards.filter(card => {
@@ -888,6 +901,12 @@ export default function MyFlashcards() {
     
     // Take the first 20 cards that need review the most
     const cardsToStudy = sortedCards.slice(0, 20);
+    
+    // YENİ: ChatGPT algoritması için sıfırla
+    setCardHistory({});
+    setHardCardsInSession([]);
+    hardCardsRef.current = [];
+    setCardDifficultyHistory({});
     
     setRandomFlashcards(cardsToStudy);
     setCurrentRandomIndex(0);
