@@ -17,6 +17,7 @@ import {
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql, inArray } from "drizzle-orm";
 import { addDays } from "date-fns";
+import { sessionScheduler } from "./anki-scheduler.js";
 
 export interface IStorage {
   // User operations
