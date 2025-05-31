@@ -6,6 +6,7 @@ import { useWebSocket } from "@/context/WebSocketContext";
 import { useAuth } from "@/hooks/use-auth";
 import { BackToTopicsButton } from "@/components/HomeButton";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { 
@@ -1364,17 +1365,34 @@ export default function MyFlashcards() {
                         >
                           <i className="ri-pencil-line text-xs"></i>
                         </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteCard(flashcard.id);
-                          }}
-                        >
-                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
-                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <i className="ri-more-line text-xs"></i>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => window.location.href = '/statistics'}>
+                              <i className="ri-bar-chart-line mr-2"></i>
+                              İstatistikler
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteCard(flashcard.id);
+                              }}
+                              className="text-red-600 focus:text-red-600"
+                            >
+                              <i className="ri-delete-bin-line mr-2"></i>
+                              Sil
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </div>
                   ))

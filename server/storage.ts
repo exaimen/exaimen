@@ -484,7 +484,19 @@ export class DatabaseStorage implements IStorage {
           dueCards.push(card);
         }
       }
-      // YENİ ve KOLAY kartlar: Sadece süresi gelmiş olanlar
+      // KOLAY kartlar: Oturum sonrası zamanlama kontrolü
+      else if (card.difficulty === 'easy') {
+        const lastReviewedToday = card.lastReviewed && 
+          new Date(card.lastReviewed).toDateString() === today.toDateString();
+        
+        // Bugün çalışıldıysa ve henüz 4 gün geçmemişse GETİRME
+        if (lastReviewedToday && !isTimeUp) {
+          // Bu kartı getirme - 4 gün beklesin
+        } else if (isTimeUp) {
+          dueCards.push(card);
+        }
+      }
+      // YENİ kartlar: Sadece süresi gelmiş olanlar
       else if (isTimeUp) {
         dueCards.push(card);
       }
