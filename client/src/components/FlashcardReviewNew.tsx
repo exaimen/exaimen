@@ -441,19 +441,26 @@ export default function FlashcardReview({
                 <div className="text-center mb-2 text-black dark:text-white text-sm">
                   Bu kartı ne kadar iyi biliyorsunuz?
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-3 gap-3">
                   <Button
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
                     variant="destructive"
-                    className="bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 text-white w-full py-3"
+                    className="bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 text-white w-full"
                   >
                     Zor
                   </Button>
                   <Button
+                    onClick={() => handleReview("medium")}
+                    disabled={isReviewing}
+                    className="bg-yellow-600 hover:bg-yellow-700 dark:bg-yellow-600 dark:hover:bg-yellow-700 text-white w-full"
+                  >
+                    Orta
+                  </Button>
+                  <Button
                     onClick={() => handleReview("easy")}
                     disabled={isReviewing}
-                    className="bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 text-white w-full py-3"
+                    className="bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 text-white w-full"
                   >
                     Kolay
                   </Button>
@@ -465,9 +472,10 @@ export default function FlashcardReview({
                     Önceki değerlendirmeler: {difficultyHistory[flashcard.id].map((d, i) => (
                       <span key={i} className={`
                         ${d === 'easy' ? 'text-green-400' : ''}
+                        ${d === 'medium' ? 'text-yellow-400' : ''}
                         ${d === 'hard' ? 'text-red-400' : ''}
                       `}>
-                        {d === 'easy' ? 'K' : 'Z'}
+                        {d === 'easy' ? 'K' : d === 'medium' ? 'O' : 'Z'}
                         {i < difficultyHistory[flashcard.id].length - 1 ? ', ' : ''}
                       </span>
                     ))}

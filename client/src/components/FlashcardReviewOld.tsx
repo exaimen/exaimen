@@ -273,11 +273,12 @@ export default function FlashcardReviewOld({
         {/* SM2 algoritması açıklaması - Tıklandığında gösterilir */}
         {showAlgorithm && (
           <div className="absolute top-28 right-4 bg-black/80 text-white p-3 rounded-lg backdrop-blur-md text-xs z-20 max-w-xs shadow-lg">
-            <h3 className="font-semibold mb-1">Basitleştirilmiş Algoritma</h3>
+            <h3 className="font-semibold mb-1">SM2 Spaced Repetition</h3>
             <ul className="list-disc ml-4 space-y-1">
-              <li><span className="text-green-400">Kolay</span> → Biliyorum → Normal döngüye girer</li>
-              <li><span className="text-red-400">Zor</span> → Bilmiyorum → Oturum sonunda tekrar gelir</li>
-              <li>ZOR seçilen kartlar 2 kez KOLAY seçilince oturumdan çıkar</li>
+              <li><span className="text-green-400">Kolay</span> → İlk seferde doğru → Tamamlandı</li>
+              <li><span className="text-yellow-400">Orta</span> → 1-2 kez yanlış → Kısa sürede tekrar</li>
+              <li><span className="text-red-400">Zor</span> → Birkaç kez yanlış → Daha sık tekrar</li>
+              <li>3 kez üst üste zor/orta → Kolay demek yetmez, doğrulama gerekir</li>
             </ul>
             <div 
               onClick={() => setShowAlgorithm(false)}
@@ -397,13 +398,20 @@ export default function FlashcardReviewOld({
               
               {/* Zorluk değerlendirme düğmeleri - alt kısımda sabitlenmiş */}
               <div className="w-full flex justify-center pb-6 pt-4 bg-gradient-to-t from-black to-transparent">
-                <div className="flex space-x-6 md:space-x-8 max-w-md w-full mx-4 justify-center">
+                <div className="flex space-x-4 md:space-x-8 max-w-md w-full mx-4 justify-between">
                   <Button
                     onClick={() => handleReview("hard")}
                     disabled={isReviewing}
                     className="bg-red-600 hover:bg-red-700 text-white flex-1 py-4 text-lg shadow-lg"
                   >
                     Zor
+                  </Button>
+                  <Button
+                    onClick={() => handleReview("medium")}
+                    disabled={isReviewing}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white flex-1 py-4 text-lg shadow-lg"
+                  >
+                    Orta
                   </Button>
                   <Button
                     onClick={() => handleReview("easy")}

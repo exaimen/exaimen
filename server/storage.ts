@@ -17,7 +17,6 @@ import {
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql, inArray } from "drizzle-orm";
 import { addDays } from "date-fns";
-import { sessionScheduler } from "./anki-scheduler.js";
 
 export interface IStorage {
   // User operations
@@ -580,103 +579,118 @@ export class DatabaseStorage implements IStorage {
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
     
-    // GitHub Anki scheduler only
-    const { AnkiScheduler, convertToAnkiCard, convertFromAnkiCard } = await import('./anki-scheduler.js');
-    
-    // Convert to GitHub Anki format
-    const ankiCard = convertToAnkiCard(currentCard);
-    
-    // Force learning state for session mode
-    if (sessionMode) {
-      ankiCard.queue = 0; // New card
-      ankiCard.type = 0;
-    }
-    
-    // Map to standard Anki ease
-    const ease = difficulty === 'hard' ? 1 : difficulty === 'medium' ? 2 : 3;
-    
-    // Use GitHub Anki scheduler
-    const scheduler = new AnkiScheduler();
-    let result = scheduler.answerCard(ankiCard, ease);
-    
-    // Session mode: Force graduation on EASY
-    if (sessionMode && difficulty === 'easy') {
-      result.queue = 2; // Force graduation
-      result.type = 2;
-      result.due = Date.now() + 86400000; // 1 day
-    }
-    
-    console.log(`GITHUB_ANKI: Card ${id} queue=${result.queue}, type=${result.type}, due=${result.due}`);
-    
-    // Convert back
-    const updated = convertFromAnkiCard(result, currentCard);
-    
-    // Track stats
+    let nextReviewDateObj: Date;
+    let streak = currentCard.streak || 0;
     let hardCount = currentCard.hardCount || 0;
+    let mediumCount = currentCard.mediumCount || 0;
     let easyCount = currentCard.easyCount || 0;
-    if (difficulty === 'hard') hardCount++;
-    if (difficulty === 'easy') easyCount++;
+    const today = new Date();
     
-    // GitHub Anki graduation check
-    const isGraduated = sessionMode && result.queue === 2;
-    
-    if (isGraduated) {
-      console.log(`GITHUB_ANKI GRADUATED: Card ${id}`);
+    if (sessionMode) {
+      // OTURUM MODU - Kullanıcının yeni algoritması
+      switch (difficulty) {
+        case 'easy':
+          easyCount++;
+          
+          // Session mode'da sayaçları koru, sadece next review date ayarla
+          nextReviewDateObj = addDays(today, 4);
+          streak++;
+          break;
+          
+        case 'medium':
+          mediumCount++;
+          // Orta: 10 dakika sonra (veya diğer kartlar bitince)
+          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
+          break;
+          
+        case 'hard':
+          hardCount++;
+          // Zor: 5 dakika sonra (veya diğer kartlar bitince)
+          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
+          streak = 0;
+          break;
+          
+        default:
+          nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
+      }
     } else {
-      console.log(`GITHUB_ANKI LEARNING: Card ${id} due ${new Date(result.due)}`);
+      // NORMAL MOD - Oturum sonrası spaced repetition
+      switch (difficulty) {
+        case 'easy':
+          easyCount++;
+          
+          // Kolay seçim sayısına göre algoritmayı belirle
+          if (hardCount >= 3 || mediumCount >= 3) {
+            if (easyCount >= 2) {
+              // 3 kez zor/orta + 2 kez kolay = 1 gün sonra
+              nextReviewDateObj = addDays(today, 1);
+              hardCount = 0;
+              mediumCount = 0;
+              easyCount = 0;
+            } else {
+              // İlk kolay ama doğrulama gerekli - 1 gün sonra
+              nextReviewDateObj = addDays(today, 1);
+            }
+          } else if (mediumCount >= 1 && mediumCount <= 2) {
+            // 1-2 kez orta + kolay = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+            mediumCount = 0;
+            easyCount = 0;
+          } else {
+            // Sadece kolay = 4 gün sonra
+            nextReviewDateObj = addDays(today, 4);
+            easyCount = 0;
+          }
+          streak++;
+          break;
+          
+        case 'medium':
+          mediumCount++;
+          // Orta seçim sayısına göre süre belirle
+          if (mediumCount >= 3) {
+            // 3 kez orta = 1 gün sonra (kolay bekleme moduna geç)
+            nextReviewDateObj = addDays(today, 1);
+          } else {
+            // 1-2 kez orta = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+          }
+          break;
+          
+        case 'hard':
+          hardCount++;
+          // Zor da orta ile aynı kurallar
+          if (hardCount >= 3) {
+            // 3 kez zor = 1 gün sonra (kolay bekleme moduna geç)
+            nextReviewDateObj = addDays(today, 1);
+          } else {
+            // 1-2 kez zor = 2 gün sonra
+            nextReviewDateObj = addDays(today, 2);
+          }
+          streak = 0;
+          break;
+          
+        default:
+          nextReviewDateObj = addDays(today, 1);
+      }
     }
-
-    // Update database with Anki results
-    const dbResult = await db.update(flashcards)
-      .set({
-        difficulty: difficulty,
-        nextReviewDate: updated.nextReviewDate,
-        streak: updated.streak,
-        reviewCount: updated.reviewCount,
-        lastReviewed: new Date(),
-        hardCount: hardCount,
-        easyCount: easyCount,
-        mediumCount: currentCard.mediumCount || 0
-      })
-      .where(eq(flashcards.id, id))
-      .returning();
-
-    const updatedCard = dbResult.length > 0 ? dbResult[0] : undefined;
     
-    // Return card with graduation status for WebSocket broadcast
-    if (updatedCard) {
-      (updatedCard as any).isGraduated = isGraduated;
-    }
+    // Get Date objects for database
+    const nextReviewDate = nextReviewDateObj;
+    const lastReviewed = today;
     
-    return updatedCard;
-  }
-
-  async getDifficultyStats(userId: number): Promise<{easy: number, medium: number, hard: number}> {
-    const cards = await db.select().from(flashcards).where(eq(flashcards.userId, userId));
-    
-    const stats = {
-      easy: 0,
-      medium: 0,
-      hard: 0
+    // Update the flashcard
+    const updates: Partial<Flashcard> = {
+      difficulty,
+      nextReviewDate,
+      streak,
+      hardCount,
+      mediumCount,
+      easyCount,
+      lastReviewed,
+      reviewCount: (currentCard.reviewCount || 0) + 1
     };
     
-    cards.forEach(card => {
-      if (card.difficulty === 'easy') stats.easy++;
-      else if (card.difficulty === 'medium') stats.medium++;
-      else if (card.difficulty === 'hard') stats.hard++;
-    });
-    
-    return stats;
-  }
-
-  async deleteFlashcard(id: number): Promise<boolean> {
-    try {
-      await db.delete(flashcards).where(eq(flashcards.id, id));
-      return true;
-    } catch (error) {
-      console.error("Error deleting flashcard:", error);
-      return false;
-    }
+    return this.updateFlashcard(id, updates);
   }
 
   async deleteFlashcard(id: number): Promise<boolean> {
