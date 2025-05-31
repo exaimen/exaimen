@@ -616,14 +616,22 @@ export default function MyFlashcards() {
       return false;
     };
 
-    // Tekrar kararı
-    const alreadyQueued = randomFlashcards.slice(currentRandomIndex + 1).some(c => c.id === cardId);
+    // Tekrar kararı - doğru array'i kullan
+    const currentCardsArray = isReviewMode ? reviewCards : randomFlashcards;
+    const currentIndexVar = isReviewMode ? currentCardIndex : currentRandomIndex;
+    const alreadyQueued = currentCardsArray.slice(currentIndexVar + 1).some(c => c.id === cardId);
     console.log(`📝 Card ${cardId} already in queue: ${alreadyQueued}`);
     
     if (shouldRepeatCard() && !alreadyQueued) {
       updatedState.currentRepeats++;
       console.log(`🔄 Adding card ${cardId} to queue (repeat ${updatedState.currentRepeats}/${updatedState.maxRepeats})`);
-      setRandomFlashcards(prev => [...prev, card]);
+      
+      // Add to the correct array based on study mode
+      if (isReviewMode) {
+        setReviewCards(prev => [...prev, card]);
+      } else {
+        setRandomFlashcards(prev => [...prev, card]);
+      }
     } else if (updatedState.easyCount >= 2) {
       console.log(`✅ Card ${cardId} completed! (${updatedState.easyCount} easy answers)`);
     } else if (alreadyQueued) {
