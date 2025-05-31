@@ -57,6 +57,13 @@ export default function MyFlashcards() {
   const [randomStudyTopic, setRandomStudyTopic] = useState<number | null>(null);
   const [randomStudyCount, setRandomStudyCount] = useState(10);
   
+  // ANKI OTURUM MODU - Session mode for Anki-style review
+  const [isAnkiSessionActive, setIsAnkiSessionActive] = useState(false);
+  const [ankiSessionCards, setAnkiSessionCards] = useState<FlashcardType[]>([]);
+  const [currentAnkiIndex, setCurrentAnkiIndex] = useState(0);
+  const [ankiReviewQueue, setAnkiReviewQueue] = useState<FlashcardType[]>([]);
+  const [ankiSessionStats, setAnkiSessionStats] = useState({ total: 0, completed: 0, remaining: 0 });
+  
   // Pagination and filtering
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -147,6 +154,115 @@ export default function MyFlashcards() {
     setCurrentCardIndex(0);
     setShowAnswer(false);
     setIsReviewMode(true);
+  };
+
+  // ANKI ALGORITMA FUNKSİYONLARI
+  
+  // Start Anki session with specific topic
+  const startAnkiSession = (topic: Topic) => {
+    const topicFlashcards = flashcards.filter(card => card.topicId === topic.id);
+    
+    if (topicFlashcards.length === 0) {
+      alert("Bu konuda çalışılacak kart bulunamadı.");
+      return;
+    }
+    
+    // Anki-style card scheduling - prioritize cards by difficulty and review count
+    const scheduledCards = [...topicFlashcards].sort((a, b) => {
+      // New cards first
+      if (a.difficulty === 'new' && b.difficulty !== 'new') return -1;
+      if (b.difficulty === 'new' && a.difficulty !== 'new') return 1;
+      
+      // Hard cards next
+      if (a.difficulty === 'hard' && b.difficulty !== 'hard') return -1;
+      if (b.difficulty === 'hard' && a.difficulty !== 'hard') return 1;
+      
+      // Then by review date
+      if (!a.nextReviewDate) return 1;
+      if (!b.nextReviewDate) return -1;
+      return new Date(a.nextReviewDate).getTime() - new Date(b.nextReviewDate).getTime();
+    });
+    
+    const cardsToStudy = scheduledCards.slice(0, 20);
+    
+    setAnkiSessionCards(cardsToStudy);
+    setCurrentAnkiIndex(0);
+    setAnkiReviewQueue([]);
+    setAnkiSessionStats({
+      total: cardsToStudy.length,
+      completed: 0,
+      remaining: cardsToStudy.length
+    });
+    setIsAnkiSessionActive(true);
+  };
+  
+  // Handle Anki card review
+  const handleAnkiCardReview = async (cardId: number, difficulty: 'easy' | 'medium' | 'hard') => {
+    console.log(`🎯 ANKI REVIEW: Card ${cardId} marked as ${difficulty}`);
+    
+    const currentCard = ankiSessionCards[currentAnkiIndex];
+    if (!currentCard || currentCard.id !== cardId) return;
+    
+    // Apply Anki algorithm
+    if (difficulty === 'hard' || difficulty === 'medium') {
+      // Add to review queue for later repetition
+      setAnkiReviewQueue(prev => {
+        if (prev.find(c => c.id === cardId)) return prev;
+        return [...prev, currentCard];
+      });
+    }
+    
+    // Review the card in backend
+    try {
+      await apiRequest(`/api/flashcards/${cardId}/review`, {
+        method: 'POST',
+        body: { difficulty }
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+      forceRefresh();
+    } catch (error) {
+      console.error('Card review error:', error);
+    }
+    
+    // Move to next card
+    handleNextAnkiCard();
+  };
+  
+  // Move to next card in Anki session
+  const handleNextAnkiCard = () => {
+    const nextIndex = currentAnkiIndex + 1;
+    
+    if (nextIndex < ankiSessionCards.length) {
+      // Continue with original cards
+      setCurrentAnkiIndex(nextIndex);
+      setAnkiSessionStats(prev => ({
+        ...prev,
+        completed: nextIndex,
+        remaining: prev.total - nextIndex + ankiReviewQueue.length
+      }));
+    } else if (ankiReviewQueue.length > 0) {
+      // Start reviewing queued cards
+      console.log(`🔄 ANKI: Starting review queue with ${ankiReviewQueue.length} cards`);
+      setAnkiSessionCards(prev => [...prev, ...ankiReviewQueue]);
+      setAnkiReviewQueue([]);
+      setCurrentAnkiIndex(nextIndex);
+      setAnkiSessionStats(prev => ({
+        ...prev,
+        total: prev.total + ankiReviewQueue.length,
+        completed: nextIndex,
+        remaining: ankiReviewQueue.length
+      }));
+    } else {
+      // Session completed
+      console.log("✅ ANKI: Session completed");
+      setIsAnkiSessionActive(false);
+      toast({
+        title: "Anki oturumu tamamlandı!",
+        description: "Tüm kartları gözden geçirdiniz.",
+      });
+    }
   };
   
   // Get topics for practice based on current navigation
@@ -942,17 +1058,31 @@ export default function MyFlashcards() {
                               </div>
                               
                               {topicCardCount > 0 && (
-                                <Button 
-                                  size="sm" 
-                                  className="w-full"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    startStudyWithTopic(topic);
-                                  }}
-                                >
-                                  <BookOpen className="w-4 h-4 mr-2" />
-                                  Çalışmaya Başla
-                                </Button>
+                                <div className="space-y-2">
+                                  <Button 
+                                    size="sm" 
+                                    className="w-full"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      startStudyWithTopic(topic);
+                                    }}
+                                  >
+                                    <BookOpen className="w-4 h-4 mr-2" />
+                                    Normal Çalışma
+                                  </Button>
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      startAnkiSession(topic);
+                                    }}
+                                  >
+                                    <Target className="w-4 h-4 mr-2" />
+                                    Anki Oturumu
+                                  </Button>
+                                </div>
                               )}
                             </div>
                           )}
@@ -1013,8 +1143,55 @@ export default function MyFlashcards() {
         </div>
       </div>
 
+      {/* Anki Session Mode */}
+      {isAnkiSessionActive && ankiSessionCards.length > 0 && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          <div className="w-full h-full flex flex-col">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => setIsAnkiSessionActive(false)}
+              className="absolute top-2 right-2 text-white z-10 hover:bg-gray-800"
+            >
+              <i className="ri-close-line text-lg"></i>
+            </Button>
+            
+            <div className="flex-1 overflow-hidden">
+              <FlashcardReviewNew
+                flashcard={{
+                  ...ankiSessionCards[currentAnkiIndex],
+                  currentIndex: currentAnkiIndex,
+                  totalCards: ankiSessionCards.length,
+                  topicName: topics.find(t => t.id === ankiSessionCards[currentAnkiIndex].topicId)?.name || "Anki Oturumu"
+                }}
+                onNextCard={handleNextAnkiCard}
+                sessionMode={true}
+                onDifficultySelect={handleAnkiCardReview}
+              />
+            </div>
+            
+            {/* Anki Session Stats */}
+            <div className="absolute bottom-4 left-4 right-4 bg-black/80 text-white p-3 rounded-lg max-w-sm mx-auto">
+              <div className="text-sm">
+                <div className="font-medium mb-1">Anki Oturumu</div>
+                <div className="text-xs text-gray-300">
+                  Tamamlanan: {ankiSessionStats.completed}/{ankiSessionStats.total}
+                  {ankiReviewQueue.length > 0 && ` • Tekrar kuyruğu: ${ankiReviewQueue.length}`}
+                </div>
+                <div className="w-full bg-gray-700 rounded-full h-2 mt-2">
+                  <div 
+                    className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
+                    style={{ width: `${(ankiSessionStats.completed / ankiSessionStats.total) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* SM2 Review Mode */}
-      {isReviewMode && reviewCards.length > 0 && (
+      {isReviewMode && reviewCards.length > 0 && !isAnkiSessionActive && (
         <div className="fixed inset-0 z-50 overflow-hidden">
           <div className="w-full h-full flex flex-col">
             <Button 
