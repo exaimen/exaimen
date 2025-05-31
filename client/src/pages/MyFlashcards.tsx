@@ -509,14 +509,11 @@ export default function MyFlashcards() {
       
       console.log(`📊 WebSocket: Card ${flashcard.id} reviewed, nextReviewDate: ${flashcard.nextReviewDate}`);
       
-      // ANKI CORE: Direct graduation check from server
-      // Server logs show: "queue=1" = learning, "queue=2" = graduated
-      // Instead of guessing from dates, wait for explicit graduation signal
+      // Pure Anki graduation check - trust server completely
+      const isGraduated = (flashcard as any).isGraduated === true;
+      console.log(`📊 ANKI: Card ${flashcard.id} graduation: ${isGraduated}`);
       
-      console.log(`📊 ANKI: Card ${flashcard.id} - graduation status: ${(flashcard as any).isGraduated}`);
-      
-      // Use server's Anki graduation decision
-      const shouldRemoveFromSession = (flashcard as any).isGraduated === true;
+      const shouldRemoveFromSession = isGraduated;
       
       if (shouldRemoveFromSession) {
         console.log(`✅ Card ${flashcard.id} completed by server algorithm - removing from session`);

@@ -583,41 +583,37 @@ export class DatabaseStorage implements IStorage {
     // Import Anki core
     const { AnkiScheduler, toAnkiCard, fromAnkiCard } = await import('./anki-core.js');
     
-    console.log(`🎯 ANKI CORE: Card ${id} review: ${difficulty}, sessionMode: ${sessionMode}`);
+    console.log(`🎯 ANKI: Card ${id} review: ${difficulty}, sessionMode: ${sessionMode}`);
     
-    // Convert flashcard to Anki format
+    // Convert flashcard to Anki format - preserve existing state
     const ankiCard = toAnkiCard(currentCard);
     
-    // Set card state based on current session
-    if (sessionMode) {
-      ankiCard.queue = 1; // Learning queue
-      ankiCard.type = 1;  // Learning type
-      ankiCard.left = 2;  // Two steps in learning
-    }
-    
-    // Map our difficulty to Anki ease
+    // Map difficulty to Anki ease values
     let ease: number;
     switch (difficulty) {
       case 'hard':
-        ease = 1; // Again - restart learning
+        ease = 1; // Again button
+        break;
+      case 'medium':
+        ease = 2; // Hard button  
         break;
       case 'easy':
-        ease = 3; // Good - advance in learning
+        ease = 3; // Good button
         break;
       default:
         ease = 3;
     }
     
-    // Use Anki scheduler
+    // Use pure Anki scheduler
     const scheduler = new AnkiScheduler();
     const updatedAnkiCard = scheduler.answerCard(ankiCard, ease);
     
-    console.log(`🎯 ANKI SCHEDULER: Card ${id} queue=${updatedAnkiCard.queue}, type=${updatedAnkiCard.type}, due=${updatedAnkiCard.due}`);
+    console.log(`🎯 ANKI: Card ${id} -> queue=${updatedAnkiCard.queue}, type=${updatedAnkiCard.type}, due=${updatedAnkiCard.due}`);
     
     // Convert back to our format
     const updatedFlashcard = fromAnkiCard(updatedAnkiCard, currentCard);
     
-    // Track counts for statistics
+    // Statistics tracking only
     let hardCount = currentCard.hardCount || 0;
     let easyCount = currentCard.easyCount || 0;
     
@@ -627,15 +623,16 @@ export class DatabaseStorage implements IStorage {
       easyCount++;
     }
     
-    // Check if card graduated from learning using REAL Anki logic
+    // Pure Anki graduation logic
     let isGraduated = false;
     if (sessionMode) {
-      // In Anki: queue=0 is new, queue=1 is learning, queue=2 is review (graduated)
-      if (updatedAnkiCard.queue === 2) {
-        isGraduated = true;
-        console.log(`🎓 ANKI: Card ${id} GRADUATED - moved to review queue`);
-      } else if (updatedAnkiCard.queue === 1) {
-        console.log(`⏳ ANKI: Card ${id} still learning - due: ${new Date(updatedAnkiCard.due)}`);
+      // Anki graduation: queue=2 means review (graduated from learning)
+      isGraduated = (updatedAnkiCard.queue === 2);
+      
+      if (isGraduated) {
+        console.log(`🎓 ANKI: Card ${id} GRADUATED to review queue`);
+      } else {
+        console.log(`⏳ ANKI: Card ${id} continues learning, due: ${new Date(updatedAnkiCard.due)}`);
       }
     }
 
