@@ -538,12 +538,7 @@ export default function MyFlashcards() {
     }
   }, [lastMessage]);
 
-  // OTURUM MODU - Algoritma burada kodlanacak
-  const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`🎯 OTURUM MODU - Card: ${cardId}, Difficulty: ${difficulty}`);
-    
-    // Buraya senin algoritman gelecek
-  };
+
 
 
   
@@ -1805,7 +1800,7 @@ export default function MyFlashcards() {
                   }}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
-                  onDifficultySelect={handleFlashcardReview}
+                  onDifficultySelect={undefined}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
@@ -2036,7 +2031,7 @@ export default function MyFlashcards() {
                   }
                 }}
                 sessionMode={true}
-                onDifficultySelect={handleFlashcardReview}
+                onDifficultySelect={undefined}
                 difficultyHistory={cardDifficultyHistory}
               />
             </div>
