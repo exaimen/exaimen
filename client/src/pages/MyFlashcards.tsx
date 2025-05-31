@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { BackToTopicsButton } from "@/components/HomeButton";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { 
@@ -66,6 +67,64 @@ export default function MyFlashcards() {
     studyMode,
     setStudyMode
   } = useAppContext();
+  
+  // TopicStatsPopup bileşeni
+  const TopicStatsPopup = ({ topicId, topicName }: { topicId: number, topicName: string }) => {
+    const { data: topicStats = { easy: 0, medium: 0, hard: 0 } } = useQuery<{easy: number, medium: number, hard: number}>({
+      queryKey: ["/api/stats/difficulty", { userId: currentUser?.id, topicId }],
+      enabled: !!currentUser,
+      refetchOnWindowFocus: true,
+      refetchOnMount: true
+    });
+
+    const totalCards = topicStats.easy + topicStats.medium + topicStats.hard;
+
+    return (
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="w-full mb-2 text-xs h-7"
+            disabled={totalCards === 0}
+          >
+            <i className="ri-bar-chart-line mr-1"></i>
+            İstatistikler ({totalCards})
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-64" align="center">
+          <div className="space-y-3">
+            <h4 className="font-medium text-sm">{topicName} - İstatistikler</h4>
+            
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="bg-green-50 dark:bg-green-900/20 p-2 rounded">
+                <div className="text-lg font-bold text-green-600 dark:text-green-400">
+                  {topicStats.easy}
+                </div>
+                <div className="text-xs text-green-600 dark:text-green-400">Kolay</div>
+              </div>
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded">
+                <div className="text-lg font-bold text-yellow-600 dark:text-yellow-400">
+                  {topicStats.medium}
+                </div>
+                <div className="text-xs text-yellow-600 dark:text-yellow-400">Orta</div>
+              </div>
+              <div className="bg-red-50 dark:bg-red-900/20 p-2 rounded">
+                <div className="text-lg font-bold text-red-600 dark:text-red-400">
+                  {topicStats.hard}
+                </div>
+                <div className="text-xs text-red-600 dark:text-red-400">Zor</div>
+              </div>
+            </div>
+            
+            <div className="text-xs text-gray-500 text-center">
+              Toplam bugün çalışılacak: {totalCards} kart
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+    );
+  };
   
   // Random study session state (must be defined before useEffect)
   const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
@@ -1218,11 +1277,14 @@ export default function MyFlashcards() {
                         </div>
                       </div>
                       
+                      {/* İstatistikler Pop-up */}
+                      <TopicStatsPopup topicId={topic.id} topicName={topic.name} />
+                      
                       {/* Çalış butonu - konu kutusunun dışında altında */}
                       <Button 
                         size="sm"
                         variant="outline"
-                        className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                        className="mt-1 w-full px-4 py-2 text-sm h-8 justify-center border"
                         style={{
                           backgroundColor: `${topic.color}20`,
                           borderColor: `${topic.color}40`,
@@ -1324,11 +1386,14 @@ export default function MyFlashcards() {
                       </div>
                     </div>
                     
+                    {/* İstatistikler Pop-up */}
+                    <TopicStatsPopup topicId={topic.id} topicName={topic.name} />
+                    
                     {/* Çalış butonu - konu kutusunun dışında altında */}
                     <Button 
                       size="sm"
                       variant="outline"
-                      className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                      className="mt-1 w-full px-4 py-2 text-sm h-8 justify-center border"
                       style={{
                         backgroundColor: `${topic.color}20`,
                         borderColor: `${topic.color}40`,
