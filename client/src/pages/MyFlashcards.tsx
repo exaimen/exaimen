@@ -52,7 +52,7 @@ import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
 import { useAppContext } from "@/context/AppContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import TodoList from "@/components/TodoList";
+
 
 export default function MyFlashcards() {
   const queryClient = useQueryClient();
@@ -1497,18 +1497,55 @@ export default function MyFlashcards() {
 
           <Separator className="my-6" />
           
-          {/* Ana sayfa'da sadece Yapılacaklar Listesi ve Konu Klasörleri */}
+          {/* Ana sayfa'da konu klasörleri */}
           <div className="grid grid-cols-1 gap-6">
-            {/* Sadece Ana Sayfa'da Yapılacaklar Listesini Göster */}
             {parentTopicStack.length === 0 ? (
               <>
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                  {/* Sol taraf - Yapılacaklar Listesi */}
-                  <div className="lg:col-span-1">
-                    <TodoList />
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3">
+                {isFlashcardsLoading ? (
+                  [1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
+                  ))
+                ) : filteredFlashcards.length > 0 ? (
+                  filteredFlashcards.map((flashcard: FlashcardType) => (
+                    <div key={flashcard.id} className="relative group">
+                      <CompactFlashcard 
+                        flashcard={flashcard} 
+                        onClick={() => handleEditCard(flashcard)}
+                      />
+                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditCard(flashcard);
+                          }}
+                        >
+                          <i className="ri-pencil-line text-xs"></i>
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCard(flashcard.id);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="flex justify-center col-span-full">
+                    <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
+                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                    </Button>
                   </div>
-                  
-
+                )}
                 </div>
               </>
             ) : (

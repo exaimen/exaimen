@@ -38,11 +38,6 @@ export function ThemeToggle() {
               Yapılacaklar
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/statistics" className="flex items-center cursor-pointer">
-              İstatistikler
-            </Link>
-          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
