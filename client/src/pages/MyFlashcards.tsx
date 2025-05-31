@@ -800,6 +800,17 @@ export default function MyFlashcards() {
     // Update the flashcard list
     setRandomFlashcards(prev => prev.map(c => c.id === cardId ? updatedCard : c));
     
+    // FSRS: If card rated as Again (hard), add to session review list
+    if (fsrsRating === 1) { // Again rating means difficult
+      setCardsNeedingConfirmation(prev => {
+        if (!prev.find(c => c.id === cardId)) {
+          console.log(`🔄 FSRS - Added card ${cardId} to session end review (Again rating)`);
+          return [...prev, updatedCard];
+        }
+        return prev;
+      });
+    }
+    
     // Send FSRS data to backend
     const fsrsBackendData = {
       fsrsStability: Math.round(newStability * 100),
@@ -827,7 +838,7 @@ export default function MyFlashcards() {
     }
   };
 
-  // Sonraki karta geç - basit mantık
+  // Sonraki karta geç - FSRS ile oturum kontrolü
   const handleNextRandomCard = () => {
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
@@ -836,6 +847,16 @@ export default function MyFlashcards() {
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
     } else {
+      // Normal kartlar bitti - FSRS bekletme listesindeki kartları kontrol et
+      if (cardsNeedingConfirmation.length > 0) {
+        console.log(`🎯 FSRS OTURUM SONU: ${cardsNeedingConfirmation.length} zor kart ekleniyor`);
+        setRandomFlashcards(prev => [...prev, ...cardsNeedingConfirmation]);
+        setCardsNeedingConfirmation([]); // Listeden temizle
+        setCurrentRandomIndex(currentRandomIndex + 1);
+        return;
+      }
+      
+      console.log(`✅ FSRS Oturum tamamlandı - Tüm kartlar bitti`);
       setIsRandomStudyActive(false);
     }
   };
