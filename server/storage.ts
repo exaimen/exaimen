@@ -370,10 +370,33 @@ export class DatabaseStorage implements IStorage {
         const allTopicCards = await db.select().from(flashcards)
           .where(eq(flashcards.topicId, topic.id));
         
-        // Bugün çalışılacak kartları filtrele
+        // Bugün çalışılacak kartları filtrele - getFlashcardsDueForReview mantığını kullan
         const todayCards = allTopicCards.filter(card => {
           const nextReviewDate = new Date(card.nextReviewDate || 0);
-          return nextReviewDate <= today;
+          const isTimeUp = nextReviewDate <= today;
+          
+          // ZOR kartlar: Bugün çalışılmışsa HEMEN getir
+          if (card.difficulty === 'hard') {
+            const lastReviewedToday = card.lastReviewed && 
+              new Date(card.lastReviewed).toDateString() === today.toDateString();
+            return lastReviewedToday || isTimeUp;
+          }
+          // ORTA kartlar: Bugün çalışılmışsa HEMEN getir  
+          else if (card.difficulty === 'medium') {
+            const lastReviewedToday = card.lastReviewed && 
+              new Date(card.lastReviewed).toDateString() === today.toDateString();
+            return lastReviewedToday || isTimeUp;
+          }
+          // KOLAY kartlar: İlk defa kolay verilen kartlar 4 gün beklemeli
+          else if (card.difficulty === 'easy') {
+            // KOLAY kartlar HİÇBİR ZAMAN bugün tekrar sorulmamalı
+            // Sadece nextReviewDate gelmiş olanlar sorulmalı
+            return isTimeUp;
+          }
+          // YENİ kartlar: Sadece süresi gelmiş olanlar
+          else {
+            return isTimeUp;
+          }
         });
         
         return {
