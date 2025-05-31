@@ -580,12 +580,12 @@ export class DatabaseStorage implements IStorage {
     const currentCard = await this.getFlashcard(id);
     if (!currentCard) return undefined;
     
+    const today = new Date();
     let nextReviewDateObj: Date = new Date(today.getTime() + 2 * 60 * 1000); // Default: 2 minutes
     let streak = currentCard.streak || 0;
     let hardCount = currentCard.hardCount || 0;
     let mediumCount = currentCard.mediumCount || 0;
     let easyCount = currentCard.easyCount || 0;
-    const today = new Date();
     
     console.log(`🎯 Card ${id} review: ${difficulty}, sessionMode: ${sessionMode}`);
     console.log(`📊 Current counts: hard=${hardCount}, easy=${easyCount}`);
