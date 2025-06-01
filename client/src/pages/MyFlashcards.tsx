@@ -298,15 +298,20 @@ export default function MyFlashcards() {
     if (!sessionStartTime) return;
 
     const currentTime = Date.now();
-    const sessionDuration = currentTime - sessionStartTime;
-    const oneMinuteInMs = 60 * 1000;
+    const sessionDurationMinutes = (currentTime - sessionStartTime) / (60 * 1000);
 
     Object.entries(timedRepeatCards).forEach(([cardIdStr, cardData]) => {
       const cardId = parseInt(cardIdStr);
       const timeUntilRepeat = cardData.repeatTime - currentTime;
+      const timeUntilRepeatMinutes = timeUntilRepeat / (60 * 1000);
       
-      // Son 1 dakika kontrolü veya zamanı gelmiş kartlar
-      if (timeUntilRepeat <= 0 || (sessionDuration > oneMinuteInMs && timeUntilRepeat <= oneMinuteInMs)) {
+      // 1 DAKİKA KURALI: Oturum 1 dakikadan uzun sürüyor ve kart 1 dakika içinde tekrar edilmeli
+      const shouldAutoQueue = sessionDurationMinutes > 1 && timeUntilRepeatMinutes <= 1;
+      
+      // Normal zaman geldi mi kontrolü
+      const timeIsUp = timeUntilRepeat <= 0;
+      
+      if (timeIsUp || shouldAutoQueue) {
         // Kartı geri sıraya ekle
         const cardAlreadyInQueue = sessionReviewCards.some(c => c.id === cardId) || 
                                   reviewCards.some(c => c.id === cardId);
@@ -317,7 +322,12 @@ export default function MyFlashcards() {
           } else {
             setReviewCards(prev => [...prev, cardData.originalCard]);
           }
-          console.log(`⏰ Kart ${cardId} zaman bazlı tekrar için sıraya eklendi`);
+          
+          if (shouldAutoQueue) {
+            console.log(`⏰ 1 DAKİKA KURALI: Kart ${cardId} son dakika kontrolü ile sıraya eklendi`);
+          } else {
+            console.log(`⏰ Kart ${cardId} zamanı geldi, sıraya eklendi`);
+          }
         }
 
         // Kartı zaman bazlı listeden çıkar
@@ -807,10 +817,10 @@ export default function MyFlashcards() {
         return false;
       }
       
-      // ZOR veya ORTA aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
-      const hasHardOrMedium = updatedState.hardCount > 0 || updatedState.mediumCount > 0;
-      if (hasHardOrMedium) {
-        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - SHOULD REPEAT`);
+      // YENİ MANTIK: Toplamda 3+ zor/orta aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
+      const totalHardMedium = updatedState.hardCount + updatedState.mediumCount;
+      if (totalHardMedium >= 3) {
+        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, total: ${totalHardMedium}, easy: ${updatedState.easyCount} - SHOULD REPEAT (3+ rule)`);
         return true;
       }
       
