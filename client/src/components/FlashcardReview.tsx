@@ -73,6 +73,7 @@ export default function FlashcardReview({
   const handleReview = (difficulty: Difficulty) => {
     if (isReviewing) return;
     
+    console.log(`📱 COMPONENT IDENTIFIER: FlashcardReview.tsx is being used`);
     console.log(`🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
     console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
     
