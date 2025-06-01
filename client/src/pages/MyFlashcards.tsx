@@ -288,50 +288,48 @@ export default function MyFlashcards() {
     }
     
     const timeoutId = setTimeout(() => {
-      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi gerçek zamanlı pozisyondan sonraya ekleniyor`);
+      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi güncel pozisyondan sonraya ekleniyor`);
       
-      // GERÇEK ZAMANLI POZİSYON GÜNCELLEME
-      setReviewCards(currentCards => {
-        setCurrentCardIndex(currentIdx => {
-          setCurrentRandomIndex(currentRndIdx => {
-            
-            console.log(`⏱ Eklenmeden önceki kart listesi:`, currentCards.map(c => c.id));
-            console.log(`🧠 GERÇEK ZAMANLI INDEX - Review: ${currentIdx}, Random: ${currentRndIdx}`);
-            
-            // Kartı mevcut pozisyonundan bul
-            const cardIndex = currentCards.findIndex(c => c.id === cardId);
-            if (cardIndex === -1) {
-              console.log(`⚠️ Kart ${cardId} listede bulunamadı`);
-              return currentRndIdx;
-            }
-            
-            // GERÇEK ZAMANLI POZİSYON: O anki index'i kullan
-            const realTimeIndex = isReviewMode ? currentIdx : currentRndIdx;
-            console.log(`🎯 HEDEF POZİSYON: ${realTimeIndex + 1} (şu anki: ${realTimeIndex})`);
-            
-            // Eğer kart zaten doğru pozisyonda ise hiçbir şey yapma
-            if (cardIndex === realTimeIndex + 1) {
-              console.log(`✅ Kart ${cardId} zaten doğru pozisyonda (${cardIndex})`);
-              return currentRndIdx;
-            }
-            
-            // Kartı çıkar ve o anki kartın hemen yanına ekle
-            const newCards = [...currentCards];
-            const [targetCard] = newCards.splice(cardIndex, 1);
-            const insertPos = realTimeIndex + 1;
-            newCards.splice(insertPos, 0, targetCard);
-            
-            console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${insertPos}'e taşındı`);
-            console.log(`📋 ReviewCards sonrası:`, newCards.map((c: any, i: number) => `${i}: ${c.id}`).join(", "));
-            
-            // Yeni kartları güncelle
-            setReviewCards(newCards);
-            
-            return currentRndIdx;
-          });
-          return currentIdx;
-        });
-        return currentCards;
+      // BASİT VE GÜVENLİ YAKLAŞIM
+      setReviewCards(prev => {
+        console.log(`⏱ Eklenmeden önceki kart listesi:`, prev.map(c => c.id));
+        
+        // Kartı listede bul
+        const cardIndex = prev.findIndex(c => c.id === cardId);
+        if (cardIndex === -1) {
+          console.log(`⚠️ Kart ${cardId} listede bulunamadı`);
+          return prev;
+        }
+        
+        // O anki pozisyonu al (useState callback ile güncel değeri)
+        const getCurrentPosition = () => {
+          return isReviewMode ? currentCardIndex : currentRandomIndex;
+        };
+        
+        const realTimePosition = getCurrentPosition();
+        const targetPosition = realTimePosition + 1;
+        
+        console.log(`🎯 Şu anki pozisyon: ${realTimePosition}, Hedef: ${targetPosition}`);
+        
+        // Eğer kart zaten doğru yerde ise hiçbir şey yapma
+        if (cardIndex === targetPosition) {
+          console.log(`✅ Kart ${cardId} zaten doğru pozisyonda`);
+          return prev;
+        }
+        
+        // Yeni liste oluştur
+        const newCards = [...prev];
+        
+        // Kartı çıkar
+        const [targetCard] = newCards.splice(cardIndex, 1);
+        
+        // Doğru pozisyona ekle
+        newCards.splice(targetPosition, 0, targetCard);
+        
+        console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${targetPosition}'e taşındı`);
+        console.log(`📋 Yeni sıra:`, newCards.map((c: any, i: number) => `${i}: ${c.id}`).join(", "));
+        
+        return newCards;
       });
       
       // Clean up timer
