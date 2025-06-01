@@ -324,8 +324,9 @@ export default function MyFlashcards() {
             console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${insertPos}'e taşındı`);
             console.log(`📋 ReviewCards sonrası:`, newCards.map((c: any, i: number) => `${i}: ${c.id}`).join(", "));
             
-            // Yeni kartları güncelle
+            // SADECE SIRADA GÜNCELLE - OTOMATIK GEÇİŞ YAPMA
             setReviewCards(newCards);
+            console.log(`✅ KART SIRAYI GÜNCELLENDİ - Mevcut çalışmaya devam edebilirsiniz`);
             
             return currentRndIdx;
           });
