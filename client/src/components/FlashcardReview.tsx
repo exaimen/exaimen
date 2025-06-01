@@ -73,8 +73,13 @@ export default function FlashcardReview({
   const handleReview = (difficulty: Difficulty) => {
     if (isReviewing) return;
     
-    console.log(`🎯 CLICKED BUTTON: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
+    console.log(`🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
     console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
+    
+    // ZOR BUTON TEST
+    if (difficulty === "hard") {
+      console.log(`🚨🚨🚨 ZOR BUTON ÇALIŞTI! Kart ${flashcard.id} için ZOR yanıt algılandı!`);
+    }
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
     if (sessionMode && onTimedRepeatCard) {

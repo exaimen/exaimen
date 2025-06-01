@@ -2475,11 +2475,6 @@ export default function MyFlashcards() {
                     }
                   }
                 }}
-                sessionMode={true}
-                sessionStartTime={sessionStartTime}
-                onTimedRepeatCard={handleTimedRepeatCard}
-                onDifficultySelect={handleFlashcardReview}
-                difficultyHistory={cardDifficultyHistory}
               />
             </div>
           </div>
