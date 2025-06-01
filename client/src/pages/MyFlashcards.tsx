@@ -301,8 +301,8 @@ export default function MyFlashcards() {
           return prev;
         }
         
-        // DİNAMİK POZİSYON: getCurrentCardIndex ile güncel pozisyonu al
-        const realTimeIndex = getCurrentCardIndex();
+        // DİNAMİK POZİSYON: Mevcut state'ten güncel pozisyonu al
+        const realTimeIndex = isReviewMode ? currentCardIndex : currentRandomIndex;
         console.log(`🧠 GÜNCEL CARD INDEX:`, realTimeIndex);
         
         // Eğer kart zaten doğru pozisyonda ise hiçbir şey yapma
