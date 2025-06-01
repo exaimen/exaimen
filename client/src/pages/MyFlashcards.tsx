@@ -318,13 +318,21 @@ export default function MyFlashcards() {
         // Kart hiçbir sırada yoksa ekle
         if (!isInReviewCards && !isInSessionCards && !isInRandomCards) {
           if (sessionMode && isRandomStudyActive) {
-            // Random study aktifse randomFlashcards'a ekle
-            setRandomFlashcards(prev => [...prev, cardData.originalCard]);
-            console.log(`⏰ Kart ${cardId} random study sırasına eklendi (zaman bazlı tekrar)`);
+            // Random study aktifse mevcut pozisyonun hemen ardına ekle
+            setRandomFlashcards(prev => {
+              const currentCards = prev.slice(0, currentRandomIndex + 1);
+              const remainingCards = prev.slice(currentRandomIndex + 1);
+              return [...currentCards, cardData.originalCard, ...remainingCards];
+            });
+            console.log(`⏰ Kart ${cardId} random study sırasına eklendi (mevcut pozisyon: ${currentRandomIndex})`);
           } else if (sessionMode && isReviewMode) {
-            // Review mode aktifse reviewCards'a ekle
-            setReviewCards(prev => [...prev, cardData.originalCard]);
-            console.log(`⏰ Kart ${cardId} review sırasına eklendi (zaman bazlı tekrar)`);
+            // Review mode aktifse mevcut pozisyonun hemen ardına ekle
+            setReviewCards(prev => {
+              const currentCards = prev.slice(0, currentCardIndex + 1);
+              const remainingCards = prev.slice(currentCardIndex + 1);
+              return [...currentCards, cardData.originalCard, ...remainingCards];
+            });
+            console.log(`⏰ Kart ${cardId} review sırasına eklendi (mevcut pozisyon: ${currentCardIndex})`);
           } else if (sessionMode) {
             // Genel session mode'daysa sessionReviewCards'a ekle
             setSessionReviewCards(prev => [...prev, cardData.originalCard]);
