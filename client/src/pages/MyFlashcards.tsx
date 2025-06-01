@@ -2471,6 +2471,11 @@ export default function MyFlashcards() {
                   totalCards: reviewCards.length,
                   topicName: topics.find(t => t.id === reviewCards[currentCardIndex].topicId)?.name || "Konu"
                 }}
+                sessionMode={sessionMode}
+                sessionStartTime={sessionStartTime}
+                onTimedRepeatCard={handleTimedRepeatCard}
+                onDifficultySelect={handleFlashcardReview}
+                difficultyHistory={cardDifficultyHistory}
                 onNextCard={() => {
                   if (currentCardIndex < reviewCards.length - 1) {
                     setCurrentCardIndex(currentCardIndex + 1);
