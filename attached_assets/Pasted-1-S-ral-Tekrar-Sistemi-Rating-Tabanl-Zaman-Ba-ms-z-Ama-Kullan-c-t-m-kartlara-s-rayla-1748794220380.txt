@@ -1,0 +1,105 @@
+1️⃣ Sıralı Tekrar Sistemi (Rating Tabanlı) – Zaman Bağımsız
+📌 Amaç:
+Kullanıcı, tüm kartlara sırayla çalışır. Her kart, verdiği cevaba göre tekrar sırasına alınır. Bu sistem zamanla ilgilenmez, sadece kullanıcı davranışıyla çalışır.
+
+⚙️ Kurallar:
+❗ Her karta kullanıcı istediği kadar cevap verebilir.
+
+💡 Ama algoritma tepkilere göre şunu uygular:
+
+Zorluk Derecesi	Gereken Tekrarlar	Etkisi
+ZOR / ORTA	3 defa tekrar	Her seferde sona eklenir
+KOLAY	2 defa kolay seçilirse çıkar	Kart oturumdan çıkarılır
+
+🔁 Akış:
+Kart 1 gelir → kullanıcı "ZOR" der → kart sona gider.
+
+Kart 2 gelir → kullanıcı "ZOR" der → kart sona gider.
+
+Kart 3 gelir → kullanıcı "KOLAY" der → kart sona gitmez, yerinde kalabilir.
+
+Kart 1, 2 tekrar sorulur → kullanıcı yeterli sayıda "KOLAY" verince kartlar çıkar.
+
+2️⃣ Zaman Bazlı Tekrar Sistemi (Zamanlayıcı Destekli)
+📌 Amaç:
+Her "ZOR" veya "ORTA" cevabı, belirli bir süre sonra kartın yeniden sorulmasına neden olur.
+
+⏳ Zaman Kuralları:
+Kullanıcı Cevabı	Yeniden Sorulma Süresi
+ZOR	3 dakika
+ORTA	5 dakika
+KOLAY	tekrar edilmez
+
+🧠 Uygulama:
+Kullanıcı bir karta ZOR dediyse, sistem onu 3 dakika sonra arka planda tekrar kuyruğuna alır.
+
+Aynı şekilde ORTA dediyse, 5 dakika sonra tekrar edilir.
+
+KOLAY ise bu sistem açısından oturumdan çıkarılır.
+
+📌 Not: Bu sistem sıraya yeni kart ekler ama aktif kartı asla kesmez. Yani kartın süresi dolduğunda hemen gösterilmez. Aktif kart bitince sıradan gelir.
+
+🕒 3️⃣ İleri Sayım (Kronometre) Sistemi – Oturum Süresi Takibi
+🎯 Amaç:
+Kullanıcıyı acele ettirmeden zaman takibi yapmasını sağlamak.
+
+👁️ Görünüm:
+Oturum başlarken ekranın üst kısmında "Süre: 00:00" gibi bir kronometre başlar.
+
+Sürekli artar.
+
+Kullanıcı bu süreye göre oturumu ne zaman bitireceğine karar verir.
+
+⚠️ 4️⃣ 1 Dakika Kuralı (Zaman Tabanlı Önceliklendirme)
+🎯 Amaç:
+Zamanı dolmuş kartların gözden kaçmasını önlemek.
+
+🛠️ Kural:
+Zamanı dolmuş ama henüz gösterilmemiş kartlar varsa,
+
+Oturumun bitmesine 1 dakikadan az kaldıysa (örneğin kullanıcı 4. dakikadaysa ve kart 5. dakikada tekrar edilmeliyse),
+
+Bu kartlar hemen sıraya alınır ve tekrar ettirilir.
+
+❗ Bu kural, zaman bazlı tekrar sisteminin “kart atlamasını” engeller.
+
+🧩 Sistem Bütünlüğü
+💡 Bu 3 sistem şu şekilde birlikte çalışır:
+Kullanıcı kartlara sırayla çalışır (sıralı sistem).
+
+Her verilen yanıt hem sıralı sisteme hem de zaman bazlı sisteme bilgi verir.
+
+Aynı kart hem 3. dakikada hem de sıraya göre gelebilir.
+
+KOLAY 2 kez verilince kart oturumdan çıkar.
+
+Süre her zaman üstte akar (ileri sayım).
+
+Zamanı dolmuş ama henüz gösterilmemiş kartlar sona 1dk kala mutlaka gösterilir.
+
+📌 Özet Şeması
+yaml
+Kopyala
+Düzenle
+Kullanıcı Cevap Verir
+        ↓
+┌───────────────┬──────────────────────┐
+│ Sıralı Sistem │ Zaman Bazlı Sistem  │
+├───────────────┼──────────────────────┤
+│ ZOR/ORTA → sona ekle │ ZOR: 3dk, ORTA: 5dk   │
+│ KOLAY → 2 kezde çıkar │ KOLAY → tekrar etme   │
+└───────────────┴──────────────────────┘
+        ↓
+    Kronometre akar
+        ↓
+ Zamanı dolanlar sıraya alınır
+🔧 Teknik Notlar (Geliştirici için)
+setTimeout veya setInterval ile zaman bazlı tekrarlar izleniyor.
+
+Aktif kart varsa, zamanı dolan kart aktif kartı bölmeden sıraya alınır.
+
+currentCard kontrolüyle aktif kartın değiştirilmediği doğrulanmalı.
+
+Süre Date.now() ile kontrol edilir.
+
+1 dakika kuralı remainingTime <= 60_000 ile tetiklenir.

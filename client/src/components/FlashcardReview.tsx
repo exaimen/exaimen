@@ -78,20 +78,24 @@ export default function FlashcardReview({
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
     if (sessionMode && onTimedRepeatCard) {
       let delayMinutes = 0;
+      const currentTime = Date.now();
       
       if (difficulty === "hard") {
         delayMinutes = 3; // 3 dakika sonra tekrar
-        console.log(`⏰ Zaman bazlı tekrar: Kart ${flashcard.id} ZOR olarak işaretlendi, 3 dakika sonra tekrar gelecek`);
+        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
+        console.log(`⏰ ZOR KART ${flashcard.id}: ${delayMinutes} dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
       } else if (difficulty === "medium") {
         delayMinutes = 5; // 5 dakika sonra tekrar
-        console.log(`⏰ Zaman bazlı tekrar: Kart ${flashcard.id} ORTA olarak işaretlendi, 5 dakika sonra tekrar gelecek`);
+        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
+        console.log(`⏰ ORTA KART ${flashcard.id}: ${delayMinutes} dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
       } else if (difficulty === "easy") {
-        console.log(`✅ Zaman bazlı tekrar: Kart ${flashcard.id} KOLAY olarak işaretlendi, oturumdan çıkarılıyor`);
+        console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
         // KOLAY kartlar tekrar edilmez
       }
       
       if (delayMinutes > 0) {
         onTimedRepeatCard(flashcard.id, delayMinutes);
+        console.log(`🔔 Zaman bazlı tekrar zamanlandı: Kart ${flashcard.id} -> ${delayMinutes} dakika`);
       }
     }
     
