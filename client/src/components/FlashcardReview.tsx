@@ -74,6 +74,7 @@ export default function FlashcardReview({
     if (isReviewing) return;
     
     console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
+    console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
     if (sessionMode && onTimedRepeatCard) {
