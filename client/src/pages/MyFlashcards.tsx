@@ -243,6 +243,15 @@ export default function MyFlashcards() {
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   
+  // ZAMAN BAZLI TEKRAR SİSTEMİ
+  const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
+  const [timedRepeatCards, setTimedRepeatCards] = useState<{
+    [cardId: number]: {
+      repeatTime: number; // Ne zaman tekrar edilecek (timestamp)
+      originalCard: FlashcardType;
+    };
+  }>({});
+  
   // YENİ ALGORİTMA - Tam Uygulama
   const [cardStates, setCardStates] = useState<{
     [id: number]: {
@@ -265,6 +274,69 @@ export default function MyFlashcards() {
     }
     return false;
   };
+
+  // ZAMAN BAZLI TEKRAR FONKSİYONLARI
+  const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
+    const card = sessionReviewCards.find(c => c.id === cardId) || reviewCards.find(c => c.id === cardId);
+    if (!card) return;
+
+    const repeatTime = Date.now() + (delayMinutes * 60 * 1000);
+    
+    setTimedRepeatCards(prev => ({
+      ...prev,
+      [cardId]: {
+        repeatTime,
+        originalCard: card
+      }
+    }));
+
+    console.log(`⏰ Kart ${cardId} zaman bazlı tekrar için ${delayMinutes} dakika sonraya ayarlandı`);
+  };
+
+  // Zaman bazlı tekrar kartlarını kontrol et
+  const checkTimedRepeats = () => {
+    if (!sessionStartTime) return;
+
+    const currentTime = Date.now();
+    const sessionDuration = currentTime - sessionStartTime;
+    const oneMinuteInMs = 60 * 1000;
+
+    Object.entries(timedRepeatCards).forEach(([cardIdStr, cardData]) => {
+      const cardId = parseInt(cardIdStr);
+      const timeUntilRepeat = cardData.repeatTime - currentTime;
+      
+      // Son 1 dakika kontrolü veya zamanı gelmiş kartlar
+      if (timeUntilRepeat <= 0 || (sessionDuration > oneMinuteInMs && timeUntilRepeat <= oneMinuteInMs)) {
+        // Kartı geri sıraya ekle
+        const cardAlreadyInQueue = sessionReviewCards.some(c => c.id === cardId) || 
+                                  reviewCards.some(c => c.id === cardId);
+        
+        if (!cardAlreadyInQueue) {
+          if (sessionMode) {
+            setSessionReviewCards(prev => [...prev, cardData.originalCard]);
+          } else {
+            setReviewCards(prev => [...prev, cardData.originalCard]);
+          }
+          console.log(`⏰ Kart ${cardId} zaman bazlı tekrar için sıraya eklendi`);
+        }
+
+        // Kartı zaman bazlı listeden çıkar
+        setTimedRepeatCards(prev => {
+          const newState = { ...prev };
+          delete newState[cardId];
+          return newState;
+        });
+      }
+    });
+  };
+
+  // Zaman bazlı kontrol için interval
+  useEffect(() => {
+    if (sessionMode && sessionStartTime) {
+      const interval = setInterval(checkTimedRepeats, 10000); // Her 10 saniyede kontrol et
+      return () => clearInterval(interval);
+    }
+  }, [sessionMode, sessionStartTime, timedRepeatCards]);
   
 
   

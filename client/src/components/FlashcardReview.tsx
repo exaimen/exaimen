@@ -23,6 +23,8 @@ interface FlashcardReviewProps {
   sessionMode?: boolean;
   onDifficultySelect?: (cardId: number, difficulty: string) => void;
   difficultyHistory?: {[key: number]: string[]};
+  sessionStartTime?: number;
+  onTimedRepeatCard?: (cardId: number, delay: number) => void;
 }
 
 export default function FlashcardReview({ 
@@ -30,15 +32,31 @@ export default function FlashcardReview({
   onNextCard, 
   sessionMode = false,
   onDifficultySelect,
-  difficultyHistory = {}
+  difficultyHistory = {},
+  sessionStartTime,
+  onTimedRepeatCard
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
+  const [sessionTime, setSessionTime] = useState(0);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   const { theme } = useTheme();
   
+  // Kronometre - oturum süresi takibi
+  useEffect(() => {
+    if (sessionMode && sessionStartTime) {
+      const interval = setInterval(() => {
+        const currentTime = Date.now();
+        const elapsed = Math.floor((currentTime - sessionStartTime) / 1000);
+        setSessionTime(elapsed);
+      }, 1000);
+
+      return () => clearInterval(interval);
+    }
+  }, [sessionMode, sessionStartTime]);
+
   // Oturum modu için konsola debug çıktısı
   useEffect(() => {
     if (sessionMode) {
@@ -57,7 +75,27 @@ export default function FlashcardReview({
     
     console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
     
-    // Call algorithm first
+    // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
+    if (sessionMode && onTimedRepeatCard) {
+      let delayMinutes = 0;
+      
+      if (difficulty === "hard") {
+        delayMinutes = 3; // 3 dakika sonra tekrar
+        console.log(`⏰ Zaman bazlı tekrar: Kart ${flashcard.id} ZOR olarak işaretlendi, 3 dakika sonra tekrar gelecek`);
+      } else if (difficulty === "medium") {
+        delayMinutes = 5; // 5 dakika sonra tekrar
+        console.log(`⏰ Zaman bazlı tekrar: Kart ${flashcard.id} ORTA olarak işaretlendi, 5 dakika sonra tekrar gelecek`);
+      } else if (difficulty === "easy") {
+        console.log(`✅ Zaman bazlı tekrar: Kart ${flashcard.id} KOLAY olarak işaretlendi, oturumdan çıkarılıyor`);
+        // KOLAY kartlar tekrar edilmez
+      }
+      
+      if (delayMinutes > 0) {
+        onTimedRepeatCard(flashcard.id, delayMinutes);
+      }
+    }
+    
+    // Mevcut algoritma - kesinlikle korunuyor
     if (onDifficultySelect) {
       onDifficultySelect(flashcard.id, difficulty);
     }
@@ -138,6 +176,17 @@ export default function FlashcardReview({
           </div>
           
           <div className="flex items-center space-x-2">
+            {/* Kronometre - oturum süresi */}
+            {sessionMode && sessionStartTime && (
+              <div className={`text-sm font-mono px-2 py-1 rounded ${
+                theme === 'dark' 
+                  ? 'bg-blue-900/60 text-blue-400 border border-blue-700' 
+                  : 'bg-blue-100 text-blue-700 border border-blue-300'
+              }`}>
+                Oturum süresi: {Math.floor(sessionTime / 60).toString().padStart(2, '0')}:{(sessionTime % 60).toString().padStart(2, '0')}
+              </div>
+            )}
+            
             <button
               onClick={() => setShowAlgorithm(!showAlgorithm)}
               className={`p-2 rounded-full ${
