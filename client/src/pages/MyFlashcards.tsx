@@ -1162,14 +1162,11 @@ export default function MyFlashcards() {
             }
           }
         }}>
-        {/* Header with logo and hamburger menu */}
+        {/* Header with logo */}
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-purple-600 dark:text-purple-400">exaimen</h1>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" className="h-10 w-10">
-              <i className="ri-menu-line text-xl"></i>
-            </Button>
           </div>
         </div>
         
