@@ -337,25 +337,7 @@ export default function MyFlashcards() {
 
   // Artık gereksiz - setTimeout kullanıyoruz
 
-  // Zaman bazlı kontrol için interval - daha sık kontrol
-  useEffect(() => {
-    if (sessionMode && sessionStartTime) {
-      console.log(`⚡ Zaman bazlı tekrar interval başlatıldı - ${Object.keys(timedRepeatCards).length} kart izleniyor`);
-      
-      const interval = setInterval(() => {
-        const timedCardCount = Object.keys(timedRepeatCards).length;
-        if (timedCardCount > 0) {
-          console.log(`🔍 Zaman kontrolü: ${timedCardCount} kart beklemede`, timedRepeatCards);
-          checkTimedRepeats();
-        }
-      }, 5000); // Her 5 saniyede kontrol et (daha sık)
-      
-      return () => {
-        console.log(`⏹️ Zaman bazlı tekrar interval durduruldu`);
-        clearInterval(interval);
-      };
-    }
-  }, [sessionMode, sessionStartTime, timedRepeatCards, isReviewMode, isRandomStudyActive]);
+  // Eski interval sistemi kaldırıldı - artık setTimeout kullanıyoruz
   
 
   
