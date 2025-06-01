@@ -316,7 +316,10 @@ export default function FlashcardReview({
             <div className="flex-shrink-0 pb-10 pt-2 px-6 w-full">
               <div className="grid grid-cols-3 gap-3">
                 <Button
-                  onClick={() => handleReview("hard")}
+                  onClick={() => {
+                    console.log("🚨🚨🚨 KIRMIZI ZOR BUTONUNA BASILDI!");
+                    handleReview("hard");
+                  }}
                   disabled={isReviewing}
                   className="bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
