@@ -305,9 +305,13 @@ export default function MyFlashcards() {
       const cardId = parseInt(cardIdStr);
       const timeUntilRepeat = cardData.repeatTime - currentTime;
       
+      console.log(`🕐 Kart ${cardId}: zamanı=${new Date(cardData.repeatTime).toLocaleTimeString()}, şimdi=${new Date(currentTime).toLocaleTimeString()}, kalan=${Math.ceil(timeUntilRepeat/1000)}s`);
+      
       // Zamanı gelmiş kartlar veya son 1 dakika kuralı
       const shouldAddToQueue = timeUntilRepeat <= 0 || 
                               (sessionDuration > oneMinuteInMs && timeUntilRepeat <= oneMinuteInMs);
+      
+      console.log(`🎯 Kart ${cardId}: shouldAddToQueue=${shouldAddToQueue}, timeUntilRepeat=${timeUntilRepeat}, sessionDuration=${Math.ceil(sessionDuration/1000)}s`);
       
       if (shouldAddToQueue) {
         // Kartın hangi sırada olduğunu kontrol et
