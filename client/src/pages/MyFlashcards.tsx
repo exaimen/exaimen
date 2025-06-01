@@ -1013,6 +1013,9 @@ export default function MyFlashcards() {
     } else {
       console.log(`✅ Tüm kartlar tamamlandı! Oturum sonu.`);
       setIsRandomStudyActive(false);
+      setSessionMode(false);
+      setSessionStartTime(null);
+      setTimedRepeatCards({});
     }
   };
 
@@ -1150,6 +1153,11 @@ export default function MyFlashcards() {
     setHardCardsInSession([]);
     hardCardsRef.current = [];
     setCardDifficultyHistory({});
+    
+    // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
+    setSessionStartTime(Date.now());
+    setTimedRepeatCards({});
+    setSessionMode(true);
     
     setRandomFlashcards(cardsToStudy);
     setCurrentRandomIndex(0);
@@ -2442,6 +2450,8 @@ export default function MyFlashcards() {
                 sessionMode={true}
                 onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
+                sessionStartTime={sessionStartTime}
+                onTimedRepeatCard={handleTimedRepeatCard}
               />
             </div>
           </div>
