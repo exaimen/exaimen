@@ -73,7 +73,7 @@ export default function FlashcardReview({
   const handleReview = (difficulty: Difficulty) => {
     if (isReviewing) return;
     
-    console.log(`🎯 handleFlashcardReview called - Card: ${flashcard.id}, Difficulty: ${difficulty}`);
+    console.log(`🎯 CLICKED BUTTON: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
     console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
@@ -84,7 +84,8 @@ export default function FlashcardReview({
       if (difficulty === "hard" || difficulty === "medium") {
         delayMinutes = 0.17; // 10 saniye sonra optimize edilmiş tekrar
         const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ${difficulty.toUpperCase()} KART ${flashcard.id}: 10 saniye sonra optimize edilmiş tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`⏰ ZOR/ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 10 saniye sonra optimize edilmiş tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
       } else if (difficulty === "easy") {
         console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
         // KOLAY kartlar tekrar edilmez
