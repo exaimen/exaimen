@@ -755,6 +755,15 @@ export default function MyFlashcards() {
     console.log(`📊 Current mode - isReviewMode: ${isReviewMode}, isRandomStudyActive: ${isRandomStudyActive}`);
     console.log(`📊 Current arrays - reviewCards: ${reviewCards.length}, randomFlashcards: ${randomFlashcards.length}`);
     
+    // CRITICAL DEBUG: Her button click'inde difficulty'yi logla
+    if (difficulty === "hard") {
+      console.log(`🚨🚨🚨 ZOR BUTON ALGILAN DI! HARD DIFFICULTY DETECTED!`);
+    } else if (difficulty === "medium") {
+      console.log(`🟡🟡🟡 ORTA BUTON ALGILAN DI! MEDIUM DIFFICULTY DETECTED!`);
+    } else if (difficulty === "easy") {
+      console.log(`🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!`);
+    }
+    
     // ZOR/ORTA KARTLAR İÇİN 10 SANİYELİK OPTİMİZASYON SİSTEMİ
     if (sessionMode && sessionStartTime && (difficulty === "hard" || difficulty === "medium")) {
       const delayMinutes = 0.17; // 10 saniye
