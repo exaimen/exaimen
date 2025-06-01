@@ -568,6 +568,11 @@ export default function MyFlashcards() {
       return;
     }
 
+    // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
+    setSessionStartTime(Date.now());
+    setTimedRepeatCards({});
+    setSessionMode(true);
+    
     // Start review with all cards from this topic
     setReviewCards(topicCards);
     setCurrentCardIndex(0);
@@ -2385,6 +2390,11 @@ export default function MyFlashcards() {
                   const shuffledCards = [...topicCards].sort(() => Math.random() - 0.5);
                   const selectedCards = shuffledCards.slice(0, randomStudyCount);
                   
+                  // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
+                  setSessionStartTime(Date.now());
+                  setTimedRepeatCards({});
+                  setSessionMode(true);
+                  
                   // Start review with selected cards
                   setReviewCards(selectedCards);
                   setCurrentCardIndex(0);
@@ -2444,6 +2454,9 @@ export default function MyFlashcards() {
                     } else {
                       console.log(`✅ Session completed - no hard cards to repeat`);
                       setIsReviewMode(false);
+                      setSessionMode(false);
+                      setSessionStartTime(null);
+                      setTimedRepeatCards({});
                     }
                   }
                 }}

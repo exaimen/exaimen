@@ -23,7 +23,7 @@ interface FlashcardReviewProps {
   sessionMode?: boolean;
   onDifficultySelect?: (cardId: number, difficulty: string) => void;
   difficultyHistory?: {[key: number]: string[]};
-  sessionStartTime?: number;
+  sessionStartTime?: number | null;
   onTimedRepeatCard?: (cardId: number, delay: number) => void;
 }
 
