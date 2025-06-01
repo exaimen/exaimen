@@ -297,25 +297,31 @@ export default function MyFlashcards() {
       setReviewCards(prev => {
         console.log(`⏱ Eklenmeden önceki kart listesi:`, prev.map(c => c.id));
         
-        // SORUN 4 ÇÖZÜMİ: Kart zaten reviewCards'ta varsa ekleme
-        if (prev.some(c => c.id === cardId)) {
-          console.log(`⚠️ Kart ${cardId} zaten reviewCards'ta var, eklenmedi`);
+        // SORUN ÇÖZÜMİ: Kartı mevcut pozisyonundan bulup, şu anki kartın yanına taşı
+        const cardIndex = prev.findIndex(c => c.id === cardId);
+        if (cardIndex === -1) {
+          console.log(`⚠️ Kart ${cardId} listede bulunamadı`);
           return prev;
         }
         
-        // SORUN 2 ÇÖZÜMİ: Önce kartı tamamen çıkar, sonra doğru yere ekle
-        const filtered = prev.filter(c => c.id !== cardId);
+        // Eğer kart zaten doğru pozisyonda ise hiçbir şey yapma
+        if (cardIndex === currentCardIndex + 1) {
+          console.log(`✅ Kart ${cardId} zaten doğru pozisyonda (${cardIndex})`);
+          return prev;
+        }
+        
+        // Kartı çıkar ve şu anki kartın hemen yanına ekle
+        const newCards = [...prev];
+        const [targetCard] = newCards.splice(cardIndex, 1);
         const insertPos = currentCardIndex + 1;
+        newCards.splice(insertPos, 0, targetCard);
         
-        // Insert after current position
-        filtered.splice(insertPos, 0, card);
-        
-        console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${insertPos}'e eklendi (şu anki: ${currentCardIndex})`);
+        console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${insertPos}'e taşındı (şu anki: ${currentCardIndex})`);
         
         // TAVSIYE: Her kartın id'si ve sırası loglanıyor
-        console.log(`📋 ReviewCards sonrası:`, filtered.map((c, i) => `${i}: ${c.id}`).join(", "));
+        console.log(`📋 ReviewCards sonrası:`, newCards.map((c, i) => `${i}: ${c.id}`).join(", "));
         
-        return filtered;
+        return newCards;
       });
       
       // Clean up timer
