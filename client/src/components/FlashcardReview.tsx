@@ -79,6 +79,9 @@ export default function FlashcardReview({
     // ZOR BUTON TEST
     if (difficulty === "hard") {
       console.log(`🚨🚨🚨 ZOR BUTON ÇALIŞTI! Kart ${flashcard.id} için ZOR yanıt algılandı!`);
+      console.log(`🔍 DETAYLI KONTROL - sessionMode değeri: ${sessionMode} (tip: ${typeof sessionMode})`);
+      console.log(`🔍 DETAYLI KONTROL - onTimedRepeatCard: ${!!onTimedRepeatCard} (tip: ${typeof onTimedRepeatCard})`);
+      console.log(`🔍 DETAYLI KONTROL - Koşul geçecek mi: ${sessionMode && onTimedRepeatCard}`);
     }
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
