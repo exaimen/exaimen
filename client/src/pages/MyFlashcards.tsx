@@ -45,6 +45,7 @@ import {
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReview";
+// TEMPORARY DEBUG: Let's see which component is actually being used
 import FlashcardReviewNew from "@/components/FlashcardReviewNew";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
@@ -2462,7 +2463,7 @@ export default function MyFlashcards() {
             </Button>
             
             <div className="flex-1 overflow-hidden">
-              <FlashcardReview
+              <FlashcardReviewNew
                 flashcard={{
                   ...reviewCards[currentCardIndex],
                   currentIndex: currentCardIndex,

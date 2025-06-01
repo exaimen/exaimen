@@ -36,6 +36,12 @@ export default function FlashcardReview({
   sessionStartTime,
   onTimedRepeatCard
 }: FlashcardReviewProps) {
+  
+  // COMPONENT DEBUG - This should appear when component loads
+  useEffect(() => {
+    console.log("🎯 FlashcardReview.tsx COMPONENT LOADED - Card:", flashcard.id);
+    console.log("🎯 Props check - sessionMode:", sessionMode, "onTimedRepeatCard:", !!onTimedRepeatCard);
+  }, [flashcard.id, sessionMode, onTimedRepeatCard]);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
