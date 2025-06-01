@@ -275,12 +275,13 @@ export default function MyFlashcards() {
     return false;
   };
 
-  // ZAMAN BAZLI TEKRAR FONKSİYONLARI
+  // 10 SANİYELİK OPTİMİZASYON SİSTEMİ
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
     const card = sessionReviewCards.find(c => c.id === cardId) || reviewCards.find(c => c.id === cardId);
     if (!card) return;
 
-    const repeatTime = Date.now() + (delayMinutes * 60 * 1000);
+    const delayMs = delayMinutes * 60 * 1000; // 10 saniye (0.17 dakika)
+    const repeatTime = Date.now() + delayMs;
     
     setTimedRepeatCards(prev => ({
       ...prev,
@@ -290,60 +291,51 @@ export default function MyFlashcards() {
       }
     }));
 
-    console.log(`⏰ Kart ${cardId} zaman bazlı tekrar için ${delayMinutes} dakika sonraya ayarlandı`);
-  };
-
-  // Zaman bazlı tekrar kartlarını kontrol et (10 saniye optimizasyonu)
-  const checkTimedRepeats = () => {
-    if (!sessionStartTime) return;
-
-    const currentTime = Date.now();
-
-    Object.entries(timedRepeatCards).forEach(([cardIdStr, cardData]) => {
-      const cardId = parseInt(cardIdStr);
-      const timeUntilRepeat = cardData.repeatTime - currentTime;
-      
-      console.log(`🕐 Kart ${cardId}: 10 saniye geri sayım, kalan=${Math.ceil(timeUntilRepeat/1000)}s`);
-      
-      // 10 saniye geçmişse kartı mevcut pozisyondan sonraya ekle
-      if (timeUntilRepeat <= 0) {
-        console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} mevcut pozisyondan sonraya ekleniyor`);
+    console.log(`⏰ Kart ${cardId} için 10 saniyelik optimizasyon başlatıldı`);
+    
+    // 10 saniye sonra kartı mevcut pozisyondan sonraya ekle
+    setTimeout(() => {
+      // Oturum hala aktif mi kontrol et
+      if (sessionMode && (isReviewMode || isRandomStudyActive)) {
+        console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi mevcut pozisyondan sonraya ekleniyor`);
         
-        // Kartın hangi sırada olduğunu kontrol et
+        // Kartın zaten sırada olup olmadığını kontrol et
         const isInReviewCards = reviewCards.some(c => c.id === cardId);
-        const isInSessionCards = sessionReviewCards.some(c => c.id === cardId);
         const isInRandomCards = randomFlashcards.some(c => c.id === cardId);
         
-        // Kart hiçbir sırada yoksa ekle
-        if (!isInReviewCards && !isInSessionCards && !isInRandomCards) {
-          if (sessionMode && isRandomStudyActive) {
-            // Random study aktifse mevcut pozisyonun hemen ardına ekle
+        if (!isInReviewCards && !isInRandomCards) {
+          if (isRandomStudyActive && randomFlashcards.length > 0) {
+            // Random study aktifse
             setRandomFlashcards(prev => {
               const currentCards = prev.slice(0, currentRandomIndex + 1);
               const remainingCards = prev.slice(currentRandomIndex + 1);
-              return [...currentCards, cardData.originalCard, ...remainingCards];
+              return [...currentCards, card, ...remainingCards];
             });
-            console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} mevcut karttan sonraya eklendi (pozisyon: ${currentRandomIndex + 1})`);
-          } else if (sessionMode && isReviewMode) {
-            // Review mode aktifse mevcut pozisyonun hemen ardına ekle
+            console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} random study sırasında mevcut karttan sonraya eklendi`);
+          } else if (isReviewMode && reviewCards.length > 0) {
+            // Review mode aktifse
             setReviewCards(prev => {
               const currentCards = prev.slice(0, currentCardIndex + 1);
               const remainingCards = prev.slice(currentCardIndex + 1);
-              return [...currentCards, cardData.originalCard, ...remainingCards];
+              return [...currentCards, card, ...remainingCards];
             });
-            console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} mevcut karttan sonraya eklendi (pozisyon: ${currentCardIndex + 1})`);
+            console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} review sırasında mevcut karttan sonraya eklendi`);
           }
         }
-
+        
         // Kartı zaman bazlı listeden çıkar
         setTimedRepeatCards(prev => {
           const newState = { ...prev };
           delete newState[cardId];
           return newState;
         });
+      } else {
+        console.log(`⏸️ Oturum sona erdi, kart ${cardId} sonda kalacak`);
       }
-    });
+    }, delayMs);
   };
+
+  // Artık gereksiz - setTimeout kullanıyoruz
 
   // Zaman bazlı kontrol için interval - daha sık kontrol
   useEffect(() => {
@@ -2493,10 +2485,10 @@ export default function MyFlashcards() {
                   }
                 }}
                 sessionMode={true}
-                onDifficultySelect={handleFlashcardReview}
-                difficultyHistory={cardDifficultyHistory}
                 sessionStartTime={sessionStartTime}
                 onTimedRepeatCard={handleTimedRepeatCard}
+                onDifficultySelect={handleFlashcardReview}
+                difficultyHistory={cardDifficultyHistory}
               />
             </div>
           </div>
