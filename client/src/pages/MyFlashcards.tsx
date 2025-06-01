@@ -287,6 +287,12 @@ export default function MyFlashcards() {
       return;
     }
     
+    // CRITICAL FIX: Add card to hardCardsRef to prevent early session termination
+    if (!hardCardsRef.current.find(c => c.id === cardId)) {
+      hardCardsRef.current = [...hardCardsRef.current, card];
+      console.log(`🔄 Kart ${cardId} hardCardsRef'e eklendi (oturum bitmesin diye) - Toplam: ${hardCardsRef.current.length}`);
+    }
+    
     const timeoutId = setTimeout(() => {
       console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi gerçek zamanlı pozisyondan sonraya ekleniyor`);
       
@@ -326,12 +332,16 @@ export default function MyFlashcards() {
         return newCards;
       });
       
-      // Clean up timer
+      // Clean up timer and remove from hardCardsRef since it's now positioned correctly
       setTimedRepeatCards(prev => {
         const newTimers = {...prev};
         delete newTimers[cardId];
         return newTimers;
       });
+      
+      // Remove from hardCardsRef since it's now correctly positioned
+      hardCardsRef.current = hardCardsRef.current.filter(c => c.id !== cardId);
+      console.log(`🧹 Kart ${cardId} hardCardsRef'den çıkarıldı (optimize edildi) - Kalan: ${hardCardsRef.current.length}`);
     }, delayMinutes * 60 * 1000);
     
     // Store timer reference
