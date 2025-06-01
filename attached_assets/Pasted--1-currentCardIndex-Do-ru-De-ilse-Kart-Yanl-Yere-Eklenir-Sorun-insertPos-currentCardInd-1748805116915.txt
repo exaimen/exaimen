@@ -1,0 +1,71 @@
+🔧 1. currentCardIndex Doğru Değilse → Kart Yanlış Yere Eklenir
+👇 Sorun:
+insertPos = currentCardIndex + 1 ifadesi, güncel kart pozisyonu yanlışsa hatalı çalışır. Kart doğru yere eklenmez.
+
+✅ Çözüm:
+currentCardIndex her kart geçişinde doğru güncelleniyor mu, kontrol et.
+
+Eğer değilse, useEffect ile her kart geçişinde console.log(currentCardIndex) yazdır.
+
+ts
+Kopyala
+Düzenle
+useEffect(() => {
+  console.log("🧠 CURRENT CARD INDEX:", currentCardIndex);
+}, [currentCardIndex]);
+🔧 2. Kart Hâlihazırda Dizide Varsa ve Doğru Pozisyonda Değilse
+👇 Sorun:
+Kart dizide zaten varsa ama currentCardIndex’ten önceyse, splice yapmadan iki kere gösterilebilir veya yanlış yerde olabilir.
+
+✅ Çözüm:
+Kartı önce diziden çıkart, sonra araya ekle:
+
+ts
+Kopyala
+Düzenle
+setReviewCards(prev => {
+  const filtered = prev.filter(c => c.id !== cardId);
+  filtered.splice(currentCardIndex + 1, 0, card);
+  return filtered;
+});
+🔧 3. setTimeout ile eklenen kart, tam o anda reviewCards state’i güncellenmiş olabilir
+👇 Sorun:
+React’ta setState işlemleri asenkron olduğundan, setTimeout sırasında reviewCards state’i eski olabilir.
+
+✅ Çözüm:
+setReviewCards fonksiyonunu her zaman en güncel prev ile kullan:
+
+ts
+Kopyala
+Düzenle
+setReviewCards(prev => {
+  const newList = prev.filter(c => c.id !== cardId);
+  newList.splice(currentCardIndex + 1, 0, card);
+  return newList;
+});
+Ayrıca zamanlayıcı tetiklenmeden önce console.log("⏱ Eklenmeden önceki kart listesi", reviewCards.map(c => c.id)) yaz.
+
+🔧 4. Kart Zaten hardCardsInSession veya timedRepeatCards içinde olabilir
+👇 Sorun:
+Aynı kartı hem elle hem zamanlı eklemeye çalışırsan çakışma olabilir.
+
+✅ Çözüm:
+Zamanlamadan önce bu kontrolleri ekle:
+
+ts
+Kopyala
+Düzenle
+if (timedRepeatCards[cardId]) clearTimeout(timedRepeatCards[cardId]);
+if (reviewCards.some(c => c.id === cardId)) return;
+🔧 5. Timer başlatılsa bile sona doğru setTimeout’un hiç tetiklenmemesi
+👇 Sorun:
+Kart çalışıldıktan sonra kullanıcı oturumu kapatırsa veya bileşen unmount olursa setTimeout çalışmaz.
+
+✅ Çözüm:
+useEffect içinde setTimeout referansları temizlensin. Ama bunun yerine şimdilik kartın eklenmediğini fark edip log basman yeterli olur.
+
+🧪 Ekstra Tavsiye: Test için “Her kartın id’si ve sırası” loglansın
+ts
+Kopyala
+Düzenle
+console.log("📋 ReviewCards:", reviewCards.map((c, i) => `${i}: ${c.id}`).join(", "));
