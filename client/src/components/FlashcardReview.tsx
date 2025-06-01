@@ -82,13 +82,13 @@ export default function FlashcardReview({
       const currentTime = Date.now();
       
       if (difficulty === "hard") {
-        delayMinutes = 3; // 3 dakika sonra tekrar
+        delayMinutes = 0.17; // TEST: 10 saniye sonra tekrar
         const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ZOR KART ${flashcard.id}: ${delayMinutes} dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`⏰ ZOR KART ${flashcard.id}: ${delayMinutes * 60} saniye sonra tekrar (${repeatTime.toLocaleTimeString()})`);
       } else if (difficulty === "medium") {
-        delayMinutes = 5; // 5 dakika sonra tekrar
+        delayMinutes = 0.25; // TEST: 15 saniye sonra tekrar
         const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ORTA KART ${flashcard.id}: ${delayMinutes} dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`⏰ ORTA KART ${flashcard.id}: ${delayMinutes * 60} saniye sonra tekrar (${repeatTime.toLocaleTimeString()})`);
       } else if (difficulty === "easy") {
         console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
         // KOLAY kartlar tekrar edilmez
