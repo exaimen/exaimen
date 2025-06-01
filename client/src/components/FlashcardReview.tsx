@@ -36,12 +36,6 @@ export default function FlashcardReview({
   sessionStartTime,
   onTimedRepeatCard
 }: FlashcardReviewProps) {
-  
-  // COMPONENT DEBUG - This should appear when component loads
-  useEffect(() => {
-    console.log("🎯 FlashcardReview.tsx COMPONENT LOADED - Card:", flashcard.id);
-    console.log("🎯 Props check - sessionMode:", sessionMode, "onTimedRepeatCard:", !!onTimedRepeatCard);
-  }, [flashcard.id, sessionMode, onTimedRepeatCard]);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
@@ -79,16 +73,12 @@ export default function FlashcardReview({
   const handleReview = (difficulty: Difficulty) => {
     if (isReviewing) return;
     
-    console.log(`📱 COMPONENT IDENTIFIER: FlashcardReview.tsx is being used`);
     console.log(`🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
     console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
     
     // ZOR BUTON TEST
     if (difficulty === "hard") {
       console.log(`🚨🚨🚨 ZOR BUTON ÇALIŞTI! Kart ${flashcard.id} için ZOR yanıt algılandı!`);
-      console.log(`🔍 DETAYLI KONTROL - sessionMode değeri: ${sessionMode} (tip: ${typeof sessionMode})`);
-      console.log(`🔍 DETAYLI KONTROL - onTimedRepeatCard: ${!!onTimedRepeatCard} (tip: ${typeof onTimedRepeatCard})`);
-      console.log(`🔍 DETAYLI KONTROL - Koşul geçecek mi: ${sessionMode && onTimedRepeatCard}`);
     }
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır

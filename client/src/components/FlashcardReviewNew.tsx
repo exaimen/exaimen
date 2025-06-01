@@ -26,8 +26,6 @@ interface FlashcardReviewProps {
   sessionMode?: boolean;
   onDifficultySelect?: (cardId: number, difficulty: string) => void;
   difficultyHistory?: {[key: number]: string[]};
-  sessionStartTime?: number | null;
-  onTimedRepeatCard?: (cardId: number, delay: number) => void;
 }
 
 export default function FlashcardReview({ 
@@ -35,9 +33,7 @@ export default function FlashcardReview({
   onNextCard, 
   sessionMode = false,
   onDifficultySelect,
-  difficultyHistory = {},
-  sessionStartTime,
-  onTimedRepeatCard
+  difficultyHistory = {}
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
@@ -86,38 +82,6 @@ export default function FlashcardReview({
 
   const handleReview = async (difficulty: Difficulty) => {
     setIsReviewing(true);
-    
-    console.log(`🔥🔥🔥 FLASHCARDREVIEWNEW BUTTON CLICKED: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
-    console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
-    
-    // ZOR BUTON TEST
-    if (difficulty === "hard") {
-      console.log(`🚨🚨🚨 ZOR BUTON ÇALIŞTI! Kart ${flashcard.id} için ZOR yanıt algılandı!`);
-      console.log(`🔍 DETAYLI KONTROL - sessionMode değeri: ${sessionMode} (tip: ${typeof sessionMode})`);
-      console.log(`🔍 DETAYLI KONTROL - onTimedRepeatCard: ${!!onTimedRepeatCard} (tip: ${typeof onTimedRepeatCard})`);
-      console.log(`🔍 DETAYLI KONTROL - Koşul geçecek mi: ${sessionMode && onTimedRepeatCard}`);
-    }
-    
-    // 10-second optimization system
-    if (sessionMode && onTimedRepeatCard) {
-      let delayMinutes = 0;
-      const currentTime = Date.now();
-      
-      if (difficulty === "hard" || difficulty === "medium") {
-        delayMinutes = 0.17; // 10 seconds later optimized repeat
-        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ZOR/ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 10 saniye sonra optimize edilmiş tekrar (${repeatTime.toLocaleTimeString()})`);
-        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
-      } else if (difficulty === "easy") {
-        console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
-      }
-      
-      if (delayMinutes > 0) {
-        onTimedRepeatCard(flashcard.id, delayMinutes);
-        console.log(`🔔 Zaman bazlı tekrar zamanlandı: Kart ${flashcard.id} -> ${delayMinutes} dakika`);
-      }
-    }
-    
     try {
       // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
       if (onDifficultySelect) {

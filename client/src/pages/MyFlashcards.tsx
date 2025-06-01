@@ -45,7 +45,6 @@ import {
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReview";
-// TEMPORARY DEBUG: Let's see which component is actually being used
 import FlashcardReviewNew from "@/components/FlashcardReviewNew";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
@@ -288,61 +287,57 @@ export default function MyFlashcards() {
       return;
     }
     
-    // CRITICAL FIX: Add card to hardCardsRef to prevent early session termination
-    if (!hardCardsRef.current.find(c => c.id === cardId)) {
-      hardCardsRef.current = [...hardCardsRef.current, card];
-      console.log(`🔄 Kart ${cardId} hardCardsRef'e eklendi (oturum bitmesin diye) - Toplam: ${hardCardsRef.current.length}`);
-    }
-    
     const timeoutId = setTimeout(() => {
-      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi gerçek zamanlı pozisyondan sonraya ekleniyor`);
+      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi güncel pozisyondan sonraya ekleniyor`);
       
-      // SADECE SIRADA GÜNCELLE - İNDEX DEĞİŞTİRME
-      setReviewCards(currentCards => {
-        const currentIdx = isReviewMode ? currentCardIndex : currentRandomIndex;
+      // BASİT VE GÜVENLİ YAKLAŞIM
+      setReviewCards(prev => {
+        console.log(`⏱ Eklenmeden önceki kart listesi:`, prev.map(c => c.id));
         
-        console.log(`⏱ Eklenmeden önceki kart listesi:`, currentCards.map(c => c.id));
-        console.log(`🧠 MEVCUT INDEX: ${currentIdx}`);
-        
-        // Kartı mevcut pozisyonundan bul
-        const cardIndex = currentCards.findIndex(c => c.id === cardId);
+        // Kartı listede bul
+        const cardIndex = prev.findIndex(c => c.id === cardId);
         if (cardIndex === -1) {
           console.log(`⚠️ Kart ${cardId} listede bulunamadı`);
-          return currentCards;
+          return prev;
         }
         
-        // HEDEF POZİSYON: Mevcut kartın bir sonrası
-        const insertPos = currentIdx + 1;
-        console.log(`🎯 HEDEF POZİSYON: ${insertPos} (şu anki: ${currentIdx})`);
+        // O anki pozisyonu al (useState callback ile güncel değeri)
+        const getCurrentPosition = () => {
+          return isReviewMode ? currentCardIndex : currentRandomIndex;
+        };
         
-        // Eğer kart zaten doğru pozisyonda ise hiçbir şey yapma
-        if (cardIndex === insertPos) {
-          console.log(`✅ Kart ${cardId} zaten doğru pozisyonda (${cardIndex})`);
-          return currentCards;
+        const realTimePosition = getCurrentPosition();
+        const targetPosition = realTimePosition + 1;
+        
+        console.log(`🎯 Şu anki pozisyon: ${realTimePosition}, Hedef: ${targetPosition}`);
+        
+        // Eğer kart zaten doğru yerde ise hiçbir şey yapma
+        if (cardIndex === targetPosition) {
+          console.log(`✅ Kart ${cardId} zaten doğru pozisyonda`);
+          return prev;
         }
         
-        // Kartı çıkar ve doğru pozisyona ekle
-        const newCards = [...currentCards];
+        // Yeni liste oluştur
+        const newCards = [...prev];
+        
+        // Kartı çıkar
         const [targetCard] = newCards.splice(cardIndex, 1);
-        newCards.splice(insertPos, 0, targetCard);
         
-        console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${insertPos}'e taşındı`);
-        console.log(`📋 ReviewCards sonrası:`, newCards.map((c: any, i: number) => `${i}: ${c.id}`).join(", "));
-        console.log(`✅ SIRA GÜNCELLENDİ - OTOMATIK GEÇİŞ YOK`);
+        // Doğru pozisyona ekle
+        newCards.splice(targetPosition, 0, targetCard);
+        
+        console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${targetPosition}'e taşındı`);
+        console.log(`📋 Yeni sıra:`, newCards.map((c: any, i: number) => `${i}: ${c.id}`).join(", "));
         
         return newCards;
       });
       
-      // Clean up timer and remove from hardCardsRef since it's now positioned correctly
+      // Clean up timer
       setTimedRepeatCards(prev => {
         const newTimers = {...prev};
         delete newTimers[cardId];
         return newTimers;
       });
-      
-      // Remove from hardCardsRef since it's now correctly positioned
-      hardCardsRef.current = hardCardsRef.current.filter(c => c.id !== cardId);
-      console.log(`🧹 Kart ${cardId} hardCardsRef'den çıkarıldı (optimize edildi) - Kalan: ${hardCardsRef.current.length}`);
     }, delayMinutes * 60 * 1000);
     
     // Store timer reference
@@ -783,13 +778,11 @@ export default function MyFlashcards() {
       console.log(`🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!`);
     }
     
-    // ZOR/ORTA KARTLAR İÇİN 10 SANİYELİK OPTİMİZASYON SİSTEMİ
-    if (sessionMode && sessionStartTime && (difficulty === "hard" || difficulty === "medium")) {
-      const delayMinutes = 0.17; // 10 saniye
-      console.log(`⏰ ZOR/ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 10 saniye sonra optimize edilmiş tekrar`);
-      handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (sessionMode && difficulty === "easy") {
-      console.log(`✅ KOLAY KART ${cardId}: Zaman bazlı sistemden çıkarılıyor`);
+    // ZOR/ORTA KARTLAR - Sadece normal algoritma kullanılıyor
+    if (sessionMode && difficulty === "easy") {
+      console.log(`✅ KOLAY KART ${cardId}: Normal algoritma devam ediyor`);
+    } else if (sessionMode && (difficulty === "hard" || difficulty === "medium")) {
+      console.log(`🔴 ZOR/ORTA KART ${cardId}: Normal algoritma ile sona ekleniyor`);
     }
     
     // Look in all possible arrays to find the card
@@ -2261,8 +2254,6 @@ export default function MyFlashcards() {
                   sessionMode={true}
                   onDifficultySelect={handleFlashcardReview}
                   difficultyHistory={cardDifficultyHistory}
-                  sessionStartTime={sessionStartTime}
-                  onTimedRepeatCard={handleTimedRepeatCard}
                 />
             </div>
             
@@ -2463,7 +2454,7 @@ export default function MyFlashcards() {
             </Button>
             
             <div className="flex-1 overflow-hidden">
-              <FlashcardReviewNew
+              <FlashcardReview
                 flashcard={{
                   ...reviewCards[currentCardIndex],
                   currentIndex: currentCardIndex,
