@@ -288,10 +288,7 @@ export default function MyFlashcards() {
     }
     
     const timeoutId = setTimeout(() => {
-      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi mevcut pozisyondan sonraya ekleniyor`);
-      
-      // SORUN 1 ÇÖZÜMİ: currentCardIndex debug
-      console.log(`🧠 CURRENT CARD INDEX:`, currentCardIndex);
+      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi güncel pozisyondan sonraya ekleniyor`);
       
       // SORUN 3 ÇÖZÜMİ: En güncel state'i kullan
       setReviewCards(prev => {
@@ -304,22 +301,26 @@ export default function MyFlashcards() {
           return prev;
         }
         
+        // DİNAMİK POZİSYON: getCurrentCardIndex ile güncel pozisyonu al
+        const realTimeIndex = getCurrentCardIndex();
+        console.log(`🧠 GÜNCEL CARD INDEX:`, realTimeIndex);
+        
         // Eğer kart zaten doğru pozisyonda ise hiçbir şey yapma
-        if (cardIndex === currentCardIndex + 1) {
+        if (cardIndex === realTimeIndex + 1) {
           console.log(`✅ Kart ${cardId} zaten doğru pozisyonda (${cardIndex})`);
           return prev;
         }
         
-        // Kartı çıkar ve şu anki kartın hemen yanına ekle
+        // Kartı çıkar ve güncel kartın hemen yanına ekle
         const newCards = [...prev];
         const [targetCard] = newCards.splice(cardIndex, 1);
-        const insertPos = currentCardIndex + 1;
+        const insertPos = realTimeIndex + 1;
         newCards.splice(insertPos, 0, targetCard);
         
-        console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${insertPos}'e taşındı (şu anki: ${currentCardIndex})`);
+        console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${insertPos}'e taşındı (güncel: ${realTimeIndex})`);
         
         // TAVSIYE: Her kartın id'si ve sırası loglanıyor
-        console.log(`📋 ReviewCards sonrası:`, newCards.map((c, i) => `${i}: ${c.id}`).join(", "));
+        console.log(`📋 ReviewCards sonrası:`, newCards.map((c: any, i: number) => `${i}: ${c.id}`).join(", "));
         
         return newCards;
       });
