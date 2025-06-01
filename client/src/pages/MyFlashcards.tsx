@@ -817,10 +817,10 @@ export default function MyFlashcards() {
         return false;
       }
       
-      // YENİ MANTIK: Toplamda 3+ zor/orta aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
-      const totalHardMedium = updatedState.hardCount + updatedState.mediumCount;
-      if (totalHardMedium >= 3) {
-        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, total: ${totalHardMedium}, easy: ${updatedState.easyCount} - SHOULD REPEAT (3+ rule)`);
+      // DOĞRU MANTIK: Herhangi bir ZOR veya ORTA aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
+      const hasHardOrMedium = updatedState.hardCount > 0 || updatedState.mediumCount > 0;
+      if (hasHardOrMedium) {
+        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - SHOULD REPEAT`);
         return true;
       }
       
