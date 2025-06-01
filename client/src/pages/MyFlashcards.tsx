@@ -756,6 +756,15 @@ export default function MyFlashcards() {
     console.log(`📊 Current mode - isReviewMode: ${isReviewMode}, isRandomStudyActive: ${isRandomStudyActive}`);
     console.log(`📊 Current arrays - reviewCards: ${reviewCards.length}, randomFlashcards: ${randomFlashcards.length}`);
     
+    // ZOR/ORTA KARTLAR İÇİN 10 SANİYELİK OPTİMİZASYON SİSTEMİ
+    if (sessionMode && sessionStartTime && (difficulty === "hard" || difficulty === "medium")) {
+      const delayMinutes = 0.17; // 10 saniye
+      console.log(`⏰ ZOR/ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 10 saniye sonra optimize edilmiş tekrar`);
+      handleTimedRepeatCard(cardId, delayMinutes);
+    } else if (sessionMode && difficulty === "easy") {
+      console.log(`✅ KOLAY KART ${cardId}: Zaman bazlı sistemden çıkarılıyor`);
+    }
+    
     // Look in all possible arrays to find the card
     const currentCards = isReviewMode ? reviewCards : (isRandomStudyActive ? randomFlashcards : allFlashcards);
     let card = currentCards.find(c => c.id === cardId);
