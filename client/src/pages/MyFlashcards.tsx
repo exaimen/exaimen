@@ -779,12 +779,17 @@ export default function MyFlashcards() {
     }
     
     // ZOR/ORTA KARTLAR İÇİN 10 SANİYELİK OPTİMİZASYON SİSTEMİ
+    console.log(`🔍 DEBUG - sessionMode: ${sessionMode}, sessionStartTime: ${!!sessionStartTime}, difficulty: ${difficulty}`);
+    
     if (sessionMode && sessionStartTime && (difficulty === "hard" || difficulty === "medium")) {
       const delayMinutes = 0.17; // 10 saniye
       console.log(`⏰ ZOR/ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 10 saniye sonra optimize edilmiş tekrar`);
+      console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR...`);
       handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && difficulty === "easy") {
       console.log(`✅ KOLAY KART ${cardId}: Zaman bazlı sistemden çıkarılıyor`);
+    } else {
+      console.log(`❌ 10 SANİYELİK OPTİMİZASYON ÇALIŞMADI - sessionMode: ${sessionMode}, sessionStartTime: ${!!sessionStartTime}, difficulty: ${difficulty}`);
     }
     
     // Look in all possible arrays to find the card
