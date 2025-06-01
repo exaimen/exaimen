@@ -178,12 +178,12 @@ export default function FlashcardReview({
           <div className="flex items-center space-x-2">
             {/* Kronometre - oturum süresi */}
             {sessionMode && sessionStartTime && (
-              <div className={`text-sm font-mono px-2 py-1 rounded ${
+              <div className={`text-xs font-mono px-1.5 py-0.5 rounded-sm ${
                 theme === 'dark' 
-                  ? 'bg-blue-900/60 text-blue-400 border border-blue-700' 
-                  : 'bg-blue-100 text-blue-700 border border-blue-300'
+                  ? 'bg-blue-900/40 text-blue-300 border border-blue-800' 
+                  : 'bg-blue-50 text-blue-600 border border-blue-200'
               }`}>
-                Oturum süresi: {Math.floor(sessionTime / 60).toString().padStart(2, '0')}:{(sessionTime % 60).toString().padStart(2, '0')}
+                {Math.floor(sessionTime / 60).toString().padStart(2, '0')}:{(sessionTime % 60).toString().padStart(2, '0')}
               </div>
             )}
             
