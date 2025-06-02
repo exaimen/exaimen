@@ -22,7 +22,8 @@ export default function RandomFlashcardReview({
   const { theme } = useTheme();
 
   const handleDifficultySelect = (difficulty: string) => {
-    console.log(`🎲 RANDOM MOD: ${difficulty} seçildi ama veritabanına kaydedilmedi`);
+    console.log(`🎲🎲🎲 RANDOM BILEŞEN ÇALIŞTI: ${difficulty} seçildi ama veritabanına kaydedilmedi`);
+    alert(`Random bileşen çalıştı: ${difficulty}`);
     setIsFlipped(false);
     setTimeout(() => {
       onNextCard();
