@@ -2300,6 +2300,7 @@ export default function MyFlashcards() {
                   }}
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
+                  randomMode={true}
                   onDifficultySelect={handleFlashcardReview}
                   difficultyHistory={cardDifficultyHistory}
                 />
@@ -2511,6 +2512,7 @@ export default function MyFlashcards() {
                   topicName: topics.find(t => t.id === reviewCards[currentCardIndex].topicId)?.name || "Konu"
                 }}
                 sessionMode={sessionMode}
+                randomMode={false}
                 sessionStartTime={sessionStartTime}
                 onTimedRepeatCard={handleTimedRepeatCard}
                 onDifficultySelect={handleFlashcardReview}

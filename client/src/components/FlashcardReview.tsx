@@ -21,6 +21,7 @@ interface FlashcardReviewProps {
   };
   onNextCard: () => void;
   sessionMode?: boolean;
+  randomMode?: boolean; // Random çalışma modu kontrolü
   onDifficultySelect?: (cardId: number, difficulty: string) => void;
   difficultyHistory?: {[key: number]: string[]};
   sessionStartTime?: number | null;
@@ -31,6 +32,7 @@ export default function FlashcardReview({
   flashcard, 
   onNextCard, 
   sessionMode = false,
+  randomMode = false,
   onDifficultySelect,
   difficultyHistory = {},
   sessionStartTime,
@@ -167,18 +169,22 @@ export default function FlashcardReview({
       onNextCard();
     }, 100);
     
-    // API isteğini arka planda gönder
-    apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-      difficulty,
-      sessionMode 
-    }).then((response) => {
-      if (response && forceRefresh) {
-        forceRefresh();
-      }
-    }).catch((error) => {
-      console.error("Review error:", error);
-      // Hata durumunda bile kullanıcıyı engellemiyoruz
-    });
+    // API isteğini arka planda gönder - SADECE random mode değilse
+    if (!randomMode) {
+      apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+        difficulty,
+        sessionMode 
+      }).then((response) => {
+        if (response && forceRefresh) {
+          forceRefresh();
+        }
+      }).catch((error) => {
+        console.error("Review error:", error);
+        // Hata durumunda bile kullanıcıyı engellemiyoruz
+      });
+    } else {
+      console.log("🎲 RANDOM MOD: Kart çalışıldı ama veritabanına kaydedilmedi");
+    }
   };
 
   // Markdown içeriğindeki bağlantıları düzenle
