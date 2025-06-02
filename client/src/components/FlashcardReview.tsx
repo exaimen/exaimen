@@ -170,7 +170,9 @@ export default function FlashcardReview({
     }, 100);
     
     // API isteğini arka planda gönder - SADECE random mode değilse
+    console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
     if (!randomMode) {
+      console.log("📤 Normal mod - API çağrısı yapılıyor");
       apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
         difficulty,
         sessionMode 
