@@ -618,16 +618,16 @@ export default function MyFlashcards() {
 
   // Handle random study from topic (with card count selection)
   const handleRandomStudyFromTopic = (topic: Topic) => {
-    // Get all cards from this topic and its subtopics - sadece aktif kartları al
+    // Get all cards from this topic and its subtopics - TÜM kartları al (aktif/pasif bakmadan)
     const topicCards = allFlashcards.filter(card => {
       // Direct cards
-      if (card.topicId === topic.id && isCardActive(card)) return true;
+      if (card.topicId === topic.id) return true;
       
       // Cards from subtopics
       const isInSubtopic = (topicId: number): boolean => {
         const childTopics = topics.filter(t => t.parentId === topicId);
         return childTopics.some(child => 
-          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
+          card.topicId === child.id || isInSubtopic(child.id)
         );
       };
       
@@ -637,7 +637,7 @@ export default function MyFlashcards() {
     if (topicCards.length === 0) {
       toast({
         title: "Hata",
-        description: "Bu konuda çalışılacak aktif kart bulunamadı.",
+        description: "Bu konuda çalışılacak kart bulunamadı.",
         variant: "destructive",
       });
       return;
@@ -2388,9 +2388,7 @@ export default function MyFlashcards() {
               {randomStudyTopic && (() => {
                 const topic = topics.find(t => t.id === randomStudyTopic);
                 const totalCards = allFlashcards.filter(card => {
-                  // Sadece aktif kartları say
-                  if (!isCardActive(card)) return false;
-                  
+                  // TÜM kartları say (aktif/pasif bakmadan)
                   if (card.topicId === randomStudyTopic) return true;
                   const isInSubtopic = (topicId: number): boolean => {
                     const childTopics = topics.filter(t => t.parentId === topicId);
@@ -2455,11 +2453,8 @@ export default function MyFlashcards() {
             <Button 
               onClick={() => {
                 if (randomStudyTopic) {
-                  // Get all cards from topic and subtopics - sadece aktif kartları al
+                  // Get all cards from topic and subtopics - TÜM kartları al (aktif/pasif bakmadan)
                   const topicCards = allFlashcards.filter(card => {
-                    // Sadece aktif kartları dahil et
-                    if (!isCardActive(card)) return false;
-                    
                     if (card.topicId === randomStudyTopic) return true;
                     const isInSubtopic = (topicId: number): boolean => {
                       const childTopics = topics.filter(t => t.parentId === topicId);
