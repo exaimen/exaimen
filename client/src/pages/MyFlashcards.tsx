@@ -2455,6 +2455,22 @@ export default function MyFlashcards() {
                 onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
                 onNextCard={() => {
+                  // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
+                  if (pendingCards.length > 0) {
+                    console.log(`🔄 Review mode: Bekleme listesindeki ${pendingCards.length} kart sıraya ekleniyor`);
+                    setReviewCards(prev => {
+                      const newCards = [...prev];
+                      // Mevcut kartın hemen sonrasına ekle
+                      const insertPosition = currentCardIndex + 1;
+                      newCards.splice(insertPosition, 0, ...pendingCards);
+                      console.log(`✅ Review mode: Kartlar pozisyon ${insertPosition}'e eklendi`);
+                      return newCards;
+                    });
+                    
+                    // Bekleme listesini temizle
+                    setPendingCards([]);
+                  }
+                  
                   if (currentCardIndex < reviewCards.length - 1) {
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
@@ -2480,6 +2496,7 @@ export default function MyFlashcards() {
                       setSessionMode(false);
                       setSessionStartTime(null);
                       setTimedRepeatCards({});
+                      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
                     }
                   }
                 }}
