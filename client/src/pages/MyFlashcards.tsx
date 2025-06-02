@@ -364,20 +364,69 @@ export default function MyFlashcards() {
     refetchOnMount: true
   });
   
-  // Rekursif olarak bir konuya ve alt konularına ait toplam kart sayısını hesapla
-  const getTotalCardsInTopicAndSubtopics = (topicId: number): number => {
-    // Bu konuya doğrudan ait kartların sayısı (tüm kartlardan filtrele)
-    const directCards = allFlashcards.filter(f => f.topicId === topicId).length;
+  // 🧠 Aktif/Pasif Kart Belirleme Algoritması
+  const isCardActive = (card: FlashcardType): boolean => {
+    // Giriş Verileri
+    const lastReviewedAt = card.lastReviewed;
+    const totalEasy = card.easyCount || 0;
+    const totalMedium = card.mediumCount || 0;
+    const totalHard = card.hardCount || 0;
+    
+    // Eğer hiç çalışılmamışsa aktif
+    if (!lastReviewedAt) return true;
+    
+    // Adım 2: Kartın tekrar edilmemesi gereken gün sayısını belirle
+    let inactiveDays = 0;
+
+    if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
+      // Sadece kolay seçildiyse → 4 gün pasif
+      inactiveDays = 4;
+    }
+    else if (totalHard >= 3) {
+      // 3+ zor seçildiyse → 1 gün pasif
+      inactiveDays = 1;
+    }
+    else if (
+      (totalMedium >= 2 && totalHard >= 1) ||
+      (totalHard >= 2 && totalMedium >= 1)
+    ) {
+      // En az 2 orta + 1 zor veya 2 zor + 1 orta → 2 gün pasif
+      inactiveDays = 2;
+    }
+    else if (totalMedium >= 3) {
+      // 3+ orta → 2 gün pasif
+      inactiveDays = 2;
+    }
+    else if (
+      (totalMedium === 1 && totalHard === 1) ||
+      (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
+    ) {
+      // 1 orta + 1 zor veya toplamda 1–2 orta/zor → 2 gün pasif
+      inactiveDays = 2;
+    }
+    
+    // Adım 3: Şu anki zamana göre kart aktif mi kontrol et
+    const now = new Date();
+    const lastReviewedDate = new Date(lastReviewedAt);
+    const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
+
+    return diffInDays >= inactiveDays;
+  };
+
+  // Rekursif olarak bir konuya ve alt konularına ait AKTİF kart sayısını hesapla
+  const getActiveCardsInTopicAndSubtopics = (topicId: number): number => {
+    // Bu konuya doğrudan ait aktif kartların sayısı
+    const directCards = allFlashcards.filter(f => f.topicId === topicId && isCardActive(f)).length;
     
     // Alt konuları bul
     const childTopics = topics.filter(t => t.parentId === topicId);
     
-    // Alt konulardaki kartları rekursif olarak say
+    // Alt konulardaki aktif kartları rekursif olarak say
     const childCards = childTopics.reduce((total, childTopic) => {
-      return total + getTotalCardsInTopicAndSubtopics(childTopic.id);
+      return total + getActiveCardsInTopicAndSubtopics(childTopic.id);
     }, 0);
     
-    // Toplam kartlar (doğrudan kartlar + alt konulardaki kartlar)
+    // Toplam aktif kartlar
     return directCards + childCards;
   };
 
@@ -1454,7 +1503,7 @@ export default function MyFlashcards() {
                         <div className="flex-1">
                           <h3 className="font-medium text-gray-900 dark:text-white">{topic.name}</h3>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                            {getActiveCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                           </p>
                         </div>
                       </div>
@@ -1473,7 +1522,7 @@ export default function MyFlashcards() {
                           e.stopPropagation();
                           handleStartStudyForTopic(topic);
                         }}
-                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                        disabled={getActiveCardsInTopicAndSubtopics(topic.id) === 0}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor = `${topic.color}30`;
                         }}
@@ -1566,7 +1615,7 @@ export default function MyFlashcards() {
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          {getActiveCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
@@ -1585,7 +1634,7 @@ export default function MyFlashcards() {
                         e.stopPropagation();
                         handleStartStudyForTopic(topic);
                       }}
-                      disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                      disabled={getActiveCardsInTopicAndSubtopics(topic.id) === 0}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = `${topic.color}30`;
                       }}
