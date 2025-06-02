@@ -45,6 +45,7 @@ import {
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReview";
+import RandomFlashcardReview from "@/components/RandomFlashcardReview";
 import FlashcardReviewNew from "@/components/FlashcardReviewNew";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
@@ -2291,7 +2292,7 @@ export default function MyFlashcards() {
             </Button>
             
             <div className="flex-1 overflow-hidden">
-                <FlashcardReview
+                <RandomFlashcardReview
                   flashcard={{
                     ...randomFlashcards[currentRandomIndex],
                     currentIndex: currentRandomIndex,
@@ -2299,13 +2300,6 @@ export default function MyFlashcards() {
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
                   onNextCard={handleNextRandomCard}
-                  sessionMode={false}
-                  randomMode={true}
-                  onDifficultySelect={() => {
-                    // Random modda hiçbir şey yapma - sadece UI'yi güncelle
-                    console.log("🎲 Random çalışma: Zorluk seçildi ama kaydedilmedi");
-                  }}
-                  difficultyHistory={cardDifficultyHistory}
                 />
             </div>
             
