@@ -158,8 +158,8 @@ export default function FlashcardReview({
       }
     }
     
-    // Mevcut algoritma - kesinlikle korunuyor
-    if (onDifficultySelect) {
+    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
+    if (onDifficultySelect && !randomMode) {
       onDifficultySelect(flashcard.id, difficulty);
     }
     
