@@ -2299,7 +2299,7 @@ export default function MyFlashcards() {
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
                   onNextCard={handleNextRandomCard}
-                  sessionMode={true}
+                  sessionMode={false}
                   randomMode={true}
                   onDifficultySelect={() => {
                     // Random modda hiçbir şey yapma - sadece UI'yi güncelle
