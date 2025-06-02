@@ -86,10 +86,15 @@ export default function FlashcardReview({
       let delayMinutes = 0;
       const currentTime = Date.now();
       
-      if (difficulty === "hard" || difficulty === "medium") {
-        delayMinutes = 0.17; // 10 saniye sonra optimize edilmiş tekrar
+      if (difficulty === "hard") {
+        delayMinutes = 0.5; // 30 saniye sonra tekrar
         const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ZOR/ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 10 saniye sonra optimize edilmiş tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 30 saniye sonra tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
+      } else if (difficulty === "medium") {
+        delayMinutes = 1; // 1 dakika sonra tekrar
+        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
+        console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 1 dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
         console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
       } else if (difficulty === "easy") {
         console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
