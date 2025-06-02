@@ -246,6 +246,8 @@ export default function MyFlashcards() {
   // ZAMAN BAZLI TEKRAR SİSTEMİ
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
   const [timedRepeatCards, setTimedRepeatCards] = useState<{[key: number]: NodeJS.Timeout}>({});
+  // Bekleme listesindeki kartlar - 10 saniye geçmiş ama henüz eklenmemiş
+  const [pendingCards, setPendingCards] = useState<FlashcardType[]>([]);
   
   // YENİ ALGORİTMA - Tam Uygulama
   const [cardStates, setCardStates] = useState<{
@@ -270,17 +272,17 @@ export default function MyFlashcards() {
     return false;
   };
 
-  // 10 SANİYELİK OPTİMİZASYON SİSTEMİ - TÜM SORUNLAR ÇÖZÜLDİ
+  // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
-    console.log(`⏰ Kart ${cardId} için ${delayMinutes * 60} saniyelik optimizasyon başlatıldı`);
+    console.log(`⏰ Kart ${cardId} için ${delayMinutes * 60} saniyelik bekleme başlatıldı`);
     
-    // SORUN 4 ÇÖZÜMİ: Önceki timer varsa temizle
+    // Önceki timer varsa temizle
     if (timedRepeatCards[cardId]) {
       clearTimeout(timedRepeatCards[cardId]);
       console.log(`🔧 Önceki timer temizlendi: ${cardId}`);
     }
     
-    // Find the card
+    // Kartı bul
     const card = allFlashcards.find(c => c.id === cardId);
     if (!card) {
       console.log(`❌ Kart ${cardId} bulunamadı!`);
@@ -288,53 +290,18 @@ export default function MyFlashcards() {
     }
     
     const timeoutId = setTimeout(() => {
-      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} şimdi gerçek zamanlı pozisyondan sonraya ekleniyor`);
+      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} bekleme listesine eklendi - henüz sıraya eklenmedi`);
       
-      // GERÇEK ZAMANLI POZİSYON GÜNCELLEME
-      setReviewCards(currentCards => {
-        setCurrentCardIndex(currentIdx => {
-          setCurrentRandomIndex(currentRndIdx => {
-            
-            console.log(`⏱ Eklenmeden önceki kart listesi:`, currentCards.map(c => c.id));
-            console.log(`🧠 GERÇEK ZAMANLI INDEX - Review: ${currentIdx}, Random: ${currentRndIdx}`);
-            
-            // Kartı mevcut pozisyonundan bul
-            const cardIndex = currentCards.findIndex(c => c.id === cardId);
-            if (cardIndex === -1) {
-              console.log(`⚠️ Kart ${cardId} listede bulunamadı`);
-              return currentRndIdx;
-            }
-            
-            // GERÇEK ZAMANLI POZİSYON: O anki index'i kullan
-            const realTimeIndex = isReviewMode ? currentIdx : currentRndIdx;
-            console.log(`🎯 HEDEF POZİSYON: ${realTimeIndex + 1} (şu anki: ${realTimeIndex})`);
-            
-            // Eğer kart zaten doğru pozisyonda ise hiçbir şey yapma
-            if (cardIndex === realTimeIndex + 1) {
-              console.log(`✅ Kart ${cardId} zaten doğru pozisyonda (${cardIndex})`);
-              return currentRndIdx;
-            }
-            
-            // Kartı çıkar ve o anki kartın hemen yanına ekle
-            const newCards = [...currentCards];
-            const [targetCard] = newCards.splice(cardIndex, 1);
-            const insertPos = realTimeIndex + 1;
-            newCards.splice(insertPos, 0, targetCard);
-            
-            console.log(`🔄 OPTIMIZE EDİLDİ: Kart ${cardId} pozisyon ${cardIndex}'dan ${insertPos}'e taşındı`);
-            console.log(`📋 ReviewCards sonrası:`, newCards.map((c: any, i: number) => `${i}: ${c.id}`).join(", "));
-            
-            // Yeni kartları güncelle
-            setReviewCards(newCards);
-            
-            return currentRndIdx;
-          });
-          return currentIdx;
-        });
-        return currentCards;
+      // Kartı bekleme listesine ekle - henüz sıraya ekleme
+      setPendingCards(prev => {
+        if (prev.find(c => c.id === cardId)) {
+          return prev; // Zaten bekleme listesinde
+        }
+        console.log(`🔄 Kart ${cardId} bekleme listesine eklendi`);
+        return [...prev, card];
       });
       
-      // Clean up timer
+      // Timer'ı temizle
       setTimedRepeatCards(prev => {
         const newTimers = {...prev};
         delete newTimers[cardId];
@@ -342,7 +309,7 @@ export default function MyFlashcards() {
       });
     }, delayMinutes * 60 * 1000);
     
-    // Store timer reference
+    // Timer'ı sakla
     setTimedRepeatCards(prev => ({
       ...prev,
       [cardId]: timeoutId
@@ -1038,9 +1005,25 @@ export default function MyFlashcards() {
     }
   };
   
-  // YENİ ALGORİTMA - ChatGPT mantığı ile next card logic
+  // YENİ ÇÖZÜM: SONRAKI KARTA GEÇERKEN BEKLEYENLERİ EKLE
   const handleNextRandomCard = () => {
-    console.log(`🔍 NEW ALGORITHM Next Card - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    console.log(`🔍 Next Card - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    
+    // ÖNEMLİ: Kullanıcı sonraki karta geçerken bekleme listesindeki kartları ekle
+    if (pendingCards.length > 0) {
+      console.log(`🔄 Bekleme listesindeki ${pendingCards.length} kart sıraya ekleniyor`);
+      setRandomFlashcards(prev => {
+        const newCards = [...prev];
+        // Mevcut kartın hemen sonrasına ekle
+        const insertPosition = currentRandomIndex + 1;
+        newCards.splice(insertPosition, 0, ...pendingCards);
+        console.log(`✅ Kartlar pozisyon ${insertPosition}'e eklendi`);
+        return newCards;
+      });
+      
+      // Bekleme listesini temizle
+      setPendingCards([]);
+    }
     
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
@@ -1055,6 +1038,7 @@ export default function MyFlashcards() {
       setSessionMode(false);
       setSessionStartTime(null);
       setTimedRepeatCards({});
+      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
     }
   };
 
