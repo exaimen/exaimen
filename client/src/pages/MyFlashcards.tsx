@@ -747,10 +747,14 @@ export default function MyFlashcards() {
       console.log(`🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!`);
     }
     
-    // ZOR/ORTA KARTLAR İÇİN 10 SANİYELİK OPTİMİZASYON SİSTEMİ
-    if (sessionMode && sessionStartTime && (difficulty === "hard" || difficulty === "medium")) {
-      const delayMinutes = 0.17; // 10 saniye
-      console.log(`⏰ ZOR/ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 10 saniye sonra optimize edilmiş tekrar`);
+    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR
+    if (sessionMode && sessionStartTime && difficulty === "hard") {
+      const delayMinutes = 0.5; // 30 saniye
+      console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 30 saniye sonra tekrar`);
+      handleTimedRepeatCard(cardId, delayMinutes);
+    } else if (sessionMode && sessionStartTime && difficulty === "medium") {
+      const delayMinutes = 1; // 1 dakika
+      console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 1 dakika sonra tekrar`);
       handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && difficulty === "easy") {
       console.log(`✅ KOLAY KART ${cardId}: Zaman bazlı sistemden çıkarılıyor`);
@@ -1180,6 +1184,7 @@ export default function MyFlashcards() {
     // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
     setSessionStartTime(Date.now());
     setTimedRepeatCards({});
+    setPendingCards([]); // Önceki konudan kalan pending kartları temizle
     setSessionMode(true);
     
     setRandomFlashcards(cardsToStudy);
