@@ -2301,7 +2301,10 @@ export default function MyFlashcards() {
                   onNextCard={handleNextRandomCard}
                   sessionMode={true}
                   randomMode={true}
-                  onDifficultySelect={handleFlashcardReview}
+                  onDifficultySelect={() => {
+                    // Random modda hiçbir şey yapma - sadece UI'yi güncelle
+                    console.log("🎲 Random çalışma: Zorluk seçildi ama kaydedilmedi");
+                  }}
                   difficultyHistory={cardDifficultyHistory}
                 />
             </div>
