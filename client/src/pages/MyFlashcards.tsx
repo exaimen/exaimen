@@ -2388,6 +2388,9 @@ export default function MyFlashcards() {
               {randomStudyTopic && (() => {
                 const topic = topics.find(t => t.id === randomStudyTopic);
                 const totalCards = allFlashcards.filter(card => {
+                  // Sadece aktif kartları say
+                  if (!isCardActive(card)) return false;
+                  
                   if (card.topicId === randomStudyTopic) return true;
                   const isInSubtopic = (topicId: number): boolean => {
                     const childTopics = topics.filter(t => t.parentId === topicId);
@@ -2452,8 +2455,11 @@ export default function MyFlashcards() {
             <Button 
               onClick={() => {
                 if (randomStudyTopic) {
-                  // Get all cards from topic and subtopics
+                  // Get all cards from topic and subtopics - sadece aktif kartları al
                   const topicCards = allFlashcards.filter(card => {
+                    // Sadece aktif kartları dahil et
+                    if (!isCardActive(card)) return false;
+                    
                     if (card.topicId === randomStudyTopic) return true;
                     const isInSubtopic = (topicId: number): boolean => {
                       const childTopics = topics.filter(t => t.parentId === topicId);
