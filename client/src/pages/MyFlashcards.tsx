@@ -2467,16 +2467,12 @@ export default function MyFlashcards() {
                   const shuffledCards = [...topicCards].sort(() => Math.random() - 0.5);
                   const selectedCards = shuffledCards.slice(0, randomStudyCount);
                   
-                  // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
-                  setSessionStartTime(Date.now());
-                  setTimedRepeatCards({});
-                  setSessionMode(true);
+                  console.log("🎲 RANDOM ÇALIŞMA BAŞLATILIYOR!");
                   
-                  // Start review with selected cards
-                  setReviewCards(selectedCards);
-                  setCurrentCardIndex(0);
-                  setShowAnswer(false);
-                  setIsReviewMode(true);
+                  // RANDOM ÇALIŞMA MODU - Normal review değil!
+                  setRandomFlashcards(selectedCards);
+                  setCurrentRandomIndex(0);
+                  setIsRandomStudyActive(true);
                   setIsRandomStudyOpen(false);
                 }
               }}
