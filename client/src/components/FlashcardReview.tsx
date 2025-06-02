@@ -44,6 +44,55 @@ export default function FlashcardReview({
   const { forceRefresh } = useWebSocket();
   const { theme } = useTheme();
   
+  // 🧠 Aktif/Pasif Kart Belirleme Algoritması
+  const isCardActive = (card: Flashcard): boolean => {
+    // Giriş Verileri
+    const lastReviewedAt = card.lastReviewed;
+    const totalEasy = card.easyCount || 0;
+    const totalMedium = card.mediumCount || 0;
+    const totalHard = card.hardCount || 0;
+    
+    // Eğer hiç çalışılmamışsa aktif
+    if (!lastReviewedAt) return true;
+    
+    // Adım 2: Kartın tekrar edilmemesi gereken gün sayısını belirle
+    let inactiveDays = 0;
+
+    if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
+      // Sadece kolay seçildiyse → 4 gün pasif
+      inactiveDays = 4;
+    }
+    else if (totalHard >= 3) {
+      // 3+ zor seçildiyse → 1 gün pasif
+      inactiveDays = 1;
+    }
+    else if (
+      (totalMedium >= 2 && totalHard >= 1) ||
+      (totalHard >= 2 && totalMedium >= 1)
+    ) {
+      // En az 2 orta + 1 zor veya 2 zor + 1 orta → 2 gün pasif
+      inactiveDays = 2;
+    }
+    else if (totalMedium >= 3) {
+      // 3+ orta → 2 gün pasif
+      inactiveDays = 2;
+    }
+    else if (
+      (totalMedium === 1 && totalHard === 1) ||
+      (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
+    ) {
+      // 1 orta + 1 zor veya toplamda 1–2 orta/zor → 2 gün pasif
+      inactiveDays = 2;
+    }
+    
+    // Adım 3: Şu anki zamana göre kart aktif mi kontrol et
+    const now = new Date();
+    const lastReviewedDate = new Date(lastReviewedAt);
+    const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
+
+    return diffInDays >= inactiveDays;
+  };
+  
   // Kronometre - oturum süresi takibi
   useEffect(() => {
     if (sessionMode && sessionStartTime) {

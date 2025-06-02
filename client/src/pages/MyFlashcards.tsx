@@ -579,16 +579,16 @@ export default function MyFlashcards() {
 
   // Start study for a specific topic
   const handleStartStudyForTopic = (topic: Topic) => {
-    // Get all cards for this topic and its subtopics
+    // Get all cards for this topic and its subtopics - sadece aktif kartları al
     const topicCards = allFlashcards.filter(card => {
       // Direct cards
-      if (card.topicId === topic.id) return true;
+      if (card.topicId === topic.id && isCardActive(card)) return true;
       
       // Cards from subtopics
       const isInSubtopic = (topicId: number): boolean => {
         const childTopics = topics.filter(t => t.parentId === topicId);
         return childTopics.some(child => 
-          card.topicId === child.id || isInSubtopic(child.id)
+          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
         );
       };
       
@@ -596,7 +596,11 @@ export default function MyFlashcards() {
     });
 
     if (topicCards.length === 0) {
-      alert("Bu konuda çalışmak için kart bulunamadı!");
+      toast({
+        title: "Hata",
+        description: "Bu konuda çalışılacak aktif kart bulunamadı.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -614,16 +618,16 @@ export default function MyFlashcards() {
 
   // Handle random study from topic (with card count selection)
   const handleRandomStudyFromTopic = (topic: Topic) => {
-    // Get all cards from this topic and its subtopics
+    // Get all cards from this topic and its subtopics - sadece aktif kartları al
     const topicCards = allFlashcards.filter(card => {
       // Direct cards
-      if (card.topicId === topic.id) return true;
+      if (card.topicId === topic.id && isCardActive(card)) return true;
       
       // Cards from subtopics
       const isInSubtopic = (topicId: number): boolean => {
         const childTopics = topics.filter(t => t.parentId === topicId);
         return childTopics.some(child => 
-          card.topicId === child.id || isInSubtopic(child.id)
+          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
         );
       };
       
@@ -631,7 +635,11 @@ export default function MyFlashcards() {
     });
 
     if (topicCards.length === 0) {
-      alert("Bu konuda çalışmak için kart bulunamadı!");
+      toast({
+        title: "Hata",
+        description: "Bu konuda çalışılacak aktif kart bulunamadı.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -1182,7 +1190,10 @@ export default function MyFlashcards() {
     
     // ÖNEMLİ DEĞİŞİKLİK: Artık sadece seçili konuya ait kartları gösteriyoruz (alt konuları değil)
     // Bu değişiklik, "Notlarım" kısmındaki gibi tam olarak sadece o konuya ait kartları gösterir
-    return flashcards.filter(card => card.topicId === currentPracticeTopicId);
+    // VE sadece aktif kartları göster
+    return flashcards.filter(card => 
+      card.topicId === currentPracticeTopicId && isCardActive(card)
+    );
   };
   
   // YENİ ALGORİTMA - ChatGPT mantığı ile Start study with a specific topic
@@ -1192,23 +1203,18 @@ export default function MyFlashcards() {
       // Only include cards from the exact topic (not from child topics)
       if (card.topicId !== topic.id) return false;
       
-      // KOLAY ALGORİTMASI: Eğer kart "easy" difficulty'de ve nextReviewDate gelecekteyse, çalışmaya dahil etme
-      if (card.difficulty === 'easy' && card.nextReviewDate) {
-        const nextReviewDate = new Date(card.nextReviewDate);
-        const now = new Date();
-        
-        // Eğer nextReviewDate gelecekteyse (4 gün sonra), bu kartı çalışmaya dahil etme
-        if (nextReviewDate > now) {
-          console.log(`⛔ KOLAY kart ${card.id} çalışmaya dahil edilmedi - ${nextReviewDate.toLocaleDateString()} tarihine kadar beklemeli`);
-          return false;
-        }
-      }
+      // Aktif kart kontrolü - yeni algoritma
+      if (!isCardActive(card)) return false;
       
       return true;
     });
     
     if (topicFlashcards.length === 0) {
-      alert("Bu konuda çalışılacak kart bulunamadı. KOLAY kartlar 4 gün sonra tekrar çalışılabilir.");
+      toast({
+        title: "Hata",
+        description: "Bu konuda çalışılacak aktif kart bulunamadı.",
+        variant: "destructive",
+      });
       return;
     }
     
