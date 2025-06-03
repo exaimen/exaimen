@@ -827,6 +827,10 @@ export default function MyFlashcards() {
               });
               
               console.log('✅ Cache updated successfully');
+              // Force component re-render by triggering query observer
+              setTimeout(() => {
+                queryClient.resetQueries({ queryKey: queryKey });
+              }, 100);
               return updated;
             });
           });
