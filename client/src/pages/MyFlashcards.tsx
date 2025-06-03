@@ -795,9 +795,29 @@ export default function MyFlashcards() {
       if (lastMessage.type === 'flashcard_created' || 
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
-        // Force refetch instead of just invalidate
+        
+        // Update topic counts in cache directly
+        const newCard = lastMessage.payload;
+        if (newCard && newCard.topicId) {
+          queryClient.setQueryData(['/api/topics-with-counts'], (oldData: any) => {
+            if (!oldData || !Array.isArray(oldData)) return oldData;
+            
+            return oldData.map((topic: any) => {
+              if (topic.id === newCard.topicId) {
+                console.log(`📊 Updating topic ${topic.name}: ${topic.totalCardCount} -> ${topic.totalCardCount + 1}`);
+                return {
+                  ...topic,
+                  totalCardCount: topic.totalCardCount + 1,
+                  todayCardCount: topic.todayCardCount + 1 // New cards are considered "today" cards
+                };
+              }
+              return topic;
+            });
+          });
+        }
+        
+        // Also invalidate to ensure freshness on next load
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-        queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
       }
       
       // Debug: Log all received WebSocket messages
