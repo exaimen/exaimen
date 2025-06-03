@@ -1,0 +1,23 @@
+🎯 WebSocket flashcard mesajı yakalandı: 219 flashcard_created
+Console.js:61 🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor... {type: 'flashcard_created', payload: {…}, timestamp: '2025-06-03T08:00:14.168Z'}
+Console.js:61 🔄 Hızlı güncelleme başlatılıyor...
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_created {type: 'flashcard_created', payload: {…}, timestamp: '2025-06-03T08:00:14.168Z'}
+Console.js:61 API Response: POST /api/flashcards?userId=16 {status: 201, statusText: 'Created', contentType: 'application/json; charset=utf-8'}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_created', payload: {…}, timestamp: '2025-06-03T08:00:14.268Z'}
+Console.js:61 Yeni kart oluşturuldu! {id: 219, question: 'YENİ', answer: 'KART', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 Otomatik konu seçildi: Fizik
+Console.js:61 🎯 WebSocket flashcard mesajı yakalandı: 219 flashcard_created
+Console.js:61 ⏭️ Bu kart zaten işlendi, atlıyor... 219
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_created', payload: {…}, isFinalSync: true, timestamp: '2025-06-03T08:00:14.418Z'}
+Console.js:61 Yeni kart oluşturuldu! {id: 219, question: 'YENİ', answer: 'KART', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 🎯 WebSocket flashcard mesajı yakalandı: 219 flashcard_created
+Console.js:61 ⏭️ Bu kart zaten işlendi, atlıyor... 219
+Console.js:61 ✅ Topic sayıları hızla güncelleniyor
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
