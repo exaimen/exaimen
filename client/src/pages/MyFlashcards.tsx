@@ -796,48 +796,12 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Update topic counts in cache directly
-        const newCard = lastMessage.payload;
-        if (newCard && newCard.topicId) {
-          console.log('🔄 Cache güncelleme başlatılıyor, topicId:', newCard.topicId);
-          
-          // Try different query key formats
-          const possibleKeys = [
-            ['/api/topics-with-counts'],
-            ['/api/topics-with-counts', { userId: currentUser?.id }],
-            [`/api/topics-with-counts?userId=${currentUser?.id}`]
-          ];
-          
-          possibleKeys.forEach((queryKey, index) => {
-            console.log(`🔍 Denenen key ${index + 1}:`, queryKey);
-            queryClient.setQueryData(queryKey, (oldData: any) => {
-              console.log(`📋 Cache data for key ${index + 1}:`, oldData);
-              if (!oldData || !Array.isArray(oldData)) return oldData;
-              
-              const updated = oldData.map((topic: any) => {
-                if (topic.id === newCard.topicId) {
-                  console.log(`📊 Updating topic ${topic.name}: ${topic.totalCardCount} -> ${topic.totalCardCount + 1}`);
-                  return {
-                    ...topic,
-                    totalCardCount: topic.totalCardCount + 1,
-                    todayCardCount: topic.todayCardCount + 1
-                  };
-                }
-                return topic;
-              });
-              
-              console.log('✅ Cache updated successfully');
-              // Force component re-render by triggering query observer
-              setTimeout(() => {
-                queryClient.resetQueries({ queryKey: queryKey });
-              }, 100);
-              return updated;
-            });
-          });
-        }
-        
-        // Also invalidate to ensure freshness on next load
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        // Basit çözüm: Sadece query'i yeniden çek
+        console.log('🔄 Konu sayıları için query yenileniyor...');
+        queryClient.refetchQueries({ 
+          queryKey: ['/api/topics-with-counts'],
+          type: 'active'
+        });
       }
       
       // Debug: Log all received WebSocket messages
