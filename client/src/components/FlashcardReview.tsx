@@ -365,9 +365,9 @@ export default function FlashcardReview({
                 </div>
               ) : (
                 <div className="flex items-center justify-center w-full py-10 px-6">
-                  <div className={`text-center ${theme === 'dark' ? 'text-white' : 'text-black'} text-2xl md:text-3xl`}>
+                  <div className={`text-center ${theme === 'dark' ? 'text-white' : 'text-black'} text-2xl md:text-3xl max-h-[50vh] overflow-y-auto scrollbar-thin ${theme === 'dark' ? 'scrollbar-thumb-gray-600 scrollbar-track-gray-800' : 'scrollbar-thumb-gray-400 scrollbar-track-gray-200'}`}>
                     <ReactMarkdown>
-                      {processMarkdown(truncateIfNeeded(flashcard.answer))}
+                      {processMarkdown(flashcard.answer)}
                     </ReactMarkdown>
                   </div>
                 </div>
