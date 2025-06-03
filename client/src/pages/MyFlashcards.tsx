@@ -799,19 +799,35 @@ export default function MyFlashcards() {
         // Update topic counts in cache directly
         const newCard = lastMessage.payload;
         if (newCard && newCard.topicId) {
-          queryClient.setQueryData(['/api/topics-with-counts'], (oldData: any) => {
-            if (!oldData || !Array.isArray(oldData)) return oldData;
-            
-            return oldData.map((topic: any) => {
-              if (topic.id === newCard.topicId) {
-                console.log(`📊 Updating topic ${topic.name}: ${topic.totalCardCount} -> ${topic.totalCardCount + 1}`);
-                return {
-                  ...topic,
-                  totalCardCount: topic.totalCardCount + 1,
-                  todayCardCount: topic.todayCardCount + 1 // New cards are considered "today" cards
-                };
-              }
-              return topic;
+          console.log('🔄 Cache güncelleme başlatılıyor, topicId:', newCard.topicId);
+          
+          // Try different query key formats
+          const possibleKeys = [
+            ['/api/topics-with-counts'],
+            ['/api/topics-with-counts', { userId: currentUser?.id }],
+            [`/api/topics-with-counts?userId=${currentUser?.id}`]
+          ];
+          
+          possibleKeys.forEach((queryKey, index) => {
+            console.log(`🔍 Denenen key ${index + 1}:`, queryKey);
+            queryClient.setQueryData(queryKey, (oldData: any) => {
+              console.log(`📋 Cache data for key ${index + 1}:`, oldData);
+              if (!oldData || !Array.isArray(oldData)) return oldData;
+              
+              const updated = oldData.map((topic: any) => {
+                if (topic.id === newCard.topicId) {
+                  console.log(`📊 Updating topic ${topic.name}: ${topic.totalCardCount} -> ${topic.totalCardCount + 1}`);
+                  return {
+                    ...topic,
+                    totalCardCount: topic.totalCardCount + 1,
+                    todayCardCount: topic.todayCardCount + 1
+                  };
+                }
+                return topic;
+              });
+              
+              console.log('✅ Cache updated successfully');
+              return updated;
             });
           });
         }
