@@ -794,9 +794,12 @@ export default function MyFlashcards() {
       // Handle new flashcard created - refresh topic counts
       if (lastMessage.type === 'flashcard_created' || 
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
-        console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...');
+        console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
       }
+      
+      // Debug: Log all received WebSocket messages
+      console.log('📡 WebSocket mesaj alındı:', lastMessage.type, lastMessage);
     }
   }, [lastMessage, queryClient]);
 
