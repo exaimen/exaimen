@@ -1,0 +1,29 @@
+Otomatik konu seçildi: Fizik
+Console.js:61 🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor... {type: 'flashcard_created', payload: {…}, timestamp: '2025-06-03T07:44:25.443Z'}
+Console.js:61 🔄 Component yeniden mount ediliyor...
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_created {type: 'flashcard_created', payload: {…}, timestamp: '2025-06-03T07:44:25.443Z'}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_created', payload: {…}, isFinalSync: true, timestamp: '2025-06-03T07:44:25.594Z'}
+Console.js:61 Yeni kart oluşturuldu! {id: 210, question: 'Tekrar deniyorum', answer: 'Umarım bu kez çalışır!', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor... {type: 'flashcard_created', payload: {…}, isFinalSync: true, timestamp: '2025-06-03T07:44:25.594Z'}
+Console.js:61 🔄 Component yeniden mount ediliyor...
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_created {type: 'flashcard_created', payload: {…}, isFinalSync: true, timestamp: '2025-06-03T07:44:25.594Z'}
+Console.js:61 ✅ Component key değiştiriliyor - UI tamamen yenilenecek
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 Otomatik konu seçildi: Fizik
+Console.js:61 Otomatik konu seçildi: Fizik
+Console.js:61 ✅ Component key değiştiriliyor - UI tamamen yenilenecek
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 Otomatik konu seçildi: Fizik
+Console.js:61 Otomatik konu seçildi: Fizik
+Console.js:61 ✅ Component key değiştiriliyor - UI tamamen yenilenecek
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 Otomatik konu seçildi: Fizik
+Console.js:61 Otomatik konu seçildi: Fizik
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}

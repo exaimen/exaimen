@@ -228,6 +228,9 @@ export default function MyFlashcards() {
   // Force re-render key
   const [forceRenderKey, setForceRenderKey] = useState(0);
   
+  // Prevent duplicate updates
+  const [lastProcessedCard, setLastProcessedCard] = useState<number | null>(null);
+  
   // State for topic sharing
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
   const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
@@ -815,15 +818,32 @@ export default function MyFlashcards() {
       // Handle new flashcard created - refresh topic counts
       if (lastMessage.type === 'flashcard_created' || 
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
+        
+        const cardId = lastMessage.payload?.id;
+        
+        // Prevent duplicate processing for same card
+        if (cardId && lastProcessedCard === cardId) {
+          console.log('⏭️ Bu kart zaten işlendi, atlıyor...', cardId);
+          return;
+        }
+        
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Component force re-mount ile garanti güncelleme
-        console.log('🔄 Component yeniden mount ediliyor...');
+        // Mark this card as processed
+        if (cardId) {
+          setLastProcessedCard(cardId);
+        }
+        
+        // Garanti güncelleme: Component + Cache reset
+        console.log('🔄 Garanti güncelleme başlatılıyor...');
         
         setTimeout(() => {
-          console.log('✅ Component key değiştiriliyor - UI tamamen yenilenecek');
+          console.log('✅ Topic sayıları kesin güncellenecek');
+          // Cache'i tamamen temizle
+          queryClient.clear();
+          // Component'i force re-mount et
           setForceRenderKey(prev => prev + 1);
-        }, 500);
+        }, 300);
       }
       
       // Debug: Log all received WebSocket messages
