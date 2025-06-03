@@ -225,6 +225,9 @@ export default function MyFlashcards() {
   const [randomFlashcards, setRandomFlashcards] = useState<FlashcardType[]>([]);
   const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
   
+  // Force re-render key
+  const [forceRenderKey, setForceRenderKey] = useState(0);
+  
   // State for topic sharing
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
   const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
@@ -814,18 +817,12 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Sessiz arka plan güncelleme
-        console.log('🔄 Sessiz güncelleme başlatılıyor...');
+        // Component force re-mount ile garanti güncelleme
+        console.log('🔄 Component yeniden mount ediliyor...');
         
-        // Kısa bir bekleme sonrasında component'i zorla yeniden render et
         setTimeout(() => {
-          console.log('✅ Topic sayıları sessizce güncelleniyor');
-          // QueryClient'ı resetle ve yeniden fetch et
-          queryClient.resetQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-          
-          // State değişikliği tetiklemek için window resize event'i gönder
-          window.dispatchEvent(new Event('resize'));
+          console.log('✅ Component key değiştiriliyor - UI tamamen yenilenecek');
+          setForceRenderKey(prev => prev + 1);
         }, 500);
       }
       
@@ -1319,7 +1316,7 @@ export default function MyFlashcards() {
   };
   
   return (
-    <div className="animate-fadeIn">
+    <div key={forceRenderKey} className="animate-fadeIn">
       <Tabs defaultValue="notes" onValueChange={(value) => {
           setStudyMode(value as "notes" | "practice");
           
