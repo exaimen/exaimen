@@ -760,35 +760,45 @@ export default function MyFlashcards() {
 
   // WebSocket listener using lastMessage hook
   useEffect(() => {
-    if (lastMessage && lastMessage.type === 'flashcard_reviewed') {
-      const { flashcard } = lastMessage.payload;
-      
-      // If this is a session mode easy rating, check if card should be removed
-      if (flashcard.difficulty === 'easy') {
-        const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
-        const easyCount = flashcard.easyCount || 0;
+    if (lastMessage) {
+      // Handle flashcard reviewed
+      if (lastMessage.type === 'flashcard_reviewed') {
+        const { flashcard } = lastMessage.payload;
         
-        console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
-        
-        if (hardMediumCount >= 1 && easyCount >= 2) {
-          // Card has hard/medium ratings and now has 2+ easy ratings - remove from session
-          setHardCardsInSession(prev => {
-            const newList = prev.filter(c => c.id !== flashcard.id);
-            setTimeout(() => {
-              hardCardsRef.current = newList;
-            }, 0);
-            return newList;
-          });
-          setCardTimers(prev => {
-            const newTimers = {...prev};
-            delete newTimers[flashcard.id];
-            return newTimers;
-          });
-          console.log(`✅ Card ${flashcard.id} removed from session after 2 easy ratings (server data)`);
+        // If this is a session mode easy rating, check if card should be removed
+        if (flashcard.difficulty === 'easy') {
+          const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
+          const easyCount = flashcard.easyCount || 0;
+          
+          console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
+          
+          if (hardMediumCount >= 1 && easyCount >= 2) {
+            // Card has hard/medium ratings and now has 2+ easy ratings - remove from session
+            setHardCardsInSession(prev => {
+              const newList = prev.filter(c => c.id !== flashcard.id);
+              setTimeout(() => {
+                hardCardsRef.current = newList;
+              }, 0);
+              return newList;
+            });
+            setCardTimers(prev => {
+              const newTimers = {...prev};
+              delete newTimers[flashcard.id];
+              return newTimers;
+            });
+            console.log(`✅ Card ${flashcard.id} removed from session after 2 easy ratings (server data)`);
+          }
         }
       }
+      
+      // Handle new flashcard created - refresh topic counts
+      if (lastMessage.type === 'flashcard_created' || 
+          (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
+        console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...');
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+      }
     }
-  }, [lastMessage]);
+  }, [lastMessage, queryClient]);
 
   // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
