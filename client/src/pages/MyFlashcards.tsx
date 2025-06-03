@@ -839,13 +839,17 @@ export default function MyFlashcards() {
         console.log('🔄 Hızlı güncelleme başlatılıyor...');
         
         setTimeout(() => {
-          console.log('✅ Topic sayıları köklü güncelleniyor');
-          // Cache'i tamamen temizle ve fresh data çek
+          console.log('✅ Topic sayıları hızlı güncelleniyor');
+          // Sadece topic counts cache'ini temizle, diğer verileri koru
           queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.clear();
+          // Yeni veriyi hemen fetch et
+          queryClient.fetchQuery({ 
+            queryKey: ['/api/topics-with-counts'], 
+            queryFn: () => fetch(`/api/topics-with-counts?userId=${currentUser.id}`).then(res => res.json())
+          });
           // Component'i zorla yeniden render et
           setForceRenderKey(prev => prev + 1);
-        }, 200);
+        }, 100);
       }
       
       // Debug: Log all received WebSocket messages
