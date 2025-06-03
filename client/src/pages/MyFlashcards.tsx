@@ -795,7 +795,9 @@ export default function MyFlashcards() {
       if (lastMessage.type === 'flashcard_created' || 
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
+        // Force refetch instead of just invalidate
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
       }
       
       // Debug: Log all received WebSocket messages
