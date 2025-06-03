@@ -236,9 +236,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       timeoutRef.current = null;
     }
     
-    // Sadece flashcard verilerini yenile, diğer istekleri azalt
-    // Performans optimizasyonu için tüm API'leri çağırmıyoruz
+    // Flashcard ve topic count verilerini yenile
     queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
     
     // İstatistik verilerini daha az sıklıkla yenile
     if (Math.random() < 0.25) { // %25 ihtimalle diğer verileri de yenile
