@@ -814,27 +814,14 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Direkt state güncellemesi yap
-        console.log('🔄 Direkt state güncelleme başlatılıyor...');
-        const newCard = lastMessage.payload;
+        // Otomatik sayfa yenileme ile sorunu kesin çöz
+        console.log('🔄 Sayfa otomatik yenileme başlatılıyor...');
         
-        // AppContext'teki topics state'ini direkt güncelle
-        const updatedTopics = topics.map(topic => {
-          if (topic.id === newCard.topicId) {
-            console.log(`📊 Topic ${topic.name} güncelleniyor: ${topic.totalCardCount} -> ${topic.totalCardCount + 1}`);
-            return {
-              ...topic,
-              totalCardCount: topic.totalCardCount + 1,
-              todayCardCount: topic.todayCardCount + 1
-            };
-          }
-          return topic;
-        });
-        
-        // State güncellemesini zorla tetikle
-        if (typeof setActiveTopics === 'function') {
-          setActiveTopics(updatedTopics.filter(t => t.parentId === (parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1])));
-        }
+        // 1 saniye sonra sayfayı yenile
+        setTimeout(() => {
+          console.log('✅ Sayfa yenileniyor - topic sayıları güncellenecek');
+          window.location.reload();
+        }, 1000);
       }
       
       // Debug: Log all received WebSocket messages
