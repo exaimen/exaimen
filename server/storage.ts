@@ -369,34 +369,52 @@ export class DatabaseStorage implements IStorage {
         // Bu konudaki TÜM kartları al (alt konular dahil)
         const allTopicCards = await this.getFlashcardsByTopic(topic.id, true);
         
-        // Bugün çalışılacak kartları filtrele - getFlashcardsDueForReview mantığını kullan
+        // Bugün çalışılacak kartları filtrele - İSTATİSTİK TABANLI ALGORİTMA
         const todayCards = allTopicCards.filter(card => {
-          const nextReviewDate = new Date(card.nextReviewDate || 0);
-          const isTimeUp = nextReviewDate <= today;
-          const lastReviewedToday = card.lastReviewed && 
-            new Date(card.lastReviewed).toDateString() === today.toDateString();
+          // Eğer hiç çalışılmamışsa aktif
+          if (!card.lastReviewed) return true;
           
-          // ZOR kartlar: Bugün çalışılmışsa HEMEN getir
-          if (card.difficulty === 'hard') {
-            return lastReviewedToday || isTimeUp;
+          // Adım 1: Zorluk sayılarını al
+          const totalHard = card.hardCount || 0;
+          const totalMedium = card.mediumCount || 0;
+          const totalEasy = card.easyCount || 0;
+          
+          // Adım 2: Kartın tekrar edilmemesi gereken gün sayısını belirle
+          let inactiveDays = 0;
+
+          if (totalHard >= 3) {
+            // 3+ zor seçildiyse → 1 gün pasif
+            inactiveDays = 1;
           }
-          // ORTA kartlar: Bugün çalışılmışsa HEMEN getir  
-          else if (card.difficulty === 'medium') {
-            return lastReviewedToday || isTimeUp;
+          else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
+            // Sadece kolay seçildiyse → 4 gün pasif
+            inactiveDays = 4;
           }
-          // KOLAY kartlar: Bugün çalışılmışsa HİÇBİR ZAMAN getirme
-          else if (card.difficulty === 'easy') {
-            // KOLAY kartlar bugün çalışılmışsa ASLA getirme
-            if (lastReviewedToday) {
-              return false;
-            }
-            // Sadece nextReviewDate gelmiş ve bugün çalışılmamış olanları getir
-            return isTimeUp;
+          else if (
+            (totalMedium >= 2 && totalHard >= 1) ||
+            (totalHard >= 2 && totalMedium >= 1)
+          ) {
+            // En az 2 orta + 1 zor veya 2 zor + 1 orta → 2 gün pasif
+            inactiveDays = 2;
           }
-          // YENİ kartlar: Sadece süresi gelmiş olanlar
-          else {
-            return isTimeUp;
+          else if (totalMedium >= 3) {
+            // 3+ orta → 2 gün pasif
+            inactiveDays = 2;
           }
+          else if (
+            (totalMedium === 1 && totalHard === 1) ||
+            (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
+          ) {
+            // 1 orta + 1 zor veya toplamda 1–2 orta/zor → 2 gün pasif
+            inactiveDays = 2;
+          }
+          
+          // Adım 3: Şu anki zamana göre kart aktif mi kontrol et
+          const now = new Date();
+          const lastReviewedDate = new Date(card.lastReviewed);
+          const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
+
+          return diffInDays >= inactiveDays;
         });
         
         return {
