@@ -238,7 +238,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     
     // Flashcard ve topic count verilerini yenile
     queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-    queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+    queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
     
     // İstatistik verilerini daha az sıklıkla yenile
     if (Math.random() < 0.25) { // %25 ihtimalle diğer verileri de yenile
