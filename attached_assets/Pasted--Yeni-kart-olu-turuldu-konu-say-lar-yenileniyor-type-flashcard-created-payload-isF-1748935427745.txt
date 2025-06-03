@@ -1,0 +1,17 @@
+🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor... {type: 'flashcard_created', payload: {…}, isFinalSync: true, timestamp: '2025-06-03T07:20:46.694Z'}
+Console.js:61 🔄 AppContext refreshTopics tetikleniyor...
+Console.js:61 🔄 AppContext: Topics refetch tetikleniyor...
+Console.js:61 Query Request: GET /api/topics-with-counts?userId=16
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_created {type: 'flashcard_created', payload: {…}, isFinalSync: true, timestamp: '2025-06-03T07:20:46.694Z'}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: 93, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 Query Response: GET /api/topics-with-counts?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 Query Data: GET /api/topics-with-counts?userId=16 (28) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Query Response: GET /api/topics-with-counts?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 Query Data: GET /api/topics-with-counts?userId=16 (28) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 Query Response: GET /api/topics-with-counts?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 Query Data: GET /api/topics-with-counts?userId=16 (28) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}

@@ -814,9 +814,15 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // AppContext'teki topics verilerini güncelle
+        // AppContext'teki topics verilerini güncelle VE force re-render
         console.log('🔄 AppContext refreshTopics tetikleniyor...');
         refreshTopics();
+        
+        // Force re-render ile UI güncellemeyi garanti et
+        setTimeout(() => {
+          console.log('🔄 Force re-render tetikleniyor...');
+          window.dispatchEvent(new Event('resize'));
+        }, 500);
       }
       
       // Debug: Log all received WebSocket messages
