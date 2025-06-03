@@ -834,16 +834,15 @@ export default function MyFlashcards() {
           setLastProcessedCard(cardId);
         }
         
-        // Garanti güncelleme: Component + Cache reset
-        console.log('🔄 Garanti güncelleme başlatılıyor...');
+        // Hızlı güncelleme: Sadece topic counts'u invalidate et
+        console.log('🔄 Hızlı güncelleme başlatılıyor...');
         
         setTimeout(() => {
-          console.log('✅ Topic sayıları kesin güncellenecek');
-          // Cache'i tamamen temizle
-          queryClient.clear();
-          // Component'i force re-mount et
-          setForceRenderKey(prev => prev + 1);
-        }, 300);
+          console.log('✅ Topic sayıları hızla güncelleniyor');
+          // Sadece topic counts query'sini invalidate et (çok daha hızlı)
+          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+          queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+        }, 200);
       }
       
       // Debug: Log all received WebSocket messages
