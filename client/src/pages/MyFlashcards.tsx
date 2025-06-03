@@ -813,9 +813,13 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Direkt refetch topics with counts
+        // Direkt refetch topics with counts VE AppContext'i güncelle
         console.log('🔄 Topics with counts refetch başlatılıyor...');
         refetchTopicsWithCounts();
+        
+        // AppContext'teki topics verilerini de güncelle
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
       }
       
       // Debug: Log all received WebSocket messages
