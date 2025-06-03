@@ -66,7 +66,8 @@ export default function MyFlashcards() {
     removeFromParentStack,
     resetParentStack,
     studyMode,
-    setStudyMode
+    setStudyMode,
+    refreshTopics
   } = useAppContext();
   
   // Statistics Modal Component
@@ -813,13 +814,9 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Direkt refetch topics with counts VE AppContext'i güncelle
-        console.log('🔄 Topics with counts refetch başlatılıyor...');
-        refetchTopicsWithCounts();
-        
-        // AppContext'teki topics verilerini de güncelle
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-        queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+        // AppContext'teki topics verilerini güncelle
+        console.log('🔄 AppContext refreshTopics tetikleniyor...');
+        refreshTopics();
       }
       
       // Debug: Log all received WebSocket messages

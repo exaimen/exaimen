@@ -23,6 +23,7 @@ interface AppContextType {
   studyMode: "notes" | "practice";
   setStudyMode: (mode: "notes" | "practice") => void;
   updateUserData: (userData: Partial<User>) => void;
+  refreshTopics: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -66,7 +67,7 @@ function AppProvider({ children }: { children: ReactNode }) {
   };
 
   // Fetch topics with today's card counts
-  const { data: topicsData } = useQuery<(Topic & { todayCardCount: number; totalCardCount: number })[]>({
+  const { data: topicsData, refetch: refetchTopicsData } = useQuery<(Topic & { todayCardCount: number; totalCardCount: number })[]>({
     queryKey: [`/api/topics-with-counts?userId=${currentUser?.id}`],
     enabled: !!currentUser
   });
@@ -189,6 +190,11 @@ function AppProvider({ children }: { children: ReactNode }) {
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
 
+  const refreshTopics = useCallback(() => {
+    console.log('🔄 AppContext: Topics refetch tetikleniyor...');
+    refetchTopicsData();
+  }, [refetchTopicsData]);
+
   return (
     <AppContext.Provider
       value={{
@@ -210,6 +216,7 @@ function AppProvider({ children }: { children: ReactNode }) {
         studyMode,
         setStudyMode,
         updateUserData,
+        refreshTopics,
       }}
     >
       {children}
