@@ -821,7 +821,7 @@ export default function MyFlashcards() {
       // Debug: Log all received WebSocket messages
       console.log('📡 WebSocket mesaj alındı:', lastMessage.type, lastMessage);
     }
-  }, [lastMessage, queryClient]);
+  }, [lastMessage, queryClient, refetchTopicsWithCounts]);
 
   // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
