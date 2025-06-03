@@ -796,12 +796,9 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Basit çözüm: Sadece query'i yeniden çek
-        console.log('🔄 Konu sayıları için query yenileniyor...');
-        queryClient.refetchQueries({ 
-          queryKey: ['/api/topics-with-counts'],
-          type: 'active'
-        });
+        // WebSocket forceRefresh kullan
+        console.log('🔄 Konu sayıları için forceRefresh tetikleniyor...');
+        forceRefresh();
       }
       
       // Debug: Log all received WebSocket messages
