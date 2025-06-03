@@ -414,6 +414,16 @@ export class DatabaseStorage implements IStorage {
           const lastReviewedDate = new Date(card.lastReviewed);
           const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
 
+          // Debug özel kartlar için
+          if (card.id === 167 || card.id === 166) {
+            console.log(`🔍 KART ${card.id} DEBUG:`);
+            console.log(`  Hard: ${totalHard}, Medium: ${totalMedium}, Easy: ${totalEasy}`);
+            console.log(`  Son çalışma: ${card.lastReviewed}`);
+            console.log(`  Geçen gün: ${diffInDays.toFixed(2)}`);
+            console.log(`  İnaktif gün: ${inactiveDays}`);
+            console.log(`  Aktif mi: ${diffInDays >= inactiveDays}`);
+          }
+
           return diffInDays >= inactiveDays;
         });
         
