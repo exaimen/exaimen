@@ -820,6 +820,7 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         
         const cardId = lastMessage.payload?.id;
+        console.log('🎯 WebSocket flashcard mesajı yakalandı:', cardId, lastMessage.type);
         
         // Prevent duplicate processing for same card
         if (cardId && lastProcessedCard === cardId) {
