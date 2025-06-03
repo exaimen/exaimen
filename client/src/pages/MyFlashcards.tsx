@@ -839,10 +839,10 @@ export default function MyFlashcards() {
         console.log('🔄 Hızlı güncelleme başlatılıyor...');
         
         setTimeout(() => {
-          console.log('✅ Topic sayıları hızla güncelleniyor');
-          // Hem query'i invalidate et hem component'i force re-render et
-          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+          console.log('✅ Topic sayıları köklü güncelleniyor');
+          // Cache'i tamamen temizle ve fresh data çek
+          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
+          queryClient.clear();
           // Component'i zorla yeniden render et
           setForceRenderKey(prev => prev + 1);
         }, 200);
