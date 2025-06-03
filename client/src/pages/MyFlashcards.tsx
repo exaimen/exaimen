@@ -364,6 +364,23 @@ export default function MyFlashcards() {
     refetchOnWindowFocus: true,
     refetchOnMount: true
   });
+
+  // Topics with counts query - direkt refetch için
+  const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
+    queryKey: ['/api/topics-with-counts'],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        userId: String(currentUser?.id || 0)
+      });
+      const response = await fetch(`/api/topics-with-counts?${params}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!response.ok) throw new Error('Failed to fetch topics with counts');
+      return response.json();
+    },
+    enabled: !!currentUser
+  });
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {
@@ -796,9 +813,9 @@ export default function MyFlashcards() {
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // WebSocket forceRefresh kullan
-        console.log('🔄 Konu sayıları için forceRefresh tetikleniyor...');
-        forceRefresh();
+        // Direkt refetch topics with counts
+        console.log('🔄 Topics with counts refetch başlatılıyor...');
+        refetchTopicsWithCounts();
       }
       
       // Debug: Log all received WebSocket messages
