@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Scroll bar gizlətmək üçün utility class */
+@layer utilities {
+  .scrollbar-hide {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer and Edge */
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, and Opera */
+  }
+}
+
 /* Mobilde scroll bar'ı gizle ve çerçeveleri kaldır */
 @media (max-width: 768px) {
   /* Webkit tabanlı tarayıcılar (Chrome, Safari, Edge) */
