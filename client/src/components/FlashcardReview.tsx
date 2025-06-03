@@ -60,13 +60,13 @@ export default function FlashcardReview({
     // Adım 2: Kartın tekrar edilmemesi gereken gün sayısını belirle
     let inactiveDays = 0;
 
-    if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
-      // Sadece kolay seçildiyse → 4 gün pasif
-      inactiveDays = 4;
-    }
-    else if (totalHard >= 3) {
+    if (totalHard >= 3) {
       // 3+ zor seçildiyse → 1 gün pasif
       inactiveDays = 1;
+    }
+    else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
+      // Sadece kolay seçildiyse → 4 gün pasif
+      inactiveDays = 4;
     }
     else if (
       (totalMedium >= 2 && totalHard >= 1) ||
