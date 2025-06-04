@@ -1783,7 +1783,7 @@ export default function MyFlashcards() {
                 .filter(topic => topic.userId === currentUser?.id)
                 .map((topic) => (
                   <div 
-                    key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}`}
+                    key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}-${refreshTrigger}`}
                     className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                   >
                     <div 
