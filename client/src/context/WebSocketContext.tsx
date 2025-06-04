@@ -163,6 +163,26 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Topic sayılarını da güncelle - FlashcardForm'daki gibi
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        
+        // Topic sayılarını manuel olarak güncelle - optimistic update
+        const topicsData = queryClient.getQueryData(['/api/topics-with-counts']);
+        if (topicsData && Array.isArray(topicsData)) {
+          const flashcard = message.payload.flashcard;
+          const updatedTopics = topicsData.map(topic => {
+            if (topic.id === flashcard.topicId) {
+              // Kart çalışıldı, bugün çalışılacak sayısını 1 azalt (minimum 0)
+              return {
+                ...topic,
+                todayCardCount: Math.max(0, (topic.todayCardCount || 1) - 1)
+              };
+            }
+            return topic;
+          });
+          
+          // Cache'i güncelle
+          queryClient.setQueryData(['/api/topics-with-counts'], updatedTopics);
+          console.log('✅ Topic sayıları optimistic olarak güncellendi');
+        }
       } 
       
       setLastMessage(message);

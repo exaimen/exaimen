@@ -1,0 +1,25 @@
+Oturum modu aktif. Kart cevap uzunluğu: 7
+Console.js:61 ✅ Session completed - no hard cards to repeat
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T13:36:48.576Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 📊 WebSocket received card 248: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T13:36:48.576Z'}
+Console.js:61 API Response: POST /api/flashcards/248/review?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 🔄 Topic sayıları güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T13:36:48.676Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 📊 WebSocket received card 248: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T13:36:48.676Z'}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T13:36:48.826Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 📊 WebSocket received card 248: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T13:36:48.826Z'}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
