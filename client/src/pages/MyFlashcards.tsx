@@ -888,15 +888,28 @@ export default function MyFlashcards() {
               
               console.log(`📊 IMMEDIATE fresh counts:`, counts);
               
-              // Force multiple state updates to trigger re-render
+              // Force multiple state updates and complete component remount
               dispatchTopicCounts({type: 'UPDATE', payload: counts});
               setForceRenderKey(prev => prev + 1);
+              setRefreshTrigger(prev => prev + 1);
               
-              // Additional force update to ensure UI refresh
+              // Force complete UI reconstruction + direct DOM update
               setTimeout(() => {
                 setForceRenderKey(prev => prev + 1);
-                console.log(`✅ FORCE UI refresh for topic counts update`);
-              }, 10);
+                setRefreshTrigger(prev => prev + 1);
+                
+                // Direct DOM manipulation as backup
+                Object.keys(counts).forEach(topicIdStr => {
+                  const topicId = parseInt(topicIdStr);
+                  const element = document.getElementById(`topic-count-${topicId}`);
+                  if (element) {
+                    element.textContent = counts[topicId].due.toString();
+                    console.log(`🎯 Direct DOM update: topic ${topicId} = ${counts[topicId].due}`);
+                  }
+                });
+                
+                console.log(`✅ FORCE complete UI reconstruction + DOM update`);
+              }, 20);
               
               console.log(`✅ IMMEDIATE update complete`);
             }
@@ -1855,7 +1868,7 @@ export default function MyFlashcards() {
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          {getActiveCardCount(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          <span id={`topic-count-${topic.id}`}>{getActiveCardCount(topic.id)}</span> kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
