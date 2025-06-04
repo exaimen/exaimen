@@ -374,7 +374,7 @@ export default function MyFlashcards() {
 
   // Topics with counts query - direkt refetch için
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
-    queryKey: ['/api/topics-with-counts'],
+    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id }],
     queryFn: async () => {
       const params = new URLSearchParams({
         userId: String(currentUser?.id || 0)

@@ -165,9 +165,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         
         // Topic sayılarını manuel olarak güncelle - optimistic update
-        const topicsData = queryClient.getQueryData(['/api/topics-with-counts']);
+        const flashcard = message.payload.flashcard;
+        const userId = flashcard.userId;
+        
+        // Doğru query key formatını kullan (userId ile)
+        const queryKey = ['/api/topics-with-counts', { userId }];
+        const topicsData = queryClient.getQueryData(queryKey);
+        
         if (topicsData && Array.isArray(topicsData)) {
-          const flashcard = message.payload.flashcard;
           const updatedTopics = topicsData.map(topic => {
             if (topic.id === flashcard.topicId) {
               // Kart çalışıldı, bugün çalışılacak sayısını 1 azalt (minimum 0)
@@ -180,9 +185,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           });
           
           // Cache'i güncelle
-          queryClient.setQueryData(['/api/topics-with-counts'], updatedTopics);
-          console.log('✅ Topic sayıları optimistic olarak güncellendi');
+          queryClient.setQueryData(queryKey, updatedTopics);
+          console.log('✅ Topic sayıları optimistic olarak güncellendi, userId:', userId);
         }
+        
+        // Tüm olası query key kombinasyonlarını da dene
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/topics-with-counts'],
+          exact: false 
+        });
       } 
       
       setLastMessage(message);
