@@ -2573,6 +2573,7 @@ export default function MyFlashcards() {
                 onTimedRepeatCard={handleTimedRepeatCard}
                 onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
+                onTopicCountRefresh={refetchTopicsWithCounts}
                 onNextCard={() => {
                   // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
                   if (pendingCards.length > 0) {

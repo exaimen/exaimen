@@ -26,6 +26,7 @@ interface FlashcardReviewProps {
   difficultyHistory?: {[key: number]: string[]};
   sessionStartTime?: number | null;
   onTimedRepeatCard?: (cardId: number, delay: number) => void;
+  onTopicCountRefresh?: () => void;
 }
 
 export default function FlashcardReview({ 
@@ -36,7 +37,8 @@ export default function FlashcardReview({
   onDifficultySelect,
   difficultyHistory = {},
   sessionStartTime,
-  onTimedRepeatCard
+  onTimedRepeatCard,
+  onTopicCountRefresh
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
@@ -178,16 +180,11 @@ export default function FlashcardReview({
         sessionMode 
       }).then((response) => {
         // Kart çalışma sonrası topic sayılarını hemen güncelle
-        import("@/lib/queryClient").then(({ queryClient }) => {
-          queryClient.invalidateQueries({ 
-            queryKey: ['/api/topics-with-counts'] 
-          });
+        if (onTopicCountRefresh) {
           setTimeout(() => {
-            queryClient.refetchQueries({ 
-              queryKey: ['/api/topics-with-counts'] 
-            });
+            onTopicCountRefresh();
           }, 100);
-        });
+        }
         
         if (response && forceRefresh) {
           forceRefresh();
