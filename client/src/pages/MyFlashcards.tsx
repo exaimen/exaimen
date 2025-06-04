@@ -1008,6 +1008,30 @@ export default function MyFlashcards() {
     }));
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
+    
+    // Check if session should end after card review
+    if (sessionMode && isReviewMode) {
+      // Check if this was the last card in review and no more hard cards remain
+      setTimeout(() => {
+        const remainingCards = reviewCards.length - (currentCardIndex + 1);
+        const hardCardsCount = hardCardsInSession.length;
+        
+        console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}`);
+        
+        if (remainingCards <= 0 && hardCardsCount <= 0) {
+          console.log(`✅ Session completed - no more cards to review`);
+          setIsReviewMode(false);
+          setSessionMode(false);
+          setSessionStartTime(null);
+          setTimedRepeatCards({});
+          setPendingCards([]);
+          
+          // Automatically refresh topic counts when session completes
+          console.log("🔄 Session completed - refreshing topic counts");
+          refetchTopicsWithCounts();
+        }
+      }, 100);
+    }
   };
 
 
