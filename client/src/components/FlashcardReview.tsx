@@ -27,7 +27,6 @@ interface FlashcardReviewProps {
   sessionStartTime?: number | null;
   onTimedRepeatCard?: (cardId: number, delay: number) => void;
   onTopicCountRefresh?: () => void;
-  onSessionComplete?: () => void;
 }
 
 export default function FlashcardReview({ 
@@ -39,8 +38,7 @@ export default function FlashcardReview({
   difficultyHistory = {},
   sessionStartTime,
   onTimedRepeatCard,
-  onTopicCountRefresh,
-  onSessionComplete
+  onTopicCountRefresh
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
@@ -168,21 +166,6 @@ export default function FlashcardReview({
     }
     
     setIsFlipped(false);
-    
-    // Check if this is the last card in session mode
-    if (sessionMode && flashcard.currentIndex !== undefined && flashcard.totalCards) {
-      const isLastCard = flashcard.currentIndex >= flashcard.totalCards - 1;
-      console.log(`🔍 Session check: currentIndex=${flashcard.currentIndex}, totalCards=${flashcard.totalCards}, isLastCard=${isLastCard}`);
-      
-      if (isLastCard && onSessionComplete) {
-        console.log(`✅ Last card completed - triggering session end`);
-        setTimeout(() => {
-          onSessionComplete();
-        }, 150);
-        return; // Don't call onNextCard for last card
-      }
-    }
-    
     // Don't immediately call onNextCard() - let algorithm handle it
     setTimeout(() => {
       onNextCard();

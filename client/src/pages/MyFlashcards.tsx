@@ -1030,6 +1030,14 @@ export default function MyFlashcards() {
         refetchTopicsWithCounts();
       }
     }
+    
+    // NORMAL MODE: Also refresh topic counts after each card review
+    if (!sessionMode && !isReviewMode && !isRandomStudyActive) {
+      console.log("🔄 Normal mode card review - refreshing topic counts");
+      setTimeout(() => {
+        refetchTopicsWithCounts();
+      }, 500);
+    }
   };
 
 
@@ -2631,23 +2639,6 @@ export default function MyFlashcards() {
                   setForceRenderKey(prev => prev + 1);
                   console.log("✅ Component force re-rendered");
                 }}
-                onSessionComplete={() => {
-                  console.log(`✅ Session completed via FlashcardReview - refreshing topic counts`);
-                  setIsReviewMode(false);
-                  setSessionMode(false);
-                  setSessionStartTime(null);
-                  setTimedRepeatCards({});
-                  setPendingCards([]);
-                  
-                  // Force immediate UI update and data refresh
-                  console.log("🔄 Session completed - forcing immediate refresh");
-                  setForceRenderKey(prev => prev + 1);
-                  refetchTopicsWithCounts();
-                  
-                  // Also invalidate all queries to ensure fresh data
-                  queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-                  queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-                }}
                 onNextCard={() => {
                   // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
                   if (pendingCards.length > 0) {
@@ -2692,14 +2683,9 @@ export default function MyFlashcards() {
                       setTimedRepeatCards({});
                       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
                       
-                      // Force immediate UI update and data refresh
-                      console.log("🔄 Session completed - forcing immediate refresh");
-                      setForceRenderKey(prev => prev + 1);
+                      // Automatically refresh topic counts when session completes
+                      console.log("🔄 Session completed - refreshing topic counts");
                       refetchTopicsWithCounts();
-                      
-                      // Also invalidate all queries to ensure fresh data
-                      queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-                      queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
                     }
                   }
                 }}
