@@ -2573,7 +2573,12 @@ export default function MyFlashcards() {
                 onTimedRepeatCard={handleTimedRepeatCard}
                 onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
-                onTopicCountRefresh={refetchTopicsWithCounts}
+                onTopicCountRefresh={() => {
+                  console.log("🔄 Forcing topics-with-counts cache invalidation");
+                  queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+                  queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+                  refetchTopicsWithCounts();
+                }}
                 onNextCard={() => {
                   // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
                   if (pendingCards.length > 0) {

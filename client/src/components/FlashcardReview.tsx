@@ -181,9 +181,8 @@ export default function FlashcardReview({
       }).then((response) => {
         // Kart çalışma sonrası topic sayılarını hemen güncelle
         if (onTopicCountRefresh) {
-          setTimeout(() => {
-            onTopicCountRefresh();
-          }, 100);
+          console.log("🔄 Topic sayıları güncelleniyor...");
+          onTopicCountRefresh();
         }
         
         if (response && forceRefresh) {
