@@ -824,6 +824,14 @@ export default function MyFlashcards() {
             exact: false 
           });
           
+          // Update local flashcard data immediately with WebSocket data
+          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+            if (!oldData) return oldData;
+            return oldData.map((card: any) => 
+              card.id === flashcard.id ? flashcard : card
+            );
+          });
+          
           // Force component re-render to update active card calculations immediately
           setTimeout(() => {
             console.log(`🔄 Forcing component re-render after card ${flashcard.id} review`);
