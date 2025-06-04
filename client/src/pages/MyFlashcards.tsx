@@ -813,10 +813,16 @@ export default function MyFlashcards() {
       if (lastMessage.type === 'flashcard_reviewed') {
         const { flashcard } = lastMessage.payload;
         
-        // Update local topic counts immediately by refetching server data
+        // Update local topic counts and flashcard data immediately by refetching server data
         if (flashcard.topicId) {
-          console.log(`🔄 LOCAL UPDATE: Refetching topic counts after card ${flashcard.id} review`);
+          console.log(`🔄 LOCAL UPDATE: Refetching topic counts and flashcard data after card ${flashcard.id} review`);
           refetchTopicsWithCounts();
+          
+          // Also invalidate flashcard cache for immediate active card count updates
+          queryClient.invalidateQueries({ 
+            queryKey: [`/api/flashcards`],
+            exact: false 
+          });
         }
         
         // If this is a session mode easy rating, check if card should be removed

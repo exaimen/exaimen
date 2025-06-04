@@ -1,0 +1,58 @@
+Oturum modu aktif. Kart cevap uzunluğu: 21
+Console.js:61 🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: EASY - Card: 266
+Console.js:61 🔍 Debug - sessionMode: true, onTimedRepeatCard: true, sessionStartTime: true
+Console.js:61 ✅ KOLAY KART 266: Zaman bazlı sistemden çıkarılıyor
+Console.js:61 🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: 266, Difficulty: easy
+Console.js:61 📊 Current mode - isReviewMode: true, isRandomStudyActive: false
+Console.js:61 📊 Current arrays - reviewCards: 1, randomFlashcards: 0
+Console.js:61 🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!
+Console.js:61 ✅ KOLAY KART 266: Zaman bazlı sistemden çıkarılıyor
+Console.js:61 ✅ Card 266 found: DENEME DENEME DENEME YİNE
+Console.js:61 🟢 Card 266 easyCount: 1
+Console.js:61 📝 Card 266 already in queue: false
+Console.js:61 📝 Card 266 - no hard/medium yet - NO REPEAT NEEDED
+Console.js:61 ⛔ Card 266 no more repeats needed
+Console.js:61 📊 Card 266 state: {hardCount: 0, mediumCount: 0, easyCount: 1, maxRepeats: 3, currentRepeats: 0}
+Console.js:61 🔍 Session check: remainingCards=0, hardCards=0, currentIndex=0, totalCards=1
+Console.js:61 ✅ Session completed - no more cards to review
+Console.js:61 🔄 Session completed - refreshing topic counts and flashcard data
+Console.js:61 🔍 DEBUG: randomMode = false, sessionMode = true
+Console.js:61 📤 Normal mod - API çağrısı yapılıyor
+Console.js:61 API Request: POST /api/flashcards/266/review {difficulty: 'easy', sessionMode: true}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 Session completed - forcing immediate refresh
+Console.js:61 ✅ Session completed - no hard cards to repeat
+Console.js:61 🔄 Session completed - refreshing topic counts and flashcard data
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 Session completed via FlashcardReview - forcing immediate refresh
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T15:29:54.516Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 LOCAL UPDATE: Refetching topic counts after card 266 review
+Console.js:61 📊 WebSocket received card 266: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T15:29:54.516Z'}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T15:29:54.617Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API Response: POST /api/flashcards/266/review?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 🔄 Topic sayıları direkt invalidate ediliyor...
+Console.js:61 🔄 Topic sayıları güncelleniyor...
+Console.js:61 🔄 MyFlashcards: Force re-render triggered
+Console.js:61 ✅ Component force re-rendered
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 LOCAL UPDATE: Refetching topic counts after card 266 review
+Console.js:61 📊 WebSocket received card 266: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T15:29:54.617Z'}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T15:29:54.766Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 LOCAL UPDATE: Refetching topic counts after card 266 review
+Console.js:61 📊 WebSocket received card 266: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T15:29:54.766Z'}
