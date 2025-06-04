@@ -179,9 +179,12 @@ export default function FlashcardReview({
         difficulty,
         sessionMode 
       }).then((response) => {
-        // Topic sayılarını direkt invalidate et - FlashcardForm'daki gibi
+        // Topic sayılarını direkt invalidate et - exact format match
         console.log("🔄 Topic sayıları direkt invalidate ediliyor...");
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/topics-with-counts'],
+          exact: false 
+        });
         
         // Kart çalışma sonrası topic sayılarını hemen güncelle
         if (onTopicCountRefresh) {
