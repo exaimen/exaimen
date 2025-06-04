@@ -1,0 +1,49 @@
+📤 Normal mod - API çağrısı yapılıyor
+Console.js:61 API Request: POST /api/flashcards/273/review {difficulty: 'easy', sessionMode: true}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 Session completed - forcing immediate refresh
+Console.js:61 ✅ Session completed - no hard cards to repeat
+Console.js:61 🔄 Session completed - refreshing topic counts and flashcard data
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 Session completed via FlashcardReview - forcing immediate refresh
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T17:48:15.087Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 LOCAL UPDATE: Refetching topic counts and flashcard data after card 273 review
+Console.js:61 📊 WebSocket received card 273: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T17:48:15.087Z'}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T17:48:15.187Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 LOCAL UPDATE: Refetching topic counts and flashcard data after card 273 review
+Console.js:61 📊 WebSocket received card 273: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T17:48:15.187Z'}
+Console.js:61 API Response: POST /api/flashcards/273/review?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 🔄 Topic sayıları direkt invalidate ediliyor...
+Console.js:61 🔄 Topic sayıları güncelleniyor...
+Console.js:61 🔄 MyFlashcards: Force re-render triggered
+Console.js:61 ✅ Component force re-rendered
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 Forcing component re-render after card 273 review
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T17:48:15.337Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 LOCAL UPDATE: Refetching topic counts and flashcard data after card 273 review
+Console.js:61 📊 WebSocket received card 273: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T17:48:15.337Z'}
+Console.js:61 🔄 Recalculating topic counts after card 273 review
+Console.js:61 🔄 Forcing component re-render after card 273 review
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 Recalculating topic counts after card 273 review
+Console.js:61 🔄 Forcing component re-render after card 273 review
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🔄 Recalculating topic counts after card 273 review

@@ -870,6 +870,8 @@ export default function MyFlashcards() {
                 
                 console.log(`📊 Fresh topic counts calculated:`, counts);
                 setLocalTopicCounts(counts);
+                setForceRenderKey(prev => prev + 1);
+                console.log(`✅ Local topic counts state updated and force render triggered`);
               }
             }, 50);
           }, 200);
@@ -1755,7 +1757,7 @@ export default function MyFlashcards() {
                 .filter(topic => topic.userId === currentUser?.id)
                 .map((topic) => (
                   <div 
-                    key={topic.id}
+                    key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}`}
                     className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                   >
                     <div 
