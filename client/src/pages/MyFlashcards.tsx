@@ -840,6 +840,7 @@ export default function MyFlashcards() {
         // Update local topic counts and flashcard data immediately by refetching server data
         if (flashcard.topicId) {
           console.log(`🔄 LOCAL UPDATE: Refetching topic counts and flashcard data after card ${flashcard.id} review`);
+          console.log(`🔍 DEBUGGING: This is the lastMessage WebSocket handler`);
           refetchTopicsWithCounts();
           
           // Also invalidate flashcard cache for immediate active card count updates
