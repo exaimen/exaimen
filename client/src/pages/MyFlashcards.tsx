@@ -1025,9 +1025,15 @@ export default function MyFlashcards() {
         setTimedRepeatCards({});
         setPendingCards([]);
         
-        // Automatically refresh topic counts when session completes
+        // Automatically refresh topic counts when session completes - IMMEDIATE
         console.log("🔄 Session completed - refreshing topic counts");
         refetchTopicsWithCounts();
+        
+        // Force immediate refresh for better UX
+        setTimeout(() => {
+          console.log("🔄 Session completed - forcing immediate refresh");
+          refetchTopicsWithCounts();
+        }, 100);
       }
     }
     
@@ -1224,6 +1230,16 @@ export default function MyFlashcards() {
       setSessionStartTime(null);
       setTimedRepeatCards({});
       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
+      
+      // Automatically refresh topic counts when session completes - IMMEDIATE
+      console.log("🔄 Random study session completed - refreshing topic counts");
+      refetchTopicsWithCounts();
+      
+      // Force immediate refresh for better UX
+      setTimeout(() => {
+        console.log("🔄 Random study session completed - forcing immediate refresh");
+        refetchTopicsWithCounts();
+      }, 100);
     }
   };
 
