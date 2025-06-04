@@ -1,0 +1,51 @@
+Oturum modu aktif. Kart cevap uzunluğu: 4
+Console.js:61 🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: EASY - Card: 255
+Console.js:61 🔍 Debug - sessionMode: true, onTimedRepeatCard: true, sessionStartTime: true
+Console.js:61 ✅ KOLAY KART 255: Zaman bazlı sistemden çıkarılıyor
+Console.js:61 🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: 255, Difficulty: easy
+Console.js:61 📊 Current mode - isReviewMode: true, isRandomStudyActive: false
+Console.js:61 📊 Current arrays - reviewCards: 1, randomFlashcards: 0
+Console.js:61 🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!
+Console.js:61 ✅ KOLAY KART 255: Zaman bazlı sistemden çıkarılıyor
+Console.js:61 ✅ Card 255 found: Yeni
+Console.js:61 🟢 Card 255 easyCount: 1
+Console.js:61 📝 Card 255 already in queue: false
+Console.js:61 📝 Card 255 - no hard/medium yet - NO REPEAT NEEDED
+Console.js:61 ⛔ Card 255 no more repeats needed
+Console.js:61 📊 Card 255 state: {hardCount: 0, mediumCount: 0, easyCount: 1, maxRepeats: 3, currentRepeats: 0}
+Console.js:61 🔍 DEBUG: randomMode = false, sessionMode = true
+Console.js:61 📤 Normal mod - API çağrısı yapılıyor
+Console.js:61 API Request: POST /api/flashcards/255/review {difficulty: 'easy', sessionMode: true}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 Oturum modu aktif. Kart cevap uzunluğu: 4
+Console.js:61 ✅ Session completed - no hard cards to repeat
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T14:03:13.955Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 📊 WebSocket received card 255: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T14:03:13.955Z'}
+Console.js:61 API Response: POST /api/flashcards/255/review?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 🔄 Topic sayıları direkt invalidate ediliyor...
+Console.js:61 🔄 Topic sayıları güncelleniyor...
+Console.js:61 🔄 MyFlashcards: Topic count FORCE refresh triggered
+Console.js:61 Veriler yenileniyor...
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T14:03:14.055Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 📊 WebSocket received card 255: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-06-04T14:03:14.055Z'}
+Console.js:61 ✅ Topic counts force refreshed
+Console.js:61 WebSocket mesaj alındı: {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T14:03:14.205Z'}
+Console.js:61 Kart review edildi! Topic sayıları ve stats güncelleniyor... {flashcard: {…}, stats: {…}}
+Console.js:61 🔄 Topic sayıları direkt refetch ile güncelleniyor...
+Console.js:61 Veriler yenileniyor...
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 📊 WebSocket received card 255: hardCount=0, mediumCount=0, easyCount=1
+Console.js:61 📡 WebSocket mesaj alındı: flashcard_reviewed {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-06-04T14:03:14.205Z'}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}

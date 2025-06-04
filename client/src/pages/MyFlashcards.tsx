@@ -374,7 +374,7 @@ export default function MyFlashcards() {
 
   // Topics with counts query - direkt refetch için
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
-    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id }],
+    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id, forceRenderKey }],
     queryFn: async () => {
       const params = new URLSearchParams({
         userId: String(currentUser?.id || 0)
@@ -2574,13 +2574,10 @@ export default function MyFlashcards() {
                 onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
                 onTopicCountRefresh={() => {
-                  console.log("🔄 MyFlashcards: Topic count FORCE refresh triggered");
-                  // Force refresh - cache'i temizle ve yeniden fetch et
-                  queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
-                  setTimeout(() => {
-                    refetchTopicsWithCounts();
-                    console.log("✅ Topic counts force refreshed");
-                  }, 100);
+                  console.log("🔄 MyFlashcards: Force re-render triggered");
+                  // Force component re-render by changing the query key
+                  setForceRenderKey(prev => prev + 1);
+                  console.log("✅ Component force re-rendered");
                 }}
                 onNextCard={() => {
                   // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
