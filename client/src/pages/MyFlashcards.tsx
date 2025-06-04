@@ -813,6 +813,12 @@ export default function MyFlashcards() {
       if (lastMessage.type === 'flashcard_reviewed') {
         const { flashcard } = lastMessage.payload;
         
+        // Update local topic counts immediately by refetching server data
+        if (flashcard.topicId) {
+          console.log(`🔄 LOCAL UPDATE: Refetching topic counts after card ${flashcard.id} review`);
+          refetchTopicsWithCounts();
+        }
+        
         // If this is a session mode easy rating, check if card should be removed
         if (flashcard.difficulty === 'easy') {
           const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
