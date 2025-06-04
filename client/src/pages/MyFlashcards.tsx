@@ -838,13 +838,40 @@ export default function MyFlashcards() {
             console.log(`🔄 Forcing component re-render after card ${flashcard.id} review`);
             setForceRenderKey(prev => prev + 1);
             
-            // Force invalidate and refetch ALL related queries
+            // Immediately recalculate topic counts using fresh flashcard data
             setTimeout(() => {
-              console.log(`🔄 Force invalidating ALL caches after card ${flashcard.id} review`);
-              queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-              queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-              queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
-            }, 100);
+              console.log(`🔄 Recalculating topic counts after card ${flashcard.id} review`);
+              
+              // Get fresh flashcard data from cache
+              const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
+              if (freshFlashcards && topicsWithCounts.length > 0) {
+                const now = new Date();
+                const counts: {[key: number]: {total: number, due: number}} = {};
+                
+                // Initialize all topics
+                topicsWithCounts.forEach((topic: any) => {
+                  counts[topic.id] = { total: 0, due: 0 };
+                });
+                
+                // Count cards per topic using fresh data
+                freshFlashcards.forEach((card: any) => {
+                  if (counts[card.topicId] !== undefined) {
+                    counts[card.topicId].total++;
+                    
+                    // Check if card is active (due today)
+                    const isActive = card.difficulty === 'new' || 
+                      (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
+                    
+                    if (isActive) {
+                      counts[card.topicId].due++;
+                    }
+                  }
+                });
+                
+                console.log(`📊 Fresh topic counts calculated:`, counts);
+                setLocalTopicCounts(counts);
+              }
+            }, 50);
           }, 200);
         }
         
