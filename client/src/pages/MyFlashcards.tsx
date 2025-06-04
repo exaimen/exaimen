@@ -2574,10 +2574,9 @@ export default function MyFlashcards() {
                 onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
                 onTopicCountRefresh={() => {
-                  console.log("🔄 Forcing topics-with-counts cache invalidation");
+                  // Tüm flashcard verilerini yenile - FlashcardForm'daki gibi
+                  queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
                   queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-                  queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
-                  refetchTopicsWithCounts();
                 }}
                 onNextCard={() => {
                   // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
