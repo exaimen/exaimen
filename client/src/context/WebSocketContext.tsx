@@ -157,9 +157,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           queryClient.refetchQueries({ queryKey: ['/api/topics'] });
         }, 500);
       } else if (message.type === 'flashcard_reviewed') {
-        console.log('Kart review edildi! Stats güncelleniyor...', message.payload);
-        // Sadece stats'ları güncelle - topic sayıları client-side yapılacak
+        console.log('Kart review edildi! Topic sayıları ve stats güncelleniyor...', message.payload);
+        // Stats'ları güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        // Topic sayılarını da güncelle - FlashcardForm'daki gibi
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
       } 
       
       setLastMessage(message);
