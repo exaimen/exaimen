@@ -836,6 +836,21 @@ export default function MyFlashcards() {
           setTimeout(() => {
             console.log(`🔄 Forcing component re-render after card ${flashcard.id} review`);
             setForceRenderKey(prev => prev + 1);
+            
+            // Also force recalculate local topic counts after cache update
+            setTimeout(() => {
+              console.log(`🔄 Recalculating local topic counts after card ${flashcard.id} review`);
+              if (topicsWithCounts.length > 0) {
+                const counts: {[key: number]: {total: number, due: number}} = {};
+                topicsWithCounts.forEach((topic: any) => {
+                  counts[topic.id] = {
+                    total: topic.totalCardCount || 0,
+                    due: topic.todayCardCount || 0
+                  };
+                });
+                setLocalTopicCounts(counts);
+              }
+            }, 100);
           }, 200);
         }
         
