@@ -1026,13 +1026,23 @@ export default function MyFlashcards() {
         setPendingCards([]);
         
         // Automatically refresh topic counts when session completes - IMMEDIATE
-        console.log("🔄 Session completed - refreshing topic counts");
+        console.log("🔄 Session completed - refreshing topic counts and flashcard data");
         refetchTopicsWithCounts();
+        
+        // Also refresh flashcard data to update active card calculations
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/flashcards`],
+          exact: false 
+        });
         
         // Force immediate refresh for better UX
         setTimeout(() => {
           console.log("🔄 Session completed - forcing immediate refresh");
           refetchTopicsWithCounts();
+          queryClient.invalidateQueries({ 
+            queryKey: [`/api/flashcards`],
+            exact: false 
+          });
         }, 100);
       }
     }
@@ -2700,13 +2710,23 @@ export default function MyFlashcards() {
                       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
                       
                       // Automatically refresh topic counts when session completes - IMMEDIATE
-                      console.log("🔄 Session completed - refreshing topic counts");
+                      console.log("🔄 Session completed - refreshing topic counts and flashcard data");
                       refetchTopicsWithCounts();
+                      
+                      // Also refresh flashcard data to update active card calculations
+                      queryClient.invalidateQueries({ 
+                        queryKey: [`/api/flashcards`],
+                        exact: false 
+                      });
                       
                       // Force immediate refresh for better UX
                       setTimeout(() => {
                         console.log("🔄 Session completed via FlashcardReview - forcing immediate refresh");
                         refetchTopicsWithCounts();
+                        queryClient.invalidateQueries({ 
+                          queryKey: [`/api/flashcards`],
+                          exact: false 
+                        });
                       }, 100);
                     }
                   }
