@@ -398,8 +398,8 @@ export default function MyFlashcards() {
       const counts: {[key: number]: {total: number, due: number}} = {};
       topicsWithCounts.forEach((topic: any) => {
         counts[topic.id] = {
-          total: topic.totalCards || 0,
-          due: topic.dueCards || 0
+          total: topic.totalCardCount || 0,
+          due: topic.todayCardCount || 0
         };
       });
       setLocalTopicCounts(counts);
