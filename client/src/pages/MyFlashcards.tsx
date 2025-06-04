@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useReducer } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
@@ -233,7 +233,14 @@ export default function MyFlashcards() {
   const [lastProcessedCard, setLastProcessedCard] = useState<number | null>(null);
   
   // Local topic counts state - bypasses React Query cache
-  const [localTopicCounts, setLocalTopicCounts] = useState<{[key: number]: {total: number, due: number}}>({});
+  // Use reducer for guaranteed state updates
+  const topicCountsReducer = (state: {[key: number]: {total: number, due: number}}, action: {type: 'UPDATE', payload: {[key: number]: {total: number, due: number}}}) => {
+    if (action.type === 'UPDATE') {
+      return {...action.payload};
+    }
+    return state;
+  };
+  const [localTopicCounts, dispatchTopicCounts] = useReducer(topicCountsReducer, {});
   
   // State for topic sharing
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
@@ -403,7 +410,7 @@ export default function MyFlashcards() {
           due: topic.todayCardCount || 0
         };
       });
-      setLocalTopicCounts(counts);
+      dispatchTopicCounts({type: 'UPDATE', payload: counts});
       console.log("📊 Local topic counts updated:", counts);
     }
   }, [topicsWithCounts]);
@@ -416,6 +423,13 @@ export default function MyFlashcards() {
       return count;
     };
   }, [localTopicCounts, forceRenderKey]);
+
+  // Force a complete component re-render when localTopicCounts changes
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  useEffect(() => {
+    setRefreshTrigger(prev => prev + 1);
+    console.log(`🔄 Component refresh triggered by localTopicCounts change`);
+  }, [localTopicCounts]);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {
@@ -842,40 +856,51 @@ export default function MyFlashcards() {
             );
           });
           
-          // Immediate local recalculation without delays
-          console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
-          
-          // Get fresh flashcard data from cache
-          const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
-          if (freshFlashcards && topicsWithCounts.length > 0) {
-            const now = new Date();
-            const counts: {[key: number]: {total: number, due: number}} = {};
+          // Force immediate component re-render with state change
+          setTimeout(() => {
+            console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
             
-            // Initialize all topics
-            topicsWithCounts.forEach((topic: any) => {
-              counts[topic.id] = { total: 0, due: 0 };
-            });
-            
-            // Count cards per topic using fresh data
-            freshFlashcards.forEach((card: any) => {
-              if (counts[card.topicId] !== undefined) {
-                counts[card.topicId].total++;
-                
-                // Check if card is active (due today)
-                const isActive = card.difficulty === 'new' || 
-                  (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
-                
-                if (isActive) {
-                  counts[card.topicId].due++;
+            // Get fresh flashcard data from cache
+            const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
+            if (freshFlashcards && topicsWithCounts.length > 0) {
+              const now = new Date();
+              const counts: {[key: number]: {total: number, due: number}} = {};
+              
+              // Initialize all topics
+              topicsWithCounts.forEach((topic: any) => {
+                counts[topic.id] = { total: 0, due: 0 };
+              });
+              
+              // Count cards per topic using fresh data
+              freshFlashcards.forEach((card: any) => {
+                if (counts[card.topicId] !== undefined) {
+                  counts[card.topicId].total++;
+                  
+                  // Check if card is active (due today)
+                  const isActive = card.difficulty === 'new' || 
+                    (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
+                  
+                  if (isActive) {
+                    counts[card.topicId].due++;
+                  }
                 }
-              }
-            });
-            
-            console.log(`📊 IMMEDIATE fresh counts:`, counts);
-            setLocalTopicCounts(counts);
-            setForceRenderKey(prev => prev + 1);
-            console.log(`✅ IMMEDIATE update complete`);
-          }
+              });
+              
+              console.log(`📊 IMMEDIATE fresh counts:`, counts);
+              
+              // Force multiple state updates to trigger re-render
+              dispatchTopicCounts({type: 'UPDATE', payload: counts});
+              setForceRenderKey(prev => prev + 1);
+              
+              // Additional force update to ensure UI refresh
+              setTimeout(() => {
+                setForceRenderKey(prev => prev + 1);
+                console.log(`✅ FORCE UI refresh for topic counts update`);
+              }, 10);
+              
+              console.log(`✅ IMMEDIATE update complete`);
+            }
+          }, 10);
         }
         
         // If this is a session mode easy rating, check if card should be removed
