@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
@@ -407,6 +407,15 @@ export default function MyFlashcards() {
       console.log("📊 Local topic counts updated:", counts);
     }
   }, [topicsWithCounts]);
+
+  // Memoized active card count calculation that updates immediately
+  const getActiveCardCount = useMemo(() => {
+    return (topicId: number) => {
+      const count = localTopicCounts[topicId]?.due || 0;
+      console.log(`🔍 Active card count for topic ${topicId}:`, count);
+      return count;
+    };
+  }, [localTopicCounts, forceRenderKey]);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {
@@ -833,48 +842,40 @@ export default function MyFlashcards() {
             );
           });
           
-          // Force component re-render to update active card calculations immediately
-          setTimeout(() => {
-            console.log(`🔄 Forcing component re-render after card ${flashcard.id} review`);
-            setForceRenderKey(prev => prev + 1);
+          // Immediate local recalculation without delays
+          console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
+          
+          // Get fresh flashcard data from cache
+          const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
+          if (freshFlashcards && topicsWithCounts.length > 0) {
+            const now = new Date();
+            const counts: {[key: number]: {total: number, due: number}} = {};
             
-            // Immediately recalculate topic counts using fresh flashcard data
-            setTimeout(() => {
-              console.log(`🔄 Recalculating topic counts after card ${flashcard.id} review`);
-              
-              // Get fresh flashcard data from cache
-              const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
-              if (freshFlashcards && topicsWithCounts.length > 0) {
-                const now = new Date();
-                const counts: {[key: number]: {total: number, due: number}} = {};
+            // Initialize all topics
+            topicsWithCounts.forEach((topic: any) => {
+              counts[topic.id] = { total: 0, due: 0 };
+            });
+            
+            // Count cards per topic using fresh data
+            freshFlashcards.forEach((card: any) => {
+              if (counts[card.topicId] !== undefined) {
+                counts[card.topicId].total++;
                 
-                // Initialize all topics
-                topicsWithCounts.forEach((topic: any) => {
-                  counts[topic.id] = { total: 0, due: 0 };
-                });
+                // Check if card is active (due today)
+                const isActive = card.difficulty === 'new' || 
+                  (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
                 
-                // Count cards per topic using fresh data
-                freshFlashcards.forEach((card: any) => {
-                  if (counts[card.topicId] !== undefined) {
-                    counts[card.topicId].total++;
-                    
-                    // Check if card is active (due today)
-                    const isActive = card.difficulty === 'new' || 
-                      (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
-                    
-                    if (isActive) {
-                      counts[card.topicId].due++;
-                    }
-                  }
-                });
-                
-                console.log(`📊 Fresh topic counts calculated:`, counts);
-                setLocalTopicCounts(counts);
-                setForceRenderKey(prev => prev + 1);
-                console.log(`✅ Local topic counts state updated and force render triggered`);
+                if (isActive) {
+                  counts[card.topicId].due++;
+                }
               }
-            }, 50);
-          }, 200);
+            });
+            
+            console.log(`📊 IMMEDIATE fresh counts:`, counts);
+            setLocalTopicCounts(counts);
+            setForceRenderKey(prev => prev + 1);
+            console.log(`✅ IMMEDIATE update complete`);
+          }
         }
         
         // If this is a session mode easy rating, check if card should be removed
@@ -1736,7 +1737,7 @@ export default function MyFlashcards() {
                           e.stopPropagation();
                           handleStartStudyForTopic(topic);
                         }}
-                        disabled={(localTopicCounts[topic.id]?.due || 0) === 0}
+                        disabled={getActiveCardCount(topic.id) === 0}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor = `${topic.color}30`;
                         }}
@@ -1829,7 +1830,7 @@ export default function MyFlashcards() {
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          {localTopicCounts[topic.id]?.due || 0} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          {getActiveCardCount(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
@@ -1848,7 +1849,7 @@ export default function MyFlashcards() {
                         e.stopPropagation();
                         handleStartStudyForTopic(topic);
                       }}
-                      disabled={(localTopicCounts[topic.id]?.due || 0) === 0}
+                      disabled={getActiveCardCount(topic.id) === 0}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = `${topic.color}30`;
                       }}
