@@ -495,6 +495,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "userId is required" });
       }
       
+      // Set cache control headers to prevent stale data
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      
       const topicsWithCounts = await storage.getTopicsWithTodayCards(userId);
       res.json(topicsWithCounts);
     } catch (error) {
