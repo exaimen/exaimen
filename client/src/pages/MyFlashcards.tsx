@@ -2631,6 +2631,18 @@ export default function MyFlashcards() {
                   setForceRenderKey(prev => prev + 1);
                   console.log("✅ Component force re-rendered");
                 }}
+                onSessionComplete={() => {
+                  console.log(`✅ Session completed via FlashcardReview - refreshing topic counts`);
+                  setIsReviewMode(false);
+                  setSessionMode(false);
+                  setSessionStartTime(null);
+                  setTimedRepeatCards({});
+                  setPendingCards([]);
+                  
+                  // Automatically refresh topic counts when session completes
+                  console.log("🔄 Session completed - refreshing topic counts");
+                  refetchTopicsWithCounts();
+                }}
                 onNextCard={() => {
                   // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
                   if (pendingCards.length > 0) {
