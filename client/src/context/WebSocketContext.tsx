@@ -156,11 +156,25 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           queryClient.refetchQueries({ queryKey: ['/api/topics'] });
         }, 500);
       } else if (message.type === 'flashcard_reviewed') {
-        console.log('Kart review edildi!', message.payload);
-        // Stats'ları yenile
-        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        console.log('Kart review edildi! Topic sayıları ve flashcard verileri güncelleniyor...', message.payload);
+        
+        // Aktif kart sayılarını hemen güncelle
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/topics-with-counts'] 
+        });
+        
         // Flashcard verilerini yenile
         queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+        
+        // Stats'ları yenile
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        
+        // Topic sayılarını force refetch yap - hemen güncellenmesini garantile
+        setTimeout(() => {
+          queryClient.refetchQueries({ 
+            queryKey: ['/api/topics-with-counts'] 
+          });
+        }, 100);
       } 
       
       setLastMessage(message);
