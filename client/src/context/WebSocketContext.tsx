@@ -158,6 +158,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         }, 500);
       } else if (message.type === 'flashcard_reviewed') {
         console.log('Kart review edildi! Topic sayıları ve stats güncelleniyor...', message.payload);
+        const { flashcard } = message.payload;
+        
         // Stats'ları güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         // Topic sayılarını da güncelle - FlashcardForm'daki gibi
@@ -170,6 +172,71 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         });
         
         console.log('🔄 Topic sayıları direkt refetch ile güncelleniyor...');
+        
+        // IMMEDIATE DOM MANIPULATION - Asıl çalışan handler'a taşıdım
+        console.log(`🚀 WEBSOCKET CONTEXT: Starting immediate DOM update for card ${flashcard.id}`);
+        
+        // Update local flashcard data immediately with WebSocket data
+        queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
+          if (!oldData) return oldData;
+          return oldData.map((card: any) => 
+            card.id === flashcard.id ? flashcard : card
+          );
+        });
+        
+        // Force immediate topic count calculation and DOM update
+        setTimeout(() => {
+          console.log(`🔄 WEBSOCKET: Immediate topic count calculation for card ${flashcard.id}`);
+          
+          // Get fresh flashcard data from cache
+          const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
+          const topicsWithCounts = queryClient.getQueryData(['/api/topics-with-counts']) as any[];
+          
+          if (freshFlashcards && topicsWithCounts && topicsWithCounts.length > 0) {
+            const now = new Date();
+            const counts: {[key: number]: {total: number, due: number}} = {};
+            
+            // Initialize all topics
+            topicsWithCounts.forEach((topic: any) => {
+              counts[topic.id] = { total: 0, due: 0 };
+            });
+            
+            // Count cards per topic using fresh data
+            freshFlashcards.forEach((card: any) => {
+              if (counts[card.topicId] !== undefined) {
+                counts[card.topicId].total++;
+                
+                // Check if card is active (due today)
+                const isActive = card.difficulty === 'new' || 
+                  (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
+                
+                if (isActive) {
+                  counts[card.topicId].due++;
+                }
+              }
+            });
+            
+            console.log(`📊 WEBSOCKET: Fresh counts calculated:`, counts);
+            
+            // IMMEDIATE Direct DOM manipulation
+            console.log(`🔧 WEBSOCKET: Direct DOM updates for ${Object.keys(counts).length} topics`);
+            Object.keys(counts).forEach(topicIdStr => {
+              const topicId = parseInt(topicIdStr);
+              const element = document.getElementById(`topic-count-${topicId}`);
+              if (element) {
+                const oldValue = element.textContent;
+                element.textContent = counts[topicId].due.toString();
+                console.log(`🎯 WEBSOCKET DOM: topic ${topicId} değişti ${oldValue} → ${counts[topicId].due}`);
+              } else {
+                console.log(`❌ WEBSOCKET: Element topic-count-${topicId} DOM'da bulunamadı`);
+              }
+            });
+            
+            console.log(`✅ WEBSOCKET: Immediate DOM update tamamlandı`);
+          } else {
+            console.log(`⚠️ WEBSOCKET: Gerekli veriler henüz hazır değil - flashcards: ${!!freshFlashcards}, topics: ${!!topicsWithCounts}`);
+          }
+        }, 50);
       } 
       
       setLastMessage(message);
