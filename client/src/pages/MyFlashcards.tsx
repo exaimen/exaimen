@@ -231,6 +231,9 @@ export default function MyFlashcards() {
   // Prevent duplicate updates
   const [lastProcessedCard, setLastProcessedCard] = useState<number | null>(null);
   
+  // Local topic counts state - bypasses React Query cache
+  const [localTopicCounts, setLocalTopicCounts] = useState<{[key: number]: {total: number, due: number}}>({});
+  
   // State for topic sharing
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
   const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
@@ -388,6 +391,21 @@ export default function MyFlashcards() {
     },
     enabled: !!currentUser?.id
   });
+
+  // Update local topic counts when query data changes
+  useEffect(() => {
+    if (topicsWithCounts.length > 0) {
+      const counts: {[key: number]: {total: number, due: number}} = {};
+      topicsWithCounts.forEach((topic: any) => {
+        counts[topic.id] = {
+          total: topic.totalCards || 0,
+          due: topic.dueCards || 0
+        };
+      });
+      setLocalTopicCounts(counts);
+      console.log("📊 Local topic counts updated:", counts);
+    }
+  }, [topicsWithCounts]);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {
@@ -746,6 +764,12 @@ export default function MyFlashcards() {
     const handleMessage = (data: any) => {
       if (data.type === 'flashcard_reviewed') {
         const { flashcard } = data.payload;
+        
+        // Update local topic counts immediately by refetching server data
+        if (flashcard.topicId) {
+          console.log(`🔄 LOCAL UPDATE: Refetching topic counts after card ${flashcard.id} review`);
+          refetchTopicsWithCounts();
+        }
         
         // If this is a session mode easy rating, check if card should be removed
         if (flashcard.difficulty === 'easy') {
@@ -1907,13 +1931,13 @@ export default function MyFlashcards() {
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-500 dark:text-gray-400">Bugün Çalışılacak:</span>
                         <span className="font-medium text-blue-600 dark:text-blue-400">
-                          {(topic as any).todayCardCount || 0} kart
+                          {localTopicCounts[topic.id]?.due || (topic as any).todayCardCount || 0} kart
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-500 dark:text-gray-400">Toplam Kart:</span>
                         <span className="font-medium dark:text-white">
-                          {(topic as any).totalCardCount || 0}
+                          {localTopicCounts[topic.id]?.total || (topic as any).totalCardCount || 0}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
