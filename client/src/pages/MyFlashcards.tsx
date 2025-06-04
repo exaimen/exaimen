@@ -823,6 +823,12 @@ export default function MyFlashcards() {
             queryKey: [`/api/flashcards`],
             exact: false 
           });
+          
+          // Force component re-render to update active card calculations immediately
+          setTimeout(() => {
+            console.log(`🔄 Forcing component re-render after card ${flashcard.id} review`);
+            setForceRenderKey(prev => prev + 1);
+          }, 200);
         }
         
         // If this is a session mode easy rating, check if card should be removed
