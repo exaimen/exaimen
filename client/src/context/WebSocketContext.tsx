@@ -26,6 +26,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // WebSocket mesajını dinleyecek handler
   const handleMessage = useCallback((event: MessageEvent) => {
@@ -156,25 +157,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           queryClient.refetchQueries({ queryKey: ['/api/topics'] });
         }, 500);
       } else if (message.type === 'flashcard_reviewed') {
-        console.log('Kart review edildi! Topic sayıları ve flashcard verileri güncelleniyor...', message.payload);
-        
-        // Aktif kart sayılarını hemen güncelle
-        queryClient.invalidateQueries({ 
-          queryKey: ['/api/topics-with-counts'] 
-        });
-        
-        // Flashcard verilerini yenile
-        queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-        
-        // Stats'ları yenile
+        console.log('Kart review edildi! Stats güncelleniyor...', message.payload);
+        // Sadece stats'ları güncelle - topic sayıları client-side yapılacak
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-        
-        // Topic sayılarını force refetch yap - hemen güncellenmesini garantile
-        setTimeout(() => {
-          queryClient.refetchQueries({ 
-            queryKey: ['/api/topics-with-counts'] 
-          });
-        }, 100);
       } 
       
       setLastMessage(message);

@@ -177,6 +177,18 @@ export default function FlashcardReview({
         difficulty,
         sessionMode 
       }).then((response) => {
+        // Kart çalışma sonrası topic sayılarını hemen güncelle
+        import("@/lib/queryClient").then(({ queryClient }) => {
+          queryClient.invalidateQueries({ 
+            queryKey: ['/api/topics-with-counts'] 
+          });
+          setTimeout(() => {
+            queryClient.refetchQueries({ 
+              queryKey: ['/api/topics-with-counts'] 
+            });
+          }, 100);
+        });
+        
         if (response && forceRefresh) {
           forceRefresh();
         }
