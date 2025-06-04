@@ -1030,14 +1030,6 @@ export default function MyFlashcards() {
         refetchTopicsWithCounts();
       }
     }
-    
-    // NORMAL MODE: Also refresh topic counts after each card review
-    if (!sessionMode && !isReviewMode && !isRandomStudyActive) {
-      console.log("🔄 Normal mode card review - refreshing topic counts");
-      setTimeout(() => {
-        refetchTopicsWithCounts();
-      }, 500);
-    }
   };
 
 
