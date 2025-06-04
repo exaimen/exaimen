@@ -162,38 +162,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         // Topic sayılarını da güncelle - FlashcardForm'daki gibi
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         
-        // Topic sayılarını manuel olarak güncelle - optimistic update
-        const flashcard = message.payload.flashcard;
-        const userId = flashcard.userId;
-        
-        // Doğru query key formatını kullan (userId ile)
-        const queryKey = ['/api/topics-with-counts', { userId }];
-        const topicsData = queryClient.getQueryData(queryKey);
-        
-        if (topicsData && Array.isArray(topicsData)) {
-          const updatedTopics = topicsData.map(topic => {
-            if (topic.id === flashcard.topicId) {
-              // Kart çalışıldı, bugün çalışılacak sayısını 1 azalt (minimum 0)
-              return {
-                ...topic,
-                todayCardCount: Math.max(0, (topic.todayCardCount || 1) - 1)
-              };
-            }
-            return topic;
-          });
-          
-          // Cache'i güncelle
-          queryClient.setQueryData(queryKey, updatedTopics);
-          console.log('✅ Topic sayıları optimistic olarak güncellendi, userId:', userId);
-        }
-        
-        // Tüm olası query key kombinasyonlarını da dene
-        queryClient.invalidateQueries({ 
+        // Direkt refetch yap - en güvenilir yöntem
+        queryClient.refetchQueries({ 
           queryKey: ['/api/topics-with-counts'],
           exact: false 
         });
+        
+        console.log('🔄 Topic sayıları direkt refetch ile güncelleniyor...');
       } 
       
       setLastMessage(message);

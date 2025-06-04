@@ -386,7 +386,7 @@ export default function MyFlashcards() {
       if (!response.ok) throw new Error('Failed to fetch topics with counts');
       return response.json();
     },
-    enabled: !!currentUser
+    enabled: !!currentUser?.id
   });
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
