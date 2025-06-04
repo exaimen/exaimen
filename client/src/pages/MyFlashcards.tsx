@@ -893,22 +893,25 @@ export default function MyFlashcards() {
               setForceRenderKey(prev => prev + 1);
               setRefreshTrigger(prev => prev + 1);
               
-              // Force complete UI reconstruction + direct DOM update
+              // IMMEDIATE Direct DOM manipulation
+              console.log(`🔧 Attempting direct DOM updates for ${Object.keys(counts).length} topics`);
+              Object.keys(counts).forEach(topicIdStr => {
+                const topicId = parseInt(topicIdStr);
+                const element = document.getElementById(`topic-count-${topicId}`);
+                if (element) {
+                  const oldValue = element.textContent;
+                  element.textContent = counts[topicId].due.toString();
+                  console.log(`🎯 Direct DOM update: topic ${topicId} changed from ${oldValue} to ${counts[topicId].due}`);
+                } else {
+                  console.log(`❌ Element topic-count-${topicId} not found in DOM`);
+                }
+              });
+              
+              // Force complete UI reconstruction
               setTimeout(() => {
                 setForceRenderKey(prev => prev + 1);
                 setRefreshTrigger(prev => prev + 1);
-                
-                // Direct DOM manipulation as backup
-                Object.keys(counts).forEach(topicIdStr => {
-                  const topicId = parseInt(topicIdStr);
-                  const element = document.getElementById(`topic-count-${topicId}`);
-                  if (element) {
-                    element.textContent = counts[topicId].due.toString();
-                    console.log(`🎯 Direct DOM update: topic ${topicId} = ${counts[topicId].due}`);
-                  }
-                });
-                
-                console.log(`✅ FORCE complete UI reconstruction + DOM update`);
+                console.log(`✅ FORCE complete UI reconstruction`);
               }, 20);
               
               console.log(`✅ IMMEDIATE update complete`);
