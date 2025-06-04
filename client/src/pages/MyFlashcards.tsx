@@ -832,17 +832,26 @@ export default function MyFlashcards() {
             );
           });
           
-          // Force immediate cache invalidation and re-render
+          // Force component re-render to update active card calculations immediately
           setTimeout(() => {
-            console.log(`🔄 Invalidating cache and forcing re-render after card ${flashcard.id} review`);
-            
-            // Invalidate React Query cache
-            queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-            queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-            
-            // Force component re-render
+            console.log(`🔄 Forcing component re-render after card ${flashcard.id} review`);
             setForceRenderKey(prev => prev + 1);
-          }, 100);
+            
+            // Also force recalculate local topic counts after cache update
+            setTimeout(() => {
+              console.log(`🔄 Recalculating local topic counts after card ${flashcard.id} review`);
+              if (topicsWithCounts.length > 0) {
+                const counts: {[key: number]: {total: number, due: number}} = {};
+                topicsWithCounts.forEach((topic: any) => {
+                  counts[topic.id] = {
+                    total: topic.totalCardCount || 0,
+                    due: topic.todayCardCount || 0
+                  };
+                });
+                setLocalTopicCounts(counts);
+              }
+            }, 100);
+          }, 200);
         }
         
         // If this is a session mode easy rating, check if card should be removed
