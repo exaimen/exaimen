@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { useWebSocket } from "@/context/WebSocketContext";
@@ -837,11 +838,13 @@ export default function MyFlashcards() {
             console.log(`🔄 Forcing component re-render after card ${flashcard.id} review`);
             setForceRenderKey(prev => prev + 1);
             
-            // Force refresh topic counts from server after cache update
+            // Force invalidate and refetch ALL related queries
             setTimeout(() => {
-              console.log(`🔄 Force refreshing topics from server after card ${flashcard.id} review`);
-              refetchTopicsWithCounts();
-            }, 300);
+              console.log(`🔄 Force invalidating ALL caches after card ${flashcard.id} review`);
+              queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+              queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+              queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+            }, 100);
           }, 200);
         }
         
