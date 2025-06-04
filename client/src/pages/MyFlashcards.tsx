@@ -2652,6 +2652,10 @@ export default function MyFlashcards() {
                       setSessionStartTime(null);
                       setTimedRepeatCards({});
                       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
+                      
+                      // Automatically refresh topic counts when session completes
+                      console.log("🔄 Session completed - refreshing topic counts");
+                      refetchTopicsWithCounts();
                     }
                   }
                 }}
