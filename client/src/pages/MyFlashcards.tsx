@@ -857,6 +857,7 @@ export default function MyFlashcards() {
           });
           
           // Force immediate component re-render with state change
+          console.log(`🚀 Starting immediate calculation for card ${flashcard.id}`);
           setTimeout(() => {
             console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
             
