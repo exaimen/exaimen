@@ -2639,9 +2639,14 @@ export default function MyFlashcards() {
                   setTimedRepeatCards({});
                   setPendingCards([]);
                   
-                  // Automatically refresh topic counts when session completes
-                  console.log("🔄 Session completed - refreshing topic counts");
+                  // Force immediate UI update and data refresh
+                  console.log("🔄 Session completed - forcing immediate refresh");
+                  setForceRenderKey(prev => prev + 1);
                   refetchTopicsWithCounts();
+                  
+                  // Also invalidate all queries to ensure fresh data
+                  queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+                  queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
                 }}
                 onNextCard={() => {
                   // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
@@ -2687,9 +2692,14 @@ export default function MyFlashcards() {
                       setTimedRepeatCards({});
                       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
                       
-                      // Automatically refresh topic counts when session completes
-                      console.log("🔄 Session completed - refreshing topic counts");
+                      // Force immediate UI update and data refresh
+                      console.log("🔄 Session completed - forcing immediate refresh");
+                      setForceRenderKey(prev => prev + 1);
                       refetchTopicsWithCounts();
+                      
+                      // Also invalidate all queries to ensure fresh data
+                      queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+                      queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
                     }
                   }
                 }}
