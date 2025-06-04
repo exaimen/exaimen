@@ -793,6 +793,85 @@ export default function MyFlashcards() {
         if (flashcard.topicId) {
           console.log(`🔄 LOCAL UPDATE: Refetching topic counts after card ${flashcard.id} review`);
           refetchTopicsWithCounts();
+          
+          // IMMEDIATE CALCULATION - Move from lastMessage handler to here
+          console.log(`🚀 MOVING IMMEDIATE CALCULATION TO ACTIVE HANDLER for card ${flashcard.id}`);
+          
+          // Also invalidate flashcard cache for immediate active card count updates
+          queryClient.invalidateQueries({ 
+            queryKey: [`/api/flashcards`],
+            exact: false 
+          });
+          
+          // Update local flashcard data immediately with WebSocket data
+          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+            if (!oldData) return oldData;
+            return oldData.map((card: any) => 
+              card.id === flashcard.id ? flashcard : card
+            );
+          });
+          
+          // Force immediate component re-render with state change
+          setTimeout(() => {
+            console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
+            
+            // Get fresh flashcard data from cache
+            const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
+            if (freshFlashcards && topicsWithCounts.length > 0) {
+              const now = new Date();
+              const counts: {[key: number]: {total: number, due: number}} = {};
+              
+              // Initialize all topics
+              topicsWithCounts.forEach((topic: any) => {
+                counts[topic.id] = { total: 0, due: 0 };
+              });
+              
+              // Count cards per topic using fresh data
+              freshFlashcards.forEach((card: any) => {
+                if (counts[card.topicId] !== undefined) {
+                  counts[card.topicId].total++;
+                  
+                  // Check if card is active (due today)
+                  const isActive = card.difficulty === 'new' || 
+                    (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
+                  
+                  if (isActive) {
+                    counts[card.topicId].due++;
+                  }
+                }
+              });
+              
+              console.log(`📊 IMMEDIATE fresh counts:`, counts);
+              
+              // Force multiple state updates and complete component remount
+              dispatchTopicCounts({type: 'UPDATE', payload: counts});
+              setForceRenderKey(prev => prev + 1);
+              setRefreshTrigger(prev => prev + 1);
+              
+              // IMMEDIATE Direct DOM manipulation
+              console.log(`🔧 Attempting direct DOM updates for ${Object.keys(counts).length} topics`);
+              Object.keys(counts).forEach(topicIdStr => {
+                const topicId = parseInt(topicIdStr);
+                const element = document.getElementById(`topic-count-${topicId}`);
+                if (element) {
+                  const oldValue = element.textContent;
+                  element.textContent = counts[topicId].due.toString();
+                  console.log(`🎯 Direct DOM update: topic ${topicId} changed from ${oldValue} to ${counts[topicId].due}`);
+                } else {
+                  console.log(`❌ Element topic-count-${topicId} not found in DOM`);
+                }
+              });
+              
+              // Force complete UI reconstruction
+              setTimeout(() => {
+                setForceRenderKey(prev => prev + 1);
+                setRefreshTrigger(prev => prev + 1);
+                console.log(`✅ FORCE complete UI reconstruction`);
+              }, 20);
+              
+              console.log(`✅ IMMEDIATE update complete`);
+            }
+          }, 10);
         }
         
         // If this is a session mode easy rating, check if card should be removed
