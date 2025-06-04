@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Flashcard } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
@@ -179,6 +179,10 @@ export default function FlashcardReview({
         difficulty,
         sessionMode 
       }).then((response) => {
+        // Topic sayılarını direkt invalidate et - FlashcardForm'daki gibi
+        console.log("🔄 Topic sayıları direkt invalidate ediliyor...");
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        
         // Kart çalışma sonrası topic sayılarını hemen güncelle
         if (onTopicCountRefresh) {
           console.log("🔄 Topic sayıları güncelleniyor...");
