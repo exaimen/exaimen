@@ -11,23 +11,51 @@
   <body>
     <div id="root"></div>
     <script>
-      // Vite HMR tamamen devre dışı
-      if (window.location.hostname === 'localhost' || window.location.hostname.includes('replit')) {
-        // Vite HMR variables
+      // Vite HMR tamamen devre dışı - radikal çözüm
+      (function() {
+        // Tüm Vite HMR işlevlerini engelle
         window.__vite_is_modern_browser = false;
         window.__vite_plugin_react_preamble_installed__ = true;
-        
-        // Import.meta.hot devre dışı
         window.process = { env: { NODE_ENV: 'production' } };
         
-        // HMR client kodunu engelle
+        // Vite client'ı tamamen engelle
+        Object.defineProperty(window, '__vite_plugin_react_preamble_installed__', {
+          value: true,
+          writable: false,
+          configurable: false
+        });
+        
+        // HMR update fonksiyonlarını engelle
+        window.import = undefined;
+        
+        // Console'u patch et - [vite] mesajlarını engelle
+        const originalLog = console.log;
+        const originalDebug = console.debug;
+        console.log = function(...args) {
+          const message = args.join(' ');
+          if (message.includes('[vite]')) return;
+          originalLog.apply(console, args);
+        };
+        console.debug = function(...args) {
+          const message = args.join(' ');
+          if (message.includes('[vite]')) return;
+          originalDebug.apply(console, args);
+        };
+        
+        // HMR client kodunu tamamen engelle
         const originalFetch = window.fetch;
         window.fetch = function(url, options) {
-          if (typeof url === 'string' && (url.includes('@vite') || url.includes('__vite'))) {
+          if (typeof url === 'string' && (url.includes('@vite') || url.includes('__vite') || url.includes('/@fs/'))) {
             return Promise.reject(new Error('HMR disabled'));
           }
           return originalFetch.call(this, url, options);
         };
+        
+        // Import statements'i override et
+        const originalImport = window.__vitePreload || window.import;
+        if (originalImport) {
+          window.__vitePreload = () => Promise.resolve({});
+        }
         
         // WebSocket constructor override
         const OriginalWebSocket = window.WebSocket;
@@ -70,7 +98,7 @@
             return false;
           }
         });
-      }
+      })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
