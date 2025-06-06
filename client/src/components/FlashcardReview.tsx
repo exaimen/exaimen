@@ -160,18 +160,11 @@ export default function FlashcardReview({
       }
     }
     
-    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
-    if (onDifficultySelect && !randomMode) {
-      onDifficultySelect(flashcard.id, difficulty);
-    }
-    
-    // HEMEN sonraki karta geç - flip state'ini resetleme
-    onNextCard();
-    
-    // API isteğini arka planda gönder - SADECE random mode değilse
+    // API isteğini arka planda gönder - SADECE random mode değilse (hızlı geçiş için önce başlat)
     console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
     if (!randomMode) {
       console.log("📤 Normal mod - API çağrısı yapılıyor");
+      // API çağrısını arka planda başlat, beklemeden devam et
       apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
         difficulty,
         sessionMode 
@@ -196,9 +189,15 @@ export default function FlashcardReview({
         console.error("Review error:", error);
         // Hata durumunda bile kullanıcıyı engellemiyoruz
       });
-    } else {
-      console.log("🎲 RANDOM MOD: Kart çalışıldı ama veritabanına kaydedilmedi");
     }
+
+    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
+    if (onDifficultySelect && !randomMode) {
+      onDifficultySelect(flashcard.id, difficulty);
+    }
+    
+    // HEMEN sonraki karta geç - API beklemeden
+    onNextCard();
   };
 
   // Markdown içeriğindeki bağlantıları düzenle
