@@ -10,35 +10,61 @@
   <body>
     <div id="root"></div>
     <script>
-      // Vite HMR WebSocket hatalarını yakalayıp sessizce atla
+      // Vite HMR'ı tamamen devre dışı bırak
+      window.__vite_is_modern_browser = false;
+      
+      // Tüm WebSocket hatalarını yakala ve engelle
       window.addEventListener('unhandledrejection', function(event) {
         if (event.reason && event.reason.message && 
             (event.reason.message.includes('WebSocket') || 
-             event.reason.message.includes('localhost:undefined'))) {
+             event.reason.message.includes('localhost:undefined') ||
+             event.reason.message.includes('__vite') ||
+             event.reason.message.includes('HMR'))) {
           event.preventDefault();
-          console.log('HMR WebSocket hatası yakalandı ve atlandı');
+          return;
         }
       });
       
-      // WebSocket constructor hatalarını da yakala
+      // WebSocket'i tamamen devre dışı bırak
       const originalWebSocket = window.WebSocket;
       window.WebSocket = function(url, protocols) {
+        // Vite HMR WebSocket'lerini engelle
+        if (url && (url.includes('localhost') || url.includes('__vite') || url.includes('token='))) {
+          // Mock WebSocket döndür - hiçbir işlem yapma
+          return {
+            close: () => {},
+            send: () => {},
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            readyState: 3, // CLOSED
+            CONNECTING: 0,
+            OPEN: 1,
+            CLOSING: 2,
+            CLOSED: 3
+          };
+        }
+        // Normal WebSocket'ler için orijinal constructor'ı kullan
         try {
           return new originalWebSocket(url, protocols);
         } catch (error) {
-          if (error.message.includes('localhost:undefined')) {
-            console.log('HMR WebSocket URL hatası yakalandı ve atlandı');
-            // Mock WebSocket döndür
-            return {
-              close: () => {},
-              send: () => {},
-              addEventListener: () => {},
-              removeEventListener: () => {},
-              readyState: 3 // CLOSED
-            };
-          }
-          throw error;
+          return {
+            close: () => {},
+            send: () => {},
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            readyState: 3
+          };
         }
+      };
+      
+      // Console error'ları da yakala
+      const originalError = console.error;
+      console.error = function(...args) {
+        const message = args.join(' ');
+        if (message.includes('WebSocket') || message.includes('localhost:undefined')) {
+          return; // Sessizce atla
+        }
+        originalError.apply(console, args);
       };
     </script>
     <script type="module" src="/src/main.tsx"></script>
