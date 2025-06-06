@@ -46,9 +46,8 @@ function Home() {
   
   // Redirect authenticated users directly to dashboard
   if (isAuthenticated) {
-    console.log("Home: User is authenticated, ACİL YÖNLENDİRME: /dashboard");
-    window.location.replace("/dashboard");
-    return null;
+    console.log("Home: User is authenticated, redirecting to dashboard");
+    return <Redirect to="/dashboard" />;
   }
   
   // Show landing page for non-authenticated users
@@ -100,9 +99,8 @@ function Router() {
           }
           
           if (isAuthenticated) {
-            console.log("/ route ACİL YÖNLENDİRME: /dashboard");
-            window.location.replace("/dashboard");
-            return null;
+            console.log("/ route redirecting to dashboard");
+            return <Redirect to="/dashboard" />;
           }
           
           return <LandingPage />;
@@ -152,9 +150,8 @@ function App() {
               // Kullanıcı verilerini localStorage'a kaydet
               localStorage.setItem('exaimen_user', JSON.stringify(data));
               
-              // Yönlendirme
-              console.log("ACİL YÖNLENDİRME: /dashboard");
-              window.location.replace("/dashboard");
+              // Redirect using React Router instead of window.location
+              window.location.href = "/dashboard";
             } else {
               console.error("Sosyal giriş başarısız:", data.message);
             }
