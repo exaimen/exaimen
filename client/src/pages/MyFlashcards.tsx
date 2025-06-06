@@ -938,12 +938,540 @@ export default function MyFlashcards() {
           
           // Force immediate component re-render with state change
           console.log(`🚀 Starting immediate calculation for card ${flashcard.id}`);
-          setTimeout(() => {
-            console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
+          
+          // IMMEDIATE DOM CALCULATION WITHOUT TIMEOUT
+          console.log(`🔄 IMMEDIATE: Direct calculation for card ${flashcard.id} review (no timeout)`);
+          
+          // Get fresh flashcard data from cache immediately
+          const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
+          if (freshFlashcards && topicsWithCounts.length > 0) {
+            const now = new Date();
+            const counts: {[key: number]: {total: number, due: number}} = {};
             
-            // Get fresh flashcard data from cache
-            const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
-            if (freshFlashcards && topicsWithCounts.length > 0) {
+            // Initialize all topics
+            topicsWithCounts.forEach((topic: any) => {
+              counts[topic.id] = { total: 0, due: 0 };
+            });
+            
+            // Count cards per topic using fresh data
+            freshFlashcards.forEach((card: any) => {
+              if (counts[card.topicId] !== undefined) {
+                counts[card.topicId].total++;
+                
+                // Check if card is active (due today)
+                const isActive = card.difficulty === 'new' || 
+                  (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
+                
+                if (isActive) {
+                  counts[card.topicId].due++;
+                }
+              }
+            });
+            
+            console.log(`📊 IMMEDIATE (no timeout): Fresh counts calculated:`, counts);
+            
+            // IMMEDIATE Direct DOM manipulation without setTimeout
+            console.log(`🔧 IMMEDIATE DOM: Direct update başlıyor for ${Object.keys(counts).length} topics`);
+            Object.keys(counts).forEach(topicIdStr => {
+              const topicId = parseInt(topicIdStr);
+              const element = document.getElementById(`topic-count-${topicId}`);
+              if (element) {
+                const oldValue = element.textContent;
+                element.textContent = counts[topicId].due.toString();
+                console.log(`🎯 IMMEDIATE DOM: topic ${topicId} değişti ${oldValue} → ${counts[topicId].due}`);
+              } else {
+                console.log(`❌ IMMEDIATE: Element topic-count-${topicId} DOM'da bulunamadı`);
+              }
+            });
+            
+            // Force state updates
+            dispatchTopicCounts({type: 'UPDATE', payload: counts});
+            setForceRenderKey(prev => prev + 1);
+            setRefreshTrigger(prev => prev + 1);
+            
+            console.log(`✅ IMMEDIATE: DOM update tamamlandı (timeout yok)`);
+          } else {
+            console.log(`⚠️ IMMEDIATE: Veriler henüz hazır değil - flashcards: ${!!freshFlashcards}, topics: ${!!topicsWithCounts}`);
+          }
+        }
+      }
+      
+      // Update for cards added to hard cards in session
+      if (data?.type === 'flashcard_reviewed' && data?.payload?.flashcard) {
+        const flashcard = data.payload.flashcard;
+        
+        // If card reviewed as hard or medium, add to hard cards session
+        if (flashcard.difficulty === 'hard' || flashcard.difficulty === 'medium') {
+          console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
+        }
+        
+        setHardCardsInSession(prev => {
+          const exists = prev.find(c => c.id === flashcard.id);
+          if (!exists) {
+            const newSession = [...prev, flashcard];
+            hardCardsRef.current = newSession;
+            return newSession;
+          }
+          return prev;
+        });
+        
+        setCardTimers(prev => ({
+          ...prev,
+          [flashcard.id]: flashcard.nextReviewDate
+        }));
+      }
+    }
+  }, [lastMessage, lastProcessedCard]);
+
+  // Handle incoming WebSocket messages for general updates
+  useEffect(() => {
+    if (lastMessage !== null) {
+      try {
+        const data = JSON.parse(lastMessage.data);
+        console.log(`📡 WebSocket mesaj alındı:`, data.type, data);
+        
+        // Update last processed card reference
+        if (data?.type === 'flashcard_reviewed' && data?.payload?.flashcard) {
+          setLastProcessedCard(data.payload.flashcard.id);
+        }
+        
+        // Handle live sync messages
+        if (data.type === 'live_sync' && data.payload?.action === 'refetch_all') {
+          console.log('🔄 Live sync tetiklendi: Tüm veriler yeniden çekiliyor');
+          refetchTopicsWithCounts();
+          queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+          
+          setForceRenderKey(prev => prev + 1);
+        }
+        
+        if (data.isFinalSync) {
+          console.log(`📤 Final sync mesajı alındı:`, data.type);
+          refreshTopics();
+        }
+      } catch (error) {
+        console.error('WebSocket mesaj parse hatası:', error);
+      }
+    }
+  }, [lastMessage, refreshTopics]);
+
+  // Get filtered flashcards for current practice mode
+  const getFilteredFlashcardsForPractice = () => {
+    if (isReviewMode) return reviewCards;
+    if (isRandomStudyActive) return randomFlashcards;
+    return allFlashcards?.filter(c => {
+      if (!practiceTopicId) return true;
+      if (!includeChildTopics) return c.topicId === practiceTopicId;
+      
+      // Find all descendant topic IDs
+      const getTopicWithChildren = (topicId: number): number[] => {
+        const result = [topicId];
+        allFlashcards?.forEach(fc => {
+          if (fc.topicId && !result.includes(fc.topicId)) {
+            result.push(fc.topicId);
+          }
+        });
+        return result;
+      };
+      
+      return getTopicWithChildren(practiceTopicId).includes(c.topicId);
+    }) || [];
+  };
+
+  const calculateCardsInSessionForPractice = () => {
+    if (isReviewMode) return cardStates;
+    
+    // For study mode, get cards for current topic
+    if (practiceTopicId && !isReviewMode) {
+      const topicCards = allFlashcards?.filter(c => {
+        if (!includeChildTopics) return c.topicId === practiceTopicId;
+        
+        const getTopicWithChildren = (topicId: number): number[] => {
+          const result = [topicId];
+          return result;
+        };
+        
+        return getTopicWithChildren(practiceTopicId).includes(c.topicId);
+      }) || [];
+      
+      return topicCards.length;
+    }
+    
+    return 0;
+  };
+
+  // Rest of useEffect and functions
+  useEffect(() => {
+    if (lastMessage !== null) {
+      try {
+        const data = JSON.parse(lastMessage.data);
+        console.log('WebSocket mesaj alındı:', data);
+        
+        if (data.type === 'flashcard_created') {
+          console.log('Yeni kart oluşturuldu!', data.payload);
+          console.log('Veriler yenileniyor...');
+          
+          queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+          refetchTopicsWithCounts();
+        }
+        
+        if (data.type === 'flashcard_reviewed') {
+          const flashcard = data.payload.flashcard;
+          
+          // Mark for hard cards session tracking
+          if (flashcard.difficulty === 'hard' || flashcard.difficulty === 'medium') {
+            setHardCardsInSession(prev => {
+              const exists = prev.find(c => c.id === flashcard.id);
+              if (!exists) {
+                return [...prev, flashcard];
+              }
+              return prev;
+            });
+          }
+          
+          // Update card timers
+          setCardTimers(prev => ({
+            ...prev,
+            [flashcard.id]: flashcard.nextReviewDate
+          }));
+          
+          // Update the flashcard in the current arrays
+          if (isReviewMode) {
+            setReviewCards(prev => prev.map(card => 
+              card.id === flashcard.id ? flashcard : card
+            ));
+            // Update hardCardsRef immediately
+            hardCardsRef.current = hardCardsRef.current || [];
+            hardCardsRef.current.push(flashcard);
+          } else if (isRandomStudyActive) {
+            setRandomFlashcards(prev => prev.map(card => 
+              card.id === flashcard.id ? flashcard : card
+            ));
+          }
+          
+          // Invalidate and refetch data after review
+          queryClient.invalidateQueries({ 
+            queryKey: ['/api/flashcards'],
+            exact: false 
+          });
+          
+          setCardStates(prev => ({
+            ...prev,
+            [flashcard.id]: flashcard
+          }));
+          
+          refetchTopicsWithCounts();
+        }
+      } catch (error) {
+        console.error('WebSocket mesaj parse hatası:', error);
+      }
+    }
+  }, [lastMessage, queryClient, refetchTopicsWithCounts]);
+
+  // Session completion check
+  const checkSessionCompletion = () => {
+    if (sessionMode && isReviewMode) {
+      const currentCard = reviewCards[currentCardIndex];
+      const hardCards = hardCardsInSession;
+      
+      if (currentCardIndex >= reviewCards.length - 1) {
+        console.log('Session tamamlandı!');
+        
+        setIsReviewMode(false);
+        setSessionMode(null);
+        setSessionStartTime(null);
+        setTimedRepeatCards([]);
+        setPendingCards([]);
+        
+        // Final refetch after session completion
+        refetchTopicsWithCounts();
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/flashcards'],
+          exact: false 
+        });
+        
+        // Final topic count refetch
+        refetchTopicsWithCounts();
+      }
+    }
+    
+    // Check for random study mode completion
+    if (sessionMode && isReviewMode === false && isRandomStudyActive) {
+      console.log('Random çalışma modu kontrolü');
+      
+      // Final refetch after session
+      refetchTopicsWithCounts();
+    }
+  };
+
+  // Functions
+  const handleEditCard = (flashcard: FlashcardType) => {
+    setSelectedFlashcard(flashcard);
+    setIsFlashcardFormOpen(true);
+  };
+
+  const handleDeleteCard = async (flashcardId: number) => {
+    await deleteFlashcardMutation.mutateAsync(flashcardId);
+  };
+
+  const handleCreateTopic = () => {
+    setIsTopicFormOpen(true);
+  };
+
+  const handleTopicCreated = async (data: { name: string; parentId?: number; color: string }) => {
+    console.log('Yeni konu oluşturuluyor:', newTopicName);
+    await createTopicMutation.mutateAsync(data);
+  };
+
+  const handleShareTopic = (topic: Topic) => {
+    setTopicToShare(topic);
+    setShareContent("");
+    setIsShareTopicOpen(true);
+  };
+
+  const handleShareSubmit = async () => {
+    if (topicToShare && shareContent.trim()) {
+      await shareTopicMutation.mutateAsync({
+        content: shareContent,
+        topicId: topicToShare.id
+      });
+    }
+  };
+
+  const handleDeleteTopic = (topic: Topic) => {
+    setTopicToDelete(topic);
+    setIsDeleteTopicDialogOpen(true);
+  };
+
+  const confirmDeleteTopic = async () => {
+    if (topicToDelete) {
+      await deleteTopicMutation.mutateAsync(topicToDelete.id);
+    }
+    setIsDeleteTopicDialogOpen(false);
+  };
+
+  const handleRandomStudy = (topic: Topic) => {
+    setIsRandomStudyOpen(true);
+    setRandomStudyTopic(topic);
+  };
+
+  const handleRandomStudySubmit = () => {
+    if (randomStudyTopic) {
+      // Get cards for topic
+      const topicCards = flashcards?.filter(card => card.topicId === randomStudyTopic.id) || [];
+      
+      // Filter only flashcards (not image cards)
+      const flashcardsOnly = topicCards.filter(card => 
+        card.question && card.answer && !card.hasMedia
+      );
+      
+      if (flashcardsOnly.length === 0) {
+        toast({
+          title: "Hata",
+          description: "Bu konuda çalışacak flashcard bulunamadı.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const count = Math.min(randomStudyCount, flashcardsOnly.length);
+      const shuffled = [...flashcardsOnly].sort(() => Math.random() - 0.5);
+      const selected = shuffled.slice(0, count);
+      
+      setRandomFlashcards(selected);
+      setCurrentRandomIndex(0);
+      setIsRandomStudyOpen(false);
+      setIsRandomStudyActive(true);
+    } else {
+      setIsRandomStudyOpen(false);
+    }
+  };
+
+  // Track difficulty history for session analytics
+  const trackDifficultyChange = (cardId: number, difficulty: string) => {
+    setCardDifficultyHistory(prev => ({
+      ...prev,
+      [cardId]: [
+        ...(prev[cardId] || []),
+        {
+          difficulty,
+          timestamp: new Date().toISOString(),
+          sessionType: isReviewMode ? 'review' : 'study'
+        }
+      ]
+    }));
+  };
+
+  // Get analytics for current session
+  const getSessionAnalytics = () => {
+    const allEntries = Object.values(cardDifficultyHistory).flat();
+    const sessionEntries = allEntries.filter(entry => {
+      if (!sessionStartTime) return false;
+      return new Date(entry.timestamp) >= sessionStartTime;
+    });
+    
+    return {
+      totalCards: sessionEntries.length,
+      easyCount: sessionEntries.filter(e => e.difficulty === 'easy').length,
+      mediumCount: sessionEntries.filter(e => e.difficulty === 'medium').length,
+      hardCount: sessionEntries.filter(e => e.difficulty === 'hard').length,
+      sessionDuration: sessionStartTime ? 
+        Math.round((Date.now() - sessionStartTime.getTime()) / 1000 / 60) : 0
+    };
+  };
+
+  // Random study navigation
+  const handleRandomNext = () => {
+    if (currentRandomIndex < randomFlashcards.length - 1) {
+      // Add current card to pending if it was marked as hard
+      const currentCard = randomFlashcards[currentRandomIndex];
+      if (pendingCards.some(c => c.id === currentCard.id)) {
+        setRandomFlashcards(prev => [...prev, currentCard]);
+      }
+      
+      setCurrentRandomIndex(currentRandomIndex + 1);
+    } else {
+      // Check if there are pending cards
+      if (pendingCards.length > 0) {
+        console.log('Zor kartlar tekrar ediliyor:', pendingCards.length);
+        // Add pending cards back to the deck
+        setPendingCards([]);
+      } else {
+        // Session completed
+        setIsRandomStudyActive(false);
+        setSessionMode(null);
+        setSessionStartTime(null);
+        setTimedRepeatCards([]);
+        setPendingCards([]);
+        
+        // Final data refresh
+        refetchTopicsWithCounts();
+        queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+        
+        refetchTopicsWithCounts();
+      }
+    }
+  };
+
+  const addHardCard = (card: FlashcardType) => {
+    setHardCardsInSession(prev => {
+      const exists = prev.find(c => c.id === card.id);
+      if (!exists) {
+        return [...prev, card];
+      }
+      return prev;
+    });
+  };
+
+  // Topic navigation functions
+  const getTopicWithCounts = (topicId: number) => {
+    return topics?.find(t => t.id === topicId);
+  };
+
+  const handleStudyTopicClick = (topic: Topic) => {
+    // Prevent double click interference
+    if (doubleClickTimeout) {
+      clearTimeout(doubleClickTimeout);
+      setDoubleClickTimeout(null);
+      
+      // Double click - start practice immediately
+      handleOpenStudyTopic(topic);
+      setSelectedStudyTopic(topic);
+    } else {
+      // Single click - set timeout for delayed action
+      setDoubleClickTimeout(setTimeout(() => {
+        handleOpenTopic(topic);
+        setDoubleClickTimeout(null);
+      }, 300));
+    }
+  };
+
+
+
+  const handleBackToParentTopic = () => {
+    if (practiceParentTopicStack.length > 0) {
+      setPracticeParentTopicStack(practiceParentTopicStack.slice(0, -1));
+    }
+  };
+
+  const handleBackToAllTopics = () => {
+    setPracticeParentTopicStack([]);
+  };
+
+  const getCurrentTopicPath = () => {
+    if (practiceParentTopicStack.length === 0) return "Tüm Konular";
+    
+    return practiceParentTopicStack[practiceParentTopicStack.length - 1].name;
+  };
+
+  // Get filtered topics based on current navigation
+  const getFilteredTopics = () => {
+    const allTopics = topics || [];
+    
+    if (practiceParentTopicStack.length === 0) {
+      // Show top-level topics
+      return allTopics.filter(topic => !topic.parentId);
+    } else {
+      // Show child topics of current parent
+      const currentParent = practiceParentTopicStack[practiceParentTopicStack.length - 1];
+      return allTopics.filter(topic => topic.parentId === currentParent.id);
+    }
+  };
+
+  // Get active cards count for topic
+  const getActiveCardsCount = (topicId: number) => {
+    if (!flashcards) return 0;
+    
+    const topicFlashcards = flashcards.filter(card => card.topicId === topicId);
+    return topicFlashcards.filter(card => isCardActive(card)).length;
+  };
+
+  // Get total cards count for topic  
+  const getTotalCardsCount = (topicId: number) => {
+    if (!flashcards) return 0;
+    
+    return flashcards.filter(card => card.topicId === topicId).length;
+  };
+
+  const isCardActive = (card: FlashcardType): boolean => {
+    if (card.difficulty === 'new') return true;
+    if (!card.nextReviewDate) return true;
+    
+    const nextReview = new Date(card.nextReviewDate);
+    const now = new Date();
+    
+    return nextReview <= now;
+  };
+
+  const handleStartStudyForTopic = (topic: Topic) => {
+    // Reset all study states
+    setCardStates({});
+    setHardCardsInSession([]);
+    hardCardsRef.current = [];
+    setCardDifficultyHistory({});
+    
+    // Set up study session
+    setSessionStartTime(new Date());
+    setTimedRepeatCards([]);
+    setPendingCards([]);
+    setSessionMode('study');
+    
+    setRandomFlashcards([]);
+    setCurrentRandomIndex(0);
+    setIsRandomStudyActive(false);
+  };
+
+  const getTopicWithActiveCards = () => {
+    return topics?.find(t => getActiveCardsCount(t.id) > 0);
+  };
+
+  const getSubTopics = (parentId: number) => {
+    return topics?.filter(t => t.parentId === parentId) || [];
+  };
+
+  const handleStartCustomStudy = (topic: Topic) => {
+    setSelectedStudyTopic(topic);
+    setIsCustomStudyOpen(true);
+  };
               const now = new Date();
               const counts: {[key: number]: {total: number, due: number}} = {};
               
