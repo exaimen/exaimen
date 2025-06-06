@@ -175,6 +175,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         
         // IMMEDIATE DOM MANIPULATION - Asıl çalışan handler'a taşıdım
         console.log(`🚀 WEBSOCKET CONTEXT: Starting immediate DOM update for card ${flashcard.id}`);
+        console.log(`🔍 WEBSOCKET DEBUG: flashcard object:`, flashcard);
         
         // Update local flashcard data immediately with WebSocket data
         queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
