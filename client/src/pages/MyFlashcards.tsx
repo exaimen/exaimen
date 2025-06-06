@@ -379,13 +379,13 @@ export default function MyFlashcards() {
   const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
     enabled: !!currentUser,
-    staleTime: 10000, // 10 saniye cache
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: true,
+    refetchOnMount: true
   });
 
-  // Topics with counts query
+  // Topics with counts query - direkt refetch için
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
-    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id }],
+    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id, forceRenderKey }],
     queryFn: async () => {
       const params = new URLSearchParams({
         userId: String(currentUser?.id || 0)
@@ -397,9 +397,7 @@ export default function MyFlashcards() {
       if (!response.ok) throw new Error('Failed to fetch topics with counts');
       return response.json();
     },
-    enabled: !!currentUser?.id,
-    staleTime: 10000, // 10 saniye cache
-    refetchOnWindowFocus: false
+    enabled: !!currentUser?.id
   });
 
   // Update local topic counts when query data changes

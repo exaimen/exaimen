@@ -8,36 +8,8 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   </head>
   <body>
-    <div id="root">
-      <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: system-ui;">
-        <div style="text-align: center;">
-          <h1 style="color: #3b82f6; margin-bottom: 16px;">Loading App...</h1>
-          <div style="color: #666;">If this message persists, check browser console</div>
-        </div>
-      </div>
-    </div>
-    <script>
-      console.log("HTML loaded, attempting to load React...");
-      
-      // Test if basic JavaScript works
-      setTimeout(() => {
-        if (document.getElementById('root').innerHTML.includes('Loading App...')) {
-          console.error("React failed to load - showing fallback");
-          document.getElementById('root').innerHTML = `
-            <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: system-ui; background: #fee2e2;">
-              <div style="text-align: center; padding: 32px; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                <h1 style="color: #ef4444; margin-bottom: 16px;">React Load Failed</h1>
-                <p style="margin-bottom: 16px; color: #666;">Check browser console for errors</p>
-                <button onclick="window.location.reload()" style="background: #ef4444; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">
-                  Reload Page
-                </button>
-              </div>
-            </div>
-          `;
-        }
-      }, 5000);
-    </script>
-    <script type="module" src="/src/simple-main.tsx"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
     <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
   </body>

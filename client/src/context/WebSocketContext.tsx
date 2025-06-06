@@ -28,12 +28,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Early return if queryClient is not available
-  if (!queryClient) {
-    console.warn("QueryClient not available in WebSocketProvider");
-    return <>{children}</>;
-  }
-
   // WebSocket mesajını dinleyecek handler
   const handleMessage = useCallback((event: MessageEvent) => {
     try {
@@ -211,8 +205,11 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     
     try {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws`;
+      const host = window.location.hostname;
+      const port = window.location.port || '5000';
+      const wsUrl = `${protocol}//${host}:${port}/ws`;
       
+      console.log('WebSocket bağlantısı kuruluyor:', wsUrl);
       const socket = new WebSocket(wsUrl);
       socketRef.current = socket;
       
