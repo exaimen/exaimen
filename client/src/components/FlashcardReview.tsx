@@ -165,11 +165,8 @@ export default function FlashcardReview({
       onDifficultySelect(flashcard.id, difficulty);
     }
     
-    setIsFlipped(false);
-    // Don't immediately call onNextCard() - let algorithm handle it
-    setTimeout(() => {
-      onNextCard();
-    }, 100);
+    // HEMEN sonraki karta geç - flip state'ini resetleme
+    onNextCard();
     
     // API isteğini arka planda gönder - SADECE random mode değilse
     console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
