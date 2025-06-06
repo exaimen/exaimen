@@ -27,6 +27,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [fallbackMode, setFallbackMode] = useState(true); // Start in fallback mode for faster loading
 
   // WebSocket mesajını dinleyecek handler
   const handleMessage = useCallback((event: MessageEvent) => {
@@ -199,9 +200,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
   // WebSocket bağlantısını başlat - fallback mode
   const connectWebSocket = useCallback(() => {
-    // WebSocket bağlantı hatalarından dolayı geçici olarak devre dışı
-    console.log('WebSocket bağlantısı atlanıyor - fallback mode aktif');
-    setIsConnected(true);
+    // WebSocket tamamen devre dışı - hızlı yükleme için
     return;
     
     if (socketRef.current?.readyState === WebSocket.OPEN) {
@@ -302,43 +301,16 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Başlangıçta WebSocket bağlantısı kur
+  // WebSocket tamamen devre dışı - hızlı yükleme modu
   useEffect(() => {
-    connectWebSocket();
+    setIsConnected(true);
+    console.log('WebSocket devre dışı - hızlı yükleme modu aktif');
     
-    // 10 saniyede bir veri yenileme (intervali uzattık)
-    const intervalId = setInterval(() => {
-      // Zorluk istatistiklerini sadece bir kez güncelle - refetch yapmıyoruz
-      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-      
-      // WebSocket bağlantısı kesilirse yeniden bağlan
-      if (socketRef.current?.readyState !== WebSocket.OPEN) {
-        console.log('Periyodik kontrol: WebSocket bağlantısı kesilmiş, yeniden bağlanıyor...');
-        connectWebSocket();
-      }
-    }, 10000); // 5000 -> 10000 olarak değiştirildi
-    
-    // Sayfa yeniden yüklendiğinde veya odağa geldiğinde de yeniden bağlanmaya çalış
-    const handleFocus = () => {
-      if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
-        console.log("Sayfa odağa geldi: WebSocket bağlantısı yenileniyor...");
-        connectWebSocket();
-      }
-    };
-    
-    window.addEventListener("focus", handleFocus);
-    window.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        handleFocus();
-      }
-    });
-    
+    // Hiçbir periyodik işlem yok - tamamen manuel güncelleme
     return () => {
-      clearInterval(intervalId);
-      window.removeEventListener("focus", handleFocus);
-      window.removeEventListener("visibilitychange", handleFocus);
+      // Cleanup - hiçbir şey yapma
     };
-  }, [connectWebSocket, queryClient]);
+  }, []);
 
   const value = {
     isConnected,
