@@ -11,62 +11,66 @@
   <body>
     <div id="root"></div>
     <script>
-      // Vite HMR'ı tamamen devre dışı bırak
-      window.__vite_is_modern_browser = false;
-      
-      // Tüm WebSocket hatalarını yakala ve engelle
-      window.addEventListener('unhandledrejection', function(event) {
-        if (event.reason && event.reason.message && 
-            (event.reason.message.includes('WebSocket') || 
-             event.reason.message.includes('localhost:undefined') ||
-             event.reason.message.includes('__vite') ||
-             event.reason.message.includes('HMR'))) {
-          event.preventDefault();
-          return;
-        }
-      });
-      
-      // WebSocket'i tamamen devre dışı bırak
-      const originalWebSocket = window.WebSocket;
-      window.WebSocket = function(url, protocols) {
-        // Vite HMR WebSocket'lerini engelle
-        if (url && (url.includes('localhost') || url.includes('__vite') || url.includes('token='))) {
-          // Mock WebSocket döndür - hiçbir işlem yapma
-          return {
-            close: () => {},
-            send: () => {},
-            addEventListener: () => {},
-            removeEventListener: () => {},
-            readyState: 3, // CLOSED
-            CONNECTING: 0,
-            OPEN: 1,
-            CLOSING: 2,
-            CLOSED: 3
-          };
-        }
-        // Normal WebSocket'ler için orijinal constructor'ı kullan
-        try {
-          return new originalWebSocket(url, protocols);
-        } catch (error) {
-          return {
-            close: () => {},
-            send: () => {},
-            addEventListener: () => {},
-            removeEventListener: () => {},
-            readyState: 3
-          };
-        }
-      };
-      
-      // Console error'ları da yakala
-      const originalError = console.error;
-      console.error = function(...args) {
-        const message = args.join(' ');
-        if (message.includes('WebSocket') || message.includes('localhost:undefined')) {
-          return; // Sessizce atla
-        }
-        originalError.apply(console, args);
-      };
+      // Vite HMR tamamen devre dışı
+      if (window.location.hostname === 'localhost' || window.location.hostname.includes('replit')) {
+        // Vite HMR variables
+        window.__vite_is_modern_browser = false;
+        window.__vite_plugin_react_preamble_installed__ = true;
+        
+        // Import.meta.hot devre dışı
+        window.process = { env: { NODE_ENV: 'production' } };
+        
+        // HMR client kodunu engelle
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options) {
+          if (typeof url === 'string' && (url.includes('@vite') || url.includes('__vite'))) {
+            return Promise.reject(new Error('HMR disabled'));
+          }
+          return originalFetch.call(this, url, options);
+        };
+        
+        // WebSocket constructor override
+        const OriginalWebSocket = window.WebSocket;
+        window.WebSocket = function(url, protocols) {
+          if (url && (url.includes('localhost') || url.includes('replit') || url.includes('token='))) {
+            console.log('HMR WebSocket blocked:', url);
+            return {
+              close: () => {},
+              send: () => {},
+              addEventListener: () => {},
+              removeEventListener: () => {},
+              dispatchEvent: () => {},
+              readyState: 3,
+              CONNECTING: 0,
+              OPEN: 1,
+              CLOSING: 2,
+              CLOSED: 3,
+              url: url,
+              protocol: '',
+              extensions: '',
+              bufferedAmount: 0,
+              binaryType: 'blob',
+              onopen: null,
+              onclose: null,
+              onmessage: null,
+              onerror: null
+            };
+          }
+          return new OriginalWebSocket(url, protocols);
+        };
+        
+        // Error handling
+        window.addEventListener('unhandledrejection', function(event) {
+          if (event.reason && event.reason.message && 
+              (event.reason.message.includes('WebSocket') || 
+               event.reason.message.includes('HMR') ||
+               event.reason.message.includes('localhost:undefined'))) {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+          }
+        });
+      }
     </script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
