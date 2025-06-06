@@ -442,13 +442,89 @@ export default function MyFlashcards() {
     return nextReview <= now;
   };
 
-  // Rekursif olarak bir konuya ve alt konularına ait AKTİF kart sayısını hesapla
-  const getActiveCardsInTopicAndSubtopics = (topicId: number): number => {
-    // Bu konuya doğrudan ait aktif kartların sayısı
-    const directCards = allFlashcards.filter(f => f.topicId === topicId && isCardActive(f)).length;
+  // Helper functions
+  const getActiveCardsCount = (topicId: number) => {
+    if (!flashcards) return 0;
     
-    // Alt konuları bul
-    const childTopics = topics.filter(t => t.parentId === topicId);
+    const topicFlashcards = flashcards.filter(card => card.topicId === topicId);
+    return topicFlashcards.filter(card => isCardActive(card)).length;
+  };
+
+  const getTotalCardsCount = (topicId: number) => {
+    if (!flashcards) return 0;
+    
+    return flashcards.filter(card => card.topicId === topicId).length;
+  };
+
+  const handleEditCard = (flashcard: FlashcardType) => {
+    setSelectedFlashcard(flashcard);
+    setIsFlashcardFormOpen(true);
+  };
+
+  const addHardCard = (card: FlashcardType) => {
+    setHardCardsInSession(prev => {
+      const exists = prev.find(c => c.id === card.id);
+      if (!exists) {
+        return [...prev, card];
+      }
+      return prev;
+    });
+  };
+
+  // Topic navigation functions
+  const getTopicWithCounts = (topicId: number) => {
+    return topics?.find(t => t.id === topicId);
+  };
+
+  const handleStudyTopicClick = (topic: Topic) => {
+    if (doubleClickTimeout) {
+      clearTimeout(doubleClickTimeout);
+      setDoubleClickTimeout(null);
+      
+      handleOpenStudyTopic(topic);
+      setSelectedStudyTopic(topic);
+    } else {
+      setDoubleClickTimeout(setTimeout(() => {
+        handleOpenTopic(topic);
+        setDoubleClickTimeout(null);
+      }, 300));
+    }
+  };
+
+  const handleOpenTopic = (topic: Topic) => {
+    const isTopLevelTopic = topics?.find(t => t.id === topic.id && !t.parentId);
+    
+    if (isTopLevelTopic) {
+      setPracticeParentTopicStack([...practiceParentTopicStack, topic]);
+    }
+  };
+
+  const handleBackToParentTopic = () => {
+    if (practiceParentTopicStack.length > 0) {
+      setPracticeParentTopicStack(practiceParentTopicStack.slice(0, -1));
+    }
+  };
+
+  const handleBackToAllTopics = () => {
+    setPracticeParentTopicStack([]);
+  };
+
+  const getCurrentTopicPath = () => {
+    if (practiceParentTopicStack.length === 0) return "Tüm Konular";
+    
+    return practiceParentTopicStack[practiceParentTopicStack.length - 1].name;
+  };
+
+  const getFilteredTopics = () => {
+    const allTopics = topics || [];
+    
+    if (practiceParentTopicStack.length === 0) {
+      return allTopics.filter(topic => !topic.parentId);
+    } else {
+      const currentParent = practiceParentTopicStack[practiceParentTopicStack.length - 1];
+      return allTopics.filter(topic => topic.parentId === currentParent.id);
+    }
+  };
     
     // Alt konulardaki aktif kartları rekursif olarak say
     const childCards = childTopics.reduce((total, childTopic) => {
@@ -606,22 +682,12 @@ export default function MyFlashcards() {
     setIsAIFlashcardGeneratorOpen(true);
   };
 
-  // Start study for a specific topic
-  const handleStartStudyForTopic = (topic: Topic) => {
-    // Get all cards for this topic and its subtopics - sadece aktif kartları al
+  // Start study handler for topics  
+  const handleStudyStart = (topic: Topic) => {
+    // Get active cards for the topic
     const topicCards = allFlashcards.filter(card => {
-      // Direct cards
       if (card.topicId === topic.id && isCardActive(card)) return true;
-      
-      // Cards from subtopics
-      const isInSubtopic = (topicId: number): boolean => {
-        const childTopics = topics.filter(t => t.parentId === topicId);
-        return childTopics.some(child => 
-          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
-        );
-      };
-      
-      return isInSubtopic(topic.id);
+      return false;
     });
 
     if (topicCards.length === 0) {
@@ -633,12 +699,11 @@ export default function MyFlashcards() {
       return;
     }
 
-    // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
+    // Start study session
     setSessionStartTime(Date.now());
     setTimedRepeatCards({});
     setSessionMode(true);
     
-    // Start review with all cards from this topic
     setReviewCards(topicCards);
     setCurrentCardIndex(0);
     setShowAnswer(false);
@@ -1351,24 +1416,8 @@ export default function MyFlashcards() {
     return flashcards.filter(card => card.topicId === topicId).length;
   };
 
-  const isCardActive = (card: FlashcardType): boolean => {
-    if (card.difficulty === 'new') return true;
-    if (!card.nextReviewDate) return true;
-    
-    const nextReview = new Date(card.nextReviewDate);
-    const now = new Date();
-    
-    return nextReview <= now;
-  };
-
-  const handleStartStudyForTopic = (topic: Topic) => {
-    // Reset all study states
-    setCardStates({});
-    setHardCardsInSession([]);
-    hardCardsRef.current = [];
-    setCardDifficultyHistory({});
-    
-    // Set up study session
+  const startStudyWithTopic = (topic: Topic) => {
+    // Reset all study states and start study session
     setSessionStartTime(new Date());
     setTimedRepeatCards([]);
     setPendingCards([]);
