@@ -1103,23 +1103,30 @@ export default function MyFlashcards() {
         break;
     }
 
-    // shouldRepeat kontrolü - HER KART BAĞIMSIZ
+    // shouldRepeat kontrolü - DOĞRU ALGORİTMA
     const shouldRepeatCard = () => {
-      // Eğer 2 KOLAY aldıysa, artık tekrar etmesin
-      if (updatedState.easyCount >= 2) {
-        console.log(`📝 Card ${cardId} has ${updatedState.easyCount} easy answers - COMPLETED`);
-        return false;
+      // 3 kez medium/hard aldıysa, 2 kolay doğrulama gerekir
+      const totalHardMedium = updatedState.hardCount + updatedState.mediumCount;
+      
+      if (totalHardMedium >= 3) {
+        // 3+ hard/medium var, 2 kolay gerekiyor
+        if (updatedState.easyCount >= 2) {
+          console.log(`📝 Card ${cardId} completed: ${totalHardMedium} hard/medium + ${updatedState.easyCount} easy confirmations`);
+          return false; // Kart tamamlandı
+        } else {
+          console.log(`📝 Card ${cardId} needs ${2 - updatedState.easyCount} more easy confirmations`);
+          return true; // Hala kolay doğrulama gerekiyor
+        }
       }
       
-      // ZOR veya ORTA aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
-      const hasHardOrMedium = updatedState.hardCount > 0 || updatedState.mediumCount > 0;
-      if (hasHardOrMedium) {
-        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - SHOULD REPEAT`);
-        return true;
+      // 3'ten az hard/medium varsa
+      if (updatedState.hardCount > 0 || updatedState.mediumCount > 0) {
+        console.log(`📝 Card ${cardId} has ${totalHardMedium} hard/medium - will repeat`);
+        return true; // Medium/Hard aldığı için tekrar edilmeli
       }
       
-      console.log(`📝 Card ${cardId} - no hard/medium yet - NO REPEAT NEEDED`);
-      return false;
+      console.log(`📝 Card ${cardId} - only easy answers, no repeat needed`);
+      return false; // Sadece kolay aldıysa tekrar gerekmez
     };
 
     // Tekrar kararı - doğru array'i kullan
