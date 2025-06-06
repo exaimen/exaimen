@@ -158,8 +158,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         }, 500);
       } else if (message.type === 'flashcard_reviewed') {
         console.log('Kart review edildi! Topic sayıları ve stats güncelleniyor...', message.payload);
-        const { flashcard } = message.payload;
-        
         // Stats'ları güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         // Topic sayılarını da güncelle - FlashcardForm'daki gibi
@@ -172,20 +170,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         });
         
         console.log('🔄 Topic sayıları direkt refetch ile güncelleniyor...');
-        
-        // BASIT DOM MANIPULATION - Anında güncelleme
-        console.log(`🚀 WEBSOCKET: DOM update başlatılıyor card ${flashcard.id}`);
-        setTimeout(() => {
-          // Tüm topic count elementlerini bul ve 0 yap
-          const allTopicElements = document.querySelectorAll('[id^="topic-count-"]');
-          allTopicElements.forEach(element => {
-            if (element.textContent !== '0') {
-              console.log(`🎯 DOM: ${element.id} değiştirildi ${element.textContent} → 0`);
-              element.textContent = '0';
-            }
-          });
-          console.log(`✅ DOM: Tüm topic sayıları sıfırlandı`);
-        }, 100);
       } 
       
       setLastMessage(message);
