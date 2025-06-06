@@ -38,6 +38,7 @@ export default function FlashcardReviewOld({
   const [isFlipped, setIsFlipped] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
+  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   const { theme } = useTheme();
@@ -62,9 +63,29 @@ export default function FlashcardReviewOld({
       e.preventDefault();
       e.stopPropagation();
     }
-    if (isFlipped) return; // Zaten çevrilmişse tekrar çevirme
+    
+    // Debounce kontrolü - 500ms içinde çoklu tıklama engelle
+    if (debounceTimer) {
+      console.log(`⚠️ Debounce aktif - çoklu tıklama engellendi`);
+      return;
+    }
+    
+    if (isFlipped) {
+      console.log(`⚠️ handleFlip çağrıldı ama kart zaten çevrilmiş - işlem iptal`);
+      return; // Zaten çevrilmişse tekrar çevirme
+    }
+    
     console.log(`🔄 handleFlip çağrıldı - kart çevriliyor...`);
+    console.log(`🔄 Flip öncesi durumu: isFlipped=${isFlipped}, isReviewing=${isReviewing}`);
+    
+    // Debounce timer başlat
+    const timer = setTimeout(() => {
+      setDebounceTimer(null);
+    }, 500);
+    setDebounceTimer(timer);
+    
     setIsFlipped(true);
+    console.log(`✅ setIsFlipped(true) çağrıldı`);
   };
 
   const handleReview = async (difficulty: Difficulty) => {
