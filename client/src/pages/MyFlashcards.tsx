@@ -1157,8 +1157,8 @@ export default function MyFlashcards() {
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
     
-    // Session end check - only for traditional review mode, NOT for random study mode
-    if (sessionMode && isReviewMode && !isRandomStudyActive) {
+    // Session end check COMPLETELY DISABLED - only handleNextRandomCard should end sessions
+    if (false && sessionMode && isReviewMode && !isRandomStudyActive) {
       const remainingCards = reviewCards.length - (currentCardIndex + 1);
       const hardCardsCount = hardCardsInSession.length;
       
