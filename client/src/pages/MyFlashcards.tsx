@@ -1084,13 +1084,15 @@ export default function MyFlashcards() {
       console.log(`🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!`);
     }
     
-    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - TIMER DEVRE DIŞI (ÇAKIŞMA ÖNLEMİ)
+    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
     if (sessionMode && sessionStartTime && difficulty === "hard") {
-      console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: Timer devre dışı - manuel ekleme`);
-      // handleTimedRepeatCard(cardId, delayMinutes); // DEVRE DIŞI - ÇAKIŞMA ÖNLEMİ
+      const delayMinutes = 0.5; // 30 saniye
+      console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 30 saniye sonra tekrar`);
+      handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && sessionStartTime && difficulty === "medium") {
-      console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: Timer devre dışı - manuel ekleme`);
-      // handleTimedRepeatCard(cardId, delayMinutes); // DEVRE DIŞI - ÇAKIŞMA ÖNLEMİ
+      const delayMinutes = 1; // 1 dakika
+      console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 1 dakika sonra tekrar`);
+      handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && difficulty === "easy") {
       console.log(`✅ KOLAY KART ${cardId}: Zaman bazlı sistemden çıkarılıyor`);
     }
