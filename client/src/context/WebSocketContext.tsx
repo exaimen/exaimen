@@ -28,6 +28,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Early return if queryClient is not available
+  if (!queryClient) {
+    console.warn("QueryClient not available in WebSocketProvider");
+    return <>{children}</>;
+  }
+
   // WebSocket mesajını dinleyecek handler
   const handleMessage = useCallback((event: MessageEvent) => {
     try {

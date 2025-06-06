@@ -85,29 +85,8 @@ function Router() {
       <Route path="/auth-test" component={AuthTest} />
       <Route path="/verify-email" component={VerifyEmail} />
       
-      {/* Root path - directly checks auth state and redirects as needed */}
-      <Route path="/">
-        {() => {
-          const { isAuthenticated, isLoading } = useAuth();
-          console.log("Route / mounted with auth state:", { isAuthenticated, isLoading });
-          
-          if (isLoading) {
-            return (
-              <div className="flex items-center justify-center min-h-screen">
-                <Loader2 className="h-8 w-8 animate-spin text-border" />
-              </div>
-            );
-          }
-          
-          if (isAuthenticated) {
-            console.log("/ route ACİL YÖNLENDİRME: /dashboard");
-            window.location.replace("/dashboard");
-            return null;
-          }
-          
-          return <LandingPage />;
-        }}
-      </Route>
+      {/* Root path - use Home component */}
+      <Route path="/" component={Home} />
       
       {/* 404 route */}
       <Route component={NotFound} />
