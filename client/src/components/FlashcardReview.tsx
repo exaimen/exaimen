@@ -47,6 +47,13 @@ export default function FlashcardReview({
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   const { theme } = useTheme();
+
+  // Kart değiştiğinde state'leri sıfırla
+  useEffect(() => {
+    setIsFlipped(false);
+    setIsReviewing(false);
+    console.log("FlashcardReview: Yeni kart yüklendi, state sıfırlandı, ID:", flashcard.id);
+  }, [flashcard.id]);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: Flashcard): boolean => {

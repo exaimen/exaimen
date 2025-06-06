@@ -41,12 +41,12 @@ export default function FlashcardReview({
   const [answerFontSize, setAnswerFontSize] = useState(13); // Varsayılan font boyutu
   const [showAnswerButton, setShowAnswerButton] = useState(true);
 
-  // Kart değiştiğinde state'leri sıfırla
+  // Kart değiştiğinde state'leri hemen sıfırla
   useEffect(() => {
+    console.log("YENİ KART YÜKLENDİ - state'ler sıfırlanıyor, kart ID:", flashcard.id);
     setIsFlipped(false);
     setShowAnswerButton(true);
     setIsReviewing(false);
-    console.log("YENİ KART YÜKLENDİ - state'ler sıfırlandı, kart ID:", flashcard.id);
   }, [flashcard.id]);
   const cardRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
