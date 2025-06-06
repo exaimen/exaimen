@@ -52,13 +52,31 @@ if (!root) {
 
 console.log("Starting React app...");
 
-createRoot(root).render(
-  <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <App />
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
-  </ErrorBoundary>
-);
+try {
+  createRoot(root).render(
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <App />
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
+  console.log("React app rendered successfully");
+} catch (error) {
+  console.error("Failed to render React app:", error);
+  
+  // Fallback rendering if React fails completely
+  root.innerHTML = `
+    <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: system-ui;">
+      <div style="text-align: center;">
+        <h1 style="color: #ef4444; margin-bottom: 16px;">Uygulama Yükleme Hatası</h1>
+        <p style="margin-bottom: 16px;">React uygulaması başlatılamadı: ${error}</p>
+        <button onclick="window.location.reload()" style="background: #3b82f6; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">
+          Sayfayı Yenile
+        </button>
+      </div>
+    </div>
+  `;
+}
