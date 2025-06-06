@@ -52,6 +52,15 @@ if (!root) {
 
 console.log("Starting full React app...");
 
+// Add console log to track app state
+window.addEventListener('load', () => {
+  console.log("🎯 Page fully loaded, React should be rendered");
+});
+
+window.addEventListener('error', (e) => {
+  console.error("🚨 Global JS Error:", e.error);
+});
+
 createRoot(root).render(
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
@@ -62,3 +71,5 @@ createRoot(root).render(
     </QueryClientProvider>
   </ErrorBoundary>
 );
+
+console.log("✅ React render call completed");
