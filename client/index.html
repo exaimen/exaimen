@@ -9,6 +9,38 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Vite HMR WebSocket hatalarını yakalayıp sessizce atla
+      window.addEventListener('unhandledrejection', function(event) {
+        if (event.reason && event.reason.message && 
+            (event.reason.message.includes('WebSocket') || 
+             event.reason.message.includes('localhost:undefined'))) {
+          event.preventDefault();
+          console.log('HMR WebSocket hatası yakalandı ve atlandı');
+        }
+      });
+      
+      // WebSocket constructor hatalarını da yakala
+      const originalWebSocket = window.WebSocket;
+      window.WebSocket = function(url, protocols) {
+        try {
+          return new originalWebSocket(url, protocols);
+        } catch (error) {
+          if (error.message.includes('localhost:undefined')) {
+            console.log('HMR WebSocket URL hatası yakalandı ve atlandı');
+            // Mock WebSocket döndür
+            return {
+              close: () => {},
+              send: () => {},
+              addEventListener: () => {},
+              removeEventListener: () => {},
+              readyState: 3 // CLOSED
+            };
+          }
+          throw error;
+        }
+      };
+    </script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
     <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
