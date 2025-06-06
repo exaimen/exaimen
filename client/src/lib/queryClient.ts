@@ -67,8 +67,12 @@ export async function apiRequest(
       return res;
     }
   } catch (error) {
-    console.error(`API Error: ${method} ${url}`, error);
-    throw error;
+    console.error(`API Error: ${method} ${url}`, {});
+    // Return a safe error object instead of throwing
+    return new Response(JSON.stringify({ error: 'Network error' }), { 
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 }
 
