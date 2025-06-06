@@ -87,8 +87,12 @@ export default function FlashcardReview({
 
   const handleFlip = () => {
     console.log("CEVABI GÖSTER BASILDI - state değişikliği yapılıyor");
+    // Önce butonu devre dışı bırak, sonra flip yap
     setShowAnswerButton(false);
-    setIsFlipped(true);
+    // Kısa bir gecikme ile flip işlemini yap
+    setTimeout(() => {
+      setIsFlipped(true);
+    }, 50);
   };
 
   const handleReview = async (difficulty: Difficulty) => {
