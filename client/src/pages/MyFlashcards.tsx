@@ -1417,56 +1417,46 @@ export default function MyFlashcards() {
     setSelectedStudyTopic(topic);
     setIsCustomStudyOpen(true);
   };
-              
-              // IMMEDIATE Direct DOM manipulation
-              console.log(`🔧 Attempting direct DOM updates for ${Object.keys(counts).length} topics`);
-              Object.keys(counts).forEach(topicIdStr => {
-                const topicId = parseInt(topicIdStr);
-                const element = document.getElementById(`topic-count-${topicId}`);
-                if (element) {
-                  const oldValue = element.textContent;
-                  element.textContent = counts[topicId].due.toString();
-                  console.log(`🎯 Direct DOM update: topic ${topicId} changed from ${oldValue} to ${counts[topicId].due}`);
-                } else {
-                  console.log(`❌ Element topic-count-${topicId} not found in DOM`);
-                }
-              });
-              
-              // Force complete UI reconstruction
-              setTimeout(() => {
-                setForceRenderKey(prev => prev + 1);
-                setRefreshTrigger(prev => prev + 1);
-                console.log(`✅ FORCE complete UI reconstruction`);
-              }, 20);
-              
-              console.log(`✅ IMMEDIATE update complete`);
-            }
-          }, 10);
-        }
+
+
+  // WebSocket message handler for immediate DOM updates
+  useEffect(() => {
+    if (lastMessage) {
+      console.log('📡 WebSocket mesaj alındı:', lastMessage.type, lastMessage);
+      
+      // Handle flashcard updates directly from WebSocket
+      if (lastMessage.type === 'flashcard_updated') {
+        console.log('🎯 FLASHCARD UPDATED via WebSocket:', lastMessage);
         
-        // If this is a session mode easy rating, check if card should be removed
-        if (flashcard.difficulty === 'easy') {
-          const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
-          const easyCount = flashcard.easyCount || 0;
+        const updatedFlashcard = lastMessage.payload;
+        
+        if (updatedFlashcard && updatedFlashcard.id) {
+          // IMMEDIATE DOM Manipulation for instant UI feedback
+          const topicId = updatedFlashcard.topicId;
+          const topicElement = document.getElementById(`topic-count-${topicId}`);
           
-          console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
-          
-          if (hardMediumCount >= 1 && easyCount >= 2) {
-            // Card has hard/medium ratings and now has 2+ easy ratings - remove from session
-            setHardCardsInSession(prev => {
-              const newList = prev.filter(c => c.id !== flashcard.id);
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
-            });
-            setCardTimers(prev => {
-              const newTimers = {...prev};
-              delete newTimers[flashcard.id];
-              return newTimers;
-            });
-            console.log(`✅ Card ${flashcard.id} removed from session after 2 easy ratings (server data)`);
+          if (topicElement) {
+            // Get current count and calculate new count
+            const currentCount = parseInt(topicElement.textContent || '0');
+            
+            // Check if card is now inactive (not due today)
+            const now = new Date();
+            const isCardActive = updatedFlashcard.difficulty === 'new' || 
+              (updatedFlashcard.nextReviewDate && new Date(updatedFlashcard.nextReviewDate) <= now);
+            
+            if (!isCardActive && currentCount > 0) {
+              // Card became inactive, decrease count
+              const newCount = Math.max(0, currentCount - 1);
+              topicElement.textContent = newCount.toString();
+              console.log(`🎯 DIRECT DOM UPDATE: Topic ${topicId} count changed from ${currentCount} to ${newCount}`);
+            }
           }
+          
+          // Also refresh the data properly
+          setTimeout(() => {
+            refetchTopicsWithCounts();
+            setForceRenderKey(prev => prev + 1);
+          }, 100);
         }
       }
       
@@ -1474,39 +1464,15 @@ export default function MyFlashcards() {
       if (lastMessage.type === 'flashcard_created' || 
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         
-        const cardId = lastMessage.payload?.id;
-        console.log('🎯 WebSocket flashcard mesajı yakalandı:', cardId, lastMessage.type);
-        
-        // Prevent duplicate processing for same card
-        if (cardId && lastProcessedCard === cardId) {
-          console.log('⏭️ Bu kart zaten işlendi, atlıyor...', cardId);
-          return;
-        }
-        
         console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
         
-        // Mark this card as processed
-        if (cardId) {
-          setLastProcessedCard(cardId);
-        }
-        
-        // Hızlı güncelleme: Sadece topic counts'u invalidate et
-        console.log('🔄 Hızlı güncelleme başlatılıyor...');
-        
         setTimeout(() => {
-          console.log('✅ Topic sayıları köklü güncelleniyor');
-          // Cache'i tamamen temizle ve fresh data çek
-          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.clear();
-          // Component'i zorla yeniden render et
+          refetchTopicsWithCounts();
           setForceRenderKey(prev => prev + 1);
         }, 200);
       }
-      
-      // Debug: Log all received WebSocket messages
-      console.log('📡 WebSocket mesaj alındı:', lastMessage.type, lastMessage);
     }
-  }, [lastMessage, queryClient, refreshTopics]);
+  }, [lastMessage, refetchTopicsWithCounts, setForceRenderKey]);
 
   // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
