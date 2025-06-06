@@ -291,7 +291,7 @@ export default function MyFlashcards() {
     return false;
   };
 
-  // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ
+  // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
     console.log(`⏰ Kart ${cardId} için ${delayMinutes * 60} saniyelik bekleme başlatıldı`);
     
@@ -308,17 +308,22 @@ export default function MyFlashcards() {
       return;
     }
     
+    // SADECE KARTLAR ARASINDA GEÇİŞ SIRASINDA ÇALIŞTIR - FLİP BUTTON ÇAKIŞMASINI ÖNLE
     const timeoutId = setTimeout(() => {
-      console.log(`⚡ 10 SANİYE GEÇTİ: Kart ${cardId} bekleme listesine eklendi - henüz sıraya eklenmedi`);
+      console.log(`⚡ TIMER TETİKLENDİ: Kart ${cardId} bekleme listesine eklendi - henüz sıraya eklenmedi`);
       
-      // Kartı bekleme listesine ekle - henüz sıraya ekleme
-      setPendingCards(prev => {
-        if (prev.find(c => c.id === cardId)) {
-          return prev; // Zaten bekleme listesinde
-        }
-        console.log(`🔄 Kart ${cardId} bekleme listesine eklendi`);
-        return [...prev, card];
-      });
+      // SADECE AKTİF OTURUM VARSA VE KART GÖRÜNMÜYORSA EKLE
+      if (sessionMode && (isReviewMode || isRandomStudyActive)) {
+        setPendingCards(prev => {
+          if (prev.find(c => c.id === cardId)) {
+            return prev; // Zaten bekleme listesinde
+          }
+          console.log(`🔄 Kart ${cardId} bekleme listesine eklendi`);
+          return [...prev, card];
+        });
+      } else {
+        console.log(`⚠️ Oturum aktif değil, kart ${cardId} eklenmedi`);
+      }
       
       // Timer'ı temizle
       setTimedRepeatCards(prev => {

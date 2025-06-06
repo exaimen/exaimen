@@ -57,7 +57,13 @@ export default function FlashcardReviewOld({
     retryDelay: 1000, // Hatalar arasında 1 saniye bekle
   });
 
-  const handleFlip = () => {
+  const handleFlip = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (isFlipped) return; // Zaten çevrilmişse tekrar çevirme
+    console.log(`🔄 handleFlip çağrıldı - kart çevriliyor...`);
     setIsFlipped(true);
   };
 
@@ -308,8 +314,9 @@ export default function FlashcardReviewOld({
               <div className="w-full flex justify-center py-6 bg-gradient-to-t from-black to-transparent">
                 <Button 
                   onClick={handleFlip}
+                  disabled={isFlipped}
                   variant="outline" 
-                  className="w-full max-w-md mx-4 bg-gray-700 hover:bg-gray-600 py-4 text-xl shadow-lg"
+                  className="w-full max-w-md mx-4 bg-gray-700 hover:bg-gray-600 py-4 text-xl shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cevabı Göster
                 </Button>
