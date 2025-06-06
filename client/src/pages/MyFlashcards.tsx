@@ -431,53 +431,15 @@ export default function MyFlashcards() {
     console.log(`🔄 Component refresh triggered by localTopicCounts change`);
   }, [localTopicCounts]);
   
-  // 🧠 Aktif/Pasif Kart Belirleme Algoritması
+  // Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {
-    // Eğer hiç çalışılmamışsa aktif
-    if (!card.lastReviewed) return true;
+    if (card.difficulty === 'new') return true;
+    if (!card.nextReviewDate) return true;
     
-    // Eğer nextReviewDate varsa, o tarihi kontrol et
-    if (card.nextReviewDate) {
-      const now = new Date();
-      const nextReview = new Date(card.nextReviewDate);
-      // Eğer next review tarihi henüz gelmemişse pasif
-      return now >= nextReview;
-    }
-    
-    // Fallback: Eski algoritma (nextReviewDate yoksa)
-    const totalEasy = card.easyCount || 0;
-    const totalMedium = card.mediumCount || 0;
-    const totalHard = card.hardCount || 0;
-    
-    let inactiveDays = 0;
-
-    if (totalHard >= 3) {
-      inactiveDays = 1;
-    }
-    else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
-      inactiveDays = 4;
-    }
-    else if (
-      (totalMedium >= 2 && totalHard >= 1) ||
-      (totalHard >= 2 && totalMedium >= 1)
-    ) {
-      inactiveDays = 2;
-    }
-    else if (totalMedium >= 3) {
-      inactiveDays = 2;
-    }
-    else if (
-      (totalMedium === 1 && totalHard === 1) ||
-      (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
-    ) {
-      inactiveDays = 2;
-    }
-    
+    const nextReview = new Date(card.nextReviewDate);
     const now = new Date();
-    const lastReviewedDate = new Date(card.lastReviewed);
-    const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
-
-    return diffInDays >= inactiveDays;
+    
+    return nextReview <= now;
   };
 
   // Rekursif olarak bir konuya ve alt konularına ait AKTİF kart sayısını hesapla
@@ -939,59 +901,16 @@ export default function MyFlashcards() {
           // Force immediate component re-render with state change
           console.log(`🚀 Starting immediate calculation for card ${flashcard.id}`);
           
-          // IMMEDIATE DOM CALCULATION WITHOUT TIMEOUT
-          console.log(`🔄 IMMEDIATE: Direct calculation for card ${flashcard.id} review (no timeout)`);
-          
-          // Get fresh flashcard data from cache immediately
-          const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
-          if (freshFlashcards && topicsWithCounts.length > 0) {
-            const now = new Date();
-            const counts: {[key: number]: {total: number, due: number}} = {};
-            
-            // Initialize all topics
-            topicsWithCounts.forEach((topic: any) => {
-              counts[topic.id] = { total: 0, due: 0 };
-            });
-            
-            // Count cards per topic using fresh data
-            freshFlashcards.forEach((card: any) => {
-              if (counts[card.topicId] !== undefined) {
-                counts[card.topicId].total++;
-                
-                // Check if card is active (due today)
-                const isActive = card.difficulty === 'new' || 
-                  (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
-                
-                if (isActive) {
-                  counts[card.topicId].due++;
-                }
-              }
-            });
-            
-            console.log(`📊 IMMEDIATE (no timeout): Fresh counts calculated:`, counts);
-            
-            // IMMEDIATE Direct DOM manipulation without setTimeout
-            console.log(`🔧 IMMEDIATE DOM: Direct update başlıyor for ${Object.keys(counts).length} topics`);
-            Object.keys(counts).forEach(topicIdStr => {
-              const topicId = parseInt(topicIdStr);
-              const element = document.getElementById(`topic-count-${topicId}`);
-              if (element) {
-                const oldValue = element.textContent;
-                element.textContent = counts[topicId].due.toString();
-                console.log(`🎯 IMMEDIATE DOM: topic ${topicId} değişti ${oldValue} → ${counts[topicId].due}`);
-              } else {
-                console.log(`❌ IMMEDIATE: Element topic-count-${topicId} DOM'da bulunamadı`);
-              }
-            });
-            
-            // Force state updates
-            dispatchTopicCounts({type: 'UPDATE', payload: counts});
-            setForceRenderKey(prev => prev + 1);
-            setRefreshTrigger(prev => prev + 1);
-            
-            console.log(`✅ IMMEDIATE: DOM update tamamlandı (timeout yok)`);
+          // Direct DOM manipulation for reviewed card's topic
+          console.log(`🎯 DIRECT DOM: Immediately updating topic ${flashcard.topicId} count`);
+          const topicElement = document.getElementById(`topic-count-${flashcard.topicId}`);
+          if (topicElement) {
+            const currentCount = parseInt(topicElement.textContent || '0');
+            const newCount = Math.max(0, currentCount - 1); // Decrease by 1 after review
+            topicElement.textContent = newCount.toString();
+            console.log(`✅ DIRECT DOM UPDATE: Topic ${flashcard.topicId} changed from ${currentCount} to ${newCount}`);
           } else {
-            console.log(`⚠️ IMMEDIATE: Veriler henüz hazır değil - flashcards: ${!!freshFlashcards}, topics: ${!!topicsWithCounts}`);
+            console.log(`❌ DIRECT DOM: Element topic-count-${flashcard.topicId} not found`);
           }
         }
       }
