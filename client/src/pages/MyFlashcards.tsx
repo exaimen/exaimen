@@ -1157,49 +1157,7 @@ export default function MyFlashcards() {
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
     
-    // Session end check COMPLETELY DISABLED - only handleNextRandomCard should end sessions
-    if (false && sessionMode && isReviewMode && !isRandomStudyActive) {
-      const remainingCards = reviewCards.length - (currentCardIndex + 1);
-      const hardCardsCount = hardCardsInSession.length;
-      
-      console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
-      
-      // If this is the last card and no hard cards remain, end session
-      if (remainingCards <= 0 && hardCardsCount <= 0) {
-        console.log(`✅ Session completed - no more cards to review`);
-        setIsReviewMode(false);
-        setSessionMode(false);
-        setSessionStartTime(null);
-        setTimedRepeatCards({});
-        setPendingCards([]);
-        
-        // Automatically refresh topic counts when session completes - IMMEDIATE
-        console.log("🔄 Session completed - refreshing topic counts and flashcard data");
-        refetchTopicsWithCounts();
-        
-        // Also refresh flashcard data to update active card calculations
-        queryClient.invalidateQueries({ 
-          queryKey: [`/api/flashcards`],
-          exact: false 
-        });
-        
-        // Force immediate refresh for better UX and then reload page
-        setTimeout(() => {
-          console.log("🔄 Session completed - forcing immediate refresh");
-          refetchTopicsWithCounts();
-          queryClient.invalidateQueries({ 
-            queryKey: [`/api/flashcards`],
-            exact: false 
-          });
-          
-          // Auto refresh page after study completion
-          setTimeout(() => {
-            console.log("🔄 Auto-refreshing page after session completion");
-            window.location.reload();
-          }, 120);
-        }, 100);
-      }
-    }
+    // SESSION CONTROL COMPLETELY REMOVED - NO AUTOMATIC SESSION ENDING
     
     // NORMAL MODE: Also refresh topic counts after each card review
     if (!sessionMode && !isReviewMode && !isRandomStudyActive) {
@@ -1388,28 +1346,9 @@ export default function MyFlashcards() {
       setCurrentRandomIndex(currentRandomIndex + 1);
       console.log(`➡️ Next card: ${currentRandomIndex + 1}`);
     } else {
-      console.log(`✅ Tüm kartlar tamamlandı! Oturum sonu.`);
-      setIsRandomStudyActive(false);
-      setSessionMode(false);
-      setSessionStartTime(null);
-      setTimedRepeatCards({});
-      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
-      
-      // Automatically refresh topic counts when session completes - IMMEDIATE
-      console.log("🔄 Random study session completed - refreshing topic counts");
-      refetchTopicsWithCounts();
-      
-      // Force immediate refresh for better UX and then reload page
-      setTimeout(() => {
-        console.log("🔄 Random study session completed - forcing immediate refresh");
-        refetchTopicsWithCounts();
-        
-        // Auto refresh page after study completion
-        setTimeout(() => {
-          console.log("🔄 Auto-refreshing page after study completion");
-          window.location.reload();
-        }, 120);
-      }, 100);
+      // NO AUTOMATIC SESSION ENDING - just continue to next card in queue
+      setCurrentRandomIndex(currentRandomIndex + 1);
+      console.log(`➡️ Continuing study session - no automatic ending`);
     }
   };
 
