@@ -85,14 +85,24 @@ export default function FlashcardReview({
     }
   };
 
-  const handleFlip = () => {
-    console.log("CEVABI GÖSTER BASILDI - state değişikliği yapılıyor");
-    // Önce butonu devre dışı bırak, sonra flip yap
+  const handleFlip = (e?: React.MouseEvent) => {
+    // Event propagation'ı durdur
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
+    console.log("CEVABI GÖSTER BASILDI - tek seferlik tıklama");
+    
+    // Eğer zaten flip edilmişse işlem yapma
+    if (isFlipped || !showAnswerButton) {
+      console.log("ZATEN FLİP EDİLMİŞ - işlem iptal");
+      return;
+    }
+    
+    // State'leri güncelle
     setShowAnswerButton(false);
-    // Kısa bir gecikme ile flip işlemini yap
-    setTimeout(() => {
-      setIsFlipped(true);
-    }, 50);
+    setIsFlipped(true);
   };
 
   const handleReview = async (difficulty: Difficulty) => {
@@ -341,9 +351,12 @@ export default function FlashcardReview({
               <div className="pt-6 w-full max-w-lg">
                 {showAnswerButton && !isFlipped && (
                   <Button 
-                    onClick={handleFlip}
+                    onClick={(e) => handleFlip(e)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onTouchStart={(e) => e.preventDefault()}
                     variant="outline" 
                     className="w-full bg-gray-700 hover:bg-gray-600"
+                    disabled={isFlipped || !showAnswerButton}
                   >
                     Cevabı Göster
                   </Button>
