@@ -359,54 +359,72 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(topics).where(eq(topics.userId, userId));
   }
 
-  // Bugün çalışılacak kartları konu bazında say - OPTIMIZE EDİLDİ
+  // Bugün çalışılacak kartları konu bazında say
   async getTopicsWithTodayCards(userId: number): Promise<(Topic & { todayCardCount: number; totalCardCount: number })[]> {
     const topics = await this.getTopicsByUser(userId);
     const today = new Date();
     
-    // TÜM kartları tek sorguda al
-    const allUserCards = await this.getFlashcards(userId);
-    
-    // Her konu için sayaçları hesapla
-    const topicsWithCounts = topics.map((topic) => {
-      // Bu konuya ait kartları filtrele (alt konular dahil değil - basit optimizasyon)
-      const topicCards = allUserCards.filter(card => card.topicId === topic.id);
-      
-      // Bugün çalışılacak kartları filtrele - nextReviewDate bazlı algoritma
-      const todayCards = topicCards.filter(card => {
-        // Eğer hiç çalışılmamışsa aktif
-        if (!card.lastReviewed) return true;
+    const topicsWithCounts = await Promise.all(
+      topics.map(async (topic) => {
+        // Bu konudaki TÜM kartları al (alt konular dahil)
+        const allTopicCards = await this.getFlashcardsByTopic(topic.id, true);
         
-        // Eğer nextReviewDate varsa, o tarihi kontrol et
-        if (card.nextReviewDate) {
-          const now = new Date();
-          const nextReview = new Date(card.nextReviewDate);
-          return now >= nextReview;
-        }
-        
-        // Fallback: Basit algoritma (nextReviewDate yoksa)
-        const totalHard = card.hardCount || 0;
-        const totalMedium = card.mediumCount || 0;
-        const totalEasy = card.easyCount || 0;
-        
-        // Sadece basit koşullar
-        if (totalHard >= 3) return true;
-        if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
+        // Bugün çalışılacak kartları filtrele - nextReviewDate bazlı algoritma
+        const todayCards = allTopicCards.filter(card => {
+          // Eğer hiç çalışılmamışsa aktif
+          if (!card.lastReviewed) return true;
+          
+          // Eğer nextReviewDate varsa, o tarihi kontrol et
+          if (card.nextReviewDate) {
+            const now = new Date();
+            const nextReview = new Date(card.nextReviewDate);
+            // Eğer next review tarihi henüz gelmemişse pasif
+            return now >= nextReview;
+          }
+          
+          // Fallback: Eski algoritma (nextReviewDate yoksa)
+          const totalHard = card.hardCount || 0;
+          const totalMedium = card.mediumCount || 0;
+          const totalEasy = card.easyCount || 0;
+          
+          let inactiveDays = 0;
+
+          if (totalHard >= 3) {
+            inactiveDays = 1;
+          }
+          else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
+            inactiveDays = 4;
+          }
+          else if (
+            (totalMedium >= 2 && totalHard >= 1) ||
+            (totalHard >= 2 && totalMedium >= 1)
+          ) {
+            inactiveDays = 2;
+          }
+          else if (totalMedium >= 3) {
+            inactiveDays = 2;
+          }
+          else if (
+            (totalMedium === 1 && totalHard === 1) ||
+            (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
+          ) {
+            inactiveDays = 2;
+          }
+          
           const now = new Date();
           const lastReviewedDate = new Date(card.lastReviewed);
           const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
-          return diffInDays >= 4;
-        }
+
+          return diffInDays >= inactiveDays;
+        });
         
-        return false; // Diğer durumlar için false döndür
-      });
-      
-      return {
-        ...topic,
-        todayCardCount: todayCards.length,
-        totalCardCount: topicCards.length
-      };
-    });
+        return {
+          ...topic,
+          todayCardCount: todayCards.length,
+          totalCardCount: allTopicCards.length
+        };
+      })
+    );
     
     return topicsWithCounts;
   }

@@ -3,108 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; object-src 'none'; base-uri 'self';">
     <title>StudyShare - Learn, Create, Share</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   </head>
   <body>
     <div id="root"></div>
-    <script>
-      // Vite HMR tamamen devre dışı - radikal çözüm
-      (function() {
-        // Tüm Vite HMR işlevlerini engelle
-        window.__vite_is_modern_browser = false;
-        window.__vite_plugin_react_preamble_installed__ = true;
-        window.process = { env: { NODE_ENV: 'production' } };
-        
-        // Vite client'ı tamamen engelle
-        try {
-          Object.defineProperty(window, '__vite_plugin_react_preamble_installed__', {
-            value: true,
-            writable: false,
-            configurable: false
-          });
-        } catch (e) {
-          // Property zaten varsa sessizce atla
-          window.__vite_plugin_react_preamble_installed__ = true;
-        }
-        
-        // HMR update fonksiyonlarını engelle
-        window.import = undefined;
-        
-        // Console'u patch et - [vite] mesajlarını engelle
-        const originalLog = console.log;
-        const originalDebug = console.debug;
-        console.log = function(...args) {
-          const message = args.join(' ');
-          if (message.includes('[vite]')) return;
-          originalLog.apply(console, args);
-        };
-        console.debug = function(...args) {
-          const message = args.join(' ');
-          if (message.includes('[vite]')) return;
-          originalDebug.apply(console, args);
-        };
-        
-        // HMR client kodunu tamamen engelle
-        const originalFetch = window.fetch;
-        window.fetch = function(url, options) {
-          if (typeof url === 'string' && (url.includes('@vite') || url.includes('__vite') || url.includes('/@fs/'))) {
-            return Promise.reject(new Error('HMR disabled'));
-          }
-          return originalFetch.call(this, url, options);
-        };
-        
-        // Import statements'i override et
-        const originalImport = window.__vitePreload || window.import;
-        if (originalImport) {
-          window.__vitePreload = () => Promise.resolve({});
-        }
-        
-        // WebSocket constructor override
-        const OriginalWebSocket = window.WebSocket;
-        window.WebSocket = function(url, protocols) {
-          if (url && (url.includes('localhost') || url.includes('replit') || url.includes('token='))) {
-            console.log('HMR WebSocket blocked:', url);
-            return {
-              close: () => {},
-              send: () => {},
-              addEventListener: () => {},
-              removeEventListener: () => {},
-              dispatchEvent: () => {},
-              readyState: 3,
-              CONNECTING: 0,
-              OPEN: 1,
-              CLOSING: 2,
-              CLOSED: 3,
-              url: url,
-              protocol: '',
-              extensions: '',
-              bufferedAmount: 0,
-              binaryType: 'blob',
-              onopen: null,
-              onclose: null,
-              onmessage: null,
-              onerror: null
-            };
-          }
-          return new OriginalWebSocket(url, protocols);
-        };
-        
-        // Error handling
-        window.addEventListener('unhandledrejection', function(event) {
-          if (event.reason && event.reason.message && 
-              (event.reason.message.includes('WebSocket') || 
-               event.reason.message.includes('HMR') ||
-               event.reason.message.includes('localhost:undefined'))) {
-            event.preventDefault();
-            event.stopPropagation();
-            return false;
-          }
-        });
-      })();
-    </script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
     <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>

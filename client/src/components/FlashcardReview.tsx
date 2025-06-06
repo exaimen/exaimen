@@ -47,13 +47,6 @@ export default function FlashcardReview({
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   const { theme } = useTheme();
-
-  // Kart değiştiğinde state'leri sıfırla
-  useEffect(() => {
-    setIsFlipped(false);
-    setIsReviewing(false);
-    console.log("FlashcardReview: Yeni kart yüklendi, state sıfırlandı, ID:", flashcard.id);
-  }, [flashcard.id]);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: Flashcard): boolean => {
@@ -167,11 +160,21 @@ export default function FlashcardReview({
       }
     }
     
-    // API isteğini arka planda gönder - SADECE random mode değilse (hızlı geçiş için önce başlat)
+    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
+    if (onDifficultySelect && !randomMode) {
+      onDifficultySelect(flashcard.id, difficulty);
+    }
+    
+    setIsFlipped(false);
+    // Don't immediately call onNextCard() - let algorithm handle it
+    setTimeout(() => {
+      onNextCard();
+    }, 100);
+    
+    // API isteğini arka planda gönder - SADECE random mode değilse
     console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
     if (!randomMode) {
       console.log("📤 Normal mod - API çağrısı yapılıyor");
-      // API çağrısını arka planda başlat, beklemeden devam et
       apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
         difficulty,
         sessionMode 
@@ -196,15 +199,9 @@ export default function FlashcardReview({
         console.error("Review error:", error);
         // Hata durumunda bile kullanıcıyı engellemiyoruz
       });
+    } else {
+      console.log("🎲 RANDOM MOD: Kart çalışıldı ama veritabanına kaydedilmedi");
     }
-
-    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
-    if (onDifficultySelect && !randomMode) {
-      onDifficultySelect(flashcard.id, difficulty);
-    }
-    
-    // HEMEN sonraki karta geç - API beklemeden
-    onNextCard();
   };
 
   // Markdown içeriğindeki bağlantıları düzenle

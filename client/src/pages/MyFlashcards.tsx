@@ -358,27 +358,16 @@ export default function MyFlashcards() {
   // Debug için API parametrelerini göster
   console.log("API isteği parametreleri:", requestParams);
   
-  // PARALEL API ÇAĞRILARI - hızlı yükleme için
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
     enabled: !!currentUser,
-    staleTime: 5000, // 5 saniye cache
-    refetchOnWindowFocus: false,
+    // Use normal fetch behavior, no polling
+    refetchOnWindowFocus: true,
     refetchOnMount: true,
-    refetchOnReconnect: false
+    refetchOnReconnect: true
   });
   
-  // Tüm kartları al (kart sayısı hesabı için) - PARALEL
-  const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
-    enabled: !!currentUser,
-    staleTime: 5000, // 5 saniye cache  
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    refetchOnReconnect: false
-  });
-
-  // Fetch difficulty statistics - devre dışı
+  // Fetch difficulty statistics - disabled to prevent constant API calls
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
     enabled: false, // Sadece modal açıldığında yüklenecek
@@ -386,7 +375,15 @@ export default function MyFlashcards() {
     refetchOnMount: false
   });
 
-  // Topics with counts query - PARALEL ve OPTIMIZE
+  // Tüm kartları al (kart sayısı hesabı için)
+  const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
+    enabled: !!currentUser,
+    staleTime: 10000, // 10 saniye cache
+    refetchOnWindowFocus: false
+  });
+
+  // Topics with counts query
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
     queryKey: ['/api/topics-with-counts', { userId: currentUser?.id }],
     queryFn: async () => {
@@ -401,10 +398,8 @@ export default function MyFlashcards() {
       return response.json();
     },
     enabled: !!currentUser?.id,
-    staleTime: 5000, // 5 saniye cache
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    refetchOnReconnect: false
+    staleTime: 10000, // 10 saniye cache
+    refetchOnWindowFocus: false
   });
 
   // Update local topic counts when query data changes
@@ -1199,10 +1194,10 @@ export default function MyFlashcards() {
             exact: false 
           });
           
-          // Force data refresh without page reload
+          // Auto refresh page after study completion
           setTimeout(() => {
-            console.log("🔄 Refreshing data after session completion");
-            refetchTopicsWithCounts();
+            console.log("🔄 Auto-refreshing page after session completion");
+            window.location.reload();
           }, 120);
         }, 100);
       }
@@ -1406,10 +1401,16 @@ export default function MyFlashcards() {
       console.log("🔄 Random study session completed - refreshing topic counts");
       refetchTopicsWithCounts();
       
-      // Force immediate refresh for better UX
+      // Force immediate refresh for better UX and then reload page
       setTimeout(() => {
         console.log("🔄 Random study session completed - forcing immediate refresh");
         refetchTopicsWithCounts();
+        
+        // Auto refresh page after study completion
+        setTimeout(() => {
+          console.log("🔄 Auto-refreshing page after study completion");
+          window.location.reload();
+        }, 120);
       }, 100);
     }
   };
@@ -1584,11 +1585,8 @@ export default function MyFlashcards() {
     setIsCustomStudyOpen(true);
   };
   
-  // Debug: Add console log to verify component is rendering
-  console.log("MyFlashcards component rendering with topics:", topics.length, "flashcards:", allFlashcards.length);
-  
   return (
-    <div key={forceRenderKey} className="animate-fadeIn" style={{minHeight: '100vh', backgroundColor: 'white'}}>
+    <div key={forceRenderKey} className="animate-fadeIn">
       <Tabs defaultValue="notes" onValueChange={(value) => {
           setStudyMode(value as "notes" | "practice");
           
