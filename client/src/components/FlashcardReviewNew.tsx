@@ -39,6 +39,15 @@ export default function FlashcardReview({
   const [isReviewing, setIsReviewing] = useState(false);
   const [contentScale, setContentScale] = useState(1);
   const [answerFontSize, setAnswerFontSize] = useState(13); // Varsayılan font boyutu
+  const [showAnswerButton, setShowAnswerButton] = useState(true);
+
+  // Kart değiştiğinde state'leri sıfırla
+  useEffect(() => {
+    setIsFlipped(false);
+    setShowAnswerButton(true);
+    setIsReviewing(false);
+    console.log("YENİ KART YÜKLENDİ - state'ler sıfırlandı, kart ID:", flashcard.id);
+  }, [flashcard.id]);
   const cardRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
@@ -76,7 +85,23 @@ export default function FlashcardReview({
     }
   };
 
-  const handleFlip = () => {
+  const handleFlip = (e?: React.MouseEvent) => {
+    // Event propagation'ı durdur
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
+    console.log("CEVABI GÖSTER BASILDI - tek seferlik tıklama");
+    
+    // Eğer zaten flip edilmişse işlem yapma
+    if (isFlipped || !showAnswerButton) {
+      console.log("ZATEN FLİP EDİLMİŞ - işlem iptal");
+      return;
+    }
+    
+    // State'leri güncelle
+    setShowAnswerButton(false);
     setIsFlipped(true);
   };
 
@@ -152,8 +177,9 @@ export default function FlashcardReview({
         description: message,
       });
       
-      // Sonraki karta geç
+      // Sonraki karta geç - state'leri sıfırla
       setIsFlipped(false);
+      setShowAnswerButton(true);
       setTimeout(() => {
         setIsReviewing(false);
         onNextCard();
@@ -321,15 +347,20 @@ export default function FlashcardReview({
                 )}
               </div>
               
-              {/* Cevabı göster düğmesi */}
+              {/* Cevabı göster düğmesi - kararlı görünüm */}
               <div className="pt-6 w-full max-w-lg">
-                <Button 
-                  onClick={handleFlip}
-                  variant="outline" 
-                  className="w-full bg-gray-700 hover:bg-gray-600"
-                >
-                  Cevabı Göster
-                </Button>
+                {showAnswerButton && !isFlipped && (
+                  <Button 
+                    onClick={(e) => handleFlip(e)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onTouchStart={(e) => e.preventDefault()}
+                    variant="outline" 
+                    className="w-full bg-gray-700 hover:bg-gray-600"
+                    disabled={isFlipped || !showAnswerButton}
+                  >
+                    Cevabı Göster
+                  </Button>
+                )}
               </div>
             </div>
           ) : (
