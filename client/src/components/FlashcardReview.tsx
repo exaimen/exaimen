@@ -124,56 +124,26 @@ export default function FlashcardReview({
   });
 
   const handleReview = (difficulty: Difficulty) => {
+    // Prevent double clicks
     if (isReviewing) return;
+    setIsReviewing(true);
     
-    console.log(`🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
-    console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
+    console.log(`Card ${flashcard.id} review: ${difficulty}`);
     
-    // ZOR BUTON TEST
-    if (difficulty === "hard") {
-      console.log(`🚨🚨🚨 ZOR BUTON ÇALIŞTI! Kart ${flashcard.id} için ZOR yanıt algılandı!`);
-    }
-    
-    // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
-    if (sessionMode && onTimedRepeatCard) {
-      let delayMinutes = 0;
-      const currentTime = Date.now();
-      
-      if (difficulty === "hard") {
-        delayMinutes = 0.5; // 30 saniye sonra tekrar
-        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 30 saniye sonra tekrar (${repeatTime.toLocaleTimeString()})`);
-        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
-      } else if (difficulty === "medium") {
-        delayMinutes = 1; // 1 dakika sonra tekrar
-        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 1 dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
-        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
-      } else if (difficulty === "easy") {
-        console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
-        // KOLAY kartlar tekrar edilmez
-      }
-      
-      if (delayMinutes > 0) {
-        onTimedRepeatCard(flashcard.id, delayMinutes);
-        console.log(`🔔 Zaman bazlı tekrar zamanlandı: Kart ${flashcard.id} -> ${delayMinutes} dakika`);
-      }
-    }
-    
-    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
-    if (onDifficultySelect && !randomMode) {
+    // Call algorithm function 
+    if (onDifficultySelect) {
       onDifficultySelect(flashcard.id, difficulty);
     }
     
     setIsFlipped(false);
-    // Don't immediately call onNextCard() - let algorithm handle it
+    
+    // Move to next card
     setTimeout(() => {
       onNextCard();
-    }, 100);
+      setIsReviewing(false);
+    }, 150);
     
-    // API isteğini her zaman gönder - kart değerlendirmeleri kaydedilmeli
-    console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
-    console.log("📤 API çağrısı yapılıyor - kart değerlendirmesi kaydediliyor");
+    // Save to database
     apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
       difficulty,
       sessionMode 
