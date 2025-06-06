@@ -168,9 +168,8 @@ export default function FlashcardReviewOld({
         });
       });
       
-      // API işlemi tamamlandıktan sonra sonraki karta geç
+      // API işlemi tamamlandıktan sonra SADECE sonraki karta geç - flip durumunu değiştirme
       setTimeout(() => {
-        setIsFlipped(false);
         setIsReviewing(false);
         
         console.log(`🚀 onNextCard var mı:`, !!onNextCard);
