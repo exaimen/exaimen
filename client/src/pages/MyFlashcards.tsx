@@ -1200,10 +1200,37 @@ export default function MyFlashcards() {
       // If this is the last card and no hard cards remain, end session
       if (remainingCards <= 0 && hardCardsCount <= 0) {
         console.log(`✅ Session completed - no more cards to review`);
+        setIsReviewMode(false);
+        setSessionMode(false);
+        setSessionStartTime(null);
+        setTimedRepeatCards({});
+        setPendingCards([]);
         
-        // Auto refresh page IMMEDIATELY without any delay
-        console.log("🔄 Auto-refreshing page after session completion");
-        window.location.reload();
+        // Automatically refresh topic counts when session completes - IMMEDIATE
+        console.log("🔄 Session completed - refreshing topic counts and flashcard data");
+        refetchTopicsWithCounts();
+        
+        // Also refresh flashcard data to update active card calculations
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/flashcards`],
+          exact: false 
+        });
+        
+        // Force immediate refresh for better UX and then reload page
+        setTimeout(() => {
+          console.log("🔄 Session completed - forcing immediate refresh");
+          refetchTopicsWithCounts();
+          queryClient.invalidateQueries({ 
+            queryKey: [`/api/flashcards`],
+            exact: false 
+          });
+          
+          // Auto refresh page after study completion
+          setTimeout(() => {
+            console.log("🔄 Auto-refreshing page after session completion");
+            window.location.reload();
+          }, 120);
+        }, 100);
       }
     }
     
@@ -1395,10 +1422,27 @@ export default function MyFlashcards() {
       console.log(`➡️ Next card: ${currentRandomIndex + 1}`);
     } else {
       console.log(`✅ Tüm kartlar tamamlandı! Oturum sonu.`);
+      setIsRandomStudyActive(false);
+      setSessionMode(false);
+      setSessionStartTime(null);
+      setTimedRepeatCards({});
+      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
       
-      // Auto refresh page IMMEDIATELY without any delay
-      console.log("🔄 Auto-refreshing page after study completion");
-      window.location.reload();
+      // Automatically refresh topic counts when session completes - IMMEDIATE
+      console.log("🔄 Random study session completed - refreshing topic counts");
+      refetchTopicsWithCounts();
+      
+      // Force immediate refresh for better UX and then reload page
+      setTimeout(() => {
+        console.log("🔄 Random study session completed - forcing immediate refresh");
+        refetchTopicsWithCounts();
+        
+        // Auto refresh page after study completion
+        setTimeout(() => {
+          console.log("🔄 Auto-refreshing page after study completion");
+          window.location.reload();
+        }, 120);
+      }, 100);
     }
   };
 
