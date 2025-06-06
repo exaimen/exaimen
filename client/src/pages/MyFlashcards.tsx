@@ -431,53 +431,20 @@ export default function MyFlashcards() {
     console.log(`🔄 Component refresh triggered by localTopicCounts change`);
   }, [localTopicCounts]);
   
-  // 🧠 Aktif/Pasif Kart Belirleme Algoritması
+  // 🧠 Aktif/Pasif Kart Belirleme Algoritması - SADECE nextReviewDate kullan
   const isCardActive = (card: FlashcardType): boolean => {
     // Eğer hiç çalışılmamışsa aktif
-    if (!card.lastReviewed) return true;
+    if (!card.lastReviewed || card.difficulty === 'new') return true;
     
-    // Eğer nextReviewDate varsa, o tarihi kontrol et
+    // SADECE nextReviewDate kullan - tutarlı algoritma
     if (card.nextReviewDate) {
       const now = new Date();
       const nextReview = new Date(card.nextReviewDate);
-      // Eğer next review tarihi henüz gelmemişse pasif
       return now >= nextReview;
     }
     
-    // Fallback: Eski algoritma (nextReviewDate yoksa)
-    const totalEasy = card.easyCount || 0;
-    const totalMedium = card.mediumCount || 0;
-    const totalHard = card.hardCount || 0;
-    
-    let inactiveDays = 0;
-
-    if (totalHard >= 3) {
-      inactiveDays = 1;
-    }
-    else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
-      inactiveDays = 4;
-    }
-    else if (
-      (totalMedium >= 2 && totalHard >= 1) ||
-      (totalHard >= 2 && totalMedium >= 1)
-    ) {
-      inactiveDays = 2;
-    }
-    else if (totalMedium >= 3) {
-      inactiveDays = 2;
-    }
-    else if (
-      (totalMedium === 1 && totalHard === 1) ||
-      (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
-    ) {
-      inactiveDays = 2;
-    }
-    
-    const now = new Date();
-    const lastReviewedDate = new Date(card.lastReviewed);
-    const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
-
-    return diffInDays >= inactiveDays;
+    // nextReviewDate yoksa aktif sayma (bu durum olmamalı)
+    return false;
   };
 
   // Rekursif olarak bir konuya ve alt konularına ait AKTİF kart sayısını hesapla
@@ -1190,9 +1157,8 @@ export default function MyFlashcards() {
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
     
-    // COMPLETELY DISABLE SESSION END CHECK FOR RANDOM STUDY MODE
-    // Only allow session end check for traditional review mode (NOT random study)
-    if (false) { // DISABLED - Session should only end in handleNextRandomCard for random study
+    // Session end check - only for traditional review mode, NOT for random study mode
+    if (sessionMode && isReviewMode && !isRandomStudyActive) {
       const remainingCards = reviewCards.length - (currentCardIndex + 1);
       const hardCardsCount = hardCardsInSession.length;
       
