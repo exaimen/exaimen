@@ -124,51 +124,84 @@ export default function FlashcardReview({
   });
 
   const handleReview = (difficulty: Difficulty) => {
-    // Prevent double clicks
     if (isReviewing) return;
-    setIsReviewing(true);
     
-    console.log(`Card ${flashcard.id} review: ${difficulty}`);
+    console.log(`🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
+    console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
     
-    // Call algorithm function 
-    if (onDifficultySelect) {
+    // ZOR BUTON TEST
+    if (difficulty === "hard") {
+      console.log(`🚨🚨🚨 ZOR BUTON ÇALIŞTI! Kart ${flashcard.id} için ZOR yanıt algılandı!`);
+    }
+    
+    // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
+    if (sessionMode && onTimedRepeatCard) {
+      let delayMinutes = 0;
+      const currentTime = Date.now();
+      
+      if (difficulty === "hard") {
+        delayMinutes = 0.5; // 30 saniye sonra tekrar
+        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
+        console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 30 saniye sonra tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
+      } else if (difficulty === "medium") {
+        delayMinutes = 1; // 1 dakika sonra tekrar
+        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
+        console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 1 dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
+        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
+      } else if (difficulty === "easy") {
+        console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
+        // KOLAY kartlar tekrar edilmez
+      }
+      
+      if (delayMinutes > 0) {
+        onTimedRepeatCard(flashcard.id, delayMinutes);
+        console.log(`🔔 Zaman bazlı tekrar zamanlandı: Kart ${flashcard.id} -> ${delayMinutes} dakika`);
+      }
+    }
+    
+    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
+    if (onDifficultySelect && !randomMode) {
       onDifficultySelect(flashcard.id, difficulty);
     }
     
     setIsFlipped(false);
-    
-    // Move to next card
+    // Don't immediately call onNextCard() - let algorithm handle it
     setTimeout(() => {
       onNextCard();
-      setIsReviewing(false);
-    }, 150);
+    }, 100);
     
-    // Save to database
-    apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-      difficulty,
-      sessionMode 
-    }).then((response) => {
-      // Topic sayılarını direkt invalidate et - exact format match
-      console.log("🔄 Topic sayıları direkt invalidate ediliyor...");
-      queryClient.invalidateQueries({ 
-        queryKey: ['/api/topics-with-counts'],
-        exact: false 
+    // API isteğini arka planda gönder - SADECE random mode değilse
+    console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
+    if (!randomMode) {
+      console.log("📤 Normal mod - API çağrısı yapılıyor");
+      apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+        difficulty,
+        sessionMode 
+      }).then((response) => {
+        // Topic sayılarını direkt invalidate et - exact format match
+        console.log("🔄 Topic sayıları direkt invalidate ediliyor...");
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/topics-with-counts'],
+          exact: false 
+        });
+        
+        // Kart çalışma sonrası topic sayılarını hemen güncelle
+        if (onTopicCountRefresh) {
+          console.log("🔄 Topic sayıları güncelleniyor...");
+          onTopicCountRefresh();
+        }
+        
+        if (response && forceRefresh) {
+          forceRefresh();
+        }
+      }).catch((error) => {
+        console.error("Review error:", error);
+        // Hata durumunda bile kullanıcıyı engellemiyoruz
       });
-      
-      // Kart çalışma sonrası topic sayılarını hemen güncelle
-      if (onTopicCountRefresh) {
-        console.log("🔄 Topic sayıları güncelleniyor...");
-        onTopicCountRefresh();
-      }
-      
-      if (response && forceRefresh) {
-        forceRefresh();
-      }
-    }).catch((error) => {
-      console.error("Review error:", error);
-    }).finally(() => {
-      setIsReviewing(false);
-    });
+    } else {
+      console.log("🎲 RANDOM MOD: Kart çalışıldı ama veritabanına kaydedilmedi");
+    }
   };
 
   // Markdown içeriğindeki bağlantıları düzenle

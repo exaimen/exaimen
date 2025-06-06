@@ -81,28 +81,31 @@ export default function FlashcardReview({
   };
 
   const handleReview = async (difficulty: Difficulty) => {
-    // Prevent double clicks
-    if (isReviewing) return;
     setIsReviewing(true);
-    
     try {
-      // Call algorithm function
+      // Eğer onDifficultySelect fonksiyonu varsa (yeni özellik için) onu çağır
       if (onDifficultySelect) {
         onDifficultySelect(flashcard.id, difficulty);
       }
       
-      // Save to database
-      await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-        difficulty,
-        sessionMode 
-      });
-      
-      // Update data
-      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
-      
-      refetchStats();
-      forceRefresh();
+      // Oturum modu true ise veritabanına yazmayı atla
+      if (!sessionMode) {
+        await apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+          difficulty,
+          sessionMode 
+        });
+        
+        // Invalidate queries to refresh data
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/stats/difficulty"] });
+        
+        // Hemen yenileme yap
+        refetchStats();
+        forceRefresh();
+      } else {
+        // Oturum modundaysak sadece yerel zorluk istatistiklerini güncelle
+        refetchStats();
+      }
       
       let message = "";
       let nextReview = "";

@@ -1103,30 +1103,23 @@ export default function MyFlashcards() {
         break;
     }
 
-    // shouldRepeat kontrolü - DOĞRU ALGORİTMA
+    // shouldRepeat kontrolü - HER KART BAĞIMSIZ
     const shouldRepeatCard = () => {
-      // 3 kez medium/hard aldıysa, 2 kolay doğrulama gerekir
-      const totalHardMedium = updatedState.hardCount + updatedState.mediumCount;
-      
-      if (totalHardMedium >= 3) {
-        // 3+ hard/medium var, 2 kolay gerekiyor
-        if (updatedState.easyCount >= 2) {
-          console.log(`📝 Card ${cardId} completed: ${totalHardMedium} hard/medium + ${updatedState.easyCount} easy confirmations`);
-          return false; // Kart tamamlandı
-        } else {
-          console.log(`📝 Card ${cardId} needs ${2 - updatedState.easyCount} more easy confirmations`);
-          return true; // Hala kolay doğrulama gerekiyor
-        }
+      // Eğer 2 KOLAY aldıysa, artık tekrar etmesin
+      if (updatedState.easyCount >= 2) {
+        console.log(`📝 Card ${cardId} has ${updatedState.easyCount} easy answers - COMPLETED`);
+        return false;
       }
       
-      // 3'ten az hard/medium varsa
-      if (updatedState.hardCount > 0 || updatedState.mediumCount > 0) {
-        console.log(`📝 Card ${cardId} has ${totalHardMedium} hard/medium - will repeat`);
-        return true; // Medium/Hard aldığı için tekrar edilmeli
+      // ZOR veya ORTA aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
+      const hasHardOrMedium = updatedState.hardCount > 0 || updatedState.mediumCount > 0;
+      if (hasHardOrMedium) {
+        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - SHOULD REPEAT`);
+        return true;
       }
       
-      console.log(`📝 Card ${cardId} - only easy answers, no repeat needed`);
-      return false; // Sadece kolay aldıysa tekrar gerekmez
+      console.log(`📝 Card ${cardId} - no hard/medium yet - NO REPEAT NEEDED`);
+      return false;
     };
 
     // Tekrar kararı - doğru array'i kullan
@@ -1164,7 +1157,49 @@ export default function MyFlashcards() {
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
     
-    // SESSION CONTROL COMPLETELY REMOVED - NO AUTOMATIC SESSION ENDING
+    // Session end check - only for traditional review mode, NOT for random study mode
+    if (sessionMode && isReviewMode && !isRandomStudyActive) {
+      const remainingCards = reviewCards.length - (currentCardIndex + 1);
+      const hardCardsCount = hardCardsInSession.length;
+      
+      console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
+      
+      // If this is the last card and no hard cards remain, end session
+      if (remainingCards <= 0 && hardCardsCount <= 0) {
+        console.log(`✅ Session completed - no more cards to review`);
+        setIsReviewMode(false);
+        setSessionMode(false);
+        setSessionStartTime(null);
+        setTimedRepeatCards({});
+        setPendingCards([]);
+        
+        // Automatically refresh topic counts when session completes - IMMEDIATE
+        console.log("🔄 Session completed - refreshing topic counts and flashcard data");
+        refetchTopicsWithCounts();
+        
+        // Also refresh flashcard data to update active card calculations
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/flashcards`],
+          exact: false 
+        });
+        
+        // Force immediate refresh for better UX and then reload page
+        setTimeout(() => {
+          console.log("🔄 Session completed - forcing immediate refresh");
+          refetchTopicsWithCounts();
+          queryClient.invalidateQueries({ 
+            queryKey: [`/api/flashcards`],
+            exact: false 
+          });
+          
+          // Auto refresh page after study completion
+          setTimeout(() => {
+            console.log("🔄 Auto-refreshing page after session completion");
+            window.location.reload();
+          }, 120);
+        }, 100);
+      }
+    }
     
     // NORMAL MODE: Also refresh topic counts after each card review
     if (!sessionMode && !isReviewMode && !isRandomStudyActive) {
@@ -1353,9 +1388,28 @@ export default function MyFlashcards() {
       setCurrentRandomIndex(currentRandomIndex + 1);
       console.log(`➡️ Next card: ${currentRandomIndex + 1}`);
     } else {
-      // NO AUTOMATIC SESSION ENDING - just continue to next card in queue
-      setCurrentRandomIndex(currentRandomIndex + 1);
-      console.log(`➡️ Continuing study session - no automatic ending`);
+      console.log(`✅ Tüm kartlar tamamlandı! Oturum sonu.`);
+      setIsRandomStudyActive(false);
+      setSessionMode(false);
+      setSessionStartTime(null);
+      setTimedRepeatCards({});
+      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
+      
+      // Automatically refresh topic counts when session completes - IMMEDIATE
+      console.log("🔄 Random study session completed - refreshing topic counts");
+      refetchTopicsWithCounts();
+      
+      // Force immediate refresh for better UX and then reload page
+      setTimeout(() => {
+        console.log("🔄 Random study session completed - forcing immediate refresh");
+        refetchTopicsWithCounts();
+        
+        // Auto refresh page after study completion
+        setTimeout(() => {
+          console.log("🔄 Auto-refreshing page after study completion");
+          window.location.reload();
+        }, 120);
+      }, 100);
     }
   };
 
@@ -2808,8 +2862,32 @@ export default function MyFlashcards() {
                       
                       // No notification - silent transition
                     } else {
-                      // NO AUTOMATIC SESSION ENDING - continue studying
-                      console.log(`🔄 Continuing study session - no automatic ending`);
+                      console.log(`✅ Session completed - no hard cards to repeat`);
+                      setIsReviewMode(false);
+                      setSessionMode(false);
+                      setSessionStartTime(null);
+                      setTimedRepeatCards({});
+                      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
+                      
+                      // Automatically refresh topic counts when session completes - IMMEDIATE
+                      console.log("🔄 Session completed - refreshing topic counts and flashcard data");
+                      refetchTopicsWithCounts();
+                      
+                      // Also refresh flashcard data to update active card calculations
+                      queryClient.invalidateQueries({ 
+                        queryKey: [`/api/flashcards`],
+                        exact: false 
+                      });
+                      
+                      // Force immediate refresh for better UX
+                      setTimeout(() => {
+                        console.log("🔄 Session completed via FlashcardReview - forcing immediate refresh");
+                        refetchTopicsWithCounts();
+                        queryClient.invalidateQueries({ 
+                          queryKey: [`/api/flashcards`],
+                          exact: false 
+                        });
+                      }, 100);
                     }
                   }
                 }}
