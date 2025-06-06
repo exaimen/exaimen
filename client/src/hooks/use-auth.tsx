@@ -100,10 +100,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      const res = await apiRequest("POST", "/api/login", credentials);
-      
-      // Handle potential HTML responses or invalid JSON
       try {
+        const res = await apiRequest("POST", "/api/login", credentials);
+        
+        // Handle potential HTML responses or invalid JSON
         const contentType = res.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
           return await res.json();
@@ -111,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // If not JSON, throw a more user-friendly error
         throw new Error("Sunucu yanıtı geçersiz");
       } catch (error) {
+        console.error("Login mutation error:", error);
         throw new Error("Giriş işlemi başarısız");
       }
     },

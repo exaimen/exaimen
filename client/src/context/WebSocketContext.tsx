@@ -20,13 +20,16 @@ export function useWebSocket() {
 }
 
 export function WebSocketProvider({ children }: { children: ReactNode }) {
-  const [isConnected, setIsConnected] = useState(true); 
+  const [isConnected, setIsConnected] = useState(false); 
   const [lastMessage, setLastMessage] = useState<any | null>(null);
   const queryClient = useQueryClient();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Temporarily disable WebSocket to fix React loading issues
+  const WEBSOCKET_DISABLED = true;
 
   // WebSocket mesajını dinleyecek handler
   const handleMessage = useCallback((event: MessageEvent) => {
@@ -199,15 +202,20 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
   // WebSocket bağlantısını başlat
   const connectWebSocket = useCallback(() => {
+    if (WEBSOCKET_DISABLED) {
+      console.log('WebSocket temporarily disabled for debugging');
+      return;
+    }
+    
     if (socketRef.current?.readyState === WebSocket.OPEN) {
       return; // Halihazırda açık bir bağlantı varsa yeni bağlantı kurmayalım
     }
     
     try {
+      // WebSocket URL'ini düzeltiyoruz - port 5000'de WebSocket yok
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const host = window.location.hostname;
-      const port = window.location.port || '5000';
-      const wsUrl = `${protocol}//${host}:${port}/ws`;
+      const host = window.location.host; // port dahil
+      const wsUrl = `${protocol}//${host}/ws`;
       
       console.log('WebSocket bağlantısı kuruluyor:', wsUrl);
       const socket = new WebSocket(wsUrl);
@@ -233,20 +241,18 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         console.log('WebSocket bağlantısı kapandı:', event);
         setIsConnected(false);
         
-        // Daha hızlı yeniden bağlanma stratejisi (500ms)
-        if (!reconnectTimeoutRef.current) {
+        // Only reconnect if it's not a normal closure
+        if (event.code !== 1000 && !reconnectTimeoutRef.current) {
           reconnectTimeoutRef.current = setTimeout(() => {
             console.log('WebSocket bağlantısı yeniden kuruluyor...');
             connectWebSocket();
-          }, 500); // 3000ms -> 500ms
+          }, 2000);
         }
       };
       
       socket.onerror = (error) => {
-        console.error('WebSocket bağlantı hatası:', error);
-        
-        // Hata durumlarında bile verilerimizi güncel tutalım
-        forceRefresh(); 
+        console.log('WebSocket bağlantı hatası (normal):', error);
+        setIsConnected(false);
       };
     } catch (error) {
       console.error('WebSocket bağlantısı kurulurken hata:', error);
@@ -279,6 +285,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
   // Function to send a message to the WebSocket server
   const sendMessage = useCallback((data: any) => {
+    if (WEBSOCKET_DISABLED) {
+      console.log('WebSocket disabled, refreshing data instead');
+      forceRefresh();
+      return;
+    }
+    
     if (socketRef.current?.readyState === WebSocket.OPEN) {
       socketRef.current.send(JSON.stringify(data));
     } else {
@@ -307,7 +319,10 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
   // Başlangıçta WebSocket bağlantısı kur
   useEffect(() => {
-    connectWebSocket();
+    // Delay WebSocket connection to avoid conflicts with HMR
+    const timeoutId = setTimeout(() => {
+      connectWebSocket();
+    }, 1000);
     
     // 10 saniyede bir veri yenileme (intervali uzattık)
     const intervalId = setInterval(() => {
@@ -319,7 +334,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         console.log('Periyodik kontrol: WebSocket bağlantısı kesilmiş, yeniden bağlanıyor...');
         connectWebSocket();
       }
-    }, 10000); // 5000 -> 10000 olarak değiştirildi
+    }, 15000); // Increased interval to reduce conflicts
     
     // Sayfa yeniden yüklendiğinde veya odağa geldiğinde de yeniden bağlanmaya çalış
     const handleFocus = () => {
@@ -337,6 +352,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     });
     
     return () => {
+      clearTimeout(timeoutId);
       clearInterval(intervalId);
       window.removeEventListener("focus", handleFocus);
       window.removeEventListener("visibilitychange", handleFocus);
