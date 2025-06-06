@@ -358,16 +358,27 @@ export default function MyFlashcards() {
   // Debug için API parametrelerini göster
   console.log("API isteği parametreleri:", requestParams);
   
+  // PARALEL API ÇAĞRILARI - hızlı yükleme için
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
     enabled: !!currentUser,
-    // Use normal fetch behavior, no polling
-    refetchOnWindowFocus: true,
+    staleTime: 5000, // 5 saniye cache
+    refetchOnWindowFocus: false,
     refetchOnMount: true,
-    refetchOnReconnect: true
+    refetchOnReconnect: false
   });
   
-  // Fetch difficulty statistics - disabled to prevent constant API calls
+  // Tüm kartları al (kart sayısı hesabı için) - PARALEL
+  const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
+    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
+    enabled: !!currentUser,
+    staleTime: 5000, // 5 saniye cache  
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    refetchOnReconnect: false
+  });
+
+  // Fetch difficulty statistics - devre dışı
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
     enabled: false, // Sadece modal açıldığında yüklenecek
@@ -375,15 +386,7 @@ export default function MyFlashcards() {
     refetchOnMount: false
   });
 
-  // Tüm kartları al (kart sayısı hesabı için)
-  const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
-    enabled: !!currentUser,
-    staleTime: 10000, // 10 saniye cache
-    refetchOnWindowFocus: false
-  });
-
-  // Topics with counts query
+  // Topics with counts query - PARALEL ve OPTIMIZE
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
     queryKey: ['/api/topics-with-counts', { userId: currentUser?.id }],
     queryFn: async () => {
@@ -398,8 +401,10 @@ export default function MyFlashcards() {
       return response.json();
     },
     enabled: !!currentUser?.id,
-    staleTime: 10000, // 10 saniye cache
-    refetchOnWindowFocus: false
+    staleTime: 5000, // 5 saniye cache
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    refetchOnReconnect: false
   });
 
   // Update local topic counts when query data changes
