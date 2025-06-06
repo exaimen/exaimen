@@ -1190,7 +1190,7 @@ export default function MyFlashcards() {
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
     
-    // Check if session should end after card review - IMMEDIATE CHECK
+    // Check if session should end after card review - IMMEDIATE CHECK FOR BOTH MODES
     if (sessionMode && isReviewMode) {
       const remainingCards = reviewCards.length - (currentCardIndex + 1);
       const hardCardsCount = hardCardsInSession.length;
@@ -1203,6 +1203,22 @@ export default function MyFlashcards() {
         
         // Auto refresh page IMMEDIATELY without any delay
         console.log("🔄 Auto-refreshing page after session completion");
+        window.location.reload();
+      }
+    }
+    
+    // Check if random study should end after card review - IMMEDIATE CHECK
+    if (sessionMode && isRandomStudyActive) {
+      const remainingCards = randomFlashcards.length - (currentRandomIndex + 1);
+      
+      console.log(`🔍 Random study check: remainingCards=${remainingCards}, currentIndex=${currentRandomIndex}, totalCards=${randomFlashcards.length}`);
+      
+      // If this is the last card, end session immediately
+      if (remainingCards <= 0) {
+        console.log(`✅ Random study completed - no more cards to review`);
+        
+        // Auto refresh page IMMEDIATELY without any delay
+        console.log("🔄 Auto-refreshing page after random study completion");
         window.location.reload();
       }
     }
