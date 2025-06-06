@@ -1229,7 +1229,7 @@ export default function MyFlashcards() {
           setTimeout(() => {
             console.log("🔄 Auto-refreshing page after session completion");
             window.location.reload();
-          }, 500);
+          }, 120);
         }, 100);
       }
     }
@@ -1441,7 +1441,7 @@ export default function MyFlashcards() {
         setTimeout(() => {
           console.log("🔄 Auto-refreshing page after study completion");
           window.location.reload();
-        }, 500);
+        }, 120);
       }, 100);
     }
   };
