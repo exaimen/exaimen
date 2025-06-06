@@ -1216,7 +1216,7 @@ export default function MyFlashcards() {
           exact: false 
         });
         
-        // Force immediate refresh for better UX
+        // Force immediate refresh for better UX and then reload page
         setTimeout(() => {
           console.log("🔄 Session completed - forcing immediate refresh");
           refetchTopicsWithCounts();
@@ -1224,6 +1224,12 @@ export default function MyFlashcards() {
             queryKey: [`/api/flashcards`],
             exact: false 
           });
+          
+          // Auto refresh page after study completion
+          setTimeout(() => {
+            console.log("🔄 Auto-refreshing page after session completion");
+            window.location.reload();
+          }, 500);
         }, 100);
       }
     }
@@ -1426,10 +1432,16 @@ export default function MyFlashcards() {
       console.log("🔄 Random study session completed - refreshing topic counts");
       refetchTopicsWithCounts();
       
-      // Force immediate refresh for better UX
+      // Force immediate refresh for better UX and then reload page
       setTimeout(() => {
         console.log("🔄 Random study session completed - forcing immediate refresh");
         refetchTopicsWithCounts();
+        
+        // Auto refresh page after study completion
+        setTimeout(() => {
+          console.log("🔄 Auto-refreshing page after study completion");
+          window.location.reload();
+        }, 500);
       }, 100);
     }
   };
