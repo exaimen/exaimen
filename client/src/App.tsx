@@ -100,9 +100,8 @@ function Router() {
           }
           
           if (isAuthenticated) {
-            console.log("/ route ACİL YÖNLENDİRME: /dashboard");
-            window.location.replace("/dashboard");
-            return null;
+            console.log("/ route YÖNLENDİRME: /dashboard");
+            return <Redirect to="/dashboard" />;
           }
           
           return <LandingPage />;
