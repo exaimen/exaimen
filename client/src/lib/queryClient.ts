@@ -115,13 +115,7 @@ export const queryClient = new QueryClient({
       refetchInterval: false,
       refetchOnWindowFocus: false,
       staleTime: Infinity,
-      retry: (failureCount, error) => {
-        // Don't retry network errors or 4xx errors
-        if (error instanceof Error && (error.message.includes('Failed to fetch') || error.message.includes('4'))) {
-          return false;
-        }
-        return failureCount < 1;
-      },
+      retry: false,
     },
     mutations: {
       retry: false,
