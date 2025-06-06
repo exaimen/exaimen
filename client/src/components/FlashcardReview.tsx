@@ -171,37 +171,33 @@ export default function FlashcardReview({
       onNextCard();
     }, 100);
     
-    // API isteğini arka planda gönder - SADECE random mode değilse
+    // API isteğini her zaman gönder - kart değerlendirmeleri kaydedilmeli
     console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
-    if (!randomMode) {
-      console.log("📤 Normal mod - API çağrısı yapılıyor");
-      apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
-        difficulty,
-        sessionMode 
-      }).then((response) => {
-        // Topic sayılarını direkt invalidate et - exact format match
-        console.log("🔄 Topic sayıları direkt invalidate ediliyor...");
-        queryClient.invalidateQueries({ 
-          queryKey: ['/api/topics-with-counts'],
-          exact: false 
-        });
-        
-        // Kart çalışma sonrası topic sayılarını hemen güncelle
-        if (onTopicCountRefresh) {
-          console.log("🔄 Topic sayıları güncelleniyor...");
-          onTopicCountRefresh();
-        }
-        
-        if (response && forceRefresh) {
-          forceRefresh();
-        }
-      }).catch((error) => {
-        console.error("Review error:", error);
-        // Hata durumunda bile kullanıcıyı engellemiyoruz
+    console.log("📤 API çağrısı yapılıyor - kart değerlendirmesi kaydediliyor");
+    apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
+      difficulty,
+      sessionMode 
+    }).then((response) => {
+      // Topic sayılarını direkt invalidate et - exact format match
+      console.log("🔄 Topic sayıları direkt invalidate ediliyor...");
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/topics-with-counts'],
+        exact: false 
       });
-    } else {
-      console.log("🎲 RANDOM MOD: Kart çalışıldı ama veritabanına kaydedilmedi");
-    }
+      
+      // Kart çalışma sonrası topic sayılarını hemen güncelle
+      if (onTopicCountRefresh) {
+        console.log("🔄 Topic sayıları güncelleniyor...");
+        onTopicCountRefresh();
+      }
+      
+      if (response && forceRefresh) {
+        forceRefresh();
+      }
+    }).catch((error) => {
+      console.error("Review error:", error);
+      // Hata durumunda bile kullanıcıyı engellemiyoruz
+    });
   };
 
   // Markdown içeriğindeki bağlantıları düzenle
