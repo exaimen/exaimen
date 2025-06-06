@@ -205,8 +205,11 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     
     try {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws`;
+      const host = window.location.hostname;
+      const port = window.location.port || '5000';
+      const wsUrl = `${protocol}//${host}:${port}/ws`;
       
+      console.log('WebSocket bağlantısı kuruluyor:', wsUrl);
       const socket = new WebSocket(wsUrl);
       socketRef.current = socket;
       
