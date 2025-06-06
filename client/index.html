@@ -19,11 +19,16 @@
         window.process = { env: { NODE_ENV: 'production' } };
         
         // Vite client'ı tamamen engelle
-        Object.defineProperty(window, '__vite_plugin_react_preamble_installed__', {
-          value: true,
-          writable: false,
-          configurable: false
-        });
+        try {
+          Object.defineProperty(window, '__vite_plugin_react_preamble_installed__', {
+            value: true,
+            writable: false,
+            configurable: false
+          });
+        } catch (e) {
+          // Property zaten varsa sessizce atla
+          window.__vite_plugin_react_preamble_installed__ = true;
+        }
         
         // HMR update fonksiyonlarını engelle
         window.import = undefined;
