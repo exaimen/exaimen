@@ -980,30 +980,7 @@ export default function MyFlashcards() {
         }
       }
       
-      // Update for cards added to hard cards in session
-      if (data?.type === 'flashcard_reviewed' && data?.payload?.flashcard) {
-        const flashcard = data.payload.flashcard;
-        
-        // If card reviewed as hard or medium, add to hard cards session
-        if (flashcard.difficulty === 'hard' || flashcard.difficulty === 'medium') {
-          console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
-        }
-        
-        setHardCardsInSession(prev => {
-          const exists = prev.find(c => c.id === flashcard.id);
-          if (!exists) {
-            const newSession = [...prev, flashcard];
-            hardCardsRef.current = newSession;
-            return newSession;
-          }
-          return prev;
-        });
-        
-        setCardTimers(prev => ({
-          ...prev,
-          [flashcard.id]: flashcard.nextReviewDate
-        }));
-      }
+
     }
   }, [lastMessage, lastProcessedCard]);
 
@@ -1440,35 +1417,6 @@ export default function MyFlashcards() {
     setSelectedStudyTopic(topic);
     setIsCustomStudyOpen(true);
   };
-              const now = new Date();
-              const counts: {[key: number]: {total: number, due: number}} = {};
-              
-              // Initialize all topics
-              topicsWithCounts.forEach((topic: any) => {
-                counts[topic.id] = { total: 0, due: 0 };
-              });
-              
-              // Count cards per topic using fresh data
-              freshFlashcards.forEach((card: any) => {
-                if (counts[card.topicId] !== undefined) {
-                  counts[card.topicId].total++;
-                  
-                  // Check if card is active (due today)
-                  const isActive = card.difficulty === 'new' || 
-                    (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
-                  
-                  if (isActive) {
-                    counts[card.topicId].due++;
-                  }
-                }
-              });
-              
-              console.log(`📊 IMMEDIATE fresh counts:`, counts);
-              
-              // Force multiple state updates and complete component remount
-              dispatchTopicCounts({type: 'UPDATE', payload: counts});
-              setForceRenderKey(prev => prev + 1);
-              setRefreshTrigger(prev => prev + 1);
               
               // IMMEDIATE Direct DOM manipulation
               console.log(`🔧 Attempting direct DOM updates for ${Object.keys(counts).length} topics`);
