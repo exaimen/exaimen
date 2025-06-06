@@ -1194,10 +1194,10 @@ export default function MyFlashcards() {
             exact: false 
           });
           
-          // Auto refresh page after study completion
+          // Force data refresh without page reload
           setTimeout(() => {
-            console.log("🔄 Auto-refreshing page after session completion");
-            window.location.reload();
+            console.log("🔄 Refreshing data after session completion");
+            refetchTopicsWithCounts();
           }, 120);
         }, 100);
       }
@@ -1401,16 +1401,10 @@ export default function MyFlashcards() {
       console.log("🔄 Random study session completed - refreshing topic counts");
       refetchTopicsWithCounts();
       
-      // Force immediate refresh for better UX and then reload page
+      // Force immediate refresh for better UX
       setTimeout(() => {
         console.log("🔄 Random study session completed - forcing immediate refresh");
         refetchTopicsWithCounts();
-        
-        // Auto refresh page after study completion
-        setTimeout(() => {
-          console.log("🔄 Auto-refreshing page after study completion");
-          window.location.reload();
-        }, 120);
       }, 100);
     }
   };
@@ -1585,8 +1579,11 @@ export default function MyFlashcards() {
     setIsCustomStudyOpen(true);
   };
   
+  // Debug: Add console log to verify component is rendering
+  console.log("MyFlashcards component rendering with topics:", topics.length, "flashcards:", allFlashcards.length);
+  
   return (
-    <div key={forceRenderKey} className="animate-fadeIn">
+    <div key={forceRenderKey} className="animate-fadeIn" style={{minHeight: '100vh', backgroundColor: 'white'}}>
       <Tabs defaultValue="notes" onValueChange={(value) => {
           setStudyMode(value as "notes" | "practice");
           
