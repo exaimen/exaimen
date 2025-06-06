@@ -1190,8 +1190,8 @@ export default function MyFlashcards() {
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
     
-    // Check if session should end after card review - IMMEDIATE CHECK
-    if (sessionMode && isReviewMode) {
+    // Check if session should end after card review - ONLY FOR TRADITIONAL REVIEW MODE (NOT RANDOM STUDY)
+    if (sessionMode && isReviewMode && !isRandomStudyActive) {
       const remainingCards = reviewCards.length - (currentCardIndex + 1);
       const hardCardsCount = hardCardsInSession.length;
       
