@@ -1190,22 +1190,7 @@ export default function MyFlashcards() {
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
     
-    // Check if session should end after card review - IMMEDIATE CHECK FOR BOTH MODES
-    if (sessionMode && isReviewMode) {
-      const remainingCards = reviewCards.length - (currentCardIndex + 1);
-      const hardCardsCount = hardCardsInSession.length;
-      
-      console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
-      
-      // If this is the last card and no hard cards remain, end session
-      if (remainingCards <= 0 && hardCardsCount <= 0) {
-        console.log(`✅ Session completed - no more cards to review`);
-        
-        // Auto refresh page IMMEDIATELY without any delay
-        console.log("🔄 Auto-refreshing page after session completion");
-        window.location.reload();
-      }
-    }
+
     
 
     
