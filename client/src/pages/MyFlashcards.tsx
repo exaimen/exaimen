@@ -1189,6 +1189,7 @@ export default function MyFlashcards() {
     }));
 
     console.log(`📊 Card ${cardId} state:`, updatedState);
+    console.log(`🔍 DEBUG SESSION CHECK: sessionMode=${sessionMode}, isReviewMode=${isReviewMode}, isRandomStudyActive=${isRandomStudyActive}`);
     
     // Check if session should end after card review - ONLY FOR TRADITIONAL REVIEW MODE (NOT RANDOM STUDY)
     if (sessionMode && isReviewMode && !isRandomStudyActive) {
