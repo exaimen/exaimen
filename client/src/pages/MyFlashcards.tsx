@@ -2801,32 +2801,8 @@ export default function MyFlashcards() {
                       
                       // No notification - silent transition
                     } else {
-                      console.log(`✅ Session completed - no hard cards to repeat`);
-                      setIsReviewMode(false);
-                      setSessionMode(false);
-                      setSessionStartTime(null);
-                      setTimedRepeatCards({});
-                      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
-                      
-                      // Automatically refresh topic counts when session completes - IMMEDIATE
-                      console.log("🔄 Session completed - refreshing topic counts and flashcard data");
-                      refetchTopicsWithCounts();
-                      
-                      // Also refresh flashcard data to update active card calculations
-                      queryClient.invalidateQueries({ 
-                        queryKey: [`/api/flashcards`],
-                        exact: false 
-                      });
-                      
-                      // Force immediate refresh for better UX
-                      setTimeout(() => {
-                        console.log("🔄 Session completed via FlashcardReview - forcing immediate refresh");
-                        refetchTopicsWithCounts();
-                        queryClient.invalidateQueries({ 
-                          queryKey: [`/api/flashcards`],
-                          exact: false 
-                        });
-                      }, 100);
+                      // NO AUTOMATIC SESSION ENDING - continue studying
+                      console.log(`🔄 Continuing study session - no automatic ending`);
                     }
                   }
                 }}

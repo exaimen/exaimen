@@ -166,7 +166,8 @@ export default function FlashcardReview({
       }
     }).catch((error) => {
       console.error("Review error:", error);
-      // Hata durumunda bile kullanıcıyı engellemiyoruz
+    }).finally(() => {
+      setIsReviewing(false);
     });
   };
 
