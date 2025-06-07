@@ -2968,8 +2968,14 @@ export default function MyFlashcards() {
                     
                     // SPACED REPETITION KURALI: Zor/orta kartlar yeterince kolay yapılana kadar devam
                     const checkAllCardsCompleted = () => {
+                      // Güncel flashcard verilerini kullan (WebSocket'ten gelen)
+                      const updatedCards = reviewCards.map(card => {
+                        const updatedCard = allFlashcards.find(fc => fc.id === card.id);
+                        return updatedCard || card; // Güncel veri yoksa eski veriyi kullan
+                      });
+                      
                       // Tüm kartları kontrol et, hiçbiri eksik kolay yapılmamış olmalı
-                      for (let card of reviewCards) {
+                      for (let card of updatedCards) {
                         const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
                         const easyCount = card.easyCount || 0;
                         
@@ -3001,7 +3007,10 @@ export default function MyFlashcards() {
                       // No notification - silent transition
                     } else if (!checkAllCardsCompleted()) {
                       // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
-                      const incompleteCards = reviewCards.filter(card => {
+                      const incompleteCards = reviewCards.map(card => {
+                        const updatedCard = allFlashcards.find(fc => fc.id === card.id);
+                        return updatedCard || card;
+                      }).filter(card => {
                         const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
                         const easyCount = card.easyCount || 0;
                         return hardMediumCount >= 1 && easyCount < 2;
