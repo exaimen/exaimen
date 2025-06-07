@@ -239,7 +239,8 @@ export default function MyFlashcards() {
   // Use reducer for guaranteed state updates
   type TopicCountAction = 
     | { type: 'UPDATE'; payload: {[key: number]: {total: number, due: number}} }
-    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number } };
+    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number } }
+    | { type: 'SET_TOPIC_TO_ZERO'; payload: { topicId: number } };
     
   const topicCountsReducer = (state: {[key: number]: {total: number, due: number}}, action: TopicCountAction) => {
     if (action.type === 'UPDATE') {
@@ -252,6 +253,16 @@ export default function MyFlashcards() {
         [topicId]: {
           ...currentCount,
           due: Math.max(0, currentCount.due + change) // Negatif sayıları önle
+        }
+      };
+    } else if (action.type === 'SET_TOPIC_TO_ZERO') {
+      const { topicId } = action.payload;
+      const currentCount = state[topicId] || { total: 0, due: 0 };
+      return {
+        ...state,
+        [topicId]: {
+          ...currentCount,
+          due: 0 // Aktif kart sayısını sıfırla
         }
       };
     }
@@ -2982,13 +2993,12 @@ export default function MyFlashcards() {
                         });
                         
                         topicsToUpdate.forEach(topicId => {
-                          // Bu topic'teki tüm aktif kartlar artık pasif - sayıyı sıfırla
-                          const activeCardsInTopic = reviewCards.filter(card => card.topicId === topicId).length;
+                          // Bu topic'teki aktif kart sayısını sıfırla
                           dispatchTopicCounts({
-                            type: 'UPDATE_SINGLE_TOPIC',
-                            payload: { topicId, change: -activeCardsInTopic }
+                            type: 'SET_TOPIC_TO_ZERO',
+                            payload: { topicId }
                           });
-                          console.log(`📉 OTURUM BİTİŞİ: Topic ${topicId} - ${activeCardsInTopic} kart pasif oldu`);
+                          console.log(`📉 OTURUM BİTİŞİ: Topic ${topicId} aktif kart sayısı sıfırlandı`);
                         });
                         
                         // Flag'i 5 saniye sonra temizle
