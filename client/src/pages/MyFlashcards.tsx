@@ -1111,22 +1111,29 @@ export default function MyFlashcards() {
       // Set flag to prevent WebSocket override
       setIsImmediateUpdateActive(true);
       
-      // Kartın eski durumunu hesapla (next review date'e göre aktif mi değil mi)
+      // Kartın şu anki durumunu hesapla (bugün çalışılması gereken mi?)
       const now = new Date();
-      const wasActive = card.difficulty === 'new' || 
-        (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
+      const wasActive = !card.nextReviewDate || new Date(card.nextReviewDate) <= now;
       
-      // Yeni difficulty'ye göre kartın gelecekteki durumunu tahmin et
+      // Tüm kartlar çalışıldıktan sonra gelecek tekrar tarihine göre pasif olur
+      // Easy: 4+ gün sonra (pasif)
+      // Medium: 1-2 gün sonra (genelde pasif) 
+      // Hard: Hemen tekrar (aktif kalır ama çok kısa süre)
       let willBeActive = false;
-      if (difficulty === 'easy') {
-        // Easy kartlar genelde 4 gün sonra tekrar çıkar - pasif olur
+      
+      // Oturum modunda çalışılan kartlar genelde sonraki güne ertelenir
+      if (sessionMode) {
+        // Oturum modunda bütün kartlar bitirildiğinde pasif olur
         willBeActive = false;
-      } else if (difficulty === 'medium') {
-        // Medium kartlar 1-2 gün sonra tekrar çıkar - aktif kalabilir  
-        willBeActive = true;
-      } else if (difficulty === 'hard') {
-        // Hard kartlar hemen tekrar çıkar - aktif kalır
-        willBeActive = true;
+      } else {
+        // Normal modda difficulty'ye göre tahmin
+        if (difficulty === 'easy') {
+          willBeActive = false;
+        } else if (difficulty === 'medium') {
+          willBeActive = false; // Medium da genelde yarın için ertelenir
+        } else if (difficulty === 'hard') {
+          willBeActive = true; // Hard kartlar hemen tekrar çıkar
+        }
       }
       
       // Eğer durum değiştiyse, sayıları güncelle
@@ -1144,13 +1151,15 @@ export default function MyFlashcards() {
           payload: { topicId: card.topicId, change: 1 }
         });
         console.log(`📈 ANLIK GÜNCELLeme: Kart ${cardId} aktif oldu - topic ${card.topicId} aktif sayısı 1 arttı`);
+      } else {
+        console.log(`🔄 Kart ${cardId} durum değişikliği yok - wasActive: ${wasActive}, willBeActive: ${willBeActive}`);
       }
       
-      // Clear flag after 2 seconds
+      // Clear flag after 3 seconds
       setTimeout(() => {
         setIsImmediateUpdateActive(false);
         console.log('🚩 Immediate update flag cleared');
-      }, 2000);
+      }, 3000);
     };
     
     // Anlik güncellemeyi çağır
@@ -2961,6 +2970,36 @@ export default function MyFlashcards() {
                       // No notification - silent transition
                     } else {
                       console.log(`✅ Session completed - no hard cards to repeat`);
+                      
+                      // ANLIK OTURUM BİTİŞİ - Tüm çalışılan kartları pasif yap
+                      const handleSessionCompletion = () => {
+                        setIsImmediateUpdateActive(true);
+                        
+                        // Çalışılan kartların topic'lerini bul ve sayıları sıfırla
+                        const topicsToUpdate = new Set<number>();
+                        reviewCards.forEach(card => {
+                          topicsToUpdate.add(card.topicId);
+                        });
+                        
+                        topicsToUpdate.forEach(topicId => {
+                          // Bu topic'teki tüm aktif kartlar artık pasif - sayıyı sıfırla
+                          const activeCardsInTopic = reviewCards.filter(card => card.topicId === topicId).length;
+                          dispatchTopicCounts({
+                            type: 'UPDATE_SINGLE_TOPIC',
+                            payload: { topicId, change: -activeCardsInTopic }
+                          });
+                          console.log(`📉 OTURUM BİTİŞİ: Topic ${topicId} - ${activeCardsInTopic} kart pasif oldu`);
+                        });
+                        
+                        // Flag'i 5 saniye sonra temizle
+                        setTimeout(() => {
+                          setIsImmediateUpdateActive(false);
+                          console.log('🚩 Session completion update flag cleared');
+                        }, 5000);
+                      };
+                      
+                      handleSessionCompletion();
+                      
                       setIsReviewMode(false);
                       setSessionMode(false);
                       setSessionStartTime(null);
