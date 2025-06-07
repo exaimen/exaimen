@@ -2968,9 +2968,12 @@ export default function MyFlashcards() {
                     
                     // SPACED REPETITION KURALI: Zor/orta kartlar yeterince kolay yapılana kadar devam
                     const checkAllCardsCompleted = () => {
+                      console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
+                      
                       // Güncel flashcard verilerini kullan (WebSocket'ten gelen)
                       const updatedCards = reviewCards.map(card => {
                         const updatedCard = allFlashcards.find(fc => fc.id === card.id);
+                        console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount}, e=${card.easyCount} | Yeni: h=${updatedCard?.hardCount}, e=${updatedCard?.easyCount}`);
                         return updatedCard || card; // Güncel veri yoksa eski veriyi kullan
                       });
                       
@@ -2979,14 +2982,16 @@ export default function MyFlashcards() {
                         const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
                         const easyCount = card.easyCount || 0;
                         
+                        console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
+                        
                         // 1+ zor/orta varsa en az 2 kolay gerekli
                         if (hardMediumCount >= 1 && easyCount < 2) {
-                          console.log(`⚠️ Kart ${card.id}: ${hardMediumCount} zor/orta var, ${easyCount} kolay - YETERSİZ!`);
+                          console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay - YETERSİZ!`);
                           return false; // Bu kart yeterince kolay yapılmamış
                         }
                       }
                       
-                      console.log('✅ Tüm kartlar yeterince kolay yapıldı');
+                      console.log('✅ OTURUM BİTEBİLİR: Tüm kartlar yeterince kolay yapıldı');
                       return true; // Tüm kartlar tamam
                     };
                     
