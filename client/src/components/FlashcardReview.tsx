@@ -46,7 +46,6 @@ export default function FlashcardReview({
   useEffect(() => {
     setIsFlipped(false);
     setIsReviewing(false);
-    console.log(`🔄 NEW CARD LOADED: ${flashcard.id} - isFlipped reset to false`);
   }, [flashcard.id]);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
@@ -117,11 +116,9 @@ export default function FlashcardReview({
     }
   }, [sessionMode, sessionStartTime]);
 
-  // Oturum modu için konsola debug çıktısı
+  // Session mode tracking
   useEffect(() => {
-    if (sessionMode) {
-      console.log("Oturum modu aktif. Kart cevap uzunluğu:", flashcard.answer?.length);
-    }
+    // Track session mode changes silently
   }, [sessionMode, flashcard]);
   
   // API'den istatistik almak için
@@ -132,14 +129,6 @@ export default function FlashcardReview({
 
   const handleReview = (difficulty: Difficulty) => {
     if (isReviewing) return;
-    
-    console.log(`🔥🔥🔥 FLASHCARD REVIEW BUTTON CLICKED: ${difficulty.toUpperCase()} - Card: ${flashcard.id}`);
-    console.log(`🔍 Debug - sessionMode: ${sessionMode}, onTimedRepeatCard: ${!!onTimedRepeatCard}, sessionStartTime: ${!!sessionStartTime}`);
-    
-    // ZOR BUTON TEST
-    if (difficulty === "hard") {
-      console.log(`🚨🚨🚨 ZOR BUTON ÇALIŞTI! Kart ${flashcard.id} için ZOR yanıt algılandı!`);
-    }
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
     if (sessionMode && onTimedRepeatCard) {

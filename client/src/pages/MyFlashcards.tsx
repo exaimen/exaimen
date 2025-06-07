@@ -47,7 +47,6 @@ import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
 import FlashcardReview from "@/components/FlashcardReview";
 import RandomFlashcardReview from "@/components/RandomFlashcardReview";
-import FlashcardReviewNew from "@/components/FlashcardReviewNew";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
 
