@@ -232,6 +232,9 @@ export default function MyFlashcards() {
   // Prevent duplicate updates
   const [lastProcessedCard, setLastProcessedCard] = useState<number | null>(null);
   
+  // Flag to prevent WebSocket from overriding immediate local updates
+  const [isImmediateUpdateActive, setIsImmediateUpdateActive] = useState(false);
+  
   // Local topic counts state - bypasses React Query cache
   // Use reducer for guaranteed state updates
   type TopicCountAction = 
@@ -421,7 +424,7 @@ export default function MyFlashcards() {
 
   // Update local topic counts when query data changes
   useEffect(() => {
-    if (topicsWithCounts.length > 0) {
+    if (topicsWithCounts.length > 0 && !isImmediateUpdateActive) {
       const counts: {[key: number]: {total: number, due: number}} = {};
       topicsWithCounts.forEach((topic: any) => {
         counts[topic.id] = {
@@ -431,8 +434,10 @@ export default function MyFlashcards() {
       });
       dispatchTopicCounts({type: 'UPDATE', payload: counts});
       console.log("📊 Local topic counts updated:", counts);
+    } else if (isImmediateUpdateActive) {
+      console.log("🚩 WebSocket count update skipped - immediate update active");
     }
-  }, [topicsWithCounts]);
+  }, [topicsWithCounts, isImmediateUpdateActive]);
 
   // Memoized active card count calculation that updates immediately
   const getActiveCardCount = useMemo(() => {
@@ -1103,6 +1108,9 @@ export default function MyFlashcards() {
       const card = allFlashcards.find(c => c.id === cardId);
       if (!card) return;
       
+      // Set flag to prevent WebSocket override
+      setIsImmediateUpdateActive(true);
+      
       // Kartın eski durumunu hesapla (next review date'e göre aktif mi değil mi)
       const now = new Date();
       const wasActive = card.difficulty === 'new' || 
@@ -1128,15 +1136,21 @@ export default function MyFlashcards() {
           type: 'UPDATE_SINGLE_TOPIC',
           payload: { topicId: card.topicId, change: -1 }
         });
-        console.log(`📉 Kart ${cardId} pasif oldu - topic ${card.topicId} aktif sayısı 1 azaldı`);
+        console.log(`📉 ANLIK GÜNCELLeme: Kart ${cardId} pasif oldu - topic ${card.topicId} aktif sayısı 1 azaldı`);
       } else if (!wasActive && willBeActive) {
         // Pasif karttan aktif karta geçti - sayıyı artır
         dispatchTopicCounts({
           type: 'UPDATE_SINGLE_TOPIC', 
           payload: { topicId: card.topicId, change: 1 }
         });
-        console.log(`📈 Kart ${cardId} aktif oldu - topic ${card.topicId} aktif sayısı 1 arttı`);
+        console.log(`📈 ANLIK GÜNCELLeme: Kart ${cardId} aktif oldu - topic ${card.topicId} aktif sayısı 1 arttı`);
       }
+      
+      // Clear flag after 2 seconds
+      setTimeout(() => {
+        setIsImmediateUpdateActive(false);
+        console.log('🚩 Immediate update flag cleared');
+      }, 2000);
     };
     
     // Anlik güncellemeyi çağır
