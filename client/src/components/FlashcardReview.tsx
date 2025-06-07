@@ -137,22 +137,13 @@ export default function FlashcardReview({
       
       if (difficulty === "hard") {
         delayMinutes = 0.5; // 30 saniye sonra tekrar
-        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 30 saniye sonra tekrar (${repeatTime.toLocaleTimeString()})`);
-        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
       } else if (difficulty === "medium") {
         delayMinutes = 1; // 1 dakika sonra tekrar
-        const repeatTime = new Date(currentTime + (delayMinutes * 60 * 1000));
-        console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${flashcard.id}: 1 dakika sonra tekrar (${repeatTime.toLocaleTimeString()})`);
-        console.log(`🚀 handleTimedRepeatCard ÇAĞRILIYOR: cardId=${flashcard.id}, delayMinutes=${delayMinutes}`);
-      } else if (difficulty === "easy") {
-        console.log(`✅ KOLAY KART ${flashcard.id}: Zaman bazlı sistemden çıkarılıyor`);
-        // KOLAY kartlar tekrar edilmez
       }
+      // KOLAY kartlar tekrar edilmez
       
       if (delayMinutes > 0) {
         onTimedRepeatCard(flashcard.id, delayMinutes);
-        console.log(`🔔 Zaman bazlı tekrar zamanlandı: Kart ${flashcard.id} -> ${delayMinutes} dakika`);
       }
     }
     
@@ -171,15 +162,12 @@ export default function FlashcardReview({
     }, 100);
     
     // API isteğini arka planda gönder - SADECE random mode değilse
-    console.log(`🔍 DEBUG: randomMode = ${randomMode}, sessionMode = ${sessionMode}`);
     if (!randomMode) {
-      console.log("📤 Normal mod - API çağrısı yapılıyor");
       apiRequest("POST", `/api/flashcards/${flashcard.id}/review`, { 
         difficulty,
         sessionMode 
       }).then((response) => {
-        // Topic sayılarını direkt invalidate et - exact format match
-        console.log("🔄 Topic sayıları direkt invalidate ediliyor...");
+        // Topic sayılarını direkt invalidate et
         queryClient.invalidateQueries({ 
           queryKey: ['/api/topics-with-counts'],
           exact: false 
@@ -187,7 +175,6 @@ export default function FlashcardReview({
         
         // Kart çalışma sonrası topic sayılarını hemen güncelle
         if (onTopicCountRefresh) {
-          console.log("🔄 Topic sayıları güncelleniyor...");
           onTopicCountRefresh();
         }
         
@@ -196,10 +183,7 @@ export default function FlashcardReview({
         }
       }).catch((error) => {
         console.error("Review error:", error);
-        // Hata durumunda bile kullanıcıyı engellemiyoruz
       });
-    } else {
-      console.log("🎲 RANDOM MOD: Kart çalışıldı ama veritabanına kaydedilmedi");
     }
   };
 

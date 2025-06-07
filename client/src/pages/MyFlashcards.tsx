@@ -98,7 +98,6 @@ export default function MyFlashcards() {
     // Modal açıldığında istatistikleri yükle
     useEffect(() => {
       if (isStatsModalOpen && currentUser?.id && currentUser.id > 0) {
-        console.log("📊 Modal açıldı, istatistikleri yükleniyor...");
         refetchTopicStats();
       }
     }, [isStatsModalOpen, currentUser?.id, refetchTopicStats]);
@@ -320,36 +319,27 @@ export default function MyFlashcards() {
 
   // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
-    console.log(`⏰ Kart ${cardId} için ${delayMinutes * 60} saniyelik bekleme başlatıldı`);
-    
     // Önceki timer varsa temizle
     if (timedRepeatCards[cardId]) {
       clearTimeout(timedRepeatCards[cardId]);
-      console.log(`🔧 Önceki timer temizlendi: ${cardId}`);
     }
     
     // Kartı bul
     const card = allFlashcards.find(c => c.id === cardId);
     if (!card) {
-      console.log(`❌ Kart ${cardId} bulunamadı!`);
       return;
     }
     
-    // SADECE KARTLAR ARASINDA GEÇİŞ SIRASINDA ÇALIŞTIR - FLİP BUTTON ÇAKIŞMASINI ÖNLE
+    // Timer başlat
     const timeoutId = setTimeout(() => {
-      console.log(`⚡ TIMER TETİKLENDİ: Kart ${cardId} bekleme listesine eklendi - henüz sıraya eklenmedi`);
-      
-      // SADECE AKTİF OTURUM VARSA VE KART GÖRÜNMÜYORSA EKLE
+      // Sadece aktif oturum varsa ekle
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
         setPendingCards(prev => {
           if (prev.find(c => c.id === cardId)) {
-            return prev; // Zaten bekleme listesinde
+            return prev;
           }
-          console.log(`🔄 Kart ${cardId} bekleme listesine eklendi`);
           return [...prev, card];
         });
-      } else {
-        console.log(`⚠️ Oturum aktif değil, kart ${cardId} eklenmedi`);
       }
       
       // Timer'ı temizle
@@ -443,7 +433,7 @@ export default function MyFlashcards() {
         };
       });
       dispatchTopicCounts({type: 'UPDATE', payload: counts});
-      console.log("📊 Local topic counts updated:", counts);
+      // Local topic counts updated silently
     } else if (isImmediateUpdateActive) {
       console.log("🚩 WebSocket count update skipped - immediate update active");
     }
