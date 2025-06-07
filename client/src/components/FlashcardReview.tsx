@@ -165,9 +165,12 @@ export default function FlashcardReview({
       onDifficultySelect(flashcard.id, difficulty);
     }
     
-    setIsFlipped(false);
+    // ÇAKIŞMA ÇÖZÜMİ: setIsFlipped(false) otomatik flip tetikliyor - kaldırıldı
+    // setIsFlipped(false); // BU SATIR OTOMATİK FLİP TETİKLİYOR!
+    
     // Don't immediately call onNextCard() - let algorithm handle it
     setTimeout(() => {
+      setIsFlipped(false); // Sadece kart değişimi sırasında reset et
       onNextCard();
     }, 100);
     
