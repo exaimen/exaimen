@@ -41,6 +41,13 @@ export default function FlashcardReview({
   onTopicCountRefresh
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
+  
+  // Reset card when flashcard changes
+  useEffect(() => {
+    setIsFlipped(false);
+    setIsReviewing(false);
+    console.log(`🔄 NEW CARD LOADED: ${flashcard.id} - isFlipped reset to false`);
+  }, [flashcard.id]);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const [sessionTime, setSessionTime] = useState(0);
