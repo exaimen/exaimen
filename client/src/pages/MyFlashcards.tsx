@@ -234,9 +234,23 @@ export default function MyFlashcards() {
   
   // Local topic counts state - bypasses React Query cache
   // Use reducer for guaranteed state updates
-  const topicCountsReducer = (state: {[key: number]: {total: number, due: number}}, action: {type: 'UPDATE', payload: {[key: number]: {total: number, due: number}}}) => {
+  type TopicCountAction = 
+    | { type: 'UPDATE'; payload: {[key: number]: {total: number, due: number}} }
+    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number } };
+    
+  const topicCountsReducer = (state: {[key: number]: {total: number, due: number}}, action: TopicCountAction) => {
     if (action.type === 'UPDATE') {
       return {...action.payload};
+    } else if (action.type === 'UPDATE_SINGLE_TOPIC') {
+      const { topicId, change } = action.payload;
+      const currentCount = state[topicId] || { total: 0, due: 0 };
+      return {
+        ...state,
+        [topicId]: {
+          ...currentCount,
+          due: Math.max(0, currentCount.due + change) // Negatif sayıları önle
+        }
+      };
     }
     return state;
   };
@@ -1083,6 +1097,50 @@ export default function MyFlashcards() {
     } else if (difficulty === "easy") {
       console.log(`🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!`);
     }
+    
+    // ANLIK AKTİF KART SAYISI GÜNCELLEMESİ
+    const updateActiveCountsImmediately = (cardId: number, difficulty: string) => {
+      const card = allFlashcards.find(c => c.id === cardId);
+      if (!card) return;
+      
+      // Kartın eski durumunu hesapla (next review date'e göre aktif mi değil mi)
+      const now = new Date();
+      const wasActive = card.difficulty === 'new' || 
+        (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
+      
+      // Yeni difficulty'ye göre kartın gelecekteki durumunu tahmin et
+      let willBeActive = false;
+      if (difficulty === 'easy') {
+        // Easy kartlar genelde 4 gün sonra tekrar çıkar - pasif olur
+        willBeActive = false;
+      } else if (difficulty === 'medium') {
+        // Medium kartlar 1-2 gün sonra tekrar çıkar - aktif kalabilir  
+        willBeActive = true;
+      } else if (difficulty === 'hard') {
+        // Hard kartlar hemen tekrar çıkar - aktif kalır
+        willBeActive = true;
+      }
+      
+      // Eğer durum değiştiyse, sayıları güncelle
+      if (wasActive && !willBeActive) {
+        // Aktif karttan pasif karta geçti - sayıyı azalt
+        dispatchTopicCounts({
+          type: 'UPDATE_SINGLE_TOPIC',
+          payload: { topicId: card.topicId, change: -1 }
+        });
+        console.log(`📉 Kart ${cardId} pasif oldu - topic ${card.topicId} aktif sayısı 1 azaldı`);
+      } else if (!wasActive && willBeActive) {
+        // Pasif karttan aktif karta geçti - sayıyı artır
+        dispatchTopicCounts({
+          type: 'UPDATE_SINGLE_TOPIC', 
+          payload: { topicId: card.topicId, change: 1 }
+        });
+        console.log(`📈 Kart ${cardId} aktif oldu - topic ${card.topicId} aktif sayısı 1 arttı`);
+      }
+    };
+    
+    // Anlik güncellemeyi çağır
+    updateActiveCountsImmediately(cardId, difficulty);
     
     // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
     if (sessionMode && sessionStartTime && difficulty === "hard") {
