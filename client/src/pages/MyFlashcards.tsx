@@ -2966,20 +2966,22 @@ export default function MyFlashcards() {
                   } else {
                     // Session ending - check completion criteria
                     
-                    // SPACED REPETITION KURALI: 3+ zor/orta varsa 2 kolay gerekli
-                    const checkSessionCompletionCriteria = () => {
-                      const currentCard = reviewCards[currentCardIndex];
-                      if (!currentCard) return true;
-                      
-                      const hardMediumCount = (currentCard.hardCount || 0) + (currentCard.mediumCount || 0);
-                      const easyCount = currentCard.easyCount || 0;
-                      
-                      if (hardMediumCount >= 3 && easyCount < 2) {
-                        console.log(`⚠️ Kart ${currentCard.id}: ${hardMediumCount} zor/orta var, ${easyCount} kolay - 2 kolay gerekli`);
-                        return false; // Oturum henüz bitemez
+                    // SPACED REPETITION KURALI: Zor/orta kartlar yeterince kolay yapılana kadar devam
+                    const checkAllCardsCompleted = () => {
+                      // Tüm kartları kontrol et, hiçbiri eksik kolay yapılmamış olmalı
+                      for (let card of reviewCards) {
+                        const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
+                        const easyCount = card.easyCount || 0;
+                        
+                        // 1+ zor/orta varsa en az 2 kolay gerekli
+                        if (hardMediumCount >= 1 && easyCount < 2) {
+                          console.log(`⚠️ Kart ${card.id}: ${hardMediumCount} zor/orta var, ${easyCount} kolay - YETERSİZ!`);
+                          return false; // Bu kart yeterince kolay yapılmamış
+                        }
                       }
                       
-                      return true; // Oturum bitebilir
+                      console.log('✅ Tüm kartlar yeterince kolay yapıldı');
+                      return true; // Tüm kartlar tamam
                     };
                     
                     // Session ended - check if there are hard cards to repeat
@@ -2997,13 +2999,22 @@ export default function MyFlashcards() {
                       hardCardsRef.current = [];
                       
                       // No notification - silent transition
-                    } else if (!checkSessionCompletionCriteria()) {
-                      // Oturum bitemez - kartı yeniden kuyruğa ekle
-                      const currentCard = reviewCards[currentCardIndex];
-                      console.log(`🔄 Kart ${currentCard.id} yeterli kolay yapılmadı - yeniden kuyruğa ekleniyor`);
+                    } else if (!checkAllCardsCompleted()) {
+                      // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
+                      const incompleteCards = reviewCards.filter(card => {
+                        const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
+                        const easyCount = card.easyCount || 0;
+                        return hardMediumCount >= 1 && easyCount < 2;
+                      });
                       
-                      setReviewCards(prev => [...prev, currentCard]);
-                      setCurrentCardIndex(currentCardIndex + 1);
+                      console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
+                      incompleteCards.forEach(card => {
+                        console.log(`📝 Kart ${card.id}: ${card.hardCount || 0} zor, ${card.mediumCount || 0} orta, ${card.easyCount || 0} kolay`);
+                      });
+                      
+                      // Eksik kartları yeniden listeye ekle
+                      setReviewCards(incompleteCards);
+                      setCurrentCardIndex(0);
                       setShowAnswer(false);
                     } else {
                       console.log(`✅ Session completed - no hard cards to repeat`);
