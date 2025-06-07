@@ -27,9 +27,10 @@ interface FlashcardFormProps {
   isOpen: boolean;
   onClose: () => void;
   flashcard?: Flashcard;
+  onCreateAnother?: () => void; // Yeni kart oluşturma için callback
 }
 
-export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardFormProps) {
+export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnother }: FlashcardFormProps) {
   const { currentUser, topics, parentTopicStack, activeTopics } = useAppContext();
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
@@ -186,21 +187,34 @@ export default function FlashcardForm({ isOpen, onClose, flashcard }: FlashcardF
       }
     },
     onSuccess: (response) => {
-      // Başarı mesajı göster
-      toast({
+      // Başarı mesajı göster - otomatik kaybolur
+      const toastInstance = toast({
         title: "Başarılı",
         description: flashcard 
           ? "Kart başarıyla güncellendi!" 
           : "Kart başarıyla oluşturuldu!",
-        duration: 2000, // 2 saniye
       });
       
-      // Tüm flashcard verilerini yenile - en güvenli yöntem
+      // Toast'u 2 saniye sonra otomatik kapat
+      setTimeout(() => {
+        if (toastInstance?.dismiss) {
+          toastInstance.dismiss();
+        }
+      }, 2000);
+      
+      // Tüm flashcard verilerini yenile
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       
-      // Formu kapat ve temizle
-      resetForm();
-      onClose();
+      // Eğer yeni kart oluşturma ise ve onCreateAnother callback'i varsa
+      if (!flashcard && onCreateAnother) {
+        // Formu temizle ama açık tut
+        resetForm();
+        onCreateAnother(); // Yeni kart oluşturma modunda kal
+      } else {
+        // Normal davranış: formu kapat
+        resetForm();
+        onClose();
+      }
     },
     onError: (error) => {
       toast({

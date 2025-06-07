@@ -2796,6 +2796,11 @@ export default function MyFlashcards() {
         isOpen={isFlashcardFormOpen} 
         onClose={() => setIsFlashcardFormOpen(false)}
         flashcard={selectedFlashcard}
+        onCreateAnother={() => {
+          // Yeni kart oluşturma modunda kal - formu açık tut
+          setSelectedFlashcard(undefined); // Formu temizle
+          // isFlashcardFormOpen zaten true, bu yüzden form açık kalacak
+        }}
       />
       
       {/* AI ile Kart Oluşturucu */}
