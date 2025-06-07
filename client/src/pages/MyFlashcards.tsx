@@ -2984,9 +2984,13 @@ export default function MyFlashcards() {
                         
                         console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
                         
-                        // 1+ zor/orta varsa en az 2 kolay gerekli
-                        if (hardMediumCount >= 1 && easyCount < 2) {
-                          console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay - YETERSİZ!`);
+                        // YENİ SPACED REPETITION KURALLARI:
+                        // 1-2 kez orta/zor → 1 kez kolay yeterli
+                        // 3+ kez orta/zor → 2 kez kolay gerekli
+                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+                        
+                        if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
+                          console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
                           return false; // Bu kart yeterince kolay yapılmamış
                         }
                       }
@@ -3004,7 +3008,8 @@ export default function MyFlashcards() {
                       }).filter(card => {
                         const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
                         const easyCount = card.easyCount || 0;
-                        return hardMediumCount >= 1 && easyCount < 2;
+                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+                        return hardMediumCount >= 1 && easyCount < requiredEasyCount;
                       });
                       
                       console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
