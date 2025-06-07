@@ -2995,22 +2995,8 @@ export default function MyFlashcards() {
                       return true; // Tüm kartlar tamam
                     };
                     
-                    // Session ended - check if there are hard cards to repeat
-                    // Use ref for immediate access to current hard cards
-                    if (hardCardsRef.current.length > 0) {
-                      console.log(`📚 Session ended! ${hardCardsRef.current.length} hard cards to repeat`);
-                      
-                      // Replace reviewCards with hard cards
-                      setReviewCards([...hardCardsRef.current]);
-                      setCurrentCardIndex(0);
-                      setShowAnswer(false);
-                      
-                      // Clear hard cards list since we're now reviewing them
-                      setHardCardsInSession([]);
-                      hardCardsRef.current = [];
-                      
-                      // No notification - silent transition
-                    } else if (!checkAllCardsCompleted()) {
+                    // ÖNCELİKLE SPACED REPETITION KONTROLÜ YAP
+                    if (!checkAllCardsCompleted()) {
                       // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
                       const incompleteCards = reviewCards.map(card => {
                         const updatedCard = allFlashcards.find(fc => fc.id === card.id);
@@ -3030,6 +3016,19 @@ export default function MyFlashcards() {
                       setReviewCards(incompleteCards);
                       setCurrentCardIndex(0);
                       setShowAnswer(false);
+                    } else if (hardCardsRef.current.length > 0) {
+                      console.log(`📚 Session ended! ${hardCardsRef.current.length} hard cards to repeat`);
+                      
+                      // Replace reviewCards with hard cards
+                      setReviewCards([...hardCardsRef.current]);
+                      setCurrentCardIndex(0);
+                      setShowAnswer(false);
+                      
+                      // Clear hard cards list since we're now reviewing them
+                      setHardCardsInSession([]);
+                      hardCardsRef.current = [];
+                      
+                      // No notification - silent transition
                     } else {
                       console.log(`✅ Session completed - no hard cards to repeat`);
                       
