@@ -2964,6 +2964,24 @@ export default function MyFlashcards() {
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
                   } else {
+                    // Session ending - check completion criteria
+                    
+                    // SPACED REPETITION KURALI: 3+ zor/orta varsa 2 kolay gerekli
+                    const checkSessionCompletionCriteria = () => {
+                      const currentCard = reviewCards[currentCardIndex];
+                      if (!currentCard) return true;
+                      
+                      const hardMediumCount = (currentCard.hardCount || 0) + (currentCard.mediumCount || 0);
+                      const easyCount = currentCard.easyCount || 0;
+                      
+                      if (hardMediumCount >= 3 && easyCount < 2) {
+                        console.log(`⚠️ Kart ${currentCard.id}: ${hardMediumCount} zor/orta var, ${easyCount} kolay - 2 kolay gerekli`);
+                        return false; // Oturum henüz bitemez
+                      }
+                      
+                      return true; // Oturum bitebilir
+                    };
+                    
                     // Session ended - check if there are hard cards to repeat
                     // Use ref for immediate access to current hard cards
                     if (hardCardsRef.current.length > 0) {
@@ -2979,6 +2997,14 @@ export default function MyFlashcards() {
                       hardCardsRef.current = [];
                       
                       // No notification - silent transition
+                    } else if (!checkSessionCompletionCriteria()) {
+                      // Oturum bitemez - kartı yeniden kuyruğa ekle
+                      const currentCard = reviewCards[currentCardIndex];
+                      console.log(`🔄 Kart ${currentCard.id} yeterli kolay yapılmadı - yeniden kuyruğa ekleniyor`);
+                      
+                      setReviewCards(prev => [...prev, currentCard]);
+                      setCurrentCardIndex(currentCardIndex + 1);
+                      setShowAnswer(false);
                     } else {
                       console.log(`✅ Session completed - no hard cards to repeat`);
                       
