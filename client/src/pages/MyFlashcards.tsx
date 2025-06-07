@@ -2960,10 +2960,15 @@ export default function MyFlashcards() {
                     setPendingCards([]);
                   }
                   
+                  // Session ending - her zaman kontrol yap
+                  console.log(`🎯 OTURUM KONTROLÜ: currentCardIndex=${currentCardIndex}, reviewCards.length=${reviewCards.length}`);
+                  
                   if (currentCardIndex < reviewCards.length - 1) {
+                    console.log(`➡️ Sonraki karta geçiliyor: ${currentCardIndex + 1}`);
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
                   } else {
+                    console.log(`🏁 SON KARTA GELİNDİ - Oturum bitiş kontrolü başlıyor`);
                     // Session ending - check completion criteria
                     
                     // SPACED REPETITION KURALI: Zor/orta kartlar yeterince kolay yapılana kadar devam
