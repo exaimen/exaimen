@@ -377,8 +377,7 @@ export default function MyFlashcards() {
     includeChildTopics: false // Sadece seçili konuya ait kartları getir, alt konulara ait olanları getirme
   };
   
-  // Debug için API parametrelerini göster
-  console.log("API isteği parametreleri:", requestParams);
+  // API request parameters configured
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
@@ -407,7 +406,7 @@ export default function MyFlashcards() {
 
   // Topics with counts query - direkt refetch için
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
-    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id, forceRenderKey }],
+    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id }],
     queryFn: async () => {
       const params = new URLSearchParams({
         userId: String(currentUser?.id || 0)
@@ -419,7 +418,10 @@ export default function MyFlashcards() {
       if (!response.ok) throw new Error('Failed to fetch topics with counts');
       return response.json();
     },
-    enabled: !!currentUser?.id
+    enabled: !!currentUser?.id,
+    refetchOnWindowFocus: false,
+    refetchInterval: false,
+    staleTime: 30000
   });
 
   // Update local topic counts when query data changes
