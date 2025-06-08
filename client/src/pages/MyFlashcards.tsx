@@ -1110,10 +1110,10 @@ export default function MyFlashcards() {
       handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && sessionStartTime && difficulty === "medium") {
       const delayMinutes = 1; // 1 dakika
-      console.log(`⏰ ORTA KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 1 dakika sonra tekrar`);
+      // Medium card detected - 1 minute repeat timer
       handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && difficulty === "easy") {
-      console.log(`✅ KOLAY KART ${cardId}: Zaman bazlı sistemden çıkarılıyor`);
+      // Easy card - removing from timer system
     }
     
     // Look in all possible arrays to find the card
@@ -1123,15 +1123,14 @@ export default function MyFlashcards() {
     // If not found, try all flashcards array as fallback
     if (!card) {
       card = allFlashcards.find(c => c.id === cardId);
-      console.log(`🔍 Card ${cardId} found in allFlashcards: ${!!card}`);
+      // Card found in allFlashcards fallback
     }
     
     if (!card) {
-      console.log(`❌ Card ${cardId} not found anywhere`);
-      console.log(`📋 Review mode: ${isReviewMode}, Available cards:`, currentCards.map(c => c.id));
+      // Card not found in any array
       return;
     }
-    console.log(`✅ Card ${cardId} found:`, card.question);
+    // Card found successfully
 
     // Kart durumunu al veya başlat
     const currentState = cardStates[cardId] || {
@@ -1413,11 +1412,11 @@ export default function MyFlashcards() {
   
   // YENİ ÇÖZÜM: SONRAKI KARTA GEÇERKEN BEKLEYENLERİ EKLE
   const handleNextRandomCard = () => {
-    console.log(`🔍 Next Card - Index: ${currentRandomIndex}, Total: ${randomFlashcards.length}`);
+    // Navigate to next card
     
     // ÖNEMLİ: Kullanıcı sonraki karta geçerken bekleme listesindeki kartları ekle
     if (pendingCards.length > 0) {
-      console.log(`🔄 Bekleme listesindeki ${pendingCards.length} kart sıraya ekleniyor`);
+      // Adding pending cards to queue
       setRandomFlashcards(prev => {
         const newCards = [...prev];
         // Mevcut kartın hemen sonrasına ekle
@@ -1446,15 +1445,10 @@ export default function MyFlashcards() {
       setTimedRepeatCards({});
       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
       
-      // Automatically refresh topic counts when session completes - IMMEDIATE
-      console.log("🔄 Random study session completed - refreshing topic counts");
-      refetchTopicsWithCounts();
-      
-      // Force immediate refresh for better UX
+      // Refresh topic counts when session completes
       setTimeout(() => {
-        console.log("🔄 Random study session completed - forcing immediate refresh");
         refetchTopicsWithCounts();
-      }, 100);
+      }, 500);
     }
   };
 
