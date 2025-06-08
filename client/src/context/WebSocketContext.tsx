@@ -165,11 +165,13 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Topic sayılarını da güncelle - FlashcardForm'daki gibi
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
         
-        // Direkt refetch yap - en güvenilir yöntem
-        queryClient.refetchQueries({ 
-          queryKey: ['/api/topics-with-counts'],
-          exact: false 
-        });
+        // Sadece gerektiğinde refetch yap - performans için
+        setTimeout(() => {
+          queryClient.refetchQueries({ 
+            queryKey: ['/api/topics-with-counts'],
+            exact: false 
+          });
+        }, 500);
         
         console.log('🔄 Topic sayıları direkt refetch ile güncelleniyor...');
         
@@ -273,9 +275,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       timeoutRef.current = null;
     }
     
-    // Flashcard ve topic count verilerini yenile
+    // Flashcard verilerini yenile - topic counts sadece gerektiğinde
     queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-    queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
     
     // İstatistik verilerini daha az sıklıkla yenile
     if (Math.random() < 0.25) { // %25 ihtimalle diğer verileri de yenile

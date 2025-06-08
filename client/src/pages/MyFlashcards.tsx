@@ -357,9 +357,9 @@ export default function MyFlashcards() {
     }));
   };
 
-  // SORUN 1 ÇÖZÜMİ: currentCardIndex'i her değişimde logla
+  // Track current card index changes
   useEffect(() => {
-    console.log("🧠 CURRENT CARD INDEX CHANGED:", currentCardIndex);
+    // Silent tracking for debugging when needed
   }, [currentCardIndex]);
   
 
@@ -436,8 +436,6 @@ export default function MyFlashcards() {
       });
       dispatchTopicCounts({type: 'UPDATE', payload: counts});
       // Local topic counts updated silently
-    } else if (isImmediateUpdateActive) {
-      console.log("🚩 WebSocket count update skipped - immediate update active");
     }
   }, [topicsWithCounts, isImmediateUpdateActive]);
 
@@ -445,7 +443,6 @@ export default function MyFlashcards() {
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
       const count = localTopicCounts[topicId]?.due || 0;
-      console.log(`🔍 Active card count for topic ${topicId}:`, count);
       return count;
     };
   }, [localTopicCounts, forceRenderKey]);
@@ -454,7 +451,6 @@ export default function MyFlashcards() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   useEffect(() => {
     setRefreshTrigger(prev => prev + 1);
-    console.log(`🔄 Component refresh triggered by localTopicCounts change`);
   }, [localTopicCounts]);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
@@ -742,29 +738,24 @@ export default function MyFlashcards() {
     setIsRandomStudyOpen(true);
   };
 
-  // BASİT ÇÖZÜM - Repeat card event listener
+  // Repeat card event listener
   useEffect(() => {
     const handleRepeatCard = (event: CustomEvent) => {
       const { card, difficulty } = event.detail;
-      console.log(`🎯 BASİT ÇÖZÜM - Zor kart listenin sonuna ekleniyor: ${card.id}`);
       
-      // ZOR KARTI MEVCUT INDEX'TEN SONRA ÖNCE GETIRIR
+      // Add hard card after current index for immediate review
       setRandomFlashcards(prev => {
-        // Kart zaten listede var mı?
+        // Check if card already exists in list
         if (!prev.find(c => c.id === card.id)) {
-          // Mevcut index'ten sonra hemen ekle
+          // Add after current index
           const currentCards = prev.slice(0, currentRandomIndex + 1);
           const remainingCards = prev.slice(currentRandomIndex + 1);
           const newList = [...currentCards, card, ...remainingCards];
-          console.log(`✅ Zor kart ${card.id} sonraki sıraya eklendi! Index: ${currentRandomIndex + 1}, Toplam: ${newList.length}`);
           return newList;
         } else {
-          console.log(`⚠️ Kart ${card.id} zaten listede var`);
           return prev;
         }
       });
-      
-      console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
     };
 
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
