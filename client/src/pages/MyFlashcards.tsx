@@ -1215,34 +1215,18 @@ export default function MyFlashcards() {
         setTimedRepeatCards({});
         setPendingCards([]);
         
-        // Automatically refresh topic counts when session completes - IMMEDIATE
-        console.log("🔄 Session completed - refreshing topic counts and flashcard data");
-        refetchTopicsWithCounts();
+        // Session completed - topic counts updated via WebSocket
+        console.log("🔄 Session completed - topic counts updated via WebSocket");
         
-        // Also refresh flashcard data to update active card calculations
-        queryClient.invalidateQueries({ 
-          queryKey: [`/api/flashcards`],
-          exact: false 
-        });
+        // Flashcard data updated via WebSocket
         
-        // Force immediate refresh for better UX
-        setTimeout(() => {
-          console.log("🔄 Session completed - forcing immediate refresh");
-          refetchTopicsWithCounts();
-          queryClient.invalidateQueries({ 
-            queryKey: [`/api/flashcards`],
-            exact: false 
-          });
-        }, 100);
+        // Data refreshed via WebSocket automatically
       }
     }
     
-    // NORMAL MODE: Also refresh topic counts after each card review
+    // NORMAL MODE: Topic counts updated via WebSocket
     if (!sessionMode && !isReviewMode && !isRandomStudyActive) {
-      console.log("🔄 Normal mode card review - refreshing topic counts");
-      setTimeout(() => {
-        refetchTopicsWithCounts();
-      }, 500);
+      console.log("🔄 Normal mode card review - topic counts updated via WebSocket");
     }
   };
 
