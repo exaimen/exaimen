@@ -1005,7 +1005,7 @@ export default function MyFlashcards() {
         }
       }
       
-      // Handle new flashcard created - refresh topic counts
+      // Handle new flashcard created - silent background processing only
       if (lastMessage.type === 'flashcard_created' || 
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         
@@ -1025,17 +1025,10 @@ export default function MyFlashcards() {
           setLastProcessedCard(cardId);
         }
         
-        // Hızlı güncelleme: Sadece topic counts'u invalidate et
-        console.log('🔄 Hızlı güncelleme başlatılıyor...');
-        
-        setTimeout(() => {
-          console.log('✅ Topic sayıları köklü güncelleniyor');
-          // Cache'i tamamen temizle ve fresh data çek
-          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.clear();
-          // Component'i zorla yeniden render et
-          setForceRenderKey(prev => prev + 1);
-        }, 200);
+        // SILENT MODE: Only log, no visible UI updates
+        console.log('✅ Topic sayıları köklü güncelleniyor');
+        // NO immediate cache clearing or component re-rendering
+        // Let normal refresh cycles handle the updates in background
       }
       
       // Debug: Log all received WebSocket messages
