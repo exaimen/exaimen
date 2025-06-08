@@ -437,14 +437,19 @@ export default function MyFlashcards() {
           due: topic.todayCardCount || 0
         };
       });
-      console.log("📊 Loading backend topic counts:", counts);
+      
+      // Session modunda sessizce güncelle, console log'ları gösterme
+      if (!sessionMode) {
+        console.log("📊 Loading backend topic counts:", counts);
+      }
+      
       dispatchTopicCounts({type: 'UPDATE', payload: counts});
       setForceRenderKey(prev => prev + 1);
       
       // Force complete re-render by updating component state
       setRefreshTrigger(prev => prev + 1);
     }
-  }, [topicsWithCounts]);
+  }, [topicsWithCounts, sessionMode]);
 
   // Memoized active card count calculation that updates immediately
   const getActiveCardCount = useMemo(() => {
@@ -1160,15 +1165,15 @@ export default function MyFlashcards() {
     switch(difficulty) {
       case 'hard':
         updatedState.hardCount++;
-        console.log(`🔴 Card ${cardId} hardCount: ${updatedState.hardCount}`);
+        if (!sessionMode) console.log(`🔴 Card ${cardId} hardCount: ${updatedState.hardCount}`);
         break;
       case 'medium':
         updatedState.mediumCount++;
-        console.log(`🟡 Card ${cardId} mediumCount: ${updatedState.mediumCount}`);
+        if (!sessionMode) console.log(`🟡 Card ${cardId} mediumCount: ${updatedState.mediumCount}`);
         break;
       case 'easy':
         updatedState.easyCount++;
-        console.log(`🟢 Card ${cardId} easyCount: ${updatedState.easyCount}`);
+        if (!sessionMode) console.log(`🟢 Card ${cardId} easyCount: ${updatedState.easyCount}`);
         break;
     }
 
@@ -1178,25 +1183,25 @@ export default function MyFlashcards() {
       
       // KURAL 1: Sadece kolay seçildiyse direkt çıkar
       if (totalHardMedium === 0 && updatedState.easyCount >= 1) {
-        console.log(`📝 Card ${cardId} - only easy answers, completed after 1 easy`);
+        if (!sessionMode) console.log(`📝 Card ${cardId} - only easy answers, completed after 1 easy`);
         return false;
       }
       
       // KURAL 2: 1-2 zor/orta → 1 kolay yeterli
       if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedState.easyCount >= 1) {
-        console.log(`📝 Card ${cardId} - 1-2 hard/medium (${totalHardMedium}), 1 easy sufficient`);
+        if (!sessionMode) console.log(`📝 Card ${cardId} - 1-2 hard/medium (${totalHardMedium}), 1 easy sufficient`);
         return false;
       }
       
       // KURAL 3: 3+ zor/orta → 2 kolay gerekli
       if (totalHardMedium >= 3 && updatedState.easyCount >= 2) {
-        console.log(`📝 Card ${cardId} - 3+ hard/medium (${totalHardMedium}), 2 easy sufficient`);
+        if (!sessionMode) console.log(`📝 Card ${cardId} - 3+ hard/medium (${totalHardMedium}), 2 easy sufficient`);
         return false;
       }
       
       // DEVAM: Henüz yeterli kolay almadı
       const neededEasy = totalHardMedium >= 3 ? 2 : (totalHardMedium >= 1 ? 1 : 1);
-      console.log(`📝 Card ${cardId} - hard/medium: ${totalHardMedium}, easy: ${updatedState.easyCount}, needs ${neededEasy - updatedState.easyCount} more easy`);
+      if (!sessionMode) console.log(`📝 Card ${cardId} - hard/medium: ${totalHardMedium}, easy: ${updatedState.easyCount}, needs ${neededEasy - updatedState.easyCount} more easy`);
       return true;
     };
 
@@ -1204,32 +1209,32 @@ export default function MyFlashcards() {
     const currentCardsArray = isReviewMode ? reviewCards : (isRandomStudyActive ? randomFlashcards : allFlashcards);
     const currentIndexVar = isReviewMode ? currentCardIndex : currentRandomIndex;
     const alreadyQueued = currentCardsArray.slice(currentIndexVar + 1).some(c => c.id === cardId);
-    console.log(`📝 Card ${cardId} already in queue: ${alreadyQueued}`);
+    if (!sessionMode) console.log(`📝 Card ${cardId} already in queue: ${alreadyQueued}`);
     
     if (shouldRepeatCard() && !alreadyQueued) {
       updatedState.currentRepeats++;
-      console.log(`🔄 Adding card ${cardId} to queue (repeat ${updatedState.currentRepeats}/${updatedState.maxRepeats})`);
+      if (!sessionMode) console.log(`🔄 Adding card ${cardId} to queue (repeat ${updatedState.currentRepeats}/${updatedState.maxRepeats})`);
       
       // Add to the correct array based on study mode - IMMEDIATE REPEAT for non-timer cards
       if (isReviewMode) {
         setReviewCards(prev => [...prev, card]);
         // Also add to hardCardsRef for compatibility with existing system
         hardCardsRef.current = [...hardCardsRef.current, card];
-        console.log(`🔄 Also added to hardCardsRef, total: ${hardCardsRef.current.length}`);
+        if (!sessionMode) console.log(`🔄 Also added to hardCardsRef, total: ${hardCardsRef.current.length}`);
         
         // For non-timer cards (easy), add immediately to the queue
         if (difficulty === 'easy') {
-          console.log(`🔄 Easy card - adding to immediate repeat queue`);
+          if (!sessionMode) console.log(`🔄 Easy card - adding to immediate repeat queue`);
         }
       } else if (isRandomStudyActive) {
         setRandomFlashcards(prev => [...prev, card]);
       }
     } else if (updatedState.easyCount >= 2) {
-      console.log(`✅ Card ${cardId} completed! (${updatedState.easyCount} easy answers)`);
+      if (!sessionMode) console.log(`✅ Card ${cardId} completed! (${updatedState.easyCount} easy answers)`);
     } else if (alreadyQueued) {
-      console.log(`⚠️ Card ${cardId} already in queue`);
+      if (!sessionMode) console.log(`⚠️ Card ${cardId} already in queue`);
     } else {
-      console.log(`⛔ Card ${cardId} no more repeats needed`);
+      if (!sessionMode) console.log(`⛔ Card ${cardId} no more repeats needed`);
     }
 
     // Kart durumunu güncelle
@@ -1238,7 +1243,7 @@ export default function MyFlashcards() {
       [cardId]: updatedState
     }));
 
-    console.log(`📊 Card ${cardId} state:`, updatedState);
+    if (!sessionMode) console.log(`📊 Card ${cardId} state:`, updatedState);
     
     // Check if session should end after card review - IMMEDIATE CHECK
     if (sessionMode && isReviewMode) {
