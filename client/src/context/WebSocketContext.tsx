@@ -143,14 +143,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // New flashcard created, background refresh to avoid visual disruption
         console.log('🆕 Yeni flashcard oluşturuldu, background refresh', message.payload);
         
-        // Silent background invalidation to prevent visible refreshes
-        setTimeout(() => {
-          // Only refresh stats, let manual refresh handle flashcards/topics
-          queryClient.invalidateQueries({ 
-            queryKey: ['/api/stats/difficulty'],
-            refetchType: 'none' // Don't automatically refetch
-          });
-        }, 2000); // Longer delay to avoid UI disruption
+        // Immediate topic count update for new cards
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         
       } else if (message.type === 'flashcard_reviewed') {
         // Flashcard reviewed - check if card is now completed
