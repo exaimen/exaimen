@@ -23,7 +23,7 @@ export default function RandomFlashcardReview({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
-  const [buttonCooldown, setButtonCooldown] = useState(false);
+  const [buttonCooldown, setButtonCooldown] = useState(true);
   const { theme } = useTheme();
 
   // Reset button cooldown when component mounts or flashcard changes
@@ -31,8 +31,14 @@ export default function RandomFlashcardReview({
     setIsFlipped(false);
     setShowAnswerDisabled(false);
     setCountdown(0);
-    // Don't start cooldown automatically - only after review
-    setButtonCooldown(false);
+    setButtonCooldown(true);
+    
+    // Start 3-second cooldown for new card
+    const cooldownTimer = setTimeout(() => {
+      setButtonCooldown(false);
+    }, 3000);
+    
+    return () => clearTimeout(cooldownTimer);
   }, [flashcard.id]);
 
   const handleDifficultySelect = (difficulty: string) => {

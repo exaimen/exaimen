@@ -43,7 +43,7 @@ export default function FlashcardReview({
   const [isFlipped, setIsFlipped] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
-  const [buttonCooldown, setButtonCooldown] = useState(false);
+  const [buttonCooldown, setButtonCooldown] = useState(true);
   
   // Reset card when flashcard changes
   useEffect(() => {
@@ -51,8 +51,14 @@ export default function FlashcardReview({
     setIsReviewing(false);
     setShowAnswerDisabled(false);
     setCountdown(0);
-    // Don't start cooldown automatically - only after review
-    setButtonCooldown(false);
+    setButtonCooldown(true);
+    
+    // Start 3-second cooldown for new card
+    const cooldownTimer = setTimeout(() => {
+      setButtonCooldown(false);
+    }, 3000);
+    
+    return () => clearTimeout(cooldownTimer);
   }, [flashcard.id]);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
