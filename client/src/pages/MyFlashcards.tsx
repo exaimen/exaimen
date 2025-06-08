@@ -1147,16 +1147,31 @@ export default function MyFlashcards() {
         break;
     }
 
-    // shouldRepeat kontrolü - HER KART BAĞIMSIZ
+    // shouldRepeat kontrolü - YENİ SPACED REPETITION KURALLARI
     const shouldRepeatCard = () => {
-      // Eğer 2 KOLAY aldıysa, artık tekrar etmesin
-      if (updatedState.easyCount >= 2) {
-        console.log(`📝 Card ${cardId} has ${updatedState.easyCount} easy answers - COMPLETED`);
+      const totalHardMedium = updatedState.hardCount + updatedState.mediumCount;
+      
+      // KURAL 1: Sadece kolay seçildiyse direkt çıkar
+      if (totalHardMedium === 0 && updatedState.easyCount >= 1) {
+        console.log(`📝 Card ${cardId} - only easy answers, completed after 1 easy`);
         return false;
       }
       
-      // TEMEL KURAL: Henüz 2 kolay almadıysa MUTLAKA tekrar etmeli
-      console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - NEEDS MORE EASY (${2 - updatedState.easyCount} more needed)`);
+      // KURAL 2: 1-2 zor/orta → 1 kolay yeterli
+      if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedState.easyCount >= 1) {
+        console.log(`📝 Card ${cardId} - 1-2 hard/medium (${totalHardMedium}), 1 easy sufficient`);
+        return false;
+      }
+      
+      // KURAL 3: 3+ zor/orta → 2 kolay gerekli
+      if (totalHardMedium >= 3 && updatedState.easyCount >= 2) {
+        console.log(`📝 Card ${cardId} - 3+ hard/medium (${totalHardMedium}), 2 easy sufficient`);
+        return false;
+      }
+      
+      // DEVAM: Henüz yeterli kolay almadı
+      const neededEasy = totalHardMedium >= 3 ? 2 : 1;
+      console.log(`📝 Card ${cardId} - hard/medium: ${totalHardMedium}, easy: ${updatedState.easyCount}, needs ${neededEasy - updatedState.easyCount} more easy`);
       return true;
     };
 
@@ -1213,20 +1228,42 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
       
-      if (remainingCards <= 0 && hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
-        console.log(`✅ Session completed - no more cards to review`);
-        setIsReviewMode(false);
-        setSessionMode(false);
-        setSessionStartTime(null);
-        setTimedRepeatCards({});
-        setPendingCards([]);
+      if (remainingCards <= 0 && hardCardsCount <= 0) {
+        // Before ending session, add any pending timer cards to queue
+        if (pendingTimerCards > 0) {
+          console.log(`🔄 Moving ${pendingTimerCards} timer cards to queue before session end`);
+          Object.entries(timedRepeatCards).forEach(([cardId, timeoutId]) => {
+            clearTimeout(timeoutId);
+            const card = allFlashcards.find(c => c.id === parseInt(cardId));
+            if (card) {
+              setReviewCards(prev => [...prev, card]);
+              console.log(`🔄 Added timer card ${cardId} to queue`);
+            }
+          });
+          setTimedRepeatCards({});
+        }
         
-        // Session completed - topic counts updated via WebSocket
-        console.log("🔄 Session completed - topic counts updated via WebSocket");
+        // Check again after moving timer cards
+        const finalRemainingCards = reviewCards.length - (currentCardIndex + 1);
+        const finalPendingCards = pendingCards.length;
         
-        // Flashcard data updated via WebSocket
-        
-        // Data refreshed via WebSocket automatically
+        if (finalRemainingCards <= 0 && finalPendingCards <= 0) {
+          console.log(`✅ Session completed - no more cards to review`);
+          setIsReviewMode(false);
+          setSessionMode(false);
+          setSessionStartTime(null);
+          setTimedRepeatCards({});
+          setPendingCards([]);
+          
+          // Session completed - topic counts updated via WebSocket
+          console.log("🔄 Session completed - topic counts updated via WebSocket");
+          
+          // Flashcard data updated via WebSocket
+          
+          // Data refreshed via WebSocket automatically
+        } else {
+          console.log(`🔄 Session continues - ${finalRemainingCards} cards remaining, ${finalPendingCards} pending`);
+        }
       }
     }
     
