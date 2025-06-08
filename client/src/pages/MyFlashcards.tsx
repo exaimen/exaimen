@@ -332,13 +332,9 @@ export default function MyFlashcards() {
     
     // Timer başlat
     const timeoutId = setTimeout(() => {
-      // Sadece aktif oturum varsa direkt ana kart dizisine ekle
+      // Sadece aktif oturum varsa ekle
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
-        console.log(`⏰ Kart ${cardId} ${delayMinutes * 60} saniye sonra tekrar getiriliyor`);
-        
-        // Kartı ana review dizisinin sonuna ekle
-        setReviewCards(prev => {
-          // Kart zaten listede var mı kontrol et
+        setPendingCards(prev => {
           if (prev.find(c => c.id === cardId)) {
             return prev;
           }
@@ -1005,7 +1001,7 @@ export default function MyFlashcards() {
         }
       }
       
-      // Handle new flashcard created - silent background processing only
+      // Handle new flashcard created - refresh topic counts
       if (lastMessage.type === 'flashcard_created' || 
           (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
         
@@ -1032,7 +1028,7 @@ export default function MyFlashcards() {
           console.log('✅ Topic sayıları köklü güncelleniyor');
           // Cache'i tamamen temizle ve fresh data çek
           queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+          queryClient.clear();
           // Component'i zorla yeniden render et
           setForceRenderKey(prev => prev + 1);
         }, 200);

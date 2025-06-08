@@ -202,15 +202,8 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         }, 2000);
       }
       
-      // Immediate cache update for newly created cards
+      // Tüm flashcard verilerini yenile
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-      
-      // Force immediate refresh of flashcard data
-      setTimeout(() => {
-        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-      }, 100);
       
       // Eğer yeni kart oluşturma ise ve onCreateAnother callback'i varsa
       if (!flashcard && onCreateAnother) {
@@ -233,32 +226,6 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
   });
   
   const resetForm = () => {
-    // PRESERVE TOPIC SELECTION when creating new cards
-    if (!flashcard && parentTopicStack.length > 0) {
-      // Keep the current topic selected for continuous card creation
-      const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-      const currentTopic = topics.find(t => 
-        t.id === currentParentId && 
-        t.userId === currentUser?.id
-      );
-      
-      if (currentTopic) {
-        console.log("Otomatik konu seçildi:", currentTopic.name);
-        // Keep topic selected, only clear content fields
-        setQuestion("");
-        setAnswer("");
-        setQuestionImageUrl("");
-        setAnswerImageUrl("");
-        setQuestionLink("");
-        setAnswerLink("");
-        setHasMedia(false);
-        setIsPublic(false);
-        setPreview(null);
-        return;
-      }
-    }
-    
-    // Full reset for edit mode or when no topic context
     setTopicId("");
     setQuestion("");
     setAnswer("");
