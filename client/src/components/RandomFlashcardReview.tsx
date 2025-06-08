@@ -23,26 +23,27 @@ export default function RandomFlashcardReview({
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
-  const [buttonCooldown, setButtonCooldown] = useState(true);
+  const [buttonCooldown, setButtonCooldown] = useState(false);
   const { theme } = useTheme();
 
   // Reset button cooldown when component mounts or flashcard changes
   React.useEffect(() => {
-    setButtonCooldown(true);
     setIsFlipped(false);
     setShowAnswerDisabled(false);
     setCountdown(0);
-    
-    // Start 3-second cooldown for new card
-    const cooldownTimer = setTimeout(() => {
-      setButtonCooldown(false);
-    }, 3000);
-    
-    return () => clearTimeout(cooldownTimer);
+    // Don't start cooldown automatically - only after review
+    setButtonCooldown(false);
   }, [flashcard.id]);
 
   const handleDifficultySelect = (difficulty: string) => {
     console.log(`🎲🎲🎲 RANDOM BILEŞEN ÇALIŞTI: ${difficulty} seçildi ama veritabanına kaydedilmedi`);
+    
+    // Start cooldown for next card
+    setButtonCooldown(true);
+    setTimeout(() => {
+      setButtonCooldown(false);
+    }, 3000);
+    
     setIsFlipped(false);
     setShowAnswerDisabled(false); // Reset disabled state for next card
     setCountdown(0);
