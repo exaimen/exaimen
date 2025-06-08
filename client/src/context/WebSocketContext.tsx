@@ -138,24 +138,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           return oldData;
         });
 
-        // Sonra tüm verileri hemen yenile
-        queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
-        queryClient.refetchQueries({ queryKey: ['/api/topics'] });
-        
-        // Arka arkaya birden fazla kez dene - UI güncellemesini garantiye al
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ['/api/topics'] });
-          queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
-          queryClient.refetchQueries({ queryKey: ['/api/stats/difficulty'] });
-        }, 100);
-        
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ['/api/topics'] });
-        }, 300);
-        
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ['/api/topics'] });
-        }, 500);
+        // Topics will be updated via WebSocket real-time updates
       } else if (message.type === 'flashcard_reviewed') {
         // Flashcard reviewed, updating topic counts and stats
         const { flashcard } = message.payload;
@@ -165,15 +148,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Topic sayılarını da güncelle - FlashcardForm'daki gibi
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
         
-        // Sadece gerektiğinde refetch yap - performans için
-        setTimeout(() => {
-          queryClient.refetchQueries({ 
-            queryKey: ['/api/topics-with-counts'],
-            exact: false 
-          });
-        }, 500);
-        
-        // Topic counts will be updated via refetch
+        // Topic counts updated via WebSocket real-time updates only
         
         // Immediate DOM update for better UX
         setTimeout(() => {

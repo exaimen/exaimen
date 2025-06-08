@@ -808,11 +808,10 @@ export default function MyFlashcards() {
         
         // Update local topic counts immediately by refetching server data
         if (flashcard.topicId) {
-          console.log(`🔄 LOCAL UPDATE: Refetching topic counts after card ${flashcard.id} review`);
-          refetchTopicsWithCounts();
+          // Topic counts updated via WebSocket real-time updates
           
           // IMMEDIATE CALCULATION - Move from lastMessage handler to here
-          console.log(`🚀 MOVING IMMEDIATE CALCULATION TO ACTIVE HANDLER for card ${flashcard.id}`);
+          // Immediate calculation for card review
           
           // Also invalidate flashcard cache for immediate active card count updates
           queryClient.invalidateQueries({ 
@@ -1445,10 +1444,7 @@ export default function MyFlashcards() {
       setTimedRepeatCards({});
       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
       
-      // Refresh topic counts when session completes
-      setTimeout(() => {
-        refetchTopicsWithCounts();
-      }, 500);
+      // Topic counts will be updated via WebSocket real-time updates
     }
   };
 
