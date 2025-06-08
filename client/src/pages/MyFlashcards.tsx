@@ -429,7 +429,7 @@ export default function MyFlashcards() {
 
   // Update local topic counts when query data changes
   useEffect(() => {
-    if (topicsWithCounts.length > 0 && !isImmediateUpdateActive) {
+    if (topicsWithCounts.length > 0) {
       const counts: {[key: number]: {total: number, due: number}} = {};
       topicsWithCounts.forEach((topic: any) => {
         counts[topic.id] = {
@@ -437,10 +437,11 @@ export default function MyFlashcards() {
           due: topic.todayCardCount || 0
         };
       });
+      console.log("📊 Loading backend topic counts:", counts);
       dispatchTopicCounts({type: 'UPDATE', payload: counts});
-      // Local topic counts updated silently
+      setForceRenderKey(prev => prev + 1);
     }
-  }, [topicsWithCounts, isImmediateUpdateActive]);
+  }, [topicsWithCounts]);
 
   // Memoized active card count calculation that updates immediately
   const getActiveCardCount = useMemo(() => {
