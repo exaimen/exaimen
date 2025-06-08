@@ -22,12 +22,14 @@ export default function RandomFlashcardReview({
   const [isFlipped, setIsFlipped] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
+  const [countdown, setCountdown] = useState(0);
   const { theme } = useTheme();
 
   const handleDifficultySelect = (difficulty: string) => {
     console.log(`🎲🎲🎲 RANDOM BILEŞEN ÇALIŞTI: ${difficulty} seçildi ama veritabanına kaydedilmedi`);
     setIsFlipped(false);
     setShowAnswerDisabled(false); // Reset disabled state for next card
+    setCountdown(0);
     setTimeout(() => {
       onNextCard();
     }, 100);
@@ -145,22 +147,51 @@ export default function RandomFlashcardReview({
             <div className="flex-shrink-0 pb-10 pt-2 px-6 text-center w-full">
               <Button 
                 onClick={() => {
-                  setIsFlipped(true);
-                  setShowAnswerDisabled(true);
-                  setTimeout(() => {
-                    setShowAnswerDisabled(false);
-                  }, 3000);
+                  if (!showAnswerDisabled) {
+                    setIsFlipped(true);
+                    setShowAnswerDisabled(true);
+                    setCountdown(3);
+                    
+                    // Countdown timer
+                    const timer = setInterval(() => {
+                      setCountdown(prev => {
+                        if (prev <= 1) {
+                          clearInterval(timer);
+                          setShowAnswerDisabled(false);
+                          return 0;
+                        }
+                        return prev - 1;
+                      });
+                    }, 1000);
+                  }
                 }}
                 disabled={showAnswerDisabled}
-                className={`w-full text-lg py-4 font-medium ${
+                className={`relative w-full text-lg py-4 font-medium overflow-hidden ${
                   showAnswerDisabled 
-                    ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                    ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white cursor-not-allowed'
                     : theme === 'dark' 
                       ? 'bg-white text-black hover:bg-gray-200' 
                       : 'bg-black text-white hover:bg-gray-800'
                 } transition-all duration-200 shadow-lg`}
               >
-                {showAnswerDisabled ? 'Lütfen Bekleyin...' : 'Cevabı Göster'}
+                {showAnswerDisabled && (
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 ease-linear"
+                    style={{
+                      width: `${((3 - countdown) / 3) * 100}%`,
+                    }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center justify-center gap-2">
+                  {showAnswerDisabled ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      {countdown}s bekleyin...
+                    </>
+                  ) : (
+                    'Cevabı Göster'
+                  )}
+                </span>
               </Button>
               
               <p className={`mt-4 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
