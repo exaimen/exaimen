@@ -455,6 +455,27 @@ export default function MyFlashcards() {
   useEffect(() => {
     setRefreshTrigger(prev => prev + 1);
   }, [localTopicCounts]);
+
+  // Listen for card completion events from WebSocket
+  useEffect(() => {
+    const handleCardCompleted = (event: CustomEvent) => {
+      const { topicId, cardId } = event.detail;
+      console.log(`📉 REAL-TIME UPDATE: Card ${cardId} completed, decrementing topic ${topicId} count`);
+      
+      dispatchTopicCounts({ 
+        type: 'UPDATE_SINGLE_TOPIC', 
+        payload: { topicId, change: -1 } 
+      });
+      
+      setForceRenderKey(prev => prev + 1);
+    };
+
+    window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
+    
+    return () => {
+      window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
+    };
+  }, []);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {

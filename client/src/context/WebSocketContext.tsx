@@ -151,28 +151,42 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         
       } else if (message.type === 'flashcard_reviewed') {
-        // Flashcard reviewed, aggressive cache clearing for immediate update
-        console.log('🔄 Flashcard reviewed, aggressive cache clearing', message.payload);
+        // Flashcard reviewed - check if card is now completed
+        const { flashcard } = message.payload;
+        console.log('🔄 Flashcard reviewed, checking completion status', flashcard);
         
+        // Check if card is now completed based on spaced repetition rules
+        const hardCount = flashcard.hardCount || 0;
+        const mediumCount = flashcard.mediumCount || 0;
+        const easyCount = flashcard.easyCount || 0;
+        const totalHardMedium = hardCount + mediumCount;
+        
+        let isCompleted = false;
+        
+        // Apply same completion rules as backend
+        if (totalHardMedium === 0 && easyCount >= 1) {
+          isCompleted = true;
+        } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && easyCount >= 1) {
+          isCompleted = true;
+        } else if (totalHardMedium >= 3 && easyCount >= 2) {
+          isCompleted = true;
+        }
+        
+        if (isCompleted) {
+          console.log(`🎯 Card ${flashcard.id} completed! Updating topic ${flashcard.topicId} count`);
+          
+          // Find and trigger local topic count update in MyFlashcards
+          const event = new CustomEvent('cardCompleted', {
+            detail: { topicId: flashcard.topicId, cardId: flashcard.id }
+          });
+          window.dispatchEvent(event);
+        }
+        
+        // Background cache refresh
         queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-        
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
         queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-        
-        // Topic counts updated via WebSocket real-time updates only
-        
-        // Immediate DOM update for better UX
-        setTimeout(() => {
-          // Update topic count elements
-          const allTopicElements = document.querySelectorAll('[id^="topic-count-"]');
-          allTopicElements.forEach(element => {
-            if (element.textContent !== '0') {
-              element.textContent = '0';
-            }
-          });
-        }, 100);
       } 
       
       setLastMessage(message);
