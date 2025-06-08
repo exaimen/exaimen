@@ -381,6 +381,7 @@ export default function MyFlashcards() {
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: ['/api/flashcards', currentUser?.id || 0, currentParentId || null],
+    queryFn: () => fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`).then(res => res.json()),
     enabled: !!currentUser,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -398,6 +399,7 @@ export default function MyFlashcards() {
   // Tüm kartları al (kart sayısı hesabı için)
   const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
     queryKey: ['/api/flashcards-all', currentUser?.id || 0],
+    queryFn: () => fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`).then(res => res.json()),
     enabled: !!currentUser,
     refetchOnWindowFocus: false,
     refetchOnMount: false
