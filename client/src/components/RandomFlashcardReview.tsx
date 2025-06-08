@@ -21,11 +21,13 @@ export default function RandomFlashcardReview({
 }: RandomFlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
+  const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const { theme } = useTheme();
 
   const handleDifficultySelect = (difficulty: string) => {
     console.log(`🎲🎲🎲 RANDOM BILEŞEN ÇALIŞTI: ${difficulty} seçildi ama veritabanına kaydedilmedi`);
     setIsFlipped(false);
+    setShowAnswerDisabled(false); // Reset disabled state for next card
     setTimeout(() => {
       onNextCard();
     }, 100);
@@ -142,14 +144,23 @@ export default function RandomFlashcardReview({
             {/* Alt kısım - buton ve bilgi */}
             <div className="flex-shrink-0 pb-10 pt-2 px-6 text-center w-full">
               <Button 
-                onClick={() => setIsFlipped(true)}
+                onClick={() => {
+                  setIsFlipped(true);
+                  setShowAnswerDisabled(true);
+                  setTimeout(() => {
+                    setShowAnswerDisabled(false);
+                  }, 3000);
+                }}
+                disabled={showAnswerDisabled}
                 className={`w-full text-lg py-4 font-medium ${
-                  theme === 'dark' 
-                    ? 'bg-white text-black hover:bg-gray-200' 
-                    : 'bg-black text-white hover:bg-gray-800'
+                  showAnswerDisabled 
+                    ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                    : theme === 'dark' 
+                      ? 'bg-white text-black hover:bg-gray-200' 
+                      : 'bg-black text-white hover:bg-gray-800'
                 } transition-all duration-200 shadow-lg`}
               >
-                Cevabı Göster
+                {showAnswerDisabled ? 'Lütfen Bekleyin...' : 'Cevabı Göster'}
               </Button>
               
               <p className={`mt-4 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
