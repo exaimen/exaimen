@@ -828,11 +828,8 @@ export default function MyFlashcards() {
             );
           });
           
-          // Force immediate component re-render with state change
+          // Update topic counts efficiently after card review
           setTimeout(() => {
-            console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
-            
-            // Get fresh flashcard data from cache
             const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
             if (freshFlashcards && topicsWithCounts.length > 0) {
               const now = new Date();
@@ -858,35 +855,9 @@ export default function MyFlashcards() {
                 }
               });
               
-              console.log(`📊 IMMEDIATE fresh counts:`, counts);
-              
-              // Force multiple state updates and complete component remount
+              // Update state efficiently
               dispatchTopicCounts({type: 'UPDATE', payload: counts});
               setForceRenderKey(prev => prev + 1);
-              setRefreshTrigger(prev => prev + 1);
-              
-              // IMMEDIATE Direct DOM manipulation
-              console.log(`🔧 Attempting direct DOM updates for ${Object.keys(counts).length} topics`);
-              Object.keys(counts).forEach(topicIdStr => {
-                const topicId = parseInt(topicIdStr);
-                const element = document.getElementById(`topic-count-${topicId}`);
-                if (element) {
-                  const oldValue = element.textContent;
-                  element.textContent = counts[topicId].due.toString();
-                  console.log(`🎯 Direct DOM update: topic ${topicId} changed from ${oldValue} to ${counts[topicId].due}`);
-                } else {
-                  console.log(`❌ Element topic-count-${topicId} not found in DOM`);
-                }
-              });
-              
-              // Force complete UI reconstruction
-              setTimeout(() => {
-                setForceRenderKey(prev => prev + 1);
-                setRefreshTrigger(prev => prev + 1);
-                console.log(`✅ FORCE complete UI reconstruction`);
-              }, 20);
-              
-              console.log(`✅ IMMEDIATE update complete`);
             }
           }, 10);
         }
@@ -984,35 +955,9 @@ export default function MyFlashcards() {
                 }
               });
               
-              console.log(`📊 IMMEDIATE fresh counts:`, counts);
-              
-              // Force multiple state updates and complete component remount
+              // Update state efficiently
               dispatchTopicCounts({type: 'UPDATE', payload: counts});
               setForceRenderKey(prev => prev + 1);
-              setRefreshTrigger(prev => prev + 1);
-              
-              // IMMEDIATE Direct DOM manipulation
-              console.log(`🔧 Attempting direct DOM updates for ${Object.keys(counts).length} topics`);
-              Object.keys(counts).forEach(topicIdStr => {
-                const topicId = parseInt(topicIdStr);
-                const element = document.getElementById(`topic-count-${topicId}`);
-                if (element) {
-                  const oldValue = element.textContent;
-                  element.textContent = counts[topicId].due.toString();
-                  console.log(`🎯 Direct DOM update: topic ${topicId} changed from ${oldValue} to ${counts[topicId].due}`);
-                } else {
-                  console.log(`❌ Element topic-count-${topicId} not found in DOM`);
-                }
-              });
-              
-              // Force complete UI reconstruction
-              setTimeout(() => {
-                setForceRenderKey(prev => prev + 1);
-                setRefreshTrigger(prev => prev + 1);
-                console.log(`✅ FORCE complete UI reconstruction`);
-              }, 20);
-              
-              console.log(`✅ IMMEDIATE update complete`);
             }
           }, 10);
         }
@@ -1136,22 +1081,22 @@ export default function MyFlashcards() {
           type: 'UPDATE_SINGLE_TOPIC',
           payload: { topicId: card.topicId, change: -1 }
         });
-        console.log(`📉 ANLIK GÜNCELLeme: Kart ${cardId} pasif oldu - topic ${card.topicId} aktif sayısı 1 azaldı`);
+        // Card became inactive - topic count decreased
       } else if (!wasActive && willBeActive) {
         // Pasif karttan aktif karta geçti - sayıyı artır
         dispatchTopicCounts({
           type: 'UPDATE_SINGLE_TOPIC', 
           payload: { topicId: card.topicId, change: 1 }
         });
-        console.log(`📈 ANLIK GÜNCELLeme: Kart ${cardId} aktif oldu - topic ${card.topicId} aktif sayısı 1 arttı`);
+        // Card became active - topic count increased
       } else {
-        console.log(`🔄 Kart ${cardId} durum değişikliği yok - wasActive: ${wasActive}, willBeActive: ${willBeActive}`);
+        // No state change for this card
       }
       
       // Clear flag after 3 seconds
       setTimeout(() => {
         setIsImmediateUpdateActive(false);
-        console.log('🚩 Immediate update flag cleared');
+        // Immediate update flag cleared
       }, 3000);
     };
     
@@ -1161,7 +1106,7 @@ export default function MyFlashcards() {
     // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
     if (sessionMode && sessionStartTime && difficulty === "hard") {
       const delayMinutes = 0.5; // 30 saniye
-      console.log(`⏰ ZOR KART TESPIT EDİLDİ! ${difficulty.toUpperCase()} KART ${cardId}: 30 saniye sonra tekrar`);
+      // Hard card detected - 30 second repeat timer
       handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && sessionStartTime && difficulty === "medium") {
       const delayMinutes = 1; // 1 dakika
