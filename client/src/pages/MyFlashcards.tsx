@@ -447,7 +447,6 @@ export default function MyFlashcards() {
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
       const count = localTopicCounts[topicId]?.due || 0;
-      console.log(`🔍 getActiveCardCount(${topicId}): ${count}, localState:`, localTopicCounts[topicId]);
       return count;
     };
   }, [localTopicCounts, forceRenderKey]);
@@ -1914,6 +1913,7 @@ export default function MyFlashcards() {
                           handleStartStudyForTopic(topic);
                         }}
                         disabled={getActiveCardCount(topic.id) === 0}
+                        key={`study-btn-${topic.id}-${forceRenderKey}`}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor = `${topic.color}30`;
                         }}
@@ -2006,7 +2006,7 @@ export default function MyFlashcards() {
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          <span id={`topic-count-${topic.id}`}>{getActiveCardCount(topic.id)}</span> kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          <span id={`topic-count-${topic.id}`} key={`count-${topic.id}-${forceRenderKey}`}>{getActiveCardCount(topic.id)}</span> kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
@@ -2026,6 +2026,7 @@ export default function MyFlashcards() {
                         handleStartStudyForTopic(topic);
                       }}
                       disabled={getActiveCardCount(topic.id) === 0}
+                      key={`study-btn-2-${topic.id}-${forceRenderKey}`}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = `${topic.color}30`;
                       }}
