@@ -440,6 +440,9 @@ export default function MyFlashcards() {
       console.log("📊 Loading backend topic counts:", counts);
       dispatchTopicCounts({type: 'UPDATE', payload: counts});
       setForceRenderKey(prev => prev + 1);
+      
+      // Force complete re-render by updating component state
+      setRefreshTrigger(prev => prev + 1);
     }
   }, [topicsWithCounts]);
 
@@ -1820,7 +1823,7 @@ export default function MyFlashcards() {
                   .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
                   .map((topic) => (
                     <div 
-                      key={topic.id}
+                      key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}-${refreshTrigger}`}
                       className="group relative bg-white dark:bg-gray-800 w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow transition-all cursor-pointer"
                     >
                       <div 
@@ -1893,7 +1896,7 @@ export default function MyFlashcards() {
                         <div className="flex-1">
                           <h3 className="font-medium text-gray-900 dark:text-white">{topic.name}</h3>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {getActiveCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                            {getActiveCardCount(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                           </p>
                         </div>
                       </div>
