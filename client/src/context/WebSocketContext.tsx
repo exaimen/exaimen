@@ -139,6 +139,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         });
 
         // Topics will be updated via WebSocket real-time updates
+      } else if (message.type === 'flashcard_created') {
+        // New flashcard created, refresh everything immediately
+        console.log('🆕 Yeni flashcard oluşturuldu, veriler yenileniyor', message.payload);
+        
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        
       } else if (message.type === 'flashcard_reviewed') {
         // Flashcard reviewed, updating topic counts and stats
         const { flashcard } = message.payload;
@@ -147,6 +155,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         // Topic sayılarını da güncelle - FlashcardForm'daki gibi
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
         
         // Topic counts updated via WebSocket real-time updates only
         
