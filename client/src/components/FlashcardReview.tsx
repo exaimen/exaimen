@@ -43,6 +43,7 @@ export default function FlashcardReview({
   const [isFlipped, setIsFlipped] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [buttonCooldown, setButtonCooldown] = useState(true);
   
   // Reset card when flashcard changes
   useEffect(() => {
@@ -50,6 +51,14 @@ export default function FlashcardReview({
     setIsReviewing(false);
     setShowAnswerDisabled(false);
     setCountdown(0);
+    setButtonCooldown(true);
+    
+    // Start 3-second cooldown for new card
+    const cooldownTimer = setTimeout(() => {
+      setButtonCooldown(false);
+    }, 3000);
+    
+    return () => clearTimeout(cooldownTimer);
   }, [flashcard.id]);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
@@ -327,7 +336,7 @@ export default function FlashcardReview({
             <div className="flex-shrink-0 pb-10 pt-2 px-6 text-center w-full">
               <Button 
                 onClick={() => {
-                  if (!showAnswerDisabled) {
+                  if (!showAnswerDisabled && !buttonCooldown) {
                     setIsFlipped(true);
                     setShowAnswerDisabled(true);
                     setCountdown(3);
@@ -345,13 +354,17 @@ export default function FlashcardReview({
                     }, 1000);
                   }
                 }}
-                disabled={showAnswerDisabled}
+                disabled={showAnswerDisabled || buttonCooldown}
                 className={`relative w-full text-lg py-4 font-medium overflow-hidden ${
                   showAnswerDisabled 
                     ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white cursor-not-allowed'
-                    : theme === 'dark' 
-                      ? 'bg-white text-black hover:bg-gray-200' 
-                      : 'bg-black text-white hover:bg-gray-800'
+                    : buttonCooldown
+                      ? theme === 'dark'
+                        ? 'bg-gray-600 text-gray-300 cursor-not-allowed'
+                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      : theme === 'dark' 
+                        ? 'bg-white text-black hover:bg-gray-200' 
+                        : 'bg-black text-white hover:bg-gray-800'
                 } transition-all duration-200 shadow-lg`}
               >
                 {showAnswerDisabled && (
@@ -359,6 +372,18 @@ export default function FlashcardReview({
                     className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 ease-linear"
                     style={{
                       width: `${((3 - countdown) / 3) * 100}%`,
+                    }}
+                  />
+                )}
+                {buttonCooldown && !showAnswerDisabled && (
+                  <div 
+                    className={`absolute inset-0 transition-all duration-[3000ms] ease-linear ${
+                      theme === 'dark' 
+                        ? 'bg-white' 
+                        : 'bg-black'
+                    }`}
+                    style={{
+                      width: buttonCooldown ? '0%' : '100%',
                     }}
                   />
                 )}
