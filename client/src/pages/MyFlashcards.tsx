@@ -382,10 +382,9 @@ export default function MyFlashcards() {
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
     enabled: !!currentUser,
-    // Use normal fetch behavior, no polling
-    refetchOnWindowFocus: true,
-    refetchOnMount: true,
-    refetchOnReconnect: true
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false
   });
   
   // Fetch difficulty statistics - disabled to prevent constant API calls
@@ -400,8 +399,8 @@ export default function MyFlashcards() {
   const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
     queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
     enabled: !!currentUser,
-    refetchOnWindowFocus: true,
-    refetchOnMount: true
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   // Topics with counts query - direkt refetch için
@@ -420,8 +419,10 @@ export default function MyFlashcards() {
     },
     enabled: !!currentUser?.id,
     refetchOnWindowFocus: false,
+    refetchOnMount: false,
     refetchInterval: false,
-    staleTime: 30000
+    refetchOnReconnect: false,
+    staleTime: Infinity
   });
 
   // Update local topic counts when query data changes
