@@ -396,6 +396,11 @@ export class DatabaseStorage implements IStorage {
             isCompleted = true;
           }
           
+          // Debug completed cards
+          if (isCompleted) {
+            console.log(`🔴 COMPLETED CARD ${card.id}: h=${hardCount}, m=${mediumCount}, e=${easyCount} - PASIF`);
+          }
+          
           // Tamamlanmış kartlar pasif (topic count'tan düş)
           if (isCompleted) return false;
           
@@ -410,6 +415,8 @@ export class DatabaseStorage implements IStorage {
           // NextReviewDate yoksa aktif (yeni kartlar)
           return true;
         });
+        
+        console.log(`📊 TOPIC ${topic.id} (${topic.name}): ${todayCards.length}/${allTopicCards.length} aktif kart`);
         
         return {
           ...topic,
