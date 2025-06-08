@@ -1237,28 +1237,34 @@ export default function MyFlashcards() {
         setTimedRepeatCards({});
         setPendingCards([]);
         
-        // Session completed - aggressive cache clear and refresh
-        console.log("🔄 Session completed - aggressive cache clear and refresh");
+        // Session completed - immediate UI update
+        console.log("🔄 Session completed - immediate topic count update");
         
-        // Clear cache completely for topics
-        queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+        // Find the topic ID for cards completed in this session
+        const topicsAffected = new Set<number>();
+        reviewCards.forEach(card => {
+          if (card.topicId) {
+            topicsAffected.add(card.topicId);
+          }
+        });
         
-        // Force immediate refetch
-        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        // Immediately update local topic counts to 0 for affected topics
+        topicsAffected.forEach(topicId => {
+          console.log(`📉 IMMEDIATE UPDATE: Setting topic ${topicId} active count to 0`);
+          dispatchTopicCounts({ 
+            type: 'SET_TOPIC_TO_ZERO', 
+            payload: { topicId } 
+          });
+        });
         
-        // Multiple delayed refreshes for stubborn cache
+        // Force component rerender for immediate visual feedback
+        setForceRenderKey(prev => prev + 1);
+        
+        // Background cache refresh (non-blocking)
         setTimeout(() => {
-          console.log("🔄 Delayed refresh 1 - forcing topic counts");
-          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
           queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-        }, 500);
-        
-        setTimeout(() => {
-          console.log("🔄 Delayed refresh 2 - final sync");
-          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-        }, 2000);
+          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        }, 100);
       } else {
         console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
