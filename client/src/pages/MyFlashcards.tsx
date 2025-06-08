@@ -1228,42 +1228,22 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
       
-      if (remainingCards <= 0 && hardCardsCount <= 0) {
-        // Before ending session, add any pending timer cards to queue
-        if (pendingTimerCards > 0) {
-          console.log(`🔄 Moving ${pendingTimerCards} timer cards to queue before session end`);
-          Object.entries(timedRepeatCards).forEach(([cardId, timeoutId]) => {
-            clearTimeout(timeoutId);
-            const card = allFlashcards.find(c => c.id === parseInt(cardId));
-            if (card) {
-              setReviewCards(prev => [...prev, card]);
-              console.log(`🔄 Added timer card ${cardId} to queue`);
-            }
-          });
-          setTimedRepeatCards({});
-        }
+      if (remainingCards <= 0 && hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
+        console.log(`✅ Session completed - no more cards to review`);
+        setIsReviewMode(false);
+        setSessionMode(false);
+        setSessionStartTime(null);
+        setTimedRepeatCards({});
+        setPendingCards([]);
         
-        // Check again after moving timer cards
-        const finalRemainingCards = reviewCards.length - (currentCardIndex + 1);
-        const finalPendingCards = pendingCards.length;
+        // Session completed - topic counts updated via WebSocket
+        console.log("🔄 Session completed - topic counts updated via WebSocket");
         
-        if (finalRemainingCards <= 0 && finalPendingCards <= 0) {
-          console.log(`✅ Session completed - no more cards to review`);
-          setIsReviewMode(false);
-          setSessionMode(false);
-          setSessionStartTime(null);
-          setTimedRepeatCards({});
-          setPendingCards([]);
-          
-          // Session completed - topic counts updated via WebSocket
-          console.log("🔄 Session completed - topic counts updated via WebSocket");
-          
-          // Flashcard data updated via WebSocket
-          
-          // Data refreshed via WebSocket automatically
-        } else {
-          console.log(`🔄 Session continues - ${finalRemainingCards} cards remaining, ${finalPendingCards} pending`);
-        }
+        // Flashcard data updated via WebSocket
+        
+        // Data refreshed via WebSocket automatically
+      } else {
+        console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
     }
     
