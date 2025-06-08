@@ -32,11 +32,11 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const handleMessage = useCallback((event: MessageEvent) => {
     try {
       const message = JSON.parse(event.data);
-      console.log('WebSocket mesaj alındı:', message);
+      // WebSocket message received
       
       // Mesaj tipine göre işlem yap
       if (message.type === 'flashcard_created') {
-        console.log('Yeni kart oluşturuldu!', message.payload);
+        // New flashcard created
         // İLK mesajda direkt cache'e ekle (ANINDA görünme)
         if (!message.isFinalSync) {
           // Yeni kartı direkt cache'e ekle
@@ -57,7 +57,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
       } else if (message.type === 'flashcards' && message.action === 'create') {
-        console.log('Toplu kartlar oluşturuldu!', message.data);
+        // Bulk flashcards created
         // Kart cache'ini yenile
         queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
@@ -157,7 +157,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           queryClient.refetchQueries({ queryKey: ['/api/topics'] });
         }, 500);
       } else if (message.type === 'flashcard_reviewed') {
-        console.log('Kart review edildi! Topic sayıları ve stats güncelleniyor...', message.payload);
+        // Flashcard reviewed, updating topic counts and stats
         const { flashcard } = message.payload;
         
         // Stats'ları güncelle
@@ -173,20 +173,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           });
         }, 500);
         
-        console.log('🔄 Topic sayıları direkt refetch ile güncelleniyor...');
+        // Topic counts will be updated via refetch
         
-        // BASIT DOM MANIPULATION - Anında güncelleme
-        console.log(`🚀 WEBSOCKET: DOM update başlatılıyor card ${flashcard.id}`);
+        // Immediate DOM update for better UX
         setTimeout(() => {
-          // Tüm topic count elementlerini bul ve 0 yap
+          // Update topic count elements
           const allTopicElements = document.querySelectorAll('[id^="topic-count-"]');
           allTopicElements.forEach(element => {
             if (element.textContent !== '0') {
-              console.log(`🎯 DOM: ${element.id} değiştirildi ${element.textContent} → 0`);
               element.textContent = '0';
             }
           });
-          console.log(`✅ DOM: Tüm topic sayıları sıfırlandı`);
         }, 100);
       } 
       
@@ -265,26 +262,16 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     }
   }, [handleMessage]);
 
-  // Function to refresh data (optimize edildi)
+  // Function to refresh data (optimized)
   const forceRefresh = useCallback(() => {
-    console.log('Veriler yenileniyor...');
-    
-    // Mevcut timeout'u temizle
+    // Clear existing timeout
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
     
-    // Flashcard verilerini yenile - topic counts sadece gerektiğinde
+    // Only refresh flashcard data when needed
     queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-    
-    // İstatistik verilerini daha az sıklıkla yenile
-    if (Math.random() < 0.25) { // %25 ihtimalle diğer verileri de yenile
-      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
-    }
-    
-    // Fazladan yenileme yapmıyoruz - tek bir yenileme yeterli
   }, [queryClient]);
 
   // Function to send a message to the WebSocket server
@@ -319,22 +306,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     connectWebSocket();
     
-    // 10 saniyede bir veri yenileme (intervali uzattık)
+    // Only reconnect WebSocket if needed, no automatic polling
     const intervalId = setInterval(() => {
-      // Zorluk istatistiklerini sadece bir kez güncelle - refetch yapmıyoruz
-      queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-      
       // WebSocket bağlantısı kesilirse yeniden bağlan
       if (socketRef.current?.readyState !== WebSocket.OPEN) {
-        console.log('Periyodik kontrol: WebSocket bağlantısı kesilmiş, yeniden bağlanıyor...');
         connectWebSocket();
       }
-    }, 10000); // 5000 -> 10000 olarak değiştirildi
+    }, 30000); // Check connection every 30 seconds instead of data refresh
     
     // Sayfa yeniden yüklendiğinde veya odağa geldiğinde de yeniden bağlanmaya çalış
     const handleFocus = () => {
       if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
-        console.log("Sayfa odağa geldi: WebSocket bağlantısı yenileniyor...");
         connectWebSocket();
       }
     };
