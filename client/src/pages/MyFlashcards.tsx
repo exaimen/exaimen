@@ -1155,15 +1155,9 @@ export default function MyFlashcards() {
         return false;
       }
       
-      // ZOR veya ORTA aldıysa ve henüz 2 KOLAY almadıysa tekrar etmeli
-      const hasHardOrMedium = updatedState.hardCount > 0 || updatedState.mediumCount > 0;
-      if (hasHardOrMedium) {
-        console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - SHOULD REPEAT`);
-        return true;
-      }
-      
-      console.log(`📝 Card ${cardId} - no hard/medium yet - NO REPEAT NEEDED`);
-      return false;
+      // TEMEL KURAL: Henüz 2 kolay almadıysa MUTLAKA tekrar etmeli
+      console.log(`📝 Card ${cardId} - hard: ${updatedState.hardCount}, medium: ${updatedState.mediumCount}, easy: ${updatedState.easyCount} - NEEDS MORE EASY (${2 - updatedState.easyCount} more needed)`);
+      return true;
     };
 
     // Tekrar kararı - doğru array'i kullan
@@ -1176,12 +1170,17 @@ export default function MyFlashcards() {
       updatedState.currentRepeats++;
       console.log(`🔄 Adding card ${cardId} to queue (repeat ${updatedState.currentRepeats}/${updatedState.maxRepeats})`);
       
-      // Add to the correct array based on study mode
+      // Add to the correct array based on study mode - IMMEDIATE REPEAT for non-timer cards
       if (isReviewMode) {
         setReviewCards(prev => [...prev, card]);
         // Also add to hardCardsRef for compatibility with existing system
         hardCardsRef.current = [...hardCardsRef.current, card];
         console.log(`🔄 Also added to hardCardsRef, total: ${hardCardsRef.current.length}`);
+        
+        // For non-timer cards (easy), add immediately to the queue
+        if (difficulty === 'easy') {
+          console.log(`🔄 Easy card - adding to immediate repeat queue`);
+        }
       } else if (isRandomStudyActive) {
         setRandomFlashcards(prev => [...prev, card]);
       }
