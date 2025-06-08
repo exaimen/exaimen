@@ -1237,14 +1237,26 @@ export default function MyFlashcards() {
         setTimedRepeatCards({});
         setPendingCards([]);
         
-        // Session completed - immediate topic counts refresh 
-        console.log("🔄 Session completed - immediate topic counts refresh");
+        // Session completed - aggressive cache clear and refresh
+        console.log("🔄 Session completed - aggressive cache clear and refresh");
+        
+        // Clear cache completely for topics
+        queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+        queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+        
+        // Force immediate refetch
         queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
         
-        // Additional delayed refresh to ensure backend calculation is complete
+        // Multiple delayed refreshes for stubborn cache
         setTimeout(() => {
-          console.log("🔄 Additional delayed refresh for backend sync");
+          console.log("🔄 Delayed refresh 1 - forcing topic counts");
+          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        }, 500);
+        
+        setTimeout(() => {
+          console.log("🔄 Delayed refresh 2 - final sync");
           queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
         }, 2000);
       } else {
