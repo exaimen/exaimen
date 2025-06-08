@@ -369,53 +369,46 @@ export class DatabaseStorage implements IStorage {
         // Bu konudaki TÜM kartları al (alt konular dahil)
         const allTopicCards = await this.getFlashcardsByTopic(topic.id, true);
         
-        // Bugün çalışılacak kartları filtrele - nextReviewDate bazlı algoritma
+        // Bugün çalışılacak kartları filtrele - spaced repetition bazlı
         const todayCards = allTopicCards.filter(card => {
           // Eğer hiç çalışılmamışsa aktif
           if (!card.lastReviewed) return true;
           
-          // Eğer nextReviewDate varsa, o tarihi kontrol et
+          // Spaced repetition algoritması - completed kartları pasif yap
+          const hardCount = card.hardCount || 0;
+          const mediumCount = card.mediumCount || 0;
+          const easyCount = card.easyCount || 0;
+          const totalHardMedium = hardCount + mediumCount;
+          
+          // Kart tamamlanmış mı kontrol et (spaced repetition kuralları)
+          let isCompleted = false;
+          
+          // Sadece kolay seçildiyse ve 1+ kolay varsa tamamlanmış
+          if (totalHardMedium === 0 && easyCount >= 1) {
+            isCompleted = true;
+          }
+          // 1-2 zor/orta + 1+ kolay = tamamlanmış
+          else if (totalHardMedium >= 1 && totalHardMedium <= 2 && easyCount >= 1) {
+            isCompleted = true;
+          }
+          // 3+ zor/orta + 2+ kolay = tamamlanmış
+          else if (totalHardMedium >= 3 && easyCount >= 2) {
+            isCompleted = true;
+          }
+          
+          // Tamamlanmış kartlar pasif (topic count'tan düş)
+          if (isCompleted) return false;
+          
+          // Tamamlanmamış kartlar - nextReviewDate kontrolü
           if (card.nextReviewDate) {
             const now = new Date();
             const nextReview = new Date(card.nextReviewDate);
-            // Eğer next review tarihi henüz gelmemişse pasif
+            // Eğer review tarihi gelmemişse pasif
             return now >= nextReview;
           }
           
-          // Fallback: Eski algoritma (nextReviewDate yoksa)
-          const totalHard = card.hardCount || 0;
-          const totalMedium = card.mediumCount || 0;
-          const totalEasy = card.easyCount || 0;
-          
-          let inactiveDays = 0;
-
-          if (totalHard >= 3) {
-            inactiveDays = 1;
-          }
-          else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
-            inactiveDays = 4;
-          }
-          else if (
-            (totalMedium >= 2 && totalHard >= 1) ||
-            (totalHard >= 2 && totalMedium >= 1)
-          ) {
-            inactiveDays = 2;
-          }
-          else if (totalMedium >= 3) {
-            inactiveDays = 2;
-          }
-          else if (
-            (totalMedium === 1 && totalHard === 1) ||
-            (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
-          ) {
-            inactiveDays = 2;
-          }
-          
-          const now = new Date();
-          const lastReviewedDate = new Date(card.lastReviewed);
-          const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
-
-          return diffInDays >= inactiveDays;
+          // NextReviewDate yoksa aktif (yeni kartlar)
+          return true;
         });
         
         return {
