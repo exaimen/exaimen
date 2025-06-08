@@ -813,12 +813,6 @@ export default function MyFlashcards() {
           // IMMEDIATE CALCULATION - Move from lastMessage handler to here
           // Immediate calculation for card review
           
-          // Also invalidate flashcard cache for immediate active card count updates
-          queryClient.invalidateQueries({ 
-            queryKey: [`/api/flashcards`],
-            exact: false 
-          });
-          
           // Update local flashcard data immediately with WebSocket data
           queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
             if (!oldData) return oldData;
@@ -905,15 +899,7 @@ export default function MyFlashcards() {
         
         // Update local topic counts and flashcard data immediately by refetching server data
         if (flashcard.topicId) {
-          console.log(`🔄 LOCAL UPDATE: Refetching topic counts and flashcard data after card ${flashcard.id} review`);
-          console.log(`🔍 DEBUGGING: This is the lastMessage WebSocket handler`);
-          refetchTopicsWithCounts();
-          
-          // Also invalidate flashcard cache for immediate active card count updates
-          queryClient.invalidateQueries({ 
-            queryKey: [`/api/flashcards`],
-            exact: false 
-          });
+          // Topic counts updated via WebSocket real-time updates
           
           // Update local flashcard data immediately with WebSocket data
           queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
