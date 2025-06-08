@@ -447,6 +447,7 @@ export default function MyFlashcards() {
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
       const count = localTopicCounts[topicId]?.due || 0;
+      console.log(`🔍 getActiveCardCount(${topicId}): ${count}, localState:`, localTopicCounts[topicId]);
       return count;
     };
   }, [localTopicCounts, forceRenderKey]);
