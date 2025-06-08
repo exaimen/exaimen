@@ -1228,6 +1228,7 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
       
+      // Only end session if ALL conditions are met AND no timers are pending
       if (remainingCards <= 0 && hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
         console.log(`✅ Session completed - no more cards to review`);
         setIsReviewMode(false);
