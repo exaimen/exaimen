@@ -187,20 +187,20 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       }
     },
     onSuccess: (response) => {
-      // Başarı mesajı göster - otomatik kaybolur
-      const toastInstance = toast({
-        title: "Başarılı",
-        description: flashcard 
-          ? "Kart başarıyla güncellendi!" 
-          : "Kart başarıyla oluşturuldu!",
-      });
-      
-      // Toast'u 2 saniye sonra otomatik kapat
-      setTimeout(() => {
-        if (toastInstance?.dismiss) {
-          toastInstance.dismiss();
-        }
-      }, 2000);
+      // Sadece güncelleme için bildirim göster, yeni kart için gösterme
+      if (flashcard) {
+        const toastInstance = toast({
+          title: "Başarılı",
+          description: "Kart başarıyla güncellendi!",
+        });
+        
+        // Toast'u 2 saniye sonra otomatik kapat
+        setTimeout(() => {
+          if (toastInstance?.dismiss) {
+            toastInstance.dismiss();
+          }
+        }, 2000);
+      }
       
       // Tüm flashcard verilerini yenile
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
