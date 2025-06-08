@@ -1237,10 +1237,13 @@ export default function MyFlashcards() {
         setTimedRepeatCards({});
         setPendingCards([]);
         
-        // Session completed - force topic counts refresh
-        console.log("🔄 Session completed - force topic counts refresh");
-        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        // Session completed - delayed topic counts refresh after WebSocket updates
+        console.log("🔄 Session completed - scheduling delayed topic counts refresh");
+        setTimeout(() => {
+          console.log("🔄 Delayed refresh: invalidating topic counts and flashcards");
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        }, 1000);
       } else {
         console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
