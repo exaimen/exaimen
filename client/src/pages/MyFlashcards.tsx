@@ -1170,7 +1170,7 @@ export default function MyFlashcards() {
       }
       
       // DEVAM: Henüz yeterli kolay almadı
-      const neededEasy = totalHardMedium >= 3 ? 2 : 1;
+      const neededEasy = totalHardMedium >= 3 ? 2 : (totalHardMedium >= 1 ? 1 : 1);
       console.log(`📝 Card ${cardId} - hard/medium: ${totalHardMedium}, easy: ${updatedState.easyCount}, needs ${neededEasy - updatedState.easyCount} more easy`);
       return true;
     };
