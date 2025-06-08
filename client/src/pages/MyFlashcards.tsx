@@ -1237,12 +1237,10 @@ export default function MyFlashcards() {
         setTimedRepeatCards({});
         setPendingCards([]);
         
-        // Session completed - topic counts updated via WebSocket
-        console.log("🔄 Session completed - topic counts updated via WebSocket");
-        
-        // Flashcard data updated via WebSocket
-        
-        // Data refreshed via WebSocket automatically
+        // Session completed - force topic counts refresh
+        console.log("🔄 Session completed - force topic counts refresh");
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       } else {
         console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
