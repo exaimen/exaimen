@@ -1025,10 +1025,21 @@ export default function MyFlashcards() {
           setLastProcessedCard(cardId);
         }
         
-        // SILENT MODE: Only log, no visible UI updates
+        // IMMEDIATE TOPIC COUNT UPDATE for new cards
         console.log('✅ Topic sayıları köklü güncelleniyor');
-        // NO immediate cache clearing or component re-rendering
-        // Let normal refresh cycles handle the updates in background
+        
+        const newCard = lastMessage.payload;
+        if (newCard && newCard.topicId) {
+          // Immediately increment the topic count for the new card
+          dispatchTopicCounts({ 
+            type: 'UPDATE_SINGLE_TOPIC', 
+            payload: { topicId: newCard.topicId, change: 1 } 
+          });
+          
+          // Force immediate visual update
+          setForceRenderKey(prev => prev + 1);
+          console.log(`📈 IMMEDIATE: Topic ${newCard.topicId} count incremented for new card ${cardId}`);
+        }
       }
       
       // Debug: Log all received WebSocket messages
