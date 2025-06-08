@@ -1422,7 +1422,7 @@ export default function MyFlashcards() {
         // Mevcut kartın hemen sonrasına ekle
         const insertPosition = currentRandomIndex + 1;
         newCards.splice(insertPosition, 0, ...pendingCards);
-        console.log(`✅ Kartlar pozisyon ${insertPosition}'e eklendi`);
+        // Cards added to position
         return newCards;
       });
       
@@ -1436,9 +1436,9 @@ export default function MyFlashcards() {
     
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
-      console.log(`➡️ Next card: ${currentRandomIndex + 1}`);
+      // Move to next card
     } else {
-      console.log(`✅ Tüm kartlar tamamlandı! Oturum sonu.`);
+      // All cards completed - session end
       setIsRandomStudyActive(false);
       setSessionMode(false);
       setSessionStartTime(null);
@@ -1456,7 +1456,7 @@ export default function MyFlashcards() {
   const addHardCard = (card: FlashcardType) => {
     setHardCardsInSession(prev => {
       if (prev.find(c => c.id === card.id)) return prev;
-      console.log(`✅ ZOR KART EKLENDİ: ${card.id}`);
+      // Hard card added to session
       return [...prev, card];
     });
   };
