@@ -332,9 +332,13 @@ export default function MyFlashcards() {
     
     // Timer başlat
     const timeoutId = setTimeout(() => {
-      // Sadece aktif oturum varsa ekle
+      // Sadece aktif oturum varsa direkt ana kart dizisine ekle
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
-        setPendingCards(prev => {
+        console.log(`⏰ Kart ${cardId} ${delayMinutes * 60} saniye sonra tekrar getiriliyor`);
+        
+        // Kartı ana review dizisinin sonuna ekle
+        setReviewCards(prev => {
+          // Kart zaten listede var mı kontrol et
           if (prev.find(c => c.id === cardId)) {
             return prev;
           }
