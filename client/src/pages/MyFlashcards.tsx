@@ -380,7 +380,7 @@ export default function MyFlashcards() {
   // API request parameters configured
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
+    queryKey: ['/api/flashcards', currentUser?.id || 0, currentParentId || null],
     enabled: !!currentUser,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -397,7 +397,7 @@ export default function MyFlashcards() {
 
   // Tüm kartları al (kart sayısı hesabı için)
   const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
+    queryKey: ['/api/flashcards-all', currentUser?.id || 0],
     enabled: !!currentUser,
     refetchOnWindowFocus: false,
     refetchOnMount: false
@@ -405,7 +405,7 @@ export default function MyFlashcards() {
 
   // Topics with counts query - direkt refetch için
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
-    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id }],
+    queryKey: ['/api/topics-with-counts', currentUser?.id || 0],
     queryFn: async () => {
       const params = new URLSearchParams({
         userId: String(currentUser?.id || 0)
