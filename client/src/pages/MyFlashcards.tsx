@@ -1025,21 +1025,17 @@ export default function MyFlashcards() {
           setLastProcessedCard(cardId);
         }
         
-        // IMMEDIATE TOPIC COUNT UPDATE for new cards
-        console.log('✅ Topic sayıları köklü güncelleniyor');
+        // Hızlı güncelleme: Sadece topic counts'u invalidate et
+        console.log('🔄 Hızlı güncelleme başlatılıyor...');
         
-        const newCard = lastMessage.payload;
-        if (newCard && newCard.topicId) {
-          // Immediately increment the topic count for the new card
-          dispatchTopicCounts({ 
-            type: 'UPDATE_SINGLE_TOPIC', 
-            payload: { topicId: newCard.topicId, change: 1 } 
-          });
-          
-          // Force immediate visual update
+        setTimeout(() => {
+          console.log('✅ Topic sayıları köklü güncelleniyor');
+          // Cache'i tamamen temizle ve fresh data çek
+          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
+          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+          // Component'i zorla yeniden render et
           setForceRenderKey(prev => prev + 1);
-          console.log(`📈 IMMEDIATE: Topic ${newCard.topicId} count incremented for new card ${cardId}`);
-        }
+        }, 200);
       }
       
       // Debug: Log all received WebSocket messages
