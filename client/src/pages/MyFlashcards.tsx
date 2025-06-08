@@ -1208,8 +1208,13 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
       
-      // If this is the last card and no hard cards remain, end session
-      if (remainingCards <= 0 && hardCardsCount <= 0) {
+      // If this is the last card and no hard cards remain AND no pending timer cards, end session
+      const pendingTimerCards = Object.keys(timedRepeatCards).length;
+      const totalPendingCards = pendingCards.length;
+      
+      console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
+      
+      if (remainingCards <= 0 && hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
         console.log(`✅ Session completed - no more cards to review`);
         setIsReviewMode(false);
         setSessionMode(false);
