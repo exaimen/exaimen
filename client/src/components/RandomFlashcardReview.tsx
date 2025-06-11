@@ -33,10 +33,10 @@ export default function RandomFlashcardReview({
     setCountdown(0);
     setButtonCooldown(true);
     
-    // Start 3-second cooldown for new card
+    // Start 2-second cooldown for new card
     const cooldownTimer = setTimeout(() => {
       setButtonCooldown(false);
-    }, 3000);
+    }, 2000);
     
     return () => clearTimeout(cooldownTimer);
   }, [flashcard.id]);
