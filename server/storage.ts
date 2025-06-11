@@ -506,36 +506,8 @@ export class DatabaseStorage implements IStorage {
       const nextReviewDate = new Date(card.nextReviewDate || 0);
       const isTimeUp = nextReviewDate <= today;
       
-      // ZOR kartlar: Bugün çalışılmışsa HEMEN getir
-      if (card.difficulty === 'hard') {
-        const lastReviewedToday = card.lastReviewed && 
-          new Date(card.lastReviewed).toDateString() === today.toDateString();
-        
-        // Bugün çalışıldıysa VEYA süresi geldiyse getir
-        if (lastReviewedToday || isTimeUp) {
-          dueCards.push(card);
-        }
-      }
-      // ORTA kartlar: Bugün çalışılmışsa HEMEN getir  
-      else if (card.difficulty === 'medium') {
-        const lastReviewedToday = card.lastReviewed && 
-          new Date(card.lastReviewed).toDateString() === today.toDateString();
-        
-        // Bugün çalışıldıysa VEYA süresi geldiyse getir
-        if (lastReviewedToday || isTimeUp) {
-          dueCards.push(card);
-        }
-      }
-      // KOLAY kartlar: İlk defa kolay verilen kartlar 4 gün beklemeli
-      else if (card.difficulty === 'easy') {
-        // KOLAY kartlar HİÇBİR ZAMAN bugün tekrar sorulmamalı
-        // Sadece nextReviewDate gelmiş olanlar sorulmalı
-        if (isTimeUp) {
-          dueCards.push(card);
-        }
-      }
-      // YENİ kartlar: Sadece süresi gelmiş olanlar
-      else if (isTimeUp) {
+      // Basit kontrol: nextReviewDate geçmişse kartı aktif say
+      if (isTimeUp) {
         dueCards.push(card);
       }
     }
