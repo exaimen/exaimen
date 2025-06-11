@@ -652,6 +652,40 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0 ? result[0] : undefined;
   }
 
+  // Frontend algoritmasını backend'e taşı
+  private calculateInactiveDaysFromCounts(hardCount: number, mediumCount: number, easyCount: number): number {
+    let inactiveDays = 0;
+
+    if (hardCount >= 3) {
+      // 3+ zor seçildiyse → 1 gün pasif
+      inactiveDays = 1;
+    }
+    else if (easyCount > 0 && mediumCount === 0 && hardCount === 0) {
+      // Sadece kolay seçildiyse → 4 gün pasif
+      inactiveDays = 4;
+    }
+    else if (
+      (mediumCount >= 2 && hardCount >= 1) ||
+      (hardCount >= 2 && mediumCount >= 1)
+    ) {
+      // En az 2 orta + 1 zor veya 2 zor + 1 orta → 2 gün pasif
+      inactiveDays = 2;
+    }
+    else if (mediumCount >= 3) {
+      // 3+ orta → 2 gün pasif
+      inactiveDays = 2;
+    }
+    else if (
+      (mediumCount === 1 && hardCount === 1) ||
+      (mediumCount + hardCount >= 1 && mediumCount + hardCount <= 2)
+    ) {
+      // 1 orta + 1 zor veya toplamda 1–2 orta/zor → 2 gün pasif
+      inactiveDays = 2;
+    }
+    
+    return inactiveDays;
+  }
+
   async updateFlashcardReviewStatus(id: number, difficulty: string, sessionMode: boolean = false): Promise<Flashcard | undefined> {
     // Get the current flashcard
     const currentCard = await this.getFlashcard(id);
@@ -697,53 +731,26 @@ export class DatabaseStorage implements IStorage {
         case 'easy':
           easyCount++;
           
-          // KURAL 1: İlk seferde KOLAY = 4 gün bekle
-          if (easyCount === 1 && hardCount === 0 && mediumCount === 0) {
-            nextReviewDateObj = addDays(today, 4);
-          }
-          // KURAL 3: Karışık durumlar = 1 gün bekle
-          else if (hardCount > 0 || mediumCount > 0) {
-            nextReviewDateObj = addDays(today, 1);
-          }
-          // Sadece KOLAY'lar varsa = 4 gün
-          else {
-            nextReviewDateObj = addDays(today, 4);
-          }
+          // Frontend algoritmasını uygula
+          const inactiveDays = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
+          nextReviewDateObj = addDays(today, inactiveDays);
           streak++;
           break;
           
         case 'medium':
           mediumCount++;
           
-          // KURAL 2: 2 kez ORTA = 2 gün bekle
-          if (mediumCount >= 2 && hardCount === 0 && easyCount === 0) {
-            nextReviewDateObj = addDays(today, 2);
-          }
-          // KURAL 3: Karışık durumlar = 1 gün bekle
-          else if (hardCount > 0 || easyCount > 0) {
-            nextReviewDateObj = addDays(today, 1);
-          }
-          // Tek ORTA = tekrar gözüksün
-          else {
-            nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
-          }
+          // Frontend algoritmasını uygula
+          const inactiveDaysMedium = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
+          nextReviewDateObj = addDays(today, inactiveDaysMedium);
           break;
           
         case 'hard':
           hardCount++;
           
-          // KURAL 2: 2 kez ZOR = 2 gün bekle
-          if (hardCount >= 2 && mediumCount === 0 && easyCount === 0) {
-            nextReviewDateObj = addDays(today, 2);
-          }
-          // KURAL 3: Karışık durumlar = 1 gün bekle
-          else if (mediumCount > 0 || easyCount > 0) {
-            nextReviewDateObj = addDays(today, 1);
-          }
-          // Tek ZOR = tekrar gözüksün
-          else {
-            nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
-          }
+          // Frontend algoritmasını uygula
+          const inactiveDaysHard = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
+          nextReviewDateObj = addDays(today, inactiveDaysHard);
           streak = 0;
           break;
           
