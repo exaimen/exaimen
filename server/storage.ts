@@ -380,29 +380,8 @@ export class DatabaseStorage implements IStorage {
           const easyCount = card.easyCount || 0;
           const totalHardMedium = hardCount + mediumCount;
           
-          // Kart tamamlanmış mı kontrol et (spaced repetition kuralları)
-          let isCompleted = false;
-          
-          // Sadece kolay seçildiyse ve 1+ kolay varsa tamamlanmış
-          if (totalHardMedium === 0 && easyCount >= 1) {
-            isCompleted = true;
-          }
-          // 1-2 zor/orta + 1+ kolay = tamamlanmış
-          else if (totalHardMedium >= 1 && totalHardMedium <= 2 && easyCount >= 1) {
-            isCompleted = true;
-          }
-          // 3+ zor/orta + 2+ kolay = tamamlanmış
-          else if (totalHardMedium >= 3 && easyCount >= 2) {
-            isCompleted = true;
-          }
-          
-          // Debug completed cards
-          if (isCompleted) {
-            console.log(`🔴 COMPLETED CARD ${card.id}: h=${hardCount}, m=${mediumCount}, e=${easyCount} - PASIF`);
-          }
-          
-          // Tamamlanmış kartlar pasif (topic count'tan düş)
-          if (isCompleted) return false;
+          // BU KODU HİÇ DEĞIŞTIRME! Tamamlanma algoritması değil, nextReviewDate kullan
+          // completed algoritması kaldırıldı - sadece nextReviewDate kontrolü yap
           
           // Tamamlanmamış kartlar - nextReviewDate kontrolü
           if (card.nextReviewDate) {
