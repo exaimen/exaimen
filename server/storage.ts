@@ -538,11 +538,19 @@ export class DatabaseStorage implements IStorage {
       else if (isTimeUp) {
         dueCards.push(card);
       }
+      // HİÇBİR KATEGORİYE GİRMEYEN KARTLAR: nextReviewDate kontrolü
+      else if (card.difficulty === null || card.difficulty === undefined) {
+        if (isTimeUp) {
+          dueCards.push(card);
+        }
+      }
     }
     
-    console.log(`Tekrar için bulunan kartlar: ${dueCards.length} adet`);
-    console.log(`Zor kartlar: ${dueCards.filter(c => c.difficulty === 'hard').length}`);
-    console.log(`Orta kartlar: ${dueCards.filter(c => c.difficulty === 'medium').length}`);
+    console.log(`📊 Tekrar için bulunan kartlar: ${dueCards.length} adet`);
+    console.log(`📊 Zor kartlar: ${dueCards.filter(c => c.difficulty === 'hard').length}`);
+    console.log(`📊 Orta kartlar: ${dueCards.filter(c => c.difficulty === 'medium').length}`);
+    console.log(`📊 Kolay kartlar: ${dueCards.filter(c => c.difficulty === 'easy').length}`);
+    console.log(`📊 Yeni kartlar: ${dueCards.filter(c => !c.difficulty || c.difficulty === 'new').length}`);
     
     // Öncelik sıralaması: Zor > Orta > Yeni > Kolay
     return dueCards.sort((a, b) => {
