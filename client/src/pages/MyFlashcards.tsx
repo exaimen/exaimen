@@ -833,70 +833,26 @@ export default function MyFlashcards() {
     return () => clearInterval(interval);
   }, [cardTimers, hardCardsInSession, currentCardIndex, reviewCards]);
 
-  // WebSocket listener for flashcard review updates
+  // WebSocket listener for flashcard review updates - simplified for session management only
   useEffect(() => {
     const handleMessage = (data: any) => {
       if (data.type === 'flashcard_reviewed') {
         const { flashcard } = data.payload;
         
-        // Update local topic counts immediately by refetching server data
-        if (flashcard.topicId) {
-          // Topic counts updated via WebSocket real-time updates
-          
-          // IMMEDIATE CALCULATION - Move from lastMessage handler to here
-          // Immediate calculation for card review
-          
-          // Update local flashcard data immediately with WebSocket data
-          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
-            if (!oldData) return oldData;
-            return oldData.map((card: any) => 
-              card.id === flashcard.id ? flashcard : card
-            );
-          });
-          
-          // Update topic counts efficiently after card review
-          setTimeout(() => {
-            const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
-            if (freshFlashcards && topicsWithCounts.length > 0) {
-              const now = new Date();
-              const counts: {[key: number]: {total: number, due: number}} = {};
-              
-              // Initialize all topics
-              topicsWithCounts.forEach((topic: any) => {
-                counts[topic.id] = { total: 0, due: 0 };
-              });
-              
-              // Count cards per topic using fresh data
-              freshFlashcards.forEach((card: any) => {
-                if (counts[card.topicId] !== undefined) {
-                  counts[card.topicId].total++;
-                  
-                  // Check if card is active (due today)
-                  const isActive = card.difficulty === 'new' || 
-                    (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
-                  
-                  if (isActive) {
-                    counts[card.topicId].due++;
-                  }
-                }
-              });
-              
-              // Update state efficiently
-              dispatchTopicCounts({type: 'UPDATE', payload: counts});
-              setForceRenderKey(prev => prev + 1);
-            }
-          }, 10);
-        }
+        // Only update local flashcard data, no topic count updates
+        queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+          if (!oldData) return oldData;
+          return oldData.map((card: any) => 
+            card.id === flashcard.id ? flashcard : card
+          );
+        });
         
-        // If this is a session mode easy rating, check if card should be removed
+        // Session management: check if card should be removed from session
         if (flashcard.difficulty === 'easy') {
           const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
           const easyCount = flashcard.easyCount || 0;
           
-          console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
-          
           if (hardMediumCount >= 1 && easyCount >= 2) {
-            // Card has hard/medium ratings and now has 2+ easy ratings - remove from session
             setHardCardsInSession(prev => {
               const newList = prev.filter(c => c.id !== flashcard.id);
               setTimeout(() => {
@@ -909,86 +865,36 @@ export default function MyFlashcards() {
               delete newTimers[flashcard.id];
               return newTimers;
             });
-            console.log(`✅ Card ${flashcard.id} removed from session after 2 easy ratings (server data)`);
           }
         }
       }
     };
 
-    // Add WebSocket message listener
     window.addEventListener('websocket-message', handleMessage);
-    
-    return () => {
-      window.removeEventListener('websocket-message', handleMessage);
-    };
+    return () => window.removeEventListener('websocket-message', handleMessage);
   }, []);
 
-  // WebSocket listener using lastMessage hook
+  // WebSocket listener using lastMessage hook - minimal session management only
   useEffect(() => {
     if (lastMessage) {
-      // Handle flashcard reviewed
+      // Handle flashcard reviewed - only for session management, no topic count updates
       if (lastMessage.type === 'flashcard_reviewed') {
         const { flashcard } = lastMessage.payload;
         
-        // Update local topic counts and flashcard data immediately by refetching server data
-        if (flashcard.topicId) {
-          // Topic counts updated via WebSocket real-time updates
-          
-          // Update local flashcard data immediately with WebSocket data
-          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
-            if (!oldData) return oldData;
-            return oldData.map((card: any) => 
-              card.id === flashcard.id ? flashcard : card
-            );
-          });
-          
-          // Force immediate component re-render with state change
-          console.log(`🚀 Starting immediate calculation for card ${flashcard.id}`);
-          setTimeout(() => {
-            console.log(`🔄 IMMEDIATE: Recalculating topic counts after card ${flashcard.id} review`);
-            
-            // Get fresh flashcard data from cache
-            const freshFlashcards = queryClient.getQueryData(['/api/flashcards']) as any[];
-            if (freshFlashcards && topicsWithCounts.length > 0) {
-              const now = new Date();
-              const counts: {[key: number]: {total: number, due: number}} = {};
-              
-              // Initialize all topics
-              topicsWithCounts.forEach((topic: any) => {
-                counts[topic.id] = { total: 0, due: 0 };
-              });
-              
-              // Count cards per topic using fresh data
-              freshFlashcards.forEach((card: any) => {
-                if (counts[card.topicId] !== undefined) {
-                  counts[card.topicId].total++;
-                  
-                  // Check if card is active (due today)
-                  const isActive = card.difficulty === 'new' || 
-                    (card.nextReviewDate && new Date(card.nextReviewDate) <= now);
-                  
-                  if (isActive) {
-                    counts[card.topicId].due++;
-                  }
-                }
-              });
-              
-              // Update state efficiently
-              dispatchTopicCounts({type: 'UPDATE', payload: counts});
-              setForceRenderKey(prev => prev + 1);
-            }
-          }, 10);
-        }
+        // Only update local flashcard data, no topic count calculations
+        queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+          if (!oldData) return oldData;
+          return oldData.map((card: any) => 
+            card.id === flashcard.id ? flashcard : card
+          );
+        });
         
-        // If this is a session mode easy rating, check if card should be removed
+        // Session management only
         if (flashcard.difficulty === 'easy') {
           const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
           const easyCount = flashcard.easyCount || 0;
           
-          console.log(`📊 WebSocket received card ${flashcard.id}: hardCount=${flashcard.hardCount}, mediumCount=${flashcard.mediumCount}, easyCount=${flashcard.easyCount}`);
-          
           if (hardMediumCount >= 1 && easyCount >= 2) {
-            // Card has hard/medium ratings and now has 2+ easy ratings - remove from session
             setHardCardsInSession(prev => {
               const newList = prev.filter(c => c.id !== flashcard.id);
               setTimeout(() => {
@@ -1001,48 +907,11 @@ export default function MyFlashcards() {
               delete newTimers[flashcard.id];
               return newTimers;
             });
-            console.log(`✅ Card ${flashcard.id} removed from session after 2 easy ratings (server data)`);
           }
         }
       }
-      
-      // Handle new flashcard created - refresh topic counts
-      if (lastMessage.type === 'flashcard_created' || 
-          (lastMessage.type === 'flashcards' && lastMessage.action === 'create')) {
-        
-        const cardId = lastMessage.payload?.id;
-        console.log('🎯 WebSocket flashcard mesajı yakalandı:', cardId, lastMessage.type);
-        
-        // Prevent duplicate processing for same card
-        if (cardId && lastProcessedCard === cardId) {
-          console.log('⏭️ Bu kart zaten işlendi, atlıyor...', cardId);
-          return;
-        }
-        
-        console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
-        
-        // Mark this card as processed
-        if (cardId) {
-          setLastProcessedCard(cardId);
-        }
-        
-        // Hızlı güncelleme: Sadece topic counts'u invalidate et
-        console.log('🔄 Hızlı güncelleme başlatılıyor...');
-        
-        setTimeout(() => {
-          console.log('✅ Topic sayıları köklü güncelleniyor');
-          // Cache'i tamamen temizle ve fresh data çek
-          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.clear();
-          // Component'i zorla yeniden render et
-          setForceRenderKey(prev => prev + 1);
-        }, 200);
-      }
-      
-      // Debug: Log all received WebSocket messages
-      console.log('📡 WebSocket mesaj alındı:', lastMessage.type, lastMessage);
     }
-  }, [lastMessage, queryClient, refreshTopics]);
+  }, [lastMessage, queryClient]);
 
   // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
