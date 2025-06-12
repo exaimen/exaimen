@@ -66,13 +66,30 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       setAnswerLink(flashcard.answerLink || "");
       setHasMedia(flashcard.hasMedia || false);
       setIsPublic(flashcard.isPublic);
-    }
-  }, [flashcard]);
-  
-  // Combined effect for form reset and auto topic selection
-  useEffect(() => {
-    if (isOpen && !flashcard) {
-      // Form alanlarını temizle
+    } else {
+      // Yeni kart oluşturuluyorsa
+      if (parentTopicStack.length > 0) {
+        // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
+        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+        
+        // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
+        const currentTopic = topics.find(t => 
+          t.id === currentParentId && 
+          t.userId === currentUser?.id
+        );
+        
+        if (currentTopic) {
+          console.log("Otomatik konu seçildi:", currentTopic.name);
+          setTopicId(currentParentId.toString());
+        } else {
+          // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
+          setTopicId("");
+        }
+      } else {
+        setTopicId("");
+      }
+      
+      // Diğer form alanlarını temizle
       setQuestion("");
       setAnswer("");
       setQuestionImageUrl("");
@@ -81,29 +98,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       setAnswerLink("");
       setHasMedia(false);
       setIsPublic(false);
-      
-      // Auto topic selection
-      if (parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
-        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-        const currentTopic = topics.find(t => 
-          t.id === currentParentId && 
-          t.userId === currentUser.id
-        );
-        
-        if (currentTopic) {
-          console.log("Otomatik konu seçildi:", currentTopic.name);
-          setTopicId(currentParentId.toString());
-        } else {
-          setTopicId("");
-        }
-      } else {
-        setTopicId("");
-      }
     }
     
     // Önizlemeyi kapat
     setPreview(null);
-  }, [isOpen, flashcard, parentTopicStack, topics, currentUser]);
+  }, [flashcard, isOpen, parentTopicStack, topics, currentUser]);
   
   // Show preview
   const handlePreview = () => {
@@ -202,6 +201,9 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
           }
         }, 2000);
       }
+      
+      // Tüm flashcard verilerini yenile
+      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       
       // Eğer yeni kart oluşturma ise ve onCreateAnother callback'i varsa
       if (!flashcard && onCreateAnother) {
