@@ -1024,19 +1024,17 @@ export default function MyFlashcards() {
           setLastProcessedCard(cardId);
         }
         
-        // Smooth local update - just increment topic count, no refresh
+        // Smooth local update - increment topic count and update AppContext immediately
         const topicId = lastMessage.payload?.topicId;
         if (topicId) {
           dispatchTopicCounts({
             type: 'UPDATE_SINGLE_TOPIC',
             payload: { topicId: topicId, change: 1 }
           });
-        }
-        
-        // Also refresh AppContext topics for FlashcardForm auto-selection
-        setTimeout(() => {
+          
+          // Also update AppContext topics immediately for FlashcardForm auto-selection
           queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-        }, 100);
+        }
       }
       
       // Debug: Log all received WebSocket messages
