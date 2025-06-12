@@ -39,35 +39,27 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
   const [cardCount, setCardCount] = useState<string>("5");
   const [isPublic, setIsPublic] = useState<boolean>(false);
   
-  // Form açıldığında çalışacak
+  // Form açıldığında konu seçimi - sadece bir kez
   useEffect(() => {
-    // Konu varsa seç
-    if (parentTopicStack.length > 0) {
-      // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
+    if (isOpen && !topicId && parentTopicStack.length > 0) {
       const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-      
-      // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
-      const currentTopic = topics.find(t => 
+      const currentTopic = topics?.find(t => 
         t.id === currentParentId && 
         t.userId === currentUser?.id
       );
       
       if (currentTopic) {
-        // Console log kaldırıldı - kullanıcı görmemeli
         setTopicId(currentParentId.toString());
-      } else {
-        // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
-        setTopicId("");
       }
-    } else {
-      setTopicId("");
     }
-    
-    // Not içeriği var mı kontrol et
+  }, [isOpen]);
+
+  // Not içeriği yükleme
+  useEffect(() => {
     if (noteContent) {
       setContent(noteContent);
     }
-  }, [isOpen, noteContent]);
+  }, [noteContent]);
   
   const generateFlashcardsMutation = useMutation({
     mutationFn: async () => {

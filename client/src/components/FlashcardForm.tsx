@@ -53,7 +53,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     answerLink?: string
   } | null>(null);
   
-  // Form açıldığında veya flashcard değiştiğinde çalışacak
+  // Flashcard verilerini yükle
   useEffect(() => {
     if (flashcard) {
       // Mevcut kart düzenleniyorsa, verilerini doldur
@@ -67,29 +67,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       setHasMedia(flashcard.hasMedia || false);
       setIsPublic(flashcard.isPublic);
     } else {
-      // Yeni kart oluşturuluyorsa
-      if (parentTopicStack.length > 0) {
-        // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
-        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-        
-        // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
-        const currentTopic = topics.find(t => 
-          t.id === currentParentId && 
-          t.userId === currentUser?.id
-        );
-        
-        if (currentTopic) {
-          // Console log kaldırıldı - kullanıcı görmemeli
-          setTopicId(currentParentId.toString());
-        } else {
-          // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
-          setTopicId("");
-        }
-      } else {
-        setTopicId("");
-      }
-      
-      // Diğer form alanlarını temizle
+      // Yeni kart için form alanlarını temizle
       setQuestion("");
       setAnswer("");
       setQuestionImageUrl("");
@@ -102,7 +80,22 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     
     // Önizlemeyi kapat
     setPreview(null);
-  }, [flashcard, isOpen]);
+  }, [flashcard]);
+
+  // Form açıldığında konu seçimi - sadece bir kez
+  useEffect(() => {
+    if (isOpen && !flashcard && parentTopicStack.length > 0) {
+      const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+      const currentTopic = topics?.find(t => 
+        t.id === currentParentId && 
+        t.userId === currentUser?.id
+      );
+      
+      if (currentTopic) {
+        setTopicId(currentParentId.toString());
+      }
+    }
+  }, [isOpen]);
   
   // Show preview
   const handlePreview = () => {
