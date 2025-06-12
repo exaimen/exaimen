@@ -140,22 +140,29 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
         // Topics will be updated via WebSocket real-time updates
       } else if (message.type === 'flashcard_created') {
-        // New flashcard created, gentle update without full refresh
-        console.log('🆕 Yeni flashcard oluşturuldu, gentle update', message.payload);
+        // Form açıkken güncelleme yapma - kullanıcı deneyimini bozmasın
+        const isFormOpen = document.querySelector('[role="dialog"]') !== null;
         
-        // Sadece spesifik query'leri invalidate et, cache'i temizleme
-        queryClient.invalidateQueries({ 
-          queryKey: ["/api/flashcards"], 
-          refetchType: 'none' // Sadece mark as stale, immediate refetch yok
-        });
-        queryClient.invalidateQueries({ 
-          queryKey: ["/api/topics-with-counts"], 
-          refetchType: 'none' 
-        });
-        queryClient.invalidateQueries({ 
-          queryKey: ['/api/stats/difficulty'], 
-          refetchType: 'none' 
-        });
+        if (isFormOpen) {
+          console.log('📝 Form açık, WebSocket güncellemesi erteleniyor');
+          // Form kapandığında güncelleme yapılacak
+          setTimeout(() => {
+            if (!document.querySelector('[role="dialog"]')) {
+              console.log('🔄 Form kapandı, ertelenen güncelleme yapılıyor');
+              queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+              queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+              queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+            }
+          }, 500);
+          return;
+        }
+        
+        console.log('🆕 Yeni flashcard oluşturuldu, güncelleme yapılıyor', message.payload);
+        
+        // Form açık değilse normal güncelleme yap
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         
       } else if (message.type === 'flashcard_reviewed') {
         // Flashcard reviewed - check if card is now completed
