@@ -1905,9 +1905,9 @@ export default function MyFlashcards() {
                           borderColor: `${topic.color}40`,
                           color: topic.color,
                         }}
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation();
-                          handleStartStudyForTopic(topic);
+                          await handleStartStudyForTopic(topic);
                         }}
                         disabled={getActiveCardCount(topic.id) === 0}
                         key={`study-btn-${topic.id}-${forceRenderKey}`}

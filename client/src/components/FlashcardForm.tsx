@@ -454,9 +454,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
                       
                       // Tüm hiyerarşiyi render et
                       const renderTopicHierarchy = () => {
-                        const result = [];
+                        const result: JSX.Element[] = [];
                         
                         allMainTopics.forEach((mainTopic, index) => {
+                          if (!mainTopic) return;
+                          
                           // Mevcut konum değilse ana konuyu göster
                           if (parentTopicStack.length === 0 || mainTopic.id !== parentTopicStack[parentTopicStack.length - 1]) {
                             result.push(
