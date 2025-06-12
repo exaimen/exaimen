@@ -1045,16 +1045,30 @@ export default function MyFlashcards() {
             );
           });
           
-          // Add new flashcard to all flashcards cache
-          queryClient.setQueryData([`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`], (oldData: any) => {
-            if (!oldData) return [newFlashcard];
-            return [newFlashcard, ...oldData];
-          });
+          // Update all relevant flashcard caches with proper query keys
+          const queries = queryClient.getQueryCache().getAll();
           
-          // Add new flashcard to topic-specific cache if exists
-          queryClient.setQueryData([`/api/flashcards?userId=${currentUser?.id}&topicId=${topicId}&includeChildTopics=false`], (oldData: any) => {
-            if (!oldData) return [newFlashcard];
-            return [newFlashcard, ...oldData];
+          queries.forEach(query => {
+            const queryKey = query.queryKey;
+            if (Array.isArray(queryKey) && queryKey[0] && typeof queryKey[0] === 'string' && queryKey[0].includes('/api/flashcards')) {
+              const queryString = queryKey[0];
+              
+              // Update all flashcards cache (topicId=null)
+              if (queryString.includes('topicId=null') || queryString.includes('topicId=NaN')) {
+                queryClient.setQueryData(queryKey, (oldData: any) => {
+                  if (!oldData) return [newFlashcard];
+                  return [newFlashcard, ...oldData];
+                });
+              }
+              
+              // Update topic-specific cache
+              if (queryString.includes(`topicId=${topicId}`)) {
+                queryClient.setQueryData(queryKey, (oldData: any) => {
+                  if (!oldData) return [newFlashcard];
+                  return [newFlashcard, ...oldData];
+                });
+              }
+            }
           });
           
           // Only refresh from server if card was created by another user (data consistency)
