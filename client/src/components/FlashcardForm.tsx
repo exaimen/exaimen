@@ -93,11 +93,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     setPreview(null);
   }, [flashcard]);
 
-  // Sadece component mount olduğunda otomatik konu seç
+  // Sadece form açıldığında ve parentTopicStack değiştiğinde otomatik konu seç
   useEffect(() => {
-    if (!flashcard && !topicId && parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
+    if (!flashcard && isOpen && parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
       const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-      console.log("🎯 Otomatik konu seçimi - parentTopicStack son eleman ID:", currentParentId);
+      console.log("🎯 Form açıldı - parentTopicStack son eleman ID:", currentParentId);
       console.log("🎯 Mevcut topics listesi:", topics.map(t => `${t.id}:${t.name}`));
       
       const currentTopic = topics.find(t => 
@@ -112,7 +112,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         console.log("❌ Konu bulunamadı! Aranan ID:", currentParentId, "UserID:", currentUser.id);
       }
     }
-  }, [parentTopicStack, topics, currentUser, flashcard, topicId]); // Dependency'leri ekledim
+  }, [isOpen, parentTopicStack, topics, currentUser, flashcard]); // isOpen dependency eklendi
   
   // Show preview
   const handlePreview = () => {
