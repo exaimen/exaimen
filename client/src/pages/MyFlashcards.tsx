@@ -876,8 +876,14 @@ export default function MyFlashcards() {
 
   // WebSocket listener using lastMessage hook - session management ve flashcard creation
   useEffect(() => {
-    if (lastMessage) {
+    if (lastMessage && lastMessage.data) {
       try {
+        // Check if data is valid before parsing
+        if (lastMessage.data === 'undefined' || !lastMessage.data || lastMessage.data === undefined) {
+          console.log('WebSocket mesajı boş veya undefined, işlem yapılmıyor');
+          return;
+        }
+        
         const data = JSON.parse(lastMessage.data);
         console.log('WebSocket mesajı yakalandı:', data.type, data.payload);
         
@@ -931,8 +937,8 @@ export default function MyFlashcards() {
       } catch (error) {
         console.error('WebSocket mesajı parse edilemedi:', error);
         
-        // Fallback: lastMessage.type kontrolü
-        if (lastMessage.type === 'flashcard_reviewed') {
+        // Fallback: Check if it's the old format
+        if (lastMessage.type === 'flashcard_reviewed' && lastMessage.payload) {
           const { flashcard } = lastMessage.payload;
           
           queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
@@ -941,6 +947,16 @@ export default function MyFlashcards() {
               card.id === flashcard.id ? flashcard : card
             );
           });
+        } else if (lastMessage.type === 'flashcard_created' && lastMessage.payload) {
+          console.log('Fallback: Yeni kart oluşturuldu, veriler yenileniyor');
+          
+          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+          
+          setTimeout(() => {
+            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+          }, 100);
         }
       }
     }
