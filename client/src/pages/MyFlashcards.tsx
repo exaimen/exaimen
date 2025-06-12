@@ -913,31 +913,56 @@ export default function MyFlashcards() {
     }
   }, [lastMessage, queryClient]);
 
-  // Component mount olduğunda flashcard verilerini yenile (ana sayfaya dönüş için)
+  // Navigation listener - ana sayfaya döndüğünde otomatik refresh
   useEffect(() => {
-    // Cache'i tamamen temizle ve fresh data zorla
-    queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-    queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+    const handleFocus = () => {
+      // Sayfa focus olduğunda veya navigation sonrası fresh data çek
+      queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+      
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+      }, 50);
+    };
+
+    // Component mount olduğunda da çalışsın
+    handleFocus();
+
+    // Window focus ve visibility change event'lerini dinle
+    window.addEventListener('focus', handleFocus);
     
-    // Fresh data çek
-    setTimeout(() => {
-      queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-      queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-    }, 100);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [queryClient]);
 
-  // Ana sayfaya döndükten sonra yeni kartları göstermek için visibility listener
+  // Router navigation listener - sayfa içi navigation için
   useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (!document.hidden) {
-        // Sayfa aktif hale geldiğinde flashcard verilerini yenile
-        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+    let lastUrl = window.location.href;
+    
+    const checkForUrlChange = () => {
+      const currentUrl = window.location.href;
+      if (currentUrl !== lastUrl && currentUrl.includes('/dashboard')) {
+        lastUrl = currentUrl;
+        
+        // Ana sayfaya navigation yapıldı, fresh data çek
+        setTimeout(() => {
+          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+          
+          setTimeout(() => {
+            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+          }, 100);
+        }, 200);
       }
     };
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    // Check for URL changes periodically
+    const interval = setInterval(checkForUrlChange, 500);
+    
+    return () => clearInterval(interval);
   }, [queryClient]);
 
   // YENİ ALGORİTMA - Kodbekod Uygulama
