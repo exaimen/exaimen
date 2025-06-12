@@ -215,8 +215,14 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       if (!flashcard && onCreateAnother) {
         onCreateAnother(); // Yeni kart oluşturma modunda kal
       } else {
-        // Normal davranış: formu kapat
+        // Normal davranış: formu kapat ve topic counts güncelle
         onClose();
+        
+        // Form kapatıldığında topic counts'u güncelle
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        }, 100);
       }
     },
     onError: (error) => {
@@ -247,8 +253,20 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     createFlashcardMutation.mutate();
   };
   
+  const handleDialogClose = (open: boolean) => {
+    if (!open) {
+      onClose();
+      
+      // Form kapatıldığında topic counts'u güncelle
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+      }, 100);
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={handleDialogClose}>
       <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle>{flashcard ? "Kart Düzenle" : "Yeni Kart Oluştur"}</DialogTitle>
@@ -972,7 +990,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
             Önizle
           </Button>
           <DialogClose asChild>
-            <Button variant="outline" type="button">İptal</Button>
+            <Button variant="outline" type="button" onClick={handleDialogClose.bind(null, false)}>İptal</Button>
           </DialogClose>
           <Button 
             type="submit" 

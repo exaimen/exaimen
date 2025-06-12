@@ -140,15 +140,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
         // Topics will be updated via WebSocket real-time updates
       } else if (message.type === 'flashcard_created') {
-        // New flashcard created, aggressive refresh for immediate visibility
-        console.log('🆕 Yeni flashcard oluşturuldu, aggressive refresh', message.payload);
+        // New flashcard created - only update flashcards, delay topic counts
+        console.log('🆕 Yeni flashcard oluşturuldu, sadece kart verisi güncelleniyor', message.payload);
         
-        queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-        queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-        
+        // Sadece flashcard verisini güncelle
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        
+        // Topic counts güncellemesini geciktir - sadece form kapatıldığında çalışır
+        // Bu event'i MyFlashcards'ta yakalar ve toplu güncelleme yaparız
+        
         
       } else if (message.type === 'flashcard_reviewed') {
         // Flashcard reviewed - check if card is now completed
