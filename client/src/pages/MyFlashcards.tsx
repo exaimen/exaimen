@@ -1032,8 +1032,20 @@ export default function MyFlashcards() {
             payload: { topicId: topicId, change: 1 }
           });
           
-          // Also update AppContext topics immediately for FlashcardForm auto-selection
-          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+          // Update AppContext topics state directly for immediate form response
+          queryClient.setQueryData([`/api/topics-with-counts?userId=${currentUser?.id}`], (oldData: any) => {
+            if (!oldData) return oldData;
+            return oldData.map((topic: any) => 
+              topic.id === topicId 
+                ? { ...topic, todayCardCount: topic.todayCardCount + 1, totalCardCount: topic.totalCardCount + 1 }
+                : topic
+            );
+          });
+          
+          // Background refresh to ensure data consistency
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+          }, 50);
         }
       }
       
