@@ -1026,6 +1026,8 @@ export default function MyFlashcards() {
         
         // Smooth local update - increment topic count and update AppContext immediately
         const topicId = lastMessage.payload?.topicId;
+        const cardUserId = lastMessage.payload?.userId;
+        
         if (topicId) {
           dispatchTopicCounts({
             type: 'UPDATE_SINGLE_TOPIC',
@@ -1042,10 +1044,12 @@ export default function MyFlashcards() {
             );
           });
           
-          // Background refresh to ensure data consistency
-          setTimeout(() => {
-            queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-          }, 50);
+          // Only refresh from server if card was created by another user (data consistency)
+          if (cardUserId && cardUserId !== currentUser?.id) {
+            setTimeout(() => {
+              queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+            }, 50);
+          }
         }
       }
       
