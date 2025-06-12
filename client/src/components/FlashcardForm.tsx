@@ -68,8 +68,8 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       setHasMedia(flashcard.hasMedia || false);
       setIsPublic(flashcard.isPublic);
     } else {
-      // Yeni kart oluşturuluyorsa - sadece form ilk açıldığında konu seç
-      if (isOpen && !topicId && parentTopicStack.length > 0) {
+      // Yeni kart oluşturuluyorsa - sadece başlangıçta konu seç
+      if (!topicId && parentTopicStack.length > 0) {
         // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
         const currentParentId = parentTopicStack[parentTopicStack.length - 1];
         
@@ -100,7 +100,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     
     // Önizlemeyi kapat
     setPreview(null);
-  }, [flashcard, isOpen, parentTopicStack, topics, currentUser, topicId]);
+  }, [flashcard, parentTopicStack, topics, currentUser]);
   
   // Show preview
   const handlePreview = () => {
