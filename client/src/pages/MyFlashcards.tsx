@@ -1019,24 +1019,19 @@ export default function MyFlashcards() {
           return;
         }
         
-        console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
-        
         // Mark this card as processed
         if (cardId) {
           setLastProcessedCard(cardId);
         }
         
-        // Hızlı güncelleme: Sadece topic counts'u invalidate et
-        console.log('🔄 Hızlı güncelleme başlatılıyor...');
-        
-        setTimeout(() => {
-          console.log('✅ Topic sayıları köklü güncelleniyor');
-          // Cache'i tamamen temizle ve fresh data çek
-          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.clear();
-          // Component'i zorla yeniden render et
-          setForceRenderKey(prev => prev + 1);
-        }, 200);
+        // Smooth local update - just increment topic count, no refresh
+        const topicId = lastMessage.payload?.topicId;
+        if (topicId) {
+          dispatchTopicCounts({
+            type: 'UPDATE_SINGLE_TOPIC',
+            payload: { topicId: topicId, change: 1 }
+          });
+        }
       }
       
       // Debug: Log all received WebSocket messages
