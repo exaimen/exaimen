@@ -67,7 +67,7 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
     if (noteContent) {
       setContent(noteContent);
     }
-  }, [isOpen, parentTopicStack, topics, currentUser, noteContent]);
+  }, [isOpen, noteContent]);
   
   const generateFlashcardsMutation = useMutation({
     mutationFn: async () => {

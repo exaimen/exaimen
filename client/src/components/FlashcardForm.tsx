@@ -102,7 +102,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     
     // Önizlemeyi kapat
     setPreview(null);
-  }, [flashcard, isOpen, parentTopicStack, topics, currentUser]);
+  }, [flashcard, isOpen]);
   
   // Show preview
   const handlePreview = () => {
