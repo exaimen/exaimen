@@ -1681,6 +1681,21 @@ export default function MyFlashcards() {
               >
                 <i className="ri-robot-line mr-1"></i> AI ile Oluştur
               </Button>
+              <Button 
+                onClick={() => {
+                  queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+                  queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+                  setTimeout(() => {
+                    queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+                    queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+                  }, 100);
+                }}
+                variant="ghost"
+                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                title="Yeni kartları görmek için yenile"
+              >
+                <i className="ri-refresh-line mr-1"></i> Yenile
+              </Button>
             </div>
             
             {parentTopicStack.length > 0 && (
@@ -1701,14 +1716,31 @@ export default function MyFlashcards() {
                 </Button>
               </div>
               
-              {/* Second row: AI ile Oluştur */}
-              <Button 
-                onClick={handleCreateWithAI} 
-                variant="secondary"
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 w-full"
-              >
-                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
-              </Button>
+              {/* Second row: AI ile Oluştur + Yenile */}
+              <div className="flex gap-2">
+                <Button 
+                  onClick={handleCreateWithAI} 
+                  variant="secondary"
+                  className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 flex-1"
+                >
+                  <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+                </Button>
+                <Button 
+                  onClick={() => {
+                    queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+                    queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+                    setTimeout(() => {
+                      queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+                      queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+                    }, 100);
+                  }}
+                  variant="ghost"
+                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                  title="Yeni kartları görmek için yenile"
+                >
+                  <i className="ri-refresh-line"></i>
+                </Button>
+              </div>
             </div>
           </div>
           
