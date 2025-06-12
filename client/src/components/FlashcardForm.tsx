@@ -69,35 +69,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     }
   }, [flashcard]);
   
-  // Separate effect for auto topic selection
-  useEffect(() => {
-    if (!flashcard && parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
-      // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
-      const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-      
-      // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
-      const currentTopic = topics.find(t => 
-        t.id === currentParentId && 
-        t.userId === currentUser.id
-      );
-      
-      if (currentTopic) {
-        console.log("Otomatik konu seçildi:", currentTopic.name);
-        setTopicId(currentParentId.toString());
-      } else {
-        // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
-        setTopicId("");
-      }
-    } else if (!flashcard && parentTopicStack.length === 0) {
-      setTopicId("");
-    }
-  }, [parentTopicStack, topics, currentUser, flashcard]);
-  
-  // Reset form when modal opens/closes
+  // Combined effect for form reset and auto topic selection
   useEffect(() => {
     if (isOpen && !flashcard) {
-      
-      // Diğer form alanlarını temizle
+      // Form alanlarını temizle
       setQuestion("");
       setAnswer("");
       setQuestionImageUrl("");
@@ -106,11 +81,29 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       setAnswerLink("");
       setHasMedia(false);
       setIsPublic(false);
+      
+      // Auto topic selection
+      if (parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
+        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+        const currentTopic = topics.find(t => 
+          t.id === currentParentId && 
+          t.userId === currentUser.id
+        );
+        
+        if (currentTopic) {
+          console.log("Otomatik konu seçildi:", currentTopic.name);
+          setTopicId(currentParentId.toString());
+        } else {
+          setTopicId("");
+        }
+      } else {
+        setTopicId("");
+      }
     }
     
     // Önizlemeyi kapat
     setPreview(null);
-  }, [flashcard, isOpen, parentTopicStack, topics, currentUser]);
+  }, [isOpen, flashcard, parentTopicStack, topics, currentUser]);
   
   // Show preview
   const handlePreview = () => {
