@@ -915,9 +915,15 @@ export default function MyFlashcards() {
 
   // Component mount olduğunda flashcard verilerini yenile (ana sayfaya dönüş için)
   useEffect(() => {
-    // Component mount olduğunda tüm verileri yenile
-    queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-    queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+    // Cache'i tamamen temizle ve fresh data zorla
+    queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+    queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+    
+    // Fresh data çek
+    setTimeout(() => {
+      queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+    }, 100);
   }, [queryClient]);
 
   // Ana sayfaya döndükten sonra yeni kartları göstermek için visibility listener
