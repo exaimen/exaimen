@@ -226,7 +226,8 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
   });
   
   const resetForm = () => {
-    setTopicId("");
+    // Konu seçimini koru - sadece içerik alanlarını temizle
+    // setTopicId(""); // Bu satırı kaldırdık
     setQuestion("");
     setAnswer("");
     setQuestionImageUrl("");
