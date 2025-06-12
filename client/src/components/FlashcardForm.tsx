@@ -198,16 +198,9 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       // Tüm flashcard verilerini yenile
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       
-      // Eğer yeni kart oluşturma ise ve onCreateAnother callback'i varsa
-      if (!flashcard && onCreateAnother) {
-        // Formu temizle ama açık tut
-        resetForm();
-        onCreateAnother(); // Yeni kart oluşturma modunda kal
-      } else {
-        // Normal davranış: formu kapat
-        resetForm();
-        onClose();
-      }
+      // Her durumda formu kapat - izinsiz yeniden açılmayı önle
+      resetForm();
+      onClose();
     },
     onError: (error) => {
       toast({
