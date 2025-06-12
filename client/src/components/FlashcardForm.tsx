@@ -202,9 +202,6 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         }, 2000);
       }
       
-      // Tüm flashcard verilerini yenile
-      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      
       // Eğer yeni kart oluşturma ise ve onCreateAnother callback'i varsa
       if (!flashcard && onCreateAnother) {
         // Formu temizle ama açık tut
