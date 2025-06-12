@@ -913,6 +913,20 @@ export default function MyFlashcards() {
     }
   }, [lastMessage, queryClient]);
 
+  // Ana sayfaya döndükten sonra yeni kartları göstermek için visibility listener
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        // Sayfa aktif hale geldiğinde flashcard verilerini yenile
+        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [queryClient]);
+
   // YENİ ALGORİTMA - Kodbekod Uygulama
   const handleFlashcardReview = (cardId: number, difficulty: string) => {
     console.log(`🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: ${cardId}, Difficulty: ${difficulty}`);
