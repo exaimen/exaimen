@@ -1046,13 +1046,13 @@ export default function MyFlashcards() {
           });
           
           // Add new flashcard to all flashcards cache
-          queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
+          queryClient.setQueryData([`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`], (oldData: any) => {
             if (!oldData) return [newFlashcard];
             return [newFlashcard, ...oldData];
           });
           
           // Add new flashcard to topic-specific cache if exists
-          queryClient.setQueryData(['/api/flashcards', topicId], (oldData: any) => {
+          queryClient.setQueryData([`/api/flashcards?userId=${currentUser?.id}&topicId=${topicId}&includeChildTopics=false`], (oldData: any) => {
             if (!oldData) return [newFlashcard];
             return [newFlashcard, ...oldData];
           });
