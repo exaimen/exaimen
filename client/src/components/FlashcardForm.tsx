@@ -52,7 +52,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
     questionLink?: string,
     answerLink?: string
   } | null>(null);
-  const [showSuccessAnimation, setShowSuccessAnimation] = useState<boolean>(false);
+
   
   // Sadece flashcard değiştiğinde çalışacak
   useEffect(() => {
@@ -196,13 +196,11 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
           }
         }, 2000);
       } else {
-        // Yeni kart için başarı animasyonunu göster
-        setShowSuccessAnimation(true);
-        
-        // 3 saniye sonra animasyonu kapat
-        setTimeout(() => {
-          setShowSuccessAnimation(false);
-        }, 3000);
+        // Yeni kart için toast göster
+        toast({
+          title: "Başarılı",
+          description: "Kart başarıyla oluşturuldu!",
+        });
       }
       
       // Tüm flashcard verilerini yenile
@@ -1004,51 +1002,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         </DialogFooter>
       </DialogContent>
 
-      {/* Başarı Animasyonu */}
-      {showSuccessAnimation && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/20 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-8 shadow-2xl border max-w-sm w-full mx-4 animate-in fade-in-0 zoom-in-95 duration-300">
-            <div className="flex flex-col items-center text-center space-y-4">
-              {/* Başarı İkonu */}
-              <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center animate-pulse">
-                <svg 
-                  className="w-8 h-8 text-green-600 dark:text-green-400 animate-bounce" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    strokeWidth={2} 
-                    d="M5 13l4 4L19 7" 
-                  />
-                </svg>
-              </div>
-              
-              {/* Başarı Mesajı */}
-              <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Kart Başarıyla Oluşturuldu!
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300">
-                  Yeni kartınız çalışmaya hazır
-                </p>
-              </div>
-              
-              {/* İlerleme Çubuğu */}
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1">
-                <div 
-                  className="bg-green-600 h-1 rounded-full transition-all duration-[3000ms] ease-out"
-                  style={{
-                    width: showSuccessAnimation ? '100%' : '0%'
-                  }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+
     </Dialog>
   );
 }

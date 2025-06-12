@@ -140,14 +140,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
         // Topics will be updated via WebSocket real-time updates
       } else if (message.type === 'flashcard_created') {
-        // New flashcard created - only update flashcards, delay topic counts
-        console.log('🆕 Yeni flashcard oluşturuldu, sadece kart verisi güncelleniyor', message.payload);
+        // New flashcard created - force complete cache refresh
+        console.log('🆕 Yeni flashcard oluşturuldu, tüm cache temizleniyor', message.payload);
         
-        // Sadece flashcard verisini güncelle
+        // Tüm flashcard cache'ini temizle ve yeniden yükle
+        queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
         queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
         
-        // Topic counts güncellemesini geciktir - sadece form kapatıldığında çalışır
-        // Bu event'i MyFlashcards'ta yakalar ve toplu güncelleme yaparız
+        // Ana sayfadaki kartların görünmesi için global refresh
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        }, 100);
         
         
       } else if (message.type === 'flashcard_reviewed') {
