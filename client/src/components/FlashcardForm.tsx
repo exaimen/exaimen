@@ -35,6 +35,16 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
   const { toast } = useToast();
   const { forceRefresh } = useWebSocket();
   
+  // Form kapatma event'ini dispatch eden wrapper fonksiyon
+  const handleClose = () => {
+    // Form kapatıldığında ana sayfaya event gönder
+    const event = new CustomEvent('flashcard-form-closed');
+    window.dispatchEvent(event);
+    
+    // Orijinal onClose fonksiyonunu çağır
+    onClose();
+  };
+  
   const [topicId, setTopicId] = useState<string>(flashcard?.topicId.toString() || "");
   const [question, setQuestion] = useState<string>(flashcard?.question || "");
   const [answer, setAnswer] = useState<string>(flashcard?.answer || "");
@@ -264,7 +274,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleDialogClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle>{flashcard ? "Kart Düzenle" : "Yeni Kart Oluştur"}</DialogTitle>

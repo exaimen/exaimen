@@ -874,10 +874,10 @@ export default function MyFlashcards() {
     return () => window.removeEventListener('websocket-message', handleMessage);
   }, []);
 
-  // WebSocket listener - flashcard_created event handler
+  // Form kapatıldığında refresh event listener
   useEffect(() => {
-    const handleFlashcardCreated = () => {
-      console.log('🆕 Flashcard created event yakalandı, ana sayfa verileri yenileniyor');
+    const handleFormClosed = () => {
+      console.log('📊 Form kapatıldı, ana sayfa verileri yenileniyor');
       
       // Ana sayfa cache'ini tamamen temizle
       queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
@@ -890,11 +890,11 @@ export default function MyFlashcards() {
       }, 200);
     };
 
-    // Custom event listener for flashcard creation
-    window.addEventListener('flashcard-created', handleFlashcardCreated);
+    // Form kapatma event'ini dinle
+    window.addEventListener('flashcard-form-closed', handleFormClosed);
     
     return () => {
-      window.removeEventListener('flashcard-created', handleFlashcardCreated);
+      window.removeEventListener('flashcard-form-closed', handleFormClosed);
     };
   }, [queryClient]);
 

@@ -38,11 +38,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       if (message.type === 'flashcard_created') {
         console.log('🆕 WebSocket flashcard_created mesajı alındı:', message.payload);
         
-        // Ana sayfa için custom event dispatch et
-        const customEvent = new CustomEvent('flashcard-created', {
-          detail: { flashcard: message.payload }
-        });
-        window.dispatchEvent(customEvent);
+        // Anında refresh YOK - sadece formdaki topic view'da güncel kartları göster
         
         // New flashcard created
         // İLK mesajda direkt cache'e ekle (ANINDA görünme)
