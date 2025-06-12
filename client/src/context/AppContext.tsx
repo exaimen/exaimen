@@ -90,11 +90,12 @@ function AppProvider({ children }: { children: ReactNode }) {
   }, [topicsData, parentTopicStack]);
   
   // Refresh topics when parentTopicStack changes for FlashcardForm auto-selection
+  // Only refresh if data doesn't exist or is stale
   useEffect(() => {
-    if (currentUser && parentTopicStack.length > 0) {
+    if (currentUser && parentTopicStack.length > 0 && !topicsData) {
       refetchTopicsData();
     }
-  }, [parentTopicStack, currentUser, refetchTopicsData]);
+  }, [parentTopicStack, currentUser, refetchTopicsData, topicsData]);
   
   // WebSocket mesajlarını dinle ve kullanıcı verilerini güncelle
   useEffect(() => {

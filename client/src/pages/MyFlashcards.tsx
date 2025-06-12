@@ -1024,11 +1024,12 @@ export default function MyFlashcards() {
           setLastProcessedCard(cardId);
         }
         
-        // Smooth local update - increment topic count and update AppContext immediately
+        // Smooth local update - increment topic count and add new flashcard to cache
         const topicId = lastMessage.payload?.topicId;
         const cardUserId = lastMessage.payload?.userId;
+        const newFlashcard = lastMessage.payload;
         
-        if (topicId) {
+        if (topicId && newFlashcard) {
           dispatchTopicCounts({
             type: 'UPDATE_SINGLE_TOPIC',
             payload: { topicId: topicId, change: 1 }
@@ -1042,6 +1043,18 @@ export default function MyFlashcards() {
                 ? { ...topic, todayCardCount: topic.todayCardCount + 1, totalCardCount: topic.totalCardCount + 1 }
                 : topic
             );
+          });
+          
+          // Add new flashcard to all flashcards cache
+          queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
+            if (!oldData) return [newFlashcard];
+            return [newFlashcard, ...oldData];
+          });
+          
+          // Add new flashcard to topic-specific cache if exists
+          queryClient.setQueryData(['/api/flashcards', topicId], (oldData: any) => {
+            if (!oldData) return [newFlashcard];
+            return [newFlashcard, ...oldData];
           });
           
           // Only refresh from server if card was created by another user (data consistency)
