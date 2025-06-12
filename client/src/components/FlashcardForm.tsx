@@ -54,7 +54,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
   } | null>(null);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState<boolean>(false);
   
-  // Form açıldığında veya flashcard değiştiğinde çalışacak
+  // Sadece flashcard değiştiğinde çalışacak
   useEffect(() => {
     if (flashcard) {
       // Mevcut kart düzenleniyorsa, verilerini doldur
@@ -68,39 +68,36 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       setHasMedia(flashcard.hasMedia || false);
       setIsPublic(flashcard.isPublic);
     } else {
-      // Yeni kart oluşturuluyorsa - sadece başlangıçta konu seç
-      if (!topicId && parentTopicStack.length > 0) {
-        // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
-        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-        
-        // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
-        const currentTopic = topics.find(t => 
-          t.id === currentParentId && 
-          t.userId === currentUser?.id
-        );
-        
-        if (currentTopic) {
-          console.log("Otomatik konu seçildi:", currentTopic.name);
-          setTopicId(currentParentId.toString());
-        }
-      }
-      
-      // Diğer form alanlarını temizle - sadece flashcard yoksa
-      if (!flashcard) {
-        setQuestion("");
-        setAnswer("");
-        setQuestionImageUrl("");
-        setAnswerImageUrl("");
-        setQuestionLink("");
-        setAnswerLink("");
-        setHasMedia(false);
-        setIsPublic(false);
-      }
+      // Diğer form alanlarını temizle
+      setQuestion("");
+      setAnswer("");
+      setQuestionImageUrl("");
+      setAnswerImageUrl("");
+      setQuestionLink("");
+      setAnswerLink("");
+      setHasMedia(false);
+      setIsPublic(false);
     }
     
     // Önizlemeyi kapat
     setPreview(null);
-  }, [flashcard, parentTopicStack, topics, currentUser]);
+  }, [flashcard]);
+
+  // Sadece component mount olduğunda otomatik konu seç
+  useEffect(() => {
+    if (!flashcard && !topicId && parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
+      const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+      const currentTopic = topics.find(t => 
+        t.id === currentParentId && 
+        t.userId === currentUser.id
+      );
+      
+      if (currentTopic) {
+        console.log("Otomatik konu seçildi:", currentTopic.name);
+        setTopicId(currentParentId.toString());
+      }
+    }
+  }, []); // Boş dependency array - sadece mount'ta çalışır
   
   // Show preview
   const handlePreview = () => {
@@ -202,10 +199,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         // Yeni kart için başarı animasyonunu göster
         setShowSuccessAnimation(true);
         
-        // 2.5 saniye sonra animasyonu kapat
+        // 3 saniye sonra animasyonu kapat
         setTimeout(() => {
           setShowSuccessAnimation(false);
-        }, 2500);
+        }, 3000);
       }
       
       // Tüm flashcard verilerini yenile
@@ -1024,7 +1021,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
               {/* İlerleme Çubuğu */}
               <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1">
                 <div 
-                  className="bg-green-600 h-1 rounded-full transition-all duration-[2500ms] ease-out"
+                  className="bg-green-600 h-1 rounded-full transition-all duration-[3000ms] ease-out"
                   style={{
                     width: showSuccessAnimation ? '100%' : '0%'
                   }}
