@@ -874,40 +874,73 @@ export default function MyFlashcards() {
     return () => window.removeEventListener('websocket-message', handleMessage);
   }, []);
 
-  // WebSocket listener using lastMessage hook - minimal session management only
+  // WebSocket listener using lastMessage hook - session management ve flashcard creation
   useEffect(() => {
     if (lastMessage) {
-      // Handle flashcard reviewed - only for session management, no topic count updates
-      if (lastMessage.type === 'flashcard_reviewed') {
-        const { flashcard } = lastMessage.payload;
+      try {
+        const data = JSON.parse(lastMessage.data);
+        console.log('WebSocket mesajı yakalandı:', data.type, data.payload);
         
-        // Only update local flashcard data, no topic count calculations
-        queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
-          if (!oldData) return oldData;
-          return oldData.map((card: any) => 
-            card.id === flashcard.id ? flashcard : card
-          );
-        });
-        
-        // Session management only
-        if (flashcard.difficulty === 'easy') {
-          const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
-          const easyCount = flashcard.easyCount || 0;
+        // Handle flashcard creation - otomatik fresh data
+        if (data.type === 'flashcard-created') {
+          console.log('Yeni kart oluşturuldu, veriler yenileniyor');
           
-          if (hardMediumCount >= 1 && easyCount >= 2) {
-            setHardCardsInSession(prev => {
-              const newList = prev.filter(c => c.id !== flashcard.id);
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
-            });
-            setCardTimers(prev => {
-              const newTimers = {...prev};
-              delete newTimers[flashcard.id];
-              return newTimers;
-            });
+          // Cache'i tamamen temizle ve fresh data çek
+          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+          
+          setTimeout(() => {
+            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+          }, 100);
+          return;
+        }
+        
+        // Handle flashcard reviewed - session management only
+        if (data.type === 'flashcard_reviewed') {
+          const { flashcard } = data.payload;
+          
+          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+            if (!oldData) return oldData;
+            return oldData.map((card: any) => 
+              card.id === flashcard.id ? flashcard : card
+            );
+          });
+          
+          // Session management only
+          if (flashcard.difficulty === 'easy') {
+            const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
+            const easyCount = flashcard.easyCount || 0;
+            
+            if (hardMediumCount >= 1 && easyCount >= 2) {
+              setHardCardsInSession(prev => {
+                const newList = prev.filter(c => c.id !== flashcard.id);
+                setTimeout(() => {
+                  hardCardsRef.current = newList;
+                }, 0);
+                return newList;
+              });
+              setCardTimers(prev => {
+                const newTimers = {...prev};
+                delete newTimers[flashcard.id];
+                return newTimers;
+              });
+            }
           }
+        }
+      } catch (error) {
+        console.error('WebSocket mesajı parse edilemedi:', error);
+        
+        // Fallback: lastMessage.type kontrolü
+        if (lastMessage.type === 'flashcard_reviewed') {
+          const { flashcard } = lastMessage.payload;
+          
+          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+            if (!oldData) return oldData;
+            return oldData.map((card: any) => 
+              card.id === flashcard.id ? flashcard : card
+            );
+          });
         }
       }
     }
@@ -1706,21 +1739,7 @@ export default function MyFlashcards() {
               >
                 <i className="ri-robot-line mr-1"></i> AI ile Oluştur
               </Button>
-              <Button 
-                onClick={() => {
-                  queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-                  queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-                  setTimeout(() => {
-                    queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-                    queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-                  }, 100);
-                }}
-                variant="ghost"
-                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                title="Yeni kartları görmek için yenile"
-              >
-                <i className="ri-refresh-line mr-1"></i> Yenile
-              </Button>
+
             </div>
             
             {parentTopicStack.length > 0 && (
@@ -1750,21 +1769,7 @@ export default function MyFlashcards() {
                 >
                   <i className="ri-robot-line mr-1"></i> AI ile Oluştur
                 </Button>
-                <Button 
-                  onClick={() => {
-                    queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-                    queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-                    setTimeout(() => {
-                      queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-                      queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-                    }, 100);
-                  }}
-                  variant="ghost"
-                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                  title="Yeni kartları görmek için yenile"
-                >
-                  <i className="ri-refresh-line"></i>
-                </Button>
+
               </div>
             </div>
           </div>
