@@ -79,7 +79,7 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         );
         
         if (currentTopic) {
-          console.log("Otomatik konu seçildi:", currentTopic.name);
+          // Console log kaldırıldı - kullanıcı görmemeli
           setTopicId(currentParentId.toString());
         } else {
           // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
