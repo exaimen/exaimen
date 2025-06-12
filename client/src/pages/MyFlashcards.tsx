@@ -439,9 +439,7 @@ export default function MyFlashcards() {
       });
       
       // Session modunda sessizce güncelle, console log'ları gösterme
-      if (!sessionMode) {
-        console.log("📊 Loading backend topic counts:", counts);
-      }
+      // Console log'lar kaldırıldı - kullanıcı görmemeli
       
       dispatchTopicCounts({type: 'UPDATE', payload: counts});
       setForceRenderKey(prev => prev + 1);
