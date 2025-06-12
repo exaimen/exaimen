@@ -882,7 +882,7 @@ export default function MyFlashcards() {
         console.log('WebSocket mesajı yakalandı:', data.type, data.payload);
         
         // Handle flashcard creation - otomatik fresh data
-        if (data.type === 'flashcard-created') {
+        if (data.type === 'flashcard_created') {
           console.log('Yeni kart oluşturuldu, veriler yenileniyor');
           
           // Cache'i tamamen temizle ve fresh data çek
