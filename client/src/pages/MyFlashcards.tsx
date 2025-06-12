@@ -700,22 +700,39 @@ export default function MyFlashcards() {
   };
 
   // Start study for a specific topic
-  const handleStartStudyForTopic = (topic: Topic) => {
-    // Get all cards for this topic and its subtopics - sadece aktif kartları al
-    const topicCards = allFlashcards.filter(card => {
-      // Direct cards
-      if (card.topicId === topic.id && isCardActive(card)) return true;
+  const handleStartStudyForTopic = async (topic: Topic) => {
+    // Fresh data fetch için önce cache'i temizle
+    queryClient.removeQueries({ queryKey: ['/api/flashcards'] });
+    
+    let topicCards: any[] = [];
+    
+    try {
+      // Hem bu konu hem de alt konuların kartlarını fetch et
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+      const freshCards = await response.json();
       
-      // Cards from subtopics
-      const isInSubtopic = (topicId: number): boolean => {
-        const childTopics = topics.filter(t => t.parentId === topicId);
-        return childTopics.some(child => 
-          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
-        );
-      };
+      // Aktif kartları filtrele
+      topicCards = freshCards.filter((card: any) => isCardActive(card));
       
-      return isInSubtopic(topic.id);
-    });
+      console.log(`🔄 ${topic.name} konusu ve alt konuları için ${topicCards.length} güncel aktif kart bulundu`);
+    } catch (error) {
+      console.error("Fresh data fetch hatası:", error);
+      // Fallback olarak mevcut cache'deki kartları kullan
+      topicCards = allFlashcards.filter(card => {
+        // Direct cards
+        if (card.topicId === topic.id && isCardActive(card)) return true;
+        
+        // Cards from subtopics
+        const isInSubtopic = (topicId: number): boolean => {
+          const childTopics = topics.filter(t => t.parentId === topicId);
+          return childTopics.some(child => 
+            (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
+          );
+        };
+        
+        return isInSubtopic(topic.id);
+      });
+    }
 
     if (topicCards.length === 0) {
       toast({
@@ -1476,7 +1493,7 @@ export default function MyFlashcards() {
   };
   
   // Open study topic folder (double-click)
-  const handleOpenStudyTopic = (topic: Topic) => {
+  const handleOpenStudyTopic = async (topic: Topic) => {
     // Check if there are actually subtopics
     const hasSubtopics = topics.some(t => t.parentId === topic.id);
     
@@ -1484,7 +1501,7 @@ export default function MyFlashcards() {
       setPracticeParentTopicStack([...practiceParentTopicStack, topic.id]);
     } else {
       // If no subtopics, start study with this topic
-      startStudyWithTopic(topic);
+      await startStudyWithTopic(topic);
     }
   };
   
@@ -1531,17 +1548,34 @@ export default function MyFlashcards() {
   };
   
   // YENİ ALGORİTMA - ChatGPT mantığı ile Start study with a specific topic
-  const startStudyWithTopic = (topic: Topic) => {
-    // Get flashcards for this topic ONLY (to match the UI filtering approach)
-    const topicFlashcards = flashcards.filter(card => {
-      // Only include cards from the exact topic (not from child topics)
-      if (card.topicId !== topic.id) return false;
+  const startStudyWithTopic = async (topic: Topic) => {
+    // Fresh data fetch için önce cache'i temizle
+    queryClient.removeQueries({ queryKey: ['/api/flashcards'] });
+    
+    let topicFlashcards: any[] = [];
+    
+    // Bu konuya ait güncel kartları fetch et
+    try {
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=false`);
+      const freshTopicCards = await response.json();
       
-      // Aktif kart kontrolü - yeni algoritma
-      if (!isCardActive(card)) return false;
+      // Aktif kartları filtrele
+      topicFlashcards = freshTopicCards.filter((card: any) => {
+        // Aktif kart kontrolü - yeni algoritma
+        if (!isCardActive(card)) return false;
+        return true;
+      });
       
-      return true;
-    });
+      console.log(`🔄 ${topic.name} konusu için ${topicFlashcards.length} güncel aktif kart bulundu`);
+    } catch (error) {
+      console.error("Fresh data fetch hatası:", error);
+      // Fallback olarak mevcut cache'deki kartları kullan
+      topicFlashcards = flashcards.filter(card => {
+        if (card.topicId !== topic.id) return false;
+        if (!isCardActive(card)) return false;
+        return true;
+      });
+    }
     
     if (topicFlashcards.length === 0) {
       toast({
@@ -1984,9 +2018,9 @@ export default function MyFlashcards() {
                         borderColor: `${topic.color}40`,
                         color: topic.color,
                       }}
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        handleStartStudyForTopic(topic);
+                        await handleStartStudyForTopic(topic);
                       }}
                       disabled={getActiveCardCount(topic.id) === 0}
                       key={`study-btn-2-${topic.id}-${forceRenderKey}`}
