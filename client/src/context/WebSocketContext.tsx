@@ -153,7 +153,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
               queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
               queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
             }
-          }, 500);
+          }, 5);
           return;
         }
         
