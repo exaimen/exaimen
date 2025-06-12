@@ -1019,65 +1019,24 @@ export default function MyFlashcards() {
           return;
         }
         
+        console.log('🔄 Yeni kart oluşturuldu, konu sayıları yenileniyor...', lastMessage);
+        
         // Mark this card as processed
         if (cardId) {
           setLastProcessedCard(cardId);
         }
         
-        // Smooth local update - increment topic count and add new flashcard to cache
-        const topicId = lastMessage.payload?.topicId;
-        const cardUserId = lastMessage.payload?.userId;
-        const newFlashcard = lastMessage.payload;
+        // Hızlı güncelleme: Sadece topic counts'u invalidate et
+        console.log('🔄 Hızlı güncelleme başlatılıyor...');
         
-        if (topicId && newFlashcard) {
-          dispatchTopicCounts({
-            type: 'UPDATE_SINGLE_TOPIC',
-            payload: { topicId: topicId, change: 1 }
-          });
-          
-          // Update AppContext topics state directly for immediate form response
-          queryClient.setQueryData([`/api/topics-with-counts?userId=${currentUser?.id}`], (oldData: any) => {
-            if (!oldData) return oldData;
-            return oldData.map((topic: any) => 
-              topic.id === topicId 
-                ? { ...topic, todayCardCount: topic.todayCardCount + 1, totalCardCount: topic.totalCardCount + 1 }
-                : topic
-            );
-          });
-          
-          // Update all relevant flashcard caches with proper query keys
-          const queries = queryClient.getQueryCache().getAll();
-          
-          queries.forEach(query => {
-            const queryKey = query.queryKey;
-            if (Array.isArray(queryKey) && queryKey[0] && typeof queryKey[0] === 'string' && queryKey[0].includes('/api/flashcards')) {
-              const queryString = queryKey[0];
-              
-              // Update all flashcards cache (topicId=null)
-              if (queryString.includes('topicId=null') || queryString.includes('topicId=NaN')) {
-                queryClient.setQueryData(queryKey, (oldData: any) => {
-                  if (!oldData) return [newFlashcard];
-                  return [newFlashcard, ...oldData];
-                });
-              }
-              
-              // Update topic-specific cache
-              if (queryString.includes(`topicId=${topicId}`)) {
-                queryClient.setQueryData(queryKey, (oldData: any) => {
-                  if (!oldData) return [newFlashcard];
-                  return [newFlashcard, ...oldData];
-                });
-              }
-            }
-          });
-          
-          // Only refresh from server if card was created by another user (data consistency)
-          if (cardUserId && cardUserId !== currentUser?.id) {
-            setTimeout(() => {
-              queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
-            }, 50);
-          }
-        }
+        setTimeout(() => {
+          console.log('✅ Topic sayıları köklü güncelleniyor');
+          // Cache'i tamamen temizle ve fresh data çek
+          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'] });
+          queryClient.clear();
+          // Component'i zorla yeniden render et
+          setForceRenderKey(prev => prev + 1);
+        }, 200);
       }
       
       // Debug: Log all received WebSocket messages
