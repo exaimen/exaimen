@@ -1032,6 +1032,11 @@ export default function MyFlashcards() {
             payload: { topicId: topicId, change: 1 }
           });
         }
+        
+        // Also refresh AppContext topics for FlashcardForm auto-selection
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        }, 100);
       }
       
       // Debug: Log all received WebSocket messages
