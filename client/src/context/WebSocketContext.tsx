@@ -140,29 +140,18 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
         // Topics will be updated via WebSocket real-time updates
       } else if (message.type === 'flashcard_created') {
-        // Form açıkken güncelleme yapma - kullanıcı deneyimini bozmasın
-        const isFormOpen = document.querySelector('[role="dialog"]') !== null;
+        // Yeni flashcard oluşturuldu, gentle update
+        console.log('🆕 Yeni flashcard oluşturuldu', message.payload);
         
-        if (isFormOpen) {
-          console.log('📝 Form açık, WebSocket güncellemesi erteleniyor');
-          // Form kapandığında güncelleme yapılacak
-          setTimeout(() => {
-            if (!document.querySelector('[role="dialog"]')) {
-              console.log('🔄 Form kapandı, ertelenen güncelleme yapılıyor');
-              queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-              queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-              queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-            }
-          }, 5);
-          return;
-        }
-        
-        console.log('🆕 Yeni flashcard oluşturuldu, güncelleme yapılıyor', message.payload);
-        
-        // Form açık değilse normal güncelleme yap
-        queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        // Sadece topic counts'ları güncelle, flashcard listelerini değil
+        queryClient.invalidateQueries({ 
+          queryKey: ["/api/topics-with-counts"], 
+          refetchType: 'active' 
+        });
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/stats/difficulty'], 
+          refetchType: 'none' 
+        });
         
       } else if (message.type === 'flashcard_reviewed') {
         // Flashcard reviewed - check if card is now completed

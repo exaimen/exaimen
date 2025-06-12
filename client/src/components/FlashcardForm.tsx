@@ -195,12 +195,25 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         }, 2000);
       }
       
-      // Tüm flashcard verilerini yenile
-      queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-      
-      // Her durumda formu kapat - izinsiz yeniden açılmayı önle
-      resetForm();
-      onClose();
+      // Kart eklendikten sonra davranış
+      if (!flashcard) {
+        // Yeni kart ekleme - formu temizle ama açık tut
+        setQuestion("");
+        setAnswer("");
+        setQuestionImageUrl("");
+        setAnswerImageUrl("");
+        setQuestionLink("");
+        setAnswerLink("");
+        setHasMedia(false);
+        setIsPublic(false);
+        setPreview(null);
+        // topicId'yi koruyoruz - aynı konuya devam edebilsin
+        // Form açık kalacak, peş peşe kart ekleyebilir
+      } else {
+        // Mevcut kart güncelleme - formu kapat
+        resetForm();
+        onClose();
+      }
     },
     onError: (error) => {
       toast({
