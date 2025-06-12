@@ -140,18 +140,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
         // Topics will be updated via WebSocket real-time updates
       } else if (message.type === 'flashcard_created') {
-        // Yeni flashcard oluşturuldu, gentle update
-        console.log('🆕 Yeni flashcard oluşturuldu', message.payload);
-        
-        // Sadece topic counts'ları güncelle, flashcard listelerini değil
-        queryClient.invalidateQueries({ 
-          queryKey: ["/api/topics-with-counts"], 
-          refetchType: 'active' 
-        });
-        queryClient.invalidateQueries({ 
-          queryKey: ['/api/stats/difficulty'], 
-          refetchType: 'none' 
-        });
+        // New flashcard created, light update without refresh
+        console.log('🆕 Yeni flashcard oluşturuldu, light update', message.payload);
         
       } else if (message.type === 'flashcard_reviewed') {
         // Flashcard reviewed - check if card is now completed

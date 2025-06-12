@@ -89,6 +89,13 @@ function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [topicsData, parentTopicStack]);
   
+  // Only refresh topics if data is missing, not on every parentTopicStack change
+  useEffect(() => {
+    if (currentUser && !topicsData) {
+      refetchTopicsData();
+    }
+  }, [currentUser, topicsData, refetchTopicsData]);
+  
   // WebSocket mesajlarını dinle ve kullanıcı verilerini güncelle
   useEffect(() => {
     if (lastMessage && lastMessage.type === 'user_updated') {
