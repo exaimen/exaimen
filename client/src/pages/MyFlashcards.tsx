@@ -1696,10 +1696,19 @@ export default function MyFlashcards() {
                     onClick={() => {
                       // Bu konuma git (sonraki klasörleri kaldır)
                       const topicIndex = parentTopicStack.indexOf(topicId);
+                      console.log("🎯 Breadcrumb tıklandı - topicId:", topicId, "index:", topicIndex);
+                      console.log("🎯 Mevcut parentTopicStack:", parentTopicStack);
+                      
+                      // Stack'i bu konuma kadar kes
+                      const newStack = parentTopicStack.slice(0, topicIndex + 1);
+                      console.log("🎯 Yeni stack:", newStack);
+                      
+                      // Stack'i temizle ve yeniden oluştur
                       resetParentStack();
-                      // Sadece bu konuma kadar olanları ekle
-                      for (let i = 0; i <= topicIndex; i++) {
-                        addToParentStack(parentTopicStack[i]);
+                      
+                      // Yeni stack'i ekle
+                      for (const id of newStack) {
+                        addToParentStack(id);
                       }
                     }}
                   >
