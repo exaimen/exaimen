@@ -913,6 +913,13 @@ export default function MyFlashcards() {
     }
   }, [lastMessage, queryClient]);
 
+  // Component mount olduğunda flashcard verilerini yenile (ana sayfaya dönüş için)
+  useEffect(() => {
+    // Component mount olduğunda tüm verileri yenile
+    queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+  }, [queryClient]);
+
   // Ana sayfaya döndükten sonra yeni kartları göstermek için visibility listener
   useEffect(() => {
     const handleVisibilityChange = () => {
