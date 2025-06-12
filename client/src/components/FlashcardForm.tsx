@@ -66,28 +66,36 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       setAnswerLink(flashcard.answerLink || "");
       setHasMedia(flashcard.hasMedia || false);
       setIsPublic(flashcard.isPublic);
-    } else {
-      // Yeni kart oluşturuluyorsa
-      if (parentTopicStack.length > 0) {
-        // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
-        const currentParentId = parentTopicStack[parentTopicStack.length - 1];
-        
-        // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
-        const currentTopic = topics.find(t => 
-          t.id === currentParentId && 
-          t.userId === currentUser?.id
-        );
-        
-        if (currentTopic) {
-          console.log("Otomatik konu seçildi:", currentTopic.name);
-          setTopicId(currentParentId.toString());
-        } else {
-          // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
-          setTopicId("");
-        }
+    }
+  }, [flashcard]);
+  
+  // Separate effect for auto topic selection
+  useEffect(() => {
+    if (!flashcard && parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
+      // Mevcut konumda bulunuyorsak, bu konumu otomatik seç
+      const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+      
+      // Sadece kullanıcıya ait ve hala var olan konuları kontrol et
+      const currentTopic = topics.find(t => 
+        t.id === currentParentId && 
+        t.userId === currentUser.id
+      );
+      
+      if (currentTopic) {
+        console.log("Otomatik konu seçildi:", currentTopic.name);
+        setTopicId(currentParentId.toString());
       } else {
+        // Konu silinmiş veya kullanıcıya ait değilse, boş bırak
         setTopicId("");
       }
+    } else if (!flashcard && parentTopicStack.length === 0) {
+      setTopicId("");
+    }
+  }, [parentTopicStack, topics, currentUser, flashcard]);
+  
+  // Reset form when modal opens/closes
+  useEffect(() => {
+    if (isOpen && !flashcard) {
       
       // Diğer form alanlarını temizle
       setQuestion("");
