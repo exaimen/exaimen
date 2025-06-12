@@ -97,17 +97,22 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
   useEffect(() => {
     if (!flashcard && !topicId && parentTopicStack.length > 0 && topics.length > 0 && currentUser) {
       const currentParentId = parentTopicStack[parentTopicStack.length - 1];
+      console.log("🎯 Otomatik konu seçimi - parentTopicStack son eleman ID:", currentParentId);
+      console.log("🎯 Mevcut topics listesi:", topics.map(t => `${t.id}:${t.name}`));
+      
       const currentTopic = topics.find(t => 
         t.id === currentParentId && 
         t.userId === currentUser.id
       );
       
       if (currentTopic) {
-        console.log("Otomatik konu seçildi:", currentTopic.name);
+        console.log("✅ Otomatik konu seçildi:", currentTopic.name, "ID:", currentTopic.id);
         setTopicId(currentParentId.toString());
+      } else {
+        console.log("❌ Konu bulunamadı! Aranan ID:", currentParentId, "UserID:", currentUser.id);
       }
     }
-  }, []); // Boş dependency array - sadece mount'ta çalışır
+  }, [parentTopicStack, topics, currentUser, flashcard, topicId]); // Dependency'leri ekledim
   
   // Show preview
   const handlePreview = () => {
