@@ -874,89 +874,61 @@ export default function MyFlashcards() {
     return () => window.removeEventListener('websocket-message', handleMessage);
   }, []);
 
-  // WebSocket listener using lastMessage hook - session management ve flashcard creation
+  // WebSocket listener - flashcard_created event handler
   useEffect(() => {
-    if (lastMessage && lastMessage.data) {
-      try {
-        // Check if data is valid before parsing
-        if (lastMessage.data === 'undefined' || !lastMessage.data || lastMessage.data === undefined) {
-          console.log('WebSocket mesajı boş veya undefined, işlem yapılmıyor');
-          return;
-        }
+    const handleFlashcardCreated = () => {
+      console.log('🆕 Flashcard created event yakalandı, ana sayfa verileri yenileniyor');
+      
+      // Ana sayfa cache'ini tamamen temizle
+      queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+      
+      // Fresh data çek
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+      }, 200);
+    };
+
+    // Custom event listener for flashcard creation
+    window.addEventListener('flashcard-created', handleFlashcardCreated);
+    
+    return () => {
+      window.removeEventListener('flashcard-created', handleFlashcardCreated);
+    };
+  }, [queryClient]);
+
+  // WebSocket listener using lastMessage hook - session management only  
+  useEffect(() => {
+    if (lastMessage && lastMessage.type === 'flashcard_reviewed' && lastMessage.payload) {
+      const { flashcard } = lastMessage.payload;
+      
+      // Only update local flashcard data for session management
+      queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+        if (!oldData) return oldData;
+        return oldData.map((card: any) => 
+          card.id === flashcard.id ? flashcard : card
+        );
+      });
+      
+      // Session management only
+      if (flashcard.difficulty === 'easy') {
+        const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
+        const easyCount = flashcard.easyCount || 0;
         
-        const data = JSON.parse(lastMessage.data);
-        console.log('WebSocket mesajı yakalandı:', data.type, data.payload);
-        
-        // Handle flashcard creation - otomatik fresh data
-        if (data.type === 'flashcard_created') {
-          console.log('Yeni kart oluşturuldu, veriler yenileniyor');
-          
-          // Cache'i tamamen temizle ve fresh data çek
-          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-          
-          setTimeout(() => {
-            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-          }, 100);
-          return;
-        }
-        
-        // Handle flashcard reviewed - session management only
-        if (data.type === 'flashcard_reviewed') {
-          const { flashcard } = data.payload;
-          
-          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
-            if (!oldData) return oldData;
-            return oldData.map((card: any) => 
-              card.id === flashcard.id ? flashcard : card
-            );
+        if (hardMediumCount >= 1 && easyCount >= 2) {
+          setHardCardsInSession(prev => {
+            const newList = prev.filter(c => c.id !== flashcard.id);
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
+            return newList;
           });
-          
-          // Session management only
-          if (flashcard.difficulty === 'easy') {
-            const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
-            const easyCount = flashcard.easyCount || 0;
-            
-            if (hardMediumCount >= 1 && easyCount >= 2) {
-              setHardCardsInSession(prev => {
-                const newList = prev.filter(c => c.id !== flashcard.id);
-                setTimeout(() => {
-                  hardCardsRef.current = newList;
-                }, 0);
-                return newList;
-              });
-              setCardTimers(prev => {
-                const newTimers = {...prev};
-                delete newTimers[flashcard.id];
-                return newTimers;
-              });
-            }
-          }
-        }
-      } catch (error) {
-        console.error('WebSocket mesajı parse edilemedi:', error);
-        
-        // Fallback: Check if it's the old format
-        if (lastMessage.type === 'flashcard_reviewed' && lastMessage.payload) {
-          const { flashcard } = lastMessage.payload;
-          
-          queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
-            if (!oldData) return oldData;
-            return oldData.map((card: any) => 
-              card.id === flashcard.id ? flashcard : card
-            );
+          setCardTimers(prev => {
+            const newTimers = {...prev};
+            delete newTimers[flashcard.id];
+            return newTimers;
           });
-        } else if (lastMessage.type === 'flashcard_created' && lastMessage.payload) {
-          console.log('Fallback: Yeni kart oluşturuldu, veriler yenileniyor');
-          
-          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-          
-          setTimeout(() => {
-            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-          }, 100);
         }
       }
     }

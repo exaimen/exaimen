@@ -36,6 +36,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       
       // Mesaj tipine göre işlem yap
       if (message.type === 'flashcard_created') {
+        console.log('🆕 WebSocket flashcard_created mesajı alındı:', message.payload);
+        
+        // Ana sayfa için custom event dispatch et
+        const customEvent = new CustomEvent('flashcard-created', {
+          detail: { flashcard: message.payload }
+        });
+        window.dispatchEvent(customEvent);
+        
         // New flashcard created
         // İLK mesajda direkt cache'e ekle (ANINDA görünme)
         if (!message.isFinalSync) {
