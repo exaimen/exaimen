@@ -1767,7 +1767,7 @@ export default function MyFlashcards() {
   };
   
   return (
-    <div key={forceRenderKey} className="animate-fadeIn">
+    <div className="animate-fadeIn">
       <Tabs defaultValue="notes" onValueChange={(value) => {
           setStudyMode(value as "notes" | "practice");
           
