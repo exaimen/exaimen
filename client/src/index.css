@@ -124,23 +124,8 @@
   
   @keyframes centerEntrance {
     0% { 
-      transform: translateX(300px) scale(1.1) rotateY(0deg) rotateX(0deg);
-      opacity: 0;
-      filter: blur(0px) brightness(1);
-    }
-    30% {
       transform: translateX(200px) scale(1.1) rotateY(0deg) rotateX(0deg);
-      opacity: 0.3;
-      filter: blur(0px) brightness(1);
-    }
-    60% {
-      transform: translateX(100px) scale(1.1) rotateY(0deg) rotateX(0deg);
-      opacity: 0.6;
-      filter: blur(0px) brightness(1);
-    }
-    80% {
-      transform: translateX(30px) scale(1.1) rotateY(0deg) rotateX(0deg);
-      opacity: 0.8;
+      opacity: 1;
       filter: blur(0px) brightness(1);
     }
     100% { 
