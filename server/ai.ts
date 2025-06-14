@@ -163,7 +163,7 @@ export async function generateFlashcardsFromContent(
           
           // Eğer partial flashcard'lar var ise, onları kaydet
           try {
-            const partialMatch = content.match(/"flashcards":\s*\[\s*({[^}]*"question"[^}]*"answer"[^}]*})/);
+            const partialMatch = choice.message.content.match(/"flashcards":\s*\[\s*({[^}]*"question"[^}]*"answer"[^}]*})/);
             if (partialMatch) {
               console.log("Partial flashcard bulundu, minimal versiyon oluşturuluyor...");
               const sampleCard = {

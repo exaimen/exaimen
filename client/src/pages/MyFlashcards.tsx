@@ -1767,17 +1767,19 @@ export default function MyFlashcards() {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // Kart tamamlandı mı kontrolü (kolay mı?)
-        const isCompleted = hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        // MANUEL ÇIKIŞ: Daha esnek kart kategorileme
+        // Kolay denmiş kartlar -> oturumdan çıkar
+        // Zor/Orta denmiş kartlar -> oturumda kal ama bilgiler sıfırlansın
         
-        if (isCompleted) {
+        if (easyCount > 0) {
+          // En az 1 kez kolay denmiş -> oturumdan çıkabilir
           easyCards.push(card);
         } else if (hardMediumCount > 0) {
-          // Zor/orta denen ama henüz tamamlanmamış kartlar
+          // Sadece zor/orta denmiş -> oturumda kalacak
           hardMediumCards.push(card);
         }
+        // Hiç çalışılmamış kartlar manuel çıkışta dokunulmaz
       });
       
       console.log(`✅ ${easyCards.length} kolay kart oturumdan çıkacak`);
@@ -1825,17 +1827,19 @@ export default function MyFlashcards() {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // Kart tamamlandı mı kontrolü (kolay mı?)
-        const isCompleted = hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        // MANUEL ÇIKIŞ: Daha esnek kart kategorileme
+        // Kolay denmiş kartlar -> oturumdan çıkar
+        // Zor/Orta denmiş kartlar -> oturumda kal ama bilgiler sıfırlansın
         
-        if (isCompleted) {
+        if (easyCount > 0) {
+          // En az 1 kez kolay denmiş -> oturumdan çıkabilir
           easyCards.push(card);
         } else if (hardMediumCount > 0) {
-          // Zor/orta denen ama henüz tamamlanmamış kartlar
+          // Sadece zor/orta denmiş -> oturumda kalacak
           hardMediumCards.push(card);
         }
+        // Hiç çalışılmamış kartlar manuel çıkışta dokunulmaz
       });
       
       console.log(`✅ ${easyCards.length} kolay kart oturumdan çıkacak`);
