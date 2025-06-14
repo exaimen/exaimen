@@ -85,45 +85,97 @@
     50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6), 0 0 60px rgba(147, 51, 234, 0.3); }
   }
   
-  /* Smooth transition animation for carousel cards */
+  /* Enhanced transition animations for carousel cards */
   @keyframes slideInFromRight {
     0% { 
-      transform: translateX(200px) scale(0.7) rotateY(-60deg);
+      transform: translateX(300px) translateY(-20px) scale(0.5) rotateY(-80deg) rotateX(15deg);
       opacity: 0;
+      filter: blur(8px);
+    }
+    60% {
+      transform: translateX(140px) translateY(5px) scale(0.9) rotateY(-20deg) rotateX(3deg);
+      opacity: 0.6;
+      filter: blur(2px);
     }
     100% { 
-      transform: translateX(120px) scale(0.85) rotateY(-35deg);
+      transform: translateX(120px) translateY(10px) scale(0.85) rotateY(-35deg) rotateX(5deg);
       opacity: 0.8;
+      filter: blur(1px);
     }
   }
   
   @keyframes slideInFromLeft {
     0% { 
-      transform: translateX(-200px) scale(0.7) rotateY(60deg);
+      transform: translateX(-300px) translateY(-20px) scale(0.5) rotateY(80deg) rotateX(15deg);
       opacity: 0;
+      filter: blur(8px);
+    }
+    60% {
+      transform: translateX(-140px) translateY(5px) scale(0.9) rotateY(20deg) rotateX(3deg);
+      opacity: 0.6;
+      filter: blur(2px);
     }
     100% { 
-      transform: translateX(-120px) scale(0.85) rotateY(35deg);
+      transform: translateX(-120px) translateY(10px) scale(0.85) rotateY(35deg) rotateX(5deg);
       opacity: 0.8;
+      filter: blur(1px);
     }
   }
   
-  @keyframes slideToCenter {
+  @keyframes centerEntrance {
     0% { 
-      transform: translateX(120px) scale(0.85) rotateY(-35deg);
+      transform: translateY(-100px) scale(0.2) rotateY(360deg) rotateX(45deg);
+      opacity: 0;
+      filter: blur(15px) brightness(2);
+    }
+    30% {
+      transform: translateY(-30px) scale(0.7) rotateY(180deg) rotateX(15deg);
+      opacity: 0.3;
+      filter: blur(8px) brightness(1.5);
+    }
+    60% {
+      transform: translateY(10px) scale(1.05) rotateY(20deg) rotateX(-5deg);
       opacity: 0.8;
+      filter: blur(2px) brightness(1.2);
+    }
+    80% {
+      transform: translateY(-5px) scale(1.15) rotateY(-5deg) rotateX(2deg);
+      opacity: 0.9;
+      filter: blur(1px) brightness(1.1);
     }
     100% { 
-      transform: translateX(0) scale(1.1) rotateY(0deg);
+      transform: translateY(0) scale(1.1) rotateY(0deg) rotateX(0deg);
       opacity: 1;
+      filter: blur(0px) brightness(1);
     }
   }
   
-  @keyframes bounceIn {
-    0% { transform: scale(0.3) rotateY(180deg); opacity: 0; }
-    50% { transform: scale(1.05) rotateY(-10deg); }
-    70% { transform: scale(0.9) rotateY(5deg); }
-    100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+  @keyframes magicEntrance {
+    0% { 
+      transform: scale(0) rotateY(720deg) rotateZ(180deg);
+      opacity: 0;
+      filter: hue-rotate(180deg) saturate(3) blur(10px);
+    }
+    25% {
+      transform: scale(0.4) rotateY(540deg) rotateZ(135deg);
+      opacity: 0.2;
+      filter: hue-rotate(90deg) saturate(2) blur(6px);
+    }
+    50% {
+      transform: scale(0.8) rotateY(360deg) rotateZ(90deg);
+      opacity: 0.6;
+      filter: hue-rotate(45deg) saturate(1.5) blur(3px);
+    }
+    75% {
+      transform: scale(1.1) rotateY(180deg) rotateZ(45deg);
+      opacity: 0.9;
+      filter: hue-rotate(15deg) saturate(1.2) blur(1px);
+    }
+    100% { 
+      transform: scale(1) rotateY(0deg) rotateZ(0deg);
+      opacity: 1;
+      filter: hue-rotate(0deg) saturate(1) blur(0px);
+    }
   }
   
   .carousel-card-center {

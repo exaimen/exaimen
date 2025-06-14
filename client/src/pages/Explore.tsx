@@ -253,21 +253,28 @@ export default function Explore() {
                   zIndex: position === 0 ? 30 : 10,
                   filter: position === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.6) blur(1px)',
                   opacity: position === 0 ? 1 : 0.8,
-                  transition: 'all 1.2s cubic-bezier(0.4, 0.0, 0.2, 1)',
-                  animation: position === 0 ? 'bounceIn 1s ease-out' : 
-                            position === 1 ? 'slideInFromRight 1s ease-out' : 
-                            'slideInFromLeft 1s ease-out'
+                  transition: 'all 1.4s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                  animation: position === 0 ? 'centerEntrance 1.6s cubic-bezier(0.25, 0.8, 0.25, 1)' : 
+                            position === 1 ? 'slideInFromRight 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)' : 
+                            'slideInFromLeft 1.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
                 }}
               >
                 <div className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl hover:scale-105 transition-all duration-300 hover:-translate-y-2 ${position === 0 ? 'carousel-card-center' : ''}`}>
                   <div className="h-36 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative overflow-hidden">
-                    {/* Animated shimmer effect for center card */}
+                    {/* Enhanced shimmer effect for center card */}
                     {position === 0 && (
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-effect"></div>
+                      <>
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-effect"></div>
+                        <div className="absolute top-0 left-0 w-4 h-4 bg-white/60 rounded-full animate-ping"></div>
+                        <div className="absolute bottom-2 right-2 w-2 h-2 bg-yellow-300/80 rounded-full animate-pulse"></div>
+                      </>
                     )}
-                    {/* Subtle pulse for side cards */}
+                    {/* Enhanced effects for side cards */}
                     {position !== 0 && (
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
+                      <>
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-pulse"></div>
+                        <div className="absolute top-1 right-1 w-1 h-1 bg-white/40 rounded-full animate-ping delay-300"></div>
+                      </>
                     )}
                     {post.imageUrl ? (
                       <img 
