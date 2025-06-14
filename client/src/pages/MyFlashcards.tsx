@@ -1411,10 +1411,17 @@ export default function MyFlashcards() {
       
       // Add to the correct array based on study mode - IMMEDIATE REPEAT for non-timer cards
       if (isReviewMode) {
-        setReviewCards(prev => [...prev, card]);
-        // Also add to hardCardsRef for compatibility with existing system
-        hardCardsRef.current = [...hardCardsRef.current, card];
-        if (!sessionMode) console.log(`🔄 Also added to hardCardsRef, total: ${hardCardsRef.current.length}`);
+        // KONU KONTROLÜ: Sadece aynı konudan kartları ekle
+        const currentTopics = new Set(reviewCards.map(c => c.topicId));
+        if (currentTopics.size === 0 || currentTopics.has(card.topicId)) {
+          setReviewCards(prev => [...prev, card]);
+          // Also add to hardCardsRef for compatibility with existing system
+          hardCardsRef.current = [...hardCardsRef.current, card];
+          if (!sessionMode) console.log(`🔄 Same topic card added to review - topic: ${card.topicId}`);
+        } else {
+          if (!sessionMode) console.log(`❌ Different topic card blocked - current topics: ${Array.from(currentTopics)}, card topic: ${card.topicId}`);
+          return; // Farklı konudan kartı ekleme
+        }
         
         // For non-timer cards (easy), add immediately to the queue
         if (difficulty === 'easy') {
