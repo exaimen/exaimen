@@ -295,18 +295,18 @@ export default function Explore() {
       {/* Header with Logo and Search */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex-shrink-0">
-          <span className="text-xl exaimen-logo text-gradient">exaimen</span>
+          <span className="text-2xl exaimen-logo text-gradient">exaimen</span>
         </div>
         <div className="relative">
           <Input
             type="text"
             placeholder="Ara..."
-            className="w-32 pl-8 text-xs h-8"
+            className="w-40 pl-9 text-sm h-10"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-            <Search className="h-3 w-3 text-gray-400" />
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
