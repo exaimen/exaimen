@@ -59,6 +59,16 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           });
         }
         
+        // FLASHCARD CACHE UPDATE - Yeni kartı ana flashcards cache'ine ekle
+        queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
+          if (!oldData || !Array.isArray(oldData)) return oldData;
+          // Aynı ID varsa ekleme
+          if (oldData.find((card: any) => card.id === message.payload.id)) return oldData;
+          // Yeni kartı başa ekle
+          console.log(`🆕 ANA CACHE'E YENİ KART EKLENDİ: ${message.payload.id} - ${message.payload.question}`);
+          return [message.payload, ...oldData];
+        });
+        
         // TOPIC COUNTS UPDATE - Yeni kart eklendiğinde konu sayısını artır
         const event = new CustomEvent('flashcardCreated', {
           detail: { 
