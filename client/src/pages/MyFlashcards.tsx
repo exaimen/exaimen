@@ -1853,21 +1853,21 @@ export default function MyFlashcards() {
       const hardMediumCards: any[] = []; // Zor/orta denen kartlar (bilgileri sıfırlanacak, oturumda kalacak)
       const untouchedCards: any[] = []; // Hiç dokunulmamış kartlar (oturumda kalacak)
       
-      // TÜM KARTLARI kontrol et (sadece çalışılanları değil)
+      // TÜM KARTLARI kontrol et - SADECE SESSION'DA çalışılanları
       reviewCards.forEach(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
-        const hardMediumCount = cardState.hardCount + cardState.mediumCount;
-        const easyCount = cardState.easyCount;
+        const sessionHardMediumCount = cardState.hardCount + cardState.mediumCount;
+        const sessionEasyCount = cardState.easyCount;
         
-        // MANUEL ÇIKIŞ: Sadece kolay kartlar oturumdan çıkar
-        if (easyCount > 0) {
-          // En az 1 kez kolay denmiş -> oturumdan çıkacak
+        // MANUEL ÇIKIŞ: Sadece bu session'da kolay denmiş kartlar çıkar
+        if (sessionEasyCount > 0 && sessionHardMediumCount === 0) {
+          // Bu session'da SADECE kolay denmiş -> oturumdan çıkacak
           easyCards.push(card);
-        } else if (hardMediumCount > 0) {
-          // Sadece zor/orta denmiş -> oturumda kalacak
+        } else if (sessionHardMediumCount > 0) {
+          // Bu session'da zor/orta denmiş -> oturumda kalacak
           hardMediumCards.push(card);
         } else {
-          // Hiç çalışılmamış -> oturumda kalacak
+          // Bu session'da hiç çalışılmamış -> oturumda kalacak
           untouchedCards.push(card);
         }
       });
