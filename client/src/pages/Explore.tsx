@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import PostCard from "@/components/social/PostCard";
@@ -52,12 +52,25 @@ export default function Explore() {
     );
   }, [regularPosts, searchQuery]);
 
-  // Auto-slide carousel every 5 seconds - works with 3 cards
+  // Manual carousel navigation
+  const goToSlide = (index: number) => {
+    setPreviousCarouselIndex(currentCarouselIndex);
+    setCurrentCarouselIndex(index);
+    setAnimationTrigger(prev => prev + 1);
+  };
+
+  const nextSlide = useCallback(() => {
+    const cardCount = Math.min(featuredPosts.length, 10);
+    setCurrentCarouselIndex(prev => {
+      setPreviousCarouselIndex(prev);
+      return prev === cardCount - 1 ? 0 : prev + 1;
+    });
+    setAnimationTrigger(prev => prev + 1);
+  }, [featuredPosts.length]);
+
+  // Auto-slide carousel every 5 seconds - works with 10 cards
   useEffect(() => {
     if (featuredPosts.length === 0) return;
-
-    // For 3D carousel, we cycle through individual cards
-    const cardCount = Math.min(featuredPosts.length, 10);
 
     autoSlideInterval.current = setInterval(() => {
       nextSlide(); // Use nextSlide function for consistent direction
@@ -68,23 +81,7 @@ export default function Explore() {
         clearInterval(autoSlideInterval.current);
       }
     };
-  }, [featuredPosts.length]);
-
-  // Manual carousel navigation
-  const goToSlide = (index: number) => {
-    setPreviousCarouselIndex(currentCarouselIndex);
-    setCurrentCarouselIndex(index);
-    setAnimationTrigger(prev => prev + 1);
-  };
-
-  const nextSlide = () => {
-    const cardCount = Math.min(featuredPosts.length, 10);
-    setCurrentCarouselIndex(prev => {
-      setPreviousCarouselIndex(prev);
-      return prev === cardCount - 1 ? 0 : prev + 1;
-    });
-    setAnimationTrigger(prev => prev + 1);
-  };
+  }, [featuredPosts.length, nextSlide]);
 
   const prevSlide = () => {
     const cardCount = Math.min(featuredPosts.length, 10);
