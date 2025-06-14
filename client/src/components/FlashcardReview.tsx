@@ -172,7 +172,7 @@ export default function FlashcardReview({
     setButtonCooldown(true);
     setTimeout(() => {
       setButtonCooldown(false);
-    }, 1500);
+    }, 2500);
     
     // Don't immediately call onNextCard() - let algorithm handle it
     setTimeout(() => {
@@ -377,7 +377,7 @@ export default function FlashcardReview({
                 )}
                 {buttonCooldown && !showAnswerDisabled && (
                   <div 
-                    className={`absolute inset-0 transition-all duration-[1500ms] ease-linear ${
+                    className={`absolute inset-0 transition-all duration-[2500ms] ease-linear ${
                       theme === 'dark' 
                         ? 'bg-white' 
                         : 'bg-black'
