@@ -209,7 +209,9 @@ export default function Explore() {
           perspective: '1200px',
           marginLeft: 'calc(-50vw + 50%)',
           marginRight: 'calc(-50vw + 50%)',
-          width: '100vw'
+          width: '100vw',
+          paddingLeft: '2rem',
+          paddingRight: '2rem'
         }}
         onTouchStart={(e) => {
           const touchStart = e.touches[0].clientX;
@@ -247,15 +249,15 @@ export default function Explore() {
             } else if (position === 1) { // Right card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "translate-x-2";
-              scale = "scale-100";
-              rotateY = "rotateY(-8deg)";
+              translateX = "translate-x-0";
+              scale = "scale-105";
+              rotateY = "rotateY(-5deg)";
             } else { // Left card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "-translate-x-2";
-              scale = "scale-100";
-              rotateY = "rotateY(8deg)";
+              translateX = "-translate-x-0";
+              scale = "scale-105";
+              rotateY = "rotateY(5deg)";
             }
 
             const previousPosition = (index - previousCarouselIndex + displayPosts.length) % displayPosts.length;
