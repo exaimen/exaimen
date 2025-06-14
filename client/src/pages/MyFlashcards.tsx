@@ -492,19 +492,32 @@ export default function MyFlashcards() {
         refetchTopicsWithCounts();
         setForceRenderKey(prev => prev + 1);
       }, 100);
+    };
+
+    // Listen for topic deletion events from WebSocket
+    const handleTopicDeleted = (event: CustomEvent) => {
+      console.log('🗑️ TOPIC DELETED EVENT RECEIVED:', event.detail);
       
+      // Agresif UI güncellemesi
+      refetchTopicsWithCounts();
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // Component'ı zorla re-render et
       setTimeout(() => {
         refetchTopicsWithCounts();
         setForceRenderKey(prev => prev + 1);
-      }, 500);
+      }, 100);
     };
 
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
     window.addEventListener('topicCreated', handleTopicCreated as EventListener);
+    window.addEventListener('topicDeleted', handleTopicDeleted as EventListener);
     
     return () => {
       window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
       window.removeEventListener('topicCreated', handleTopicCreated as EventListener);
+      window.removeEventListener('topicDeleted', handleTopicDeleted as EventListener);
     };
   }, [refetchTopicsWithCounts]);
   

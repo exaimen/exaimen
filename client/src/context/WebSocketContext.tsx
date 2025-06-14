@@ -145,6 +145,11 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           return [{ ...message.payload, todayCardCount: 0, totalCardCount: 0 }];
         });
         
+        // Custom event gönder ki component kendini yenilesin
+        window.dispatchEvent(new CustomEvent('topicCreated', {
+          detail: message.payload
+        }));
+        
         // Tüm topics query'lerini de güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
         
@@ -158,6 +163,11 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           }
           return oldData;
         });
+        
+        // Custom event gönder ki component kendini yenilesin
+        window.dispatchEvent(new CustomEvent('topicDeleted', {
+          detail: message.payload
+        }));
         
         // Tüm topics query'lerini de güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
