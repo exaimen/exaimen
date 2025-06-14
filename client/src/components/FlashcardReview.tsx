@@ -44,7 +44,6 @@ export default function FlashcardReview({
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [buttonCooldown, setButtonCooldown] = useState(true);
-  const [cooldownProgress, setCooldownProgress] = useState(0);
   
   // Reset card when flashcard changes
   useEffect(() => {
@@ -53,23 +52,13 @@ export default function FlashcardReview({
     setShowAnswerDisabled(false);
     setCountdown(0);
     setButtonCooldown(true);
-    setCooldownProgress(0);
     
-    // Start 1.5-second cooldown for new card with animation
-    let timeLeft = 1.5;
-    const cooldownInterval = setInterval(() => {
-      timeLeft -= 0.1;
-      const progress = ((1.5 - timeLeft) / 1.5) * 100;
-      setCooldownProgress(progress);
-      
-      if (timeLeft <= 0) {
-        clearInterval(cooldownInterval);
-        setButtonCooldown(false);
-        setCooldownProgress(100);
-      }
-    }, 100);
+    // Start 2-second cooldown for new card
+    const cooldownTimer = setTimeout(() => {
+      setButtonCooldown(false);
+    }, 2000);
     
-    return () => clearInterval(cooldownInterval);
+    return () => clearTimeout(cooldownTimer);
   }, [flashcard.id]);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
@@ -358,18 +347,11 @@ export default function FlashcardReview({
                     setShowAnswerDisabled(true);
                     setCountdown(1.5);
                     
-                    // Countdown timer with proper interval for smooth animation
-                    let timeLeft = 1.5;
-                    const interval = setInterval(() => {
-                      timeLeft -= 0.1;
-                      setCountdown(Math.max(0, timeLeft));
-                      
-                      if (timeLeft <= 0) {
-                        clearInterval(interval);
-                        setShowAnswerDisabled(false);
-                        setCountdown(0);
-                      }
-                    }, 100);
+                    // Countdown timer (1.5 seconds)
+                    const timer = setTimeout(() => {
+                      setShowAnswerDisabled(false);
+                      setCountdown(0);
+                    }, 1500);
                   }
                 }}
                 disabled={showAnswerDisabled || buttonCooldown}
@@ -387,23 +369,21 @@ export default function FlashcardReview({
               >
                 {showAnswerDisabled && (
                   <div 
-                    className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500"
+                    className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-[1500ms] ease-linear"
                     style={{
-                      width: showAnswerDisabled ? `${((1.5 - countdown) / 1.5) * 100}%` : '0%',
-                      transition: 'width 0.1s ease-linear'
+                      width: showAnswerDisabled ? '100%' : '0%',
                     }}
                   />
                 )}
                 {buttonCooldown && !showAnswerDisabled && (
                   <div 
-                    className={`absolute inset-0 ${
+                    className={`absolute inset-0 transition-all duration-[1500ms] ease-linear ${
                       theme === 'dark' 
                         ? 'bg-white' 
                         : 'bg-black'
                     }`}
                     style={{
-                      width: `${cooldownProgress}%`,
-                      transition: 'width 0.1s ease-linear'
+                      width: buttonCooldown ? '0%' : '100%',
                     }}
                   />
                 )}
@@ -411,7 +391,7 @@ export default function FlashcardReview({
                   {showAnswerDisabled ? (
                     <>
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      {Math.ceil(countdown)}s bekleyin...
+                      1.5s bekleyin...
                     </>
                   ) : (
                     'Cevabı Göster'
