@@ -1741,10 +1741,10 @@ export default function MyFlashcards() {
       : practiceParentTopicStack[practiceParentTopicStack.length - 1];
   };
   
-  // Get active topics for practice
+  // Get active topics for practice - LOCAL STATE VERSION for instant updates
   const getActivePracticeTopics = (): Topic[] => {
     const currentParentId = getPracticeCurrentParentId();
-    return topics.filter(topic => topic.parentId === currentParentId);
+    return localTopicsList.filter(topic => topic.parentId === currentParentId);
   };
   
   // Çalışma sekmesi için kart filtresi - "Notlarım" kısmındaki gibi sadece seçili konuya ait kartları gösterir
@@ -2142,10 +2142,10 @@ export default function MyFlashcards() {
               </div>
             </div>
           ) : (
-            // Alt konular - hiyerarşik görünüm
+            // Alt konular - hiyerarşik görünüm - LOCAL STATE VERSION for instant updates
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-              {activeTopics
-                .filter(topic => topic.userId === currentUser?.id)
+              {localTopicsList
+                .filter(topic => topic.userId === currentUser?.id && topic.parentId === currentParentId)
                 .map((topic) => (
                   <div 
                     key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}-${refreshTrigger}`}
