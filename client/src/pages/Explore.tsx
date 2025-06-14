@@ -175,7 +175,7 @@ export default function Explore() {
     );
   };
 
-  // Featured Carousel Component - 3D Card Effect
+  // Featured Carousel Component - 3D Card Effect with Transition Animation
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
     if (posts.length === 0) return null;
 
@@ -185,6 +185,9 @@ export default function Explore() {
       displayPosts.push(...posts); // Cycle through posts to fill 3 slots
     }
     displayPosts.splice(3); // Keep only 3 posts
+
+    // Create animation trigger key
+    const animationKey = `carousel-${currentCarouselIndex}-${Date.now()}`;
 
     return (
       <div 
@@ -239,8 +242,8 @@ export default function Explore() {
 
             return (
               <div
-                key={`featured-3d-${post.id}-${index}`}
-                className={`absolute transition-all duration-700 ease-out transform ${cardClass} ${translateX} ${scale}`}
+                key={`featured-3d-${post.id}-${index}-${currentCarouselIndex}`}
+                className={`absolute transform ${cardClass} ${translateX} ${scale}`}
                 style={{
                   transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
                              translateY(${position === 0 ? '0' : '10px'})
@@ -249,7 +252,11 @@ export default function Explore() {
                              ${position === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
                   zIndex: position === 0 ? 30 : 10,
                   filter: position === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.6) blur(1px)',
-                  opacity: position === 0 ? 1 : 0.8
+                  opacity: position === 0 ? 1 : 0.8,
+                  transition: 'all 1.2s cubic-bezier(0.4, 0.0, 0.2, 1)',
+                  animation: position === 0 ? 'bounceIn 1s ease-out' : 
+                            position === 1 ? 'slideInFromRight 1s ease-out' : 
+                            'slideInFromLeft 1s ease-out'
                 }}
               >
                 <div className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl hover:scale-105 transition-all duration-300 hover:-translate-y-2 ${position === 0 ? 'carousel-card-center' : ''}`}>
