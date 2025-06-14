@@ -184,6 +184,9 @@ export default function MyFlashcards() {
   const [hardCardsInSession, setHardCardsInSession] = useState<FlashcardType[]>([]);
   const hardCardsRef = useRef<FlashcardType[]>([]);
   
+  // Event deduplication for WebSocket events
+  const processedEventsRef = useRef<Set<number>>(new Set());
+  
   // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
   useEffect(() => {
     const shouldNavigateHome = localStorage.getItem("navigate_to_home");
@@ -491,6 +494,19 @@ export default function MyFlashcards() {
     const handleTopicCreated = (event: CustomEvent) => {
       console.log('🆕 TOPIC CREATED EVENT RECEIVED:', event.detail);
       
+      // EVENT DEDUPLICATION - prevent processing same event multiple times
+      const eventKey = `create-${event.detail.id}-${Date.now()}`;
+      if (processedEventsRef.current.has(event.detail.id)) {
+        console.log('🛑 DUPLICATE EVENT DETECTED - already processed topic:', event.detail.id);
+        return;
+      }
+      processedEventsRef.current.add(event.detail.id);
+      
+      // Clear processed events after 5 seconds to allow for legitimate updates
+      setTimeout(() => {
+        processedEventsRef.current.delete(event.detail.id);
+      }, 5000);
+      
       // INSTANT local state update - no API dependency
       const newTopic = {
         ...event.detail,
@@ -499,8 +515,11 @@ export default function MyFlashcards() {
       };
       
       setLocalTopicsList(prev => {
-        // Check if topic already exists
-        if (prev.find(t => t.id === newTopic.id)) return prev;
+        // STRICT duplicate check - prevent any duplicate topics
+        if (prev.find(t => t.id === newTopic.id)) {
+          console.log('🛑 DUPLICATE TOPIC DETECTED - skipping:', newTopic.id);
+          return prev;
+        }
         // Add new topic to the beginning
         const newList = [newTopic, ...prev];
         console.log('LOCAL STATE UPDATED - Topic added:', newTopic.id, 'Total topics:', newList.length);
@@ -523,6 +542,11 @@ export default function MyFlashcards() {
       const cacheKey = `/api/topics-with-counts?userId=${currentUser?.id}`;
       queryClient.setQueryData([cacheKey], (oldData: any) => {
         if (!oldData) return [newTopic];
+        // Prevent duplicate in cache as well
+        if (oldData.find((t: any) => t.id === newTopic.id)) {
+          console.log('🛑 DUPLICATE IN CACHE DETECTED - skipping cache update');
+          return oldData;
+        }
         return [newTopic, ...oldData];
       });
       
