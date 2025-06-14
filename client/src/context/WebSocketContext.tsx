@@ -129,13 +129,23 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, UI yenileniyor!', message.payload);
         
-        // Tüm topic cache'ini invalidate et
-        queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        // Yeni topic'i direkt cache'e ekle
+        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
+          if (Array.isArray(oldData)) {
+            // Topic zaten varsa ekleme
+            if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
+            // Yeni topic'i başa ekle
+            return [{ ...message.payload, todayCardCount: 0, totalCardCount: 0 }, ...oldData];
+          }
+          return oldData;
+        });
+        
+        // Cache'i de invalidate et
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts', message.payload.userId || 16] });
         
         // Force refresh
         setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts', message.payload.userId || 16] });
         }, 100);
         
       } else if (message.type === 'topic_deleted') {
@@ -155,10 +165,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         });
         
         // Tüm topic cache'ini invalidate et
+        queryClient.removeQueries({ queryKey: ["/api/topics"] });
+        queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
         queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
         queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
         
-        // Force refresh
+        // Force complete refresh
         setTimeout(() => {
           queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
         }, 100);
