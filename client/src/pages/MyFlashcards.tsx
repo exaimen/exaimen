@@ -1217,43 +1217,99 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
       
-      // Only end session if ALL conditions are met AND no timers are pending
-      if (remainingCards <= 0 && hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
-        console.log(`✅ Session completed - no more cards to review`);
-        setIsReviewMode(false);
-        setSessionMode(false);
-        setSessionStartTime(null);
-        setTimedRepeatCards({});
-        setPendingCards([]);
+      // SPACED REPETITION KONTROLÜ - Oturum bitmeden önce yeterince kolay yapılmayan kartları kontrol et
+      if (remainingCards <= 0) {
+        // SON KARTA GELİNDİ - Spaced repetition kurallarını kontrol et
+        console.log(`🏁 SON KARTA GELİNDİ - Spaced repetition kontrolü başlıyor`);
         
-        // Session completed - immediate UI update
-        console.log("🔄 Session completed - immediate topic count update");
-        
-        // Find the topic ID for cards completed in this session
-        const topicsAffected = new Set<number>();
-        reviewCards.forEach(card => {
-          if (card.topicId) {
-            topicsAffected.add(card.topicId);
+        // Her kartın spaced repetition durumunu kontrol et
+        const checkAllCardsCompleted = () => {
+          console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
+          
+          for (const card of reviewCards) {
+            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+            const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+            const easyCount = cardState.easyCount;
+            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+            
+            console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount || 0}, e=${card.easyCount || 0} | Yeni: h=${cardState.hardCount}, e=${cardState.easyCount}`);
+            console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
+            
+            // KURAL: Zor/orta yapılan kartlar yeterli kolay puan alana kadar devam etmeli
+            if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
+              console.log(`❌ YETERSIZ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
+              return false; // Bu kart yeterince kolay yapılmamış
+            }
           }
-        });
+          
+          console.log('✅ OTURUM BİTEBİLİR: Tüm kartlar yeterince kolay yapıldı');
+          return true; // Tüm kartlar tamam
+        };
         
-        // Immediately update local topic counts to 0 for affected topics
-        topicsAffected.forEach(topicId => {
-          console.log(`📉 IMMEDIATE UPDATE: Setting topic ${topicId} active count to 0`);
-          dispatchTopicCounts({ 
-            type: 'SET_TOPIC_TO_ZERO', 
-            payload: { topicId } 
+        // SPACED REPETITION KONTROLÜ
+        if (!checkAllCardsCompleted()) {
+          // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
+          const incompleteCards = reviewCards.filter(card => {
+            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+            const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+            const easyCount = cardState.easyCount;
+            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+            return hardMediumCount >= 1 && easyCount < requiredEasyCount;
           });
-        });
+          
+          console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
+          incompleteCards.forEach(card => {
+            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+            console.log(`📝 Eksik kart ${card.id}: ${cardState.hardCount || 0} zor, ${cardState.mediumCount || 0} orta, ${cardState.easyCount || 0} kolay`);
+          });
+          
+          // Eksik kartları yeniden listeye ekle
+          setReviewCards(incompleteCards);
+          setCurrentCardIndex(0);
+          setShowAnswer(false);
+          return; // Oturum devam ediyor, burada çık
+        }
         
-        // Force component rerender for immediate visual feedback
-        setForceRenderKey(prev => prev + 1);
-        
-        // Background cache refresh (non-blocking)
-        setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        }, 100);
+        // Tüm kartlar tamam - şimdi timer ve hard card kontrolü yap
+        if (hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
+          console.log(`✅ Session completed - no more cards to review`);
+          setIsReviewMode(false);
+          setSessionMode(false);
+          setSessionStartTime(null);
+          setTimedRepeatCards({});
+          setPendingCards([]);
+          
+          // Session completed - immediate UI update
+          console.log("🔄 Session completed - immediate topic count update");
+          
+          // Find the topic ID for cards completed in this session
+          const topicsAffected = new Set<number>();
+          reviewCards.forEach(card => {
+            if (card.topicId) {
+              topicsAffected.add(card.topicId);
+            }
+          });
+          
+          // Immediately update local topic counts to 0 for affected topics
+          topicsAffected.forEach(topicId => {
+            console.log(`📉 IMMEDIATE UPDATE: Setting topic ${topicId} active count to 0`);
+            dispatchTopicCounts({ 
+              type: 'SET_TOPIC_TO_ZERO', 
+              payload: { topicId } 
+            });
+          });
+          
+          // Force component rerender for immediate visual feedback
+          setForceRenderKey(prev => prev + 1);
+          
+          // Background cache refresh (non-blocking)
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+            queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+          }, 100);
+        } else {
+          console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
+        }
       } else {
         console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
