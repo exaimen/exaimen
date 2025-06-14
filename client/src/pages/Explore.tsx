@@ -188,8 +188,8 @@ export default function Explore() {
 
     return (
       <div 
-        className="relative w-full h-80 flex items-center justify-center overflow-hidden"
-        style={{ perspective: '1000px' }}
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container"
+        style={{ perspective: '1200px' }}
         onTouchStart={(e) => {
           const touchStart = e.touches[0].clientX;
           (e.target as any).touchStart = touchStart;
@@ -240,17 +240,28 @@ export default function Explore() {
             return (
               <div
                 key={`featured-3d-${post.id}-${index}`}
-                className={`absolute transition-all duration-500 ease-in-out transform ${cardClass} ${translateX} ${scale}`}
+                className={`absolute transition-all duration-700 ease-out transform ${cardClass} ${translateX} ${scale}`}
                 style={{
                   transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
-                             scale(${position === 0 ? '1.1' : '0.9'}) 
-                             ${position === 0 ? 'rotateY(0deg)' : position === 1 ? 'rotateY(-25deg)' : 'rotateY(25deg)'}`,
+                             translateY(${position === 0 ? '0' : '10px'})
+                             scale(${position === 0 ? '1.1' : '0.85'}) 
+                             ${position === 0 ? 'rotateY(0deg)' : position === 1 ? 'rotateY(-35deg)' : 'rotateY(35deg)'}
+                             ${position === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
                   zIndex: position === 0 ? 30 : 10,
-                  filter: position === 0 ? 'brightness(1)' : 'brightness(0.7)'
+                  filter: position === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.6) blur(1px)',
+                  opacity: position === 0 ? 1 : 0.8
                 }}
               >
-                <div className="w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl transition-shadow">
-                  <div className="h-36 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative">
+                <div className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl hover:scale-105 transition-all duration-300 hover:-translate-y-2 ${position === 0 ? 'carousel-card-center' : ''}`}>
+                  <div className="h-36 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative overflow-hidden">
+                    {/* Animated shimmer effect for center card */}
+                    {position === 0 && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-effect"></div>
+                    )}
+                    {/* Subtle pulse for side cards */}
+                    {position !== 0 && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
+                    )}
                     {post.imageUrl ? (
                       <img 
                         src={post.imageUrl} 
