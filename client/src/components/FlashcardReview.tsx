@@ -44,6 +44,7 @@ export default function FlashcardReview({
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [buttonCooldown, setButtonCooldown] = useState(true);
+  const [cooldownProgress, setCooldownProgress] = useState(0);
   
   // Reset card when flashcard changes
   useEffect(() => {
@@ -52,13 +53,23 @@ export default function FlashcardReview({
     setShowAnswerDisabled(false);
     setCountdown(0);
     setButtonCooldown(true);
+    setCooldownProgress(0);
     
-    // Start 1.5-second cooldown for new card
-    const cooldownTimer = setTimeout(() => {
-      setButtonCooldown(false);
-    }, 1500);
+    // Start 1.5-second cooldown for new card with animation
+    let timeLeft = 1.5;
+    const cooldownInterval = setInterval(() => {
+      timeLeft -= 0.1;
+      const progress = ((1.5 - timeLeft) / 1.5) * 100;
+      setCooldownProgress(progress);
+      
+      if (timeLeft <= 0) {
+        clearInterval(cooldownInterval);
+        setButtonCooldown(false);
+        setCooldownProgress(100);
+      }
+    }, 100);
     
-    return () => clearTimeout(cooldownTimer);
+    return () => clearInterval(cooldownInterval);
   }, [flashcard.id]);
   const [isReviewing, setIsReviewing] = useState(false);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
@@ -385,13 +396,14 @@ export default function FlashcardReview({
                 )}
                 {buttonCooldown && !showAnswerDisabled && (
                   <div 
-                    className={`absolute inset-0 transition-all duration-[1500ms] ease-linear ${
+                    className={`absolute inset-0 ${
                       theme === 'dark' 
                         ? 'bg-white' 
                         : 'bg-black'
                     }`}
                     style={{
-                      width: buttonCooldown ? '0%' : '100%',
+                      width: `${cooldownProgress}%`,
+                      transition: 'width 0.1s ease-linear'
                     }}
                   />
                 )}
