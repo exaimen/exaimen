@@ -1785,7 +1785,7 @@ export default function MyFlashcards() {
       console.log(`✅ ${easyCards.length} kolay kart oturumdan çıkacak`);
       console.log(`🔄 ${hardMediumCards.length} zor/orta kart bilgileri sıfırlanacak, oturumda kalacak`);
       
-      // KOLAY KARTLARI oturumdan çıkar
+      // KOLAY KARTLARI oturumdan çıkar - SADECE KOLAY KARTLARI DÜŞ
       const topicsAffected = new Set<number>();
       easyCards.forEach(card => {
         if (card.topicId) {
@@ -1793,11 +1793,15 @@ export default function MyFlashcards() {
         }
       });
       
-      // Topic sayılarını güncelle - sadece KOLAY KARTLAR için
+      // Topic sayılarını güncelle - manuel çıkışta SADECE KOLAY KARTLARI DÜŞ
       topicsAffected.forEach(topicId => {
+        const totalStudiedCardsInTopic = studiedCards.filter(card => card.topicId === topicId).length;
         const easyCardsInTopic = easyCards.filter(card => card.topicId === topicId).length;
-        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${easyCardsInTopic} kolay kart düşülüyor`);
+        const hardMediumCardsInTopic = hardMediumCards.filter(card => card.topicId === topicId).length;
         
+        console.log(`📉 MANUEL ÇIKIŞ Topic ${topicId}: ${totalStudiedCardsInTopic} çalışıldı, ${easyCardsInTopic} kolay çıkacak, ${hardMediumCardsInTopic} zor/orta kalacak`);
+        
+        // Sadece kolay kartları düş, zor/orta kartlar sayılmaya devam etsin
         for (let i = 0; i < easyCardsInTopic; i++) {
           dispatchTopicCounts({ 
             type: 'UPDATE_SINGLE_TOPIC', 
@@ -1845,7 +1849,7 @@ export default function MyFlashcards() {
       console.log(`✅ ${easyCards.length} kolay kart oturumdan çıkacak`);
       console.log(`🔄 ${hardMediumCards.length} zor/orta kart bilgileri sıfırlanacak, oturumda kalacak`);
       
-      // KOLAY KARTLARI oturumdan çıkar
+      // KOLAY KARTLARI oturumdan çıkar - SADECE KOLAY KARTLARI DÜŞ
       const topicsAffected = new Set<number>();
       easyCards.forEach(card => {
         if (card.topicId) {
@@ -1853,11 +1857,15 @@ export default function MyFlashcards() {
         }
       });
       
-      // Topic sayılarını güncelle - sadece KOLAY KARTLAR için
+      // Topic sayılarını güncelle - manuel çıkışta SADECE KOLAY KARTLARI DÜŞ
       topicsAffected.forEach(topicId => {
+        const totalStudiedCardsInTopic = studiedCards.filter(card => card.topicId === topicId).length;
         const easyCardsInTopic = easyCards.filter(card => card.topicId === topicId).length;
-        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${easyCardsInTopic} kolay kart düşülüyor`);
+        const hardMediumCardsInTopic = hardMediumCards.filter(card => card.topicId === topicId).length;
         
+        console.log(`📉 MANUEL ÇIKIŞ Topic ${topicId}: ${totalStudiedCardsInTopic} çalışıldı, ${easyCardsInTopic} kolay çıkacak, ${hardMediumCardsInTopic} zor/orta kalacak`);
+        
+        // Sadece kolay kartları düş, zor/orta kartlar sayılmaya devam etsin
         for (let i = 0; i < easyCardsInTopic; i++) {
           dispatchTopicCounts({ 
             type: 'UPDATE_SINGLE_TOPIC', 
