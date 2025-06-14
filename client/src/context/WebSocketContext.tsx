@@ -129,14 +129,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, UI yenileniyor!', message.payload);
         
-        // Agresif cache invalidation - tüm queries temizle
+        // En güçlü çözüm: Cache temizle ve sayfayı yenile
         queryClient.clear();
+        queryClient.invalidateQueries();
         
-        // Manuel trigger ile component'ı zorla render et
-        const event = new CustomEvent('topicCreated', { 
-          detail: { topicId: message.payload.id, payload: message.payload }
-        });
-        window.dispatchEvent(event);
+        // Sayfayı zorla yenile
+        window.location.reload();
         
       } else if (message.type === 'topic_deleted') {
         console.log('Konu silindi, hemen yenile!', message.payload);

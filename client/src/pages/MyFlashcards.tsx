@@ -423,8 +423,7 @@ export default function MyFlashcards() {
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchInterval: false,
-    refetchOnReconnect: false,
-    staleTime: Infinity
+    refetchOnReconnect: false
   });
 
   // Update local topic counts when query data changes
@@ -482,9 +481,22 @@ export default function MyFlashcards() {
     // Listen for topic creation events from WebSocket
     const handleTopicCreated = (event: CustomEvent) => {
       console.log('🆕 TOPIC CREATED EVENT RECEIVED:', event.detail);
-      // Force refetch all topics
+      
+      // Agresif UI güncellemesi
       refetchTopicsWithCounts();
       setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // Component'ı zorla re-render et
+      setTimeout(() => {
+        refetchTopicsWithCounts();
+        setForceRenderKey(prev => prev + 1);
+      }, 100);
+      
+      setTimeout(() => {
+        refetchTopicsWithCounts();
+        setForceRenderKey(prev => prev + 1);
+      }, 500);
     };
 
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
@@ -493,9 +505,8 @@ export default function MyFlashcards() {
     return () => {
       window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
       window.removeEventListener('topicCreated', handleTopicCreated as EventListener);
-      window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
     };
-  }, []);
+  }, [refetchTopicsWithCounts]);
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {
