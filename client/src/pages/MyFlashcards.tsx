@@ -1526,7 +1526,50 @@ export default function MyFlashcards() {
   const handleExitSession = () => {
     console.log('🚪 Oturum manuel olarak sonlandırılıyor - veriler korunuyor');
     
-    // Oturum modunu kapat ama çalışılan kartların verilerini koru
+    // Çalışılan kartları kontrol et ve tamamlananları belirle
+    if (isReviewMode && reviewCards.length > 0 && currentCardIndex >= 0) {
+      const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
+      console.log(`📝 ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
+      
+      // Tamamlanan kartları bul (kolay olarak işaretlenenler)
+      const completedCards = studiedCards.filter(card => {
+        const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+        const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+        const easyCount = cardState.easyCount;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+        
+        // Kart tamamlandı mı kontrolü
+        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+      });
+      
+      console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
+      
+      // Tamamlanan kartların topic'lerini bul ve sayıları güncelle
+      const topicsAffected = new Set<number>();
+      completedCards.forEach(card => {
+        if (card.topicId) {
+          topicsAffected.add(card.topicId);
+        }
+      });
+      
+      // Topic sayılarını hemen güncelle
+      topicsAffected.forEach(topicId => {
+        const completedCardsInTopic = completedCards.filter(card => card.topicId === topicId).length;
+        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${completedCardsInTopic} kart düşülüyor`);
+        
+        for (let i = 0; i < completedCardsInTopic; i++) {
+          dispatchTopicCounts({ 
+            type: 'UPDATE_SINGLE_TOPIC', 
+            payload: { topicId, change: -1 } 
+          });
+        }
+      });
+      
+      // Force re-render
+      setForceRenderKey(prev => prev + 1);
+    }
+    
+    // Oturum modunu kapat
     setIsReviewMode(false);
     setSessionMode(false);
     setSessionStartTime(null);
@@ -1541,7 +1584,7 @@ export default function MyFlashcards() {
     // Random study'yi de kapat
     setIsRandomStudyActive(false);
     
-    // Topic count'ları güncelle - sadece tamamlanan kartlar için
+    // Backend'i de güncelle
     queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
     
     console.log('✅ Oturum başarıyla sonlandırıldı - ana sayfaya dönülüyor');
