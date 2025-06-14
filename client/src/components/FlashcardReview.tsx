@@ -358,15 +358,15 @@ export default function FlashcardReview({
                   if (!showAnswerDisabled && !buttonCooldown) {
                     setIsFlipped(true);
                     setShowAnswerDisabled(true);
-                    setCountdown(1.5);
+                    setCountdown(2);
                     setShowAnswerProgress(0);
                     
-                    // Countdown timer with proper interval for smooth animation
-                    let timeLeft = 1.5;
+                    // Countdown timer with proper interval for smooth animation (2 seconds)
+                    let timeLeft = 2;
                     const interval = setInterval(() => {
                       timeLeft -= 0.1;
                       setCountdown(Math.max(0, timeLeft));
-                      const progress = ((1.5 - timeLeft) / 1.5) * 100;
+                      const progress = ((2 - timeLeft) / 2) * 100;
                       setShowAnswerProgress(progress);
                       
                       if (timeLeft <= 0) {
