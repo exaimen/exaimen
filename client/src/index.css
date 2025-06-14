@@ -124,27 +124,27 @@
   
   @keyframes centerEntrance {
     0% { 
-      transform: translateY(-100px) scale(0.2) rotateY(360deg) rotateX(45deg);
+      transform: translateX(400px) translateY(-20px) scale(0.3) rotateY(-60deg) rotateX(25deg);
       opacity: 0;
-      filter: blur(15px) brightness(2);
+      filter: blur(12px) brightness(1.8);
     }
     30% {
-      transform: translateY(-30px) scale(0.7) rotateY(180deg) rotateX(15deg);
-      opacity: 0.3;
-      filter: blur(8px) brightness(1.5);
+      transform: translateX(200px) translateY(-10px) scale(0.7) rotateY(-30deg) rotateX(12deg);
+      opacity: 0.4;
+      filter: blur(6px) brightness(1.4);
     }
     60% {
-      transform: translateY(10px) scale(1.05) rotateY(20deg) rotateX(-5deg);
+      transform: translateX(50px) translateY(-5px) scale(1.05) rotateY(-10deg) rotateX(3deg);
       opacity: 0.8;
       filter: blur(2px) brightness(1.2);
     }
     80% {
-      transform: translateY(-5px) scale(1.15) rotateY(-5deg) rotateX(2deg);
-      opacity: 0.9;
+      transform: translateX(10px) translateY(-2px) scale(1.15) rotateY(-2deg) rotateX(1deg);
+      opacity: 0.95;
       filter: blur(1px) brightness(1.1);
     }
     100% { 
-      transform: translateY(0) scale(1.1) rotateY(0deg) rotateX(0deg);
+      transform: translateX(0) translateY(0) scale(1.1) rotateY(0deg) rotateX(0deg);
       opacity: 1;
       filter: blur(0px) brightness(1);
     }
