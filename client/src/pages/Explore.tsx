@@ -253,7 +253,8 @@ export default function Explore() {
                   zIndex: position === 0 ? 30 : 10,
                   filter: position === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.6) blur(1px)',
                   opacity: position === 0 ? 1 : 0.8,
-                  transition: 'all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1)'
+                  transition: 'all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                  animation: position === 0 ? 'slideFromRight 0.8s cubic-bezier(0.25, 0.8, 0.25, 1)' : ''
                 }}
               >
                 <div className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl hover:scale-105 transition-all duration-300 hover:-translate-y-2 ${position === 0 ? 'carousel-card-center' : ''}`}>
