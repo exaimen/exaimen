@@ -247,15 +247,15 @@ export default function Explore() {
             } else if (position === 1) { // Right card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "translate-x-8";
-              scale = "scale-95";
-              rotateY = "rotateY(-15deg)";
+              translateX = "translate-x-2";
+              scale = "scale-100";
+              rotateY = "rotateY(-8deg)";
             } else { // Left card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "-translate-x-8";
-              scale = "scale-95";
-              rotateY = "rotateY(15deg)";
+              translateX = "-translate-x-2";
+              scale = "scale-100";
+              rotateY = "rotateY(8deg)";
             }
 
             const previousPosition = (index - previousCarouselIndex + displayPosts.length) % displayPosts.length;
