@@ -602,42 +602,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Topic not found" });
       }
       
-      // ÖNEMLİ: Önce hemen yanıt ver ve WebSocket'e bildirim gönder
-      // Bu, UI'da gecikmeyi önleyecek
-      (wss as any).broadcast({ 
-        type: 'topic_deleted', 
-        payload: { 
-          id: topicId,
-          forceRefresh: true 
-        } 
-      });
+      // Konuyu ve tüm alt konuları içeren flashcardlar ile birlikte sil
+      const result = await storage.deleteTopic(topicId);
       
-      // Silme işleminin başladığını bildir
-      res.status(200).json({ success: true, message: "Topic deletion initiated" });
-      
-      // Arka planda silme işlemine devam et
-      setTimeout(async () => {
-        try {
-          // Silme işlemlerini async olarak gerçekleştir
-          // Bu satırı çıkardık çünkü artık getAllChildTopics metodumuzu kullanıyoruz
-          // ve storage.deleteTopic içinde tüm alt konular otomatik olarak bulunuyor.
-          
-          // Konuyu ve tüm alt konuları içeren flashcardlar ile birlikte sil
-          // Geliştirilmiş storage.deleteTopic metodu şimdi tüm alt konuları ve flashcardları otomatik siliyor
-          const result = await storage.deleteTopic(topicId);
-          
-          if (result) {
-            console.log(`Topic ${topicId} and all its children deleted successfully`);
-          } else {
-            console.error(`Failed to delete topic ${topicId}`);
-          }
-          
-          // İstatistik verilerini yenile
-          await storage.getDifficultyStats(1);
-        } catch (error) {
-          console.error("Background topic deletion error:", error);
-        }
-      }, 0);
+      if (result) {
+        console.log(`Topic ${topicId} and all its children deleted successfully`);
+        
+        // WebSocket ile bildirim gönder
+        (wss as any).broadcast({ 
+          type: 'topic_deleted', 
+          payload: { 
+            id: topicId,
+            forceRefresh: true 
+          } 
+        });
+        
+        res.status(200).json({ success: true, message: "Topic deletion complete" });
+      } else {
+        console.error(`Failed to delete topic ${topicId}`);
+        res.status(500).json({ success: false, message: "Failed to delete topic" });
+      }
     } catch (error) {
       console.error("Error deleting topic:", error);
       res.status(500).json({ message: "Failed to delete topic" });
