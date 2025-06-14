@@ -82,7 +82,7 @@ export default function Explore() {
   };
 
   const nextSlide = () => {
-    const cardCount = Math.min(featuredPosts.length, 3);
+    const cardCount = Math.min(featuredPosts.length, 10);
     setCurrentCarouselIndex(prev => {
       setPreviousCarouselIndex(prev);
       return prev === cardCount - 1 ? 0 : prev + 1;
@@ -91,7 +91,7 @@ export default function Explore() {
   };
 
   const prevSlide = () => {
-    const cardCount = Math.min(featuredPosts.length, 3);
+    const cardCount = Math.min(featuredPosts.length, 10);
     setCurrentCarouselIndex(prev => {
       setPreviousCarouselIndex(prev);
       return prev === 0 ? cardCount - 1 : prev - 1;
@@ -189,12 +189,12 @@ export default function Explore() {
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
     if (posts.length === 0) return null;
 
-    // Ensure we have at least 3 posts for the 3D effect
-    const displayPosts = posts.length >= 3 ? posts.slice(0, 3) : [...posts];
-    while (displayPosts.length < 3) {
-      displayPosts.push(...posts); // Cycle through posts to fill 3 slots
+    // Ensure we have at least 10 posts for the 3D effect
+    const displayPosts = posts.length >= 10 ? posts.slice(0, 10) : [...posts];
+    while (displayPosts.length < 10) {
+      displayPosts.push(...posts); // Cycle through posts to fill 10 slots
     }
-    displayPosts.splice(3); // Keep only 3 posts
+    displayPosts.splice(10); // Keep only 10 posts
 
     // Create animation trigger key
     const animationKey = `carousel-${currentCarouselIndex}-${Date.now()}`;
