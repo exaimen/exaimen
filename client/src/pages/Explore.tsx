@@ -50,16 +50,16 @@ export default function Explore() {
     );
   }, [regularPosts, searchQuery]);
 
-  // Auto-slide carousel every 5 seconds - works with grouped posts
+  // Auto-slide carousel every 5 seconds - works with 3 cards
   useEffect(() => {
     if (featuredPosts.length === 0) return;
 
-    // Calculate number of groups (3 posts per group)
-    const groupCount = Math.ceil(featuredPosts.length / 3);
+    // For 3D carousel, we cycle through individual cards
+    const cardCount = Math.min(featuredPosts.length, 3);
 
     autoSlideInterval.current = setInterval(() => {
       setCurrentCarouselIndex(prev => 
-        prev === groupCount - 1 ? 0 : prev + 1
+        prev === cardCount - 1 ? 0 : prev + 1
       );
     }, 5000);
 
@@ -76,16 +76,16 @@ export default function Explore() {
   };
 
   const nextSlide = () => {
-    const groupCount = Math.ceil(featuredPosts.length / 3);
+    const cardCount = Math.min(featuredPosts.length, 3);
     setCurrentCarouselIndex(prev => 
-      prev === groupCount - 1 ? 0 : prev + 1
+      prev === cardCount - 1 ? 0 : prev + 1
     );
   };
 
   const prevSlide = () => {
-    const groupCount = Math.ceil(featuredPosts.length / 3);
+    const cardCount = Math.min(featuredPosts.length, 3);
     setCurrentCarouselIndex(prev => 
-      prev === 0 ? groupCount - 1 : prev - 1
+      prev === 0 ? cardCount - 1 : prev - 1
     );
   };
 
@@ -175,24 +175,21 @@ export default function Explore() {
     );
   };
 
-  // Featured Carousel Component - 3x3 Grid with Auto-slide
+  // Featured Carousel Component - 3D Card Effect
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
     if (posts.length === 0) return null;
 
-    // Group posts into sets of 3 for 3x3 display
-    const groupedPosts = [];
-    for (let i = 0; i < posts.length; i += 3) {
-      groupedPosts.push(posts.slice(i, i + 3));
+    // Ensure we have at least 3 posts for the 3D effect
+    const displayPosts = posts.length >= 3 ? posts.slice(0, 3) : [...posts];
+    while (displayPosts.length < 3) {
+      displayPosts.push(...posts); // Cycle through posts to fill 3 slots
     }
-
-    // Ensure we have at least one group with 3 posts
-    while (groupedPosts[0] && groupedPosts[0].length < 3) {
-      groupedPosts[0].push(posts[0]); // Duplicate first post to fill 3 slots
-    }
+    displayPosts.splice(3); // Keep only 3 posts
 
     return (
       <div 
-        className="relative w-full overflow-hidden rounded-lg"
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden"
+        style={{ perspective: '1000px' }}
         onTouchStart={(e) => {
           const touchStart = e.touches[0].clientX;
           (e.target as any).touchStart = touchStart;
@@ -211,61 +208,100 @@ export default function Explore() {
           }
         }}
       >
-        <div 
-          className="flex transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(-${currentCarouselIndex * 100}%)` }}
-        >
-          {groupedPosts.map((group, groupIndex) => (
-            <div key={`carousel-group-${groupIndex}`} className="w-full flex-shrink-0">
-              <div className="grid grid-cols-3 gap-4 p-4">
-                {group.map((post, postIndex) => (
-                  <div key={`featured-${post.id}-${postIndex}`} className="bg-white rounded-lg shadow-lg overflow-hidden">
-                    <div className="aspect-square bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative">
-                      {post.imageUrl ? (
-                        <img 
-                          src={post.imageUrl} 
-                          alt={post.title || 'Featured Post'}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <div className="text-center text-white">
-                            <div className="text-2xl font-bold mb-2">
-                              {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
-                            </div>
-                            <div className="text-sm opacity-90">Öne Çıkan</div>
+        <div className="relative flex items-center justify-center w-full">
+          {displayPosts.map((post, index) => {
+            const position = (index - currentCarouselIndex + displayPosts.length) % displayPosts.length;
+            let cardClass = "";
+            let zIndex = 0;
+            let translateX = "";
+            let scale = "";
+            let rotateY = "";
+
+            if (position === 0) { // Center card
+              cardClass = "z-30";
+              zIndex = 30;
+              translateX = "translate-x-0";
+              scale = "scale-110";
+              rotateY = "rotateY(0deg)";
+            } else if (position === 1) { // Right card
+              cardClass = "z-10";
+              zIndex = 10;
+              translateX = "translate-x-20";
+              scale = "scale-90";
+              rotateY = "rotateY(-25deg)";
+            } else { // Left card
+              cardClass = "z-10";
+              zIndex = 10;
+              translateX = "-translate-x-20";
+              scale = "scale-90";
+              rotateY = "rotateY(25deg)";
+            }
+
+            return (
+              <div
+                key={`featured-3d-${post.id}-${index}`}
+                className={`absolute transition-all duration-500 ease-in-out transform ${cardClass} ${translateX} ${scale}`}
+                style={{
+                  transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
+                             scale(${position === 0 ? '1.1' : '0.9'}) 
+                             ${position === 0 ? 'rotateY(0deg)' : position === 1 ? 'rotateY(-25deg)' : 'rotateY(25deg)'}`,
+                  zIndex: position === 0 ? 30 : 10,
+                  filter: position === 0 ? 'brightness(1)' : 'brightness(0.7)'
+                }}
+              >
+                <div className="w-64 h-72 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl transition-shadow">
+                  <div className="h-48 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative">
+                    {post.imageUrl ? (
+                      <img 
+                        src={post.imageUrl} 
+                        alt={post.title || 'Featured Post'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <div className="text-center text-white">
+                          <div className="text-3xl font-bold mb-2">
+                            {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
                           </div>
+                          <div className="text-sm opacity-90">Öne Çıkan</div>
                         </div>
-                      )}
-                      
-                      {/* Overlay with post info */}
-                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                        <h3 className="text-white font-semibold text-sm line-clamp-2">
-                          {post.title || 'Başlıksız Paylaşım'}
-                        </h3>
-                        <div className="flex items-center mt-1 text-white/80 text-xs">
-                          <span className="flex items-center mr-3">
-                            <Heart className="w-3 h-3 mr-1" />
-                            {post.likeCount || 0}
-                          </span>
-                          <span className="flex items-center">
-                            <MessageCircle className="w-3 h-3 mr-1" />
-                            {post.commentCount || 0}
-                          </span>
-                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Overlay with post info */}
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                      <div className="flex items-center text-white/80 text-xs">
+                        <span className="flex items-center mr-3">
+                          <Heart className="w-3 h-3 mr-1" />
+                          {post.likeCount || 0}
+                        </span>
+                        <span className="flex items-center">
+                          <MessageCircle className="w-3 h-3 mr-1" />
+                          {post.commentCount || 0}
+                        </span>
                       </div>
                     </div>
                   </div>
-                ))}
+                  
+                  {/* Card content */}
+                  <div className="p-4">
+                    <h3 className="font-semibold text-gray-900 text-sm line-clamp-2 mb-2">
+                      {post.title || 'Başlıksız Paylaşım'}
+                    </h3>
+                    <p className="text-gray-600 text-xs line-clamp-2">
+                      {post.content || 'İçerik bulunmuyor.'}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         
-        {/* Simple dots indicator */}
-        {groupedPosts.length > 1 && (
-          <div className="flex justify-center space-x-2 mt-4">
-            {groupedPosts.map((_, index) => (
+        {/* Navigation dots */}
+        {displayPosts.length > 1 && (
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+            {displayPosts.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goToSlide(index)}
