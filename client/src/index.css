@@ -161,6 +161,10 @@
       transform: translateX(-120px) scale(0.85) rotateY(35deg) rotateX(5deg);
       opacity: 0.8;
     }
+    50% { 
+      transform: translateX(-20px) scale(0.9) rotateY(15deg) rotateX(3deg);
+      opacity: 0.85;
+    }
     100% { 
       transform: translateX(120px) scale(0.85) rotateY(-35deg) rotateX(5deg);
       opacity: 0.8;
