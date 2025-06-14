@@ -143,8 +143,8 @@ export default function Explore() {
     const userInitial = userDisplayName[0]?.toUpperCase() || 'U';
     
     return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow min-h-[160px]">
-        <div className="p-5">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow min-h-[180px] flex flex-col">
+        <div className="p-5 flex-1 flex flex-col">
           <div className="flex items-center space-x-2 mb-3">
             <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
               <span className="text-white text-sm font-semibold">
@@ -164,11 +164,11 @@ export default function Explore() {
             </h3>
           )}
           
-          <p className="text-gray-700 text-xs line-clamp-4 mb-4">
+          <p className="text-gray-700 text-xs line-clamp-4 mb-4 flex-1">
             {post.content}
           </p>
           
-          <div className="flex items-center justify-between text-xs text-gray-500">
+          <div className="flex items-center justify-between text-xs text-gray-500 mt-auto">
             <div className="flex items-center space-x-3">
               <span className="flex items-center space-x-1">
                 <Heart className="w-3 h-3" />
@@ -268,14 +268,14 @@ export default function Explore() {
                 className={`absolute transform ${cardClass} ${translateX} ${scale} ${animationClass}`}
                 style={{
                   transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
-                             translateY(${position === 0 ? '0' : '10px'})
+                             translateY(${position === 0 ? '0' : '0px'})
                              scale(${position === 0 ? '1.1' : '0.85'}) 
                              ${position === 0 ? 'rotateY(0deg)' : position === 1 ? 'rotateY(-35deg)' : 'rotateY(35deg)'}
                              ${position === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
                   zIndex: position === 0 ? 30 : 10,
                   filter: position === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.6) blur(1px)',
                   opacity: position === 0 ? 1 : 0.8,
-                  transition: 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
+                  transition: animationClass ? 'none' : 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
                 }}
               >
                 <div className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl hover:scale-105 transition-all duration-300 hover:-translate-y-2 ${position === 0 ? 'carousel-card-center' : ''}`}>
