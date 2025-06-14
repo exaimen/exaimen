@@ -275,18 +275,18 @@ export default function FlashcardReview({
               </div>
             )}
             
-            {/* Oturum çıkış butonu - sadece oturum modunda göster */}
+            {/* Oturum çıkış butonu - küçük icon */}
             {sessionMode && onExitSession && (
               <button
                 onClick={onExitSession}
-                className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                className={`p-1.5 rounded-full transition-colors ${
                   theme === 'dark' 
                     ? 'bg-red-900/30 text-red-300 hover:bg-red-900/50 border border-red-800' 
                     : 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200'
                 }`}
                 title="Oturumu bitir ve ana sayfaya dön"
               >
-                Oturumu Bitir
+                <X className="h-3 w-3" />
               </button>
             )}
             
