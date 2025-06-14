@@ -143,8 +143,8 @@ export default function Explore() {
     const userInitial = userDisplayName[0]?.toUpperCase() || 'U';
     
     return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-        <div className="p-4">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow min-h-[160px]">
+        <div className="p-5">
           <div className="flex items-center space-x-2 mb-3">
             <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
               <span className="text-white text-sm font-semibold">
@@ -164,7 +164,7 @@ export default function Explore() {
             </h3>
           )}
           
-          <p className="text-gray-700 text-xs line-clamp-3 mb-3">
+          <p className="text-gray-700 text-xs line-clamp-4 mb-4">
             {post.content}
           </p>
           
