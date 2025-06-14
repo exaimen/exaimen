@@ -507,9 +507,31 @@ export default function MyFlashcards() {
         return newList;
       });
       
-      // NUCLEAR OPTION: Force page reload as last resort
-      console.log('🔄 FORCING PAGE RELOAD FOR TOPIC CREATION');
-      window.location.reload();
+      // INSTANT UI UPDATE - multiple triggers
+      setUiUpdateKey(prev => prev + 1);
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // FORCE REACT TO DETECT STATE CHANGE
+      setTimeout(() => {
+        setUiUpdateKey(prev => prev + 2);
+        setForceRenderKey(prev => prev + 2);
+        setRefreshTrigger(prev => prev + 2);
+      }, 10);
+      
+      // CACHE MANIPULATION - direct queryClient update
+      queryClient.setQueryData(['/api/topics-with-counts'], (oldData: any) => {
+        if (!oldData) return [newTopic];
+        return [newTopic, ...oldData];
+      });
+      
+      // Force component re-render via DOM
+      setTimeout(() => {
+        const gridElement = document.querySelector('[data-topics-grid]');
+        if (gridElement) {
+          gridElement.setAttribute('key', `topics-${Date.now()}`);
+        }
+      }, 50);
     };
 
     // Listen for topic deletion events from WebSocket
@@ -523,9 +545,31 @@ export default function MyFlashcards() {
         return filteredList;
       });
       
-      // NUCLEAR OPTION: Force page reload as last resort
-      console.log('🔄 FORCING PAGE RELOAD FOR TOPIC DELETION');
-      window.location.reload();
+      // INSTANT UI UPDATE - multiple triggers
+      setUiUpdateKey(prev => prev + 1);
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // FORCE REACT TO DETECT STATE CHANGE
+      setTimeout(() => {
+        setUiUpdateKey(prev => prev + 2);
+        setForceRenderKey(prev => prev + 2);
+        setRefreshTrigger(prev => prev + 2);
+      }, 10);
+      
+      // CACHE MANIPULATION - direct queryClient update
+      queryClient.setQueryData(['/api/topics-with-counts'], (oldData: any) => {
+        if (!oldData) return [];
+        return oldData.filter((topic: any) => topic.id !== event.detail.id);
+      });
+      
+      // Force component re-render via DOM
+      setTimeout(() => {
+        const gridElement = document.querySelector('[data-topics-grid]');
+        if (gridElement) {
+          gridElement.setAttribute('key', `topics-${Date.now()}`);
+        }
+      }, 50);
     };
 
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
@@ -2032,7 +2076,7 @@ export default function MyFlashcards() {
             // Ana konular - ana sayfada yatay görünüm
             <div className="mb-8">
               <h3 className="text-lg font-semibold mb-4 dark:text-white">Ana Konular</h3>
-              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2">
+              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2" data-topics-grid="notes-main">
                 {activeTopics
                   .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
                   .map((topic) => (
@@ -2417,7 +2461,7 @@ export default function MyFlashcards() {
             )}
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6" key={`practice-topics-${uiUpdateKey}`}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6" key={`practice-topics-${uiUpdateKey}`} data-topics-grid="practice">
             {getActivePracticeTopics().map((topic) => (
               <ContextMenu key={`practice-topic-${topic.id}-${uiUpdateKey}`}>
                 <ContextMenuTrigger>
