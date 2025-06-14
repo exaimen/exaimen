@@ -507,19 +507,9 @@ export default function MyFlashcards() {
         return newList;
       });
       
-      // AGGRESSIVE UI UPDATE - force multiple re-renders
-      setUiUpdateKey(prev => prev + 1);
-      setForceRenderKey(prev => prev + 1);
-      setRefreshTrigger(prev => prev + 1);
-      
-      // Force another update after a tiny delay
-      setTimeout(() => {
-        setUiUpdateKey(prev => prev + 1);
-        setForceRenderKey(prev => prev + 1);
-      }, 50);
-      
-      // Background refetch for consistency
-      setTimeout(() => refetchTopicsWithCounts(), 200);
+      // NUCLEAR OPTION: Force page reload as last resort
+      console.log('🔄 FORCING PAGE RELOAD FOR TOPIC CREATION');
+      window.location.reload();
     };
 
     // Listen for topic deletion events from WebSocket
@@ -533,19 +523,9 @@ export default function MyFlashcards() {
         return filteredList;
       });
       
-      // AGGRESSIVE UI UPDATE - force multiple re-renders
-      setUiUpdateKey(prev => prev + 1);
-      setForceRenderKey(prev => prev + 1);
-      setRefreshTrigger(prev => prev + 1);
-      
-      // Force another update after a tiny delay
-      setTimeout(() => {
-        setUiUpdateKey(prev => prev + 1);
-        setForceRenderKey(prev => prev + 1);
-      }, 50);
-      
-      // Background refetch for consistency
-      setTimeout(() => refetchTopicsWithCounts(), 200);
+      // NUCLEAR OPTION: Force page reload as last resort
+      console.log('🔄 FORCING PAGE RELOAD FOR TOPIC DELETION');
+      window.location.reload();
     };
 
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
