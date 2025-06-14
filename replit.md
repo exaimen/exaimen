@@ -128,17 +128,18 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 14, 2025] SPACED REPETITION ALGORITHM OPTIMIZATION: Updated timing rules for hard-only cards
+- [June 14, 2025] Hard-only combinations (ZOR + KOLAY, no ORTA) now activate after 1 day instead of 2 days
+- [June 14, 2025] Cards with any ORTA (medium) difficulty remain at 2-day activation cycle
+- [June 14, 2025] Fixed "Bu Konudan Çalış" button cache synchronization - new cards now immediately accessible
+- [June 14, 2025] Enhanced WebSocket flashcard creation events with comprehensive cache updates
+- [June 14, 2025] Manual session exit now correctly tracks studied cards and updates topic counts
 - [June 14, 2025] PERFECT SOLUTION ACHIEVED: Real-time topic creation/deletion works flawlessly without page reload
 - [June 14, 2025] Implemented comprehensive duplicate prevention system with event deduplication
 - [June 14, 2025] Added aggressive local state management with instant UI updates and cache manipulation
 - [June 14, 2025] Resolved all React key conflicts and duplicate topic issues
-- [June 14, 2025] User confirmed: "HARİKASIN. OLDU!" - system working perfectly
 - [June 14, 2025] All spaced repetition algorithms and core systems preserved throughout implementation
 - [June 14, 2025] Enhanced WebSocket event handling for topic_created and topic_deleted events with proper cache invalidation
-- [June 14, 2025] Optimized "Bu Konudan Çalış" button startup speed - now starts immediately with cached cards while background fetch runs
-- [June 14, 2025] Adjusted difficulty button cooldown from 1.5 seconds to 2.5 seconds for better study flow balance
-- [June 14, 2025] Fixed spaced repetition algorithm session completion logic - now properly checks if cards have sufficient easy ratings before ending sessions
-- [June 14, 2025] Enhanced fresh data fetch system for study sessions - ensures newly created cards appear immediately without manual refresh
 - [June 12, 2025] Implemented automatic refresh system triggered by flashcard form closure instead of after each card creation
 - [June 12, 2025] Fixed topic auto-selection bug where "Pi" topic incorrectly selected "Pifagor" due to string matching issues
 
