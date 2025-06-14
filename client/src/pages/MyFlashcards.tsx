@@ -1502,6 +1502,14 @@ export default function MyFlashcards() {
         // Tüm kartlar tamam - şimdi timer ve hard card kontrolü yap
         if (hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
           console.log(`✅ Session completed - no more cards to review`);
+          
+          // MANUEL ÇIKIŞ KONTROLÜ - Eğer manuel çıkış yapılıyorsa normal completion logic'ini çalıştırma
+          if (isManualExit) {
+            console.log("🚪 Manuel çıkış algılandı - normal session completion logic'i atlanıyor");
+            setIsManualExit(false); // Flag'i temizle
+            return; // Manuel çıkış logic'i zaten çalıştı, burada dur
+          }
+          
           setIsReviewMode(false);
           setSessionMode(false);
           setSessionStartTime(null);
@@ -1750,9 +1758,15 @@ export default function MyFlashcards() {
 
   // Duplicate function removed - using the main handleFlashcardReview function above
   
+  // Manuel çıkış flag'i
+  const [isManualExit, setIsManualExit] = useState(false);
+
   // Oturum çıkış fonksiyonu - çalışılan kartların verilerini koruyarak oturumu bitirir
   const handleExitSession = () => {
     console.log('🚪 Oturum manuel olarak sonlandırılıyor - veriler korunuyor');
+    
+    // Manuel çıkış flag'ini aktif et
+    setIsManualExit(true);
     
     // DOĞRU ÇÖZÜM: Çalışılan kartları kategorize et (random study mode için)
     if (isRandomStudyActive && randomFlashcards.length > 0 && currentRandomIndex >= 0) {
@@ -1910,6 +1924,9 @@ export default function MyFlashcards() {
     
     // Random study'yi de kapat
     setIsRandomStudyActive(false);
+    
+    // Manuel çıkış flag'ini temizle
+    setIsManualExit(false);
     
     // Backend'i de güncelle
     queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
