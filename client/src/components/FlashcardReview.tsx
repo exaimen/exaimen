@@ -53,10 +53,10 @@ export default function FlashcardReview({
     setCountdown(0);
     setButtonCooldown(true);
     
-    // Start 2-second cooldown for new card
+    // Start 1.5-second cooldown for new card
     const cooldownTimer = setTimeout(() => {
       setButtonCooldown(false);
-    }, 2000);
+    }, 1500);
     
     return () => clearTimeout(cooldownTimer);
   }, [flashcard.id]);
@@ -345,13 +345,13 @@ export default function FlashcardReview({
                   if (!showAnswerDisabled && !buttonCooldown) {
                     setIsFlipped(true);
                     setShowAnswerDisabled(true);
-                    setCountdown(1.5);
+                    setCountdown(1);
                     
-                    // Countdown timer (1.5 seconds)
+                    // Countdown timer (1 second)
                     const timer = setTimeout(() => {
                       setShowAnswerDisabled(false);
                       setCountdown(0);
-                    }, 1500);
+                    }, 1000);
                   }
                 }}
                 disabled={showAnswerDisabled || buttonCooldown}
@@ -369,7 +369,7 @@ export default function FlashcardReview({
               >
                 {showAnswerDisabled && (
                   <div 
-                    className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-[1500ms] ease-linear"
+                    className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-[1000ms] ease-linear"
                     style={{
                       width: showAnswerDisabled ? '100%' : '0%',
                     }}
@@ -391,7 +391,7 @@ export default function FlashcardReview({
                   {showAnswerDisabled ? (
                     <>
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      1.5s bekleyin...
+                      1s bekleyin...
                     </>
                   ) : (
                     'Cevabı Göster'
