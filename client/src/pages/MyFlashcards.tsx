@@ -405,6 +405,9 @@ export default function MyFlashcards() {
     refetchOnMount: false
   });
 
+  // Local topic state for instant UI updates
+  const [localTopicsList, setLocalTopicsList] = useState<any[]>([]);
+
   // Topics with counts query - direkt refetch için
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
     queryKey: ['/api/topics-with-counts', currentUser?.id || 0],
@@ -426,9 +429,12 @@ export default function MyFlashcards() {
     refetchOnReconnect: false
   });
 
-  // Update local topic counts when query data changes
+  // Update local topic state and counts when query data changes
   useEffect(() => {
     if (topicsWithCounts.length > 0) {
+      // Update local topics list for direct UI rendering
+      setLocalTopicsList(topicsWithCounts);
+      
       const counts: {[key: number]: {total: number, due: number}} = {};
       topicsWithCounts.forEach((topic: any) => {
         counts[topic.id] = {
@@ -482,32 +488,41 @@ export default function MyFlashcards() {
     const handleTopicCreated = (event: CustomEvent) => {
       console.log('🆕 TOPIC CREATED EVENT RECEIVED:', event.detail);
       
-      // Agresif UI güncellemesi
-      refetchTopicsWithCounts();
+      // INSTANT local state update - no API dependency
+      const newTopic = {
+        ...event.detail,
+        todayCardCount: 0,
+        totalCardCount: 0
+      };
+      
+      setLocalTopicsList(prev => {
+        // Check if topic already exists
+        if (prev.find(t => t.id === newTopic.id)) return prev;
+        // Add new topic to the beginning
+        return [newTopic, ...prev];
+      });
+      
+      // Background refetch for consistency
+      setTimeout(() => refetchTopicsWithCounts(), 200);
+      
       setForceRenderKey(prev => prev + 1);
       setRefreshTrigger(prev => prev + 1);
-      
-      // Component'ı zorla re-render et
-      setTimeout(() => {
-        refetchTopicsWithCounts();
-        setForceRenderKey(prev => prev + 1);
-      }, 100);
     };
 
     // Listen for topic deletion events from WebSocket
     const handleTopicDeleted = (event: CustomEvent) => {
       console.log('🗑️ TOPIC DELETED EVENT RECEIVED:', event.detail);
       
-      // Agresif UI güncellemesi
-      refetchTopicsWithCounts();
+      // INSTANT local state update - remove topic immediately
+      setLocalTopicsList(prev => {
+        return prev.filter(topic => topic.id !== event.detail.id);
+      });
+      
+      // Background refetch for consistency
+      setTimeout(() => refetchTopicsWithCounts(), 200);
+      
       setForceRenderKey(prev => prev + 1);
       setRefreshTrigger(prev => prev + 1);
-      
-      // Component'ı zorla re-render et
-      setTimeout(() => {
-        refetchTopicsWithCounts();
-        setForceRenderKey(prev => prev + 1);
-      }, 100);
     };
 
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
