@@ -603,7 +603,8 @@ export default function MyFlashcards() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", currentUser?.id || 0] });
+      refetchTopicsWithCounts();
       setIsTopicFormOpen(false);
       setNewTopicName("");
       toast({
@@ -624,9 +625,15 @@ export default function MyFlashcards() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", currentUser?.id || 0] });
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      refetchTopicsWithCounts();
       setIsDeleteTopicDialogOpen(false);
       setTopicToDelete(null);
+      toast({
+        title: "Başarılı!",
+        description: "Konu silindi.",
+      });
     }
   });
   
