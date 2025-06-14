@@ -129,39 +129,39 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, UI yenileniyor!', message.payload);
         
-        // En güçlü çözüm: Cache temizle ve sayfayı yenile
-        queryClient.clear();
-        queryClient.invalidateQueries();
-        
-        // Sayfayı zorla yenile
-        window.location.reload();
-        
-      } else if (message.type === 'topic_deleted') {
-        console.log('Konu silindi, hemen yenile!', message.payload);
-        
-        // Topic silindi - UI'da hemen kaldıralım ve verilerimizi HEMEN yenileyelim
-        // Önce mevcut verileri temizle
-        queryClient.setQueryData(['/api/topics'], (oldData: any) => {
+        // Yeni topic'i direkt cache'e ekle (anında görünme için)
+        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
           if (Array.isArray(oldData)) {
-            // Silinen konu ve alt konularını filtrele
-            return oldData.filter(topic => 
-              topic.id !== message.payload.id && 
-              (!topic.parentId || topic.parentId !== message.payload.id)
-            );
+            // Topic zaten varsa ekleme
+            if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
+            // Yeni topic'i başa ekle
+            const newTopic = { 
+              ...message.payload, 
+              todayCardCount: 0, 
+              totalCardCount: 0 
+            };
+            return [newTopic, ...oldData];
           }
           return oldData;
         });
         
-        // Tüm topic cache'ini invalidate et
-        queryClient.removeQueries({ queryKey: ["/api/topics"] });
-        queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        // Cache'i de invalidate et ama reload yapma
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         
-        // Force complete refresh
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-        }, 100);
+      } else if (message.type === 'topic_deleted') {
+        console.log('Konu silindi, hemen yenile!', message.payload);
+        
+        // Silinen topic'i cache'den kaldır (anında kaybolma için)
+        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
+          if (Array.isArray(oldData)) {
+            // Silinen topic'i filtrele
+            return oldData.filter((topic: any) => topic.id !== message.payload.id);
+          }
+          return oldData;
+        });
+        
+        // Cache'i de invalidate et ama reload yapma
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
       } else if (message.type === 'flashcard_created') {
         // New flashcard created - force complete cache refresh
         console.log('🆕 Yeni flashcard oluşturuldu, tüm cache temizleniyor', message.payload);
