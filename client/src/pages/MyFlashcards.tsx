@@ -1815,7 +1815,6 @@ export default function MyFlashcards() {
       
       // Topic sayılarını güncelle - manuel çıkışta SADECE KOLAY KARTLARI DÜŞ
       topicsAffected.forEach(topicId => {
-        const totalStudiedCardsInTopic = studiedCards.filter(card => card.topicId === topicId).length;
         const easyCardsInTopic = easyCards.filter(card => card.topicId === topicId).length;
         const hardMediumCardsInTopic = hardMediumCards.filter(card => card.topicId === topicId).length;
         
