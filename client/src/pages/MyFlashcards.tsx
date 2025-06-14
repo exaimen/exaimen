@@ -603,8 +603,13 @@ export default function MyFlashcards() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
       setIsTopicFormOpen(false);
       setNewTopicName("");
+      toast({
+        title: "Başarılı!",
+        description: "Yeni konu oluşturuldu.",
+      });
     }
   });
   
