@@ -407,6 +407,9 @@ export default function MyFlashcards() {
 
   // Local topic state for instant UI updates
   const [localTopicsList, setLocalTopicsList] = useState<any[]>([]);
+  
+  // Force re-render key specifically for UI updates
+  const [uiUpdateKey, setUiUpdateKey] = useState(0);
 
   // Topics with counts query - direkt refetch için
   const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
@@ -499,14 +502,24 @@ export default function MyFlashcards() {
         // Check if topic already exists
         if (prev.find(t => t.id === newTopic.id)) return prev;
         // Add new topic to the beginning
-        return [newTopic, ...prev];
+        const newList = [newTopic, ...prev];
+        console.log('LOCAL STATE UPDATED - Topic added:', newTopic.id, 'Total topics:', newList.length);
+        return newList;
       });
+      
+      // AGGRESSIVE UI UPDATE - force multiple re-renders
+      setUiUpdateKey(prev => prev + 1);
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // Force another update after a tiny delay
+      setTimeout(() => {
+        setUiUpdateKey(prev => prev + 1);
+        setForceRenderKey(prev => prev + 1);
+      }, 50);
       
       // Background refetch for consistency
       setTimeout(() => refetchTopicsWithCounts(), 200);
-      
-      setForceRenderKey(prev => prev + 1);
-      setRefreshTrigger(prev => prev + 1);
     };
 
     // Listen for topic deletion events from WebSocket
@@ -515,14 +528,24 @@ export default function MyFlashcards() {
       
       // INSTANT local state update - remove topic immediately
       setLocalTopicsList(prev => {
-        return prev.filter(topic => topic.id !== event.detail.id);
+        const filteredList = prev.filter(topic => topic.id !== event.detail.id);
+        console.log('LOCAL STATE UPDATED - Topic removed:', event.detail.id, 'Remaining topics:', filteredList.length);
+        return filteredList;
       });
+      
+      // AGGRESSIVE UI UPDATE - force multiple re-renders
+      setUiUpdateKey(prev => prev + 1);
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // Force another update after a tiny delay
+      setTimeout(() => {
+        setUiUpdateKey(prev => prev + 1);
+        setForceRenderKey(prev => prev + 1);
+      }, 50);
       
       // Background refetch for consistency
       setTimeout(() => refetchTopicsWithCounts(), 200);
-      
-      setForceRenderKey(prev => prev + 1);
-      setRefreshTrigger(prev => prev + 1);
     };
 
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
@@ -2143,12 +2166,12 @@ export default function MyFlashcards() {
             </div>
           ) : (
             // Alt konular - hiyerarşik görünüm - LOCAL STATE VERSION for instant updates
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8" key={`topics-grid-${uiUpdateKey}`}>
               {localTopicsList
                 .filter(topic => topic.userId === currentUser?.id && topic.parentId === currentParentId)
                 .map((topic) => (
                   <div 
-                    key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}-${refreshTrigger}`}
+                    key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}-${refreshTrigger}-${uiUpdateKey}`}
                     className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                   >
                     <div 
@@ -2414,9 +2437,9 @@ export default function MyFlashcards() {
             )}
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6" key={`practice-topics-${uiUpdateKey}`}>
             {getActivePracticeTopics().map((topic) => (
-              <ContextMenu key={topic.id}>
+              <ContextMenu key={`practice-topic-${topic.id}-${uiUpdateKey}`}>
                 <ContextMenuTrigger>
                   <div 
                     className="bg-white dark:bg-gray-800 p-5 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all cursor-pointer"
