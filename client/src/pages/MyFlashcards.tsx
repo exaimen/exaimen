@@ -1912,6 +1912,16 @@ export default function MyFlashcards() {
       
       console.log(`🔄 ${hardMediumCards.length} zor/orta kartın session state'i sıfırlandı`);
       
+      
+      // MANUEL ÇIKIŞ: Kolay kartları reviewCards listesinden çıkar
+      const remainingCards = reviewCards.filter(card => {
+        const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+        return cardState.easyCount === 0; // Sadece kolay olmayan kartları tut
+      });
+      
+      setReviewCards(remainingCards);
+      setCurrentCardIndex(0); // Index sıfırla
+      console.log(`🚪 ${easyCards.length} kolay kart oturumdan çıkarıldı, ${remainingCards.length} kart kaldı`);
       // Force re-render
       setForceRenderKey(prev => prev + 1);
     }
