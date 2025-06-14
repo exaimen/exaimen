@@ -38,9 +38,19 @@ export default function Explore() {
     }));
   }, [allPosts]);
 
-  // Regular posts for grid (remaining posts)
+  // Regular posts for grid (remaining posts + duplicated for scrolling)
   const regularPosts = useMemo(() => {
-    return (allPosts as Post[]).slice(3);
+    const originalPosts = (allPosts as Post[]).slice(3);
+    // Duplicate posts multiple times to create scrollable content
+    const duplicatedPosts = [];
+    for (let i = 0; i < 20; i++) {
+      duplicatedPosts.push(...originalPosts.map(post => ({
+        ...post,
+        id: post.id + (i * 1000), // Ensure unique IDs
+        title: `${post.title} (${i + 1})`
+      })));
+    }
+    return duplicatedPosts;
   }, [allPosts]);
 
   // Filter posts based on search
@@ -364,7 +374,7 @@ export default function Explore() {
   }
 
   return (
-    <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6">
+    <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto">
       {/* Header with Logo and Search */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex-shrink-0">
