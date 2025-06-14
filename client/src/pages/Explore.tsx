@@ -249,8 +249,8 @@ export default function Explore() {
                   filter: position === 0 ? 'brightness(1)' : 'brightness(0.7)'
                 }}
               >
-                <div className="w-64 h-72 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl transition-shadow">
-                  <div className="h-48 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative">
+                <div className="w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl transition-shadow">
+                  <div className="h-36 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative">
                     {post.imageUrl ? (
                       <img 
                         src={post.imageUrl} 
