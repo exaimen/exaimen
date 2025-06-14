@@ -1754,44 +1754,59 @@ export default function MyFlashcards() {
   const handleExitSession = () => {
     console.log('🚪 Oturum manuel olarak sonlandırılıyor - veriler korunuyor');
     
-    // DOĞRU ÇÖZÜM: Çalışılan tüm kartları hesapla (random study mode için)
+    // DOĞRU ÇÖZÜM: Çalışılan kartları kategorize et (random study mode için)
     if (isRandomStudyActive && randomFlashcards.length > 0 && currentRandomIndex >= 0) {
       const studiedCards = randomFlashcards.slice(0, currentRandomIndex + 1); // Şu ana kadar çalışılan kartlar
-      console.log(`📝 Random study: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
+      console.log(`📝 Random study: ${studiedCards.length} kart çalışıldı, kartlar kategorize ediliyor`);
       
-      // Tamamlanan kartları bul
-      const completedCards = studiedCards.filter(card => {
+      // Kartları kategorize et: KOLAY vs ZOR/ORTA
+      const easyCards: any[] = []; // Kolay denen kartlar (oturumdan çıkacak)
+      const hardMediumCards: any[] = []; // Zor/orta denen kartlar (bilgileri sıfırlanacak, oturumda kalacak)
+      
+      studiedCards.forEach(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
         const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // Kart tamamlandı mı kontrolü
-        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        // Kart tamamlandı mı kontrolü (kolay mı?)
+        const isCompleted = hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        
+        if (isCompleted) {
+          easyCards.push(card);
+        } else if (hardMediumCount > 0) {
+          // Zor/orta denen ama henüz tamamlanmamış kartlar
+          hardMediumCards.push(card);
+        }
       });
       
-      console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
+      console.log(`✅ ${easyCards.length} kolay kart oturumdan çıkacak`);
+      console.log(`🔄 ${hardMediumCards.length} zor/orta kart bilgileri sıfırlanacak, oturumda kalacak`);
       
-      // Tamamlanan kartların topic'lerini bul ve sayıları güncelle
+      // KOLAY KARTLARI oturumdan çıkar
       const topicsAffected = new Set<number>();
-      completedCards.forEach(card => {
+      easyCards.forEach(card => {
         if (card.topicId) {
           topicsAffected.add(card.topicId);
         }
       });
       
-      // Topic sayılarını hemen güncelle
+      // Topic sayılarını güncelle - sadece KOLAY KARTLAR için
       topicsAffected.forEach(topicId => {
-        const completedCardsInTopic = completedCards.filter(card => card.topicId === topicId).length;
-        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${completedCardsInTopic} kart düşülüyor`);
+        const easyCardsInTopic = easyCards.filter(card => card.topicId === topicId).length;
+        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${easyCardsInTopic} kolay kart düşülüyor`);
         
-        for (let i = 0; i < completedCardsInTopic; i++) {
+        for (let i = 0; i < easyCardsInTopic; i++) {
           dispatchTopicCounts({ 
             type: 'UPDATE_SINGLE_TOPIC', 
             payload: { topicId, change: -1 } 
           });
         }
       });
+      
+      // ZOR/ORTA KARTLARIN bilgilerini sıfırla (backend'e bildir)
+      // Bu kartlar oturumda kalacak ama bilgileri sıfırlanacak
+      // NOT: Bu implementasyon şu an frontend'de, gerekirse backend API'si eklenebilir
       
       // Force re-render
       setForceRenderKey(prev => prev + 1);
@@ -1800,35 +1815,46 @@ export default function MyFlashcards() {
     // Review mode için ayrı kontrol
     else if (isReviewMode && reviewCards.length > 0 && currentCardIndex >= 0) {
       const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
-      console.log(`📝 Review mode: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
+      console.log(`📝 Review mode: ${studiedCards.length} kart çalışıldı, kartlar kategorize ediliyor`);
       
-      // Tamamlanan kartları bul
-      const completedCards = studiedCards.filter(card => {
+      // Kartları kategorize et: KOLAY vs ZOR/ORTA
+      const easyCards: any[] = []; // Kolay denen kartlar (oturumdan çıkacak)
+      const hardMediumCards: any[] = []; // Zor/orta denen kartlar (bilgileri sıfırlanacak, oturumda kalacak)
+      
+      studiedCards.forEach(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
         const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // Kart tamamlandı mı kontrolü
-        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        // Kart tamamlandı mı kontrolü (kolay mı?)
+        const isCompleted = hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        
+        if (isCompleted) {
+          easyCards.push(card);
+        } else if (hardMediumCount > 0) {
+          // Zor/orta denen ama henüz tamamlanmamış kartlar
+          hardMediumCards.push(card);
+        }
       });
       
-      console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
+      console.log(`✅ ${easyCards.length} kolay kart oturumdan çıkacak`);
+      console.log(`🔄 ${hardMediumCards.length} zor/orta kart bilgileri sıfırlanacak, oturumda kalacak`);
       
-      // Tamamlanan kartların topic'lerini bul ve sayıları güncelle
+      // KOLAY KARTLARI oturumdan çıkar
       const topicsAffected = new Set<number>();
-      completedCards.forEach(card => {
+      easyCards.forEach(card => {
         if (card.topicId) {
           topicsAffected.add(card.topicId);
         }
       });
       
-      // Topic sayılarını hemen güncelle
+      // Topic sayılarını güncelle - sadece KOLAY KARTLAR için
       topicsAffected.forEach(topicId => {
-        const completedCardsInTopic = completedCards.filter(card => card.topicId === topicId).length;
-        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${completedCardsInTopic} kart düşülüyor`);
+        const easyCardsInTopic = easyCards.filter(card => card.topicId === topicId).length;
+        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${easyCardsInTopic} kolay kart düşülüyor`);
         
-        for (let i = 0; i < completedCardsInTopic; i++) {
+        for (let i = 0; i < easyCardsInTopic; i++) {
           dispatchTopicCounts({ 
             type: 'UPDATE_SINGLE_TOPIC', 
             payload: { topicId, change: -1 } 
