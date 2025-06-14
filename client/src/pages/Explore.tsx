@@ -292,14 +292,16 @@ export default function Explore() {
 
   return (
     <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-        <h1 className="text-2xl font-heading font-bold text-gray-900">Keşfet</h1>
-        <div className="relative w-full sm:w-auto">
+      {/* Header with Logo and Search */}
+      <div className="flex justify-between items-center mb-6">
+        <div className="flex-shrink-0">
+          <span className="text-3xl exaimen-logo text-gradient">exaimen</span>
+        </div>
+        <div className="relative">
           <Input
             type="text"
             placeholder="Paylaşımlarda ara..."
-            className="w-full sm:w-64 pl-10"
+            className="w-48 pl-10 text-sm"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
