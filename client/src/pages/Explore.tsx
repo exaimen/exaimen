@@ -89,13 +89,13 @@ export default function Explore() {
     );
   };
 
-  // Render feed with pattern: 3-carousel → 4-grid → 4-grid → 4-grid → 3-carousel → ...
+  // Render feed with pattern: 3-carousel → 2-grid → 2-grid → 2-grid → 3-carousel → ...
   const renderFeed = () => {
     const feed = [];
-    const postsPerSection = 12; // 3 sections of 4 posts each
+    const postsPerSection = 6; // 3 sections of 2 posts each
     
     for (let i = 0; i < filteredPosts.length; i += postsPerSection) {
-      // Add carousel every 12 posts (after every 3 sections of 4-grid)
+      // Add carousel every 6 posts (after every 3 sections of 2-grid)
       if (i > 0) {
         feed.push(
           <div key={`carousel-${i}`} className="w-full mb-8">
@@ -104,14 +104,14 @@ export default function Explore() {
         );
       }
       
-      // Add 3 sections of 4-grid posts
+      // Add 3 sections of 2-grid posts
       for (let section = 0; section < 3; section++) {
-        const sectionStart = i + (section * 4);
-        const sectionPosts = filteredPosts.slice(sectionStart, sectionStart + 4);
+        const sectionStart = i + (section * 2);
+        const sectionPosts = filteredPosts.slice(sectionStart, sectionStart + 2);
         
         if (sectionPosts.length > 0) {
           feed.push(
-            <div key={`grid-${sectionStart}`} className="grid grid-cols-4 gap-4 mb-6">
+            <div key={`grid-${sectionStart}`} className="grid grid-cols-2 gap-4 mb-6">
               {sectionPosts.map((post, index) => (
                 <div key={`post-${sectionStart + index}`} className="w-full">
                   <SimplePostCard post={post} />
