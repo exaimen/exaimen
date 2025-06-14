@@ -1810,9 +1810,16 @@ export default function MyFlashcards() {
         }
       });
       
-      // ZOR/ORTA KARTLARIN bilgilerini sıfırla (backend'e bildir)
-      // Bu kartlar oturumda kalacak ama bilgileri sıfırlanacak
-      // NOT: Bu implementasyon şu an frontend'de, gerekirse backend API'si eklenebilir
+      // ZOR/ORTA KARTLARIN session state'lerini sıfırla
+      // Bu kartlar oturumda kalacak ama local state'leri sıfırlanacak
+      hardMediumCards.forEach(card => {
+        setCardStates(prev => ({
+          ...prev,
+          [card.id]: { hardCount: 0, mediumCount: 0, easyCount: 0, maxRepeats: 3, currentRepeats: 0 }
+        }));
+      });
+      
+      console.log(`🔄 ${hardMediumCards.length} zor/orta kartın session state'i sıfırlandı`);
       
       // Force re-render
       setForceRenderKey(prev => prev + 1);
@@ -1873,6 +1880,17 @@ export default function MyFlashcards() {
           });
         }
       });
+      
+      // ZOR/ORTA KARTLARIN session state'lerini sıfırla
+      // Bu kartlar oturumda kalacak ama local state'leri sıfırlanacak
+      hardMediumCards.forEach(card => {
+        setCardStates(prev => ({
+          ...prev,
+          [card.id]: { hardCount: 0, mediumCount: 0, easyCount: 0, maxRepeats: 3, currentRepeats: 0 }
+        }));
+      });
+      
+      console.log(`🔄 ${hardMediumCards.length} zor/orta kartın session state'i sıfırlandı`);
       
       // Force re-render
       setForceRenderKey(prev => prev + 1);
