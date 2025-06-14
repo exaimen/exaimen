@@ -128,6 +128,12 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 14, 2025] CAROUSEL OPTIMIZATION COMPLETE: Perfected 3D carousel layout and spacing
+- [June 14, 2025] Full-width carousel implementation using calc() margins for perfect centering
+- [June 14, 2025] Optimized card positioning: center (scale-110), sides (scale-105, minimal rotation)
+- [June 14, 2025] Eliminated white edge spaces through strategic padding and container expansion
+- [June 14, 2025] Smooth scroll functionality for entire Explore page feed
+- [June 14, 2025] 5-second auto-rotation with 10-card carousel capacity
 - [June 14, 2025] SOCIAL MEDIA FEED TRANSFORMATION: Complete redesign of Explore page to modern social media layout
 - [June 14, 2025] Implemented 3x3 featured carousel with auto-slide (5 seconds) and touch/swipe navigation
 - [June 14, 2025] Added 4x4 grid system for regular posts (maintains 4 columns on all screen sizes)
