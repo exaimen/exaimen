@@ -1252,6 +1252,12 @@ export default function MyFlashcards() {
       const card = allFlashcards.find(c => c.id === cardId);
       if (!card) return;
       
+      // MANUEL ÇIKIŞ KONTROLÜ - Manuel çıkış sırasında bu güncellemeyi çalıştırma
+      if (isManualExit) {
+        console.log("🚪 Manuel çıkış sırasında updateActiveCountsImmediately atlanıyor");
+        return;
+      }
+      
       // Set flag to prevent WebSocket override
       setIsImmediateUpdateActive(true);
       
