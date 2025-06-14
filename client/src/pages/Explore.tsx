@@ -18,6 +18,7 @@ export default function Explore() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
   const [animationTrigger, setAnimationTrigger] = useState(0);
+  const [previousCarouselIndex, setPreviousCarouselIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   const autoSlideInterval = useRef<NodeJS.Timeout | null>(null);
 
@@ -59,9 +60,10 @@ export default function Explore() {
     const cardCount = Math.min(featuredPosts.length, 3);
 
     autoSlideInterval.current = setInterval(() => {
-      setCurrentCarouselIndex(prev => 
-        prev === cardCount - 1 ? 0 : prev + 1
-      );
+      setCurrentCarouselIndex(prev => {
+        setPreviousCarouselIndex(prev);
+        return prev === cardCount - 1 ? 0 : prev + 1;
+      });
       setAnimationTrigger(prev => prev + 1);
     }, 5000);
 
@@ -74,23 +76,26 @@ export default function Explore() {
 
   // Manual carousel navigation
   const goToSlide = (index: number) => {
+    setPreviousCarouselIndex(currentCarouselIndex);
     setCurrentCarouselIndex(index);
     setAnimationTrigger(prev => prev + 1);
   };
 
   const nextSlide = () => {
     const cardCount = Math.min(featuredPosts.length, 3);
-    setCurrentCarouselIndex(prev => 
-      prev === cardCount - 1 ? 0 : prev + 1
-    );
+    setCurrentCarouselIndex(prev => {
+      setPreviousCarouselIndex(prev);
+      return prev === cardCount - 1 ? 0 : prev + 1;
+    });
     setAnimationTrigger(prev => prev + 1);
   };
 
   const prevSlide = () => {
     const cardCount = Math.min(featuredPosts.length, 3);
-    setCurrentCarouselIndex(prev => 
-      prev === 0 ? cardCount - 1 : prev - 1
-    );
+    setCurrentCarouselIndex(prev => {
+      setPreviousCarouselIndex(prev);
+      return prev === 0 ? cardCount - 1 : prev - 1;
+    });
     setAnimationTrigger(prev => prev + 1);
   };
 
@@ -245,10 +250,20 @@ export default function Explore() {
               rotateY = "rotateY(25deg)";
             }
 
+            const previousPosition = (index - previousCarouselIndex + displayPosts.length) % displayPosts.length;
+            
+            // Determine animation class
+            let animationClass = '';
+            if (position === 0 && previousPosition === 1) {
+              animationClass = 'animate-slideFromRight'; // Coming from right to center
+            } else if (position === 2 && previousPosition === 0) {
+              animationClass = 'animate-slideToLeft'; // Going from center to left
+            }
+
             return (
               <div
                 key={`featured-3d-${post.id}-${index}-${currentCarouselIndex}-${animationTrigger}`}
-                className={`absolute transform ${cardClass} ${translateX} ${scale} ${position === 0 ? 'animate-slideFromRight' : ''}`}
+                className={`absolute transform ${cardClass} ${translateX} ${scale} ${animationClass}`}
                 style={{
                   transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
                              translateY(${position === 0 ? '0' : '10px'})
