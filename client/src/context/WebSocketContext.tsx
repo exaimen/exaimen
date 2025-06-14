@@ -127,26 +127,40 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       }
       else if (message.type === 'topic_created') {
-        console.log('Yeni konu oluşturuldu, UI güncelleniyor!', message.payload);
+        console.log('Yeni konu oluşturuldu, anında UI güncelleniyor!', message.payload);
         
-        // Sayfa yenilemeyi yumuşak geçişle yap
-        document.body.style.transition = 'opacity 0.15s ease';
-        document.body.style.opacity = '0.85';
+        // Cache'i direkt güncelle - yeni topic'i ekle
+        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
+          if (Array.isArray(oldData)) {
+            // Topic zaten varsa ekleme
+            if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
+            // Yeni topic'i başa ekle
+            const newTopic = { 
+              ...message.payload, 
+              todayCardCount: 0, 
+              totalCardCount: 0 
+            };
+            return [newTopic, ...oldData];
+          }
+          return [{ ...message.payload, todayCardCount: 0, totalCardCount: 0 }];
+        });
         
-        setTimeout(() => {
-          window.location.reload();
-        }, 80);
+        // Tüm topics query'lerini de güncelle
+        queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
         
       } else if (message.type === 'topic_deleted') {
-        console.log('Konu silindi, UI güncelleniyor!', message.payload);
+        console.log('Konu silindi, anında UI güncelleniyor!', message.payload);
         
-        // Sayfa yenilemeyi yumuşak geçişle yap
-        document.body.style.transition = 'opacity 0.15s ease';
-        document.body.style.opacity = '0.85';
+        // Cache'den silinen topic'i kaldır
+        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
+          if (Array.isArray(oldData)) {
+            return oldData.filter((topic: any) => topic.id !== message.payload.id);
+          }
+          return oldData;
+        });
         
-        setTimeout(() => {
-          window.location.reload();
-        }, 80);
+        // Tüm topics query'lerini de güncelle
+        queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
       } else if (message.type === 'flashcard_created') {
         // New flashcard created - force complete cache refresh
         console.log('🆕 Yeni flashcard oluşturuldu, tüm cache temizleniyor', message.payload);
