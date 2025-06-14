@@ -129,23 +129,33 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, UI yenileniyor!', message.payload);
         
-        // Yeni topic'i direkt cache'e ekle (anında görünme için)
-        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
-          if (Array.isArray(oldData)) {
-            // Topic zaten varsa ekleme
-            if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
-            // Yeni topic'i başa ekle
-            const newTopic = { 
-              ...message.payload, 
-              todayCardCount: 0, 
-              totalCardCount: 0 
-            };
-            return [newTopic, ...oldData];
+        // Daha agresif cache güncelleme - tüm topic cache'lerini güncelle
+        const userIdFromPayload = message.payload.userId || 16;
+        
+        // Mevcut tüm topic cache'lerini bul ve güncelle
+        queryClient.getQueryCache().findAll().forEach((query) => {
+          if (query.queryKey[0] === '/api/topics-with-counts') {
+            const queryUserId = query.queryKey[1];
+            if (queryUserId === userIdFromPayload) {
+              queryClient.setQueryData(query.queryKey, (oldData: any) => {
+                if (Array.isArray(oldData)) {
+                  // Topic zaten varsa ekleme
+                  if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
+                  // Yeni topic'i başa ekle
+                  const newTopic = { 
+                    ...message.payload, 
+                    todayCardCount: 0, 
+                    totalCardCount: 0 
+                  };
+                  return [newTopic, ...oldData];
+                }
+                return oldData;
+              });
+            }
           }
-          return oldData;
         });
         
-        // Cache'i de invalidate et ama reload yapma
+        // Cache'i de invalidate et
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         
       } else if (message.type === 'topic_deleted') {

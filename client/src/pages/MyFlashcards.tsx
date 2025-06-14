@@ -624,15 +624,30 @@ export default function MyFlashcards() {
       return await response.json();
     },
     onSuccess: () => {
+      // Çoklu cache invalidation ve immediate refetch
       queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", currentUser?.id || 0] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+      
+      // Force immediate refetch
       refetchTopicsWithCounts();
+      
+      // Force component re-render
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
       setIsTopicFormOpen(false);
       setNewTopicName("");
+      
       toast({
         title: "Başarılı!",
         description: "Yeni konu oluşturuldu.",
       });
+      
+      // Delayed refetch for safety
+      setTimeout(() => {
+        refetchTopicsWithCounts();
+        setForceRenderKey(prev => prev + 1);
+      }, 100);
     }
   });
   
@@ -646,16 +661,31 @@ export default function MyFlashcards() {
       return await response.json();
     },
     onSuccess: () => {
+      // Çoklu cache invalidation ve immediate refetch
       queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", currentUser?.id || 0] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      
+      // Force immediate refetch
       refetchTopicsWithCounts();
+      
+      // Force component re-render
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
       setIsDeleteTopicDialogOpen(false);
       setTopicToDelete(null);
+      
       toast({
         title: "Başarılı!",
         description: "Konu silindi.",
       });
+      
+      // Delayed refetch for safety
+      setTimeout(() => {
+        refetchTopicsWithCounts();
+        setForceRenderKey(prev => prev + 1);
+      }, 100);
     }
   });
   
