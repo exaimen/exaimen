@@ -127,20 +127,26 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       }
       else if (message.type === 'topic_created') {
-        console.log('Yeni konu oluşturuldu, sayfa yenileniyor!', message.payload);
+        console.log('Yeni konu oluşturuldu, UI güncelleniyor!', message.payload);
         
-        // Sayfa yenilemeyi zorla - en garantili çözüm
+        // Sayfa yenilemeyi yumuşak geçişle yap
+        document.body.style.transition = 'opacity 0.15s ease';
+        document.body.style.opacity = '0.85';
+        
         setTimeout(() => {
           window.location.reload();
-        }, 200);
+        }, 80);
         
       } else if (message.type === 'topic_deleted') {
-        console.log('Konu silindi, sayfa yenileniyor!', message.payload);
+        console.log('Konu silindi, UI güncelleniyor!', message.payload);
         
-        // Sayfa yenilemeyi zorla - en garantili çözüm
+        // Sayfa yenilemeyi yumuşak geçişle yap
+        document.body.style.transition = 'opacity 0.15s ease';
+        document.body.style.opacity = '0.85';
+        
         setTimeout(() => {
           window.location.reload();
-        }, 200);
+        }, 80);
       } else if (message.type === 'flashcard_created') {
         // New flashcard created - force complete cache refresh
         console.log('🆕 Yeni flashcard oluşturuldu, tüm cache temizleniyor', message.payload);
