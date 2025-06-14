@@ -57,14 +57,10 @@ export default function Explore() {
     if (featuredPosts.length === 0) return;
 
     // For 3D carousel, we cycle through individual cards
-    const cardCount = Math.min(featuredPosts.length, 3);
+    const cardCount = Math.min(featuredPosts.length, 10);
 
     autoSlideInterval.current = setInterval(() => {
-      setCurrentCarouselIndex(prev => {
-        setPreviousCarouselIndex(prev);
-        return prev === cardCount - 1 ? 0 : prev + 1;
-      });
-      setAnimationTrigger(prev => prev + 1);
+      nextSlide(); // Use nextSlide function for consistent direction
     }, 5000);
 
     return () => {
