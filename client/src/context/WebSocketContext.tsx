@@ -58,6 +58,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
             }
           });
         }
+        
+        // TOPIC COUNTS UPDATE - Yeni kart eklendiğinde konu sayısını artır
+        const event = new CustomEvent('flashcardCreated', {
+          detail: { 
+            topicId: message.payload.topicId, 
+            cardId: message.payload.id,
+            isNewCard: true
+          }
+        });
+        window.dispatchEvent(event);
+        
         // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
       } else if (message.type === 'flashcards' && message.action === 'create') {

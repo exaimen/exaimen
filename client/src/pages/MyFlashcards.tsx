@@ -598,14 +598,37 @@ export default function MyFlashcards() {
       }, 50);
     };
 
+    // Listen for flashcard creation events from WebSocket
+    const handleFlashcardCreated = (event: CustomEvent) => {
+      console.log('🆕 FLASHCARD CREATED EVENT RECEIVED:', event.detail);
+      
+      const { topicId, cardId, isNewCard } = event.detail;
+      
+      if (isNewCard && topicId) {
+        console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
+        
+        // Update local topic counts immediately
+        dispatchTopicCounts({ 
+          type: 'UPDATE_SINGLE_TOPIC', 
+          payload: { topicId, change: 1 } 
+        });
+        
+        // Force UI re-render
+        setUiUpdateKey(prev => prev + 1);
+        setForceRenderKey(prev => prev + 1);
+      }
+    };
+
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
     window.addEventListener('topicCreated', handleTopicCreated as EventListener);
     window.addEventListener('topicDeleted', handleTopicDeleted as EventListener);
+    window.addEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
     
     return () => {
       window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
       window.removeEventListener('topicCreated', handleTopicCreated as EventListener);
       window.removeEventListener('topicDeleted', handleTopicDeleted as EventListener);
+      window.removeEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
     };
   }, [refetchTopicsWithCounts]);
   
