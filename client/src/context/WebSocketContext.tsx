@@ -126,7 +126,19 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Kullanıcının kendisine ait bilgilerse /api/user endpoint'ini de yenile
         queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       }
-      else if (message.type === 'topic_deleted') {
+      else if (message.type === 'topic_created') {
+        console.log('Yeni konu oluşturuldu, UI yenileniyor!', message.payload);
+        
+        // Tüm topic cache'ini invalidate et
+        queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        
+        // Force refresh
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+        }, 100);
+        
+      } else if (message.type === 'topic_deleted') {
         console.log('Konu silindi, hemen yenile!', message.payload);
         
         // Topic silindi - UI'da hemen kaldıralım ve verilerimizi HEMEN yenileyelim
@@ -141,8 +153,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           }
           return oldData;
         });
-
-        // Topics will be updated via WebSocket real-time updates
+        
+        // Tüm topic cache'ini invalidate et
+        queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        
+        // Force refresh
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+        }, 100);
       } else if (message.type === 'flashcard_created') {
         // New flashcard created - force complete cache refresh
         console.log('🆕 Yeni flashcard oluşturuldu, tüm cache temizleniyor', message.payload);

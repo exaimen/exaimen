@@ -548,6 +548,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create the topic
       const topic = await storage.createTopic(topicData);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'topic_created', 
+        payload: topic 
+      });
+      
       res.status(201).json(topic);
     } catch (error) {
       if (error instanceof z.ZodError) {
