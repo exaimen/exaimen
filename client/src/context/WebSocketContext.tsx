@@ -129,20 +129,24 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, anında UI güncelleniyor!', message.payload);
         
-        // Cache'i direkt güncelle - yeni topic'i ekle
-        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
-          if (Array.isArray(oldData)) {
-            // Topic zaten varsa ekleme
-            if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
-            // Yeni topic'i başa ekle
-            const newTopic = { 
-              ...message.payload, 
-              todayCardCount: 0, 
-              totalCardCount: 0 
-            };
-            return [newTopic, ...oldData];
+        // Tüm topic cache'lerini güncelle - userId bağımsız
+        queryClient.getQueryCache().findAll().forEach((query) => {
+          if (query.queryKey[0] === '/api/topics-with-counts') {
+            queryClient.setQueryData(query.queryKey, (oldData: any) => {
+              if (Array.isArray(oldData)) {
+                // Topic zaten varsa ekleme
+                if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
+                // Yeni topic'i başa ekle
+                const newTopic = { 
+                  ...message.payload, 
+                  todayCardCount: 0, 
+                  totalCardCount: 0 
+                };
+                return [newTopic, ...oldData];
+              }
+              return [{ ...message.payload, todayCardCount: 0, totalCardCount: 0 }];
+            });
           }
-          return [{ ...message.payload, todayCardCount: 0, totalCardCount: 0 }];
         });
         
         // Custom event gönder ki component kendini yenilesin
@@ -156,12 +160,16 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       } else if (message.type === 'topic_deleted') {
         console.log('Konu silindi, anında UI güncelleniyor!', message.payload);
         
-        // Cache'den silinen topic'i kaldır
-        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
-          if (Array.isArray(oldData)) {
-            return oldData.filter((topic: any) => topic.id !== message.payload.id);
+        // Tüm topic cache'lerini güncelle - userId bağımsız
+        queryClient.getQueryCache().findAll().forEach((query) => {
+          if (query.queryKey[0] === '/api/topics-with-counts') {
+            queryClient.setQueryData(query.queryKey, (oldData: any) => {
+              if (Array.isArray(oldData)) {
+                return oldData.filter((topic: any) => topic.id !== message.payload.id);
+              }
+              return oldData;
+            });
           }
-          return oldData;
         });
         
         // Custom event gönder ki component kendini yenilesin
