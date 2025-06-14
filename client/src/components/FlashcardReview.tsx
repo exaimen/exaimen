@@ -43,7 +43,6 @@ export default function FlashcardReview({
   const [isFlipped, setIsFlipped] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
-  const [showAnswerProgress, setShowAnswerProgress] = useState(0);
   const [buttonCooldown, setButtonCooldown] = useState(true);
   const [cooldownProgress, setCooldownProgress] = useState(0);
   
@@ -53,7 +52,6 @@ export default function FlashcardReview({
     setIsReviewing(false);
     setShowAnswerDisabled(false);
     setCountdown(0);
-    setShowAnswerProgress(0);
     setButtonCooldown(true);
     setCooldownProgress(0);
     
@@ -358,22 +356,18 @@ export default function FlashcardReview({
                   if (!showAnswerDisabled && !buttonCooldown) {
                     setIsFlipped(true);
                     setShowAnswerDisabled(true);
-                    setCountdown(2);
-                    setShowAnswerProgress(0);
+                    setCountdown(1.5);
                     
-                    // Countdown timer with proper interval for smooth animation (2 seconds)
-                    let timeLeft = 2;
+                    // Countdown timer with proper interval for smooth animation
+                    let timeLeft = 1.5;
                     const interval = setInterval(() => {
                       timeLeft -= 0.1;
                       setCountdown(Math.max(0, timeLeft));
-                      const progress = ((2 - timeLeft) / 2) * 100;
-                      setShowAnswerProgress(progress);
                       
                       if (timeLeft <= 0) {
                         clearInterval(interval);
                         setShowAnswerDisabled(false);
                         setCountdown(0);
-                        setShowAnswerProgress(100);
                       }
                     }, 100);
                   }
@@ -395,7 +389,7 @@ export default function FlashcardReview({
                   <div 
                     className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500"
                     style={{
-                      width: `${showAnswerProgress}%`,
+                      width: showAnswerDisabled ? `${((1.5 - countdown) / 1.5) * 100}%` : '0%',
                       transition: 'width 0.1s ease-linear'
                     }}
                   />
