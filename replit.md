@@ -128,6 +128,9 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 14, 2025] Fixed topic create/delete real-time visibility - topics now appear and disappear immediately without page refresh
+- [June 14, 2025] Resolved UI glitch when clicking "Yeni Konu" button by removing problematic forceRenderKey
+- [June 14, 2025] Enhanced WebSocket event handling for topic_created and topic_deleted events with proper cache invalidation
 - [June 14, 2025] Optimized "Bu Konudan Çalış" button startup speed - now starts immediately with cached cards while background fetch runs
 - [June 14, 2025] Adjusted difficulty button cooldown from 1.5 seconds to 2.5 seconds for better study flow balance
 - [June 14, 2025] Fixed spaced repetition algorithm session completion logic - now properly checks if cards have sufficient easy ratings before ending sessions
