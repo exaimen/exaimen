@@ -639,17 +639,22 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0 ? result[0] : undefined;
   }
 
-  // Frontend algoritmasını backend'e taşı
+  // YENİ ALGORİTMA - ZOR kartlar daha hızlı tekrar
   private calculateInactiveDaysFromCounts(hardCount: number, mediumCount: number, easyCount: number): number {
     let inactiveDays = 0;
 
-    if (hardCount >= 3) {
-      // 3+ zor seçildiyse → 1 gün pasif
+    // ÖNCELİK: SADECE ZOR VEYA ZOR+KOLAY kombinasyonları → 1 gün
+    if (hardCount > 0 && mediumCount === 0) {
+      // Sadece ZOR veya ZOR+KOLAY kombinasyonları → 1 gün pasif
       inactiveDays = 1;
     }
     else if (easyCount > 0 && mediumCount === 0 && hardCount === 0) {
       // Sadece kolay seçildiyse → 4 gün pasif
       inactiveDays = 4;
+    }
+    else if (hardCount >= 3) {
+      // 3+ zor (ORTA da varsa) → 2 gün pasif
+      inactiveDays = 2;
     }
     else if (
       (mediumCount >= 2 && hardCount >= 1) ||
