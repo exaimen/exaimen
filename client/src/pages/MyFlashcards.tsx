@@ -701,38 +701,21 @@ export default function MyFlashcards() {
 
   // Start study for a specific topic
   const handleStartStudyForTopic = async (topic: Topic) => {
-    // Fresh data fetch için önce cache'i temizle
-    queryClient.removeQueries({ queryKey: ['/api/flashcards'] });
-    
-    let topicCards: any[] = [];
-    
-    try {
-      // Hem bu konu hem de alt konuların kartlarını fetch et
-      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
-      const freshCards = await response.json();
+    // Önce mevcut cache'deki kartları hızlıca kullan
+    let topicCards = allFlashcards.filter(card => {
+      // Direct cards
+      if (card.topicId === topic.id && isCardActive(card)) return true;
       
-      // Aktif kartları filtrele
-      topicCards = freshCards.filter((card: any) => isCardActive(card));
+      // Cards from subtopics
+      const isInSubtopic = (topicId: number): boolean => {
+        const childTopics = topics.filter(t => t.parentId === topicId);
+        return childTopics.some(child => 
+          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
+        );
+      };
       
-      console.log(`🔄 ${topic.name} konusu ve alt konuları için ${topicCards.length} güncel aktif kart bulundu`);
-    } catch (error) {
-      console.error("Fresh data fetch hatası:", error);
-      // Fallback olarak mevcut cache'deki kartları kullan
-      topicCards = allFlashcards.filter(card => {
-        // Direct cards
-        if (card.topicId === topic.id && isCardActive(card)) return true;
-        
-        // Cards from subtopics
-        const isInSubtopic = (topicId: number): boolean => {
-          const childTopics = topics.filter(t => t.parentId === topicId);
-          return childTopics.some(child => 
-            (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
-          );
-        };
-        
-        return isInSubtopic(topic.id);
-      });
-    }
+      return isInSubtopic(topic.id);
+    });
 
     if (topicCards.length === 0) {
       toast({
@@ -748,11 +731,29 @@ export default function MyFlashcards() {
     setTimedRepeatCards({});
     setSessionMode(true);
     
-    // Start review with all cards from this topic
+    // Start review with cached cards immediately for speed
     setReviewCards(topicCards);
     setCurrentCardIndex(0);
     setShowAnswer(false);
     setIsReviewMode(true);
+    
+    // Background fresh data fetch - sadece gerekirse güncelle
+    try {
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+      const freshCards = await response.json();
+      
+      // Aktif kartları filtrele
+      const freshTopicCards = freshCards.filter((card: any) => isCardActive(card));
+      
+      // Sadece kart sayısı değiştiyse güncelle
+      if (freshTopicCards.length !== topicCards.length) {
+        console.log(`🔄 ${topic.name} konusu için kart listesi güncellendi: ${topicCards.length} → ${freshTopicCards.length}`);
+        setReviewCards(freshTopicCards);
+      }
+    } catch (error) {
+      console.error("Background fresh data fetch hatası:", error);
+      // Cache'deki kartlarla devam et - hata yok
+    }
   };
 
   // Handle random study from topic (with card count selection)

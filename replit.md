@@ -127,9 +127,17 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Node.js 20 runtime environment
 - Port 5000 mapped to external port 80
 
+## Recent Changes
+- [June 14, 2025] Optimized "Bu Konudan Çalış" button startup speed - now starts immediately with cached cards while background fetch runs
+- [June 14, 2025] Adjusted difficulty button cooldown from 1.5 seconds to 2.5 seconds for better study flow balance
+- [June 14, 2025] Fixed spaced repetition algorithm session completion logic - now properly checks if cards have sufficient easy ratings before ending sessions
+- [June 14, 2025] Enhanced fresh data fetch system for study sessions - ensures newly created cards appear immediately without manual refresh
+- [June 12, 2025] Implemented automatic refresh system triggered by flashcard form closure instead of after each card creation
+- [June 12, 2025] Fixed topic auto-selection bug where "Pi" topic incorrectly selected "Pifagor" due to string matching issues
+
 ## Changelog
 
-- June 14, 2025. Initial setup
+- June 14, 2025. Initial setup and major performance optimizations
 
 ## User Preferences
 
