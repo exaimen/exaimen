@@ -129,24 +129,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, UI yenileniyor!', message.payload);
         
-        // Yeni topic'i direkt cache'e ekle
-        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
-          if (Array.isArray(oldData)) {
-            // Topic zaten varsa ekleme
-            if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
-            // Yeni topic'i başa ekle
-            return [{ ...message.payload, todayCardCount: 0, totalCardCount: 0 }, ...oldData];
-          }
-          return oldData;
+        // Agresif cache invalidation - tüm queries temizle
+        queryClient.clear();
+        
+        // Manuel trigger ile component'ı zorla render et
+        const event = new CustomEvent('topicCreated', { 
+          detail: { topicId: message.payload.id, payload: message.payload }
         });
-        
-        // Cache'i de invalidate et
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts', message.payload.userId || 16] });
-        
-        // Force refresh
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts', message.payload.userId || 16] });
-        }, 100);
+        window.dispatchEvent(event);
         
       } else if (message.type === 'topic_deleted') {
         console.log('Konu silindi, hemen yenile!', message.payload);

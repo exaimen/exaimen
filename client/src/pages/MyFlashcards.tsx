@@ -479,9 +479,20 @@ export default function MyFlashcards() {
       setForceRenderKey(prev => prev + 1);
     };
 
+    // Listen for topic creation events from WebSocket
+    const handleTopicCreated = (event: CustomEvent) => {
+      console.log('🆕 TOPIC CREATED EVENT RECEIVED:', event.detail);
+      // Force refetch all topics
+      refetchTopicsWithCounts();
+      setForceRenderKey(prev => prev + 1);
+    };
+
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
+    window.addEventListener('topicCreated', handleTopicCreated as EventListener);
     
     return () => {
+      window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
+      window.removeEventListener('topicCreated', handleTopicCreated as EventListener);
       window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
     };
   }, []);
