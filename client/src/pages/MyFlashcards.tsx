@@ -2190,7 +2190,7 @@ export default function MyFlashcards() {
             </div>
           ) : (
             // Alt konular - hiyerarşik görünüm - LOCAL STATE VERSION for instant updates
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8" key={`topics-grid-${uiUpdateKey}`}>
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8" key={`topics-grid-${uiUpdateKey}`} data-topics-grid="notes-sub">
               {localTopicsList
                 .filter(topic => topic.userId === currentUser?.id && topic.parentId === currentParentId)
                 .map((topic) => (
