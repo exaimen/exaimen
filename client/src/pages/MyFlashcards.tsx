@@ -520,7 +520,8 @@ export default function MyFlashcards() {
       }, 10);
       
       // CACHE MANIPULATION - direct queryClient update
-      queryClient.setQueryData(['/api/topics-with-counts'], (oldData: any) => {
+      const cacheKey = `/api/topics-with-counts?userId=${currentUser?.id}`;
+      queryClient.setQueryData([cacheKey], (oldData: any) => {
         if (!oldData) return [newTopic];
         return [newTopic, ...oldData];
       });
@@ -558,7 +559,8 @@ export default function MyFlashcards() {
       }, 10);
       
       // CACHE MANIPULATION - direct queryClient update
-      queryClient.setQueryData(['/api/topics-with-counts'], (oldData: any) => {
+      const cacheKey = `/api/topics-with-counts?userId=${currentUser?.id}`;
+      queryClient.setQueryData([cacheKey], (oldData: any) => {
         if (!oldData) return [];
         return oldData.filter((topic: any) => topic.id !== event.detail.id);
       });
