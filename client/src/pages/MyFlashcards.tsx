@@ -1916,7 +1916,7 @@ export default function MyFlashcards() {
       // MANUEL ÇIKIŞ: Kolay kartları reviewCards listesinden çıkar
       const remainingCards = reviewCards.filter(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
-        return cardState.easyCount === 0; // Sadece kolay olmayan kartları tut
+        return cardState.easyCount > 0 ? false : true; // Kolay denmiş kartları çıkar, diğerlerini tut
       });
       
       setReviewCards(remainingCards);
