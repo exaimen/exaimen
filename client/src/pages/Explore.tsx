@@ -143,8 +143,8 @@ export default function Explore() {
     const userInitial = userDisplayName[0]?.toUpperCase() || 'U';
     
     return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow min-h-[180px] flex flex-col">
-        <div className="p-5 flex-1 flex flex-col">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow min-h-[160px] flex flex-col">
+        <div className="p-4 flex-1 flex flex-col">
           <div className="flex items-center space-x-2 mb-3">
             <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
               <span className="text-white text-sm font-semibold">
@@ -307,7 +307,9 @@ export default function Explore() {
                           <div className="text-3xl font-bold mb-2">
                             {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
                           </div>
-                          <div className="text-sm opacity-90">Öne Çıkan</div>
+                          {position === 0 && (
+                            <div className="text-sm opacity-90">Öne Çıkan</div>
+                          )}
                         </div>
                       </div>
                     )}
