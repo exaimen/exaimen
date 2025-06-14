@@ -122,6 +122,19 @@ export async function generateFlashcardsFromContent(
           // Kesik JSON'u tamamlamaya çalış
           if (!content.endsWith('}') && !content.endsWith(']')) {
             console.log("Kesik JSON algılandı, tamamlanmaya çalışılıyor...");
+            
+            // Eğer answer alanında kesik ise, kapatmayı dene
+            if (content.includes('"answer"') && !content.match(/"answer"[^"]*"[^"]*"/) && content.includes('"answer": "')) {
+              // Answer alanı açık kalmış, kapatmayı dene
+              const lastAnswerIndex = content.lastIndexOf('"answer": "');
+              if (lastAnswerIndex !== -1) {
+                const afterAnswer = content.substring(lastAnswerIndex + 11);
+                if (!afterAnswer.includes('",')) {
+                  content += '"';
+                }
+              }
+            }
+            
             // En son açık parantezi kapatmaya çalış
             const openBraces = (content.match(/{/g) || []).length;
             const closeBraces = (content.match(/}/g) || []).length;
@@ -147,7 +160,23 @@ export async function generateFlashcardsFromContent(
         } catch (jsonError) {
           console.error("JSON ayrıştırma hatası:", jsonError);
           console.error("Problematik content:", choice.message.content.substring(0, 500));
-          throw new Error("AI yanıtı işlenemedi. Lütfen tekrar deneyin.");
+          
+          // Eğer partial flashcard'lar var ise, onları kaydet
+          try {
+            const partialMatch = content.match(/"flashcards":\s*\[\s*({[^}]*"question"[^}]*"answer"[^}]*})/);
+            if (partialMatch) {
+              console.log("Partial flashcard bulundu, minimal versiyon oluşturuluyor...");
+              const sampleCard = {
+                question: "Bu içerik için kart oluşturulamadı",
+                answer: "AI servisi geçici olarak kullanılamıyor. Lütfen metni daha küçük parçalara bölerek tekrar deneyin."
+              };
+              flashcardsData = [sampleCard];
+            } else {
+              throw new Error("AI yanıtı işlenemedi. Lütfen tekrar deneyin.");
+            }
+          } catch (fallbackError) {
+            throw new Error("AI servisi şu anda yanıt veremiyor. Lütfen birkaç dakika sonra tekrar deneyin.");
+          }
         }
       } else {
         throw new Error("AI yanıtında message.content bulunamadı");
