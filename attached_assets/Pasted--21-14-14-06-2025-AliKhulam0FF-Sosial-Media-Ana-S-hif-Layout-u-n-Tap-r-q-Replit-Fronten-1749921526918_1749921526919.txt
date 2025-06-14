@@ -1,0 +1,59 @@
+[21:14, 14.06.2025] AliKhulam0FF: 🛠️ Sosial Media Ana Səhifə Layout’u üçün Tapşırıq (Replit/Frontend komandası üçün)
+
+1. Ümumi Layout:
+	•	Mobil yönümlü vertical (şaquli) feed.
+	•	Ekranı aşağı scroll etdikcə məzmunlar yüklənsin (infinite scroll və ya “load more”).
+
+⸻
+
+2. 3-lü Karusel (Slider) Bölməsi:
+	•	Ekranın üst hissəsində görünən 3 ədəd böyük “featured” kart olacaq (adətən “trend” və ya “tövsiyə olunanlar”).
+	•	Bu kartlar:
+	•	Daha böyük ölçüdə olacaq.
+	•	Yana sürüşdürülə biləcək (horizontal scrollable carousel).
+	•	Əlavə olaraq, hər 5 saniyədən bir avtomatik yana keçsin.
+	•	İstifadəçi istəsə əllə də sağa-sola keçə bilsin (swipe və ya düymə ilə).
+	•	Hərəkət effekti “smooth transition” olsun (0.3-0.5s arası).
+[21:14, 14.06.2025] AliKhulam0FF: <div className="carousel-container">
+  <div className="carousel-slide">...</div>
+  <div className="carousel-slide">...</div>
+  <div className="carousel-slide">...</div>
+</div>
+[21:14, 14.06.2025] AliKhulam0FF: •	CSS ilə overflow-x: scroll; scroll-snap; istifadə oluna bilər.
+	•	JavaScript və ya React ilə setInterval ilə hər 5 saniyədə scrollLeft dəyişdirilərək avtomatik keçid edilir.
+
+⸻
+
+3. 4-lü Kartlı Bölmə (Grid):
+	•	Karuseldən sonra 4 sütunlu məzmun ızgarası olacaq.
+	•	Hər kart:
+	•	Normal istifadəçi postudur (başlıq, şəkil, bəyənmə, paylaş düyməsi).
+	•	Hər 4 kart 1 sırada olacaq və sırayla aşağıya doğru davam edəcək.
+[21:14, 14.06.2025] AliKhulam0FF: <div className="grid-container">
+  {posts.map((post) => (
+    <PostCard key={post.id} data={post} />
+  ))}
+</div>
+[21:15, 14.06.2025] AliKhulam0FF: •	CSS Grid və ya Flexbox ilə grid-template-columns: repeat(4, 1fr);
+
+⸻
+
+4. Sistem: 3-lü → 4-lü → 4-lü → 4-lü → 3-lü → …
+	•	Yəni: hər 4 dənə 4-lü sıralı post gəldikdən sonra yenidən 1 ədəd 3-lü karusel qoyulacaq.
+	•	Bu döngü istifadəçi scroll etdikcə davam edəcək.
+
+Backend və ya frontend logic:
+[21:15, 14.06.2025] AliKhulam0FF: const renderFeed = () => {
+  const feed = [];
+  for (let i = 0; i < content.length; i++) {
+    if (i % 16 === 0 && i !== 0) {
+      feed.push(<Carousel key={carousel-${i}} />);
+    } else {
+      feed.push(<PostCard key={post-${i}} data={content[i]} />);
+    }
+  }
+  return feed;
+};
+[21:15, 14.06.2025] AliKhulam0FF: 5. Responsive dizayn:
+	•	Mobil cihazda: 4-lü kartlar 2 sütun ola bilər.
+	•	Web/Tablet görünüşdə 4 sütun olaraq qala bilər.
