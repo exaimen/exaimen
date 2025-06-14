@@ -50,13 +50,16 @@ export default function Explore() {
     );
   }, [regularPosts, searchQuery]);
 
-  // Auto-slide carousel every 5 seconds
+  // Auto-slide carousel every 5 seconds - works with grouped posts
   useEffect(() => {
     if (featuredPosts.length === 0) return;
 
+    // Calculate number of groups (3 posts per group)
+    const groupCount = Math.ceil(featuredPosts.length / 3);
+
     autoSlideInterval.current = setInterval(() => {
       setCurrentCarouselIndex(prev => 
-        prev === featuredPosts.length - 1 ? 0 : prev + 1
+        prev === groupCount - 1 ? 0 : prev + 1
       );
     }, 5000);
 
@@ -73,14 +76,16 @@ export default function Explore() {
   };
 
   const nextSlide = () => {
+    const groupCount = Math.ceil(featuredPosts.length / 3);
     setCurrentCarouselIndex(prev => 
-      prev === featuredPosts.length - 1 ? 0 : prev + 1
+      prev === groupCount - 1 ? 0 : prev + 1
     );
   };
 
   const prevSlide = () => {
+    const groupCount = Math.ceil(featuredPosts.length / 3);
     setCurrentCarouselIndex(prev => 
-      prev === 0 ? featuredPosts.length - 1 : prev - 1
+      prev === 0 ? groupCount - 1 : prev - 1
     );
   };
 
@@ -106,7 +111,7 @@ export default function Explore() {
         
         if (sectionPosts.length > 0) {
           feed.push(
-            <div key={`grid-${sectionStart}`} className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div key={`grid-${sectionStart}`} className="grid grid-cols-4 gap-4 mb-6">
               {sectionPosts.map((post, index) => (
                 <div key={`post-${sectionStart + index}`} className="w-full">
                   <SimplePostCard post={post} />
@@ -170,99 +175,108 @@ export default function Explore() {
     );
   };
 
-  // Featured Carousel Component
+  // Featured Carousel Component - 3x3 Grid with Auto-slide
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
     if (posts.length === 0) return null;
 
+    // Group posts into sets of 3 for 3x3 display
+    const groupedPosts = [];
+    for (let i = 0; i < posts.length; i += 3) {
+      groupedPosts.push(posts.slice(i, i + 3));
+    }
+
+    // Ensure we have at least one group with 3 posts
+    while (groupedPosts[0] && groupedPosts[0].length < 3) {
+      groupedPosts[0].push(posts[0]); // Duplicate first post to fill 3 slots
+    }
+
     return (
-      <div className="relative w-full">
+      <div 
+        className="relative w-full overflow-hidden rounded-lg"
+        onTouchStart={(e) => {
+          const touchStart = e.touches[0].clientX;
+          (e.target as any).touchStart = touchStart;
+        }}
+        onTouchEnd={(e) => {
+          const touchStart = (e.target as any).touchStart;
+          const touchEnd = e.changedTouches[0].clientX;
+          const diff = touchStart - touchEnd;
+          
+          if (Math.abs(diff) > 50) { // Minimum swipe distance
+            if (diff > 0) {
+              nextSlide(); // Swipe left = next
+            } else {
+              prevSlide(); // Swipe right = previous
+            }
+          }
+        }}
+      >
         <div 
-          ref={carouselRef}
-          className="overflow-hidden rounded-lg"
+          className="flex transition-transform duration-500 ease-in-out"
+          style={{ transform: `translateX(-${currentCarouselIndex * 100}%)` }}
         >
-          <div 
-            className="flex transition-transform duration-500 ease-in-out"
-            style={{ transform: `translateX(-${currentCarouselIndex * 100}%)` }}
-          >
-            {posts.map((post, index) => (
-              <div key={`featured-${post.id}`} className="w-full flex-shrink-0">
-                <div className="bg-white rounded-lg shadow-lg overflow-hidden mx-2">
-                  <div className="p-6">
-                    <div className="flex items-center space-x-3 mb-4">
-                      <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                        <span className="text-white font-semibold">
-                          {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-900">
-                          {((post as any).user?.displayName || (post as any).user?.username || 'Kullanıcı')}
+          {groupedPosts.map((group, groupIndex) => (
+            <div key={`carousel-group-${groupIndex}`} className="w-full flex-shrink-0">
+              <div className="grid grid-cols-3 gap-4 p-4">
+                {group.map((post, postIndex) => (
+                  <div key={`featured-${post.id}-${postIndex}`} className="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div className="aspect-square bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative">
+                      {post.imageUrl ? (
+                        <img 
+                          src={post.imageUrl} 
+                          alt={post.title || 'Featured Post'}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <div className="text-center text-white">
+                            <div className="text-2xl font-bold mb-2">
+                              {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
+                            </div>
+                            <div className="text-sm opacity-90">Öne Çıkan</div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Overlay with post info */}
+                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                        <h3 className="text-white font-semibold text-sm line-clamp-2">
+                          {post.title || 'Başlıksız Paylaşım'}
                         </h3>
-                        <p className="text-sm text-gray-500">Öne Çıkan</p>
+                        <div className="flex items-center mt-1 text-white/80 text-xs">
+                          <span className="flex items-center mr-3">
+                            <Heart className="w-3 h-3 mr-1" />
+                            {post.likeCount || 0}
+                          </span>
+                          <span className="flex items-center">
+                            <MessageCircle className="w-3 h-3 mr-1" />
+                            {post.commentCount || 0}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    
-                    <h2 className="text-xl font-bold text-gray-900 mb-3">
-                      {post.title || 'Başlıksız Paylaşım'}
-                    </h2>
-                    
-                    <p className="text-gray-700 mb-4 line-clamp-3">
-                      {post.content}
-                    </p>
-                    
-                    <div className="flex items-center space-x-6 text-gray-500">
-                      <button className="flex items-center space-x-2 hover:text-red-500 transition-colors">
-                        <Heart className="w-5 h-5" />
-                        <span>{post.likeCount || 0}</span>
-                      </button>
-                      <button className="flex items-center space-x-2 hover:text-blue-500 transition-colors">
-                        <MessageCircle className="w-5 h-5" />
-                        <span>{post.commentCount || 0}</span>
-                      </button>
-                      <button className="flex items-center space-x-2 hover:text-green-500 transition-colors">
-                        <Share2 className="w-5 h-5" />
-                        <span>Paylaş</span>
-                      </button>
                     </div>
                   </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
         
-        {/* Carousel Navigation */}
-        {posts.length > 1 && (
-          <>
-            <button
-              onClick={prevSlide}
-              className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all"
-            >
-              <ChevronLeft className="w-5 h-5 text-gray-600" />
-            </button>
-            
-            <button
-              onClick={nextSlide}
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all"
-            >
-              <ChevronRight className="w-5 h-5 text-gray-600" />
-            </button>
-            
-            {/* Dots Indicator */}
-            <div className="flex justify-center space-x-2 mt-4">
-              {posts.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    index === currentCarouselIndex 
-                      ? 'bg-blue-500 w-6' 
-                      : 'bg-gray-300 hover:bg-gray-400'
-                  }`}
-                />
-              ))}
-            </div>
-          </>
+        {/* Simple dots indicator */}
+        {groupedPosts.length > 1 && (
+          <div className="flex justify-center space-x-2 mt-4">
+            {groupedPosts.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => goToSlide(index)}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  index === currentCarouselIndex 
+                    ? 'bg-blue-500 w-6' 
+                    : 'bg-gray-300 hover:bg-gray-400'
+                }`}
+              />
+            ))}
+          </div>
         )}
       </div>
     );
