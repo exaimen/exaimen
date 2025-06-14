@@ -105,8 +105,40 @@ export async function generateFlashcardsFromContent(
       
       if (choice.message && choice.message.content) {
         try {
+          let content = choice.message.content.trim();
+          
+          // Eğer API hata verdi ise kontrol et
+          if (choice.error) {
+            console.error("OpenRouter API hatası:", choice.error);
+            throw new Error("AI servisi geçici olarak kullanılamıyor. Lütfen tekrar deneyin.");
+          }
+          
+          // Content'in JSON olup olmadığını kontrol et
+          if (!content.startsWith('{') && !content.startsWith('[')) {
+            console.error("Geçersiz JSON formatı, content:", content.substring(0, 200));
+            throw new Error("AI yanıtı JSON formatında değil");
+          }
+          
+          // Kesik JSON'u tamamlamaya çalış
+          if (!content.endsWith('}') && !content.endsWith(']')) {
+            console.log("Kesik JSON algılandı, tamamlanmaya çalışılıyor...");
+            // En son açık parantezi kapatmaya çalış
+            const openBraces = (content.match(/{/g) || []).length;
+            const closeBraces = (content.match(/}/g) || []).length;
+            const openBrackets = (content.match(/\[/g) || []).length;
+            const closeBrackets = (content.match(/\]/g) || []).length;
+            
+            // Eksik kapatma karakterlerini ekle
+            for (let i = 0; i < openBraces - closeBraces; i++) {
+              content += '}';
+            }
+            for (let i = 0; i < openBrackets - closeBrackets; i++) {
+              content += ']';
+            }
+          }
+          
           // Content'i JSON olarak ayrıştırmayı dene
-          const parsed = JSON.parse(choice.message.content);
+          const parsed = JSON.parse(content);
           if (parsed && parsed.flashcards && Array.isArray(parsed.flashcards)) {
             flashcardsData = parsed.flashcards;
           } else {
@@ -114,7 +146,8 @@ export async function generateFlashcardsFromContent(
           }
         } catch (jsonError) {
           console.error("JSON ayrıştırma hatası:", jsonError);
-          throw new Error("AI yanıtı geçerli JSON formatında değil");
+          console.error("Problematik content:", choice.message.content.substring(0, 500));
+          throw new Error("AI yanıtı işlenemedi. Lütfen tekrar deneyin.");
         }
       } else {
         throw new Error("AI yanıtında message.content bulunamadı");
@@ -130,7 +163,18 @@ export async function generateFlashcardsFromContent(
     }));
   } catch (error: any) {
     console.error("AI kart üretimi hatası:", error);
-    const errorMessage = error.message || "Bilinmeyen hata";
-    throw new Error(`Kartlar üretilirken bir hata oluştu: ${errorMessage}`);
+    
+    // Kullanıcı dostu hata mesajları
+    let userMessage = "Kartlar üretilirken bir hata oluştu";
+    
+    if (error.message?.includes("kullanılamıyor") || error.message?.includes("Overloaded")) {
+      userMessage = "AI servisi şu anda yoğun. Lütfen birkaç saniye bekleyip tekrar deneyin.";
+    } else if (error.message?.includes("JSON") || error.message?.includes("işlenemedi")) {
+      userMessage = "AI yanıtı işlenirken sorun oluştu. Lütfen tekrar deneyin.";
+    } else if (error.message?.includes("network") || error.message?.includes("fetch")) {
+      userMessage = "Bağlantı sorunu. İnternet bağlantınızı kontrol edip tekrar deneyin.";
+    }
+    
+    throw new Error(userMessage);
   }
 }
