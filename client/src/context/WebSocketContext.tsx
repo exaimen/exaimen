@@ -154,6 +154,13 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           detail: message.payload
         }));
         
+        // Force refetch all topic queries
+        queryClient.getQueryCache().findAll().forEach((query) => {
+          if (query.queryKey[0] === '/api/topics-with-counts') {
+            queryClient.refetchQueries({ queryKey: query.queryKey });
+          }
+        });
+        
         // Tüm topics query'lerini de güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
         
@@ -176,6 +183,13 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         window.dispatchEvent(new CustomEvent('topicDeleted', {
           detail: message.payload
         }));
+        
+        // Force refetch all topic queries
+        queryClient.getQueryCache().findAll().forEach((query) => {
+          if (query.queryKey[0] === '/api/topics-with-counts') {
+            queryClient.refetchQueries({ queryKey: query.queryKey });
+          }
+        });
         
         // Tüm topics query'lerini de güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/topics'] });
