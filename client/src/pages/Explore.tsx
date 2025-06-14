@@ -204,7 +204,7 @@ export default function Explore() {
 
     return (
       <div 
-        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-8"
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-16"
         style={{ perspective: '1200px' }}
         onTouchStart={(e) => {
           const touchStart = e.touches[0].clientX;
@@ -242,15 +242,15 @@ export default function Explore() {
             } else if (position === 1) { // Right card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "translate-x-32";
-              scale = "scale-85";
-              rotateY = "rotateY(-30deg)";
+              translateX = "translate-x-48";
+              scale = "scale-75";
+              rotateY = "rotateY(-35deg)";
             } else { // Left card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "-translate-x-32";
-              scale = "scale-85";
-              rotateY = "rotateY(30deg)";
+              translateX = "-translate-x-48";
+              scale = "scale-75";
+              rotateY = "rotateY(35deg)";
             }
 
             const previousPosition = (index - previousCarouselIndex + displayPosts.length) % displayPosts.length;
