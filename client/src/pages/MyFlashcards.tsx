@@ -1754,12 +1754,55 @@ export default function MyFlashcards() {
   const handleExitSession = () => {
     console.log('🚪 Oturum manuel olarak sonlandırılıyor - veriler korunuyor');
     
-    // Çalışılan kartları kontrol et ve tamamlananları belirle
-    if (isReviewMode && reviewCards.length > 0 && currentCardIndex >= 0) {
-      const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
-      console.log(`📝 ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
+    // DOĞRU ÇÖZÜM: Çalışılan tüm kartları hesapla (random study mode için)
+    if (isRandomStudyActive && randomFlashcards.length > 0 && currentRandomIndex >= 0) {
+      const studiedCards = randomFlashcards.slice(0, currentRandomIndex + 1); // Şu ana kadar çalışılan kartlar
+      console.log(`📝 Random study: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
       
-      // Tamamlanan kartları bul (kolay olarak işaretlenenler)
+      // Tamamlanan kartları bul
+      const completedCards = studiedCards.filter(card => {
+        const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+        const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+        const easyCount = cardState.easyCount;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+        
+        // Kart tamamlandı mı kontrolü
+        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+      });
+      
+      console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
+      
+      // Tamamlanan kartların topic'lerini bul ve sayıları güncelle
+      const topicsAffected = new Set<number>();
+      completedCards.forEach(card => {
+        if (card.topicId) {
+          topicsAffected.add(card.topicId);
+        }
+      });
+      
+      // Topic sayılarını hemen güncelle
+      topicsAffected.forEach(topicId => {
+        const completedCardsInTopic = completedCards.filter(card => card.topicId === topicId).length;
+        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${completedCardsInTopic} kart düşülüyor`);
+        
+        for (let i = 0; i < completedCardsInTopic; i++) {
+          dispatchTopicCounts({ 
+            type: 'UPDATE_SINGLE_TOPIC', 
+            payload: { topicId, change: -1 } 
+          });
+        }
+      });
+      
+      // Force re-render
+      setForceRenderKey(prev => prev + 1);
+    }
+    
+    // Review mode için ayrı kontrol
+    else if (isReviewMode && reviewCards.length > 0 && currentCardIndex >= 0) {
+      const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
+      console.log(`📝 Review mode: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
+      
+      // Tamamlanan kartları bul
       const completedCards = studiedCards.filter(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
