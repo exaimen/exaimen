@@ -647,6 +647,14 @@ export class DatabaseStorage implements IStorage {
       // 3+ zor seçildiyse → 1 gün pasif
       inactiveDays = 1;
     }
+    else if (mediumCount >= 3) {
+      // 3+ orta → 1 gün pasif
+      inactiveDays = 1;
+    }
+    else if (mediumCount + hardCount >= 3) {
+      // 3+ toplam zor/orta → 1 gün pasif
+      inactiveDays = 1;
+    }
     else if (easyCount > 0 && mediumCount === 0 && hardCount === 0) {
       // Sadece kolay seçildiyse → 4 gün pasif
       inactiveDays = 4;
@@ -656,10 +664,6 @@ export class DatabaseStorage implements IStorage {
       (hardCount >= 2 && mediumCount >= 1)
     ) {
       // En az 2 orta + 1 zor veya 2 zor + 1 orta → 2 gün pasif
-      inactiveDays = 2;
-    }
-    else if (mediumCount >= 3) {
-      // 3+ orta → 2 gün pasif
       inactiveDays = 2;
     }
     else if (

@@ -128,6 +128,9 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 14, 2025] SPACED REPETITION UPDATE: 3+ zor/orta kartlar artık 1 gün sonra geri dönüyor (önceden 2 gün)
+- [June 14, 2025] Manuel çıkış algoritması tamamen düzeltildi - sadece kolay kartlar oturumdan çıkıyor
+- [June 14, 2025] updateActiveCountsImmediately fonksiyonu manuel çıkış sırasında engelleniyor
 - [June 14, 2025] PERFECT SOLUTION ACHIEVED: Real-time topic creation/deletion works flawlessly without page reload
 - [June 14, 2025] Implemented comprehensive duplicate prevention system with event deduplication
 - [June 14, 2025] Added aggressive local state management with instant UI updates and cache manipulation
