@@ -303,11 +303,11 @@ export default function Explore() {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <div className="text-center text-white relative">
+                        <div className="text-center text-white">
                           <div className="text-3xl font-bold mb-2">
                             {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
                           </div>
-                          <div className="text-sm opacity-90 absolute left-1/2 transform -translate-x-1/2 whitespace-nowrap">Öne Çıkan</div>
+                          <div className="text-sm opacity-90">Öne Çıkan</div>
                         </div>
                       </div>
                     )}

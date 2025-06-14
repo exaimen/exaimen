@@ -158,7 +158,7 @@
 
   @keyframes slideFromLeft {
     0% { 
-      transform: translateX(-150px) scale(0.85) rotateY(25deg) rotateX(5deg);
+      transform: translateX(-120px) scale(0.85) rotateY(35deg) rotateX(5deg);
       opacity: 0.8;
     }
     100% { 
