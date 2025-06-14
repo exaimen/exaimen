@@ -111,7 +111,7 @@ export default function Explore() {
       // Add carousel every 6 posts (after every 3 sections of 2-grid)
       if (i > 0) {
         feed.push(
-          <div key={`carousel-${i}`} className="w-full mb-8 -mx-8">
+          <div key={`carousel-${i}`} className="w-full mb-8">
             <FeaturedCarousel posts={featuredPosts} />
           </div>
         );
@@ -204,8 +204,13 @@ export default function Explore() {
 
     return (
       <div 
-        className="relative w-screen h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-gray-50 via-white to-gray-50 -mx-8"
-        style={{ perspective: '1200px', left: '-1rem', right: '-1rem', width: 'calc(100vw + 2rem)' }}
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-gray-50 via-white to-gray-50"
+        style={{ 
+          perspective: '1200px',
+          marginLeft: 'calc(-50vw + 50%)',
+          marginRight: 'calc(-50vw + 50%)',
+          width: '100vw'
+        }}
         onTouchStart={(e) => {
           const touchStart = e.touches[0].clientX;
           (e.target as any).touchStart = touchStart;
@@ -242,15 +247,15 @@ export default function Explore() {
             } else if (position === 1) { // Right card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "translate-x-20";
-              scale = "scale-90";
-              rotateY = "rotateY(-25deg)";
+              translateX = "translate-x-8";
+              scale = "scale-95";
+              rotateY = "rotateY(-15deg)";
             } else { // Left card
               cardClass = "z-10";
               zIndex = 10;
-              translateX = "-translate-x-20";
-              scale = "scale-90";
-              rotateY = "rotateY(25deg)";
+              translateX = "-translate-x-8";
+              scale = "scale-95";
+              rotateY = "rotateY(15deg)";
             }
 
             const previousPosition = (index - previousCarouselIndex + displayPosts.length) % displayPosts.length;
@@ -396,7 +401,7 @@ export default function Explore() {
 
       {/* Initial Featured Carousel */}
       {featuredPosts.length > 0 && (
-        <div className="mb-8 -mx-8">
+        <div className="mb-8">
           <FeaturedCarousel posts={featuredPosts} />
         </div>
       )}
