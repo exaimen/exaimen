@@ -1474,12 +1474,19 @@ export default function MyFlashcards() {
             const easyCount = cardState.easyCount;
             const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
             
-            console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount || 0}, e=${card.easyCount || 0} | Yeni: h=${cardState.hardCount}, e=${cardState.easyCount}`);
+            console.log(`🔍 Kart ${card.id} - Session: h=${cardState.hardCount}, e=${cardState.easyCount}`);
             console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
+            
+            // KURAL: Sadece session'da çalışılan kartlar için kontrol et
+            const sessionTotal = cardState.hardCount + cardState.mediumCount + cardState.easyCount;
+            if (sessionTotal === 0) {
+              console.log(`⏭️ ATLANIYOR: Kart ${card.id} - bu session'da hiç çalışılmamış`);
+              continue; // Bu kartı atla
+            }
             
             // KURAL: Zor/orta yapılan kartlar yeterli kolay puan alana kadar devam etmeli
             if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
-              console.log(`❌ YETERSIZ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
+              console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
               return false; // Bu kart yeterince kolay yapılmamış
             }
           }
