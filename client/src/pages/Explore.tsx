@@ -307,9 +307,7 @@ export default function Explore() {
                           <div className="text-3xl font-bold mb-2">
                             {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
                           </div>
-                          {position === 0 && (
-                            <div className="text-sm opacity-90">Öne Çıkan</div>
-                          )}
+                          <div className="text-sm opacity-90">Öne Çıkan</div>
                         </div>
                       </div>
                     )}
