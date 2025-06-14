@@ -17,6 +17,7 @@ export default function Explore() {
   const { currentUser } = useAppContext();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
+  const [animationTrigger, setAnimationTrigger] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   const autoSlideInterval = useRef<NodeJS.Timeout | null>(null);
 
@@ -61,6 +62,7 @@ export default function Explore() {
       setCurrentCarouselIndex(prev => 
         prev === cardCount - 1 ? 0 : prev + 1
       );
+      setAnimationTrigger(prev => prev + 1);
     }, 5000);
 
     return () => {
@@ -73,6 +75,7 @@ export default function Explore() {
   // Manual carousel navigation
   const goToSlide = (index: number) => {
     setCurrentCarouselIndex(index);
+    setAnimationTrigger(prev => prev + 1);
   };
 
   const nextSlide = () => {
@@ -80,6 +83,7 @@ export default function Explore() {
     setCurrentCarouselIndex(prev => 
       prev === cardCount - 1 ? 0 : prev + 1
     );
+    setAnimationTrigger(prev => prev + 1);
   };
 
   const prevSlide = () => {
@@ -87,6 +91,7 @@ export default function Explore() {
     setCurrentCarouselIndex(prev => 
       prev === 0 ? cardCount - 1 : prev - 1
     );
+    setAnimationTrigger(prev => prev + 1);
   };
 
   // Render feed with pattern: 3-carousel → 2-grid → 2-grid → 2-grid → 3-carousel → ...
@@ -242,8 +247,8 @@ export default function Explore() {
 
             return (
               <div
-                key={`featured-3d-${post.id}-${index}-${currentCarouselIndex}`}
-                className={`absolute transform ${cardClass} ${translateX} ${scale}`}
+                key={`featured-3d-${post.id}-${index}-${currentCarouselIndex}-${animationTrigger}`}
+                className={`absolute transform ${cardClass} ${translateX} ${scale} ${position === 0 ? 'animate-slideFromRight' : ''}`}
                 style={{
                   transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
                              translateY(${position === 0 ? '0' : '10px'})
