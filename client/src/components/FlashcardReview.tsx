@@ -27,6 +27,7 @@ interface FlashcardReviewProps {
   sessionStartTime?: number | null;
   onTimedRepeatCard?: (cardId: number, delay: number) => void;
   onTopicCountRefresh?: () => void;
+  onExitSession?: () => void; // Oturum çıkış fonksiyonu
 }
 
 export default function FlashcardReview({ 
@@ -38,7 +39,8 @@ export default function FlashcardReview({
   difficultyHistory = {},
   sessionStartTime,
   onTimedRepeatCard,
-  onTopicCountRefresh
+  onTopicCountRefresh,
+  onExitSession
 }: FlashcardReviewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
@@ -271,6 +273,21 @@ export default function FlashcardReview({
               }`}>
                 {Math.floor(sessionTime / 60).toString().padStart(2, '0')}:{(sessionTime % 60).toString().padStart(2, '0')}
               </div>
+            )}
+            
+            {/* Oturum çıkış butonu - sadece oturum modunda göster */}
+            {sessionMode && onExitSession && (
+              <button
+                onClick={onExitSession}
+                className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                  theme === 'dark' 
+                    ? 'bg-red-900/30 text-red-300 hover:bg-red-900/50 border border-red-800' 
+                    : 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200'
+                }`}
+                title="Oturumu bitir ve ana sayfaya dön"
+              >
+                Oturumu Bitir
+              </button>
             )}
             
             <button

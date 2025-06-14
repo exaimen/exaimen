@@ -1522,6 +1522,31 @@ export default function MyFlashcards() {
 
   // Duplicate function removed - using the main handleFlashcardReview function above
   
+  // Oturum çıkış fonksiyonu - çalışılan kartların verilerini koruyarak oturumu bitirir
+  const handleExitSession = () => {
+    console.log('🚪 Oturum manuel olarak sonlandırılıyor - veriler korunuyor');
+    
+    // Oturum modunu kapat ama çalışılan kartların verilerini koru
+    setIsReviewMode(false);
+    setSessionMode(false);
+    setSessionStartTime(null);
+    
+    // Timer'ları temizle
+    setTimedRepeatCards({});
+    Object.values(timedRepeatCards).forEach(timer => clearTimeout(timer));
+    
+    // Pending kartları temizle
+    setPendingCards([]);
+    
+    // Random study'yi de kapat
+    setIsRandomStudyActive(false);
+    
+    // Topic count'ları güncelle - sadece tamamlanan kartlar için
+    queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+    
+    console.log('✅ Oturum başarıyla sonlandırıldı - ana sayfaya dönülüyor');
+  };
+
   // Get topic name by ID
   const getTopicNameById = (topicId: number): string => {
     const topic = topics.find(t => t.id === topicId);
@@ -2954,6 +2979,7 @@ export default function MyFlashcards() {
                 onTimedRepeatCard={handleTimedRepeatCard}
                 onDifficultySelect={handleFlashcardReview}
                 difficultyHistory={cardDifficultyHistory}
+                onExitSession={handleExitSession}
                 onTopicCountRefresh={() => {
                   console.log("🔄 MyFlashcards: Force re-render triggered");
                   // Force component re-render by changing the query key
