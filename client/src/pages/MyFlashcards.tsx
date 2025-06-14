@@ -1819,7 +1819,7 @@ export default function MyFlashcards() {
         const easyCardsInTopic = easyCards.filter(card => card.topicId === topicId).length;
         const hardMediumCardsInTopic = hardMediumCards.filter(card => card.topicId === topicId).length;
         
-        console.log(`📉 MANUEL ÇIKIŞ Topic ${topicId}: ${totalStudiedCardsInTopic} çalışıldı, ${easyCardsInTopic} kolay çıkacak, ${hardMediumCardsInTopic} zor/orta kalacak`);
+        console.log(`📉 MANUEL ÇIKIŞ Topic ${topicId}: ${easyCardsInTopic} kolay çıkacak`);
         
         // Sadece kolay kartları düş, zor/orta kartlar sayılmaya devam etsin
         for (let i = 0; i < easyCardsInTopic; i++) {
@@ -1891,7 +1891,7 @@ export default function MyFlashcards() {
         const easyCardsInTopic = easyCards.filter(card => card.topicId === topicId).length;
         const hardMediumCardsInTopic = hardMediumCards.filter(card => card.topicId === topicId).length;
         
-        console.log(`📉 MANUEL ÇIKIŞ Topic ${topicId}: ${totalStudiedCardsInTopic} çalışıldı, ${easyCardsInTopic} kolay çıkacak, ${hardMediumCardsInTopic} zor/orta kalacak`);
+        console.log(`📉 MANUEL ÇIKIŞ Topic ${topicId}: ${easyCardsInTopic} kolay çıkacak`);
         
         // Sadece kolay kartları düş, zor/orta kartlar sayılmaya devam etsin
         for (let i = 0; i < easyCardsInTopic; i++) {
