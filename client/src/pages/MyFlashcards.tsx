@@ -1847,34 +1847,35 @@ export default function MyFlashcards() {
     
     // Review mode için ayrı kontrol
     else if (isReviewMode && reviewCards.length > 0 && currentCardIndex >= 0) {
-      const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
-      console.log(`📝 Review mode: ${studiedCards.length} kart çalışıldı, kartlar kategorize ediliyor`);
+      console.log(`📝 Review mode: Manuel çıkış yapılıyor, TÜM kartlar kontrol ediliyor`);
       
-      // Kartları kategorize et: KOLAY vs ZOR/ORTA
+      // Kartları kategorize et: KOLAY vs ZOR/ORTA vs HİÇ ÇALIŞILMAMIŞ
       const easyCards: any[] = []; // Kolay denen kartlar (oturumdan çıkacak)
       const hardMediumCards: any[] = []; // Zor/orta denen kartlar (bilgileri sıfırlanacak, oturumda kalacak)
+      const untouchedCards: any[] = []; // Hiç dokunulmamış kartlar (oturumda kalacak)
       
-      studiedCards.forEach(card => {
+      // TÜM KARTLARI kontrol et (sadece çalışılanları değil)
+      reviewCards.forEach(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
         
-        // MANUEL ÇIKIŞ: Daha esnek kart kategorileme
-        // Kolay denmiş kartlar -> oturumdan çıkar
-        // Zor/Orta denmiş kartlar -> oturumda kal ama bilgiler sıfırlansın
-        
+        // MANUEL ÇIKIŞ: Sadece kolay kartlar oturumdan çıkar
         if (easyCount > 0) {
-          // En az 1 kez kolay denmiş -> oturumdan çıkabilir
+          // En az 1 kez kolay denmiş -> oturumdan çıkacak
           easyCards.push(card);
         } else if (hardMediumCount > 0) {
           // Sadece zor/orta denmiş -> oturumda kalacak
           hardMediumCards.push(card);
+        } else {
+          // Hiç çalışılmamış -> oturumda kalacak
+          untouchedCards.push(card);
         }
-        // Hiç çalışılmamış kartlar manuel çıkışta dokunulmaz
       });
       
       console.log(`✅ ${easyCards.length} kolay kart oturumdan çıkacak`);
       console.log(`🔄 ${hardMediumCards.length} zor/orta kart bilgileri sıfırlanacak, oturumda kalacak`);
+      console.log(`📌 ${untouchedCards.length} hiç çalışılmamış kart oturumda kalacak`);
       
       // KOLAY KARTLARI oturumdan çıkar - SADECE KOLAY KARTLARI DÜŞ
       const topicsAffected = new Set<number>();
