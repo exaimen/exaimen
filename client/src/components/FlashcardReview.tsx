@@ -263,7 +263,7 @@ export default function FlashcardReview({
             )}
           </div>
           
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
             {/* Kronometre - oturum süresi */}
             {sessionMode && sessionStartTime && (
               <div className={`text-xs font-mono px-1.5 py-0.5 rounded-sm ${
