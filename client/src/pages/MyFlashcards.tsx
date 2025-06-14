@@ -889,7 +889,9 @@ export default function MyFlashcards() {
 
   // Start study for a specific topic
   const handleStartStudyForTopic = async (topic: Topic) => {
-    // Önce mevcut cache'deki kartları hızlıca kullan
+    console.log(`🎯 "${topic.name}" konusundan çalışma başlatılıyor...`);
+    
+    // İLK AŞAMA: Cache'deki kartları hızlıca kontrol et
     let topicCards = allFlashcards.filter(card => {
       // Direct cards
       if (card.topicId === topic.id && isCardActive(card)) return true;
@@ -904,6 +906,44 @@ export default function MyFlashcards() {
       
       return isInSubtopic(topic.id);
     });
+
+    console.log(`📊 Cache'de bulunan aktif kartlar: ${topicCards.length}`);
+
+    // İKİNCİ AŞAMA: Eğer cache'de kart yoksa fresh data çek
+    if (topicCards.length === 0) {
+      console.log(`🔄 Cache'de kart bulunamadı, fresh data çekiliyor...`);
+      
+      try {
+        const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+        const freshCards = await response.json();
+        
+        console.log(`📥 Fresh data: ${freshCards.length} kart alındı`);
+        
+        // Fresh kartları filtrele
+        topicCards = freshCards.filter((card: any) => isCardActive(card));
+        
+        console.log(`📊 Fresh data'da aktif kartlar: ${topicCards.length}`);
+        
+        // Cache'i güncelle
+        if (freshCards.length > 0) {
+          queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
+            if (!oldData) return freshCards;
+            
+            // Yeni kartları mevcut cache'e ekle
+            const updatedData = [...oldData];
+            freshCards.forEach((newCard: any) => {
+              if (!updatedData.find((existing: any) => existing.id === newCard.id)) {
+                updatedData.push(newCard);
+              }
+            });
+            return updatedData;
+          });
+        }
+        
+      } catch (error) {
+        console.error("Fresh data fetch hatası:", error);
+      }
+    }
 
     if (topicCards.length === 0) {
       toast({
