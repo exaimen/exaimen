@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 // Featured Post Interface for Carousel
 interface FeaturedPost extends Post {
   featured?: boolean;
+  user?: any; // Temporary fix for user data
 }
 
 export default function Explore() {
@@ -122,18 +123,22 @@ export default function Explore() {
 
   // Simple Post Card for Grid Layout
   const SimplePostCard = ({ post }: { post: Post }) => {
+    // Get user info from the post data if available
+    const userDisplayName = (post as any).user?.displayName || 'Kullanıcı';
+    const userInitial = userDisplayName[0]?.toUpperCase() || 'U';
+    
     return (
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
         <div className="p-4">
           <div className="flex items-center space-x-2 mb-3">
             <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
               <span className="text-white text-sm font-semibold">
-                {post.user?.displayName?.[0] || post.user?.username?.[0] || 'U'}
+                {userInitial}
               </span>
             </div>
             <div className="flex-1 min-w-0">
               <h4 className="text-sm font-medium text-gray-900 truncate">
-                {post.user?.displayName || post.user?.username || 'Kullanıcı'}
+                {userDisplayName}
               </h4>
             </div>
           </div>
@@ -186,12 +191,12 @@ export default function Explore() {
                     <div className="flex items-center space-x-3 mb-4">
                       <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
                         <span className="text-white font-semibold">
-                          {post.user?.displayName?.[0] || post.user?.username?.[0] || 'U'}
+                          {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
                         </span>
                       </div>
                       <div>
                         <h3 className="font-semibold text-gray-900">
-                          {post.user?.displayName || post.user?.username || 'Kullanıcı'}
+                          {((post as any).user?.displayName || (post as any).user?.username || 'Kullanıcı')}
                         </h3>
                         <p className="text-sm text-gray-500">Öne Çıkan</p>
                       </div>
