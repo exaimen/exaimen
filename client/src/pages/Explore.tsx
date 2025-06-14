@@ -258,6 +258,8 @@ export default function Explore() {
               animationClass = 'animate-slideFromRight'; // Coming from right to center
             } else if (position === 2 && previousPosition === 0) {
               animationClass = 'animate-slideToLeft'; // Going from center to left
+            } else if (position === 1 && previousPosition === 2) {
+              animationClass = 'animate-slideFromLeft'; // Going from left to right
             }
 
             return (
