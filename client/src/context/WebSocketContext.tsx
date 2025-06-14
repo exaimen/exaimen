@@ -127,51 +127,20 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       }
       else if (message.type === 'topic_created') {
-        console.log('Yeni konu oluşturuldu, UI yenileniyor!', message.payload);
+        console.log('Yeni konu oluşturuldu, sayfa yenileniyor!', message.payload);
         
-        // Daha agresif cache güncelleme - tüm topic cache'lerini güncelle
-        const userIdFromPayload = message.payload.userId || 16;
-        
-        // Mevcut tüm topic cache'lerini bul ve güncelle
-        queryClient.getQueryCache().findAll().forEach((query) => {
-          if (query.queryKey[0] === '/api/topics-with-counts') {
-            const queryUserId = query.queryKey[1];
-            if (queryUserId === userIdFromPayload) {
-              queryClient.setQueryData(query.queryKey, (oldData: any) => {
-                if (Array.isArray(oldData)) {
-                  // Topic zaten varsa ekleme
-                  if (oldData.find((topic: any) => topic.id === message.payload.id)) return oldData;
-                  // Yeni topic'i başa ekle
-                  const newTopic = { 
-                    ...message.payload, 
-                    todayCardCount: 0, 
-                    totalCardCount: 0 
-                  };
-                  return [newTopic, ...oldData];
-                }
-                return oldData;
-              });
-            }
-          }
-        });
-        
-        // Cache'i de invalidate et
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        // Sayfa yenilemeyi zorla - en garantili çözüm
+        setTimeout(() => {
+          window.location.reload();
+        }, 200);
         
       } else if (message.type === 'topic_deleted') {
-        console.log('Konu silindi, hemen yenile!', message.payload);
+        console.log('Konu silindi, sayfa yenileniyor!', message.payload);
         
-        // Silinen topic'i cache'den kaldır (anında kaybolma için)
-        queryClient.setQueryData(['/api/topics-with-counts', message.payload.userId || 16], (oldData: any) => {
-          if (Array.isArray(oldData)) {
-            // Silinen topic'i filtrele
-            return oldData.filter((topic: any) => topic.id !== message.payload.id);
-          }
-          return oldData;
-        });
-        
-        // Cache'i de invalidate et ama reload yapma
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        // Sayfa yenilemeyi zorla - en garantili çözüm
+        setTimeout(() => {
+          window.location.reload();
+        }, 200);
       } else if (message.type === 'flashcard_created') {
         // New flashcard created - force complete cache refresh
         console.log('🆕 Yeni flashcard oluşturuldu, tüm cache temizleniyor', message.payload);
