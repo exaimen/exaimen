@@ -1495,11 +1495,14 @@ export default function MyFlashcards() {
           return true; // Tüm kartlar tamam
         };
         
-        // SPACED REPETITION KONTROLÜ
+        // SPACED REPETITION KONTROLÜ - TEK ALGORİTMA
         if (!checkAllCardsCompleted()) {
           // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
           const incompleteCards = reviewCards.filter(card => {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+            const sessionTotal = cardState.hardCount + cardState.mediumCount + cardState.easyCount;
+            if (sessionTotal === 0) return false; // Bu session'da çalışılmamış kartları atla
+            
             const hardMediumCount = cardState.hardCount + cardState.mediumCount;
             const easyCount = cardState.easyCount;
             const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
@@ -1509,7 +1512,7 @@ export default function MyFlashcards() {
           console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
           incompleteCards.forEach(card => {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
-            console.log(`📝 Eksik kart ${card.id}: ${cardState.hardCount || 0} zor, ${cardState.mediumCount || 0} orta, ${cardState.easyCount || 0} kolay`);
+            console.log(`📝 Eksik kart ${card.id}: ${cardState.hardCount} zor, ${cardState.mediumCount} orta, ${cardState.easyCount} kolay`);
           });
           
           // Eksik kartları yeniden listeye ekle
