@@ -205,11 +205,11 @@ export default function Explore() {
 
     return (
       <div 
-        className="relative w-full h-80 overflow-hidden bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50"
+        className="relative w-full h-64 overflow-hidden bg-gradient-to-r from-gray-50 via-white to-gray-50"
         style={{ 
-          marginLeft: 'calc(-50vw + 50%)',
-          marginRight: 'calc(-50vw + 50%)',
-          width: '100vw'
+          marginLeft: 'calc(-30vw + 50%)',
+          marginRight: 'calc(-30vw + 50%)',
+          width: '60vw'
         }}
       >
         <div className="flex justify-center items-center h-full relative">
@@ -244,9 +244,9 @@ export default function Explore() {
             return (
               <div
                 key={`horizontal-${post.id}-${index}`}
-                className={`absolute w-64 h-44 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
+                className={`absolute w-56 h-40 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
               >
-                <div className="h-32 bg-gradient-to-br from-emerald-500 via-cyan-600 to-blue-500 rounded-t-xl relative overflow-hidden">
+                <div className="h-28 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 rounded-t-xl relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
                   {post.imageUrl ? (
                     <img 
