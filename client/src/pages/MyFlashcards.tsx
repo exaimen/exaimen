@@ -2481,7 +2481,7 @@ export default function MyFlashcards() {
                 ) : (
                   <div className="flex justify-center col-span-full">
                     <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
-                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                      <i className="ri-add-line mr-1"></i> {t("card.create")}
                     </Button>
                   </div>
                 )}
@@ -2529,7 +2529,7 @@ export default function MyFlashcards() {
                 ) : (
                   <div className="flex justify-center col-span-full">
                     <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
-                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                      <i className="ri-add-line mr-1"></i> {t("card.create")}
                     </Button>
                   </div>
                 )}
