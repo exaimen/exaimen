@@ -740,7 +740,7 @@ export default function FocusMode() {
                         <div className="flex items-center justify-center w-full">
                           {/* Dış daire konteyner - MÜKEMMEL DAİRE */}
                           <div 
-                            className="relative w-80 h-80 sm:w-[22rem] sm:h-[22rem] lg:w-[25rem] lg:h-[25rem] rounded-full shadow-lg border-2 touch-manipulation"
+                            className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-full shadow-lg border-2 touch-manipulation"
                             style={{ 
                               background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
                               borderColor: `${timerColor}40`,
