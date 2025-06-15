@@ -736,16 +736,15 @@ export default function FocusMode() {
                           )}
                         </Button>
 
-                        {/* Dış daire konteyner - TAM ORTALANMIŞ */}
-                        <div 
-                          className="relative w-72 h-72 sm:w-96 sm:h-96 lg:w-[28rem] lg:h-[28rem] rounded-full shadow-lg border-2 touch-manipulation"
-                          style={{ 
-                            background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
-                            borderColor: `${timerColor}40`,
-                            marginLeft: 'auto',
-                            marginRight: 'auto',
-                            display: 'block'
-                          }}
+                        {/* Timer Container - Tam Ortalanmış */}
+                        <div className="flex items-center justify-center w-full">
+                          {/* Dış daire konteyner - TAM ORTALANMIŞ */}
+                          <div 
+                            className="relative w-72 h-72 sm:w-96 sm:h-96 lg:w-[28rem] lg:h-[28rem] rounded-full shadow-lg border-2 touch-manipulation"
+                            style={{ 
+                              background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
+                              borderColor: `${timerColor}40`
+                            }}
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
                             e.preventDefault?.();
@@ -936,6 +935,7 @@ export default function FocusMode() {
                           )}
                         </div>
                       </div>
+                        </div>
                       
                       {/* BAŞLAT BUTONU VE SES KONTROLÜ - TIMER'IN ALTINDA */}
                       <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
@@ -1006,6 +1006,7 @@ export default function FocusMode() {
                           </p>
                         </div>
                       </div>
+                    </div>
                     </div>
                   </CardContent>
                 </Card>
