@@ -1005,7 +1005,7 @@ export default function FocusMode() {
                           </p>
                         </div>
                       </div>
-                    </div>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
