@@ -623,58 +623,77 @@ export default function FocusMode() {
   const totalMinutes = 3600; // 1 saat = 3600 saniye
   
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex-1">
-        <div className="container mx-auto p-4">
-          <div className="container max-w-6xl mx-auto px-4 py-8">
-            {/* SÜRE BUTONLARI */}
-            <div className="flex flex-col items-center gap-6 mb-8">
-              
-              {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ VE HAMBURGER MENÜ */}
-              <div className="flex flex-wrap justify-center items-center gap-4">
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <main className="flex-1 pb-20">
+        <div className="w-full max-w-md mx-auto px-4 py-6">
+          {/* Başlık */}
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-bold text-gray-900">Odaklan</h1>
+            <p className="text-sm text-gray-600 mt-1">Çalışma sürenizi seçin ve odaklanın</p>
+          </div>
+
+          {/* SÜRE BUTONLARI - Mobile optimized */}
+          <div className="flex flex-col items-center gap-4 mb-6">
+            
+            {/* Süre seçim butonları - tek sırada */}
+            <div className="flex justify-center items-center gap-2 w-full">
               
               <Button 
                 onClick={() => {
-                  setSelectedDuration(3600); // 1 saat
+                  setSelectedDuration(3600);
                   setCustomDuration(60);
                 }}
-                className={`px-6 py-2 text-white ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600 shadow-lg scale-105' : 'bg-green-400 hover:bg-green-500'}`}
+                className={`flex-1 py-3 text-sm font-medium text-white transition-all ${
+                  selectedDuration === 3600 
+                    ? 'bg-green-500 shadow-lg' 
+                    : 'bg-green-400 hover:bg-green-500'
+                }`}
               >
                 1 Saat
               </Button>
               <Button 
                 onClick={() => {
-                  setSelectedDuration(7200); // 2 saat
+                  setSelectedDuration(7200);
                   setCustomDuration(120);
                 }}
-                className={`px-6 py-2 text-white ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600 shadow-lg scale-105' : 'bg-blue-400 hover:bg-blue-500'}`}
+                className={`flex-1 py-3 text-sm font-medium text-white transition-all ${
+                  selectedDuration === 7200 
+                    ? 'bg-blue-500 shadow-lg' 
+                    : 'bg-blue-400 hover:bg-blue-500'
+                }`}
               >
                 2 Saat
               </Button>
               <Button 
                 onClick={() => {
-                  setSelectedDuration(10800); // 3 saat
+                  setSelectedDuration(10800);
                   setCustomDuration(180);
                 }}
-                className={`px-6 py-2 text-white ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600 shadow-lg scale-105' : 'bg-purple-400 hover:bg-purple-500'}`}
+                className={`flex-1 py-3 text-sm font-medium text-white transition-all ${
+                  selectedDuration === 10800 
+                    ? 'bg-purple-500 shadow-lg' 
+                    : 'bg-purple-400 hover:bg-purple-500'
+                }`}
               >
                 3 Saat
               </Button>
               
-              {/* HAMBURGER MENÜ - SÜRE BUTONLARININ SAĞINDA */}
-              <div className="relative ml-4" ref={menuRef}>
-                <Button
-                  onClick={() => setShowColorMenu(!showColorMenu)}
-                  variant="ghost"
-                  size="sm"
-                  className="p-2 hover:bg-gray-100 rounded-lg"
-                >
-                  <Menu className="h-6 w-6 text-gray-600" />
-                </Button>
+            </div>
+            
+            {/* Ayarlar Menüsü */}
+            <div className="relative" ref={menuRef}>
+              <Button
+                onClick={() => setShowColorMenu(!showColorMenu)}
+                variant="ghost"
+                size="sm"
+                className="px-3 py-2 bg-white border rounded-lg shadow-sm"
+              >
+                <Menu className="h-4 w-4 text-gray-600" />
+              </Button>
                 
-                {/* Renk Seçici Dropdown */}
-                {showColorMenu && (
-                  <div className="absolute right-0 top-12 bg-white rounded-lg shadow-lg border p-4 min-w-[200px] z-30">
+              {/* Renk Seçici Dropdown */}
+              {showColorMenu && (
+                <div className="absolute right-0 top-12 bg-white rounded-lg shadow-lg border p-4 min-w-[200px] z-30">
                     <h4 className="text-sm font-medium text-gray-700 mb-3">Timer Rengi</h4>
                     <div className="grid grid-cols-4 gap-2">
                       {[
@@ -706,37 +725,34 @@ export default function FocusMode() {
                   </div>
                 )}
               </div>
-              </div>
             </div>
             
-            <div className="flex flex-col lg:flex-row gap-6 justify-center">
-              {/* Sol kolon - Zamanlayıcı */}
-              <div className="lg:w-1/3 mb-6 lg:mb-0">
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="text-center">
-                      
-                      {/* Dairesel Saat Seçici */}
-                      <div className="w-full max-w-[500px] mx-auto py-8 px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-6">
-                        {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
-                        <div className="relative">
-                          <Button
-                            onClick={() => {
-                              const newSoundState = !soundEnabled;
-                              setSoundEnabled(newSoundState);
-                              (window as any).focusSoundEnabled = newSoundState;
-                            }}
-                            variant="ghost"
-                            size="sm"
-                            className="absolute top-0 right-0 z-10 p-2"
-                          >
-                            {soundEnabled ? (
-                              <Volume2 className="h-5 w-5 text-amber-600" />
-                            ) : (
-                              <VolumeX className="h-5 w-5 text-gray-400" />
-                            )}
-                          </Button>
-                        </div>
+            {/* Mobile Timer Container */}
+            <div className="w-full">
+              <Card className="bg-white shadow-lg">
+                <CardContent className="p-6">
+                  {/* Ses Kontrolü */}
+                  <div className="flex justify-end mb-4">
+                    <Button
+                      onClick={() => {
+                        const newSoundState = !soundEnabled;
+                        setSoundEnabled(newSoundState);
+                        (window as any).focusSoundEnabled = newSoundState;
+                      }}
+                      variant="ghost"
+                      size="sm"
+                      className="p-2"
+                    >
+                      {soundEnabled ? (
+                        <Volume2 className="h-5 w-5 text-amber-600" />
+                      ) : (
+                        <VolumeX className="h-5 w-5 text-gray-400" />
+                      )}
+                    </Button>
+                  </div>
+
+                  {/* Dairesel Timer */}
+                  <div className="w-full max-w-xs mx-auto py-6 bg-gray-50 rounded-xl shadow-inner mb-6">
 
                         {/* Dış daire konteyner */}
                         <div 
@@ -1004,14 +1020,49 @@ export default function FocusMode() {
                         </p>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              </div>
+
+                    {/* Süre Bilgisi */}
+                    <div className="text-center mb-6">
+                      <p className="text-lg font-medium text-gray-700">
+                        Seçilen Süre: {Math.floor(selectedDuration / 60)} dakika
+                      </p>
+                      {isTimerActive && (
+                        <p className="text-2xl font-bold text-blue-600 mt-2">
+                          Kalan: {Math.floor(timerSeconds / 60)}:{(timerSeconds % 60).toString().padStart(2, '0')}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Başlat/Durdur Butonları */}
+                    <div className="flex gap-3">
+                      {!isTimerActive ? (
+                        <Button 
+                          onClick={handleStartFocus}
+                          className="flex-1 bg-green-500 hover:bg-green-600 text-white py-3 font-medium"
+                        >
+                          <Play className="mr-2 h-5 w-5" />
+                          Başlat
+                        </Button>
+                      ) : (
+                        <Button 
+                          onClick={handleStopFocus}
+                          className="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 font-medium"
+                        >
+                          <Pause className="mr-2 h-5 w-5" />
+                          Durdur
+                        </Button>
+                      )}
+                    </div>
+                </CardContent>
+              </Card>
             </div>
-            
-            {/* ÖDÜL POPUP'I - Odaklanma tamamlandığında göster */}
-            {completedSession && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          </div>
+        </div>
+      </main>
+      
+      {/* ÖDÜL POPUP'I - Odaklanma tamamlandığında göster */}
+      {completedSession && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                 <Card className="max-w-md mx-4 bg-white">
                   <CardHeader className="text-center">
                     <CardTitle className={`text-2xl flex items-center justify-center gap-2 ${completedSession.isFailure ? 'text-red-600' : 'text-green-600'}`}>
