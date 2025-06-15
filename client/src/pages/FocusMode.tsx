@@ -968,8 +968,11 @@ export default function FocusMode() {
 
                       </div>
                       
+                      {/* Başlat butonu ile çizgi arasında boşluk */}
+                      <div className="mt-4"></div>
+                      
                       {/* Durum bildirimi */}
-                      <div className="border-t border-gray-200 my-3 sm:my-4 pt-3 sm:pt-4">
+                      <div className="border-t border-gray-200 my-1 sm:my-2 pt-3 sm:pt-4">
                         <h4 className="font-medium mb-2 text-sm sm:text-base">Durum</h4>
                         {!isTimerActive ? (
                           <p className="text-xs sm:text-sm bg-yellow-100 text-yellow-800 p-2 rounded">
