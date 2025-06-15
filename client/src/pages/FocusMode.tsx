@@ -740,7 +740,7 @@ export default function FocusMode() {
                         <div className="flex items-center justify-center w-full">
                           {/* Dış daire konteyner - MÜKEMMEL DAİRE */}
                           <div 
-                            className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-full shadow-lg border-2 touch-manipulation"
+                            className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full shadow-lg border-2 touch-manipulation"
                             style={{ 
                               background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
                               borderColor: `${timerColor}40`,
@@ -846,12 +846,12 @@ export default function FocusMode() {
                           {/* Merkez iç daire - sayı göstergesi */}
                           <div className="absolute inset-8 sm:inset-10 lg:inset-12 bg-white rounded-full shadow-inner flex flex-col items-center justify-center"
                             style={{ aspectRatio: '1/1' }}>
-                            <div className="text-[32px] sm:text-[44px] lg:text-[56px] font-bold text-gray-800">
+                            <div className="text-[28px] sm:text-[36px] lg:text-[44px] font-bold text-gray-800">
                               {isTimerActive 
                                 ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
                                 : `${customDuration}`}
                             </div>
-                            <div className="text-sm sm:text-base lg:text-lg text-gray-500">
+                            <div className="text-xs sm:text-sm lg:text-base text-gray-500">
                               {isTimerActive ? "kalan" : "dakika"}
                             </div>
                           </div>
