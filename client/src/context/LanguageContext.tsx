@@ -405,7 +405,16 @@ translations["az"] = {
   "profile.likes": "Bəyənilənlər",
   "profile.saved": "Saxlanılanlar",
   "profile.logout": "Çıxış",
-  "profile.delete": "Hesabı Sil"
+  "profile.delete": "Hesabı Sil",
+  
+  // Kart Baxışı
+  "review.wait.seconds": "1.5s gözləyin...",
+  "review.show.answer": "Cavabı Göstər",
+  "review.flip.instruction": "Kartı çevirmədən əvvəl cavab haqqında düşünün",
+  "review.difficulty.hard": "Çətin",
+  "review.difficulty.medium": "Orta",
+  "review.difficulty.easy": "Asan",
+  "review.knowledge.question": "Bu kartı nə qədər yaxşı bilirsiniz?"
 };
 
 // İspanyolca
@@ -480,7 +489,16 @@ translations["ar"] = {
   "profile.likes": "الإعجابات",
   "profile.saved": "المحفوظات",
   "profile.logout": "تسجيل الخروج",
-  "profile.delete": "حذف الحساب"
+  "profile.delete": "حذف الحساب",
+  
+  // مراجعة البطاقات
+  "review.wait.seconds": "انتظر 1.5 ثانية...",
+  "review.show.answer": "إظهار الإجابة",
+  "review.flip.instruction": "فكر في الإجابة قبل قلب البطاقة",
+  "review.difficulty.hard": "صعب",
+  "review.difficulty.medium": "متوسط",
+  "review.difficulty.easy": "سهل",
+  "review.knowledge.question": "كم تعرف هذه البطاقة جيداً؟"
 };
 
 // Farsça
@@ -513,7 +531,16 @@ translations["fa"] = {
   "profile.likes": "پسندیده‌ها",
   "profile.saved": "ذخیره‌شده‌ها",
   "profile.logout": "خروج",
-  "profile.delete": "حذف حساب"
+  "profile.delete": "حذف حساب",
+  
+  // بازبینی کارت‌ها
+  "review.wait.seconds": "1.5 ثانیه صبر کنید...",
+  "review.show.answer": "نمایش پاسخ",
+  "review.flip.instruction": "قبل از برگرداندن کارت به پاسخ فکر کنید",
+  "review.difficulty.hard": "سخت",
+  "review.difficulty.medium": "متوسط",
+  "review.difficulty.easy": "آسان",
+  "review.knowledge.question": "این کارت را چقدر خوب می‌دانید؟"
 };
 
 // Çینce
@@ -546,7 +573,16 @@ translations["zh"] = {
   "profile.likes": "喜欢",
   "profile.saved": "已保存",
   "profile.logout": "退出",
-  "profile.delete": "删除账户"
+  "profile.delete": "删除账户",
+  
+  // 卡片复习
+  "review.wait.seconds": "等待1.5秒...",
+  "review.show.answer": "显示答案",
+  "review.flip.instruction": "翻转卡片前请先思考答案",
+  "review.difficulty.hard": "困难",
+  "review.difficulty.medium": "中等",
+  "review.difficulty.easy": "简单",
+  "review.knowledge.question": "您对这张卡片的掌握程度如何？"
 };
 
 // Japonca
@@ -579,7 +615,16 @@ translations["ja"] = {
   "profile.likes": "いいね",
   "profile.saved": "保存済み",
   "profile.logout": "ログアウト",
-  "profile.delete": "アカウント削除"
+  "profile.delete": "アカウント削除",
+  
+  // カードレビュー
+  "review.wait.seconds": "1.5秒お待ちください...",
+  "review.show.answer": "答えを表示",
+  "review.flip.instruction": "カードをめくる前に答えを考えてください",
+  "review.difficulty.hard": "難しい",
+  "review.difficulty.medium": "普通",
+  "review.difficulty.easy": "簡単",
+  "review.knowledge.question": "このカードをどの程度知っていますか？"
 };
 
 // Korece
@@ -612,7 +657,16 @@ translations["ko"] = {
   "profile.likes": "좋아요",
   "profile.saved": "저장됨",
   "profile.logout": "로그아웃",
-  "profile.delete": "계정 삭제"
+  "profile.delete": "계정 삭제",
+  
+  // 카드 복습
+  "review.wait.seconds": "1.5초 기다려주세요...",
+  "review.show.answer": "답안 보기",
+  "review.flip.instruction": "카드를 뒤집기 전에 답을 생각해보세요",
+  "review.difficulty.hard": "어려움",
+  "review.difficulty.medium": "보통",
+  "review.difficulty.easy": "쉬움",
+  "review.knowledge.question": "이 카드를 얼마나 잘 알고 있나요?"
 };
 
 // Diğer diller için çeviriler burada eklenebilir
