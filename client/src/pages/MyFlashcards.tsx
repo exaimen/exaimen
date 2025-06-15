@@ -2107,7 +2107,7 @@ export default function MyFlashcards() {
               className="h-8 px-2 text-gray-500 hover:text-gray-900"
               onClick={handleNavigateHome}
             >
-              Ana Sayfa
+              {t("nav.home")}
             </Button>
             
             {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
@@ -2159,7 +2159,7 @@ export default function MyFlashcards() {
                 <i className="ri-folder-add-line mr-1"></i> Yeni Konu
               </Button>
               <Button onClick={handleCreateFlashcard} variant="outline">
-                <i className="ri-add-line mr-1"></i> Yeni Kart
+                <i className="ri-add-line mr-1"></i> {t("card.create")}
               </Button>
               <Button 
                 onClick={handleCreateWithAI} 
@@ -2185,7 +2185,7 @@ export default function MyFlashcards() {
                   <i className="ri-folder-add-line mr-1"></i> Yeni Konu
                 </Button>
                 <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1">
-                  <i className="ri-add-line mr-1"></i> Yeni Kart
+                  <i className="ri-add-line mr-1"></i> {t("card.create")}
                 </Button>
               </div>
               
