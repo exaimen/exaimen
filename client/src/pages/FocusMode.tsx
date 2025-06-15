@@ -717,7 +717,7 @@ export default function FocusMode() {
                     <div className="text-center">
                       
                       {/* Dairesel Saat Seçici */}
-                      <div className="w-full max-w-[500px] mx-auto py-8 sm:py-12 px-4 sm:px-8 bg-[#F9F9F9] rounded-xl shadow-lg mb-6 sm:mb-8 relative">
+                      <div className="w-full max-w-[500px] mx-auto py-8 sm:py-12 px-4 sm:px-8 bg-[#F9F9F9] rounded-xl shadow-lg mb-6 sm:mb-8 relative overflow-hidden" style={{ touchAction: 'pan-y' }}>
                         {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
                         <Button
                           onClick={() => {
@@ -737,14 +737,15 @@ export default function FocusMode() {
                         </Button>
 
                         {/* Timer Container - Tam Ortalanmış */}
-                        <div className="flex items-center justify-center w-full -mt-2">
+                        <div className="flex items-center justify-center w-full -mt-2" style={{ touchAction: 'none' }}>
                           {/* Dış daire konteyner - MÜKEMMEL DAİRE */}
                           <div 
-                            className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full shadow-lg border-2 touch-manipulation"
+                            className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full shadow-lg border-2"
                             style={{ 
                               background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
                               borderColor: `${timerColor}40`,
-                              aspectRatio: '1/1'
+                              aspectRatio: '1/1',
+                              touchAction: 'none'
                             }}
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
