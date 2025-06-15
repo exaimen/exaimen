@@ -376,6 +376,7 @@ translations["es"] = {
   "nav.explore": "Explorar",
   "nav.profile": "Perfil",
   "nav.stats": "Estadísticas",
+  "nav.city": "Ciudad",
   
   // Profile
   "profile.followers": "Seguidores",
@@ -540,6 +541,7 @@ translations["ko"] = {
   "nav.explore": "탐색",
   "nav.profile": "프로필",
   "nav.stats": "통계",
+  "nav.city": "도시",
   
   // Profile
   "profile.followers": "팔로워",
