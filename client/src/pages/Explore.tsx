@@ -102,23 +102,14 @@ export default function Explore() {
     setAnimationTrigger(prev => prev + 1);
   };
 
-  // Render feed with pattern: 3-carousel → 2-grid → 2-grid → 2-grid → 3-carousel → ...
+  // Render feed with pattern: 2-grid → 2-grid → 2-grid → 2-grid → horizontal-carousel → ...
   const renderFeed = () => {
     const feed = [];
-    const postsPerSection = 6; // 3 sections of 2 posts each
+    const postsPerSection = 8; // 4 sections of 2 posts each
     
     for (let i = 0; i < filteredPosts.length; i += postsPerSection) {
-      // Add carousel every 6 posts (after every 3 sections of 2-grid)
-      if (i > 0) {
-        feed.push(
-          <div key={`carousel-${i}`} className="w-full mb-8">
-            <FeaturedCarousel posts={featuredPosts} />
-          </div>
-        );
-      }
-      
-      // Add 3 sections of 2-grid posts
-      for (let section = 0; section < 3; section++) {
+      // Add 4 sections of 2-grid posts
+      for (let section = 0; section < 4; section++) {
         const sectionStart = i + (section * 2);
         const sectionPosts = filteredPosts.slice(sectionStart, sectionStart + 2);
         
@@ -133,6 +124,15 @@ export default function Explore() {
             </div>
           );
         }
+      }
+      
+      // Add horizontal carousel after every 4 sections
+      if (i + postsPerSection < filteredPosts.length) {
+        feed.push(
+          <div key={`horizontal-carousel-${i}`} className="w-full mb-8">
+            <HorizontalCarousel posts={featuredPosts} />
+          </div>
+        );
       }
     }
     
@@ -244,7 +244,7 @@ export default function Explore() {
             return (
               <div
                 key={`horizontal-${post.id}-${index}`}
-                className={`absolute w-64 h-32 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
+                className={`absolute w-72 h-32 bg-white rounded-xl shadow-lg transform transition-all duration-1000 overflow-hidden ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
               >
                 <div className="h-20 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 rounded-t-xl relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
