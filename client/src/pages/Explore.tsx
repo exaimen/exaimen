@@ -266,6 +266,8 @@ export default function Explore() {
             let animationClass = '';
             if (position === 0 && previousPosition === 1) {
               animationClass = 'animate-slideFromRight'; // Coming from right to center
+            } else if (position === 1 && previousPosition === 0) {
+              animationClass = 'animate-slideToRight'; // Going from center to right
             } else if (position === 2 && previousPosition === 0) {
               animationClass = 'animate-slideToLeft'; // Going from center to left
             } else if (position === 1 && previousPosition === 2) {
