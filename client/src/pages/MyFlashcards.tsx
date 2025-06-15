@@ -1499,21 +1499,11 @@ export default function MyFlashcards() {
         // SON KARTA GELİNDİ - Spaced repetition kurallarını kontrol et
         console.log(`🏁 SON KARTA GELİNDİ - Spaced repetition kontrolü başlıyor`);
         
-        // Her kartın spaced repetition durumunu kontrol et - GÜNCELLENMİŞ WEBSOCKET VERİLERİYLE
+        // Her kartın spaced repetition durumunu kontrol et - SADECE GERÇEK SPACED REPETITION KURALLARI
         const checkAllCardsCompleted = () => {
           console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
           
-          // hardCardsInSession listesini kontrol et - WebSocket tarafından güncellenmiş
-          const remainingHardCards = hardCardsInSession.length;
-          console.log(`🔍 WEBSOCKET KONTROLÜ: ${remainingHardCards} kart hala oturum listesinde`);
-          
-          // Eğer WebSocket listener'lar tüm kartları oturum listesinden çıkardıysa, oturum bitebilir
-          if (remainingHardCards === 0) {
-            console.log('✅ WEBSOCKET ONAYLIYOR: Tüm kartlar oturum listesinden çıkarıldı - oturum bitebilir');
-            return true;
-          }
-          
-          // Fallback: Manuel kontrol (eski sistem için)
+          // Manuel kontrol - gerçek spaced repetition kurallarına göre
           for (const card of reviewCards) {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
             const hardMediumCount = cardState.hardCount + cardState.mediumCount;
