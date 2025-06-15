@@ -933,8 +933,7 @@ export default function FocusMode() {
                               </div>
                             </>
                           )}
-                        </div>
-                      </div>
+                          </div>
                         </div>
                       
                       {/* BAŞLAT BUTONU VE SES KONTROLÜ - TIMER'IN ALTINDA */}
