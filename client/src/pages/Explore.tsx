@@ -188,11 +188,11 @@ export default function Explore() {
     );
   };
 
-  // Horizontal Carousel Component - Top to Bottom Animation
+  // Horizontal Carousel Component - Wide Layout with Top/Bottom positioning
   const HorizontalCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
     if (posts.length === 0) return null;
 
-    const displayPosts = posts.slice(0, 5); // Show 5 cards horizontally
+    const displayPosts = posts.slice(0, 5); // Show 5 cards
     const [currentHorizontalIndex, setCurrentHorizontalIndex] = useState(0);
 
     useEffect(() => {
@@ -204,42 +204,62 @@ export default function Explore() {
     }, [displayPosts.length]);
 
     return (
-      <div className="relative w-full h-64 overflow-hidden bg-gradient-to-b from-blue-50 via-white to-purple-50">
-        <div className="flex justify-center items-center h-full px-4">
+      <div 
+        className="relative w-full h-80 overflow-hidden bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50"
+        style={{ 
+          marginLeft: 'calc(-50vw + 50%)',
+          marginRight: 'calc(-50vw + 50%)',
+          width: '100vw'
+        }}
+      >
+        <div className="flex justify-center items-center h-full relative">
           {displayPosts.map((post, index) => {
             const position = (index - currentHorizontalIndex + displayPosts.length) % displayPosts.length;
             let translateY = '';
+            let translateX = '';
             let opacity = '';
             let scale = '';
+            let zIndex = '';
 
-            if (position === 0) {
+            if (position === 0) { // Center card
               translateY = 'translate-y-0';
+              translateX = 'translate-x-0';
               opacity = 'opacity-100';
               scale = 'scale-110';
-            } else if (position === 1) {
-              translateY = 'translate-y-8';
-              opacity = 'opacity-80';
-              scale = 'scale-95';
-            } else if (position === 2) {
-              translateY = 'translate-y-16';
-              opacity = 'opacity-60';
+              zIndex = 'z-30';
+            } else if (position === 1) { // Top right
+              translateY = '-translate-y-16';
+              translateX = 'translate-x-32';
+              opacity = 'opacity-70';
               scale = 'scale-90';
-            } else {
-              translateY = 'translate-y-24';
-              opacity = 'opacity-40';
-              scale = 'scale-85';
+              zIndex = 'z-20';
+            } else if (position === 2) { // Bottom right
+              translateY = 'translate-y-16';
+              translateX = 'translate-x-32';
+              opacity = 'opacity-70';
+              scale = 'scale-90';
+              zIndex = 'z-20';
+            } else if (position === 3) { // Top left
+              translateY = '-translate-y-16';
+              translateX = '-translate-x-32';
+              opacity = 'opacity-70';
+              scale = 'scale-90';
+              zIndex = 'z-20';
+            } else { // Bottom left
+              translateY = 'translate-y-16';
+              translateX = '-translate-x-32';
+              opacity = 'opacity-70';
+              scale = 'scale-90';
+              zIndex = 'z-20';
             }
 
             return (
               <div
                 key={`horizontal-${post.id}-${index}`}
-                className={`absolute w-48 h-40 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${opacity} ${scale}`}
-                style={{
-                  left: `${20 + position * 60}px`,
-                  zIndex: displayPosts.length - position
-                }}
+                className={`absolute w-64 h-44 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
               >
-                <div className="h-28 bg-gradient-to-br from-green-500 via-blue-600 to-purple-500 rounded-t-xl relative overflow-hidden">
+                <div className="h-32 bg-gradient-to-br from-emerald-500 via-cyan-600 to-blue-500 rounded-t-xl relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
                   {post.imageUrl ? (
                     <img 
                       src={post.imageUrl} 
@@ -248,7 +268,7 @@ export default function Explore() {
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-white">
-                      <div className="text-2xl font-bold">
+                      <div className="text-3xl font-bold">
                         {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
                       </div>
                     </div>
@@ -256,7 +276,7 @@ export default function Explore() {
                 </div>
                 <div className="p-3">
                   <div className="text-sm font-semibold text-gray-800 truncate">
-                    {post.title || 'Paylaşım'}
+                    {post.title || 'Konu Paylaşımı'}
                   </div>
                   <div className="text-xs text-gray-600 truncate">
                     {post.content}
