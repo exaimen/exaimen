@@ -516,13 +516,6 @@ export default function Explore() {
         </div>
       )}
 
-      {/* Horizontal Carousel */}
-      {featuredPosts.length > 0 && (
-        <div className="mb-8">
-          <HorizontalCarousel posts={featuredPosts} />
-        </div>
-      )}
-
       {/* Feed Content */}
       <div className="space-y-6">
         {filteredPosts.length === 0 ? (
