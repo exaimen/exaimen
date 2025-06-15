@@ -738,12 +738,13 @@ export default function FocusMode() {
 
                         {/* Timer Container - Tam Ortalanmış */}
                         <div className="flex items-center justify-center w-full">
-                          {/* Dış daire konteyner - TAM ORTALANMIŞ */}
+                          {/* Dış daire konteyner - MÜKEMMEL DAİRE */}
                           <div 
-                            className="relative w-72 h-72 sm:w-96 sm:h-96 lg:w-[28rem] lg:h-[28rem] rounded-full shadow-lg border-2 touch-manipulation"
+                            className="relative w-80 h-80 sm:w-[22rem] sm:h-[22rem] lg:w-[25rem] lg:h-[25rem] rounded-full shadow-lg border-2 touch-manipulation"
                             style={{ 
                               background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
-                              borderColor: `${timerColor}40`
+                              borderColor: `${timerColor}40`,
+                              aspectRatio: '1/1'
                             }}
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
@@ -843,13 +844,14 @@ export default function FocusMode() {
                           </div>
                           
                           {/* Merkez iç daire - sayı göstergesi */}
-                          <div className="absolute inset-8 sm:inset-10 lg:inset-12 bg-white rounded-full shadow-inner flex flex-col items-center justify-center">
-                            <div className="text-[36px] sm:text-[52px] lg:text-[64px] font-bold text-gray-800">
+                          <div className="absolute inset-8 sm:inset-10 lg:inset-12 bg-white rounded-full shadow-inner flex flex-col items-center justify-center"
+                            style={{ aspectRatio: '1/1' }}>
+                            <div className="text-[32px] sm:text-[44px] lg:text-[56px] font-bold text-gray-800">
                               {isTimerActive 
                                 ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
                                 : `${customDuration}`}
                             </div>
-                            <div className="text-base sm:text-lg lg:text-xl text-gray-500">
+                            <div className="text-sm sm:text-base lg:text-lg text-gray-500">
                               {isTimerActive ? "kalan" : "dakika"}
                             </div>
                           </div>
