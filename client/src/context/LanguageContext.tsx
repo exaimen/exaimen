@@ -241,6 +241,7 @@ translations["ru"] = {
   "nav.explore": "Исследовать",
   "nav.profile": "Профиль",
   "nav.stats": "Статистика",
+  "nav.city": "Город",
   
   // Profile
   "profile.followers": "Подписчики",
@@ -407,6 +408,7 @@ translations["ar"] = {
   "nav.explore": "استكشف",
   "nav.profile": "الملف الشخصي",
   "nav.stats": "الإحصائيات",
+  "nav.city": "المدينة",
   
   // Profile
   "profile.followers": "المتابعون",
@@ -439,6 +441,7 @@ translations["fa"] = {
   "nav.explore": "کاوش",
   "nav.profile": "پروفایل",
   "nav.stats": "آمار",
+  "nav.city": "شهر",
   
   // Profile
   "profile.followers": "دنبال‌کنندگان",
@@ -471,6 +474,7 @@ translations["zh"] = {
   "nav.explore": "探索",
   "nav.profile": "个人资料",
   "nav.stats": "统计",
+  "nav.city": "城市",
   
   // Profile
   "profile.followers": "关注者",
@@ -503,6 +507,7 @@ translations["ja"] = {
   "nav.explore": "探索",
   "nav.profile": "プロフィール",
   "nav.stats": "統計",
+  "nav.city": "都市",
   
   // Profile
   "profile.followers": "フォロワー",
