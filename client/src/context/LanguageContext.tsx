@@ -94,6 +94,13 @@ export const translations: Record<string, Record<string, string>> = {
     "card.easy": "Kolay",
     "card.medium": "Orta",
     "card.hard": "Zor",
+    "card.create": "Yeni Kart Oluştur",
+    "card.study.topic": "Bu Konudan Çalış",
+    "card.study.random": "Rastgele Çalış",
+    "card.study.custom": "Özel Çalışma",
+    "card.subtopics.show": "Alt Konuları Göster",
+    "card.no.cards": "Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.",
+    "card.session.mode": "Oturum Modu",
     
     // Konular
     "topic.new": "Yeni Konu",
@@ -196,6 +203,13 @@ export const translations: Record<string, Record<string, string>> = {
     "card.easy": "Easy",
     "card.medium": "Medium",
     "card.hard": "Hard",
+    "card.create": "Create New Card",
+    "card.study.topic": "Study from This Topic",
+    "card.study.random": "Study Random",
+    "card.study.custom": "Custom Study",
+    "card.subtopics.show": "Show Subtopics",
+    "card.no.cards": "No cards found to study in this topic. Please add some cards first.",
+    "card.session.mode": "Session Mode",
     
     // Topics
     "topic.new": "New Topic",
