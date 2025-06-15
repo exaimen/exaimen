@@ -250,9 +250,18 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Topics
     "topic.new": "New Topic",
-    "topic.subtopic": "Subtopic",
+    "topic.create": "New Topic",
+    "topic.subtopic": "subtopic",
+    "topic.mainTopics": "Main Topics",
     "topic.edit": "Edit Topic",
     "topic.delete": "Delete Topic",
+    
+    // Study
+    "study.studyFromTopic": "Study from This Topic",
+    "study.randomStudy": "Random Study",
+    
+    // General
+    "general.statistics": "Statistics",
     
     // Auth
     "auth.login": "Log In",
@@ -350,6 +359,9 @@ translations["ru"] = {
   "card.easy": "Легко",
   "card.medium": "Средне",
   "card.hard": "Сложно",
+  "card.create": "Новая карточка",
+  "card.createWithAI": "Создать с ИИ",
+  "card.card": "карточка",
   
   // Обзор карточек
   "review.wait.seconds": "Подождите 1.5с...",
@@ -362,9 +374,18 @@ translations["ru"] = {
   
   // Topics
   "topic.new": "Новая тема",
-  "topic.subtopic": "Подтема",
+  "topic.create": "Новая тема",
+  "topic.subtopic": "подтема",
+  "topic.mainTopics": "Основные темы",
   "topic.edit": "Редактировать тему",
   "topic.delete": "Удалить тему",
+  
+  // Study
+  "study.studyFromTopic": "Изучить из этой темы",
+  "study.randomStudy": "Случайное изучение",
+  
+  // General
+  "general.statistics": "Статистика",
   
   // Auth
   "auth.login": "Войти",
@@ -420,6 +441,11 @@ translations["az"] = {
   "profile.logout": "Çıxış",
   "profile.delete": "Hesabı Sil",
   
+  // Kartlar
+  "card.create": "Yeni Kart",
+  "card.createWithAI": "AI ilə Yarat",
+  "card.card": "kart",
+  
   // Kart Baxışı
   "review.wait.seconds": "1.5s gözləyin...",
   "review.show.answer": "Cavabı Göstər",
@@ -427,7 +453,19 @@ translations["az"] = {
   "review.difficulty.hard": "Çətin",
   "review.difficulty.medium": "Orta",
   "review.difficulty.easy": "Asan",
-  "review.knowledge.question": "Bu kartı nə qədər yaxşı bilirsiniz?"
+  "review.knowledge.question": "Bu kartı nə qədər yaxşı bilirsiniz?",
+  
+  // Mövzular
+  "topic.create": "Yeni Mövzu",
+  "topic.subtopic": "alt mövzu",
+  "topic.mainTopics": "Əsas Mövzular",
+  
+  // Təhsil
+  "study.studyFromTopic": "Bu Mövzudan Öyrən",
+  "study.randomStudy": "Təsadüfi Öyrənmə",
+  
+  // Ümumi
+  "general.statistics": "Statistika"
 };
 
 // İspanyolca
@@ -461,6 +499,23 @@ translations["es"] = {
   "profile.saved": "Guardados",
   "profile.logout": "Cerrar Sesión",
   "profile.delete": "Eliminar Cuenta",
+  
+  // Tarjetas
+  "card.create": "Nueva Tarjeta",
+  "card.createWithAI": "Crear con IA",
+  "card.card": "tarjeta",
+  
+  // Temas
+  "topic.create": "Nuevo Tema",
+  "topic.subtopic": "subtema",
+  "topic.mainTopics": "Temas Principales",
+  
+  // Estudio
+  "study.studyFromTopic": "Estudiar de Este Tema",
+  "study.randomStudy": "Estudio Aleatorio",
+  
+  // General
+  "general.statistics": "Estadísticas",
   
   // Revisión de Tarjetas
   "review.wait.seconds": "Espera 1.5s...",
@@ -503,6 +558,23 @@ translations["ar"] = {
   "profile.saved": "المحفوظات",
   "profile.logout": "تسجيل الخروج",
   "profile.delete": "حذف الحساب",
+  
+  // البطاقات
+  "card.create": "بطاقة جديدة",
+  "card.createWithAI": "إنشاء بالذكاء الاصطناعي",
+  "card.card": "بطاقة",
+  
+  // المواضيع
+  "topic.create": "موضوع جديد",
+  "topic.subtopic": "موضوع فرعي",
+  "topic.mainTopics": "المواضيع الرئيسية",
+  
+  // الدراسة
+  "study.studyFromTopic": "ادرس من هذا الموضوع",
+  "study.randomStudy": "دراسة عشوائية",
+  
+  // عام
+  "general.statistics": "الإحصائيات",
   
   // مراجعة البطاقات
   "review.wait.seconds": "انتظر 1.5 ثانية...",
