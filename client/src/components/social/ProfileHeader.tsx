@@ -50,8 +50,10 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   
 
   
-  // Dil seçenekleri
-  const languages = [
+
+  
+  // Dil seçenekleri - LanguageContext'ten import etmek daha iyi
+  const availableLanguages = [
     { code: "tr", name: "Türkçe", flag: "🇹🇷" },
     { code: "en", name: "English", flag: "🇬🇧" },
     { code: "es", name: "Español", flag: "🇪🇸" },
@@ -244,13 +246,11 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     }
   });
   
-  // Dil değiştirme fonksiyonu için LanguageContext'i kullanalım
+  // Dil değiştirme fonksiyonu - sadece bir kez tanımla
   const { setLanguage } = useLanguage();
   
   const handleLanguageChange = (langCode: string) => {
-    // Dil değişimini LanguageContext üzerinden yapıyoruz
     setLanguage(langCode);
-    
     toast({
       title: "Dil değiştirildi",
       description: `Dil ${langCode} olarak değiştirildi.`,
@@ -380,7 +380,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                   </DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-80 overflow-y-auto">
-                      {languages.map((lang) => (
+                      {availableLanguages.map((lang) => (
                         <DropdownMenuItem key={lang.code} onClick={() => handleLanguageChange(lang.code)}>
                           <span className="mr-2">{lang.flag}</span>
                           <span>{lang.name}</span>

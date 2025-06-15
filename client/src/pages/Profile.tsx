@@ -79,13 +79,13 @@ export default function Profile() {
       }
     };
     
-    return translations[language]?.[key] || translations.tr[key] || key;
+    return translations[currentLanguage.code]?.[key] || translations.tr[key] || key;
   };
 
   return (
     <div className="animate-fadeIn px-2 sm:px-4 md:px-6 lg:px-8 max-w-6xl mx-auto">
       {/* Profil başlık kısmı */}
-      <ProfileHeader userId={userId} isCurrentUser={isCurrentUser} />
+      <ProfileHeader userId={userId || currentUser?.id || 0} isCurrentUser={isCurrentUser} />
       
       {/* Konular Başlığı */}
       <div className="mb-4 sm:mb-6">
