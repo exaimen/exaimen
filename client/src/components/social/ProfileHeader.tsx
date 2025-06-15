@@ -373,20 +373,12 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                   </Link>
                 </DropdownMenuItem>
                 
-                <DropdownMenuItem onClick={() => handleLanguageChange('en')}>
-                  <Languages className="mr-2 h-4 w-4" />
-                  <span>🇬🇧 English</span>
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem onClick={() => handleLanguageChange('tr')}>
-                  <Languages className="mr-2 h-4 w-4" />
-                  <span>🇹🇷 Türkçe</span>
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem onClick={() => handleLanguageChange('ru')}>
-                  <Languages className="mr-2 h-4 w-4" />
-                  <span>🇷🇺 Русский</span>
-                </DropdownMenuItem>
+                {availableLanguages.map((lang) => (
+                  <DropdownMenuItem key={lang.code} onClick={() => handleLanguageChange(lang.code)}>
+                    <Languages className="mr-2 h-4 w-4" />
+                    <span>{lang.flag} {lang.name}</span>
+                  </DropdownMenuItem>
+                ))}
                 
                 <DropdownMenuItem asChild>
                   <Link to="/settings/countries" className="w-full flex items-center cursor-pointer">

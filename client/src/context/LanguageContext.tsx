@@ -325,6 +325,230 @@ translations["ru"] = {
   "confirm.delete.account.description": "Это действие нельзя отменить. Ваш аккаунт и все ваши данные будут удалены навсегда."
 };
 
+// Azerbaycan Türkçesi
+translations["az"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "Dünyanın ilk sosyal öğrənmə platforması",
+  
+  // Navigation
+  "nav.home": "Ana Səhifə",
+  "nav.topics": "Mövzular",
+  "nav.flashcards": "Kartlar",
+  "nav.notes": "Qeydlər",
+  "nav.focus": "Diqqət",
+  "nav.explore": "Kəşf Et",
+  "nav.profile": "Profil",
+  "nav.stats": "Statistika",
+  
+  // Profile
+  "profile.followers": "İzləyicilər",
+  "profile.following": "İzlənilənlər",
+  "profile.posts": "Paylaşımlar",
+  "profile.follow": "İzlə",
+  "profile.following.button": "İzlənilir",
+  "profile.edit": "Profili Redaktə Et",
+  "profile.settings": "İstifadəçi Ayarları",
+  "profile.language": "Dili Dəyiş",
+  "profile.countries": "Ölkə Ayarları",
+  "profile.likes": "Bəyənilənlər",
+  "profile.saved": "Saxlanılanlar",
+  "profile.logout": "Çıxış",
+  "profile.delete": "Hesabı Sil"
+};
+
+// İspanyolca
+translations["es"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "Primera plataforma de aprendizaje social del mundo",
+  
+  // Navigation
+  "nav.home": "Inicio",
+  "nav.topics": "Temas",
+  "nav.flashcards": "Tarjetas",
+  "nav.notes": "Notas",
+  "nav.focus": "Enfoque",
+  "nav.explore": "Explorar",
+  "nav.profile": "Perfil",
+  "nav.stats": "Estadísticas",
+  
+  // Profile
+  "profile.followers": "Seguidores",
+  "profile.following": "Siguiendo",
+  "profile.posts": "Publicaciones",
+  "profile.follow": "Seguir",
+  "profile.following.button": "Siguiendo",
+  "profile.edit": "Editar Perfil",
+  "profile.settings": "Configuración de Usuario",
+  "profile.language": "Cambiar Idioma",
+  "profile.countries": "Configuración de País",
+  "profile.likes": "Me Gusta",
+  "profile.saved": "Guardados",
+  "profile.logout": "Cerrar Sesión",
+  "profile.delete": "Eliminar Cuenta"
+};
+
+// Arapça
+translations["ar"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "أول منصة تعلم اجتماعي في العالم",
+  
+  // Navigation
+  "nav.home": "الرئيسية",
+  "nav.topics": "المواضيع",
+  "nav.flashcards": "البطاقات",
+  "nav.notes": "الملاحظات",
+  "nav.focus": "التركيز",
+  "nav.explore": "استكشف",
+  "nav.profile": "الملف الشخصي",
+  "nav.stats": "الإحصائيات",
+  
+  // Profile
+  "profile.followers": "المتابعون",
+  "profile.following": "يتابع",
+  "profile.posts": "المنشورات",
+  "profile.follow": "متابعة",
+  "profile.following.button": "يتابع",
+  "profile.edit": "تعديل الملف الشخصي",
+  "profile.settings": "إعدادات المستخدم",
+  "profile.language": "تغيير اللغة",
+  "profile.countries": "إعدادات البلد",
+  "profile.likes": "الإعجابات",
+  "profile.saved": "المحفوظات",
+  "profile.logout": "تسجيل الخروج",
+  "profile.delete": "حذف الحساب"
+};
+
+// Farsça
+translations["fa"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "اولین پلتفرم یادگیری اجتماعی جهان",
+  
+  // Navigation
+  "nav.home": "خانه",
+  "nav.topics": "موضوعات",
+  "nav.flashcards": "کارت‌ها",
+  "nav.notes": "یادداشت‌ها",
+  "nav.focus": "تمرکز",
+  "nav.explore": "کاوش",
+  "nav.profile": "پروفایل",
+  "nav.stats": "آمار",
+  
+  // Profile
+  "profile.followers": "دنبال‌کنندگان",
+  "profile.following": "دنبال‌شده",
+  "profile.posts": "پست‌ها",
+  "profile.follow": "دنبال کردن",
+  "profile.following.button": "دنبال می‌کند",
+  "profile.edit": "ویرایش پروفایل",
+  "profile.settings": "تنظیمات کاربر",
+  "profile.language": "تغییر زبان",
+  "profile.countries": "تنظیمات کشور",
+  "profile.likes": "پسندیده‌ها",
+  "profile.saved": "ذخیره‌شده‌ها",
+  "profile.logout": "خروج",
+  "profile.delete": "حذف حساب"
+};
+
+// Çینce
+translations["zh"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "世界第一个社交学习平台",
+  
+  // Navigation
+  "nav.home": "首页",
+  "nav.topics": "主题",
+  "nav.flashcards": "卡片",
+  "nav.notes": "笔记",
+  "nav.focus": "专注",
+  "nav.explore": "探索",
+  "nav.profile": "个人资料",
+  "nav.stats": "统计",
+  
+  // Profile
+  "profile.followers": "关注者",
+  "profile.following": "正在关注",
+  "profile.posts": "帖子",
+  "profile.follow": "关注",
+  "profile.following.button": "正在关注",
+  "profile.edit": "编辑资料",
+  "profile.settings": "用户设置",
+  "profile.language": "更改语言",
+  "profile.countries": "国家设置",
+  "profile.likes": "喜欢",
+  "profile.saved": "已保存",
+  "profile.logout": "退出",
+  "profile.delete": "删除账户"
+};
+
+// Japonca
+translations["ja"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "世界初のソーシャル学習プラットフォーム",
+  
+  // Navigation
+  "nav.home": "ホーム",
+  "nav.topics": "トピック",
+  "nav.flashcards": "フラッシュカード",
+  "nav.notes": "ノート",
+  "nav.focus": "集中",
+  "nav.explore": "探索",
+  "nav.profile": "プロフィール",
+  "nav.stats": "統計",
+  
+  // Profile
+  "profile.followers": "フォロワー",
+  "profile.following": "フォロー中",
+  "profile.posts": "投稿",
+  "profile.follow": "フォロー",
+  "profile.following.button": "フォロー中",
+  "profile.edit": "プロフィール編集",
+  "profile.settings": "ユーザー設定",
+  "profile.language": "言語変更",
+  "profile.countries": "国の設定",
+  "profile.likes": "いいね",
+  "profile.saved": "保存済み",
+  "profile.logout": "ログアウト",
+  "profile.delete": "アカウント削除"
+};
+
+// Korece
+translations["ko"] = {
+  // General
+  "app.name": "exaimen",
+  "app.slogan": "세계 최초의 소셜 러닝 플랫폼",
+  
+  // Navigation
+  "nav.home": "홈",
+  "nav.topics": "주제",
+  "nav.flashcards": "플래시카드",
+  "nav.notes": "노트",
+  "nav.focus": "집중",
+  "nav.explore": "탐색",
+  "nav.profile": "프로필",
+  "nav.stats": "통계",
+  
+  // Profile
+  "profile.followers": "팔로워",
+  "profile.following": "팔로잉",
+  "profile.posts": "게시물",
+  "profile.follow": "팔로우",
+  "profile.following.button": "팔로우 중",
+  "profile.edit": "프로필 편집",
+  "profile.settings": "사용자 설정",
+  "profile.language": "언어 변경",
+  "profile.countries": "국가 설정",
+  "profile.likes": "좋아요",
+  "profile.saved": "저장됨",
+  "profile.logout": "로그아웃",
+  "profile.delete": "계정 삭제"
+};
+
 // Diğer diller için çeviriler burada eklenebilir
 
 type LanguageContextType = {
