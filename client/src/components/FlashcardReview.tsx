@@ -485,12 +485,12 @@ export default function FlashcardReview({
                   disabled={isReviewing}
                   className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
-                  {isReviewing ? "..." : "Kolay"}
+                  {isReviewing ? "..." : t("review.difficulty.easy")}
                 </Button>
               </div>
               
               <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                Bu kartı ne kadar iyi biliyorsunuz?
+                {t("review.knowledge.question")}
               </p>
             </div>
           </div>

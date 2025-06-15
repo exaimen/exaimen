@@ -103,6 +103,15 @@ export const translations: Record<string, Record<string, string>> = {
     "card.session.mode": "Oturum Modu",
     "card.start.study": "Çalışmaya Başla",
     
+    // Kart İnceleme
+    "review.wait.seconds": "1.5s bekleyin...",
+    "review.show.answer": "Cevabı Göster",
+    "review.flip.instruction": "Cevabı düşündükten sonra kartı çevirin",
+    "review.difficulty.hard": "Zor",
+    "review.difficulty.medium": "Orta",
+    "review.difficulty.easy": "Kolay",
+    "review.knowledge.question": "Bu kartı ne kadar iyi biliyorsunuz?",
+    
     // Konular
     "topic.new": "Yeni Konu",
     "topic.subtopic": "Alt Konu",
@@ -217,6 +226,15 @@ export const translations: Record<string, Record<string, string>> = {
     "card.session.mode": "Session Mode",
     "card.start.study": "Start Study",
     
+    // Card Review
+    "review.wait.seconds": "Wait 1.5s...",
+    "review.show.answer": "Show Answer",
+    "review.flip.instruction": "Think about the answer before flipping the card",
+    "review.difficulty.hard": "Hard",
+    "review.difficulty.medium": "Medium",
+    "review.difficulty.easy": "Easy",
+    "review.knowledge.question": "How well do you know this card?",
+    
     // Topics
     "topic.new": "New Topic",
     "topic.subtopic": "Subtopic",
@@ -320,6 +338,15 @@ translations["ru"] = {
   "card.medium": "Средне",
   "card.hard": "Сложно",
   
+  // Обзор карточек
+  "review.wait.seconds": "Подождите 1.5с...",
+  "review.show.answer": "Показать ответ",
+  "review.flip.instruction": "Подумайте об ответе перед переворачиванием карточки",
+  "review.difficulty.hard": "Сложно",
+  "review.difficulty.medium": "Средне",
+  "review.difficulty.easy": "Легко",
+  "review.knowledge.question": "Насколько хорошо вы знаете эту карточку?",
+  
   // Topics
   "topic.new": "Новая тема",
   "topic.subtopic": "Подтема",
@@ -411,7 +438,16 @@ translations["es"] = {
   "profile.likes": "Me Gusta",
   "profile.saved": "Guardados",
   "profile.logout": "Cerrar Sesión",
-  "profile.delete": "Eliminar Cuenta"
+  "profile.delete": "Eliminar Cuenta",
+  
+  // Revisión de Tarjetas
+  "review.wait.seconds": "Espera 1.5s...",
+  "review.show.answer": "Mostrar Respuesta",
+  "review.flip.instruction": "Piensa en la respuesta antes de voltear la tarjeta",
+  "review.difficulty.hard": "Difícil",
+  "review.difficulty.medium": "Medio",
+  "review.difficulty.easy": "Fácil",
+  "review.knowledge.question": "¿Qué tan bien conoces esta tarjeta?"
 };
 
 // Arapça
