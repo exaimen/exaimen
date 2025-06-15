@@ -939,7 +939,7 @@ export default function FocusMode() {
                         </div>
                       
                       {/* BAŞLAT BUTONU VE SES KONTROLÜ - TIMER'IN ALTINDA */}
-                      <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
+                      <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6 mt-8">
                         {!isTimerActive ? (
                           <Button 
                             onClick={handleStartFocus}
