@@ -6,7 +6,7 @@ import { useLocation } from "wouter";
 
 export default function Profile() {
   const { currentUser } = useAppContext();
-  const { language } = useLanguage();
+  const { currentLanguage, t } = useLanguage();
   const [location] = useLocation();
   
   // URL'den user id parametresini al

@@ -45,196 +45,10 @@ interface ProfileHeaderProps {
 export default function ProfileHeader({ userId, isCurrentUser = false }: ProfileHeaderProps) {
   const { toast } = useToast();
   const { currentUser } = useAppContext();
-  const { language } = useLanguage();
+  const { currentLanguage, t } = useLanguage();
   const [, navigate] = useLocation();
   
-  // Dil çeviri fonksiyonu
-  const getTranslation = (key: string) => {
-    const translations: Record<string, Record<string, string>> = {
-      tr: {
-        followers: "Takipçi",
-        following: "Takip Edilen", 
-        posts: "Gönderiler",
-        primary: "Ana",
-        follow: "Takip Et",
-        following_user: "Takip Ediliyor",
-        visit_city: "Şehri Ziyaret Et",
-        menu: "Menü",
-        user_settings: "Kullanıcı Ayarları",
-        edit_profile: "Profil Düzenle",
-        change_language: "Dil Değiştir",
-        country_settings: "Ülke Ayarları",
-        liked_posts: "Beğendiklerim",
-        saved_posts: "Kaydedilenler",
-        logout: "Çıkış Yap",
-        delete_account: "Hesabı Sil"
-      },
-      en: {
-        followers: "Followers",
-        following: "Following",
-        posts: "Posts", 
-        primary: "Primary",
-        follow: "Follow",
-        following_user: "Following",
-        visit_city: "Visit City",
-        menu: "Menu",
-        user_settings: "User Settings",
-        edit_profile: "Edit Profile",
-        change_language: "Change Language",
-        country_settings: "Country Settings",
-        liked_posts: "Liked Posts",
-        saved_posts: "Saved Posts",
-        logout: "Logout",
-        delete_account: "Delete Account"
-      },
-      es: {
-        followers: "Seguidores",
-        following: "Siguiendo",
-        posts: "Publicaciones",
-        primary: "Principal",
-        follow: "Seguir",
-        following_user: "Siguiendo",
-        visit_city: "Visitar Ciudad",
-        menu: "Menú",
-        user_settings: "Configuración de Usuario",
-        edit_profile: "Editar Perfil",
-        change_language: "Cambiar Idioma",
-        country_settings: "Configuración de País",
-        liked_posts: "Publicaciones Gustadas",
-        saved_posts: "Publicaciones Guardadas",
-        logout: "Cerrar Sesión",
-        delete_account: "Eliminar Cuenta"
-      },
-      ru: {
-        followers: "Подписчики",
-        following: "Подписки",
-        posts: "Посты",
-        primary: "Основной",
-        follow: "Подписаться",
-        following_user: "Подписан",
-        visit_city: "Посетить Город",
-        menu: "Меню",
-        user_settings: "Настройки Пользователя",
-        edit_profile: "Редактировать Профиль",
-        change_language: "Изменить Язык",
-        country_settings: "Настройки Страны",
-        liked_posts: "Понравившиеся",
-        saved_posts: "Сохраненные",
-        logout: "Выйти",
-        delete_account: "Удалить Аккаунт"
-      },
-      az: {
-        followers: "İzləyicilər",
-        following: "İzlənilənlər",
-        posts: "Paylaşımlar",
-        primary: "Əsas",
-        follow: "İzlə",
-        following_user: "İzlənilir",
-        visit_city: "Şəhəri Ziyarət Et",
-        menu: "Menyu",
-        user_settings: "İstifadəçi Ayarları",
-        edit_profile: "Profili Redaktə Et",
-        change_language: "Dili Dəyiş",
-        country_settings: "Ölkə Ayarları",
-        liked_posts: "Bəyənilənlər",
-        saved_posts: "Saxlanılanlar",
-        logout: "Çıxış",
-        delete_account: "Hesabı Sil"
-      },
-      ar: {
-        followers: "المتابعون",
-        following: "يتابع",
-        posts: "المنشورات",
-        primary: "أساسي",
-        follow: "متابعة",
-        following_user: "يتابع",
-        visit_city: "زيارة المدينة",
-        menu: "القائمة",
-        user_settings: "إعدادات المستخدم",
-        edit_profile: "تعديل الملف الشخصي",
-        change_language: "تغيير اللغة",
-        country_settings: "إعدادات البلد",
-        liked_posts: "المنشورات المُعجب بها",
-        saved_posts: "المنشورات المحفوظة",
-        logout: "تسجيل الخروج",
-        delete_account: "حذف الحساب"
-      },
-      fa: {
-        followers: "دنبال‌کنندگان",
-        following: "دنبال‌شده",
-        posts: "پست‌ها",
-        primary: "اصلی",
-        follow: "دنبال کردن",
-        following_user: "دنبال می‌کند",
-        visit_city: "بازدید از شهر",
-        menu: "منو",
-        user_settings: "تنظیمات کاربر",
-        edit_profile: "ویرایش پروفایل",
-        change_language: "تغییر زبان",
-        country_settings: "تنظیمات کشور",
-        liked_posts: "پست‌های پسندیده",
-        saved_posts: "پست‌های ذخیره‌شده",
-        logout: "خروج",
-        delete_account: "حذف حساب"
-      },
-      zh: {
-        followers: "关注者",
-        following: "正在关注",
-        posts: "帖子",
-        primary: "主要",
-        follow: "关注",
-        following_user: "正在关注",
-        visit_city: "访问城市",
-        menu: "菜单",
-        user_settings: "用户设置",
-        edit_profile: "编辑资料",
-        change_language: "更改语言",
-        country_settings: "国家设置",
-        liked_posts: "喜欢的帖子",
-        saved_posts: "保存的帖子",
-        logout: "退出",
-        delete_account: "删除账户"
-      },
-      ja: {
-        followers: "フォロワー",
-        following: "フォロー中",
-        posts: "投稿",
-        primary: "プライマリ",
-        follow: "フォロー",
-        following_user: "フォロー中",
-        visit_city: "都市を訪問",
-        menu: "メニュー",
-        user_settings: "ユーザー設定",
-        edit_profile: "プロフィール編集",
-        change_language: "言語変更",
-        country_settings: "国の設定",
-        liked_posts: "いいねした投稿",
-        saved_posts: "保存した投稿",
-        logout: "ログアウト",
-        delete_account: "アカウント削除"
-      },
-      ko: {
-        followers: "팔로워",
-        following: "팔로잉",
-        posts: "게시물",
-        primary: "기본",
-        follow: "팔로우",
-        following_user: "팔로우 중",
-        visit_city: "도시 방문",
-        menu: "메뉴",
-        user_settings: "사용자 설정",
-        edit_profile: "프로필 편집",
-        change_language: "언어 변경",
-        country_settings: "국가 설정",
-        liked_posts: "좋아요한 게시물",
-        saved_posts: "저장된 게시물",
-        logout: "로그아웃",
-        delete_account: "계정 삭제"
-      }
-    };
-    
-    return translations[language]?.[key] || translations.tr[key] || key;
-  };
+
   
   // Dil seçenekleri
   const languages = [
@@ -481,15 +295,15 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
           <div className="flex flex-wrap justify-center sm:justify-start gap-3 sm:gap-4 md:gap-6 mt-2 sm:mt-4">
             <div className="text-center sm:text-left">
               <span className="font-semibold text-sm sm:text-base">{(followers as any[]).length}</span>{" "}
-              <span className="text-gray-500 text-xs sm:text-sm">{getTranslation('followers')}</span>
+              <span className="text-gray-500 text-xs sm:text-sm">{t('profile.followers')}</span>
             </div>
             <div className="text-center sm:text-left">
               <span className="font-semibold text-sm sm:text-base">{(following as any[]).length}</span>{" "}
-              <span className="text-gray-500 text-xs sm:text-sm">{getTranslation('following')}</span>
+              <span className="text-gray-500 text-xs sm:text-sm">{t('profile.following')}</span>
             </div>
             <div className="text-center sm:text-left">
               <span className="font-semibold text-sm sm:text-base">0</span>{" "}
-              <span className="text-gray-500 text-xs sm:text-sm">{getTranslation('posts')}</span>
+              <span className="text-gray-500 text-xs sm:text-sm">{t('profile.posts')}</span>
             </div>
           </div>
           
@@ -526,7 +340,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                 ) : (
                   <UserPlus className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                 )}
-                <span className="truncate">{isFollowing ? getTranslation('following_user') : getTranslation('follow')}</span>
+                <span className="truncate">{isFollowing ? t('profile.following.button') : t('profile.follow')}</span>
               </Button>
               
               <Button 
@@ -536,7 +350,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                 size="sm"
               >
                 <Building className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="truncate">{getTranslation('visit_city')}</span>
+                <span className="truncate">Şehri Ziyaret Et</span>
               </Button>
             </>
           ) : (
@@ -544,11 +358,11 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="px-3 py-2">
                   <Menu className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">{getTranslation('menu')}</span>
+                  <span className="hidden sm:inline">{t('profile.settings')}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>{getTranslation('user_settings')}</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('profile.settings')}</DropdownMenuLabel>
                 
                 <DropdownMenuSeparator />
                 
