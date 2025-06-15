@@ -1095,25 +1095,48 @@ export default function MyFlashcards() {
           );
         });
         
-        // Session management: check if card should be removed from session
-        if (flashcard.difficulty === 'easy') {
-          const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
-          const easyCount = flashcard.easyCount || 0;
-          
-          if (hardMediumCount >= 1 && easyCount >= 2) {
-            setHardCardsInSession(prev => {
-              const newList = prev.filter(c => c.id !== flashcard.id);
-              setTimeout(() => {
-                hardCardsRef.current = newList;
-              }, 0);
-              return newList;
-            });
-            setCardTimers(prev => {
-              const newTimers = {...prev};
-              delete newTimers[flashcard.id];
-              return newTimers;
-            });
-          }
+        // Session management: check if card should be removed from session using UPDATED data
+        console.log(`🔍 Oturum kontrolü - Kart ${flashcard.id}: ${flashcard.hardCount || 0} zor, ${flashcard.mediumCount || 0} orta, ${flashcard.easyCount || 0} kolay`);
+        
+        // Güncellenmiş verilerle spaced repetition kontrolü
+        const updatedHardCount = flashcard.hardCount || 0;
+        const updatedMediumCount = flashcard.mediumCount || 0;
+        const updatedEasyCount = flashcard.easyCount || 0;
+        const totalHardMedium = updatedHardCount + updatedMediumCount;
+        
+        // Spaced repetition tamamlanma kuralları (güncellenmiş verilerle)
+        let shouldRemoveFromSession = false;
+        
+        if (totalHardMedium === 0 && updatedEasyCount >= 1) {
+          // Sadece kolay: 1 kolay yeterli
+          shouldRemoveFromSession = true;
+          console.log(`✅ Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
+        } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
+          // 1-2 zor/orta: 1 kolay yeterli  
+          shouldRemoveFromSession = true;
+          console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+        } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
+          // 3+ zor/orta: 2 kolay gerekli
+          shouldRemoveFromSession = true;
+          console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+        } else {
+          console.log(`🔄 Kart ${flashcard.id} devam ediyor: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay - yeterli değil`);
+        }
+        
+        if (shouldRemoveFromSession) {
+          setHardCardsInSession(prev => {
+            const newList = prev.filter(c => c.id !== flashcard.id);
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
+            console.log(`🎯 Kart ${flashcard.id} oturum listesinden çıkarıldı`);
+            return newList;
+          });
+          setCardTimers(prev => {
+            const newTimers = {...prev};
+            delete newTimers[flashcard.id];
+            return newTimers;
+          });
         }
       }
     };
@@ -1159,25 +1182,48 @@ export default function MyFlashcards() {
         );
       });
       
-      // Session management only
-      if (flashcard.difficulty === 'easy') {
-        const hardMediumCount = (flashcard.hardCount || 0) + (flashcard.mediumCount || 0);
-        const easyCount = flashcard.easyCount || 0;
-        
-        if (hardMediumCount >= 1 && easyCount >= 2) {
-          setHardCardsInSession(prev => {
-            const newList = prev.filter(c => c.id !== flashcard.id);
-            setTimeout(() => {
-              hardCardsRef.current = newList;
-            }, 0);
-            return newList;
-          });
-          setCardTimers(prev => {
-            const newTimers = {...prev};
-            delete newTimers[flashcard.id];
-            return newTimers;
-          });
-        }
+      // Session management using UPDATED data (duplicate control for safety)
+      console.log(`🔍 İkinci listener - Kart ${flashcard.id}: ${flashcard.hardCount || 0} zor, ${flashcard.mediumCount || 0} orta, ${flashcard.easyCount || 0} kolay`);
+      
+      // Güncellenmiş verilerle spaced repetition kontrolü
+      const updatedHardCount = flashcard.hardCount || 0;
+      const updatedMediumCount = flashcard.mediumCount || 0;
+      const updatedEasyCount = flashcard.easyCount || 0;
+      const totalHardMedium = updatedHardCount + updatedMediumCount;
+      
+      // Spaced repetition tamamlanma kuralları (güncellenmiş verilerle)
+      let shouldRemoveFromSession = false;
+      
+      if (totalHardMedium === 0 && updatedEasyCount >= 1) {
+        // Sadece kolay: 1 kolay yeterli
+        shouldRemoveFromSession = true;
+        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
+      } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
+        // 1-2 zor/orta: 1 kolay yeterli  
+        shouldRemoveFromSession = true;
+        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+      } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
+        // 3+ zor/orta: 2 kolay gerekli
+        shouldRemoveFromSession = true;
+        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+      } else {
+        console.log(`🔄 İkinci listener - Kart ${flashcard.id} devam ediyor: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay - yeterli değil`);
+      }
+      
+      if (shouldRemoveFromSession) {
+        setHardCardsInSession(prev => {
+          const newList = prev.filter(c => c.id !== flashcard.id);
+          setTimeout(() => {
+            hardCardsRef.current = newList;
+          }, 0);
+          console.log(`🎯 İkinci listener - Kart ${flashcard.id} oturum listesinden çıkarıldı`);
+          return newList;
+        });
+        setCardTimers(prev => {
+          const newTimers = {...prev};
+          delete newTimers[flashcard.id];
+          return newTimers;
+        });
       }
     }
   }, [lastMessage, queryClient]);
