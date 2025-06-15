@@ -967,14 +967,14 @@ export default function FocusMode() {
                       </div>
                       
                       {/* Durum bildirimi */}
-                      <div className="border-t border-gray-200 my-4 pt-4">
-                        <h4 className="font-medium mb-2">Durum</h4>
+                      <div className="border-t border-gray-200 my-3 sm:my-4 pt-3 sm:pt-4">
+                        <h4 className="font-medium mb-2 text-sm sm:text-base">Durum</h4>
                         {!isTimerActive ? (
-                          <p className="text-sm bg-yellow-100 text-yellow-800 p-2 rounded">
+                          <p className="text-xs sm:text-sm bg-yellow-100 text-yellow-800 p-2 rounded">
                             Süreyi seçin ve Başlat butonuna tıklayın
                           </p>
                         ) : (
-                          <p className="text-sm bg-green-100 text-green-800 p-2 rounded">
+                          <p className="text-xs sm:text-sm bg-green-100 text-green-800 p-2 rounded">
                             Odaklanma devam ediyor...
                             <br />Kalan süre: {Math.floor(timerSeconds / 60)} dakika {timerSeconds % 60} saniye
                             {graceSecondsLeft !== null && graceSecondsLeft > 0 && (
@@ -988,20 +988,22 @@ export default function FocusMode() {
                       </div>
                       
                       {/* Ödüller bilgisi */}
-                      <div className="text-sm text-muted-foreground mt-4 text-left">
-                        <h4 className="font-medium mb-2">Ödüller</h4>
-                        <p className="flex items-center">
-                          🏆 5-30 dakika: 15 Coin & 15 XP
-                        </p>
-                        <p className="flex items-center">
-                          🏆 30-60 dakika: 30 Coin & 30 XP
-                        </p>
-                        <p className="flex items-center">
-                          🏆 2-3 saat: 60 Coin & 60 XP
-                        </p>
-                        <p className="flex items-center">
-                          🏆 3+ saat: 120 Coin & 120 XP
-                        </p>
+                      <div className="text-xs sm:text-sm text-muted-foreground mt-3 sm:mt-4 text-left">
+                        <h4 className="font-medium mb-2 text-sm sm:text-base">Ödüller</h4>
+                        <div className="space-y-1">
+                          <p className="flex items-center">
+                            🏆 5-30 dakika: 15 Coin & 15 XP
+                          </p>
+                          <p className="flex items-center">
+                            🏆 30-60 dakika: 30 Coin & 30 XP
+                          </p>
+                          <p className="flex items-center">
+                            🏆 2-3 saat: 60 Coin & 60 XP
+                          </p>
+                          <p className="flex items-center">
+                            🏆 3+ saat: 120 Coin & 120 XP
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
