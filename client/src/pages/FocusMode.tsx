@@ -625,20 +625,20 @@ export default function FocusMode() {
   return (
     <div className="min-h-screen flex flex-col">
       <main className="flex-1">
-        <div className="container mx-auto p-4">
-          <div className="container max-w-6xl mx-auto px-4 py-8">
+        <div className="container mx-auto p-2 sm:p-4">
+          <div className="max-w-2xl mx-auto px-2 sm:px-4 py-4 sm:py-8">
             {/* SÜRE BUTONLARI */}
-            <div className="flex flex-col items-center gap-6 mb-8">
+            <div className="flex flex-col items-center gap-4 sm:gap-6 mb-6 sm:mb-8">
               
               {/* RESİMDEKİ GİBİ ÜST BUTONLAR - RENKLİ VE HAMBURGER MENÜ */}
-              <div className="flex flex-wrap justify-center items-center gap-4">
+              <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-4">
               
               <Button 
                 onClick={() => {
                   setSelectedDuration(3600); // 1 saat
                   setCustomDuration(60);
                 }}
-                className={`px-6 py-2 text-white ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600 shadow-lg scale-105' : 'bg-green-400 hover:bg-green-500'}`}
+                className={`px-3 sm:px-6 py-2 text-sm sm:text-base text-white ${selectedDuration === 3600 ? 'bg-green-500 hover:bg-green-600 shadow-lg scale-105' : 'bg-green-400 hover:bg-green-500'}`}
               >
                 1 Saat
               </Button>
@@ -647,7 +647,7 @@ export default function FocusMode() {
                   setSelectedDuration(7200); // 2 saat
                   setCustomDuration(120);
                 }}
-                className={`px-6 py-2 text-white ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600 shadow-lg scale-105' : 'bg-blue-400 hover:bg-blue-500'}`}
+                className={`px-3 sm:px-6 py-2 text-sm sm:text-base text-white ${selectedDuration === 7200 ? 'bg-blue-500 hover:bg-blue-600 shadow-lg scale-105' : 'bg-blue-400 hover:bg-blue-500'}`}
               >
                 2 Saat
               </Button>
@@ -656,7 +656,7 @@ export default function FocusMode() {
                   setSelectedDuration(10800); // 3 saat
                   setCustomDuration(180);
                 }}
-                className={`px-6 py-2 text-white ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600 shadow-lg scale-105' : 'bg-purple-400 hover:bg-purple-500'}`}
+                className={`px-3 sm:px-6 py-2 text-sm sm:text-base text-white ${selectedDuration === 10800 ? 'bg-purple-500 hover:bg-purple-600 shadow-lg scale-105' : 'bg-purple-400 hover:bg-purple-500'}`}
               >
                 3 Saat
               </Button>
@@ -709,15 +709,15 @@ export default function FocusMode() {
               </div>
             </div>
             
-            <div className="flex flex-col lg:flex-row gap-6 justify-center">
-              {/* Sol kolon - Zamanlayıcı */}
-              <div className="lg:w-1/3 mb-6 lg:mb-0">
+            <div className="flex flex-col gap-4 sm:gap-6 justify-center items-center">
+              {/* Timer Bölümü - Mobilde Tam Genişlik */}
+              <div className="w-full max-w-lg">
                 <Card>
-                  <CardContent className="p-4">
+                  <CardContent className="p-3 sm:p-4">
                     <div className="text-center">
                       
                       {/* Dairesel Saat Seçici */}
-                      <div className="w-full max-w-[500px] mx-auto py-8 px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-6">
+                      <div className="w-full max-w-[400px] mx-auto py-4 sm:py-8 px-3 sm:px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-4 sm:mb-6">
                         {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
                         <div className="relative">
                           <Button
@@ -740,7 +740,7 @@ export default function FocusMode() {
 
                         {/* Dış daire konteyner */}
                         <div 
-                          className="relative w-64 h-64 mx-auto rounded-full shadow-lg border-2 touch-manipulation"
+                          className="relative w-48 h-48 sm:w-64 sm:h-64 mx-auto rounded-full shadow-lg border-2 touch-manipulation"
                           style={{ 
                             background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
                             borderColor: `${timerColor}40`
@@ -843,13 +843,13 @@ export default function FocusMode() {
                           </div>
                           
                           {/* Merkez iç daire - sayı göstergesi */}
-                          <div className="absolute inset-8 bg-white rounded-full shadow-inner flex flex-col items-center justify-center">
-                            <div className="text-[36px] font-bold text-gray-800">
+                          <div className="absolute inset-6 sm:inset-8 bg-white rounded-full shadow-inner flex flex-col items-center justify-center">
+                            <div className="text-[24px] sm:text-[36px] font-bold text-gray-800">
                               {isTimerActive 
                                 ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
                                 : `${customDuration}`}
                             </div>
-                            <div className="text-sm text-gray-500">
+                            <div className="text-xs sm:text-sm text-gray-500">
                               {isTimerActive ? "kalan" : "dakika"}
                             </div>
                           </div>
@@ -937,11 +937,11 @@ export default function FocusMode() {
                       </div>
                       
                       {/* BAŞLAT BUTONU VE SES KONTROLÜ - TIMER'IN ALTINDA */}
-                      <div className="flex flex-col gap-4 mb-6">
+                      <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
                         {!isTimerActive ? (
                           <Button 
                             onClick={handleStartFocus}
-                            className="w-full py-3 text-lg text-white transition-all duration-200 hover:shadow-lg"
+                            className="w-full py-2 sm:py-3 text-base sm:text-lg text-white transition-all duration-200 hover:shadow-lg"
                             style={{ 
                               backgroundColor: timerColor,
                               filter: 'brightness(1)',
@@ -953,14 +953,14 @@ export default function FocusMode() {
                               e.currentTarget.style.filter = 'brightness(1)';
                             }}
                           >
-                            <Play className="mr-2 h-5 w-5" /> Başlat ({Math.floor(selectedDuration / 60)} dk)
+                            <Play className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> Başlat ({Math.floor(selectedDuration / 60)} dk)
                           </Button>
                         ) : (
                           <Button 
                             onClick={handleStopFocus}
-                            className="w-full bg-red-500 hover:bg-red-600 py-3 text-lg"
+                            className="w-full bg-red-500 hover:bg-red-600 py-2 sm:py-3 text-base sm:text-lg"
                           >
-                            <Pause className="mr-2 h-5 w-5" /> Durdur
+                            <Pause className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> Durdur
                           </Button>
                         )}
 
