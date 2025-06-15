@@ -102,10 +102,11 @@ export default function Explore() {
     setAnimationTrigger(prev => prev + 1);
   };
 
-  // Render feed with pattern: 2-grid → 2-grid → 2-grid → 2-grid → horizontal-carousel → ...
+  // Render feed with pattern: 4-grid → horizontal-carousel → 4-grid → 3D-carousel → 4-grid → horizontal-carousel → ...
   const renderFeed = () => {
     const feed = [];
     const postsPerSection = 8; // 4 sections of 2 posts each
+    let carouselCounter = 0;
     
     for (let i = 0; i < filteredPosts.length; i += postsPerSection) {
       // Add 4 sections of 2-grid posts
@@ -126,13 +127,24 @@ export default function Explore() {
         }
       }
       
-      // Add horizontal carousel after every 4 sections
+      // Add carousel after every 4 sections - alternate between horizontal and 3D
       if (i + postsPerSection < filteredPosts.length) {
-        feed.push(
-          <div key={`horizontal-carousel-${i}`} className="w-full mb-8">
-            <HorizontalCarousel posts={featuredPosts} />
-          </div>
-        );
+        if (carouselCounter % 2 === 0) {
+          // Even: Horizontal carousel
+          feed.push(
+            <div key={`horizontal-carousel-${i}`} className="w-full mb-8">
+              <HorizontalCarousel posts={featuredPosts} />
+            </div>
+          );
+        } else {
+          // Odd: 3D carousel
+          feed.push(
+            <div key={`featured-carousel-${i}`} className="w-full mb-8">
+              <FeaturedCarousel posts={featuredPosts} />
+            </div>
+          );
+        }
+        carouselCounter++;
       }
     }
     
