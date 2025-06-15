@@ -274,44 +274,45 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   }
   
   return (
-    <div className="w-full bg-white rounded-lg shadow-sm p-6 mb-6">
-      <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-        <Avatar className="h-24 w-24 border-2 border-primary/20">
+    <div className="w-full bg-white rounded-lg shadow-sm p-3 sm:p-4 md:p-6 mb-4 sm:mb-6">
+      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4 md:gap-6">
+        <Avatar className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 border-2 border-primary/20 flex-shrink-0">
           <AvatarImage src={user?.avatarUrl || ""} alt={user?.displayName || user?.username} />
-          <AvatarFallback className="text-xl">
+          <AvatarFallback className="text-sm sm:text-lg md:text-xl">
             {user?.displayName?.[0] || user?.username?.[0] || "U"}
           </AvatarFallback>
         </Avatar>
         
-        <div className="flex-1 text-center md:text-left">
-          <h1 className="text-2xl font-bold">{user?.displayName || user?.username}</h1>
+        <div className="flex-1 text-center sm:text-left min-w-0">
+          <h1 className="text-lg sm:text-xl md:text-2xl font-bold truncate">{user?.displayName || user?.username}</h1>
           {user?.displayName && user?.username && (
-            <p className="text-gray-500">@{user.username}</p>
+            <p className="text-gray-500 text-sm sm:text-base truncate">@{user.username}</p>
           )}
           
-          <div className="flex flex-wrap justify-center md:justify-start gap-6 mt-4">
-            <div>
-              <span className="font-semibold">{followers.length}</span>{" "}
-              <span className="text-gray-500">Takipçi</span>
+          <div className="flex flex-wrap justify-center sm:justify-start gap-3 sm:gap-4 md:gap-6 mt-2 sm:mt-4">
+            <div className="text-center sm:text-left">
+              <span className="font-semibold text-sm sm:text-base">{followers.length}</span>{" "}
+              <span className="text-gray-500 text-xs sm:text-sm">Takipçi</span>
             </div>
-            <div>
-              <span className="font-semibold">{following.length}</span>{" "}
-              <span className="text-gray-500">Takip Edilen</span>
+            <div className="text-center sm:text-left">
+              <span className="font-semibold text-sm sm:text-base">{following.length}</span>{" "}
+              <span className="text-gray-500 text-xs sm:text-sm">Takip Edilen</span>
             </div>
-            <div>
-              <span className="font-semibold">0</span>{" "}
-              <span className="text-gray-500">Gönderiler</span>
+            <div className="text-center sm:text-left">
+              <span className="font-semibold text-sm sm:text-base">0</span>{" "}
+              <span className="text-gray-500 text-xs sm:text-sm">Gönderiler</span>
             </div>
           </div>
           
           {/* Seçilmiş ülkeler gösterimi */}
           {userCountries.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-4 justify-center md:justify-start">
+            <div className="flex flex-wrap gap-1 sm:gap-2 mt-2 sm:mt-4 justify-center sm:justify-start">
               {userCountries.map((country: any) => (
-                <div key={country.countryId} className="flex items-center gap-1 bg-secondary/20 px-2 py-1 rounded-full text-sm">
-                  <span>{country.flagUrl}</span> {country.name}
+                <div key={country.countryId} className="flex items-center gap-1 bg-secondary/20 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm">
+                  <span className="text-xs sm:text-sm">{country.flagUrl}</span> 
+                  <span className="truncate max-w-20 sm:max-w-none">{country.name}</span>
                   {country.isPrimary && (
-                    <span className="ml-1 bg-primary/20 text-primary text-xs px-1.5 py-0.5 rounded-full">Ana</span>
+                    <span className="ml-1 bg-primary/20 text-primary text-xs px-1 sm:px-1.5 py-0.5 rounded-full">Ana</span>
                   )}
                 </div>
               ))}
@@ -319,38 +320,42 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
           )}
         </div>
         
-        <div className="mt-4 md:mt-0 flex gap-2">
+        <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2 sm:gap-2 md:gap-2 mt-2 sm:mt-0">
           {!isCurrentUser ? (
             <>
               <Button
                 onClick={handleFollowAction}
                 variant={isFollowing ? "outline" : "default"}
                 disabled={followMutation.isPending || unfollowMutation.isPending}
+                className="flex-1 sm:flex-none text-sm sm:text-base px-3 sm:px-4 py-2"
+                size="sm"
               >
                 {followMutation.isPending || unfollowMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
                 ) : isFollowing ? (
-                  <UserCheck className="mr-2 h-4 w-4" />
+                  <UserCheck className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                 ) : (
-                  <UserPlus className="mr-2 h-4 w-4" />
+                  <UserPlus className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                 )}
-                {isFollowing ? "Takip Ediliyor" : "Takip Et"}
+                <span className="truncate">{isFollowing ? "Takip Ediliyor" : "Takip Et"}</span>
               </Button>
               
               <Button 
                 variant="outline" 
                 onClick={() => navigate(`/city?userId=${userId}`)}
-                className="flex items-center"
+                className="flex-1 sm:flex-none text-sm sm:text-base px-3 sm:px-4 py-2"
+                size="sm"
               >
-                <Building className="mr-2 h-4 w-4" />
-                Şehri Ziyaret Et
+                <Building className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="truncate">Şehri Ziyaret Et</span>
               </Button>
             </>
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Menu className="h-5 w-5" />
+                <Button variant="outline" size="sm" className="px-3 py-2">
+                  <Menu className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Menü</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
