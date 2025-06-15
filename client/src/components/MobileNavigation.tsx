@@ -73,7 +73,7 @@ export default function MobileNavigation() {
           onClick={() => handleTabChange("city", "/city")}
         >
           <i className="ri-building-line text-xl mb-1"></i>
-          <span>{t("nav.city")}</span>
+          <span>Şehir</span>
         </button>
         <button 
           className={`flex-1 py-3 flex flex-col items-center justify-center text-xs font-medium ${

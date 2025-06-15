@@ -373,22 +373,12 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                   </Link>
                 </DropdownMenuItem>
                 
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
+                {availableLanguages.map((lang) => (
+                  <DropdownMenuItem key={lang.code} onClick={() => handleLanguageChange(lang.code)}>
                     <Languages className="mr-2 h-4 w-4" />
-                    <span>{t('profile.language')}</span>
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent className="max-h-80 overflow-y-auto">
-                      {availableLanguages.map((lang) => (
-                        <DropdownMenuItem key={lang.code} onClick={() => handleLanguageChange(lang.code)}>
-                          <span className="mr-2">{lang.flag}</span>
-                          <span>{lang.name}</span>
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
+                    <span>{lang.flag} {lang.name}</span>
+                  </DropdownMenuItem>
+                ))}
                 
                 <DropdownMenuItem asChild>
                   <Link to="/settings/countries" className="w-full flex items-center cursor-pointer">

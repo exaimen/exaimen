@@ -6,7 +6,6 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "@/context/WebSocketContext";
-import { useLanguage } from "@/context/LanguageContext";
 import ReactMarkdown from 'react-markdown';
 import { useTheme } from "next-themes";
 import { X, Info } from "lucide-react";
@@ -43,7 +42,6 @@ export default function FlashcardReview({
   onTopicCountRefresh,
   onExitSession
 }: FlashcardReviewProps) {
-  const { t } = useLanguage();
   const [isFlipped, setIsFlipped] = useState(false);
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -410,16 +408,16 @@ export default function FlashcardReview({
                   {showAnswerDisabled ? (
                     <>
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      {t("review.wait.seconds")}
+                      1.5s bekleyin...
                     </>
                   ) : (
-                    t("review.show.answer")
+                    'Cevabı Göster'
                   )}
                 </span>
               </Button>
               
               <p className={`mt-4 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                {t("review.flip.instruction")}
+                Cevabı düşündükten sonra kartı çevirin
               </p>
             </div>
           </div>
@@ -469,7 +467,7 @@ export default function FlashcardReview({
                   disabled={isReviewing}
                   className="bg-red-600 hover:bg-red-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
-                  {isReviewing ? "..." : t("review.difficulty.hard")}
+                  {isReviewing ? "..." : "Zor"}
                 </Button>
                 
                 <Button
@@ -477,7 +475,7 @@ export default function FlashcardReview({
                   disabled={isReviewing}
                   className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
-                  {isReviewing ? "..." : t("review.difficulty.medium")}
+                  {isReviewing ? "..." : "Orta"}
                 </Button>
                 
                 <Button
@@ -485,12 +483,12 @@ export default function FlashcardReview({
                   disabled={isReviewing}
                   className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
-                  {isReviewing ? "..." : t("review.difficulty.easy")}
+                  {isReviewing ? "..." : "Kolay"}
                 </Button>
               </div>
               
               <p className={`mt-4 text-sm text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                {t("review.knowledge.question")}
+                Bu kartı ne kadar iyi biliyorsunuz?
               </p>
             </div>
           </div>
