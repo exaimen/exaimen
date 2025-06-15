@@ -36,6 +36,7 @@ export const translations: Record<string, Record<string, string>> = {
     "nav.explore": "Keşfet",
     "nav.profile": "Profil",
     "nav.stats": "İstatistikler",
+    "nav.city": "Şehir",
     
     // Profil
     "profile.followers": "Takipçi",
@@ -137,6 +138,7 @@ export const translations: Record<string, Record<string, string>> = {
     "nav.explore": "Explore",
     "nav.profile": "Profile",
     "nav.stats": "Statistics",
+    "nav.city": "City",
     
     // Profile
     "profile.followers": "Followers",
@@ -340,6 +342,7 @@ translations["az"] = {
   "nav.explore": "Kəşf Et",
   "nav.profile": "Profil",
   "nav.stats": "Statistika",
+  "nav.city": "Şəhər",
   
   // Profile
   "profile.followers": "İzləyicilər",
