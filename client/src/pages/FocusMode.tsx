@@ -717,33 +717,34 @@ export default function FocusMode() {
                     <div className="text-center">
                       
                       {/* Dairesel Saat Seçici */}
-                      <div className="w-full max-w-[500px] mx-auto py-6 sm:py-10 px-4 sm:px-8 bg-[#F9F9F9] rounded-xl shadow-lg mb-6 sm:mb-8">
+                      <div className="w-full max-w-[500px] mx-auto py-6 sm:py-10 px-4 sm:px-8 bg-[#F9F9F9] rounded-xl shadow-lg mb-6 sm:mb-8 relative">
                         {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
-                        <div className="relative">
-                          <Button
-                            onClick={() => {
-                              const newSoundState = !soundEnabled;
-                              setSoundEnabled(newSoundState);
-                              (window as any).focusSoundEnabled = newSoundState;
-                            }}
-                            variant="ghost"
-                            size="sm"
-                            className="absolute top-0 right-0 z-10 p-2"
-                          >
-                            {soundEnabled ? (
-                              <Volume2 className="h-5 w-5 text-amber-600" />
-                            ) : (
-                              <VolumeX className="h-5 w-5 text-gray-400" />
-                            )}
-                          </Button>
-                        </div>
+                        <Button
+                          onClick={() => {
+                            const newSoundState = !soundEnabled;
+                            setSoundEnabled(newSoundState);
+                            (window as any).focusSoundEnabled = newSoundState;
+                          }}
+                          variant="ghost"
+                          size="sm"
+                          className="absolute top-2 right-2 z-10 p-2"
+                        >
+                          {soundEnabled ? (
+                            <Volume2 className="h-5 w-5 text-amber-600" />
+                          ) : (
+                            <VolumeX className="h-5 w-5 text-gray-400" />
+                          )}
+                        </Button>
 
-                        {/* Dış daire konteyner */}
+                        {/* Dış daire konteyner - TAM ORTALANMIŞ */}
                         <div 
-                          className="relative w-72 h-72 sm:w-96 sm:h-96 lg:w-[28rem] lg:h-[28rem] mx-auto rounded-full shadow-lg border-2 touch-manipulation"
+                          className="relative w-72 h-72 sm:w-96 sm:h-96 lg:w-[28rem] lg:h-[28rem] rounded-full shadow-lg border-2 touch-manipulation"
                           style={{ 
                             background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
-                            borderColor: `${timerColor}40`
+                            borderColor: `${timerColor}40`,
+                            marginLeft: 'auto',
+                            marginRight: 'auto',
+                            display: 'block'
                           }}
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
