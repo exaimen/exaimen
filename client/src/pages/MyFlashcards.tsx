@@ -58,6 +58,7 @@ import { apiRequest } from "@/lib/queryClient";
 
 export default function MyFlashcards() {
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const { 
     currentUser, 
     topics,
@@ -802,8 +803,8 @@ export default function MyFlashcards() {
       setTopicToDelete(null);
       
       toast({
-        title: "Başarılı!",
-        description: "Konu silindi.",
+        title: t("toast.success"),
+        description: t("topic.deleted"),
       });
       
       // Delayed refetch for safety
@@ -846,8 +847,8 @@ export default function MyFlashcards() {
     },
     onSuccess: () => {
       toast({
-        title: "Konu paylaşıldı!",
-        description: "Konunuz Keşfet sayfasında görünecek.",
+        title: t("topic.shared"),
+        description: t("topic.share.description"),
       });
       setIsShareTopicOpen(false);
       setTopicToShare(null);
@@ -855,8 +856,8 @@ export default function MyFlashcards() {
     },
     onError: () => {
       toast({
-        title: "Hata!",
-        description: "Konu paylaşılırken bir hata oluştu.",
+        title: t("toast.error"),
+        description: t("topic.share.error"),
         variant: "destructive"
       });
     }
@@ -948,8 +949,8 @@ export default function MyFlashcards() {
 
     if (topicCards.length === 0) {
       toast({
-        title: "Hata",
-        description: "Bu konuda çalışılacak aktif kart bulunamadı.",
+        title: t("toast.error"),
+        description: t("card.no.cards"),
         variant: "destructive",
       });
       return;

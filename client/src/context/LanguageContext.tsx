@@ -107,6 +107,10 @@ export const translations: Record<string, Record<string, string>> = {
     "topic.subtopic": "Alt Konu",
     "topic.edit": "Konuyu Düzenle",
     "topic.delete": "Konuyu Sil",
+    "topic.deleted": "Konu silindi.",
+    "topic.shared": "Konu paylaşıldı!",
+    "topic.share.description": "Konunuz Keşfet sayfasında görünecek.",
+    "topic.share.error": "Konu paylaşılırken bir hata oluştu.",
     
     // Giriş/Kayıt
     "auth.login": "Giriş Yap",
