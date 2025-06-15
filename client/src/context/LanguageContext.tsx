@@ -618,6 +618,23 @@ translations["fa"] = {
   "profile.logout": "خروج",
   "profile.delete": "حذف حساب",
   
+  // کارت‌ها
+  "card.create": "کارت جدید",
+  "card.createWithAI": "ایجاد با هوش مصنوعی",
+  "card.card": "کارت",
+  
+  // موضوعات
+  "topic.create": "موضوع جدید",
+  "topic.subtopic": "زیرموضوع",
+  "topic.mainTopics": "موضوعات اصلی",
+  
+  // مطالعه
+  "study.studyFromTopic": "از این موضوع مطالعه کن",
+  "study.randomStudy": "مطالعه تصادفی",
+  
+  // عمومی
+  "general.statistics": "آمار",
+  
   // بازبینی کارت‌ها
   "review.wait.seconds": "1.5 ثانیه صبر کنید...",
   "review.show.answer": "نمایش پاسخ",
@@ -659,6 +676,23 @@ translations["zh"] = {
   "profile.saved": "已保存",
   "profile.logout": "退出",
   "profile.delete": "删除账户",
+  
+  // 卡片
+  "card.create": "新卡片",
+  "card.createWithAI": "AI创建",
+  "card.card": "卡片",
+  
+  // 主题
+  "topic.create": "新主题",
+  "topic.subtopic": "子主题",
+  "topic.mainTopics": "主要主题",
+  
+  // 学习
+  "study.studyFromTopic": "从此主题学习",
+  "study.randomStudy": "随机学习",
+  
+  // 通用
+  "general.statistics": "统计",
   
   // 卡片复习
   "review.wait.seconds": "等待1.5秒...",
@@ -702,6 +736,23 @@ translations["ja"] = {
   "profile.logout": "ログアウト",
   "profile.delete": "アカウント削除",
   
+  // カード
+  "card.create": "新しいカード",
+  "card.createWithAI": "AIで作成",
+  "card.card": "カード",
+  
+  // トピック
+  "topic.create": "新しいトピック",
+  "topic.subtopic": "サブトピック",
+  "topic.mainTopics": "メイントピック",
+  
+  // 学習
+  "study.studyFromTopic": "このトピックから学習",
+  "study.randomStudy": "ランダム学習",
+  
+  // 一般
+  "general.statistics": "統計",
+  
   // カードレビュー
   "review.wait.seconds": "1.5秒お待ちください...",
   "review.show.answer": "答えを表示",
@@ -743,6 +794,23 @@ translations["ko"] = {
   "profile.saved": "저장됨",
   "profile.logout": "로그아웃",
   "profile.delete": "계정 삭제",
+  
+  // 카드
+  "card.create": "새 카드",
+  "card.createWithAI": "AI로 생성",
+  "card.card": "카드",
+  
+  // 주제
+  "topic.create": "새 주제",
+  "topic.subtopic": "하위 주제",
+  "topic.mainTopics": "주요 주제",
+  
+  // 학습
+  "study.studyFromTopic": "이 주제에서 학습",
+  "study.randomStudy": "랜덤 학습",
+  
+  // 일반
+  "general.statistics": "통계",
   
   // 카드 복습
   "review.wait.seconds": "1.5초 기다려주세요...",
