@@ -1499,10 +1499,21 @@ export default function MyFlashcards() {
         // SON KARTA GELİNDİ - Spaced repetition kurallarını kontrol et
         console.log(`🏁 SON KARTA GELİNDİ - Spaced repetition kontrolü başlıyor`);
         
-        // Her kartın spaced repetition durumunu kontrol et
+        // Her kartın spaced repetition durumunu kontrol et - GÜNCELLENMİŞ WEBSOCKET VERİLERİYLE
         const checkAllCardsCompleted = () => {
           console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
           
+          // hardCardsInSession listesini kontrol et - WebSocket tarafından güncellenmiş
+          const remainingHardCards = hardCardsInSession.length;
+          console.log(`🔍 WEBSOCKET KONTROLÜ: ${remainingHardCards} kart hala oturum listesinde`);
+          
+          // Eğer WebSocket listener'lar tüm kartları oturum listesinden çıkardıysa, oturum bitebilir
+          if (remainingHardCards === 0) {
+            console.log('✅ WEBSOCKET ONAYLIYOR: Tüm kartlar oturum listesinden çıkarıldı - oturum bitebilir');
+            return true;
+          }
+          
+          // Fallback: Manuel kontrol (eski sistem için)
           for (const card of reviewCards) {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
             const hardMediumCount = cardState.hardCount + cardState.mediumCount;
@@ -1514,7 +1525,7 @@ export default function MyFlashcards() {
             
             // KURAL: Zor/orta yapılan kartlar yeterli kolay puan alana kadar devam etmeli
             if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
-              console.log(`❌ YETERSIZ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
+              console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
               return false; // Bu kart yeterince kolay yapılmamış
             }
           }
