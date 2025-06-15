@@ -969,7 +969,7 @@ export default function FocusMode() {
                       </div>
                       
                       {/* Başlat butonu ile çizgi arasında boşluk */}
-                      <div className="mt-8"></div>
+                      <div className="mt-16"></div>
                       
                       {/* Durum bildirimi */}
                       <div className="border-t border-gray-200 my-1 sm:my-2 pt-3 sm:pt-4">
