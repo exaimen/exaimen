@@ -188,6 +188,88 @@ export default function Explore() {
     );
   };
 
+  // Horizontal Carousel Component - Top to Bottom Animation
+  const HorizontalCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
+    if (posts.length === 0) return null;
+
+    const displayPosts = posts.slice(0, 5); // Show 5 cards horizontally
+    const [currentHorizontalIndex, setCurrentHorizontalIndex] = useState(0);
+
+    useEffect(() => {
+      const interval = setInterval(() => {
+        setCurrentHorizontalIndex((prev) => (prev + 1) % displayPosts.length);
+      }, 4000); // 4 second intervals
+
+      return () => clearInterval(interval);
+    }, [displayPosts.length]);
+
+    return (
+      <div className="relative w-full h-64 overflow-hidden bg-gradient-to-b from-blue-50 via-white to-purple-50">
+        <div className="flex justify-center items-center h-full px-4">
+          {displayPosts.map((post, index) => {
+            const position = (index - currentHorizontalIndex + displayPosts.length) % displayPosts.length;
+            let translateY = '';
+            let opacity = '';
+            let scale = '';
+
+            if (position === 0) {
+              translateY = 'translate-y-0';
+              opacity = 'opacity-100';
+              scale = 'scale-110';
+            } else if (position === 1) {
+              translateY = 'translate-y-8';
+              opacity = 'opacity-80';
+              scale = 'scale-95';
+            } else if (position === 2) {
+              translateY = 'translate-y-16';
+              opacity = 'opacity-60';
+              scale = 'scale-90';
+            } else {
+              translateY = 'translate-y-24';
+              opacity = 'opacity-40';
+              scale = 'scale-85';
+            }
+
+            return (
+              <div
+                key={`horizontal-${post.id}-${index}`}
+                className={`absolute w-48 h-40 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${opacity} ${scale}`}
+                style={{
+                  left: `${20 + position * 60}px`,
+                  zIndex: displayPosts.length - position
+                }}
+              >
+                <div className="h-28 bg-gradient-to-br from-green-500 via-blue-600 to-purple-500 rounded-t-xl relative overflow-hidden">
+                  {post.imageUrl ? (
+                    <img 
+                      src={post.imageUrl} 
+                      alt={post.title || 'Post'}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-white">
+                      <div className="text-2xl font-bold">
+                        {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="p-3">
+                  <div className="text-sm font-semibold text-gray-800 truncate">
+                    {post.title || 'Paylaşım'}
+                  </div>
+                  <div className="text-xs text-gray-600 truncate">
+                    {post.content}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   // Featured Carousel Component - 3D Card Effect with Transition Animation
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
     if (posts.length === 0) return null;
@@ -411,6 +493,13 @@ export default function Explore() {
       {featuredPosts.length > 0 && (
         <div className="mb-8">
           <FeaturedCarousel posts={featuredPosts} />
+        </div>
+      )}
+
+      {/* Horizontal Carousel */}
+      {featuredPosts.length > 0 && (
+        <div className="mb-8">
+          <HorizontalCarousel posts={featuredPosts} />
         </div>
       )}
 
