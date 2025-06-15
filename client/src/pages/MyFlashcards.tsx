@@ -3231,7 +3231,7 @@ export default function MyFlashcards() {
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsRandomStudyOpen(false)}>
-              İptal
+              {t("form.cancel")}
             </Button>
             <Button 
               onClick={() => {
@@ -3262,7 +3262,7 @@ export default function MyFlashcards() {
                 }
               }}
             >
-              Çalışmaya Başla
+              {t("card.start.study")}
             </Button>
           </DialogFooter>
         </DialogContent>

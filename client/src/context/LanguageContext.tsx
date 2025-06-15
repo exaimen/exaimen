@@ -101,6 +101,7 @@ export const translations: Record<string, Record<string, string>> = {
     "card.subtopics.show": "Alt Konuları Göster",
     "card.no.cards": "Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.",
     "card.session.mode": "Oturum Modu",
+    "card.start.study": "Çalışmaya Başla",
     
     // Konular
     "topic.new": "Yeni Konu",
@@ -214,6 +215,7 @@ export const translations: Record<string, Record<string, string>> = {
     "card.subtopics.show": "Show Subtopics",
     "card.no.cards": "No cards found to study in this topic. Please add some cards first.",
     "card.session.mode": "Session Mode",
+    "card.start.study": "Start Study",
     
     // Topics
     "topic.new": "New Topic",
