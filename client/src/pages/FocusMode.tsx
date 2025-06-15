@@ -737,7 +737,7 @@ export default function FocusMode() {
                         </Button>
 
                         {/* Timer Container - Tam Ortalanmış */}
-                        <div className="flex items-center justify-center w-full">
+                        <div className="flex items-center justify-center w-full -mt-2">
                           {/* Dış daire konteyner - MÜKEMMEL DAİRE */}
                           <div 
                             className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full shadow-lg border-2 touch-manipulation"
