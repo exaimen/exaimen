@@ -626,7 +626,7 @@ export default function FocusMode() {
     <div className="min-h-screen flex flex-col">
       <main className="flex-1">
         <div className="container mx-auto p-2 sm:p-4">
-          <div className="max-w-2xl mx-auto px-2 sm:px-4 py-4 sm:py-8">
+          <div className="max-w-4xl mx-auto px-2 sm:px-4 py-4 sm:py-8">
             {/* SÜRE BUTONLARI */}
             <div className="flex flex-col items-center gap-4 sm:gap-6 mb-6 sm:mb-8">
               
@@ -710,14 +710,14 @@ export default function FocusMode() {
             </div>
             
             <div className="flex flex-col gap-4 sm:gap-6 justify-center items-center">
-              {/* Timer Bölümü - Mobilde Tam Genişlik */}
-              <div className="w-full max-w-lg">
+              {/* Timer Bölümü - Tüm Ekrana Optimize */}
+              <div className="w-full max-w-3xl">
                 <Card>
-                  <CardContent className="p-3 sm:p-4">
+                  <CardContent className="p-4 sm:p-6">
                     <div className="text-center">
                       
                       {/* Dairesel Saat Seçici */}
-                      <div className="w-full max-w-[400px] mx-auto py-4 sm:py-8 px-3 sm:px-6 bg-[#F9F9F9] rounded-xl shadow-lg mb-4 sm:mb-6">
+                      <div className="w-full max-w-[500px] mx-auto py-6 sm:py-10 px-4 sm:px-8 bg-[#F9F9F9] rounded-xl shadow-lg mb-6 sm:mb-8">
                         {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
                         <div className="relative">
                           <Button
@@ -740,7 +740,7 @@ export default function FocusMode() {
 
                         {/* Dış daire konteyner */}
                         <div 
-                          className="relative w-48 h-48 sm:w-64 sm:h-64 mx-auto rounded-full shadow-lg border-2 touch-manipulation"
+                          className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 mx-auto rounded-full shadow-lg border-2 touch-manipulation"
                           style={{ 
                             background: `linear-gradient(to bottom right, ${timerColor}10, ${timerColor}20)`,
                             borderColor: `${timerColor}40`
@@ -843,13 +843,13 @@ export default function FocusMode() {
                           </div>
                           
                           {/* Merkez iç daire - sayı göstergesi */}
-                          <div className="absolute inset-6 sm:inset-8 bg-white rounded-full shadow-inner flex flex-col items-center justify-center">
-                            <div className="text-[24px] sm:text-[36px] font-bold text-gray-800">
+                          <div className="absolute inset-8 sm:inset-10 lg:inset-12 bg-white rounded-full shadow-inner flex flex-col items-center justify-center">
+                            <div className="text-[32px] sm:text-[48px] lg:text-[56px] font-bold text-gray-800">
                               {isTimerActive 
                                 ? `${Math.floor(timerSeconds / 60)}:${(timerSeconds % 60).toString().padStart(2, '0')}` 
                                 : `${customDuration}`}
                             </div>
-                            <div className="text-xs sm:text-sm text-gray-500">
+                            <div className="text-sm sm:text-base lg:text-lg text-gray-500">
                               {isTimerActive ? "kalan" : "dakika"}
                             </div>
                           </div>
