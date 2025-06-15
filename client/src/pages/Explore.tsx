@@ -244,7 +244,7 @@ export default function Explore() {
             return (
               <div
                 key={`horizontal-${post.id}-${index}`}
-                className={`absolute w-48 h-32 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
+                className={`absolute w-64 h-32 bg-white rounded-xl shadow-lg transform transition-all duration-1000 ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
               >
                 <div className="h-20 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 rounded-t-xl relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
