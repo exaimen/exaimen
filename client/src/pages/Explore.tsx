@@ -227,30 +227,30 @@ export default function Explore() {
               opacity = 'opacity-100';
               scale = 'scale-110';
               zIndex = 'z-30';
-            } else if (position === 1) { // Top right
-              translateY = '-translate-y-16';
-              translateX = 'translate-x-32';
-              opacity = 'opacity-70';
+            } else if (position === 1) { // Right card
+              translateY = 'translate-y-0';
+              translateX = 'translate-x-48';
+              opacity = 'opacity-80';
               scale = 'scale-90';
               zIndex = 'z-20';
-            } else if (position === 2) { // Bottom right
-              translateY = 'translate-y-16';
-              translateX = 'translate-x-32';
-              opacity = 'opacity-70';
+            } else if (position === 2) { // Far right card
+              translateY = 'translate-y-0';
+              translateX = 'translate-x-96';
+              opacity = 'opacity-60';
+              scale = 'scale-75';
+              zIndex = 'z-10';
+            } else if (position === 3) { // Left card
+              translateY = 'translate-y-0';
+              translateX = '-translate-x-48';
+              opacity = 'opacity-80';
               scale = 'scale-90';
               zIndex = 'z-20';
-            } else if (position === 3) { // Top left
-              translateY = '-translate-y-16';
-              translateX = '-translate-x-32';
-              opacity = 'opacity-70';
-              scale = 'scale-90';
-              zIndex = 'z-20';
-            } else { // Bottom left
-              translateY = 'translate-y-16';
-              translateX = '-translate-x-32';
-              opacity = 'opacity-70';
-              scale = 'scale-90';
-              zIndex = 'z-20';
+            } else { // Far left card
+              translateY = 'translate-y-0';
+              translateX = '-translate-x-96';
+              opacity = 'opacity-60';
+              scale = 'scale-75';
+              zIndex = 'z-10';
             }
 
             return (
