@@ -270,10 +270,12 @@ export default function Explore() {
               animationClass = 'animate-slideFromLeft'; // Coming from left to center
             } else if (position === 1 && previousPosition === 0) {
               animationClass = 'animate-slideToRight'; // Going from center to right
+            } else if (position === 1 && previousPosition === 2) {
+              animationClass = 'animate-slideLeftToRight'; // Going from left to right
             } else if (position === 2 && previousPosition === 0) {
               animationClass = 'animate-slideToLeft'; // Going from center to left
-            } else if (position === 1 && previousPosition === 2) {
-              animationClass = 'animate-slideFromLeft'; // Going from left to right
+            } else if (position === 2 && previousPosition === 1) {
+              animationClass = 'animate-slideRightToLeft'; // Going from right to left
             }
 
             return (
