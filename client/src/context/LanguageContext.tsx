@@ -94,7 +94,9 @@ export const translations: Record<string, Record<string, string>> = {
     "card.easy": "Kolay",
     "card.medium": "Orta",
     "card.hard": "Zor",
-    "card.create": "Yeni Kart Oluştur",
+    "card.create": "Yeni Kart",
+    "card.createWithAI": "AI ile Oluştur",
+    "card.card": "kart",
     "card.study.topic": "Bu Konudan Çalış",
     "card.study.random": "Rastgele Çalış",
     "card.study.custom": "Özel Çalışma",
@@ -114,13 +116,22 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Konular
     "topic.new": "Yeni Konu",
-    "topic.subtopic": "Alt Konu",
+    "topic.create": "Yeni Konu",
+    "topic.subtopic": "alt konu",
+    "topic.mainTopics": "Ana Konular",
     "topic.edit": "Konuyu Düzenle",
     "topic.delete": "Konuyu Sil",
     "topic.deleted": "Konu silindi.",
     "topic.shared": "Konu paylaşıldı!",
     "topic.share.description": "Konunuz Keşfet sayfasında görünecek.",
     "topic.share.error": "Konu paylaşılırken bir hata oluştu.",
+    
+    // Çalışma
+    "study.studyFromTopic": "Bu Konudan Çalış",
+    "study.randomStudy": "Random Çalışma",
+    
+    // Genel
+    "general.statistics": "İstatistikler",
     
     // Giriş/Kayıt
     "auth.login": "Giriş Yap",
@@ -217,7 +228,9 @@ export const translations: Record<string, Record<string, string>> = {
     "card.easy": "Easy",
     "card.medium": "Medium",
     "card.hard": "Hard",
-    "card.create": "Create New Card",
+    "card.create": "New Card",
+    "card.createWithAI": "Create with AI",
+    "card.card": "card",
     "card.study.topic": "Study from This Topic",
     "card.study.random": "Study Random",
     "card.study.custom": "Custom Study",

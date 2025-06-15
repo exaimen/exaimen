@@ -2288,7 +2288,7 @@ export default function MyFlashcards() {
                         <div className="flex-1">
                           <h3 className="font-medium text-gray-900 dark:text-white">{topic.name}</h3>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {getActiveCardCount(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                            {getActiveCardCount(topic.id)} {t("card.card")} • {topics.filter(t => t.parentId === topic.id).length} {t("topic.subtopic")}
                           </p>
                         </div>
                       </div>
@@ -2316,7 +2316,7 @@ export default function MyFlashcards() {
                           e.currentTarget.style.backgroundColor = `${topic.color}20`;
                         }}
                       >
-                        Bu Konudan Çalış
+                        {t("study.studyFromTopic")}
                       </Button>
                     </div>
                 ))}
