@@ -2156,7 +2156,7 @@ export default function MyFlashcards() {
           <div className="hidden md:flex justify-between items-center mb-6">
             <div className="flex gap-2">
               <Button onClick={handleCreateTopic}>
-                <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                <i className="ri-folder-add-line mr-1"></i> {t("topic.create")}
               </Button>
               <Button onClick={handleCreateFlashcard} variant="outline">
                 <i className="ri-add-line mr-1"></i> {t("card.create")}
@@ -2166,7 +2166,7 @@ export default function MyFlashcards() {
                 variant="secondary"
                 className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
               >
-                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+                <i className="ri-robot-line mr-1"></i> {t("card.createWithAI")}
               </Button>
 
             </div>
@@ -2182,7 +2182,7 @@ export default function MyFlashcards() {
               {/* First row: Yeni Konu + Yeni Kart */}
               <div className="flex gap-2">
                 <Button onClick={handleCreateTopic} className="flex-1">
-                  <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                  <i className="ri-folder-add-line mr-1"></i> {t("topic.create")}
                 </Button>
                 <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1">
                   <i className="ri-add-line mr-1"></i> {t("card.create")}
@@ -2196,7 +2196,7 @@ export default function MyFlashcards() {
                   variant="secondary"
                   className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 flex-1"
                 >
-                  <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+                  <i className="ri-robot-line mr-1"></i> {t("card.createWithAI")}
                 </Button>
 
               </div>
@@ -2209,7 +2209,7 @@ export default function MyFlashcards() {
           {parentTopicStack.length === 0 ? (
             // Ana konular - ana sayfada yatay görünüm
             <div className="mb-8">
-              <h3 className="text-lg font-semibold mb-4 dark:text-white">Ana Konular</h3>
+              <h3 className="text-lg font-semibold mb-4 dark:text-white">{t("topic.mainTopics")}</h3>
               <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2" data-topics-grid="notes-main">
                 {activeTopics
                   .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
@@ -2248,7 +2248,7 @@ export default function MyFlashcards() {
                               }}
                             >
                               <i className="ri-shuffle-line mr-2"></i>
-                              Random Çalışma
+                              {t("study.randomStudy")}
                             </DropdownMenuItem>
                             <DropdownMenuItem 
                               onClick={(e) => {
@@ -2258,7 +2258,7 @@ export default function MyFlashcards() {
                               }}
                             >
                               <i className="ri-bar-chart-line mr-2"></i>
-                              İstatistikler
+                              {t("general.statistics")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
