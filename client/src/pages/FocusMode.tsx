@@ -717,7 +717,7 @@ export default function FocusMode() {
                     <div className="text-center">
                       
                       {/* Dairesel Saat Seçici */}
-                      <div className="w-full max-w-[500px] mx-auto py-6 sm:py-10 px-4 sm:px-8 bg-[#F9F9F9] rounded-xl shadow-lg mb-6 sm:mb-8 relative">
+                      <div className="w-full max-w-[500px] mx-auto py-8 sm:py-12 px-4 sm:px-8 bg-[#F9F9F9] rounded-xl shadow-lg mb-6 sm:mb-8 relative">
                         {/* SES KONTROL BUTONU - TIMER'IN ÜZERİNDE */}
                         <Button
                           onClick={() => {
@@ -737,7 +737,7 @@ export default function FocusMode() {
                         </Button>
 
                         {/* Timer Container - Tam Ortalanmış */}
-                        <div className="flex items-center justify-center w-full">
+                        <div className="flex items-center justify-center w-full mt-4">
                           {/* Dış daire konteyner - MÜKEMMEL DAİRE */}
                           <div 
                             className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full shadow-lg border-2 touch-manipulation"
