@@ -178,8 +178,8 @@ body {
       opacity: 0.8;
     }
     100% { 
-      transform: translateX(120px) scale(0.85) rotateY(-35deg) rotateX(5deg);
-      opacity: 0.8;
+      transform: translateX(0) scale(1.1) rotateY(0deg) rotateX(0deg);
+      opacity: 1;
     }
   }
 
