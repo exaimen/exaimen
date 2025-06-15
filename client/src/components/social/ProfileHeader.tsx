@@ -480,16 +480,16 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
           
           <div className="flex flex-wrap justify-center sm:justify-start gap-3 sm:gap-4 md:gap-6 mt-2 sm:mt-4">
             <div className="text-center sm:text-left">
-              <span className="font-semibold text-sm sm:text-base">{followers.length}</span>{" "}
-              <span className="text-gray-500 text-xs sm:text-sm">Takipçi</span>
+              <span className="font-semibold text-sm sm:text-base">{(followers as any[]).length}</span>{" "}
+              <span className="text-gray-500 text-xs sm:text-sm">{getTranslation('followers')}</span>
             </div>
             <div className="text-center sm:text-left">
-              <span className="font-semibold text-sm sm:text-base">{following.length}</span>{" "}
-              <span className="text-gray-500 text-xs sm:text-sm">Takip Edilen</span>
+              <span className="font-semibold text-sm sm:text-base">{(following as any[]).length}</span>{" "}
+              <span className="text-gray-500 text-xs sm:text-sm">{getTranslation('following')}</span>
             </div>
             <div className="text-center sm:text-left">
               <span className="font-semibold text-sm sm:text-base">0</span>{" "}
-              <span className="text-gray-500 text-xs sm:text-sm">Gönderiler</span>
+              <span className="text-gray-500 text-xs sm:text-sm">{getTranslation('posts')}</span>
             </div>
           </div>
           
@@ -526,7 +526,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                 ) : (
                   <UserPlus className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                 )}
-                <span className="truncate">{isFollowing ? "Takip Ediliyor" : "Takip Et"}</span>
+                <span className="truncate">{isFollowing ? getTranslation('following_user') : getTranslation('follow')}</span>
               </Button>
               
               <Button 
@@ -536,7 +536,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
                 size="sm"
               >
                 <Building className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="truncate">Şehri Ziyaret Et</span>
+                <span className="truncate">{getTranslation('visit_city')}</span>
               </Button>
             </>
           ) : (
@@ -544,11 +544,11 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="px-3 py-2">
                   <Menu className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Menü</span>
+                  <span className="hidden sm:inline">{getTranslation('menu')}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Kullanıcı Ayarları</DropdownMenuLabel>
+                <DropdownMenuLabel>{getTranslation('user_settings')}</DropdownMenuLabel>
                 
                 <DropdownMenuSeparator />
                 
