@@ -1573,7 +1573,7 @@ export default function MyFlashcards() {
           // Find the topic ID for cards completed in this session
           const topicsAffected = new Set<number>();
           reviewCards.forEach(card => {
-            if (card.topicId) {
+            if (card && card.topicId && typeof card.topicId === 'number') {
               topicsAffected.add(card.topicId);
             }
           });
