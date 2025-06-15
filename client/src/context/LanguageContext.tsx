@@ -36,6 +36,7 @@ export const translations: Record<string, Record<string, string>> = {
     "nav.explore": "Keşfet",
     "nav.profile": "Profil",
     "nav.stats": "İstatistikler",
+    "nav.city": "Şehir",
     
     // Profil
     "profile.followers": "Takipçi",
@@ -93,12 +94,44 @@ export const translations: Record<string, Record<string, string>> = {
     "card.easy": "Kolay",
     "card.medium": "Orta",
     "card.hard": "Zor",
+    "card.create": "Yeni Kart",
+    "card.createWithAI": "AI ile Oluştur",
+    "card.card": "kart",
+    "card.study.topic": "Bu Konudan Çalış",
+    "card.study.random": "Rastgele Çalış",
+    "card.study.custom": "Özel Çalışma",
+    "card.subtopics.show": "Alt Konuları Göster",
+    "card.no.cards": "Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.",
+    "card.session.mode": "Oturum Modu",
+    "card.start.study": "Çalışmaya Başla",
+    
+    // Kart İnceleme
+    "review.wait.seconds": "1.5s bekleyin...",
+    "review.show.answer": "Cevabı Göster",
+    "review.flip.instruction": "Cevabı düşündükten sonra kartı çevirin",
+    "review.difficulty.hard": "Zor",
+    "review.difficulty.medium": "Orta",
+    "review.difficulty.easy": "Kolay",
+    "review.knowledge.question": "Bu kartı ne kadar iyi biliyorsunuz?",
     
     // Konular
     "topic.new": "Yeni Konu",
-    "topic.subtopic": "Alt Konu",
+    "topic.create": "Yeni Konu",
+    "topic.subtopic": "alt konu",
+    "topic.mainTopics": "Ana Konular",
     "topic.edit": "Konuyu Düzenle",
     "topic.delete": "Konuyu Sil",
+    "topic.deleted": "Konu silindi.",
+    "topic.shared": "Konu paylaşıldı!",
+    "topic.share.description": "Konunuz Keşfet sayfasında görünecek.",
+    "topic.share.error": "Konu paylaşılırken bir hata oluştu.",
+    
+    // Çalışma
+    "study.studyFromTopic": "Bu Konudan Çalış",
+    "study.randomStudy": "Random Çalışma",
+    
+    // Genel
+    "general.statistics": "İstatistikler",
     
     // Giriş/Kayıt
     "auth.login": "Giriş Yap",
@@ -137,6 +170,7 @@ export const translations: Record<string, Record<string, string>> = {
     "nav.explore": "Explore",
     "nav.profile": "Profile",
     "nav.stats": "Statistics",
+    "nav.city": "City",
     
     // Profile
     "profile.followers": "Followers",
@@ -194,12 +228,40 @@ export const translations: Record<string, Record<string, string>> = {
     "card.easy": "Easy",
     "card.medium": "Medium",
     "card.hard": "Hard",
+    "card.create": "New Card",
+    "card.createWithAI": "Create with AI",
+    "card.card": "card",
+    "card.study.topic": "Study from This Topic",
+    "card.study.random": "Study Random",
+    "card.study.custom": "Custom Study",
+    "card.subtopics.show": "Show Subtopics",
+    "card.no.cards": "No cards found to study in this topic. Please add some cards first.",
+    "card.session.mode": "Session Mode",
+    "card.start.study": "Start Study",
+    
+    // Card Review
+    "review.wait.seconds": "Wait 1.5s...",
+    "review.show.answer": "Show Answer",
+    "review.flip.instruction": "Think about the answer before flipping the card",
+    "review.difficulty.hard": "Hard",
+    "review.difficulty.medium": "Medium",
+    "review.difficulty.easy": "Easy",
+    "review.knowledge.question": "How well do you know this card?",
     
     // Topics
     "topic.new": "New Topic",
-    "topic.subtopic": "Subtopic",
+    "topic.create": "New Topic",
+    "topic.subtopic": "subtopic",
+    "topic.mainTopics": "Main Topics",
     "topic.edit": "Edit Topic",
     "topic.delete": "Delete Topic",
+    
+    // Study
+    "study.studyFromTopic": "Study from This Topic",
+    "study.randomStudy": "Random Study",
+    
+    // General
+    "general.statistics": "Statistics",
     
     // Auth
     "auth.login": "Log In",
@@ -239,6 +301,7 @@ translations["ru"] = {
   "nav.explore": "Исследовать",
   "nav.profile": "Профиль",
   "nav.stats": "Статистика",
+  "nav.city": "Город",
   
   // Profile
   "profile.followers": "Подписчики",
@@ -296,12 +359,33 @@ translations["ru"] = {
   "card.easy": "Легко",
   "card.medium": "Средне",
   "card.hard": "Сложно",
+  "card.create": "Новая карточка",
+  "card.createWithAI": "Создать с ИИ",
+  "card.card": "карточка",
+  
+  // Обзор карточек
+  "review.wait.seconds": "Подождите 1.5с...",
+  "review.show.answer": "Показать ответ",
+  "review.flip.instruction": "Подумайте об ответе перед переворачиванием карточки",
+  "review.difficulty.hard": "Сложно",
+  "review.difficulty.medium": "Средне",
+  "review.difficulty.easy": "Легко",
+  "review.knowledge.question": "Насколько хорошо вы знаете эту карточку?",
   
   // Topics
   "topic.new": "Новая тема",
-  "topic.subtopic": "Подтема",
+  "topic.create": "Новая тема",
+  "topic.subtopic": "подтема",
+  "topic.mainTopics": "Основные темы",
   "topic.edit": "Редактировать тему",
   "topic.delete": "Удалить тему",
+  
+  // Study
+  "study.studyFromTopic": "Изучить из этой темы",
+  "study.randomStudy": "Случайное изучение",
+  
+  // General
+  "general.statistics": "Статистика",
   
   // Auth
   "auth.login": "Войти",
@@ -340,6 +424,7 @@ translations["az"] = {
   "nav.explore": "Kəşf Et",
   "nav.profile": "Profil",
   "nav.stats": "Statistika",
+  "nav.city": "Şəhər",
   
   // Profile
   "profile.followers": "İzləyicilər",
@@ -354,7 +439,33 @@ translations["az"] = {
   "profile.likes": "Bəyənilənlər",
   "profile.saved": "Saxlanılanlar",
   "profile.logout": "Çıxış",
-  "profile.delete": "Hesabı Sil"
+  "profile.delete": "Hesabı Sil",
+  
+  // Kartlar
+  "card.create": "Yeni Kart",
+  "card.createWithAI": "AI ilə Yarat",
+  "card.card": "kart",
+  
+  // Kart Baxışı
+  "review.wait.seconds": "1.5s gözləyin...",
+  "review.show.answer": "Cavabı Göstər",
+  "review.flip.instruction": "Kartı çevirmədən əvvəl cavab haqqında düşünün",
+  "review.difficulty.hard": "Çətin",
+  "review.difficulty.medium": "Orta",
+  "review.difficulty.easy": "Asan",
+  "review.knowledge.question": "Bu kartı nə qədər yaxşı bilirsiniz?",
+  
+  // Mövzular
+  "topic.create": "Yeni Mövzu",
+  "topic.subtopic": "alt mövzu",
+  "topic.mainTopics": "Əsas Mövzular",
+  
+  // Təhsil
+  "study.studyFromTopic": "Bu Mövzudan Öyrən",
+  "study.randomStudy": "Təsadüfi Öyrənmə",
+  
+  // Ümumi
+  "general.statistics": "Statistika"
 };
 
 // İspanyolca
@@ -372,6 +483,7 @@ translations["es"] = {
   "nav.explore": "Explorar",
   "nav.profile": "Perfil",
   "nav.stats": "Estadísticas",
+  "nav.city": "Ciudad",
   
   // Profile
   "profile.followers": "Seguidores",
@@ -386,7 +498,33 @@ translations["es"] = {
   "profile.likes": "Me Gusta",
   "profile.saved": "Guardados",
   "profile.logout": "Cerrar Sesión",
-  "profile.delete": "Eliminar Cuenta"
+  "profile.delete": "Eliminar Cuenta",
+  
+  // Tarjetas
+  "card.create": "Nueva Tarjeta",
+  "card.createWithAI": "Crear con IA",
+  "card.card": "tarjeta",
+  
+  // Temas
+  "topic.create": "Nuevo Tema",
+  "topic.subtopic": "subtema",
+  "topic.mainTopics": "Temas Principales",
+  
+  // Estudio
+  "study.studyFromTopic": "Estudiar de Este Tema",
+  "study.randomStudy": "Estudio Aleatorio",
+  
+  // General
+  "general.statistics": "Estadísticas",
+  
+  // Revisión de Tarjetas
+  "review.wait.seconds": "Espera 1.5s...",
+  "review.show.answer": "Mostrar Respuesta",
+  "review.flip.instruction": "Piensa en la respuesta antes de voltear la tarjeta",
+  "review.difficulty.hard": "Difícil",
+  "review.difficulty.medium": "Medio",
+  "review.difficulty.easy": "Fácil",
+  "review.knowledge.question": "¿Qué tan bien conoces esta tarjeta?"
 };
 
 // Arapça
@@ -404,6 +542,7 @@ translations["ar"] = {
   "nav.explore": "استكشف",
   "nav.profile": "الملف الشخصي",
   "nav.stats": "الإحصائيات",
+  "nav.city": "المدينة",
   
   // Profile
   "profile.followers": "المتابعون",
@@ -418,7 +557,33 @@ translations["ar"] = {
   "profile.likes": "الإعجابات",
   "profile.saved": "المحفوظات",
   "profile.logout": "تسجيل الخروج",
-  "profile.delete": "حذف الحساب"
+  "profile.delete": "حذف الحساب",
+  
+  // البطاقات
+  "card.create": "بطاقة جديدة",
+  "card.createWithAI": "إنشاء بالذكاء الاصطناعي",
+  "card.card": "بطاقة",
+  
+  // المواضيع
+  "topic.create": "موضوع جديد",
+  "topic.subtopic": "موضوع فرعي",
+  "topic.mainTopics": "المواضيع الرئيسية",
+  
+  // الدراسة
+  "study.studyFromTopic": "ادرس من هذا الموضوع",
+  "study.randomStudy": "دراسة عشوائية",
+  
+  // عام
+  "general.statistics": "الإحصائيات",
+  
+  // مراجعة البطاقات
+  "review.wait.seconds": "انتظر 1.5 ثانية...",
+  "review.show.answer": "إظهار الإجابة",
+  "review.flip.instruction": "فكر في الإجابة قبل قلب البطاقة",
+  "review.difficulty.hard": "صعب",
+  "review.difficulty.medium": "متوسط",
+  "review.difficulty.easy": "سهل",
+  "review.knowledge.question": "كم تعرف هذه البطاقة جيداً؟"
 };
 
 // Farsça
@@ -436,6 +601,7 @@ translations["fa"] = {
   "nav.explore": "کاوش",
   "nav.profile": "پروفایل",
   "nav.stats": "آمار",
+  "nav.city": "شهر",
   
   // Profile
   "profile.followers": "دنبال‌کنندگان",
@@ -450,7 +616,33 @@ translations["fa"] = {
   "profile.likes": "پسندیده‌ها",
   "profile.saved": "ذخیره‌شده‌ها",
   "profile.logout": "خروج",
-  "profile.delete": "حذف حساب"
+  "profile.delete": "حذف حساب",
+  
+  // کارت‌ها
+  "card.create": "کارت جدید",
+  "card.createWithAI": "ایجاد با هوش مصنوعی",
+  "card.card": "کارت",
+  
+  // موضوعات
+  "topic.create": "موضوع جدید",
+  "topic.subtopic": "زیرموضوع",
+  "topic.mainTopics": "موضوعات اصلی",
+  
+  // مطالعه
+  "study.studyFromTopic": "از این موضوع مطالعه کن",
+  "study.randomStudy": "مطالعه تصادفی",
+  
+  // عمومی
+  "general.statistics": "آمار",
+  
+  // بازبینی کارت‌ها
+  "review.wait.seconds": "1.5 ثانیه صبر کنید...",
+  "review.show.answer": "نمایش پاسخ",
+  "review.flip.instruction": "قبل از برگرداندن کارت به پاسخ فکر کنید",
+  "review.difficulty.hard": "سخت",
+  "review.difficulty.medium": "متوسط",
+  "review.difficulty.easy": "آسان",
+  "review.knowledge.question": "این کارت را چقدر خوب می‌دانید؟"
 };
 
 // Çینce
@@ -468,6 +660,7 @@ translations["zh"] = {
   "nav.explore": "探索",
   "nav.profile": "个人资料",
   "nav.stats": "统计",
+  "nav.city": "城市",
   
   // Profile
   "profile.followers": "关注者",
@@ -482,7 +675,33 @@ translations["zh"] = {
   "profile.likes": "喜欢",
   "profile.saved": "已保存",
   "profile.logout": "退出",
-  "profile.delete": "删除账户"
+  "profile.delete": "删除账户",
+  
+  // 卡片
+  "card.create": "新卡片",
+  "card.createWithAI": "AI创建",
+  "card.card": "卡片",
+  
+  // 主题
+  "topic.create": "新主题",
+  "topic.subtopic": "子主题",
+  "topic.mainTopics": "主要主题",
+  
+  // 学习
+  "study.studyFromTopic": "从此主题学习",
+  "study.randomStudy": "随机学习",
+  
+  // 通用
+  "general.statistics": "统计",
+  
+  // 卡片复习
+  "review.wait.seconds": "等待1.5秒...",
+  "review.show.answer": "显示答案",
+  "review.flip.instruction": "翻转卡片前请先思考答案",
+  "review.difficulty.hard": "困难",
+  "review.difficulty.medium": "中等",
+  "review.difficulty.easy": "简单",
+  "review.knowledge.question": "您对这张卡片的掌握程度如何？"
 };
 
 // Japonca
@@ -500,6 +719,7 @@ translations["ja"] = {
   "nav.explore": "探索",
   "nav.profile": "プロフィール",
   "nav.stats": "統計",
+  "nav.city": "都市",
   
   // Profile
   "profile.followers": "フォロワー",
@@ -514,7 +734,33 @@ translations["ja"] = {
   "profile.likes": "いいね",
   "profile.saved": "保存済み",
   "profile.logout": "ログアウト",
-  "profile.delete": "アカウント削除"
+  "profile.delete": "アカウント削除",
+  
+  // カード
+  "card.create": "新しいカード",
+  "card.createWithAI": "AIで作成",
+  "card.card": "カード",
+  
+  // トピック
+  "topic.create": "新しいトピック",
+  "topic.subtopic": "サブトピック",
+  "topic.mainTopics": "メイントピック",
+  
+  // 学習
+  "study.studyFromTopic": "このトピックから学習",
+  "study.randomStudy": "ランダム学習",
+  
+  // 一般
+  "general.statistics": "統計",
+  
+  // カードレビュー
+  "review.wait.seconds": "1.5秒お待ちください...",
+  "review.show.answer": "答えを表示",
+  "review.flip.instruction": "カードをめくる前に答えを考えてください",
+  "review.difficulty.hard": "難しい",
+  "review.difficulty.medium": "普通",
+  "review.difficulty.easy": "簡単",
+  "review.knowledge.question": "このカードをどの程度知っていますか？"
 };
 
 // Korece
@@ -532,6 +778,7 @@ translations["ko"] = {
   "nav.explore": "탐색",
   "nav.profile": "프로필",
   "nav.stats": "통계",
+  "nav.city": "도시",
   
   // Profile
   "profile.followers": "팔로워",
@@ -546,7 +793,33 @@ translations["ko"] = {
   "profile.likes": "좋아요",
   "profile.saved": "저장됨",
   "profile.logout": "로그아웃",
-  "profile.delete": "계정 삭제"
+  "profile.delete": "계정 삭제",
+  
+  // 카드
+  "card.create": "새 카드",
+  "card.createWithAI": "AI로 생성",
+  "card.card": "카드",
+  
+  // 주제
+  "topic.create": "새 주제",
+  "topic.subtopic": "하위 주제",
+  "topic.mainTopics": "주요 주제",
+  
+  // 학습
+  "study.studyFromTopic": "이 주제에서 학습",
+  "study.randomStudy": "랜덤 학습",
+  
+  // 일반
+  "general.statistics": "통계",
+  
+  // 카드 복습
+  "review.wait.seconds": "1.5초 기다려주세요...",
+  "review.show.answer": "답안 보기",
+  "review.flip.instruction": "카드를 뒤집기 전에 답을 생각해보세요",
+  "review.difficulty.hard": "어려움",
+  "review.difficulty.medium": "보통",
+  "review.difficulty.easy": "쉬움",
+  "review.knowledge.question": "이 카드를 얼마나 잘 알고 있나요?"
 };
 
 // Diğer diller için çeviriler burada eklenebilir

@@ -70,7 +70,7 @@ export default function DesktopNavigation() {
             }`}
             onClick={() => handleTabChange("city", "/city")}
           >
-            Şehir
+{t("nav.city")}
           </button>
           <button 
             className={`px-3 py-4 text-sm font-medium ${

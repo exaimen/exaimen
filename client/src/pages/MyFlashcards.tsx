@@ -51,12 +51,14 @@ import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
 
 import { useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
 
 export default function MyFlashcards() {
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const { 
     currentUser, 
     topics,
@@ -801,8 +803,8 @@ export default function MyFlashcards() {
       setTopicToDelete(null);
       
       toast({
-        title: "Başarılı!",
-        description: "Konu silindi.",
+        title: t("toast.success"),
+        description: t("topic.deleted"),
       });
       
       // Delayed refetch for safety
@@ -845,8 +847,8 @@ export default function MyFlashcards() {
     },
     onSuccess: () => {
       toast({
-        title: "Konu paylaşıldı!",
-        description: "Konunuz Keşfet sayfasında görünecek.",
+        title: t("topic.shared"),
+        description: t("topic.share.description"),
       });
       setIsShareTopicOpen(false);
       setTopicToShare(null);
@@ -854,8 +856,8 @@ export default function MyFlashcards() {
     },
     onError: () => {
       toast({
-        title: "Hata!",
-        description: "Konu paylaşılırken bir hata oluştu.",
+        title: t("toast.error"),
+        description: t("topic.share.error"),
         variant: "destructive"
       });
     }
@@ -947,8 +949,8 @@ export default function MyFlashcards() {
 
     if (topicCards.length === 0) {
       toast({
-        title: "Hata",
-        description: "Bu konuda çalışılacak aktif kart bulunamadı.",
+        title: t("toast.error"),
+        description: t("card.no.cards"),
         variant: "destructive",
       });
       return;
@@ -2105,7 +2107,7 @@ export default function MyFlashcards() {
               className="h-8 px-2 text-gray-500 hover:text-gray-900"
               onClick={handleNavigateHome}
             >
-              Ana Sayfa
+              {t("nav.home")}
             </Button>
             
             {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
@@ -2154,17 +2156,17 @@ export default function MyFlashcards() {
           <div className="hidden md:flex justify-between items-center mb-6">
             <div className="flex gap-2">
               <Button onClick={handleCreateTopic}>
-                <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                <i className="ri-folder-add-line mr-1"></i> {t("topic.create")}
               </Button>
               <Button onClick={handleCreateFlashcard} variant="outline">
-                <i className="ri-add-line mr-1"></i> Yeni Kart
+                <i className="ri-add-line mr-1"></i> {t("card.create")}
               </Button>
               <Button 
                 onClick={handleCreateWithAI} 
                 variant="secondary"
                 className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
               >
-                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+                <i className="ri-robot-line mr-1"></i> {t("card.createWithAI")}
               </Button>
 
             </div>
@@ -2180,10 +2182,10 @@ export default function MyFlashcards() {
               {/* First row: Yeni Konu + Yeni Kart */}
               <div className="flex gap-2">
                 <Button onClick={handleCreateTopic} className="flex-1">
-                  <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                  <i className="ri-folder-add-line mr-1"></i> {t("topic.create")}
                 </Button>
                 <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1">
-                  <i className="ri-add-line mr-1"></i> Yeni Kart
+                  <i className="ri-add-line mr-1"></i> {t("card.create")}
                 </Button>
               </div>
               
@@ -2194,7 +2196,7 @@ export default function MyFlashcards() {
                   variant="secondary"
                   className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 flex-1"
                 >
-                  <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+                  <i className="ri-robot-line mr-1"></i> {t("card.createWithAI")}
                 </Button>
 
               </div>
@@ -2207,7 +2209,7 @@ export default function MyFlashcards() {
           {parentTopicStack.length === 0 ? (
             // Ana konular - ana sayfada yatay görünüm
             <div className="mb-8">
-              <h3 className="text-lg font-semibold mb-4 dark:text-white">Ana Konular</h3>
+              <h3 className="text-lg font-semibold mb-4 dark:text-white">{t("topic.mainTopics")}</h3>
               <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2" data-topics-grid="notes-main">
                 {activeTopics
                   .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
@@ -2246,7 +2248,7 @@ export default function MyFlashcards() {
                               }}
                             >
                               <i className="ri-shuffle-line mr-2"></i>
-                              Random Çalışma
+                              {t("study.randomStudy")}
                             </DropdownMenuItem>
                             <DropdownMenuItem 
                               onClick={(e) => {
@@ -2256,7 +2258,7 @@ export default function MyFlashcards() {
                               }}
                             >
                               <i className="ri-bar-chart-line mr-2"></i>
-                              İstatistikler
+                              {t("general.statistics")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -2286,7 +2288,7 @@ export default function MyFlashcards() {
                         <div className="flex-1">
                           <h3 className="font-medium text-gray-900 dark:text-white">{topic.name}</h3>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {getActiveCardCount(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                            {getActiveCardCount(topic.id)} {t("card.card")} • {topics.filter(t => t.parentId === topic.id).length} {t("topic.subtopic")}
                           </p>
                         </div>
                       </div>
@@ -2314,7 +2316,7 @@ export default function MyFlashcards() {
                           e.currentTarget.style.backgroundColor = `${topic.color}20`;
                         }}
                       >
-                        Bu Konudan Çalış
+                        {t("study.studyFromTopic")}
                       </Button>
                     </div>
                 ))}
@@ -2479,7 +2481,7 @@ export default function MyFlashcards() {
                 ) : (
                   <div className="flex justify-center col-span-full">
                     <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
-                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                      <i className="ri-add-line mr-1"></i> {t("card.create")}
                     </Button>
                   </div>
                 )}
@@ -2527,7 +2529,7 @@ export default function MyFlashcards() {
                 ) : (
                   <div className="flex justify-center col-span-full">
                     <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
-                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                      <i className="ri-add-line mr-1"></i> {t("card.create")}
                     </Button>
                   </div>
                 )}
@@ -3229,7 +3231,7 @@ export default function MyFlashcards() {
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsRandomStudyOpen(false)}>
-              İptal
+              {t("form.cancel")}
             </Button>
             <Button 
               onClick={() => {
@@ -3260,7 +3262,7 @@ export default function MyFlashcards() {
                 }
               }}
             >
-              Çalışmaya Başla
+              {t("card.start.study")}
             </Button>
           </DialogFooter>
         </DialogContent>
