@@ -67,6 +67,7 @@ function Router() {
       <Route path="/city" component={BasicCity} />
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
+      <ProtectedRoute path="/profile/:userId" component={Profile} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
       <ProtectedRoute path="/statistics" component={Statistics} />
       <ProtectedRoute path="/todos" component={TodoList} />

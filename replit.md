@@ -128,6 +128,11 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 18, 2025] CRITICAL PRIVACY FIX: Fixed shared topics filtering so users only see their own content in profiles
+- [June 18, 2025] Backend API now properly filters shared topics by userId parameter for profile pages
+- [June 18, 2025] Explore page shows all shared topics, profile pages show only user's own shared topics
+- [June 18, 2025] Added profile route with user ID parameter support (/profile/:userId)
+- [June 18, 2025] Fixed profile icon navigation in detail modals to redirect to correct user profiles
 - [June 18, 2025] LANDING PAGE CLEANUP: Removed theme toggle and hamburger menu from landing and auth pages
 - [June 18, 2025] Landing page header now only shows exaimen logo and auth buttons (cleaner design)
 - [June 18, 2025] SHARED TOPICS ORDERING: Changed display order to show newest shared topics first (desc order)

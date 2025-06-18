@@ -29,7 +29,7 @@ import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, ini
 import { countryList } from "./countryData";
 import { generateFlashcardsFromContent } from "./ai";
 import { getCityData, updateCityData } from "./routes/city";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
@@ -2326,8 +2326,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.query.userId ? parseInt(req.query.userId as string) : null;
       
-      // Base query
-      let baseQuery = db
+      // Build the where condition based on whether userId is provided
+      const whereCondition = userId 
+        ? and(eq(sharedTopics.isActive, true), eq(sharedTopics.userId, userId))
+        : eq(sharedTopics.isActive, true);
+
+      const sharedTopicsWithUsers = await db
         .select({
           id: sharedTopics.id,
           title: sharedTopics.title,
@@ -2349,14 +2353,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(sharedTopics)
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
         .innerJoin(users, eq(sharedTopics.userId, users.id))
-        .where(eq(sharedTopics.isActive, true));
-      
-      // Eğer userId parametresi varsa, sadece o kullanıcının paylaştığı konuları getir
-      if (userId) {
-        baseQuery = baseQuery.where(eq(sharedTopics.userId, userId));
-      }
-      
-      const sharedTopicsWithUsers = await baseQuery.orderBy(desc(sharedTopics.createdAt));
+        .where(whereCondition)
+        .orderBy(desc(sharedTopics.createdAt));
 
       res.json(sharedTopicsWithUsers);
     } catch (error) {
