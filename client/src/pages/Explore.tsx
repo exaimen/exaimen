@@ -443,17 +443,15 @@ export default function Explore() {
         </div>
         
         <div className="p-3 flex-1 flex flex-col">
-          {/* User info */}
-          <div className="flex items-center space-x-2 mb-2">
-            <span className="text-sm text-gray-600 truncate">
-              @{(post as any).user?.username}
-            </span>
-            <span className="text-xs text-gray-400">
+          {/* Topic name and card count */}
+          <div className="flex flex-col mb-3">
+            <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-1">
+              {(post as any).topicName || post.title}
+            </h3>
+            <span className="text-sm text-gray-500">
               {(post as any).cardCount} kart
             </span>
           </div>
-          
-
           
           {/* Detail button */}
           <Button
