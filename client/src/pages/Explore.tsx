@@ -1,11 +1,9 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+import { Card } from "@/components/ui/card";
+import { Play } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
-import { Loader2, Search, Heart, BookOpen, Users, Play } from "lucide-react";
 
 interface SharedTopic {
   id: number;
@@ -27,19 +25,12 @@ interface SharedTopic {
     displayName: string;
     avatarUrl?: string;
   };
-  topic: {
-    id: number;
-    name: string;
-    color: string;
-    userId: number;
-    parentId?: number;
-    path?: string;
-  };
 }
 
 export default function Explore() {
   const { currentUser } = useAppContext();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   // Paylaşılan konuları getir
   const { 
@@ -49,212 +40,245 @@ export default function Explore() {
     queryKey: ["/api/shared-topics"],
   });
 
-  // Arama filtresi
-  const filteredTopics = useMemo(() => {
-    if (!searchQuery.trim()) return sharedTopics;
-    
-    const query = searchQuery.toLowerCase();
-    return sharedTopics.filter(topic => 
-      topic.title.toLowerCase().includes(query) ||
-      topic.topic.name.toLowerCase().includes(query) ||
-      topic.user.displayName.toLowerCase().includes(query) ||
-      topic.description?.toLowerCase().includes(query)
-    );
-  }, [sharedTopics, searchQuery]);
+  // Auto-slide effect (5 seconds)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (sharedTopics.length > 0) {
+        setCurrentIndex((prev) => (prev + 1) % Math.min(sharedTopics.length, 10));
+      }
+    }, 5000);
 
-  const handleStudyTopic = async (sharedTopicId: number) => {
-    if (!currentUser) return;
-    
-    try {
-      // Çalışma kaydını oluştur
-      await fetch(`/api/shared-topics/${sharedTopicId}/study`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ userId: currentUser.id })
-      });
-      
-      // Burada paylaşılan konunun flashcard'larını getirip çalışma sayfasına yönlendirilebilir
-      console.log(`Studying shared topic: ${sharedTopicId}`);
-    } catch (error) {
-      console.error('Study error:', error);
-    }
+    return () => clearInterval(interval);
+  }, [sharedTopics.length]);
+
+  // Carousel navigation
+  const nextSlide = () => {
+    setCurrentIndex((prev) => (prev + 1) % Math.min(sharedTopics.length, 10));
   };
 
-  const handleLikeTopic = async (sharedTopicId: number) => {
-    if (!currentUser) return;
-    
-    try {
-      await fetch(`/api/shared-topics/${sharedTopicId}/like`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ userId: currentUser.id })
-      });
-    } catch (error) {
-      console.error('Like error:', error);
-    }
+  const prevSlide = () => {
+    setCurrentIndex((prev) => (prev - 1 + Math.min(sharedTopics.length, 10)) % Math.min(sharedTopics.length, 10));
   };
 
-  const handleSaveTopic = async (sharedTopicId: number) => {
-    if (!currentUser) return;
-    
+  const goToSlide = (index: number) => {
+    setCurrentIndex(index);
+  };
+
+  // Handle study action
+  const handleStudyTopic = async (topicId: number) => {
     try {
-      await fetch(`/api/shared-topics/${sharedTopicId}/save`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ userId: currentUser.id })
-      });
+      // Trigger study for this shared topic
+      console.log('Starting study for shared topic:', topicId);
+      // You can implement the study logic here
     } catch (error) {
-      console.error('Save error:', error);
+      console.error('Error starting study:', error);
     }
   };
 
   if (isLoadingTopics) {
     return (
-      <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-12">
-        <div className="flex justify-center items-center min-h-[400px]">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-300">Paylaşımlar yükleniyor...</p>
         </div>
       </div>
     );
   }
 
+  const featuredTopics = sharedTopics.slice(0, 10);
+  const regularTopics = sharedTopics.slice(10);
+
   return (
-    <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-12">
-      {/* Header with Logo and Search */}
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex-shrink-0">
-          <span className="text-2xl exaimen-logo text-gradient">exaimen</span>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 overflow-hidden">
+      <div className="container mx-auto px-4 py-8 max-w-6xl">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            Keşfet
+          </h1>
+          <p className="text-xl text-gray-600 dark:text-gray-300">
+            Diğer kullanıcıların paylaştığı konuları keşfedin
+          </p>
         </div>
-        <div className="relative">
-          <Input
-            type="text"
-            placeholder="Konular, kullanıcılar ara..."
-            className="w-64 pl-9 text-sm h-10"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
-          </div>
-        </div>
-      </div>
 
-      {/* Paylaşılan Konular Grid */}
-      <div className="space-y-6 mb-8">
-        {filteredTopics.length === 0 ? (
-          <div className="text-center py-12">
-            <BookOpen className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <div className="text-gray-500 mb-4">
-              {searchQuery ? 'Arama kriterlerine uygun konu bulunamadı.' : 'Henüz paylaşılan konu bulunmuyor.'}
-            </div>
-            {searchQuery && (
-              <Button 
-                variant="outline" 
-                onClick={() => setSearchQuery("")}
-                className="mt-2"
+        {/* 3D Carousel for Featured Topics */}
+        {featuredTopics.length > 0 && (
+          <div className="mb-16">
+            <h2 className="text-2xl font-bold text-center mb-8 text-gray-900 dark:text-white">
+              Öne Çıkan Paylaşımlar
+            </h2>
+            
+            <div className="relative w-full h-80 flex items-center justify-center overflow-visible">
+              <div 
+                ref={carouselRef}
+                className="relative w-full h-full flex items-center justify-center"
+                style={{ perspective: '1000px' }}
               >
-                Tüm konuları göster
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredTopics.map((sharedTopic) => (
-              <Card key={sharedTopic.id} className="group hover:shadow-lg transition-all duration-300 border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <CardTitle className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">
-                        {sharedTopic.title}
-                      </CardTitle>
-                      <div className="flex items-center gap-2 mt-2">
-                        <div 
-                          className="w-3 h-3 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: sharedTopic.topic.color }}
-                        />
-                        <span className="text-sm text-gray-600 font-medium">
-                          {sharedTopic.topic.name}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                {featuredTopics.slice(0, 10).map((topic, index) => {
+                  const offset = index - currentIndex;
+                  const absOffset = Math.abs(offset);
                   
-                  {/* Kullanıcı Bilgisi */}
-                  <div className="flex items-center gap-2 mt-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-medium">
-                      {sharedTopic.user.displayName.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium text-gray-900">
-                        {sharedTopic.user.displayName}
+                  let transform = '';
+                  let zIndex = 10 - absOffset;
+                  let scale = 1;
+                  let opacity = 1;
+                  
+                  if (offset === 0) {
+                    // Center card
+                    transform = 'translateX(0px) translateZ(0px) rotateY(0deg)';
+                    scale = 1.1;
+                  } else if (offset === 1 || offset === -4 || offset === -3 || offset === -2) {
+                    // Right side
+                    transform = 'translateX(200px) translateZ(-100px) rotateY(-25deg)';
+                    scale = 0.85;
+                    opacity = 0.7;
+                  } else if (offset === -1 || offset === 4 || offset === 3 || offset === 2) {
+                    // Left side  
+                    transform = 'translateX(-200px) translateZ(-100px) rotateY(25deg)';
+                    scale = 0.85;
+                    opacity = 0.7;
+                  } else {
+                    // Hidden cards
+                    opacity = 0;
+                    transform = 'translateX(0px) translateZ(-200px)';
+                    scale = 0.5;
+                  }
+                  
+                  return (
+                    <motion.div
+                      key={topic.id}
+                      className="absolute w-64 h-64 cursor-pointer"
+                      style={{
+                        transform,
+                        zIndex,
+                        opacity,
+                      }}
+                      animate={{ 
+                        scale,
+                        opacity,
+                      }}
+                      transition={{ 
+                        duration: 0.5,
+                        ease: "easeInOut"
+                      }}
+                      onClick={() => goToSlide(index)}
+                    >
+                      <Card className="w-full h-full overflow-hidden hover:shadow-2xl transition-all duration-300 group">
+                        <div 
+                          className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 relative cursor-pointer"
+                          onClick={() => handleStudyTopic(topic.topicId)}
+                        >
+                          {topic.coverImageUrl ? (
+                            <img 
+                              src={topic.coverImageUrl} 
+                              alt={topic.title}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600" />
+                          )}
+                          
+                          {/* Overlay with topic info */}
+                          <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-4 group-hover:bg-opacity-30 transition-all">
+                            <h3 className="text-white font-bold text-lg mb-1 line-clamp-2">
+                              {topic.title}
+                            </h3>
+                            <div className="flex items-center justify-between text-white text-sm">
+                              <span>{topic.cardCount} kart</span>
+                              <span>{topic.studyCount} çalışma</span>
+                            </div>
+                          </div>
+                          
+                          {/* Play button overlay */}
+                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="bg-white bg-opacity-90 rounded-full p-3">
+                              <Play className="h-8 w-8 text-blue-600" />
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Carousel indicators */}
+            <div className="flex justify-center mt-6 space-x-2">
+              {featuredTopics.slice(0, 10).map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => goToSlide(index)}
+                  className={`w-2 h-2 rounded-full transition-all ${
+                    index === currentIndex 
+                      ? 'bg-blue-600 w-6' 
+                      : 'bg-gray-300 dark:bg-gray-600'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Regular Topics Grid */}
+        {regularTopics.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-center mb-8 text-gray-900 dark:text-white">
+              Diğer Paylaşımlar
+            </h2>
+            
+            <div className="grid grid-cols-4 gap-4">
+              {regularTopics.map((topic) => (
+                <Card 
+                  key={topic.id} 
+                  className="aspect-square overflow-hidden hover:shadow-lg transition-all cursor-pointer group"
+                  onClick={() => handleStudyTopic(topic.topicId)}
+                >
+                  <div className="w-full h-full relative">
+                    {topic.coverImageUrl ? (
+                      <img 
+                        src={topic.coverImageUrl} 
+                        alt={topic.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-green-500 to-blue-600" />
+                    )}
+                    
+                    {/* Overlay */}
+                    <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-3 group-hover:bg-opacity-30 transition-all">
+                      <h3 className="text-white font-semibold text-sm mb-1 line-clamp-2">
+                        {topic.title}
+                      </h3>
+                      <div className="flex items-center justify-between text-white text-xs">
+                        <span>{topic.cardCount} kart</span>
+                        <span>{topic.studyCount} çalışma</span>
                       </div>
-                      <div className="text-xs text-gray-500">
-                        @{sharedTopic.user.username}
+                    </div>
+                    
+                    {/* Play button overlay */}
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="bg-white bg-opacity-90 rounded-full p-2">
+                        <Play className="h-6 w-6 text-blue-600" />
                       </div>
                     </div>
                   </div>
-                </CardHeader>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
 
-                <CardContent className="pt-0">
-                  {/* Açıklama */}
-                  {sharedTopic.description && (
-                    <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                      {sharedTopic.description}
-                    </p>
-                  )}
-
-                  {/* İstatistikler */}
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="flex items-center gap-1 text-sm text-gray-600">
-                      <BookOpen className="h-4 w-4" />
-                      <span>{sharedTopic.cardCount} kart</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-sm text-gray-600">
-                      <Users className="h-4 w-4" />
-                      <span>{sharedTopic.studyCount} çalışan</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-sm text-gray-600">
-                      <Heart className="h-4 w-4" />
-                      <span>{sharedTopic.likeCount}</span>
-                    </div>
-                  </div>
-
-                  {/* Aksiyon Butonları */}
-                  <div className="flex items-center gap-2">
-                    <Button
-                      onClick={() => handleStudyTopic(sharedTopic.id)}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                      size="sm"
-                    >
-                      <Play className="h-4 w-4 mr-1" />
-                      Çalış
-                    </Button>
-                    <Button
-                      onClick={() => handleLikeTopic(sharedTopic.id)}
-                      variant="outline"
-                      size="sm"
-                      className="px-3"
-                    >
-                      <Heart className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      onClick={() => handleSaveTopic(sharedTopic.id)}
-                      variant="outline"
-                      size="sm"
-                      className="px-3"
-                    >
-                      <BookOpen className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+        {sharedTopics.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">📚</div>
+            <h3 className="text-xl font-semibold text-gray-600 dark:text-gray-300 mb-2">
+              Henüz paylaşım yok
+            </h3>
+            <p className="text-gray-500 dark:text-gray-400">
+              İlk paylaşımı yapan sen ol!
+            </p>
           </div>
         )}
       </div>

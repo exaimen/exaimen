@@ -49,6 +49,7 @@ import FlashcardReview from "@/components/FlashcardReview";
 import RandomFlashcardReview from "@/components/RandomFlashcardReview";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
+import ShareTopicModal from "@/components/ShareTopicModal";
 
 import { useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
