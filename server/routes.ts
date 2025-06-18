@@ -29,7 +29,7 @@ import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, ini
 import { countryList } from "./countryData";
 import { generateFlashcardsFromContent } from "./ai";
 import { getCityData, updateCityData } from "./routes/city";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
@@ -2347,7 +2347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
         .innerJoin(users, eq(sharedTopics.userId, users.id))
         .where(eq(sharedTopics.isActive, true))
-        .orderBy(sharedTopics.createdAt);
+        .orderBy(desc(sharedTopics.createdAt));
 
       res.json(sharedTopicsWithUsers);
     } catch (error) {
@@ -2381,7 +2381,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(sharedTopics)
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
         .where(eq(sharedTopics.userId, userId) && eq(sharedTopics.isActive, true))
-        .orderBy(sharedTopics.createdAt);
+        .orderBy(desc(sharedTopics.createdAt));
 
       res.json(userSharedTopics);
     } catch (error) {

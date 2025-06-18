@@ -128,6 +128,8 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 18, 2025] PROFILE STATS UPDATE: Replaced "0 Gönderi" with shared topics count in profile header
+- [June 18, 2025] Profile header now shows: Followers, Following, and "Gönderi" (shared topics count)
 - [June 18, 2025] PROFILE PAGE EDIT/DELETE FEATURE: Added 3-dot menu for shared topics with edit/delete functionality
 - [June 18, 2025] Implemented edit modal for shared topics with title, description, and image URL fields
 - [June 18, 2025] Added backend PUT and DELETE endpoints for shared topics management
