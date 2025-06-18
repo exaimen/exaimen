@@ -245,9 +245,10 @@ export default function Explore() {
     }));
   }, [sharedTopics]);
 
-  // Combine all posts (original posts + shared topics)
+  // Combine all posts (prioritize shared topics over duplicate posts)
   const combinedPosts = useMemo(() => {
-    return [...(allPosts as Post[]), ...sharedTopicPosts];
+    const nonTopicSharePosts = (allPosts as Post[]).filter(post => post.type !== "topic_share");
+    return [...nonTopicSharePosts, ...sharedTopicPosts];
   }, [allPosts, sharedTopicPosts]);
 
   // Featured posts for carousel (first 3 from combined posts)
