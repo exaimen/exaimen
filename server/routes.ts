@@ -2300,7 +2300,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title,
         description,
         cardCount: cardCount || null,
-        includeSubtopics: includeSubtopics !== false
+        includeSubtopics: includeSubtopics !== false,
+        imageUrl: imageUrl || null
       }).returning();
 
       // Create a post for this shared topic
@@ -2329,6 +2330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           title: sharedTopics.title,
           description: sharedTopics.description,
           cardCount: sharedTopics.cardCount,
+          imageUrl: sharedTopics.imageUrl,
           likeCount: sharedTopics.likeCount,
           downloadCount: sharedTopics.downloadCount,
           createdAt: sharedTopics.createdAt,
