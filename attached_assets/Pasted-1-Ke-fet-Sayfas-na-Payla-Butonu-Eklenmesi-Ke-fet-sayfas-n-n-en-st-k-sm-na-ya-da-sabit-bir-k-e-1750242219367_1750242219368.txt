@@ -1,0 +1,90 @@
+1. 🧭 Keşfet Sayfasına Paylaş Butonu Eklenmesi
+Keşfet sayfasının en üst kısmına ya da sabit bir köşeye “Konu Paylaş” butonu eklenir.
+
+Bu butona tıklayan kullanıcı, kendi oluşturduğu konular arasından paylaşabileceği bir konuyu seçmeye yönlendirilir.
+
+2. ✅ Paylaşılabilir Konuların Filtrelenmesi
+Kullanıcının karşısına yalnızca şu şartları sağlayan konular listelenir:
+
+Konunun kendi içinde en az 10 kartı olmalı.
+
+Alt konuların kartları bu aşamada paylaşıma dahil edilmez.
+
+Liste sadece “paylaşılabilir” konuları içermelidir.
+
+3. 📋 Konu Seçimi ve Paylaşım Ayarları Ekranı
+Kullanıcı bir konu seçtikten sonra aşağıdaki ayarlarla devam eder:
+
+Kapak fotoğrafı (önizleme)
+
+Paylaşılacak kart sayısı seçimi (örneğin: ilk 10 / tamamı)
+
+Konu başlığı: varsayılan olarak kendi konusunun ismi gelir ama:
+
+Kullanıcı bunu sadece paylaşım için geçerli olacak şekilde değiştirebilir.
+
+Bu işlem kendi ana konusunun ismini etkilemez.
+
+4. 📤 Paylaşım Gerçekleştiğinde
+Sistem, kullanıcının seçtiği kartları alır ve paylaşım verisini oluşturur.
+
+Konu şu 2 yerde görünür:
+
+Keşfet sayfasında listelenir
+
+Kullanıcının profilindeki “Paylaşılan Konular” kısmına eklenir
+
+5. 👀 Keşfet’te Paylaşılan Konuya Tıklandığında
+Açılan detay sayfasında şu ögeler yer alır:
+
+Konunun kapağı
+
+Paylaşım başlığı
+
+Paylaşan kullanıcının ismi (tıklanabilir profil bağlantısı)
+
+Kart sayısı bilgisi
+
+Etkileşim butonları:
+
+Konuyu çalış
+
+Beğen
+
+Kaydet
+
+Paylaşanı takip et
+
+6. 📚 Çalışma Sistemi Aynı Kalır
+Paylaşılan konular da tıpkı kendi konuları gibi çalışılır:
+
+Zor / Orta / Kolay seçenekleri
+
+Pasife düşme mantığı
+
+Bu kartların tüm tekrar algoritmaları birebir aynıdır ve bozulmaz.
+
+7. 🔢 Gerçek Zamanlı Çalışılma Sayısı
+Paylaşılan her konuya özel “kaç kişi çalıştı” sayacı tutulur.
+
+Bu sayaç gerçek zamanlı güncellenir ve detay sayfasında görünür.
+
+8. 👤 Profil Sayfasında Gösterim
+Paylaşılan konular kullanıcı profilinde “Paylaşılan Konular” bölümünde listelenir.
+
+🔁 Özet Akış (Adım Adım)
+Keşfet sayfasına “Paylaş” butonu eklenir
+
+Kullanıcı bu butona tıklar
+
+Paylaşılabilir (en az 10 kartlı) konular listelenir
+
+Konu seçilir
+
+Paylaşım başlığı ve kart sayısı seçilir
+
+Paylaşım yapılır → Keşfet ve Profil sayfasında görünür
+
+Diğer kullanıcılar bu konuyu çalışabilir, beğenebilir, kaydedebilir
+
+Çalışma sistemi ve algoritma hiçbir şekilde bozulmaz

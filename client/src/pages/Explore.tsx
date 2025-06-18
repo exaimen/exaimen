@@ -1,11 +1,17 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
 import { type Post } from "@shared/schema";
-import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 // Featured Post Interface for Carousel
 interface FeaturedPost extends Post {
@@ -18,6 +24,13 @@ export default function Explore() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
   const [animationTrigger, setAnimationTrigger] = useState(0);
+  const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
+  const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
+  const [shareTitle, setShareTitle] = useState("");
+  const [shareDescription, setShareDescription] = useState("");
+  const [shareCardCount, setShareCardCount] = useState("all");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [previousCarouselIndex, setPreviousCarouselIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   const autoSlideInterval = useRef<NodeJS.Timeout | null>(null);
@@ -29,6 +42,84 @@ export default function Explore() {
   } = useQuery({
     queryKey: ["/api/posts"],
   });
+
+  // Get user's topics for sharing (only topics with 10+ cards)
+  const { data: shareableTopics = [] } = useQuery({
+    queryKey: ['/api/topics-with-counts', currentUser?.id],
+    queryFn: async () => {
+      if (!currentUser?.id) return [];
+      const response = await fetch(`/api/topics-with-counts?userId=${currentUser.id}`);
+      const topics = await response.json();
+      // Filter topics with at least 10 cards (not including child topics)
+      return topics.filter((topic: any) => topic.totalCardCount >= 10 && !topic.parentId);
+    },
+    enabled: !!currentUser?.id && isShareDialogOpen
+  });
+
+  // Share topic mutation
+  const shareTopicMutation = useMutation({
+    mutationFn: async (data: { topicId: number; title: string; description: string; cardCount: string }) => {
+      const response = await apiRequest("POST", "/api/shared-topics", {
+        topicId: data.topicId,
+        title: data.title,
+        description: data.description,
+        cardCount: data.cardCount === "all" ? null : parseInt(data.cardCount),
+        userId: currentUser?.id
+      });
+      if (!response.ok) {
+        throw new Error("Failed to share topic");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Konu paylaşıldı!",
+        description: "Konunuz Keşfet sayfasında görünecek.",
+      });
+      setIsShareDialogOpen(false);
+      setSelectedTopicId(null);
+      setShareTitle("");
+      setShareDescription("");
+      setShareCardCount("all");
+      // Refresh posts to show the new shared topic
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+    },
+    onError: () => {
+      toast({
+        title: "Hata!",
+        description: "Konu paylaşılırken bir hata oluştu.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handle topic selection and auto-fill title
+  const handleTopicSelect = (topicId: string) => {
+    const topic = shareableTopics.find((t: any) => t.id.toString() === topicId);
+    setSelectedTopicId(parseInt(topicId));
+    if (topic) {
+      setShareTitle(topic.name);
+    }
+  };
+
+  // Handle share submit
+  const handleShareSubmit = () => {
+    if (!selectedTopicId || !shareTitle.trim() || !shareDescription.trim()) {
+      toast({
+        title: "Eksik bilgi!",
+        description: "Lütfen tüm alanları doldurun.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    shareTopicMutation.mutate({
+      topicId: selectedTopicId,
+      title: shareTitle.trim(),
+      description: shareDescription.trim(),
+      cardCount: shareCardCount
+    });
+  };
 
   // Featured posts for carousel (first 3 posts)
   const featuredPosts = useMemo(() => {
@@ -414,16 +505,25 @@ export default function Explore() {
         <div className="flex-shrink-0">
           <span className="text-2xl exaimen-logo text-gradient">exaimen</span>
         </div>
-        <div className="relative">
-          <Input
-            type="text"
-            placeholder="Ara..."
-            className="w-40 pl-9 text-sm h-10"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
+        <div className="flex items-center gap-3">
+          <Button
+            onClick={() => setIsShareDialogOpen(true)}
+            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 text-sm"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Konu Paylaş
+          </Button>
+          <div className="relative">
+            <Input
+              type="text"
+              placeholder="Ara..."
+              className="w-40 pl-9 text-sm h-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-4 w-4 text-gray-400" />
+            </div>
           </div>
         </div>
       </div>
