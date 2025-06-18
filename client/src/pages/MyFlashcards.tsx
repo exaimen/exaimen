@@ -230,6 +230,11 @@ export default function MyFlashcards() {
   const [randomFlashcards, setRandomFlashcards] = useState<FlashcardType[]>([]);
   const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
   
+  // State for topic sharing
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
+  const [shareTopicCardCount, setShareTopicCardCount] = useState(0);
+  
   // Force re-render key
   const [forceRenderKey, setForceRenderKey] = useState(0);
   
@@ -274,9 +279,9 @@ export default function MyFlashcards() {
   };
   const [localTopicCounts, dispatchTopicCounts] = useReducer(topicCountsReducer, {});
   
-  // State for topic sharing
+  // State for old topic sharing (to be removed)
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
-  const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
+  const [oldTopicToShare, setOldTopicToShare] = useState<Topic | null>(null);
   const [shareContent, setShareContent] = useState("");
 
   // State for review mode (SM2 study)
@@ -1626,9 +1631,10 @@ export default function MyFlashcards() {
   
   // Share topic function
   const handleShareTopic = (topic: Topic) => {
+    const cardCount = getActiveCardsInTopicAndSubtopics(topic.id);
     setTopicToShare(topic);
-    setShareContent(`"${topic.name}" konusunu paylaşıyorum! 📚`);
-    setIsShareTopicOpen(true);
+    setShareTopicCardCount(cardCount);
+    setIsShareModalOpen(true);
   };
   
   // Submit topic share
@@ -3132,61 +3138,7 @@ export default function MyFlashcards() {
         </div>
       )}
       
-      {/* Topic Share Dialog */}
-      <Dialog open={isShareTopicOpen} onOpenChange={setIsShareTopicOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Konuyu Paylaş</DialogTitle>
-            <DialogDescription>
-              "{topicToShare?.name}" konusunu Keşfet sayfasında paylaşın
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="shareContent">Paylaşım Metni</Label>
-              <Textarea
-                id="shareContent"
-                value={shareContent}
-                onChange={(e) => setShareContent(e.target.value)}
-                placeholder="Bu konu hakkında bir şeyler yazın..."
-                className="mt-1"
-                rows={3}
-              />
-            </div>
-            
-            {topicToShare && (
-              <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                <div 
-                  className="h-8 w-8 rounded-md flex items-center justify-center"
-                  style={{ backgroundColor: topicToShare.color }}
-                >
-                  <i className="ri-folder-fill text-white"></i>
-                </div>
-                <div>
-                  <p className="font-medium text-sm">{topicToShare.name}</p>
-                  <p className="text-xs text-gray-500">{topicToShare.path}</p>
-                </div>
-              </div>
-            )}
-          </div>
-          
-          <DialogFooter>
-            <Button 
-              variant="outline" 
-              onClick={() => setIsShareTopicOpen(false)}
-            >
-              İptal
-            </Button>
-            <Button 
-              onClick={handleSubmitShare}
-              disabled={!shareContent.trim() || shareTopicMutation.isPending}
-            >
-              {shareTopicMutation.isPending ? "Paylaşılıyor..." : "Paylaş"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
 
       {/* Flashcard Form */}
       <FlashcardForm 
@@ -3509,6 +3461,14 @@ export default function MyFlashcards() {
       
       {/* Statistics Modal */}
       <StatsModal />
+      
+      {/* Share Topic Modal */}
+      <ShareTopicModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        topic={topicToShare}
+        cardCount={shareTopicCardCount}
+      />
     </div>
   );
 }

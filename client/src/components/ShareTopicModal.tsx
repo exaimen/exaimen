@@ -49,10 +49,19 @@ export default function ShareTopicModal({ isOpen, onClose, topic, cardCount }: S
       coverImageUrl?: string;
       cardCount: number;
     }) => {
-      return apiRequest('/api/shared-topics', {
+      const response = await fetch('/api/shared-topics', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(data),
       });
+      
+      if (!response.ok) {
+        throw new Error('Paylaşım başarısız oldu');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
