@@ -410,19 +410,9 @@ export default function Explore() {
     // Always show shadow carousel regardless of posts
     const shadowPosts = Array(10).fill(null).map((_, i) => ({ id: `shadow-${i}` }));
 
-    // Ensure we have at least 10 posts for the 3D effect
-    const displayPosts = posts.length >= 10 ? posts.slice(0, 10) : [...posts];
-    while (displayPosts.length < 10) {
-      displayPosts.push(...posts); // Cycle through posts to fill 10 slots
-    }
-    displayPosts.splice(10); // Keep only 10 posts
-
-    // Create animation trigger key
-    const animationKey = `carousel-${currentCarouselIndex}-${Date.now()}`;
-
     return (
       <div 
-        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-gray-50 via-white to-gray-50"
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 opacity-60"
         style={{ 
           perspective: '1200px',
           marginLeft: 'calc(-50vw + 50%)',
@@ -431,27 +421,10 @@ export default function Explore() {
           paddingLeft: '2rem',
           paddingRight: '2rem'
         }}
-        onTouchStart={(e) => {
-          const touchStart = e.touches[0].clientX;
-          (e.target as any).touchStart = touchStart;
-        }}
-        onTouchEnd={(e) => {
-          const touchStart = (e.target as any).touchStart;
-          const touchEnd = e.changedTouches[0].clientX;
-          const diff = touchStart - touchEnd;
-          
-          if (Math.abs(diff) > 50) { // Minimum swipe distance
-            if (diff > 0) {
-              nextSlide(); // Swipe left = next
-            } else {
-              prevSlide(); // Swipe right = previous
-            }
-          }
-        }}
       >
         <div className="relative flex items-center justify-center w-full">
-          {displayPosts.map((post, index) => {
-            const position = (index - currentCarouselIndex + displayPosts.length) % displayPosts.length;
+          {shadowPosts.map((post, index) => {
+            const position = (index - currentCarouselIndex + shadowPosts.length) % shadowPosts.length;
             let cardClass = "";
             let zIndex = 0;
             let translateX = "";
@@ -478,7 +451,7 @@ export default function Explore() {
               rotateY = "rotateY(5deg)";
             }
 
-            const previousPosition = (index - previousCarouselIndex + displayPosts.length) % displayPosts.length;
+            const previousPosition = (index - previousCarouselIndex + shadowPosts.length) % shadowPosts.length;
             
             // Determine animation class
             let animationClass = '';
@@ -512,63 +485,32 @@ export default function Explore() {
                   transition: animationClass ? 'none' : 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
                 }}
               >
-                <div className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl hover:scale-105 transition-all duration-300 hover:-translate-y-2 ${position === 0 ? 'carousel-card-center' : ''}`}>
-                  <div className="h-36 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative overflow-hidden">
-                    {/* Enhanced shimmer effect for center card */}
-                    {position === 0 && (
-                      <>
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-effect"></div>
-                        <div className="absolute top-0 left-0 w-4 h-4 bg-white/60 rounded-full animate-ping"></div>
-                        <div className="absolute bottom-2 right-2 w-2 h-2 bg-yellow-300/80 rounded-full animate-pulse"></div>
-                      </>
-                    )}
-                    {/* Enhanced effects for side cards */}
-                    {position !== 0 && (
-                      <>
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-pulse"></div>
-                        <div className="absolute top-1 right-1 w-1 h-1 bg-white/40 rounded-full animate-ping delay-300"></div>
-                      </>
-                    )}
-                    {post.imageUrl ? (
-                      <img 
-                        src={post.imageUrl} 
-                        alt={post.title || 'Featured Post'}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <div className="text-center text-white">
-                          <div className="text-3xl font-bold mb-2">
-                            {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
-                          </div>
-                          <div className="text-sm opacity-90">Öne Çıkan</div>
-                        </div>
-                      </div>
-                    )}
+                <div className={`w-48 h-56 bg-gray-100 rounded-xl shadow-2xl overflow-hidden opacity-60 ${position === 0 ? 'carousel-card-center' : ''}`}>
+                  <div className="h-36 bg-gradient-to-br from-gray-300 to-gray-400 relative overflow-hidden flex items-center justify-center">
+                    <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center opacity-60">
+                      <BookOpen className="w-6 h-6 text-gray-500" />
+                    </div>
                     
-                    {/* Overlay with post info */}
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                      <div className="flex items-center text-white/80 text-xs">
+                    {/* Placeholder overlay */}
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gray-600/70 to-transparent p-3">
+                      <div className="flex items-center text-white/60 text-xs">
                         <span className="flex items-center mr-3">
-                          <Heart className="w-3 h-3 mr-1" />
-                          {post.likeCount || 0}
+                          <div className="w-3 h-3 bg-gray-400 rounded mr-1"></div>
+                          <div className="w-4 h-2 bg-gray-400 rounded"></div>
                         </span>
                         <span className="flex items-center">
-                          <MessageCircle className="w-3 h-3 mr-1" />
-                          {post.commentCount || 0}
+                          <div className="w-3 h-3 bg-gray-400 rounded mr-1"></div>
+                          <div className="w-4 h-2 bg-gray-400 rounded"></div>
                         </span>
                       </div>
                     </div>
                   </div>
                   
-                  {/* Card content */}
+                  {/* Placeholder content */}
                   <div className="p-4">
-                    <h3 className="font-semibold text-gray-900 text-sm line-clamp-2 mb-2">
-                      {post.title || 'Başlıksız Paylaşım'}
-                    </h3>
-                    <p className="text-gray-600 text-xs line-clamp-2">
-                      {post.content || 'İçerik bulunmuyor.'}
-                    </p>
+                    <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                    <div className="h-3 bg-gray-300 rounded mb-1"></div>
+                    <div className="h-3 bg-gray-300 rounded w-3/4"></div>
                   </div>
                 </div>
               </div>
@@ -728,17 +670,15 @@ export default function Explore() {
                           value={mainTopic.id.toString()}
                           disabled={!mainTopic.canShare}
                         >
-                          <div className="flex items-center justify-between w-full">
-                            <div className="flex items-center gap-2">
-                              <div 
-                                className="h-3 w-3 rounded-sm flex-shrink-0"
-                                style={{ backgroundColor: mainTopic.color }}
-                              />
-                              <span className={`font-medium ${mainTopic.canShare ? "" : "text-gray-400"}`}>
-                                {mainTopic.name} ({mainTopic.totalCardCount} kart)
-                                {!mainTopic.canShare && " - Az kart"}
-                              </span>
-                            </div>
+                          <div className="flex items-center gap-2 w-full">
+                            <div 
+                              className="h-3 w-3 rounded-sm flex-shrink-0"
+                              style={{ backgroundColor: mainTopic.color }}
+                            />
+                            <span className={`font-medium flex-1 ${mainTopic.canShare ? "" : "text-gray-400"}`}>
+                              {mainTopic.name} ({mainTopic.totalCardCount} kart)
+                              {!mainTopic.canShare && " - Az kart"}
+                            </span>
                             {mainTopic.subtopics?.length > 0 && (
                               <div
                                 onMouseDown={(e) => {
@@ -754,7 +694,7 @@ export default function Explore() {
                                     return newSet;
                                   });
                                 }}
-                                className="p-1 hover:bg-gray-200 rounded ml-2 cursor-pointer select-none"
+                                className="p-1 hover:bg-gray-200 rounded cursor-pointer select-none flex-shrink-0"
                               >
                                 {expandedMainTopics.has(mainTopic.id) ? 
                                   <ChevronUp className="h-3 w-3" /> : 
