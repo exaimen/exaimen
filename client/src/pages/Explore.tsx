@@ -419,7 +419,7 @@ export default function Explore() {
           style={{ 
             background: post.imageUrl 
               ? `url(${post.imageUrl}) center/cover` 
-              : `linear-gradient(135deg, ${(post as any).topicColor || '#6B7280'}, ${(post as any).topicColor || '#6B7280'}dd)`
+              : `linear-gradient(135deg, ${(post as any).topicColor || '#10B981'}, ${(post as any).topicColor || '#10B981'}dd)`
           }}
         >
           {/* User profile icon - top left */}
@@ -1048,7 +1048,7 @@ export default function Explore() {
                 style={{ 
                   background: selectedSharedTopic.imageUrl 
                     ? `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url(${selectedSharedTopic.imageUrl}) center/cover` 
-                    : `linear-gradient(135deg, ${(selectedSharedTopic as any).topicColor || '#6B7280'}, ${(selectedSharedTopic as any).topicColor || '#6B7280'}dd)`
+                    : `linear-gradient(135deg, ${(selectedSharedTopic as any).topicColor || '#10B981'}, ${(selectedSharedTopic as any).topicColor || '#10B981'}dd)`
                 }}
               >
                 {/* Detay header - now part of background */}
