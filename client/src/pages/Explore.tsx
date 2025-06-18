@@ -30,6 +30,7 @@ export default function Explore() {
   const [shareDescription, setShareDescription] = useState("");
   const [shareCardCount, setShareCardCount] = useState("all");
   const [includeSubtopics, setIncludeSubtopics] = useState(true);
+  const [shareImageUrl, setShareImageUrl] = useState("");
   const [showMyShares, setShowMyShares] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -62,20 +63,34 @@ export default function Explore() {
       const response = await fetch(`/api/topics-with-counts?userId=${currentUser.id}`);
       const topics = await response.json();
       
-      // Create hierarchical structure
-      const topicsWithHierarchy = topics.map((topic: any) => ({
-        ...topic,
-        canShare: topic.totalCardCount >= 10,
-        level: topic.parentId ? 1 : 0 // 0 for main topics, 1 for subtopics
-      }));
-
-      // Sort: main topics first, then their subtopics
-      return topicsWithHierarchy.sort((a: any, b: any) => {
-        if (a.parentId === null && b.parentId === null) return 0;
-        if (a.parentId === null) return -1;
-        if (b.parentId === null) return 1;
-        return 0;
+      // Create hierarchical structure - organize main topics with their subtopics
+      const mainTopics = topics.filter((topic: any) => !topic.parentId);
+      const subTopics = topics.filter((topic: any) => topic.parentId);
+      
+      const hierarchicalTopics: any[] = [];
+      
+      mainTopics.forEach((mainTopic: any) => {
+        // Add main topic
+        hierarchicalTopics.push({
+          ...mainTopic,
+          canShare: mainTopic.totalCardCount >= 10,
+          level: 0,
+          isMainTopic: true
+        });
+        
+        // Add its subtopics
+        const relatedSubTopics = subTopics.filter((sub: any) => sub.parentId === mainTopic.id);
+        relatedSubTopics.forEach((subTopic: any) => {
+          hierarchicalTopics.push({
+            ...subTopic,
+            canShare: subTopic.totalCardCount >= 10,
+            level: 1,
+            isMainTopic: false
+          });
+        });
       });
+
+      return hierarchicalTopics;
     },
     enabled: !!currentUser?.id && isShareDialogOpen
   });
@@ -93,13 +108,14 @@ export default function Explore() {
 
   // Share topic mutation
   const shareTopicMutation = useMutation({
-    mutationFn: async (data: { topicId: number; title: string; description: string; cardCount: string; includeSubtopics: boolean }) => {
+    mutationFn: async (data: { topicId: number; title: string; description: string; cardCount: string; includeSubtopics: boolean; imageUrl: string | null }) => {
       const response = await apiRequest("POST", "/api/shared-topics", {
         topicId: data.topicId,
         title: data.title,
         description: data.description,
         cardCount: data.cardCount === "all" ? null : parseInt(data.cardCount),
         includeSubtopics: data.includeSubtopics,
+        imageUrl: data.imageUrl,
         userId: currentUser?.id
       });
       if (!response.ok) {
@@ -188,7 +204,8 @@ export default function Explore() {
       title: shareTitle.trim(),
       description: shareDescription.trim(),
       cardCount: shareCardCount,
-      includeSubtopics: includeSubtopics
+      includeSubtopics: includeSubtopics,
+      imageUrl: shareImageUrl.trim() || null
     });
   };
 
@@ -598,10 +615,9 @@ export default function Explore() {
 
   return (
     <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-12">
-      {/* Header with Logo, Share Button and Search */}
+      {/* Header with Share Button and Search */}
       <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-4">
-          <span className="text-2xl exaimen-logo text-gradient">exaimen</span>
+        <div className="flex items-center">
           <Button
             onClick={() => setIsShareDialogOpen(true)}
             className="bg-gradient-to-r from-purple-600 via-blue-600 to-purple-700 hover:from-purple-700 hover:via-blue-700 hover:to-purple-800 text-white px-4 py-2 text-sm font-medium shadow-md rounded-lg border border-purple-400/20"
@@ -614,12 +630,12 @@ export default function Explore() {
           <Input
             type="text"
             placeholder="Ara..."
-            className="w-40 pl-9 text-sm h-10"
+            className="w-40 pl-9 text-sm h-10 border-purple-300 focus:border-purple-500 focus:ring-purple-500"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
+            <Search className="h-4 w-4 text-purple-400" />
           </div>
         </div>
       </div>
@@ -704,14 +720,15 @@ export default function Explore() {
                         key={topic.id} 
                         value={topic.id.toString()}
                         disabled={!topic.canShare}
+                        className={topic.isMainTopic ? "font-medium" : "pl-6"}
                       >
                         <div className="flex items-center gap-2">
-                          {topic.level > 0 && <span className="text-gray-400">└─</span>}
+                          {topic.level > 0 && <span className="text-gray-400 text-xs">└─</span>}
                           <div 
-                            className="h-3 w-3 rounded-sm"
+                            className="h-3 w-3 rounded-sm flex-shrink-0"
                             style={{ backgroundColor: topic.color }}
                           />
-                          <span className={topic.canShare ? "" : "text-gray-400"}>
+                          <span className={`${topic.canShare ? "" : "text-gray-400"} ${topic.isMainTopic ? "font-medium" : "text-sm"}`}>
                             {topic.name} ({topic.totalCardCount} kart)
                             {!topic.canShare && " - Az kart"}
                           </span>
@@ -746,6 +763,22 @@ export default function Explore() {
                 className="mt-1"
                 rows={3}
               />
+            </div>
+
+            {/* Share Image URL */}
+            <div>
+              <Label htmlFor="shareImageUrl">Resim URL'si (İsteğe bağlı)</Label>
+              <Input
+                id="shareImageUrl"
+                value={shareImageUrl}
+                onChange={(e) => setShareImageUrl(e.target.value)}
+                placeholder="https://example.com/image.jpg"
+                className="mt-1"
+                type="url"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Paylaşımınızla birlikte gösterilecek resmin URL'sini girin
+              </p>
             </div>
 
             {/* Include Subtopics Option */}
