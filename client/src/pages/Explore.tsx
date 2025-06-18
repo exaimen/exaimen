@@ -636,14 +636,24 @@ export default function Explore() {
                     const topicId = parseInt(value);
                     setSelectedTopicId(topicId);
                     
-                    // Find selected topic and set default title
-                    const allTopics = shareableTopics.flatMap((mainTopic: any) => [
-                      mainTopic,
-                      ...(expandedMainTopics.has(mainTopic.id) ? (mainTopic.subtopics || []) : [])
-                    ]);
-                    const topic = allTopics.find((t: any) => t.id === topicId);
-                    if (topic) {
-                      setShareTitle(topic.name);
+                    // Find selected topic from both main topics and subtopics
+                    let selectedTopic = null;
+                    
+                    // First check main topics
+                    selectedTopic = shareableTopics.find((mainTopic: any) => mainTopic.id === topicId);
+                    
+                    // If not found, check subtopics
+                    if (!selectedTopic) {
+                      for (const mainTopic of shareableTopics) {
+                        if (mainTopic.subtopics) {
+                          selectedTopic = mainTopic.subtopics.find((subTopic: any) => subTopic.id === topicId);
+                          if (selectedTopic) break;
+                        }
+                      }
+                    }
+                    
+                    if (selectedTopic) {
+                      setShareTitle(selectedTopic.name);
                     }
                   }}
                 >
@@ -663,9 +673,9 @@ export default function Explore() {
                           value={mainTopic.id.toString()}
                           disabled={!mainTopic.canShare}
                         >
-                          <div className="flex items-center gap-2 w-full">
+                          <div className="flex items-center w-full">
                             <div 
-                              className="h-3 w-3 rounded-sm flex-shrink-0"
+                              className="h-3 w-3 rounded-sm flex-shrink-0 mr-2"
                               style={{ backgroundColor: mainTopic.color }}
                             />
                             <span className={`font-medium flex-1 ${mainTopic.canShare ? "" : "text-gray-400"}`}>
@@ -687,7 +697,7 @@ export default function Explore() {
                                     return newSet;
                                   });
                                 }}
-                                className="p-1 hover:bg-gray-200 rounded cursor-pointer select-none flex-shrink-0"
+                                className="p-1 hover:bg-gray-200 rounded cursor-pointer select-none flex-shrink-0 ml-1"
                               >
                                 {expandedMainTopics.has(mainTopic.id) ? 
                                   <ChevronUp className="h-3 w-3" /> : 
