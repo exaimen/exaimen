@@ -1042,50 +1042,88 @@ export default function Explore() {
         <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 overflow-hidden">
           {selectedSharedTopic && (
             <>
-              {/* Background with topic cover/color */}
+              {/* Full background with topic cover/color - extends to dialog header */}
               <div 
-                className="relative h-48 flex flex-col justify-end p-6"
+                className="relative min-h-[300px] flex flex-col"
                 style={{ 
                   background: selectedSharedTopic.imageUrl 
-                    ? `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url(${selectedSharedTopic.imageUrl}) center/cover` 
+                    ? `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url(${selectedSharedTopic.imageUrl}) center/cover` 
                     : `linear-gradient(135deg, ${(selectedSharedTopic as any).topicColor || '#6B7280'}, ${(selectedSharedTopic as any).topicColor || '#6B7280'}dd)`
                 }}
               >
-                {/* User profile - clickable */}
-                <div className="flex items-center space-x-3 mb-4">
-                  <img
-                    src={selectedSharedTopic.user?.avatarUrl || '/default-avatar.png'}
-                    alt={selectedSharedTopic.user?.displayName || selectedSharedTopic.user?.username}
-                    className="w-12 h-12 rounded-full border-2 border-white shadow-lg cursor-pointer hover:scale-105 transition-transform"
-                    onClick={() => {
-                      // Navigate to user profile - placeholder for now
-                      console.log('Navigate to user profile:', selectedSharedTopic.user?.username);
-                      setIsDetailModalOpen(false);
-                    }}
-                  />
-                  <div className="text-white">
-                    <h3 className="font-semibold text-lg">
-                      {selectedSharedTopic.user?.displayName || selectedSharedTopic.user?.username}
-                    </h3>
-                    <p className="text-white/80 text-sm">
-                      @{selectedSharedTopic.user?.username}
-                    </p>
+                {/* Detay header - now part of background */}
+                <div className="p-6 pb-0">
+                  <h2 className="text-white text-xl font-bold">Detay</h2>
+                </div>
+
+                {/* User profile section - with follow button */}
+                <div className="flex items-center justify-between px-6 py-4">
+                  <div className="flex items-center space-x-3">
+                    <img
+                      src={(selectedSharedTopic as any).user?.avatarUrl || '/default-avatar.png'}
+                      alt={(selectedSharedTopic as any).user?.displayName || (selectedSharedTopic as any).user?.username}
+                      className="w-12 h-12 rounded-full border-2 border-white shadow-lg cursor-pointer hover:scale-105 transition-transform"
+                      onClick={() => {
+                        console.log('Navigate to user profile:', (selectedSharedTopic as any).user?.username);
+                        setIsDetailModalOpen(false);
+                      }}
+                    />
+                    <div className="text-white">
+                      <h3 className="font-semibold text-lg">
+                        {(selectedSharedTopic as any).user?.displayName || (selectedSharedTopic as any).user?.username}
+                      </h3>
+                      <p className="text-white/80 text-sm">
+                        @{(selectedSharedTopic as any).user?.username}
+                      </p>
+                    </div>
                   </div>
+                  
+                  {/* Follow button */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="bg-white/20 border-white/30 text-white hover:bg-white/30"
+                  >
+                    Takip Et
+                  </Button>
                 </div>
                 
-                {/* Topic name */}
-                <h2 className="text-white text-2xl font-bold mb-2">
-                  {(selectedSharedTopic as any).topicName || selectedSharedTopic.title}
-                </h2>
-                
-                {/* Card count */}
-                <div className="text-white/90 text-sm">
-                  {(selectedSharedTopic as any).cardCount} kart paylaşıldı
+                {/* Topic info section */}
+                <div className="px-6 pb-6 mt-auto">
+                  {/* Topic name */}
+                  <h2 className="text-white text-2xl font-bold mb-2">
+                    {(selectedSharedTopic as any).topicName || selectedSharedTopic.title}
+                  </h2>
+                  
+                  {/* Card count and interaction buttons */}
+                  <div className="flex items-center justify-between">
+                    <div className="text-white/90 text-sm">
+                      {(selectedSharedTopic as any).cardCount} kart paylaşıldı
+                    </div>
+                    
+                    {/* Like and Save buttons */}
+                    <div className="flex items-center space-x-3">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-white hover:bg-white/20 p-2"
+                      >
+                        <Heart className="w-5 h-5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-white hover:bg-white/20 p-2"
+                      >
+                        <BookOpen className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
               
-              {/* Content area */}
-              <div className="p-6">
+              {/* White content area - description and action buttons */}
+              <div className="p-6 bg-white">
                 {/* Description */}
                 <div className="mb-6">
                   <h4 className="font-semibold text-gray-900 mb-2">Açıklama</h4>
@@ -1099,11 +1137,9 @@ export default function Explore() {
                   <Button
                     className="flex-1"
                     onClick={() => {
-                      // Navigate to study this topic - placeholder for now
                       const topicId = (selectedSharedTopic as any).contentReferenceId;
                       console.log('Start studying topic:', topicId);
                       setIsDetailModalOpen(false);
-                      // You can add navigation logic here
                     }}
                   >
                     Bu Konuyu Çalış
