@@ -190,15 +190,15 @@ export default function Explore() {
             {post.content}
           </p>
           
-          <div className="flex items-center justify-between text-xs text-gray-500 mt-auto">
-            <div className="flex items-center space-x-3">
-              <span className="flex items-center space-x-1">
-                <Heart className="w-3 h-3" />
-                <span>{post.likeCount || 0}</span>
+          <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
+            <div className="flex items-center space-x-4">
+              <span className="flex items-center space-x-2 text-gray-600 hover:text-red-500 transition-colors cursor-pointer">
+                <Heart className="w-4 h-4" />
+                <span className="text-sm font-medium">{post.likeCount || 0}</span>
               </span>
-              <span className="flex items-center space-x-1">
-                <MessageCircle className="w-3 h-3" />
-                <span>{post.commentCount || 0}</span>
+              <span className="flex items-center space-x-2 text-gray-600 hover:text-blue-500 transition-colors cursor-pointer">
+                <MessageCircle className="w-4 h-4" />
+                <span className="text-sm font-medium">{post.commentCount || 0}</span>
               </span>
             </div>
           </div>
