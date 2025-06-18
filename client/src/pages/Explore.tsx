@@ -670,45 +670,46 @@ export default function Explore() {
                     ) : (
                       shareableTopics.map((mainTopic: any) => [
                         // Main Topic
-                        <SelectItem 
-                          key={mainTopic.id} 
-                          value={mainTopic.id.toString()}
-                          disabled={!mainTopic.canShare}
-                        >
-                          <div className="flex items-center w-full">
-                            <div 
-                              className="h-3 w-3 rounded-sm flex-shrink-0 mr-2"
-                              style={{ backgroundColor: mainTopic.color }}
-                            />
-                            <span className={`font-medium flex-1 ${mainTopic.canShare ? "" : "text-gray-400"}`}>
-                              {mainTopic.name} ({mainTopic.totalCardCount} kart)
-                              {!mainTopic.canShare && " - Az kart"}
-                            </span>
-                            {mainTopic.subtopics?.length > 0 && (
-                              <div
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  setExpandedMainTopics(prev => {
-                                    const newSet = new Set(prev);
-                                    if (newSet.has(mainTopic.id)) {
-                                      newSet.delete(mainTopic.id);
-                                    } else {
-                                      newSet.add(mainTopic.id);
-                                    }
-                                    return newSet;
-                                  });
-                                }}
-                                className="p-1 hover:bg-gray-200 rounded cursor-pointer select-none flex-shrink-0 ml-1"
-                              >
-                                {expandedMainTopics.has(mainTopic.id) ? 
-                                  <ChevronUp className="h-3 w-3" /> : 
-                                  <ChevronDown className="h-3 w-3" />
-                                }
-                              </div>
-                            )}
-                          </div>
-                        </SelectItem>,
+                        <div key={mainTopic.id} className="relative">
+                          <SelectItem 
+                            value={mainTopic.id.toString()}
+                            disabled={!mainTopic.canShare}
+                          >
+                            <div className="flex items-center w-full pr-8">
+                              <div 
+                                className="h-3 w-3 rounded-sm flex-shrink-0 mr-2"
+                                style={{ backgroundColor: mainTopic.color }}
+                              />
+                              <span className={`font-medium flex-1 ${mainTopic.canShare ? "" : "text-gray-400"}`}>
+                                {mainTopic.name} ({mainTopic.totalCardCount} kart)
+                                {!mainTopic.canShare && " - Az kart"}
+                              </span>
+                            </div>
+                          </SelectItem>
+                          {mainTopic.subtopics?.length > 0 && (
+                            <div
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setExpandedMainTopics(prev => {
+                                  const newSet = new Set(prev);
+                                  if (newSet.has(mainTopic.id)) {
+                                    newSet.delete(mainTopic.id);
+                                  } else {
+                                    newSet.add(mainTopic.id);
+                                  }
+                                  return newSet;
+                                });
+                              }}
+                              className="absolute right-2 top-1/2 transform -translate-y-1/2 p-1 hover:bg-gray-200 rounded cursor-pointer select-none z-10"
+                            >
+                              {expandedMainTopics.has(mainTopic.id) ? 
+                                <ChevronUp className="h-3 w-3" /> : 
+                                <ChevronDown className="h-3 w-3" />
+                              }
+                            </div>
+                          )}
+                        </div>,
                         // Subtopics (only show if this specific main topic is expanded)
                         ...(expandedMainTopics.has(mainTopic.id) ? (mainTopic.subtopics || []).map((subTopic: any) => (
                           <SelectItem 
