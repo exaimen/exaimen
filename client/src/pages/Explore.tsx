@@ -102,49 +102,35 @@ export default function Explore() {
     setAnimationTrigger(prev => prev + 1);
   };
 
-  // Render feed with pattern: 4-grid → horizontal-carousel → 4-grid → 3D-carousel → 4-grid → horizontal-carousel → ...
+  // Render feed with pattern: 3D-carousel → 4-grid → 3D-carousel → 4-grid → ...
   const renderFeed = () => {
     const feed = [];
-    const postsPerSection = 8; // 4 sections of 2 posts each
-    let carouselCounter = 0;
+    const postsPerGrid = 8; // 4 rows × 2 columns = 8 posts per grid
     
-    for (let i = 0; i < filteredPosts.length; i += postsPerSection) {
-      // Add 4 sections of 2-grid posts
-      for (let section = 0; section < 4; section++) {
-        const sectionStart = i + (section * 2);
-        const sectionPosts = filteredPosts.slice(sectionStart, sectionStart + 2);
+    for (let i = 0; i < filteredPosts.length; i += postsPerGrid) {
+      // Add 3D carousel before each grid section
+      feed.push(
+        <div key={`featured-carousel-${i}`} className="w-full mb-8">
+          <FeaturedCarousel posts={featuredPosts} />
+        </div>
+      );
+      
+      // Add 4 rows of grid posts (2 posts per row)
+      for (let row = 0; row < 4; row++) {
+        const rowStart = i + (row * 2);
+        const rowPosts = filteredPosts.slice(rowStart, rowStart + 2);
         
-        if (sectionPosts.length > 0) {
+        if (rowPosts.length > 0) {
           feed.push(
-            <div key={`grid-${sectionStart}`} className="grid grid-cols-2 gap-4 mb-6">
-              {sectionPosts.map((post, index) => (
-                <div key={`post-${sectionStart + index}`} className="w-full">
+            <div key={`grid-row-${rowStart}`} className="grid grid-cols-2 gap-4 mb-6">
+              {rowPosts.map((post, index) => (
+                <div key={`post-${rowStart + index}`} className="w-full">
                   <SimplePostCard post={post} />
                 </div>
               ))}
             </div>
           );
         }
-      }
-      
-      // Add carousel after every 4 sections - alternate between horizontal and 3D
-      if (i + postsPerSection < filteredPosts.length) {
-        if (carouselCounter % 2 === 0) {
-          // Even: Horizontal carousel
-          feed.push(
-            <div key={`horizontal-carousel-${i}`} className="w-full mb-8">
-              <HorizontalCarousel posts={featuredPosts} />
-            </div>
-          );
-        } else {
-          // Odd: 3D carousel
-          feed.push(
-            <div key={`featured-carousel-${i}`} className="w-full mb-8">
-              <FeaturedCarousel posts={featuredPosts} />
-            </div>
-          );
-        }
-        carouselCounter++;
       }
     }
     
@@ -200,95 +186,7 @@ export default function Explore() {
     );
   };
 
-  // Horizontal Carousel Component - Wide Layout with Top/Bottom positioning
-  const HorizontalCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
-    if (posts.length === 0) return null;
 
-    const displayPosts = posts.slice(0, 3); // Show 3 cards
-    const [currentHorizontalIndex, setCurrentHorizontalIndex] = useState(0);
-
-    useEffect(() => {
-      const interval = setInterval(() => {
-        setCurrentHorizontalIndex((prev) => (prev + 1) % displayPosts.length);
-      }, 4000); // 4 second intervals
-
-      return () => clearInterval(interval);
-    }, [displayPosts.length]);
-
-    return (
-      <div 
-        className="relative w-full h-48 overflow-hidden bg-gradient-to-r from-gray-50 via-white to-gray-50"
-        style={{ 
-          marginLeft: 'calc(-40vw + 50%)',
-          marginRight: 'calc(-40vw + 50%)',
-          width: '80vw'
-        }}
-      >
-        <div className="flex justify-center items-center h-full relative">
-          {displayPosts.map((post, index) => {
-            const position = (index - currentHorizontalIndex + displayPosts.length) % displayPosts.length;
-            let translateY = '';
-            let translateX = '';
-            let opacity = '';
-            let scale = '';
-            let zIndex = '';
-
-            if (position === 0) { // Center card
-              translateY = 'translate-y-0';
-              translateX = 'translate-x-0';
-              opacity = 'opacity-100';
-              scale = 'scale-110';
-              zIndex = 'z-30';
-            } else if (position === 1) { // Top card
-              translateY = '-translate-y-12';
-              translateX = 'translate-x-0';
-              opacity = 'opacity-80';
-              scale = 'scale-90';
-              zIndex = 'z-20';
-            } else { // Bottom card
-              translateY = 'translate-y-12';
-              translateX = 'translate-x-0';
-              opacity = 'opacity-80';
-              scale = 'scale-90';
-              zIndex = 'z-20';
-            }
-
-            return (
-              <div
-                key={`horizontal-${post.id}-${index}`}
-                className={`absolute w-72 h-32 bg-white rounded-xl shadow-lg transform transition-all duration-1000 overflow-hidden ${translateY} ${translateX} ${opacity} ${scale} ${zIndex}`}
-              >
-                <div className="h-20 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 rounded-t-xl relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
-                  {post.imageUrl ? (
-                    <img 
-                      src={post.imageUrl} 
-                      alt={post.title || 'Post'}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-white">
-                      <div className="text-3xl font-bold">
-                        {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="p-3">
-                  <div className="text-sm font-semibold text-gray-800 truncate">
-                    {post.title || 'Konu Paylaşımı'}
-                  </div>
-                  <div className="text-xs text-gray-600 truncate">
-                    {post.content}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
 
   // Featured Carousel Component - 3D Card Effect with Transition Animation
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
