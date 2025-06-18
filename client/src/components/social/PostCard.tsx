@@ -244,7 +244,7 @@ export default function PostCard({ post }: PostCardProps) {
           </Button>
           
           {/* Paylaşılan konu için Çalış butonu */}
-          {post.type === "topic_share" && post.contentReferenceId && (
+          {(post.type === "topic_share" || post.type === "shared_topic") && post.contentReferenceId && (
             <Link href={`/flashcards?topicId=${post.contentReferenceId}`}>
               <Button variant="ghost" size="sm" className="flex-1 text-green-600 hover:text-green-700">
                 <BookOpen className="mr-2 h-4 w-4" />

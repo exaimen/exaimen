@@ -225,7 +225,7 @@ export default function Explore() {
       title: sharedTopic.title,
       content: sharedTopic.description,
       imageUrl: sharedTopic.imageUrl,
-      contentReferenceId: sharedTopic.id,
+      contentReferenceId: sharedTopic.topicId,
       contentReferenceType: "shared_topic",
       likeCount: sharedTopic.likeCount || 0,
       commentCount: 0,
