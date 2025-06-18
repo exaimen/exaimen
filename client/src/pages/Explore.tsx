@@ -453,10 +453,7 @@ export default function Explore() {
             </span>
           </div>
           
-          {/* Description */}
-          <p className="text-sm text-gray-700 mb-3 line-clamp-2 flex-1">
-            {post.content}
-          </p>
+
           
           {/* Detail button */}
           <Button
