@@ -709,25 +709,38 @@ export default function Explore() {
                 {/* Topic Selection */}
             <div>
               <Label htmlFor="topic">Paylaşılacak Konu (En az 10 kartlı konular)</Label>
-              <div className="mt-1 border rounded-md max-h-64 overflow-y-auto">
-                {shareableTopics.length === 0 ? (
-                  <div className="p-3 text-gray-500 text-sm">
-                    Paylaşılabilir konu bulunamadı (en az 10 kart gerekli)
-                  </div>
-                ) : (
-                  shareableTopics.map((mainTopic: any) => (
-                    <div key={mainTopic.id}>
-                      {/* Main Topic */}
-                      <div 
-                        className={`flex items-center justify-between p-3 hover:bg-gray-50 cursor-pointer border-b ${
-                          selectedTopicId === mainTopic.id ? 'bg-purple-50' : ''
-                        } ${!mainTopic.canShare ? 'opacity-50' : ''}`}
-                        onClick={() => {
-                          if (mainTopic.canShare) {
-                            setSelectedTopicId(mainTopic.id);
-                            setShareTitle(mainTopic.name);
-                          }
-                        }}
+              <Select 
+                value={selectedTopicId?.toString() || ""}
+                onValueChange={(value) => {
+                  const topicId = parseInt(value);
+                  setSelectedTopicId(topicId);
+                  
+                  // Find selected topic and set default title
+                  const allTopics = shareableTopics.flatMap((mainTopic: any) => [
+                    mainTopic,
+                    ...(mainTopic.subtopics || [])
+                  ]);
+                  const topic = allTopics.find((t: any) => t.id === topicId);
+                  if (topic) {
+                    setShareTitle(topic.name);
+                  }
+                }}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Konu seçin..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {shareableTopics.length === 0 ? (
+                    <SelectItem value="none" disabled>
+                      Paylaşılabilir konu bulunamadı (en az 10 kart gerekli)
+                    </SelectItem>
+                  ) : (
+                    shareableTopics.map((mainTopic: any) => [
+                      // Main Topic
+                      <SelectItem 
+                        key={mainTopic.id} 
+                        value={mainTopic.id.toString()}
+                        disabled={!mainTopic.canShare}
                       >
                         <div className="flex items-center gap-2">
                           <div 
@@ -739,51 +752,32 @@ export default function Explore() {
                             {!mainTopic.canShare && " - Az kart"}
                           </span>
                         </div>
-                        {mainTopic.subtopics?.length > 0 && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleTopicExpansion(mainTopic.id);
-                            }}
-                            className="p-1 hover:bg-gray-200 rounded"
-                          >
-                            {expandedTopics.has(mainTopic.id) ? 
-                              <ChevronDown className="h-4 w-4" /> : 
-                              <ChevronRight className="h-4 w-4" />
-                            }
-                          </button>
-                        )}
-                      </div>
-                      
-                      {/* Subtopics */}
-                      {expandedTopics.has(mainTopic.id) && mainTopic.subtopics?.map((subTopic: any) => (
-                        <div 
-                          key={subTopic.id}
-                          className={`flex items-center gap-2 p-3 pl-8 hover:bg-gray-50 cursor-pointer border-b border-gray-100 ${
-                            selectedTopicId === subTopic.id ? 'bg-purple-50' : ''
-                          } ${!subTopic.canShare ? 'opacity-50' : ''}`}
-                          onClick={() => {
-                            if (subTopic.canShare) {
-                              setSelectedTopicId(subTopic.id);
-                              setShareTitle(subTopic.name);
-                            }
-                          }}
+                      </SelectItem>,
+                      // Subtopics
+                      ...(mainTopic.subtopics || []).map((subTopic: any) => (
+                        <SelectItem 
+                          key={subTopic.id} 
+                          value={subTopic.id.toString()}
+                          disabled={!subTopic.canShare}
+                          className="pl-6"
                         >
-                          <span className="text-gray-400 text-xs">└─</span>
-                          <div 
-                            className="h-3 w-3 rounded-sm flex-shrink-0"
-                            style={{ backgroundColor: subTopic.color }}
-                          />
-                          <span className={`text-sm ${subTopic.canShare ? "" : "text-gray-400"}`}>
-                            {subTopic.name} ({subTopic.totalCardCount} kart)
-                            {!subTopic.canShare && " - Az kart"}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ))
-                )}
-              </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-gray-400 text-xs">└─</span>
+                            <div 
+                              className="h-3 w-3 rounded-sm flex-shrink-0"
+                              style={{ backgroundColor: subTopic.color }}
+                            />
+                            <span className={`text-sm ${subTopic.canShare ? "" : "text-gray-400"}`}>
+                              {subTopic.name} ({subTopic.totalCardCount} kart)
+                              {!subTopic.canShare && " - Az kart"}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))
+                    ]).flat()
+                  )}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Share Title */}
@@ -848,7 +842,7 @@ export default function Explore() {
             </div>
 
             {/* Include Subtopics Option */}
-            {selectedTopicId && shareableTopics.find((t: any) => t.id === selectedTopicId)?.subtopics?.length > 0 && (
+            {selectedTopicId && shareableTopics.find((mainTopic: any) => mainTopic.id === selectedTopicId)?.subtopics?.length > 0 && (
               <div>
                 <Label htmlFor="includeSubtopics">Alt Konu Seçenekleri</Label>
                 <div className="flex items-center space-x-2 mt-2">
