@@ -336,11 +336,11 @@ export default function Explore() {
         </div>
       );
       
-      for (let i = 0; i < 9 && i < totalPosts; i += 3) {
-        const rowPosts = filteredPosts.slice(i, i + 3);
+      for (let i = 0; i < 8 && i < totalPosts; i += 2) {
+        const rowPosts = filteredPosts.slice(i, i + 2);
         if (rowPosts.length > 0) {
           feed.push(
-            <div key={`grid-row-1-${i}`} className="grid grid-cols-3 gap-3 mb-4">
+            <div key={`grid-row-1-${i}`} className="grid grid-cols-2 gap-4 mb-6">
               {rowPosts.map((post, index) => (
                 <div key={`post-1-${i + index}`} className="w-full">
                   <SimplePostCard post={post} />
@@ -352,19 +352,19 @@ export default function Explore() {
       }
     }
     
-    // Second section: 3D carousel + 9 grid posts
-    if (totalPosts > 9) {
+    // Second section: 3D carousel + 8 grid posts
+    if (totalPosts > 8) {
       feed.push(
         <div key="featured-carousel-2" className="w-full mb-8">
           <FeaturedCarousel posts={featuredPosts} />
         </div>
       );
       
-      for (let i = 9; i < 18 && i < totalPosts; i += 3) {
-        const rowPosts = filteredPosts.slice(i, i + 3);
+      for (let i = 8; i < 16 && i < totalPosts; i += 2) {
+        const rowPosts = filteredPosts.slice(i, i + 2);
         if (rowPosts.length > 0) {
           feed.push(
-            <div key={`grid-row-2-${i}`} className="grid grid-cols-3 gap-3 mb-4">
+            <div key={`grid-row-2-${i}`} className="grid grid-cols-2 gap-4 mb-6">
               {rowPosts.map((post, index) => (
                 <div key={`post-2-${i + index}`} className="w-full">
                   <SimplePostCard post={post} />
@@ -413,10 +413,10 @@ export default function Explore() {
 
     // Shared topic - show real data
     return (
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[140px] flex flex-col shadow-sm hover:shadow-md transition-shadow">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow">
         {/* Cover image with topic color background */}
         <div 
-          className="h-20 relative flex items-center justify-center"
+          className="h-24 relative flex items-center justify-center"
           style={{ 
             background: post.imageUrl 
               ? `url(${post.imageUrl}) center/cover` 
@@ -424,11 +424,11 @@ export default function Explore() {
           }}
         >
           {/* User profile icon - top left */}
-          <div className="absolute top-1.5 left-1.5">
+          <div className="absolute top-2 left-2">
             <img
               src={(post as any).user?.avatarUrl || '/default-avatar.png'}
               alt={(post as any).user?.displayName || (post as any).user?.username}
-              className="w-5 h-5 rounded-full border border-white shadow-sm cursor-pointer"
+              className="w-6 h-6 rounded-full border border-white shadow-sm cursor-pointer"
               onClick={() => {
                 // Navigate to user profile - placeholder for now
                 console.log('Navigate to user profile:', (post as any).user?.username);
@@ -437,13 +437,13 @@ export default function Explore() {
           </div>
         </div>
         
-        <div className="p-2.5 flex-1 flex flex-col">
+        <div className="p-3 flex-1 flex flex-col">
           {/* Topic name and card count */}
-          <div className="flex flex-col mb-2">
-            <h3 className="text-sm font-semibold text-gray-900 mb-1 line-clamp-1">
+          <div className="flex flex-col mb-3">
+            <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-1">
               {(post as any).topicName || post.title}
             </h3>
-            <span className="text-xs text-gray-500">
+            <span className="text-sm text-gray-500">
               {(post as any).cardCount} kart
             </span>
           </div>
@@ -452,7 +452,7 @@ export default function Explore() {
           <Button
             variant="outline"
             size="sm"
-            className="w-full text-xs py-1.5"
+            className="w-full"
             onClick={() => {
               setSelectedSharedTopic(post);
               setIsDetailModalOpen(true);
