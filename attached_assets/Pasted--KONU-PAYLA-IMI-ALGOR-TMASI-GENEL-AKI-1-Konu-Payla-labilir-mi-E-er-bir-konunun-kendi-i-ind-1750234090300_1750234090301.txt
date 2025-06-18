@@ -1,0 +1,97 @@
+📤 KONU PAYLAŞIMI ALGORİTMASI (GENEL AKIŞ)
+1. ✅ Konu Paylaşılabilir mi?
+Eğer bir konunun kendi içinde en az 10 kartı varsa, paylaşılabilir.
+
+Ana konu paylaşılırken, sadece kendi kartları paylaşılır, alt konulardaki kartlar paylaşılmaz.
+
+2. 📋 Paylaşım Ekranı Açıldığında:
+Kullanıcının karşısına aşağıdaki alanları içeren bir paylaşım arayüzü çıkar:
+
+Konunun kapak fotoğrafı (önizleme)
+
+Toplam kaç kart paylaşılacağı (kart aralığı seçilebilir)
+
+Varsayılan konu başlığı (kullanıcı isterse bu başlığı sadece paylaşımda görünecek şekilde değiştirebilir)
+
+Bu başlık değişikliği kullanıcının kendi konusunun başlığını etkilemez, sadece Keşfet'te görünen başlık değişmiş olur.
+
+3. 📤 Paylaşım Gerçekleştiğinde:
+Sistem kullanıcının seçtiği kartları alır.
+
+Paylaşım verisi hazırlanır ve sisteme kayıt edilir.
+
+Paylaşılan konu:
+
+Keşfet sayfasında görünür
+
+Kullanıcının profil sayfasındaki "Paylaşılan Konular" alanında listelenir.
+
+4. 🌐 Keşfet Sayfası Üzerinden Paylaşılan Konuya Tıklandığında:
+Açılan sayfada şu bilgiler yer alır:
+
+Kapak görseli ve konu başlığı
+
+Paylaşan kullanıcının ismi (tıklanabilir profil bağlantısı)
+
+Kaç kart içerdiği
+
+Bu konuyu:
+
+Çalış
+
+Beğen
+
+Kaydet
+
+Paylaşanı takip et butonları
+
+5. 📚 Çalışma Sistemi Aynı Kalır:
+Paylaşılan konularda da “zor / orta / kolay” butonları çalışır.
+
+Bu algoritmalar aynen uygulanır, hiçbir fark yoktur.
+
+Kullanıcı bu kartları çalıştığında, normal kartlar gibi pasife düşer, ve kendi listesinde tekrar aktif olmadan görünmez.
+
+6. 🔁 Gerçek Zamanlı Çalışma Sayısı:
+Paylaşılan konular çalışıldıkça, o konunun kaç kişi tarafından çalışıldığı gerçek zamanlı olarak güncellenir.
+
+Diğer kullanıcılar da bu bilgiyi aynı anda görebilir.
+
+7. 👤 Kullanıcı Profili Üzerinden Paylaşımlar:
+Kullanıcı bir konu paylaştığında, o paylaşım otomatik olarak kendi profilinde görünür.
+
+Profildeki “Paylaşılan Konular” bölümünde listelenir.
+
+🧠 ALGORİTMA AKIŞ ŞEMASI GİBİ ÖZET:
+Kullanıcı bir konu paylaşmak ister
+
+Sistem kontrol eder: "Bu konunun en az 10 kartı var mı?"
+→ Yoksa paylaşım engellenir
+→ Varsa: paylaşım ekranı açılır
+
+Kullanıcı paylaşmak istediği kart aralığını ve başlığı belirler
+
+Sistem paylaşımı oluşturur:
+
+Seçilen kartlar alınır
+
+Paylaşım veritabanına eklenir
+
+Kullanıcının profilinde gösterilir
+
+Paylaşılan konu Keşfet’te görünür
+
+Başka bir kullanıcı bu konuyu tıklayıp:
+
+Çalışabilir
+
+Beğenebilir
+
+Kaydedebilir
+
+Takip edebilir
+
+Çalışma sırasında tüm sistem aynı algoritmayı uygular
+
+Konunun çalışılma sayısı canlı olarak güncellenir
+
