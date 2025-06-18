@@ -29,6 +29,7 @@ export default function Explore() {
   const [shareTitle, setShareTitle] = useState("");
   const [shareDescription, setShareDescription] = useState("");
   const [shareCardCount, setShareCardCount] = useState("all");
+  const [showMyShares, setShowMyShares] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [previousCarouselIndex, setPreviousCarouselIndex] = useState(0);
@@ -54,6 +55,17 @@ export default function Explore() {
       return topics.filter((topic: any) => topic.totalCardCount >= 10 && !topic.parentId);
     },
     enabled: !!currentUser?.id && isShareDialogOpen
+  });
+
+  // Get user's shared topics
+  const { data: mySharedTopics = [] } = useQuery({
+    queryKey: ['/api/my-shared-topics', currentUser?.id],
+    queryFn: async () => {
+      if (!currentUser?.id) return [];
+      const response = await fetch(`/api/my-shared-topics?userId=${currentUser.id}`);
+      return await response.json();
+    },
+    enabled: !!currentUser?.id && isShareDialogOpen && showMyShares
   });
 
   // Share topic mutation
@@ -500,30 +512,28 @@ export default function Explore() {
 
   return (
     <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-12">
-      {/* Header with Logo and Search */}
+      {/* Header with Logo, Share Button and Search */}
       <div className="flex justify-between items-center mb-6">
-        <div className="flex-shrink-0">
+        <div className="flex items-center gap-4">
           <span className="text-2xl exaimen-logo text-gradient">exaimen</span>
-        </div>
-        <div className="flex items-center gap-3">
           <Button
             onClick={() => setIsShareDialogOpen(true)}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 text-sm"
+            className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-3 py-1.5 text-sm shadow-lg rounded-full"
           >
-            <Plus className="h-4 w-4 mr-2" />
-            Konu Paylaş
+            <Plus className="h-4 w-4 mr-1" />
+            Paylaş
           </Button>
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Ara..."
-              className="w-40 pl-9 text-sm h-10"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
-            </div>
+        </div>
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Ara..."
+            className="w-40 pl-9 text-sm h-10"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>

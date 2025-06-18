@@ -18,6 +18,7 @@ import {
   users,
   sharedTopics,
   topics,
+  posts,
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
@@ -2302,7 +2303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }).returning();
 
       // Create a post for this shared topic
-      await db.insert(posts).values({
+      await storage.createPost({
         userId,
         type: "topic_share",
         title: "Konu Paylaşımı",
@@ -2349,6 +2350,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get shared topics error:", error);
       res.status(500).json({ message: "Failed to get shared topics" });
+    }
+  });
+
+  // Shared Topics: Get user's shared topics
+  app.get("/api/my-shared-topics", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.query.userId as string);
+      
+      if (!userId) {
+        return res.status(401).json({ message: "User authentication required" });
+      }
+
+      const userSharedTopics = await db
+        .select({
+          id: sharedTopics.id,
+          title: sharedTopics.title,
+          description: sharedTopics.description,
+          cardCount: sharedTopics.cardCount,
+          likeCount: sharedTopics.likeCount,
+          downloadCount: sharedTopics.downloadCount,
+          createdAt: sharedTopics.createdAt,
+          topicName: topics.name,
+          topicColor: topics.color,
+        })
+        .from(sharedTopics)
+        .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
+        .where(eq(sharedTopics.userId, userId) && eq(sharedTopics.isActive, true))
+        .orderBy(sharedTopics.createdAt);
+
+      res.json(userSharedTopics);
+    } catch (error) {
+      console.error("Get user shared topics error:", error);
+      res.status(500).json({ message: "Failed to get user shared topics" });
+    }
+  });
+
+  // Shared Topics: Delete a shared topic
+  app.delete("/api/shared-topics/:id", async (req: Request, res: Response) => {
+    try {
+      const sharedTopicId = parseInt(req.params.id);
+      const userId = parseInt(req.query.userId as string);
+      
+      if (!userId) {
+        return res.status(401).json({ message: "User authentication required" });
+      }
+
+      // Check if shared topic exists and belongs to user
+      const existingTopic = await db
+        .select()
+        .from(sharedTopics)
+        .where(eq(sharedTopics.id, sharedTopicId))
+        .limit(1);
+
+      if (existingTopic.length === 0) {
+        return res.status(404).json({ message: "Shared topic not found" });
+      }
+
+      if (existingTopic[0].userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      // Delete the shared topic
+      await db
+        .update(sharedTopics)
+        .set({ isActive: false })
+        .where(eq(sharedTopics.id, sharedTopicId));
+
+      res.json({ message: "Shared topic deleted successfully" });
+    } catch (error) {
+      console.error("Delete shared topic error:", error);
+      res.status(500).json({ message: "Failed to delete shared topic" });
     }
   });
 
