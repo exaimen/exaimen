@@ -408,7 +408,7 @@ export default function Explore() {
   }
 
   return (
-    <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-20">
+    <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-16">
       {/* Header with Logo and Search */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex-shrink-0">
@@ -431,7 +431,7 @@ export default function Explore() {
 
 
       {/* Feed Content */}
-      <div className="space-y-6 mb-16">
+      <div className="space-y-6 mb-12">
         {filteredPosts.length === 0 ? (
           <div className="text-center py-12">
             <div className="text-gray-500 mb-4">
