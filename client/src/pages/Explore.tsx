@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
 import { type Post } from "@shared/schema";
-import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp, BookOpen, MoreVertical, Edit, Trash2 } from "lucide-react";
+import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
