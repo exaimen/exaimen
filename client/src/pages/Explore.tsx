@@ -29,6 +29,7 @@ export default function Explore() {
   const [shareTitle, setShareTitle] = useState("");
   const [shareDescription, setShareDescription] = useState("");
   const [shareCardCount, setShareCardCount] = useState("all");
+  const [includeSubtopics, setIncludeSubtopics] = useState(true);
   const [showMyShares, setShowMyShares] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -44,15 +45,37 @@ export default function Explore() {
     queryKey: ["/api/posts"],
   });
 
-  // Get user's topics for sharing (only topics with 10+ cards)
+  // Get all shared topics to integrate into feed
+  const { data: sharedTopics = [] } = useQuery({
+    queryKey: ['/api/shared-topics'],
+    queryFn: async () => {
+      const response = await fetch('/api/shared-topics');
+      return await response.json();
+    }
+  });
+
+  // Get user's topics for sharing (hierarchical structure)
   const { data: shareableTopics = [] } = useQuery({
     queryKey: ['/api/topics-with-counts', currentUser?.id],
     queryFn: async () => {
       if (!currentUser?.id) return [];
       const response = await fetch(`/api/topics-with-counts?userId=${currentUser.id}`);
       const topics = await response.json();
-      // Filter topics with at least 10 cards (not including child topics)
-      return topics.filter((topic: any) => topic.totalCardCount >= 10 && !topic.parentId);
+      
+      // Create hierarchical structure
+      const topicsWithHierarchy = topics.map((topic: any) => ({
+        ...topic,
+        canShare: topic.totalCardCount >= 10,
+        level: topic.parentId ? 1 : 0 // 0 for main topics, 1 for subtopics
+      }));
+
+      // Sort: main topics first, then their subtopics
+      return topicsWithHierarchy.sort((a: any, b: any) => {
+        if (a.parentId === null && b.parentId === null) return 0;
+        if (a.parentId === null) return -1;
+        if (b.parentId === null) return 1;
+        return 0;
+      });
     },
     enabled: !!currentUser?.id && isShareDialogOpen
   });
@@ -163,32 +186,60 @@ export default function Explore() {
       topicId: selectedTopicId,
       title: shareTitle.trim(),
       description: shareDescription.trim(),
-      cardCount: shareCardCount
+      cardCount: shareCardCount,
+      includeSubtopics: includeSubtopics
     });
   };
 
-  // Featured posts for carousel (first 3 posts)
+  // Convert shared topics to post format for display
+  const sharedTopicPosts = useMemo(() => {
+    return sharedTopics.map((sharedTopic: any) => ({
+      id: `shared-${sharedTopic.id}`,
+      userId: sharedTopic.user.id,
+      type: "shared_topic",
+      title: sharedTopic.title,
+      content: sharedTopic.description,
+      imageUrl: null,
+      contentReferenceId: sharedTopic.id,
+      contentReferenceType: "shared_topic",
+      likeCount: sharedTopic.likeCount || 0,
+      commentCount: 0,
+      createdAt: sharedTopic.createdAt,
+      updatedAt: sharedTopic.createdAt,
+      user: sharedTopic.user,
+      topicName: sharedTopic.topicName,
+      topicColor: sharedTopic.topicColor,
+      cardCount: sharedTopic.cardCount
+    }));
+  }, [sharedTopics]);
+
+  // Combine all posts (original posts + shared topics)
+  const combinedPosts = useMemo(() => {
+    return [...(allPosts as Post[]), ...sharedTopicPosts];
+  }, [allPosts, sharedTopicPosts]);
+
+  // Featured posts for carousel (first 3 from combined posts)
   const featuredPosts = useMemo(() => {
-    return (allPosts as Post[]).slice(0, 3).map(post => ({
+    return combinedPosts.slice(0, 3).map(post => ({
       ...post,
       featured: true
     }));
-  }, [allPosts]);
+  }, [combinedPosts]);
 
   // Regular posts for grid (remaining posts + duplicated for scrolling)
   const regularPosts = useMemo(() => {
-    const originalPosts = (allPosts as Post[]).slice(3);
+    const originalPosts = combinedPosts.slice(3);
     // Duplicate posts multiple times to create scrollable content
     const duplicatedPosts = [];
     for (let i = 0; i < 20; i++) {
       duplicatedPosts.push(...originalPosts.map(post => ({
         ...post,
-        id: post.id + (i * 1000), // Ensure unique IDs
-        title: `${post.title} (${i + 1})`
+        id: typeof post.id === 'string' ? `${post.id}-${i}` : post.id + (i * 1000), // Ensure unique IDs
+        title: `${post.title}${i > 0 ? ` (${i + 1})` : ''}`
       })));
     }
     return duplicatedPosts;
-  }, [allPosts]);
+  }, [combinedPosts]);
 
   // Filter posts based on search
   const filteredPosts = useMemo(() => {
@@ -552,9 +603,9 @@ export default function Explore() {
           <span className="text-2xl exaimen-logo text-gradient">exaimen</span>
           <Button
             onClick={() => setIsShareDialogOpen(true)}
-            className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-3 py-1.5 text-sm shadow-lg rounded-full"
+            className="bg-gradient-to-r from-purple-600 via-blue-600 to-purple-700 hover:from-purple-700 hover:via-blue-700 hover:to-purple-800 text-white px-4 py-2 text-sm font-medium shadow-md rounded-lg border border-purple-400/20"
           >
-            <Plus className="h-4 w-4 mr-1" />
+            <Plus className="h-4 w-4 mr-2" />
             Paylaş
           </Button>
         </div>
@@ -648,8 +699,22 @@ export default function Explore() {
                     </SelectItem>
                   ) : (
                     shareableTopics.map((topic: any) => (
-                      <SelectItem key={topic.id} value={topic.id.toString()}>
-                        {topic.name} ({topic.totalCardCount} kart)
+                      <SelectItem 
+                        key={topic.id} 
+                        value={topic.id.toString()}
+                        disabled={!topic.canShare}
+                      >
+                        <div className="flex items-center gap-2">
+                          {topic.level > 0 && <span className="text-gray-400">└─</span>}
+                          <div 
+                            className="h-3 w-3 rounded-sm"
+                            style={{ backgroundColor: topic.color }}
+                          />
+                          <span className={topic.canShare ? "" : "text-gray-400"}>
+                            {topic.name} ({topic.totalCardCount} kart)
+                            {!topic.canShare && " - Az kart"}
+                          </span>
+                        </div>
                       </SelectItem>
                     ))
                   )}
@@ -681,6 +746,31 @@ export default function Explore() {
                 rows={3}
               />
             </div>
+
+            {/* Include Subtopics Option */}
+            {selectedTopicId && shareableTopics.find((t: any) => t.id === selectedTopicId)?.level === 0 && (
+              <div>
+                <Label htmlFor="includeSubtopics">Alt Konu Seçenekleri</Label>
+                <div className="flex items-center space-x-2 mt-2">
+                  <input
+                    type="checkbox"
+                    id="includeSubtopics"
+                    checked={includeSubtopics}
+                    onChange={(e) => setIncludeSubtopics(e.target.checked)}
+                    className="rounded border-gray-300"
+                  />
+                  <label htmlFor="includeSubtopics" className="text-sm text-gray-700">
+                    Alt konulardaki kartları da dahil et
+                  </label>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  {includeSubtopics 
+                    ? "Ana konu ve tüm alt konulardaki kartlar paylaşılacak"
+                    : "Sadece ana konudaki kartlar paylaşılacak"
+                  }
+                </p>
+              </div>
+            )}
 
             {/* Card Count Selection */}
             <div>
