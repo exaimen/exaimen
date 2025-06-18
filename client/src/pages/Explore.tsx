@@ -111,16 +111,14 @@ export default function Explore() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 overflow-hidden">
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         {/* Header with EXAIMEN title and search */}
-        <div className="text-center mb-12">
-          <h1 className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 mb-6">
+        <div className="flex justify-between items-center mb-12">
+          {/* EXAIMEN Title - Left */}
+          <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
             EXAIMEN
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
-            Diğer kullanıcıların paylaştığı konuları keşfedin
-          </p>
           
-          {/* Search Bar */}
-          <div className="relative max-w-lg mx-auto">
+          {/* Search Bar - Right */}
+          <div className="relative w-80">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -144,36 +142,40 @@ export default function Explore() {
               <div 
                 ref={carouselRef}
                 className="relative w-full h-full flex items-center justify-center"
-                style={{ perspective: '1000px' }}
+                style={{ perspective: '1500px' }}
               >
                 {featuredTopics.slice(0, 10).map((topic, index) => {
                   const offset = index - currentIndex;
                   const absOffset = Math.abs(offset);
                   
                   let transform = '';
-                  let zIndex = 10 - absOffset;
+                  let zIndex = 10;
                   let scale = 1;
                   let opacity = 1;
                   
                   if (offset === 0) {
-                    // Center card
-                    transform = 'translateX(0px) translateZ(0px) rotateY(0deg)';
-                    scale = 1.1;
+                    // Center card - Front and prominent
+                    transform = 'translateX(0px) translateZ(100px) rotateY(0deg)';
+                    scale = 1.2;
+                    zIndex = 20;
                   } else if (offset === 1 || offset === -4 || offset === -3 || offset === -2) {
-                    // Right side
-                    transform = 'translateX(200px) translateZ(-100px) rotateY(-25deg)';
-                    scale = 0.85;
-                    opacity = 0.7;
+                    // Right side - Behind center
+                    transform = 'translateX(250px) translateZ(-150px) rotateY(-35deg)';
+                    scale = 0.8;
+                    opacity = 0.6;
+                    zIndex = 5;
                   } else if (offset === -1 || offset === 4 || offset === 3 || offset === 2) {
-                    // Left side  
-                    transform = 'translateX(-200px) translateZ(-100px) rotateY(25deg)';
-                    scale = 0.85;
-                    opacity = 0.7;
+                    // Left side - Behind center
+                    transform = 'translateX(-250px) translateZ(-150px) rotateY(35deg)';
+                    scale = 0.8;
+                    opacity = 0.6;
+                    zIndex = 5;
                   } else {
                     // Hidden cards
                     opacity = 0;
-                    transform = 'translateX(0px) translateZ(-200px)';
-                    scale = 0.5;
+                    transform = 'translateX(0px) translateZ(-300px)';
+                    scale = 0.4;
+                    zIndex = 1;
                   }
                   
                   return (
