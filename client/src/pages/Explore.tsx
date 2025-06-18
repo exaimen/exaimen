@@ -114,6 +114,40 @@ export default function Explore() {
     }
   };
 
+  // Delete shared topic mutation
+  const deleteSharedTopicMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      const response = await apiRequest("DELETE", `/api/shared-topics/${sharedTopicId}?userId=${currentUser?.id}`);
+      if (!response.ok) {
+        throw new Error("Failed to delete shared topic");
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Paylaşım silindi!",
+        description: "Konunuz artık paylaşımda değil.",
+      });
+      // Refresh shared topics list
+      queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+    },
+    onError: () => {
+      toast({
+        title: "Hata!",
+        description: "Paylaşım silinirken bir hata oluştu.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handle delete shared topic
+  const handleDeleteSharedTopic = (sharedTopicId: number) => {
+    if (confirm("Bu paylaşımı silmek istediğinizden emin misiniz?")) {
+      deleteSharedTopicMutation.mutate(sharedTopicId);
+    }
+  };
+
   // Handle share submit
   const handleShareSubmit = () => {
     if (!selectedTopicId || !shareTitle.trim() || !shareDescription.trim()) {
@@ -564,16 +598,43 @@ export default function Explore() {
 
       {/* Share Topic Dialog */}
       <Dialog open={isShareDialogOpen} onOpenChange={setIsShareDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Konu Paylaş</DialogTitle>
             <DialogDescription>
               Konunuzu Keşfet sayfasında paylaşın ve diğer kullanıcılarla öğrenme deneyiminizi genişletin
             </DialogDescription>
           </DialogHeader>
+
+          {/* Tabs for New Share and My Shares */}
+          <div className="flex border-b border-gray-200 mb-4">
+            <button
+              onClick={() => setShowMyShares(false)}
+              className={`px-4 py-2 text-sm font-medium ${
+                !showMyShares
+                  ? 'border-b-2 border-purple-500 text-purple-600'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              Yeni Paylaşım
+            </button>
+            <button
+              onClick={() => setShowMyShares(true)}
+              className={`px-4 py-2 text-sm font-medium ${
+                showMyShares
+                  ? 'border-b-2 border-purple-500 text-purple-600'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              Paylaşımlarım
+            </button>
+          </div>
           
           <div className="space-y-4">
-            {/* Topic Selection */}
+            {!showMyShares ? (
+              /* New Share Form */
+              <>
+                {/* Topic Selection */}
             <div>
               <Label htmlFor="topic">Paylaşılacak Konu (En az 10 kartlı konular)</Label>
               <Select onValueChange={handleTopicSelect}>
@@ -674,6 +735,70 @@ export default function Explore() {
                 {shareTopicMutation.isPending ? 'Paylaşılıyor...' : 'Paylaş'}
               </Button>
             </div>
+              </>
+            ) : (
+              /* My Shares List */
+              <>
+                <div className="max-h-96 overflow-y-auto">
+                  {mySharedTopics.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      <p>Henüz paylaştığınız konu bulunmuyor.</p>
+                      <Button
+                        variant="link"
+                        onClick={() => setShowMyShares(false)}
+                        className="mt-2 text-purple-600"
+                      >
+                        İlk konunuzu paylaşın
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {mySharedTopics.map((sharedTopic: any) => (
+                        <div key={sharedTopic.id} className="border border-gray-200 rounded-lg p-4">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <div 
+                                  className="h-6 w-6 rounded flex items-center justify-center"
+                                  style={{ backgroundColor: sharedTopic.topicColor }}
+                                >
+                                  <i className="ri-folder-fill text-white text-xs"></i>
+                                </div>
+                                <h4 className="font-medium text-sm">{sharedTopic.title}</h4>
+                              </div>
+                              <p className="text-xs text-gray-600 mb-2">{sharedTopic.description}</p>
+                              <div className="flex gap-4 text-xs text-gray-500">
+                                <span>💝 {sharedTopic.likeCount} beğeni</span>
+                                <span>📥 {sharedTopic.downloadCount} indirme</span>
+                                <span>📅 {new Date(sharedTopic.createdAt).toLocaleDateString('tr-TR')}</span>
+                              </div>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDeleteSharedTopic(sharedTopic.id)}
+                              disabled={deleteSharedTopicMutation.isPending}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            >
+                              Sil
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                <div className="flex justify-end pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsShareDialogOpen(false)}
+                  >
+                    Kapat
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>
