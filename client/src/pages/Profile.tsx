@@ -3,11 +3,16 @@ import { useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import ProfileHeader from "@/components/social/ProfileHeader";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Heart, MessageCircle, Bookmark, Users } from "lucide-react";
+import { Heart, MessageCircle, Bookmark, Users, MoreVertical, Edit, Trash2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Profile() {
   const { currentUser } = useAppContext();
@@ -15,6 +20,14 @@ export default function Profile() {
   const [location] = useLocation();
   const [selectedSharedTopic, setSelectedSharedTopic] = useState<any>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingTopic, setEditingTopic] = useState<any>(null);
+  const [editForm, setEditForm] = useState({
+    title: '',
+    description: '',
+    imageUrl: ''
+  });
+  const { toast } = useToast();
   
   // URL'den user id parametresini al
   const urlParts = location.split('/');
@@ -31,6 +44,87 @@ export default function Profile() {
     },
     enabled: !!userId
   });
+
+  // Delete mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (topicId: number) => {
+      const response = await fetch(`/api/shared-topics/${topicId}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to delete topic');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics', userId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      toast({
+        title: "Başarılı!",
+        description: "Konu başarıyla silindi.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Hata",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Update mutation
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number, data: any }) => {
+      const response = await fetch(`/api/shared-topics/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to update topic');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics', userId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      setIsEditModalOpen(false);
+      toast({
+        title: "Başarılı!",
+        description: "Konu başarıyla güncellendi.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Hata",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleEdit = (topic: any) => {
+    setEditingTopic(topic);
+    setEditForm({
+      title: topic.title,
+      description: topic.description,
+      imageUrl: topic.imageUrl || ''
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleDelete = (topicId: number) => {
+    if (confirm('Bu konuyu silmek istediğinizden emin misiniz?')) {
+      deleteMutation.mutate(topicId);
+    }
+  };
+
+  const handleUpdate = () => {
+    if (!editingTopic) return;
+    updateMutation.mutate({
+      id: editingTopic.id,
+      data: editForm
+    });
+  };
   
   // Dil çeviri fonksiyonu
   const getTranslation = (key: string) => {
@@ -121,45 +215,102 @@ export default function Profile() {
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
             </div>
           ) : sharedTopics.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               {sharedTopics.map((sharedTopic: any) => (
                 <div
                   key={sharedTopic.id}
-                  className="relative bg-white rounded-lg border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-shadow duration-200"
-                  onClick={() => {
-                    setSelectedSharedTopic(sharedTopic);
-                    setIsDetailModalOpen(true);
-                  }}
+                  className="relative bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow"
                 >
-                  {/* Cover Image */}
+                  {/* Cover image with topic color background */}
                   <div 
-                    className="h-32 bg-gradient-to-br from-blue-500 to-purple-600"
-                    style={{
-                      backgroundImage: sharedTopic.imageUrl 
-                        ? `url(${sharedTopic.imageUrl})` 
-                        : undefined,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center'
+                    className="h-24 relative flex items-center justify-center cursor-pointer"
+                    style={{ 
+                      background: sharedTopic.imageUrl 
+                        ? `url(${sharedTopic.imageUrl}) center/cover` 
+                        : `linear-gradient(135deg, #10B981, #10B981dd)`
                     }}
-                  />
-                  
-                  {/* Content */}
-                  <div className="p-4">
-                    <h3 className="font-semibold text-gray-900 text-sm mb-1">
-                      {sharedTopic.title}
-                    </h3>
-                    <p className="text-gray-600 text-xs mb-2 line-clamp-2">
-                      {sharedTopic.description}
-                    </p>
-                    <div className="flex items-center justify-between text-xs text-gray-500">
-                      <span>{sharedTopic.cardCount} kart</span>
-                      <div className="flex items-center space-x-3">
-                        <span className="flex items-center">
-                          <Heart className="w-3 h-3 mr-1" />
-                          {sharedTopic.likeCount || 0}
-                        </span>
-                      </div>
+                    onClick={() => {
+                      setSelectedSharedTopic(sharedTopic);
+                      setIsDetailModalOpen(true);
+                    }}
+                  >
+                    {/* User profile icon - top left */}
+                    <div className="absolute top-2 left-2">
+                      <img
+                        src={sharedTopic.user?.avatarUrl || '/default-avatar.png'}
+                        alt={sharedTopic.user?.displayName || sharedTopic.user?.username}
+                        className="w-6 h-6 rounded-full border border-white shadow-sm"
+                      />
                     </div>
+
+                    {/* 3 nokta menüsü - sadece kendi konuları için */}
+                    {isCurrentUser && (
+                      <div className="absolute top-2 right-2">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 text-white hover:bg-white/20"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={(e) => {
+                              e.stopPropagation();
+                              handleEdit(sharedTopic);
+                            }}>
+                              <Edit className="w-4 h-4 mr-2" />
+                              Düzenle
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(sharedTopic.id);
+                              }}
+                              className="text-red-600"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Sil
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div 
+                    className="p-3 flex-1 flex flex-col cursor-pointer"
+                    onClick={() => {
+                      setSelectedSharedTopic(sharedTopic);
+                      setIsDetailModalOpen(true);
+                    }}
+                  >
+                    {/* Topic name and card count */}
+                    <div className="flex flex-col mb-3">
+                      <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-1">
+                        {sharedTopic.title}
+                      </h3>
+                      <span className="text-sm text-gray-500">
+                        {sharedTopic.cardCount} kart
+                      </span>
+                    </div>
+                    
+                    {/* Detail button */}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSharedTopic(sharedTopic);
+                        setIsDetailModalOpen(true);
+                      }}
+                    >
+                      Detay
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -257,6 +408,50 @@ export default function Profile() {
               </div>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Modal */}
+      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Konuyu Düzenle</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <label className="text-sm font-medium">Konu Adı</label>
+              <Input
+                value={editForm.title}
+                onChange={(e) => setEditForm(prev => ({...prev, title: e.target.value}))}
+                placeholder="Konu adını girin"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Açıklama</label>
+              <Textarea
+                value={editForm.description}
+                onChange={(e) => setEditForm(prev => ({...prev, description: e.target.value}))}
+                placeholder="Açıklama girin"
+                rows={3}
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Kapak Fotoğrafı URL</label>
+              <Input
+                value={editForm.imageUrl}
+                onChange={(e) => setEditForm(prev => ({...prev, imageUrl: e.target.value}))}
+                placeholder="Fotoğraf URL'si (opsiyonel)"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end space-x-3">
+            <Button variant="outline" onClick={() => setIsEditModalOpen(false)}>
+              İptal
+            </Button>
+            <Button onClick={handleUpdate} disabled={updateMutation.isPending}>
+              {updateMutation.isPending ? 'Güncelleniyor...' : 'Güncelle'}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
