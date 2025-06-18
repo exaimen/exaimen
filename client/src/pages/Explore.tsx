@@ -744,15 +744,31 @@ export default function Explore() {
                           value={mainTopic.id.toString()}
                           disabled={!mainTopic.canShare}
                         >
-                          <div className="flex items-center gap-2">
-                            <div 
-                              className="h-3 w-3 rounded-sm flex-shrink-0"
-                              style={{ backgroundColor: mainTopic.color }}
-                            />
-                            <span className={`font-medium ${mainTopic.canShare ? "" : "text-gray-400"}`}>
-                              {mainTopic.name} ({mainTopic.totalCardCount} kart)
-                              {!mainTopic.canShare && " - Az kart"}
-                            </span>
+                          <div className="flex items-center justify-between w-full">
+                            <div className="flex items-center gap-2">
+                              <div 
+                                className="h-3 w-3 rounded-sm flex-shrink-0"
+                                style={{ backgroundColor: mainTopic.color }}
+                              />
+                              <span className={`font-medium ${mainTopic.canShare ? "" : "text-gray-400"}`}>
+                                {mainTopic.name} ({mainTopic.totalCardCount} kart)
+                                {!mainTopic.canShare && " - Az kart"}
+                              </span>
+                            </div>
+                            {mainTopic.subtopics?.length > 0 && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowAllSubtopics(!showAllSubtopics);
+                                }}
+                                className="p-1 hover:bg-gray-200 rounded ml-2"
+                              >
+                                {showAllSubtopics ? 
+                                  <ChevronUp className="h-3 w-3" /> : 
+                                  <ChevronDown className="h-3 w-3" />
+                                }
+                              </button>
+                            )}
                           </div>
                         </SelectItem>,
                         // Subtopics (only show if showAllSubtopics is true)
@@ -780,21 +796,7 @@ export default function Explore() {
                     )}
                   </SelectContent>
                 </Select>
-                
-                {/* Toggle button for subtopics */}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="px-3 py-2 h-10"
-                  onClick={() => setShowAllSubtopics(!showAllSubtopics)}
-                  disabled={shareableTopics.length === 0 || !shareableTopics.some((topic: any) => topic.subtopics?.length > 0)}
-                >
-                  {showAllSubtopics ? 
-                    <ChevronUp className="h-4 w-4" /> : 
-                    <ChevronDown className="h-4 w-4" />
-                  }
-                </Button>
+
               </div>
             </div>
 

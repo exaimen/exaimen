@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
 import { Link } from "wouter";
-import { Heart, MessageCircle, Send, Share2 } from "lucide-react";
+import { Heart, MessageCircle, Send, Share2, BookOpen } from "lucide-react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { type Comment, type Post, type User } from "@shared/schema";
@@ -46,8 +46,8 @@ export default function PostCard({ post }: PostCardProps) {
   
   // likeData değiştiğinde isLiked state'ini güncelle
   useEffect(() => {
-    if (likeData && typeof likeData.isLiked === 'boolean') {
-      setIsLiked(likeData.isLiked);
+    if (likeData && typeof (likeData as any).isLiked === 'boolean') {
+      setIsLiked((likeData as any).isLiked);
     }
   }, [likeData]);
   
@@ -242,6 +242,16 @@ export default function PostCard({ post }: PostCardProps) {
             <MessageCircle className="mr-2 h-4 w-4" />
             Yorum Yap
           </Button>
+          
+          {/* Paylaşılan konu için Çalış butonu */}
+          {post.type === "topic_share" && post.contentReferenceId && (
+            <Link href={`/flashcards?topicId=${post.contentReferenceId}`}>
+              <Button variant="ghost" size="sm" className="flex-1 text-green-600 hover:text-green-700">
+                <BookOpen className="mr-2 h-4 w-4" />
+                Çalış
+              </Button>
+            </Link>
+          )}
           
           <Button variant="ghost" size="sm" className="flex-1">
             <Share2 className="mr-2 h-4 w-4" />
