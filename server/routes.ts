@@ -2428,5 +2428,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Shared Topics: Update a shared topic
+  app.put("/api/shared-topics/:id", async (req: Request, res: Response) => {
+    try {
+      const sharedTopicId = parseInt(req.params.id);
+      const { title, description, imageUrl } = req.body;
+      
+      if (isNaN(sharedTopicId)) {
+        return res.status(400).json({ message: "Invalid shared topic ID" });
+      }
+
+      // Check if shared topic exists
+      const existingTopic = await db
+        .select()
+        .from(sharedTopics)
+        .where(eq(sharedTopics.id, sharedTopicId))
+        .limit(1);
+
+      if (existingTopic.length === 0) {
+        return res.status(404).json({ message: "Shared topic not found" });
+      }
+
+      // Update the shared topic
+      await db
+        .update(sharedTopics)
+        .set({ 
+          title: title || existingTopic[0].title,
+          description: description || existingTopic[0].description,
+          imageUrl: imageUrl || existingTopic[0].imageUrl
+        })
+        .where(eq(sharedTopics.id, sharedTopicId));
+
+      res.json({ message: "Shared topic updated successfully" });
+    } catch (error) {
+      console.error("Update shared topic error:", error);
+      res.status(500).json({ message: "Failed to update shared topic" });
+    }
+  });
+
   return httpServer;
 }
