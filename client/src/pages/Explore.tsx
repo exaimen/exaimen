@@ -811,24 +811,44 @@ export default function Explore() {
               />
             </div>
 
-            {/* Share Image URL */}
+            {/* Share Image Upload */}
             <div>
-              <Label htmlFor="shareImageUrl">Resim URL'si (İsteğe bağlı)</Label>
+              <Label htmlFor="shareImageFile">Resim Ekle (İsteğe bağlı)</Label>
               <Input
-                id="shareImageUrl"
-                value={shareImageUrl}
-                onChange={(e) => setShareImageUrl(e.target.value)}
-                placeholder="https://example.com/image.jpg"
+                id="shareImageFile"
+                type="file"
+                accept="image/*"
                 className="mt-1"
-                type="url"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    // Create a data URL for preview
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                      setShareImageUrl(event.target?.result as string);
+                    };
+                    reader.readAsDataURL(file);
+                  } else {
+                    setShareImageUrl("");
+                  }
+                }}
               />
               <p className="text-xs text-gray-500 mt-1">
-                Paylaşımınızla birlikte gösterilecek resmin URL'sini girin
+                Paylaşımınızla birlikte gösterilecek resmi seçin (JPG, PNG, GIF)
               </p>
+              {shareImageUrl && (
+                <div className="mt-2">
+                  <img 
+                    src={shareImageUrl} 
+                    alt="Önizleme" 
+                    className="w-20 h-20 object-cover rounded border"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Include Subtopics Option */}
-            {selectedTopicId && shareableTopics.find((t: any) => t.id === selectedTopicId)?.level === 0 && (
+            {selectedTopicId && shareableTopics.find((t: any) => t.id === selectedTopicId)?.subtopics?.length > 0 && (
               <div>
                 <Label htmlFor="includeSubtopics">Alt Konu Seçenekleri</Label>
                 <div className="flex items-center space-x-2 mt-2">
