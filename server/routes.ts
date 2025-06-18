@@ -2326,14 +2326,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.query.userId ? parseInt(req.query.userId as string) : null;
       
-      let whereConditions = [eq(sharedTopics.isActive, true)];
-      
-      // Eğer userId parametresi varsa, sadece o kullanıcının paylaştığı konuları getir
-      if (userId) {
-        whereConditions.push(eq(sharedTopics.userId, userId));
-      }
-      
-      const sharedTopicsWithUsers = await db
+      // Base query
+      let baseQuery = db
         .select({
           id: sharedTopics.id,
           title: sharedTopics.title,
@@ -2355,8 +2349,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(sharedTopics)
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
         .innerJoin(users, eq(sharedTopics.userId, users.id))
-        .where(whereConditions.length === 1 ? whereConditions[0] : whereConditions.reduce((acc, condition) => eq(acc, condition)))
-        .orderBy(desc(sharedTopics.createdAt));
+        .where(eq(sharedTopics.isActive, true));
+      
+      // Eğer userId parametresi varsa, sadece o kullanıcının paylaştığı konuları getir
+      if (userId) {
+        baseQuery = baseQuery.where(eq(sharedTopics.userId, userId));
+      }
+      
+      const sharedTopicsWithUsers = await baseQuery.orderBy(desc(sharedTopics.createdAt));
 
       res.json(sharedTopicsWithUsers);
     } catch (error) {
