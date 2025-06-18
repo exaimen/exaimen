@@ -590,8 +590,8 @@ export default function Explore() {
 
       {/* Share Topic Dialog */}
       <Dialog open={isShareDialogOpen} onOpenChange={setIsShareDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
+          <DialogHeader className="flex-shrink-0">
             <DialogTitle>Konu Paylaş</DialogTitle>
             <DialogDescription>
               Konunuzu Keşfet sayfasında paylaşın ve diğer kullanıcılarla öğrenme deneyiminizi genişletin
@@ -599,7 +599,7 @@ export default function Explore() {
           </DialogHeader>
 
           {/* Tabs for New Share and My Shares */}
-          <div className="flex border-b border-gray-200 mb-4">
+          <div className="flex border-b border-gray-200 mb-4 flex-shrink-0">
             <button
               onClick={() => setShowMyShares(false)}
               className={`px-4 py-2 text-sm font-medium ${
@@ -622,7 +622,8 @@ export default function Explore() {
             </button>
           </div>
           
-          <div className="space-y-4">
+          <div className="flex-1 overflow-y-auto">
+            <div className="space-y-4 pb-4">
             {!showMyShares ? (
               /* New Share Form */
               <>
@@ -860,22 +861,6 @@ export default function Explore() {
               </div>
             )}
             
-            <div className="flex justify-end space-x-2 pt-4">
-              <Button
-                variant="outline"
-                onClick={() => setIsShareDialogOpen(false)}
-                disabled={shareTopicMutation.isPending}
-              >
-                İptal
-              </Button>
-              <Button
-                onClick={handleShareSubmit}
-                disabled={shareTopicMutation.isPending || !selectedTopicId || !shareTitle.trim() || !shareDescription.trim()}
-                className="min-w-[80px]"
-              >
-                {shareTopicMutation.isPending ? 'Paylaşılıyor...' : 'Paylaş'}
-              </Button>
-            </div>
               </>
             ) : (
               /* My Shares List */
@@ -929,16 +914,39 @@ export default function Explore() {
                     </div>
                   )}
                 </div>
-                
-                <div className="flex justify-end pt-4">
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsShareDialogOpen(false)}
-                  >
-                    Kapat
-                  </Button>
-                </div>
               </>
+            )}
+            </div>
+          </div>
+          
+          {/* Fixed Bottom Button Section */}
+          <div className="flex-shrink-0 border-t border-gray-200 pt-4 mt-4">
+            {!showMyShares ? (
+              <div className="flex justify-end space-x-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsShareDialogOpen(false)}
+                  disabled={shareTopicMutation.isPending}
+                >
+                  İptal
+                </Button>
+                <Button
+                  onClick={handleShareSubmit}
+                  disabled={shareTopicMutation.isPending || !selectedTopicId || !shareTitle.trim() || !shareDescription.trim()}
+                  className="min-w-[80px]"
+                >
+                  {shareTopicMutation.isPending ? 'Paylaşılıyor...' : 'Paylaş'}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsShareDialogOpen(false)}
+                >
+                  Kapat
+                </Button>
+              </div>
             )}
           </div>
         </DialogContent>
