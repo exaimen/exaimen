@@ -30,6 +30,7 @@ interface SharedTopic {
 export default function Explore() {
   const { currentUser } = useAppContext();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
   const carouselRef = useRef<HTMLDivElement>(null);
 
   // Paylaşılan konuları getir
@@ -40,24 +41,41 @@ export default function Explore() {
     queryKey: ["/api/shared-topics"],
   });
 
+  // Arama filtresi
+  const filteredTopics = React.useMemo(() => {
+    if (!searchQuery.trim()) return sharedTopics;
+    
+    const query = searchQuery.toLowerCase();
+    return sharedTopics.filter(topic => 
+      topic.title.toLowerCase().includes(query) ||
+      topic.description?.toLowerCase().includes(query) ||
+      topic.user.displayName.toLowerCase().includes(query)
+    );
+  }, [sharedTopics, searchQuery]);
+
   // Auto-slide effect (5 seconds)
   useEffect(() => {
     const interval = setInterval(() => {
-      if (sharedTopics.length > 0) {
-        setCurrentIndex((prev) => (prev + 1) % Math.min(sharedTopics.length, 10));
+      if (filteredTopics.length > 0) {
+        setCurrentIndex((prev) => (prev + 1) % Math.min(filteredTopics.length, 10));
       }
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [sharedTopics.length]);
+  }, [filteredTopics.length]);
+
+  // Reset carousel index when search changes
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [searchQuery]);
 
   // Carousel navigation
   const nextSlide = () => {
-    setCurrentIndex((prev) => (prev + 1) % Math.min(sharedTopics.length, 10));
+    setCurrentIndex((prev) => (prev + 1) % Math.min(filteredTopics.length, 10));
   };
 
   const prevSlide = () => {
-    setCurrentIndex((prev) => (prev - 1 + Math.min(sharedTopics.length, 10)) % Math.min(sharedTopics.length, 10));
+    setCurrentIndex((prev) => (prev - 1 + Math.min(filteredTopics.length, 10)) % Math.min(filteredTopics.length, 10));
   };
 
   const goToSlide = (index: number) => {
@@ -86,28 +104,41 @@ export default function Explore() {
     );
   }
 
-  const featuredTopics = sharedTopics.slice(0, 10);
-  const regularTopics = sharedTopics.slice(10);
+  const featuredTopics = filteredTopics.slice(0, 10);
+  const regularTopics = filteredTopics.slice(10);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 overflow-hidden">
       <div className="container mx-auto px-4 py-8 max-w-6xl">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            Keşfet
+        {/* Header with EXAIMEN title and search */}
+        <div className="text-center mb-12">
+          <h1 className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 mb-6">
+            EXAIMEN
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300">
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
             Diğer kullanıcıların paylaştığı konuları keşfedin
           </p>
+          
+          {/* Search Bar */}
+          <div className="relative max-w-lg mx-auto">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl leading-5 bg-white dark:bg-gray-800 dark:border-gray-600 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
+              placeholder="Konu, kart veya kullanıcı ara..."
+            />
+          </div>
         </div>
 
         {/* 3D Carousel for Featured Topics */}
         {featuredTopics.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-2xl font-bold text-center mb-8 text-gray-900 dark:text-white">
-              Öne Çıkan Paylaşımlar
-            </h2>
             
             <div className="relative w-full h-80 flex items-center justify-center overflow-visible">
               <div 
@@ -270,15 +301,26 @@ export default function Explore() {
           </div>
         )}
 
-        {sharedTopics.length === 0 && (
+        {filteredTopics.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">📚</div>
             <h3 className="text-xl font-semibold text-gray-600 dark:text-gray-300 mb-2">
-              Henüz paylaşım yok
+              {searchQuery ? "Arama sonucu bulunamadı" : "Henüz paylaşım yok"}
             </h3>
             <p className="text-gray-500 dark:text-gray-400">
-              İlk paylaşımı yapan sen ol!
+              {searchQuery ? 
+                "Arama teriminizi değiştirip tekrar deneyin" : 
+                "İlk paylaşımı yapan sen ol!"
+              }
             </p>
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Aramayı Temizle
+              </button>
+            )}
           </div>
         )}
       </div>
