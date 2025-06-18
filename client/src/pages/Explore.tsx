@@ -29,11 +29,14 @@ export default function Explore() {
   const [shareTitle, setShareTitle] = useState("");
   const [shareDescription, setShareDescription] = useState("");
   const [shareCardCount, setShareCardCount] = useState("all");
+  const [customCardCount, setCustomCardCount] = useState("");
   const [includeSubtopics, setIncludeSubtopics] = useState(true);
   const [shareImageUrl, setShareImageUrl] = useState("");
   const [showMyShares, setShowMyShares] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Set<number>>(new Set());
   const [expandedMainTopics, setExpandedMainTopics] = useState<Set<number>>(new Set());
+  const [selectedSharedTopic, setSelectedSharedTopic] = useState<any>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   // Toggle topic expansion
   const toggleTopicExpansion = (topicId: number) => {
@@ -138,6 +141,7 @@ export default function Explore() {
       setShareTitle("");
       setShareDescription("");
       setShareCardCount("all");
+      setCustomCardCount("");
       setIncludeSubtopics(true);
       setShareImageUrl("");
       // Refresh posts and shared topics to show the new shared topic
@@ -207,11 +211,13 @@ export default function Explore() {
       return;
     }
 
+    const finalCardCount = shareCardCount === "custom" ? customCardCount : shareCardCount;
+    
     shareTopicMutation.mutate({
       topicId: selectedTopicId,
       title: shareTitle.trim(),
       description: shareDescription.trim(),
-      cardCount: shareCardCount,
+      cardCount: finalCardCount,
       includeSubtopics: includeSubtopics,
       imageUrl: shareImageUrl.trim() || null
     });
@@ -372,33 +378,97 @@ export default function Explore() {
     return feed;
   };
 
-  // Simple Post Card for Grid Layout - Shadow/placeholder version
+  // Simple Post Card for Grid Layout - Real shared topics with detail button
   const SimplePostCard = ({ post }: { post: Post }) => {
+    const isSharedTopic = post.type === "topic_share" || post.id?.toString().startsWith('shared-');
+    
+    if (!isSharedTopic) {
+      // Regular post - show as placeholder
+      return (
+        <div className="bg-gray-100 rounded-lg border border-gray-300 overflow-hidden min-h-[160px] flex flex-col opacity-50">
+          <div className="h-24 bg-gradient-to-r from-gray-300 to-gray-400 flex items-center justify-center">
+            <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center opacity-60">
+              <BookOpen className="w-6 h-6 text-gray-500" />
+            </div>
+          </div>
+          <div className="p-3 flex-1 flex flex-col">
+            <div className="flex items-center space-x-2 mb-2">
+              <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
+              <div className="h-3 bg-gray-300 rounded flex-1"></div>
+            </div>
+            <div className="h-4 bg-gray-300 rounded mb-2"></div>
+            <div className="h-3 bg-gray-300 rounded mb-1"></div>
+            <div className="h-3 bg-gray-300 rounded w-3/4"></div>
+            <div className="flex items-center justify-between mt-auto pt-2">
+              <div className="flex items-center space-x-3">
+                <div className="h-3 w-8 bg-gray-300 rounded"></div>
+                <div className="h-3 w-8 bg-gray-300 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Shared topic - show real data
     return (
-      <div className="bg-gray-100 rounded-lg border border-gray-300 overflow-hidden min-h-[160px] flex flex-col opacity-50">
-        {/* Placeholder cover image */}
-        <div className="h-24 bg-gradient-to-r from-gray-300 to-gray-400 flex items-center justify-center">
-          <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center opacity-60">
-            <BookOpen className="w-6 h-6 text-gray-500" />
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow">
+        {/* Cover image with topic color background */}
+        <div 
+          className="h-24 relative flex items-center justify-center"
+          style={{ 
+            background: post.imageUrl 
+              ? `url(${post.imageUrl}) center/cover` 
+              : `linear-gradient(135deg, ${(post as any).topicColor || '#6B7280'}, ${(post as any).topicColor || '#6B7280'}dd)`
+          }}
+        >
+          {/* User profile icon - top left */}
+          <div className="absolute top-2 left-2">
+            <img
+              src={post.user?.avatarUrl || '/default-avatar.png'}
+              alt={post.user?.displayName || post.user?.username}
+              className="w-6 h-6 rounded-full border border-white shadow-sm cursor-pointer"
+              onClick={() => {
+                // Navigate to user profile - placeholder for now
+                console.log('Navigate to user profile:', post.user?.username);
+              }}
+            />
+          </div>
+          
+          {/* Topic name overlay */}
+          <div className="text-white font-bold text-center text-lg drop-shadow-lg">
+            {post.title}
           </div>
         </div>
         
         <div className="p-3 flex-1 flex flex-col">
+          {/* User info */}
           <div className="flex items-center space-x-2 mb-2">
-            <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
-            <div className="h-3 bg-gray-300 rounded flex-1"></div>
+            <span className="text-sm text-gray-600 truncate">
+              @{post.user?.username}
+            </span>
+            <span className="text-xs text-gray-400">
+              {(post as any).cardCount} kart
+            </span>
           </div>
           
-          <div className="h-4 bg-gray-300 rounded mb-2"></div>
-          <div className="h-3 bg-gray-300 rounded mb-1"></div>
-          <div className="h-3 bg-gray-300 rounded w-3/4"></div>
+          {/* Description */}
+          <p className="text-sm text-gray-700 mb-3 line-clamp-2 flex-1">
+            {post.content}
+          </p>
           
-          <div className="flex items-center justify-between mt-auto pt-2">
-            <div className="flex items-center space-x-3">
-              <div className="h-3 w-8 bg-gray-300 rounded"></div>
-              <div className="h-3 w-8 bg-gray-300 rounded"></div>
-            </div>
-          </div>
+          {/* Detail button */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            onClick={() => {
+              setSelectedSharedTopic(post);
+              setIsDetailModalOpen(true);
+            }}
+          >
+            Detay
+          </Button>
         </div>
       </div>
     );
@@ -837,8 +907,21 @@ export default function Explore() {
                   <SelectItem value="10">İlk 10 kart</SelectItem>
                   <SelectItem value="20">İlk 20 kart</SelectItem>
                   <SelectItem value="30">İlk 30 kart</SelectItem>
+                  <SelectItem value="custom">Özel sayı gir</SelectItem>
                 </SelectContent>
               </Select>
+              {shareCardCount === "custom" && (
+                <div className="mt-2">
+                  <input
+                    type="number"
+                    placeholder="Kart sayısını girin"
+                    value={customCardCount}
+                    onChange={(e) => setCustomCardCount(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    min="1"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Selected Topic Preview */}
