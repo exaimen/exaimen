@@ -428,12 +428,7 @@ export default function Explore() {
         </div>
       </div>
 
-      {/* Initial Featured Carousel */}
-      {featuredPosts.length > 0 && (
-        <div className="mb-8">
-          <FeaturedCarousel posts={featuredPosts} />
-        </div>
-      )}
+
 
       {/* Feed Content */}
       <div className="space-y-6">
