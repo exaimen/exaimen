@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
 import { type Post } from "@shared/schema";
-import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -32,6 +32,20 @@ export default function Explore() {
   const [includeSubtopics, setIncludeSubtopics] = useState(true);
   const [shareImageUrl, setShareImageUrl] = useState("");
   const [showMyShares, setShowMyShares] = useState(false);
+  const [expandedTopics, setExpandedTopics] = useState<Set<number>>(new Set());
+
+  // Toggle topic expansion
+  const toggleTopicExpansion = (topicId: number) => {
+    setExpandedTopics(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(topicId)) {
+        newSet.delete(topicId);
+      } else {
+        newSet.add(topicId);
+      }
+      return newSet;
+    });
+  };
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [previousCarouselIndex, setPreviousCarouselIndex] = useState(0);
@@ -67,30 +81,20 @@ export default function Explore() {
       const mainTopics = topics.filter((topic: any) => !topic.parentId);
       const subTopics = topics.filter((topic: any) => topic.parentId);
       
-      const hierarchicalTopics: any[] = [];
-      
-      mainTopics.forEach((mainTopic: any) => {
-        // Add main topic
-        hierarchicalTopics.push({
-          ...mainTopic,
-          canShare: mainTopic.totalCardCount >= 10,
-          level: 0,
-          isMainTopic: true
-        });
-        
-        // Add its subtopics
-        const relatedSubTopics = subTopics.filter((sub: any) => sub.parentId === mainTopic.id);
-        relatedSubTopics.forEach((subTopic: any) => {
-          hierarchicalTopics.push({
+      return mainTopics.map((mainTopic: any) => ({
+        ...mainTopic,
+        canShare: mainTopic.totalCardCount >= 10,
+        level: 0,
+        isMainTopic: true,
+        subtopics: subTopics
+          .filter((sub: any) => sub.parentId === mainTopic.id)
+          .map((subTopic: any) => ({
             ...subTopic,
             canShare: subTopic.totalCardCount >= 10,
             level: 1,
             isMainTopic: false
-          });
-        });
-      });
-
-      return hierarchicalTopics;
+          }))
+      }));
     },
     enabled: !!currentUser?.id && isShareDialogOpen
   });
@@ -619,15 +623,13 @@ export default function Explore() {
     <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-12">
       {/* Header with Share Button and Search */}
       <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center">
-          <Button
-            onClick={() => setIsShareDialogOpen(true)}
-            className="bg-gradient-to-r from-purple-600 via-blue-600 to-purple-700 hover:from-purple-700 hover:via-blue-700 hover:to-purple-800 text-white px-4 py-2 text-sm font-medium shadow-md rounded-lg border border-purple-400/20"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Paylaş
-          </Button>
-        </div>
+        <Button
+          onClick={() => setIsShareDialogOpen(true)}
+          className="w-40 h-10 bg-gradient-to-r from-purple-600 via-blue-600 to-purple-700 hover:from-purple-700 hover:via-blue-700 hover:to-purple-800 text-white px-4 py-2 text-sm font-medium shadow-md rounded-lg border border-purple-400/20"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Paylaş
+        </Button>
         <div className="relative">
           <Input
             type="text"
@@ -707,39 +709,81 @@ export default function Explore() {
                 {/* Topic Selection */}
             <div>
               <Label htmlFor="topic">Paylaşılacak Konu (En az 10 kartlı konular)</Label>
-              <Select onValueChange={handleTopicSelect}>
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Konu seçin..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {shareableTopics.length === 0 ? (
-                    <SelectItem value="none" disabled>
-                      Paylaşılabilir konu bulunamadı (en az 10 kart gerekli)
-                    </SelectItem>
-                  ) : (
-                    shareableTopics.map((topic: any) => (
-                      <SelectItem 
-                        key={topic.id} 
-                        value={topic.id.toString()}
-                        disabled={!topic.canShare}
-                        className={topic.isMainTopic ? "font-medium" : "pl-6"}
+              <div className="mt-1 border rounded-md max-h-64 overflow-y-auto">
+                {shareableTopics.length === 0 ? (
+                  <div className="p-3 text-gray-500 text-sm">
+                    Paylaşılabilir konu bulunamadı (en az 10 kart gerekli)
+                  </div>
+                ) : (
+                  shareableTopics.map((mainTopic: any) => (
+                    <div key={mainTopic.id}>
+                      {/* Main Topic */}
+                      <div 
+                        className={`flex items-center justify-between p-3 hover:bg-gray-50 cursor-pointer border-b ${
+                          selectedTopicId === mainTopic.id ? 'bg-purple-50' : ''
+                        } ${!mainTopic.canShare ? 'opacity-50' : ''}`}
+                        onClick={() => {
+                          if (mainTopic.canShare) {
+                            setSelectedTopicId(mainTopic.id);
+                            setShareTitle(mainTopic.name);
+                          }
+                        }}
                       >
                         <div className="flex items-center gap-2">
-                          {topic.level > 0 && <span className="text-gray-400 text-xs">└─</span>}
                           <div 
                             className="h-3 w-3 rounded-sm flex-shrink-0"
-                            style={{ backgroundColor: topic.color }}
+                            style={{ backgroundColor: mainTopic.color }}
                           />
-                          <span className={`${topic.canShare ? "" : "text-gray-400"} ${topic.isMainTopic ? "font-medium" : "text-sm"}`}>
-                            {topic.name} ({topic.totalCardCount} kart)
-                            {!topic.canShare && " - Az kart"}
+                          <span className={`font-medium ${mainTopic.canShare ? "" : "text-gray-400"}`}>
+                            {mainTopic.name} ({mainTopic.totalCardCount} kart)
+                            {!mainTopic.canShare && " - Az kart"}
                           </span>
                         </div>
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
+                        {mainTopic.subtopics?.length > 0 && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleTopicExpansion(mainTopic.id);
+                            }}
+                            className="p-1 hover:bg-gray-200 rounded"
+                          >
+                            {expandedTopics.has(mainTopic.id) ? 
+                              <ChevronDown className="h-4 w-4" /> : 
+                              <ChevronRight className="h-4 w-4" />
+                            }
+                          </button>
+                        )}
+                      </div>
+                      
+                      {/* Subtopics */}
+                      {expandedTopics.has(mainTopic.id) && mainTopic.subtopics?.map((subTopic: any) => (
+                        <div 
+                          key={subTopic.id}
+                          className={`flex items-center gap-2 p-3 pl-8 hover:bg-gray-50 cursor-pointer border-b border-gray-100 ${
+                            selectedTopicId === subTopic.id ? 'bg-purple-50' : ''
+                          } ${!subTopic.canShare ? 'opacity-50' : ''}`}
+                          onClick={() => {
+                            if (subTopic.canShare) {
+                              setSelectedTopicId(subTopic.id);
+                              setShareTitle(subTopic.name);
+                            }
+                          }}
+                        >
+                          <span className="text-gray-400 text-xs">└─</span>
+                          <div 
+                            className="h-3 w-3 rounded-sm flex-shrink-0"
+                            style={{ backgroundColor: subTopic.color }}
+                          />
+                          <span className={`text-sm ${subTopic.canShare ? "" : "text-gray-400"}`}>
+                            {subTopic.name} ({subTopic.totalCardCount} kart)
+                            {!subTopic.canShare && " - Az kart"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
 
             {/* Share Title */}
