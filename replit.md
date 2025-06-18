@@ -128,6 +128,8 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 16, 2025] FINAL FIX: Removed conflicting timer-based session control - now only spaced repetition rules determine session end
+- [June 16, 2025] Mobile compatibility issue resolved - sessions now end properly on all devices
 - [June 15, 2025] SPACED REPETITION ALGORITHM RESTORED: Fixed critical bug where WebSocket controls were overriding algorithm logic
 - [June 15, 2025] System fully operational - session end decisions now based solely on correct spaced repetition rules
 - [June 15, 2025] TIMER LAYOUT PERFECTION: Complete optimization of Focus page timer with perfect positioning

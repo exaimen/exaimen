@@ -1548,46 +1548,42 @@ export default function MyFlashcards() {
           return; // Oturum devam ediyor, burada çık
         }
         
-        // Tüm kartlar tamam - şimdi timer ve hard card kontrolü yap
-        if (hardCardsCount <= 0 && pendingTimerCards <= 0 && totalPendingCards <= 0) {
-          console.log(`✅ Session completed - no more cards to review`);
-          setIsReviewMode(false);
-          setSessionMode(false);
-          setSessionStartTime(null);
-          setTimedRepeatCards({});
-          setPendingCards([]);
-          
-          // Session completed - immediate UI update
-          console.log("🔄 Session completed - immediate topic count update");
-          
-          // Find the topic ID for cards completed in this session
-          const topicsAffected = new Set<number>();
-          reviewCards.forEach(card => {
-            if (card && card.topicId && typeof card.topicId === 'number') {
-              topicsAffected.add(card.topicId);
-            }
+        // Tüm kartlar spaced repetition kurallarına göre tamamlandı - oturumu bitir
+        console.log(`✅ Session completed - no more cards to review`);
+        setIsReviewMode(false);
+        setSessionMode(false);
+        setSessionStartTime(null);
+        setTimedRepeatCards({});
+        setPendingCards([]);
+        
+        // Session completed - immediate UI update
+        console.log("🔄 Session completed - immediate topic count update");
+        
+        // Find the topic ID for cards completed in this session
+        const topicsAffected = new Set<number>();
+        reviewCards.forEach(card => {
+          if (card && card.topicId && typeof card.topicId === 'number') {
+            topicsAffected.add(card.topicId);
+          }
+        });
+        
+        // Immediately update local topic counts to 0 for affected topics
+        topicsAffected.forEach(topicId => {
+          console.log(`📉 IMMEDIATE UPDATE: Setting topic ${topicId} active count to 0`);
+          dispatchTopicCounts({ 
+            type: 'SET_TOPIC_TO_ZERO', 
+            payload: { topicId } 
           });
-          
-          // Immediately update local topic counts to 0 for affected topics
-          topicsAffected.forEach(topicId => {
-            console.log(`📉 IMMEDIATE UPDATE: Setting topic ${topicId} active count to 0`);
-            dispatchTopicCounts({ 
-              type: 'SET_TOPIC_TO_ZERO', 
-              payload: { topicId } 
-            });
-          });
-          
-          // Force component rerender for immediate visual feedback
-          setForceRenderKey(prev => prev + 1);
-          
-          // Background cache refresh (non-blocking)
-          setTimeout(() => {
-            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-            queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-          }, 100);
-        } else {
-          console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
-        }
+        });
+        
+        // Force component rerender for immediate visual feedback
+        setForceRenderKey(prev => prev + 1);
+        
+        // Background cache refresh (non-blocking)
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        }, 100);
       } else {
         console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
