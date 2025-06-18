@@ -128,6 +128,12 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 18, 2025] TOPIC SHARING UX IMPROVEMENTS: Enhanced arrow button positioning and cache management
+- [June 18, 2025] Arrow buttons positioned independently beside main topics to prevent accidental main topic selection
+- [June 18, 2025] Added proper cache invalidation for both posts and shared topics after topic sharing
+- [June 18, 2025] Fixed modal scroll behavior and paylaş button visibility in topic sharing dialog
+- [June 18, 2025] Subtopic expansion logic corrected - only clicked main topic expands its subtopics
+- [June 18, 2025] KNOWN ISSUE: Some shared topics (like "Sinqapur") not immediately visible after sharing despite successful API calls
 - [June 16, 2025] FINAL FIX: Removed conflicting timer-based session control - now only spaced repetition rules determine session end
 - [June 16, 2025] Mobile compatibility issue resolved - sessions now end properly on all devices
 - [June 15, 2025] SPACED REPETITION ALGORITHM RESTORED: Fixed critical bug where WebSocket controls were overriding algorithm logic
