@@ -518,22 +518,15 @@ export default function Explore() {
           })}
         </div>
         
-        {/* Navigation dots */}
-        {displayPosts.length > 1 && (
-          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-            {displayPosts.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => goToSlide(index)}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  index === currentCarouselIndex 
-                    ? 'bg-blue-500 w-6' 
-                    : 'bg-gray-300 hover:bg-gray-400'
-                }`}
-              />
-            ))}
-          </div>
-        )}
+        {/* Navigation dots - placeholder */}
+        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+          {shadowPosts.slice(0, 5).map((_, index) => (
+            <div
+              key={index}
+              className={`w-2 h-2 rounded-full bg-gray-400 opacity-40`}
+            />
+          ))}
+        </div>
       </div>
     );
   };
