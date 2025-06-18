@@ -36,7 +36,8 @@ export default function Explore() {
   // Paylaşılan konuları getir
   const { 
     data: sharedTopics = [], 
-    isLoading: isLoadingTopics 
+    isLoading: isLoadingTopics,
+    error: topicsError
   } = useQuery<SharedTopic[]>({
     queryKey: ["/api/shared-topics"],
   });
@@ -57,7 +58,8 @@ export default function Explore() {
   useEffect(() => {
     const interval = setInterval(() => {
       if (filteredTopics.length > 0) {
-        setCurrentIndex((prev) => (prev + 1) % Math.min(filteredTopics.length, 10));
+        const maxSlides = Math.ceil(filteredTopics.length / 3);
+        setCurrentIndex((prev) => (prev + 1) % maxSlides);
       }
     }, 5000);
 
@@ -71,11 +73,13 @@ export default function Explore() {
 
   // Carousel navigation
   const nextSlide = () => {
-    setCurrentIndex((prev) => (prev + 1) % Math.min(filteredTopics.length, 10));
+    const maxSlides = Math.ceil(filteredTopics.length / 3);
+    setCurrentIndex((prev) => (prev + 1) % maxSlides);
   };
 
   const prevSlide = () => {
-    setCurrentIndex((prev) => (prev - 1 + Math.min(filteredTopics.length, 10)) % Math.min(filteredTopics.length, 10));
+    const maxSlides = Math.ceil(filteredTopics.length / 3);
+    setCurrentIndex((prev) => (prev - 1 + maxSlides) % maxSlides);
   };
 
   const goToSlide = (index: number) => {
@@ -108,19 +112,19 @@ export default function Explore() {
   const regularTopics = filteredTopics.slice(10);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 overflow-hidden">
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
+    <div className="min-h-screen bg-white dark:bg-gray-900">
+      <div className="container mx-auto px-4 py-6 max-w-6xl">
         {/* Header with EXAIMEN title and search */}
-        <div className="flex justify-between items-center mb-12">
+        <div className="flex justify-between items-center mb-8">
           {/* EXAIMEN Title - Left */}
-          <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             EXAIMEN
           </h1>
           
           {/* Search Bar - Right */}
-          <div className="relative w-80">
+          <div className="relative w-64">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
@@ -128,118 +132,67 @@ export default function Explore() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl leading-5 bg-white dark:bg-gray-800 dark:border-gray-600 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
+              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white dark:bg-gray-800 dark:border-gray-600 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               placeholder="Konu, kart veya kullanıcı ara..."
             />
           </div>
         </div>
 
-        {/* 3D Carousel for Featured Topics */}
+        {/* Horizontal Carousel for Featured Topics */}
         {featuredTopics.length > 0 && (
-          <div className="mb-16">
-            
-            <div className="relative w-full h-80 flex items-center justify-center overflow-visible">
+          <div className="mb-12">
+            <div className="relative w-full overflow-hidden">
               <div 
-                ref={carouselRef}
-                className="relative w-full h-full flex items-center justify-center"
-                style={{ perspective: '1500px' }}
+                className="flex transition-transform duration-500 ease-in-out"
+                style={{ transform: `translateX(-${currentIndex * 33.333}%)` }}
               >
-                {featuredTopics.slice(0, 10).map((topic, index) => {
-                  const offset = index - currentIndex;
-                  const absOffset = Math.abs(offset);
-                  
-                  let transform = '';
-                  let zIndex = 10;
-                  let scale = 1;
-                  let opacity = 1;
-                  
-                  if (offset === 0) {
-                    // Center card - Front and prominent
-                    transform = 'translateX(0px) translateZ(100px) rotateY(0deg)';
-                    scale = 1.2;
-                    zIndex = 20;
-                  } else if (offset === 1 || offset === -4 || offset === -3 || offset === -2) {
-                    // Right side - Behind center
-                    transform = 'translateX(250px) translateZ(-150px) rotateY(-35deg)';
-                    scale = 0.8;
-                    opacity = 0.6;
-                    zIndex = 5;
-                  } else if (offset === -1 || offset === 4 || offset === 3 || offset === 2) {
-                    // Left side - Behind center
-                    transform = 'translateX(-250px) translateZ(-150px) rotateY(35deg)';
-                    scale = 0.8;
-                    opacity = 0.6;
-                    zIndex = 5;
-                  } else {
-                    // Hidden cards
-                    opacity = 0;
-                    transform = 'translateX(0px) translateZ(-300px)';
-                    scale = 0.4;
-                    zIndex = 1;
-                  }
-                  
-                  return (
-                    <motion.div
-                      key={topic.id}
-                      className="absolute w-64 h-64 cursor-pointer"
-                      style={{
-                        transform,
-                        zIndex,
-                        opacity,
-                      }}
-                      animate={{ 
-                        scale,
-                        opacity,
-                      }}
-                      transition={{ 
-                        duration: 0.5,
-                        ease: "easeInOut"
-                      }}
-                      onClick={() => goToSlide(index)}
-                    >
-                      <Card className="w-full h-full overflow-hidden hover:shadow-2xl transition-all duration-300 group">
-                        <div 
-                          className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 relative cursor-pointer"
-                          onClick={() => handleStudyTopic(topic.topicId)}
-                        >
-                          {topic.coverImageUrl ? (
-                            <img 
-                              src={topic.coverImageUrl} 
-                              alt={topic.title}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600" />
-                          )}
-                          
-                          {/* Overlay with topic info */}
-                          <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-4 group-hover:bg-opacity-30 transition-all">
-                            <h3 className="text-white font-bold text-lg mb-1 line-clamp-2">
-                              {topic.title}
-                            </h3>
-                            <div className="flex items-center justify-between text-white text-sm">
-                              <span>{topic.cardCount} kart</span>
-                              <span>{topic.studyCount} çalışma</span>
-                            </div>
-                          </div>
-                          
-                          {/* Play button overlay */}
-                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <div className="bg-white bg-opacity-90 rounded-full p-3">
-                              <Play className="h-8 w-8 text-blue-600" />
-                            </div>
+                {featuredTopics.map((topic, index) => (
+                  <div 
+                    key={topic.id}
+                    className="w-1/3 flex-shrink-0 px-2"
+                  >
+                    <Card className="w-full h-64 overflow-hidden hover:shadow-lg transition-all cursor-pointer group">
+                      <div 
+                        className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 relative"
+                        onClick={() => handleStudyTopic(topic.topicId)}
+                      >
+                        {topic.coverImageUrl ? (
+                          <img 
+                            src={topic.coverImageUrl} 
+                            alt={topic.title}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600" />
+                        )}
+                        
+                        {/* Overlay with topic info */}
+                        <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-4 group-hover:bg-opacity-30 transition-all">
+                          <h3 className="text-white font-bold text-lg mb-1 line-clamp-2">
+                            {topic.title}
+                          </h3>
+                          <div className="flex items-center justify-between text-white text-sm">
+                            <span>{topic.cardCount} kart</span>
+                            <span>{topic.studyCount} çalışma</span>
                           </div>
                         </div>
-                      </Card>
-                    </motion.div>
-                  );
-                })}
+                        
+                        {/* Play button overlay */}
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="bg-white bg-opacity-90 rounded-full p-3">
+                            <Play className="h-8 w-8 text-blue-600" />
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </div>
+                ))}
               </div>
             </div>
 
             {/* Carousel indicators */}
-            <div className="flex justify-center mt-6 space-x-2">
-              {featuredTopics.slice(0, 10).map((_, index) => (
+            <div className="flex justify-center mt-4 space-x-2">
+              {featuredTopics.slice(0, Math.ceil(featuredTopics.length / 3)).map((_, index) => (
                 <button
                   key={index}
                   onClick={() => goToSlide(index)}
