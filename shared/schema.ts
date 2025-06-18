@@ -396,72 +396,6 @@ export const insertCitySchema = createInsertSchema(city).pick({
   era: true,
 });
 
-// Paylaşılan konular tablosu
-export const sharedTopics = pgTable("shared_topics", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(), // Paylaşımı yapan kullanıcı
-  topicId: integer("topic_id").notNull(), // Paylaşılan konu ID'si
-  title: text("title").notNull(), // Paylaşım için özel başlık (orijinal başlıktan farklı olabilir)
-  description: text("description"), // Konu açıklaması
-  coverImageUrl: text("cover_image_url"), // Kapak görseli
-  cardCount: integer("card_count").notNull(), // Paylaşılan kart sayısı
-  studyCount: integer("study_count").default(0).notNull(), // Kaç kişi çalıştı
-  likeCount: integer("like_count").default(0).notNull(), // Beğeni sayısı
-  saveCount: integer("save_count").default(0).notNull(), // Kaydetme sayısı
-  isActive: boolean("is_active").default(true).notNull(), // Paylaşım aktif mi?
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-// Paylaşılan konular için ilişkiler
-export const sharedTopicsRelations = relations(sharedTopics, ({ one, many }) => ({
-  user: one(users, {
-    fields: [sharedTopics.userId],
-    references: [users.id],
-  }),
-  topic: one(topics, {
-    fields: [sharedTopics.topicId],
-    references: [topics.id],
-  }),
-  interactions: many(sharedTopicInteractions),
-}));
-
-// Paylaşılan konu etkileşimleri (beğeni, kaydetme, çalışma)
-export const sharedTopicInteractions = pgTable("shared_topic_interactions", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(), // İşlemi yapan kullanıcı
-  sharedTopicId: integer("shared_topic_id").notNull(), // Paylaşılan konu ID'si
-  type: text("type").notNull(), // "like", "save", "study"
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-// Paylaşılan konu etkileşimleri için ilişkiler
-export const sharedTopicInteractionsRelations = relations(sharedTopicInteractions, ({ one }) => ({
-  user: one(users, {
-    fields: [sharedTopicInteractions.userId],
-    references: [users.id],
-  }),
-  sharedTopic: one(sharedTopics, {
-    fields: [sharedTopicInteractions.sharedTopicId],
-    references: [sharedTopics.id],
-  }),
-}));
-
-export const insertSharedTopicSchema = createInsertSchema(sharedTopics).pick({
-  userId: true,
-  topicId: true,
-  title: true,
-  description: true,
-  coverImageUrl: true,
-  cardCount: true,
-});
-
-export const insertSharedTopicInteractionSchema = createInsertSchema(sharedTopicInteractions).pick({
-  userId: true,
-  sharedTopicId: true,
-  type: true,
-});
-
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -503,9 +437,3 @@ export type InsertComment = z.infer<typeof insertCommentSchema>;
 
 export type City = typeof city.$inferSelect;
 export type InsertCity = z.infer<typeof insertCitySchema>;
-
-export type SharedTopic = typeof sharedTopics.$inferSelect;
-export type InsertSharedTopic = z.infer<typeof insertSharedTopicSchema>;
-
-export type SharedTopicInteraction = typeof sharedTopicInteractions.$inferSelect;
-export type InsertSharedTopicInteraction = z.infer<typeof insertSharedTopicInteractionSchema>;

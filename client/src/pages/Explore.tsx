@@ -1,282 +1,454 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { Card } from "@/components/ui/card";
-import { Play } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
+import { type Post } from "@shared/schema";
+import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-interface SharedTopic {
-  id: number;
-  userId: number;
-  topicId: number;
-  title: string;
-  description?: string;
-  coverImageUrl?: string;
-  cardCount: number;
-  studyCount: number;
-  likeCount: number;
-  saveCount: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  user: {
-    id: number;
-    username: string;
-    displayName: string;
-    avatarUrl?: string;
-  };
+// Featured Post Interface for Carousel
+interface FeaturedPost extends Post {
+  featured?: boolean;
+  user?: any; // Temporary fix for user data
 }
 
 export default function Explore() {
   const { currentUser } = useAppContext();
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
+  const [animationTrigger, setAnimationTrigger] = useState(0);
+  const [previousCarouselIndex, setPreviousCarouselIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const autoSlideInterval = useRef<NodeJS.Timeout | null>(null);
 
-  // Paylaşılan konuları getir
+  // Get all posts for the social media feed
   const { 
-    data: sharedTopics = [], 
-    isLoading: isLoadingTopics,
-    error: topicsError
-  } = useQuery<SharedTopic[]>({
-    queryKey: ["/api/shared-topics"],
+    data: allPosts = [], 
+    isLoading: isLoadingPosts 
+  } = useQuery({
+    queryKey: ["/api/posts"],
   });
 
-  // Arama filtresi
-  const filteredTopics = React.useMemo(() => {
-    if (!searchQuery.trim()) return sharedTopics;
-    
-    const query = searchQuery.toLowerCase();
-    return sharedTopics.filter(topic => 
-      topic.title.toLowerCase().includes(query) ||
-      topic.description?.toLowerCase().includes(query) ||
-      topic.user.displayName.toLowerCase().includes(query)
-    );
-  }, [sharedTopics, searchQuery]);
+  // Featured posts for carousel (first 3 posts)
+  const featuredPosts = useMemo(() => {
+    return (allPosts as Post[]).slice(0, 3).map(post => ({
+      ...post,
+      featured: true
+    }));
+  }, [allPosts]);
 
-  // Auto-slide effect (5 seconds)
+  // Regular posts for grid (remaining posts + duplicated for scrolling)
+  const regularPosts = useMemo(() => {
+    const originalPosts = (allPosts as Post[]).slice(3);
+    // Duplicate posts multiple times to create scrollable content
+    const duplicatedPosts = [];
+    for (let i = 0; i < 20; i++) {
+      duplicatedPosts.push(...originalPosts.map(post => ({
+        ...post,
+        id: post.id + (i * 1000), // Ensure unique IDs
+        title: `${post.title} (${i + 1})`
+      })));
+    }
+    return duplicatedPosts;
+  }, [allPosts]);
+
+  // Filter posts based on search
+  const filteredPosts = useMemo(() => {
+    if (!searchQuery) return regularPosts;
+    return regularPosts.filter(post => 
+      post.content?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      post.title?.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [regularPosts, searchQuery]);
+
+  // Manual carousel navigation
+  const goToSlide = (index: number) => {
+    setPreviousCarouselIndex(currentCarouselIndex);
+    setCurrentCarouselIndex(index);
+    setAnimationTrigger(prev => prev + 1);
+  };
+
+  const nextSlide = useCallback(() => {
+    const cardCount = Math.min(featuredPosts.length, 10);
+    setCurrentCarouselIndex(prev => {
+      setPreviousCarouselIndex(prev);
+      return prev === cardCount - 1 ? 0 : prev + 1;
+    });
+    setAnimationTrigger(prev => prev + 1);
+  }, [featuredPosts.length]);
+
+  // Auto-slide carousel every 5 seconds - works with 10 cards
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (filteredTopics.length > 0) {
-        const maxSlides = Math.ceil(filteredTopics.length / 3);
-        setCurrentIndex((prev) => (prev + 1) % maxSlides);
-      }
+    if (featuredPosts.length === 0) return;
+
+    autoSlideInterval.current = setInterval(() => {
+      nextSlide(); // Use nextSlide function for consistent direction
     }, 5000);
 
-    return () => clearInterval(interval);
-  }, [filteredTopics.length]);
-
-  // Reset carousel index when search changes
-  useEffect(() => {
-    setCurrentIndex(0);
-  }, [searchQuery]);
-
-  // Carousel navigation
-  const nextSlide = () => {
-    const maxSlides = Math.ceil(filteredTopics.length / 3);
-    setCurrentIndex((prev) => (prev + 1) % maxSlides);
-  };
+    return () => {
+      if (autoSlideInterval.current) {
+        clearInterval(autoSlideInterval.current);
+      }
+    };
+  }, [featuredPosts.length, nextSlide]);
 
   const prevSlide = () => {
-    const maxSlides = Math.ceil(filteredTopics.length / 3);
-    setCurrentIndex((prev) => (prev - 1 + maxSlides) % maxSlides);
+    const cardCount = Math.min(featuredPosts.length, 10);
+    setCurrentCarouselIndex(prev => {
+      setPreviousCarouselIndex(prev);
+      return prev === 0 ? cardCount - 1 : prev - 1;
+    });
+    setAnimationTrigger(prev => prev + 1);
   };
 
-  const goToSlide = (index: number) => {
-    setCurrentIndex(index);
-  };
-
-  // Handle study action
-  const handleStudyTopic = async (topicId: number) => {
-    try {
-      // Trigger study for this shared topic
-      console.log('Starting study for shared topic:', topicId);
-      // You can implement the study logic here
-    } catch (error) {
-      console.error('Error starting study:', error);
-    }
-  };
-
-  if (isLoadingTopics) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-300">Paylaşımlar yükleniyor...</p>
+  // Render feed with pattern: 3D-carousel → 8 grid posts → 3D-carousel → 8 grid posts → END
+  const renderFeed = () => {
+    const feed = [];
+    const totalPosts = Math.min(16, filteredPosts.length); // Maximum 16 posts
+    
+    // First section: 3D carousel + 8 grid posts
+    if (totalPosts > 0) {
+      feed.push(
+        <div key="featured-carousel-1" className="w-full mb-8">
+          <FeaturedCarousel posts={featuredPosts} />
         </div>
+      );
+      
+      for (let i = 0; i < 8 && i < totalPosts; i += 2) {
+        const rowPosts = filteredPosts.slice(i, i + 2);
+        if (rowPosts.length > 0) {
+          feed.push(
+            <div key={`grid-row-1-${i}`} className="grid grid-cols-2 gap-4 mb-6">
+              {rowPosts.map((post, index) => (
+                <div key={`post-1-${i + index}`} className="w-full">
+                  <SimplePostCard post={post} />
+                </div>
+              ))}
+            </div>
+          );
+        }
+      }
+    }
+    
+    // Second section: 3D carousel + 8 grid posts
+    if (totalPosts > 8) {
+      feed.push(
+        <div key="featured-carousel-2" className="w-full mb-8">
+          <FeaturedCarousel posts={featuredPosts} />
+        </div>
+      );
+      
+      for (let i = 8; i < 16 && i < totalPosts; i += 2) {
+        const rowPosts = filteredPosts.slice(i, i + 2);
+        if (rowPosts.length > 0) {
+          feed.push(
+            <div key={`grid-row-2-${i}`} className="grid grid-cols-2 gap-4 mb-6">
+              {rowPosts.map((post, index) => (
+                <div key={`post-2-${i + index}`} className="w-full">
+                  <SimplePostCard post={post} />
+                </div>
+              ))}
+            </div>
+          );
+        }
+      }
+    }
+    
+    return feed;
+  };
+
+  // Simple Post Card for Grid Layout
+  const SimplePostCard = ({ post }: { post: Post }) => {
+    // Get user info from the post data if available
+    const userDisplayName = (post as any).user?.displayName || 'Kullanıcı';
+    const userInitial = userDisplayName[0]?.toUpperCase() || 'U';
+    
+    return (
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow min-h-[160px] flex flex-col">
+        <div className="p-4 flex-1 flex flex-col">
+          <div className="flex items-center space-x-2 mb-3">
+            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+              <span className="text-white text-sm font-semibold">
+                {userInitial}
+              </span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <h4 className="text-sm font-medium text-gray-900 truncate">
+                {userDisplayName}
+              </h4>
+            </div>
+          </div>
+          
+          {post.title && (
+            <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 text-sm">
+              {post.title}
+            </h3>
+          )}
+          
+          <p className="text-gray-700 text-xs line-clamp-3 mb-3 flex-1">
+            {post.content}
+          </p>
+          
+          <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+            <div className="flex items-center space-x-4">
+              <span className="flex items-center space-x-2 text-gray-600 hover:text-red-500 transition-colors cursor-pointer">
+                <Heart className="w-4 h-4" />
+                <span className="text-sm font-medium">{post.likeCount || 0}</span>
+              </span>
+              <span className="flex items-center space-x-2 text-gray-600 hover:text-blue-500 transition-colors cursor-pointer">
+                <MessageCircle className="w-4 h-4" />
+                <span className="text-sm font-medium">{post.commentCount || 0}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+
+
+  // Featured Carousel Component - 3D Card Effect with Transition Animation
+  const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
+    if (posts.length === 0) return null;
+
+    // Ensure we have at least 10 posts for the 3D effect
+    const displayPosts = posts.length >= 10 ? posts.slice(0, 10) : [...posts];
+    while (displayPosts.length < 10) {
+      displayPosts.push(...posts); // Cycle through posts to fill 10 slots
+    }
+    displayPosts.splice(10); // Keep only 10 posts
+
+    // Create animation trigger key
+    const animationKey = `carousel-${currentCarouselIndex}-${Date.now()}`;
+
+    return (
+      <div 
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-gray-50 via-white to-gray-50"
+        style={{ 
+          perspective: '1200px',
+          marginLeft: 'calc(-50vw + 50%)',
+          marginRight: 'calc(-50vw + 50%)',
+          width: '100vw',
+          paddingLeft: '2rem',
+          paddingRight: '2rem'
+        }}
+        onTouchStart={(e) => {
+          const touchStart = e.touches[0].clientX;
+          (e.target as any).touchStart = touchStart;
+        }}
+        onTouchEnd={(e) => {
+          const touchStart = (e.target as any).touchStart;
+          const touchEnd = e.changedTouches[0].clientX;
+          const diff = touchStart - touchEnd;
+          
+          if (Math.abs(diff) > 50) { // Minimum swipe distance
+            if (diff > 0) {
+              nextSlide(); // Swipe left = next
+            } else {
+              prevSlide(); // Swipe right = previous
+            }
+          }
+        }}
+      >
+        <div className="relative flex items-center justify-center w-full">
+          {displayPosts.map((post, index) => {
+            const position = (index - currentCarouselIndex + displayPosts.length) % displayPosts.length;
+            let cardClass = "";
+            let zIndex = 0;
+            let translateX = "";
+            let scale = "";
+            let rotateY = "";
+
+            if (position === 0) { // Center card
+              cardClass = "z-30";
+              zIndex = 30;
+              translateX = "translate-x-0";
+              scale = "scale-110";
+              rotateY = "rotateY(0deg)";
+            } else if (position === 1) { // Right card
+              cardClass = "z-10";
+              zIndex = 10;
+              translateX = "translate-x-0";
+              scale = "scale-105";
+              rotateY = "rotateY(-5deg)";
+            } else { // Left card
+              cardClass = "z-10";
+              zIndex = 10;
+              translateX = "-translate-x-0";
+              scale = "scale-105";
+              rotateY = "rotateY(5deg)";
+            }
+
+            const previousPosition = (index - previousCarouselIndex + displayPosts.length) % displayPosts.length;
+            
+            // Determine animation class
+            let animationClass = '';
+            if (position === 0 && previousPosition === 1) {
+              animationClass = 'animate-slideFromRight'; // Coming from right to center
+            } else if (position === 0 && previousPosition === 2) {
+              animationClass = 'animate-slideFromLeft'; // Coming from left to center
+            } else if (position === 1 && previousPosition === 0) {
+              animationClass = 'animate-slideToRight'; // Going from center to right
+            } else if (position === 1 && previousPosition === 2) {
+              animationClass = 'animate-slideLeftToRight'; // Going from left to right
+            } else if (position === 2 && previousPosition === 0) {
+              animationClass = 'animate-slideToLeft'; // Going from center to left
+            } else if (position === 2 && previousPosition === 1) {
+              animationClass = 'animate-slideRightToLeft'; // Going from right to left
+            }
+
+            return (
+              <div
+                key={`featured-3d-${post.id}-${index}-${currentCarouselIndex}-${animationTrigger}`}
+                className={`absolute transform ${cardClass} ${translateX} ${scale} ${animationClass}`}
+                style={{
+                  transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
+                             translateY(${position === 0 ? '0' : '0px'})
+                             scale(${position === 0 ? '1.1' : '0.85'}) 
+                             ${position === 0 ? 'rotateY(0deg)' : position === 1 ? 'rotateY(-35deg)' : 'rotateY(35deg)'}
+                             ${position === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
+                  zIndex: position === 0 ? 30 : 10,
+                  filter: position === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.6) blur(1px)',
+                  opacity: position === 0 ? 1 : 0.8,
+                  transition: animationClass ? 'none' : 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
+                }}
+              >
+                <div className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:shadow-3xl hover:scale-105 transition-all duration-300 hover:-translate-y-2 ${position === 0 ? 'carousel-card-center' : ''}`}>
+                  <div className="h-36 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 relative overflow-hidden">
+                    {/* Enhanced shimmer effect for center card */}
+                    {position === 0 && (
+                      <>
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-effect"></div>
+                        <div className="absolute top-0 left-0 w-4 h-4 bg-white/60 rounded-full animate-ping"></div>
+                        <div className="absolute bottom-2 right-2 w-2 h-2 bg-yellow-300/80 rounded-full animate-pulse"></div>
+                      </>
+                    )}
+                    {/* Enhanced effects for side cards */}
+                    {position !== 0 && (
+                      <>
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-pulse"></div>
+                        <div className="absolute top-1 right-1 w-1 h-1 bg-white/40 rounded-full animate-ping delay-300"></div>
+                      </>
+                    )}
+                    {post.imageUrl ? (
+                      <img 
+                        src={post.imageUrl} 
+                        alt={post.title || 'Featured Post'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <div className="text-center text-white">
+                          <div className="text-3xl font-bold mb-2">
+                            {((post as any).user?.displayName?.[0] || (post as any).user?.username?.[0] || 'U')}
+                          </div>
+                          <div className="text-sm opacity-90">Öne Çıkan</div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Overlay with post info */}
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                      <div className="flex items-center text-white/80 text-xs">
+                        <span className="flex items-center mr-3">
+                          <Heart className="w-3 h-3 mr-1" />
+                          {post.likeCount || 0}
+                        </span>
+                        <span className="flex items-center">
+                          <MessageCircle className="w-3 h-3 mr-1" />
+                          {post.commentCount || 0}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Card content */}
+                  <div className="p-4">
+                    <h3 className="font-semibold text-gray-900 text-sm line-clamp-2 mb-2">
+                      {post.title || 'Başlıksız Paylaşım'}
+                    </h3>
+                    <p className="text-gray-600 text-xs line-clamp-2">
+                      {post.content || 'İçerik bulunmuyor.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        
+        {/* Navigation dots */}
+        {displayPosts.length > 1 && (
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+            {displayPosts.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => goToSlide(index)}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  index === currentCarouselIndex 
+                    ? 'bg-blue-500 w-6' 
+                    : 'bg-gray-300 hover:bg-gray-400'
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  if (isLoadingPosts) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
       </div>
     );
   }
 
-  const featuredTopics = filteredTopics.slice(0, 10);
-  const regularTopics = filteredTopics.slice(10);
-
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900">
-      <div className="container mx-auto px-4 py-6 max-w-6xl">
-        {/* Header with EXAIMEN title and search */}
-        <div className="flex justify-between items-center mb-8">
-          {/* EXAIMEN Title - Left */}
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            EXAIMEN
-          </h1>
-          
-          {/* Search Bar - Right */}
-          <div className="relative w-64">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white dark:bg-gray-800 dark:border-gray-600 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Konu, kart veya kullanıcı ara..."
-            />
+    <div className="animate-fadeIn max-w-6xl mx-auto px-4 py-6 min-h-screen overflow-y-auto pb-12">
+      {/* Header with Logo and Search */}
+      <div className="flex justify-between items-center mb-6">
+        <div className="flex-shrink-0">
+          <span className="text-2xl exaimen-logo text-gradient">exaimen</span>
+        </div>
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Ara..."
+            className="w-40 pl-9 text-sm h-10"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-gray-400" />
           </div>
         </div>
+      </div>
 
-        {/* Horizontal Carousel for Featured Topics */}
-        {featuredTopics.length > 0 && (
-          <div className="mb-12">
-            <div className="relative w-full overflow-hidden">
-              <div 
-                className="flex transition-transform duration-500 ease-in-out"
-                style={{ transform: `translateX(-${currentIndex * 33.333}%)` }}
-              >
-                {featuredTopics.map((topic, index) => (
-                  <div 
-                    key={topic.id}
-                    className="w-1/3 flex-shrink-0 px-2"
-                  >
-                    <Card className="w-full h-64 overflow-hidden hover:shadow-lg transition-all cursor-pointer group">
-                      <div 
-                        className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 relative"
-                        onClick={() => handleStudyTopic(topic.topicId)}
-                      >
-                        {topic.coverImageUrl ? (
-                          <img 
-                            src={topic.coverImageUrl} 
-                            alt={topic.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600" />
-                        )}
-                        
-                        {/* Overlay with topic info */}
-                        <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-4 group-hover:bg-opacity-30 transition-all">
-                          <h3 className="text-white font-bold text-lg mb-1 line-clamp-2">
-                            {topic.title}
-                          </h3>
-                          <div className="flex items-center justify-between text-white text-sm">
-                            <span>{topic.cardCount} kart</span>
-                            <span>{topic.studyCount} çalışma</span>
-                          </div>
-                        </div>
-                        
-                        {/* Play button overlay */}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <div className="bg-white bg-opacity-90 rounded-full p-3">
-                            <Play className="h-8 w-8 text-blue-600" />
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
-                  </div>
-                ))}
-              </div>
-            </div>
 
-            {/* Carousel indicators */}
-            <div className="flex justify-center mt-4 space-x-2">
-              {featuredTopics.slice(0, Math.ceil(featuredTopics.length / 3)).map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    index === currentIndex 
-                      ? 'bg-blue-600 w-6' 
-                      : 'bg-gray-300 dark:bg-gray-600'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        )}
 
-        {/* Regular Topics Grid */}
-        {regularTopics.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-center mb-8 text-gray-900 dark:text-white">
-              Diğer Paylaşımlar
-            </h2>
-            
-            <div className="grid grid-cols-4 gap-4">
-              {regularTopics.map((topic) => (
-                <Card 
-                  key={topic.id} 
-                  className="aspect-square overflow-hidden hover:shadow-lg transition-all cursor-pointer group"
-                  onClick={() => handleStudyTopic(topic.topicId)}
-                >
-                  <div className="w-full h-full relative">
-                    {topic.coverImageUrl ? (
-                      <img 
-                        src={topic.coverImageUrl} 
-                        alt={topic.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-green-500 to-blue-600" />
-                    )}
-                    
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-3 group-hover:bg-opacity-30 transition-all">
-                      <h3 className="text-white font-semibold text-sm mb-1 line-clamp-2">
-                        {topic.title}
-                      </h3>
-                      <div className="flex items-center justify-between text-white text-xs">
-                        <span>{topic.cardCount} kart</span>
-                        <span>{topic.studyCount} çalışma</span>
-                      </div>
-                    </div>
-                    
-                    {/* Play button overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="bg-white bg-opacity-90 rounded-full p-2">
-                        <Play className="h-6 w-6 text-blue-600" />
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {filteredTopics.length === 0 && (
+      {/* Feed Content */}
+      <div className="space-y-6 mb-8">
+        {filteredPosts.length === 0 ? (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">📚</div>
-            <h3 className="text-xl font-semibold text-gray-600 dark:text-gray-300 mb-2">
-              {searchQuery ? "Arama sonucu bulunamadı" : "Henüz paylaşım yok"}
-            </h3>
-            <p className="text-gray-500 dark:text-gray-400">
-              {searchQuery ? 
-                "Arama teriminizi değiştirip tekrar deneyin" : 
-                "İlk paylaşımı yapan sen ol!"
-              }
-            </p>
+            <div className="text-gray-500 mb-4">
+              {searchQuery ? 'Arama kriterlerine uygun paylaşım bulunamadı.' : 'Henüz paylaşım bulunmuyor.'}
+            </div>
             {searchQuery && (
-              <button
+              <Button 
+                variant="outline" 
                 onClick={() => setSearchQuery("")}
-                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="mt-2"
               >
-                Aramayı Temizle
-              </button>
+                Tüm paylaşımları göster
+              </Button>
             )}
           </div>
+        ) : (
+          renderFeed()
         )}
       </div>
     </div>
