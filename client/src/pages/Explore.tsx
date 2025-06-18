@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
@@ -21,6 +22,7 @@ interface FeaturedPost extends Post {
 
 export default function Explore() {
   const { currentUser } = useAppContext();
+  const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
   const [animationTrigger, setAnimationTrigger] = useState(0);
@@ -430,8 +432,9 @@ export default function Explore() {
               alt={(post as any).user?.displayName || (post as any).user?.username}
               className="w-6 h-6 rounded-full border border-white shadow-sm cursor-pointer"
               onClick={() => {
-                // Navigate to user profile - placeholder for now
-                console.log('Navigate to user profile:', (post as any).user?.username);
+                if ((post as any).user?.username) {
+                  navigate(`/profile/${(post as any).user.id}`);
+                }
               }}
             />
           </div>
@@ -1055,8 +1058,10 @@ export default function Explore() {
                       alt={(selectedSharedTopic as any).user?.displayName || (selectedSharedTopic as any).user?.username}
                       className="w-12 h-12 rounded-full border-2 border-white shadow-lg cursor-pointer hover:scale-105 transition-transform"
                       onClick={() => {
-                        console.log('Navigate to user profile:', (selectedSharedTopic as any).user?.username);
-                        setIsDetailModalOpen(false);
+                        if ((selectedSharedTopic as any).user?.username) {
+                          setIsDetailModalOpen(false);
+                          navigate(`/profile/${(selectedSharedTopic as any).user.id}`);
+                        }
                       }}
                     />
                     <div className="text-white">
