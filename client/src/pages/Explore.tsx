@@ -186,11 +186,11 @@ export default function Explore() {
             </h3>
           )}
           
-          <p className="text-gray-700 text-xs line-clamp-4 mb-4 flex-1">
+          <p className="text-gray-700 text-xs line-clamp-3 mb-3 flex-1">
             {post.content}
           </p>
           
-          <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
+          <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
             <div className="flex items-center space-x-4">
               <span className="flex items-center space-x-2 text-gray-600 hover:text-red-500 transition-colors cursor-pointer">
                 <Heart className="w-4 h-4" />
