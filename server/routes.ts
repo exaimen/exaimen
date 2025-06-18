@@ -13,8 +13,11 @@ import {
   insertCommentSchema,
   insertFollowSchema,
   insertInteractionSchema,
+  insertSharedTopicSchema,
   comments,
   users,
+  sharedTopics,
+  topics,
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
@@ -2271,6 +2274,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Halka açık notları getirme hatası:", error);
       res.status(500).json({ message: "Notlar getirilirken bir hata oluştu" });
+    }
+  });
+
+  // Shared Topics: Create a shared topic
+  app.post("/api/shared-topics", async (req: Request, res: Response) => {
+    try {
+      const { topicId, title, description, cardCount, userId } = req.body;
+      
+      if (!topicId || !title || !description || !userId) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      // Verify topic exists and belongs to user
+      const topic = await storage.getTopic(topicId);
+      if (!topic || topic.userId !== userId) {
+        return res.status(404).json({ message: "Topic not found or access denied" });
+      }
+
+      // Create shared topic
+      const sharedTopic = await db.insert(sharedTopics).values({
+        userId,
+        topicId,
+        title,
+        description,
+        cardCount: cardCount || null
+      }).returning();
+
+      // Create a post for this shared topic
+      await db.insert(posts).values({
+        userId,
+        type: "topic_share",
+        title: "Konu Paylaşımı",
+        content: `"${title}" konusunu paylaşıyorum! 📚`,
+        contentReferenceId: topicId,
+        contentReferenceType: "topic"
+      });
+
+      res.json(sharedTopic[0]);
+    } catch (error) {
+      console.error("Share topic error:", error);
+      res.status(500).json({ message: "Failed to share topic" });
+    }
+  });
+
+  // Shared Topics: Get all shared topics
+  app.get("/api/shared-topics", async (req: Request, res: Response) => {
+    try {
+      const sharedTopicsWithUsers = await db
+        .select({
+          id: sharedTopics.id,
+          title: sharedTopics.title,
+          description: sharedTopics.description,
+          cardCount: sharedTopics.cardCount,
+          likeCount: sharedTopics.likeCount,
+          downloadCount: sharedTopics.downloadCount,
+          createdAt: sharedTopics.createdAt,
+          topicName: topics.name,
+          topicColor: topics.color,
+          user: {
+            id: users.id,
+            username: users.username,
+            displayName: users.displayName,
+            avatarUrl: users.avatarUrl
+          }
+        })
+        .from(sharedTopics)
+        .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
+        .innerJoin(users, eq(sharedTopics.userId, users.id))
+        .where(eq(sharedTopics.isActive, true))
+        .orderBy(sharedTopics.createdAt);
+
+      res.json(sharedTopicsWithUsers);
+    } catch (error) {
+      console.error("Get shared topics error:", error);
+      res.status(500).json({ message: "Failed to get shared topics" });
     }
   });
 
