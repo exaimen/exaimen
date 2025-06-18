@@ -102,32 +102,26 @@ export default function Explore() {
     setAnimationTrigger(prev => prev + 1);
   };
 
-  // Render feed with pattern: 3D-carousel → 4-grid → 3D-carousel → 4-grid → remaining posts
+  // Render feed with pattern: 3D-carousel → 8 grid posts → 3D-carousel → 8 grid posts → END
   const renderFeed = () => {
     const feed = [];
-    const postsPerGrid = 8; // 4 rows × 2 columns = 8 posts per grid
-    const maxSections = 2; // Only 2 sections total
+    const totalPosts = Math.min(16, filteredPosts.length); // Maximum 16 posts
     
-    for (let section = 0; section < maxSections && section * postsPerGrid < filteredPosts.length; section++) {
-      const sectionStart = section * postsPerGrid;
-      
-      // Add 3D carousel before each grid section
+    // First section: 3D carousel + 8 grid posts
+    if (totalPosts > 0) {
       feed.push(
-        <div key={`featured-carousel-${section}`} className="w-full mb-8">
+        <div key="featured-carousel-1" className="w-full mb-8">
           <FeaturedCarousel posts={featuredPosts} />
         </div>
       );
       
-      // Add 4 rows of grid posts (2 posts per row)
-      for (let row = 0; row < 4; row++) {
-        const rowStart = sectionStart + (row * 2);
-        const rowPosts = filteredPosts.slice(rowStart, rowStart + 2);
-        
+      for (let i = 0; i < 8 && i < totalPosts; i += 2) {
+        const rowPosts = filteredPosts.slice(i, i + 2);
         if (rowPosts.length > 0) {
           feed.push(
-            <div key={`grid-row-${rowStart}`} className="grid grid-cols-2 gap-4 mb-6">
+            <div key={`grid-row-1-${i}`} className="grid grid-cols-2 gap-4 mb-6">
               {rowPosts.map((post, index) => (
-                <div key={`post-${rowStart + index}`} className="w-full">
+                <div key={`post-1-${i + index}`} className="w-full">
                   <SimplePostCard post={post} />
                 </div>
               ))}
@@ -137,23 +131,27 @@ export default function Explore() {
       }
     }
     
-    // Add remaining posts in simple grid format without more carousels
-    const remainingStart = maxSections * postsPerGrid;
-    const remainingPosts = filteredPosts.slice(remainingStart);
-    
-    if (remainingPosts.length > 0) {
-      // Group remaining posts in rows of 2
-      for (let i = 0; i < remainingPosts.length; i += 2) {
-        const rowPosts = remainingPosts.slice(i, i + 2);
-        feed.push(
-          <div key={`remaining-row-${i}`} className="grid grid-cols-2 gap-4 mb-6">
-            {rowPosts.map((post, index) => (
-              <div key={`remaining-post-${remainingStart + i + index}`} className="w-full">
-                <SimplePostCard post={post} />
-              </div>
-            ))}
-          </div>
-        );
+    // Second section: 3D carousel + 8 grid posts
+    if (totalPosts > 8) {
+      feed.push(
+        <div key="featured-carousel-2" className="w-full mb-8">
+          <FeaturedCarousel posts={featuredPosts} />
+        </div>
+      );
+      
+      for (let i = 8; i < 16 && i < totalPosts; i += 2) {
+        const rowPosts = filteredPosts.slice(i, i + 2);
+        if (rowPosts.length > 0) {
+          feed.push(
+            <div key={`grid-row-2-${i}`} className="grid grid-cols-2 gap-4 mb-6">
+              {rowPosts.map((post, index) => (
+                <div key={`post-2-${i + index}`} className="w-full">
+                  <SimplePostCard post={post} />
+                </div>
+              ))}
+            </div>
+          );
+        }
       }
     }
     
