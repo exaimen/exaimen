@@ -2281,7 +2281,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Shared Topics: Create a shared topic
   app.post("/api/shared-topics", async (req: Request, res: Response) => {
     try {
-      const { topicId, title, description, cardCount, userId } = req.body;
+      const { topicId, title, description, cardCount, includeSubtopics, userId } = req.body;
       
       if (!topicId || !title || !description || !userId) {
         return res.status(400).json({ message: "Missing required fields" });
@@ -2299,7 +2299,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         topicId,
         title,
         description,
-        cardCount: cardCount || null
+        cardCount: cardCount || null,
+        includeSubtopics: includeSubtopics !== false
       }).returning();
 
       // Create a post for this shared topic

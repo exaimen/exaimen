@@ -93,12 +93,13 @@ export default function Explore() {
 
   // Share topic mutation
   const shareTopicMutation = useMutation({
-    mutationFn: async (data: { topicId: number; title: string; description: string; cardCount: string }) => {
+    mutationFn: async (data: { topicId: number; title: string; description: string; cardCount: string; includeSubtopics: boolean }) => {
       const response = await apiRequest("POST", "/api/shared-topics", {
         topicId: data.topicId,
         title: data.title,
         description: data.description,
         cardCount: data.cardCount === "all" ? null : parseInt(data.cardCount),
+        includeSubtopics: data.includeSubtopics,
         userId: currentUser?.id
       });
       if (!response.ok) {

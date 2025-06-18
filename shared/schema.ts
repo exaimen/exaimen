@@ -306,6 +306,7 @@ export const sharedTopics = pgTable("shared_topics", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   cardCount: integer("card_count"), // null means all cards
+  includeSubtopics: boolean("include_subtopics").default(true),
   likeCount: integer("like_count").default(0),
   downloadCount: integer("download_count").default(0),
   isActive: boolean("is_active").default(true),
