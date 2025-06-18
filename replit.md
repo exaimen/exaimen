@@ -187,3 +187,8 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+User language: Turkish/Azerbaijani
+Critical rule: "HİÇBİR ŞEKİLDE ALGORİTMA VE YA SİSTEMLERİ BOZMA!" - Never break any algorithms, design, or systems
+Privacy requirement: Each user must only see their own shared topics in their profile
+Layout preference: 2x2 grid system for both Explore and Profile sections
+Continuation note: User emphasized remembering everything for tomorrow's session
