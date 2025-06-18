@@ -13,6 +13,8 @@ import {
   insertCommentSchema,
   insertFollowSchema,
   insertInteractionSchema,
+  insertSharedTopicSchema,
+  insertSharedTopicInteractionSchema,
   comments,
   users,
   type InsertUser

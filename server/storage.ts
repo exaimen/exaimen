@@ -1,6 +1,7 @@
 import { 
   users, topics, flashcards, focusSessions, moodEntries,
   countries, userCountries, notes, posts, comments, follows, interactions,
+  sharedTopics, sharedTopicInteractions,
   type User, type InsertUser,
   type Topic, type InsertTopic,
   type Flashcard, type InsertFlashcard,
@@ -12,7 +13,9 @@ import {
   type Post, type InsertPost,
   type Comment, type InsertComment,
   type Follow, type InsertFollow,
-  type Interaction, type InsertInteraction
+  type Interaction, type InsertInteraction,
+  type SharedTopic, type InsertSharedTopic,
+  type SharedTopicInteraction, type InsertSharedTopicInteraction
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql, inArray } from "drizzle-orm";
@@ -109,6 +112,20 @@ export interface IStorage {
   getUserPrimaryCountry(userId: number): Promise<(UserCountry & { country: Country }) | undefined>;
   createUserCountry(userCountry: InsertUserCountry): Promise<UserCountry>;
   clearUserCountries(userId: number): Promise<boolean>;
+  
+  // Shared Topic operations
+  getSharedTopics(): Promise<(SharedTopic & { user: User, topic: Topic })[]>;
+  getSharedTopicsByUser(userId: number): Promise<(SharedTopic & { topic: Topic })[]>;
+  getSharedTopic(id: number): Promise<(SharedTopic & { user: User, topic: Topic }) | undefined>;
+  createSharedTopic(sharedTopic: InsertSharedTopic): Promise<SharedTopic>;
+  updateSharedTopic(id: number, data: Partial<SharedTopic>): Promise<SharedTopic | undefined>;
+  deleteSharedTopic(id: number): Promise<boolean>;
+  incrementSharedTopicStudyCount(id: number): Promise<boolean>;
+  
+  // Shared Topic Interaction operations
+  createSharedTopicInteraction(interaction: InsertSharedTopicInteraction): Promise<SharedTopicInteraction>;
+  getSharedTopicInteraction(userId: number, sharedTopicId: number, type: string): Promise<SharedTopicInteraction | undefined>;
+  deleteSharedTopicInteraction(userId: number, sharedTopicId: number, type: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1337,6 +1354,200 @@ export class DatabaseStorage implements IStorage {
       );
     
     return result.length > 0;
+  }
+
+  // Shared Topic operations
+  async getSharedTopics(): Promise<(SharedTopic & { user: User, topic: Topic })[]> {
+    const result = await db.select({
+      id: sharedTopics.id,
+      userId: sharedTopics.userId,
+      topicId: sharedTopics.topicId,
+      title: sharedTopics.title,
+      description: sharedTopics.description,
+      coverImageUrl: sharedTopics.coverImageUrl,
+      cardCount: sharedTopics.cardCount,
+      studyCount: sharedTopics.studyCount,
+      likeCount: sharedTopics.likeCount,
+      saveCount: sharedTopics.saveCount,
+      isActive: sharedTopics.isActive,
+      createdAt: sharedTopics.createdAt,
+      updatedAt: sharedTopics.updatedAt,
+      user: {
+        id: users.id,
+        username: users.username,
+        displayName: users.displayName,
+        avatarUrl: users.avatarUrl,
+        email: users.email,
+        password: users.password,
+        provider: users.provider,
+        providerId: users.providerId,
+        verified: users.verified,
+        verificationToken: users.verificationToken,
+        verificationTokenExpires: users.verificationTokenExpires,
+        createdAt: users.createdAt
+      },
+      topic: {
+        id: topics.id,
+        name: topics.name,
+        color: topics.color,
+        userId: topics.userId,
+        parentId: topics.parentId,
+        path: topics.path
+      }
+    })
+    .from(sharedTopics)
+    .innerJoin(users, eq(sharedTopics.userId, users.id))
+    .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
+    .where(eq(sharedTopics.isActive, true))
+    .orderBy(desc(sharedTopics.createdAt));
+
+    return result;
+  }
+
+  async getSharedTopicsByUser(userId: number): Promise<(SharedTopic & { topic: Topic })[]> {
+    const result = await db.select({
+      id: sharedTopics.id,
+      userId: sharedTopics.userId,
+      topicId: sharedTopics.topicId,
+      title: sharedTopics.title,
+      description: sharedTopics.description,
+      coverImageUrl: sharedTopics.coverImageUrl,
+      cardCount: sharedTopics.cardCount,
+      studyCount: sharedTopics.studyCount,
+      likeCount: sharedTopics.likeCount,
+      saveCount: sharedTopics.saveCount,
+      isActive: sharedTopics.isActive,
+      createdAt: sharedTopics.createdAt,
+      updatedAt: sharedTopics.updatedAt,
+      topic: {
+        id: topics.id,
+        name: topics.name,
+        color: topics.color,
+        userId: topics.userId,
+        parentId: topics.parentId,
+        path: topics.path
+      }
+    })
+    .from(sharedTopics)
+    .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
+    .where(and(eq(sharedTopics.userId, userId), eq(sharedTopics.isActive, true)))
+    .orderBy(desc(sharedTopics.createdAt));
+
+    return result;
+  }
+
+  async getSharedTopic(id: number): Promise<(SharedTopic & { user: User, topic: Topic }) | undefined> {
+    const result = await db.select({
+      id: sharedTopics.id,
+      userId: sharedTopics.userId,
+      topicId: sharedTopics.topicId,
+      title: sharedTopics.title,
+      description: sharedTopics.description,
+      coverImageUrl: sharedTopics.coverImageUrl,
+      cardCount: sharedTopics.cardCount,
+      studyCount: sharedTopics.studyCount,
+      likeCount: sharedTopics.likeCount,
+      saveCount: sharedTopics.saveCount,
+      isActive: sharedTopics.isActive,
+      createdAt: sharedTopics.createdAt,
+      updatedAt: sharedTopics.updatedAt,
+      user: {
+        id: users.id,
+        username: users.username,
+        displayName: users.displayName,
+        avatarUrl: users.avatarUrl,
+        email: users.email,
+        password: users.password,
+        provider: users.provider,
+        providerId: users.providerId,
+        verified: users.verified,
+        verificationToken: users.verificationToken,
+        verificationTokenExpires: users.verificationTokenExpires,
+        createdAt: users.createdAt
+      },
+      topic: {
+        id: topics.id,
+        name: topics.name,
+        color: topics.color,
+        userId: topics.userId,
+        parentId: topics.parentId,
+        path: topics.path
+      }
+    })
+    .from(sharedTopics)
+    .innerJoin(users, eq(sharedTopics.userId, users.id))
+    .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
+    .where(eq(sharedTopics.id, id))
+    .limit(1);
+
+    return result.length > 0 ? result[0] : undefined;
+  }
+
+  async createSharedTopic(sharedTopic: InsertSharedTopic): Promise<SharedTopic> {
+    const result = await db.insert(sharedTopics)
+      .values(sharedTopic)
+      .returning();
+    return result[0];
+  }
+
+  async updateSharedTopic(id: number, data: Partial<SharedTopic>): Promise<SharedTopic | undefined> {
+    const result = await db.update(sharedTopics)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(sharedTopics.id, id))
+      .returning();
+    return result.length > 0 ? result[0] : undefined;
+  }
+
+  async deleteSharedTopic(id: number): Promise<boolean> {
+    await db.update(sharedTopics)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(sharedTopics.id, id));
+    return true;
+  }
+
+  async incrementSharedTopicStudyCount(id: number): Promise<boolean> {
+    await db.update(sharedTopics)
+      .set({ 
+        studyCount: sql`${sharedTopics.studyCount} + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(sharedTopics.id, id));
+    return true;
+  }
+
+  // Shared Topic Interaction operations
+  async createSharedTopicInteraction(interaction: InsertSharedTopicInteraction): Promise<SharedTopicInteraction> {
+    const result = await db.insert(sharedTopicInteractions)
+      .values(interaction)
+      .returning();
+    return result[0];
+  }
+
+  async getSharedTopicInteraction(userId: number, sharedTopicId: number, type: string): Promise<SharedTopicInteraction | undefined> {
+    const result = await db.select()
+      .from(sharedTopicInteractions)
+      .where(
+        and(
+          eq(sharedTopicInteractions.userId, userId),
+          eq(sharedTopicInteractions.sharedTopicId, sharedTopicId),
+          eq(sharedTopicInteractions.type, type)
+        )
+      )
+      .limit(1);
+
+    return result.length > 0 ? result[0] : undefined;
+  }
+
+  async deleteSharedTopicInteraction(userId: number, sharedTopicId: number, type: string): Promise<boolean> {
+    await db.delete(sharedTopicInteractions)
+      .where(
+        and(
+          eq(sharedTopicInteractions.userId, userId),
+          eq(sharedTopicInteractions.sharedTopicId, sharedTopicId),
+          eq(sharedTopicInteractions.type, type)
+        )
+      );
+    return true;
   }
 }
 
