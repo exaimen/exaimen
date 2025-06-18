@@ -140,8 +140,9 @@ export default function Explore() {
       setShareCardCount("all");
       setIncludeSubtopics(true);
       setShareImageUrl("");
-      // Refresh posts to show the new shared topic
+      // Refresh posts and shared topics to show the new shared topic
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
     },
     onError: () => {
       toast({
