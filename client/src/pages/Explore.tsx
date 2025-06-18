@@ -551,6 +551,122 @@ export default function Explore() {
           renderFeed()
         )}
       </div>
+
+      {/* Share Topic Dialog */}
+      <Dialog open={isShareDialogOpen} onOpenChange={setIsShareDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Konu Paylaş</DialogTitle>
+            <DialogDescription>
+              Konunuzu Keşfet sayfasında paylaşın ve diğer kullanıcılarla öğrenme deneyiminizi genişletin
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Topic Selection */}
+            <div>
+              <Label htmlFor="topic">Paylaşılacak Konu (En az 10 kartlı konular)</Label>
+              <Select onValueChange={handleTopicSelect}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Konu seçin..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {shareableTopics.length === 0 ? (
+                    <SelectItem value="none" disabled>
+                      Paylaşılabilir konu bulunamadı (en az 10 kart gerekli)
+                    </SelectItem>
+                  ) : (
+                    shareableTopics.map((topic: any) => (
+                      <SelectItem key={topic.id} value={topic.id.toString()}>
+                        {topic.name} ({topic.totalCardCount} kart)
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Share Title */}
+            <div>
+              <Label htmlFor="shareTitle">Paylaşım Başlığı</Label>
+              <Input
+                id="shareTitle"
+                value={shareTitle}
+                onChange={(e) => setShareTitle(e.target.value)}
+                placeholder="Konunuz için özel bir başlık..."
+                className="mt-1"
+              />
+            </div>
+
+            {/* Share Description */}
+            <div>
+              <Label htmlFor="shareDescription">Açıklama</Label>
+              <Textarea
+                id="shareDescription"
+                value={shareDescription}
+                onChange={(e) => setShareDescription(e.target.value)}
+                placeholder="Bu konu hakkında açıklama yazın..."
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+
+            {/* Card Count Selection */}
+            <div>
+              <Label htmlFor="cardCount">Paylaşılacak Kart Sayısı</Label>
+              <Select value={shareCardCount} onValueChange={setShareCardCount}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tüm kartlar</SelectItem>
+                  <SelectItem value="10">İlk 10 kart</SelectItem>
+                  <SelectItem value="20">İlk 20 kart</SelectItem>
+                  <SelectItem value="30">İlk 30 kart</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Selected Topic Preview */}
+            {selectedTopicId && (
+              <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                <div 
+                  className="h-8 w-8 rounded-md flex items-center justify-center"
+                  style={{ 
+                    backgroundColor: shareableTopics.find((t: any) => t.id === selectedTopicId)?.color || '#6B7280'
+                  }}
+                >
+                  <i className="ri-folder-fill text-white"></i>
+                </div>
+                <div>
+                  <p className="font-medium text-sm">
+                    {shareableTopics.find((t: any) => t.id === selectedTopicId)?.name}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {shareableTopics.find((t: any) => t.id === selectedTopicId)?.totalCardCount} kart
+                  </p>
+                </div>
+              </div>
+            )}
+            
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setIsShareDialogOpen(false)}
+                disabled={shareTopicMutation.isPending}
+              >
+                İptal
+              </Button>
+              <Button
+                onClick={handleShareSubmit}
+                disabled={shareTopicMutation.isPending || !selectedTopicId || !shareTitle.trim() || !shareDescription.trim()}
+              >
+                {shareTopicMutation.isPending ? 'Paylaşılıyor...' : 'Paylaş'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

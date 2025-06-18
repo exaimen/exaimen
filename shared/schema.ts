@@ -298,6 +298,33 @@ export const followsRelations = relations(follows, ({ one }) => ({
   }),
 }));
 
+// Paylaşılan konular
+export const sharedTopics = pgTable("shared_topics", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  topicId: integer("topic_id").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  cardCount: integer("card_count"), // null means all cards
+  likeCount: integer("like_count").default(0),
+  downloadCount: integer("download_count").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Paylaşılan konular için ilişkiler
+export const sharedTopicsRelations = relations(sharedTopics, ({ one }) => ({
+  user: one(users, {
+    fields: [sharedTopics.userId],
+    references: [users.id],
+  }),
+  topic: one(topics, {
+    fields: [sharedTopics.topicId],
+    references: [topics.id],
+  }),
+}));
+
 // Kullanıcı etkileşimleri (beğeniler, favoriler, paylaşımlar)
 export const interactions = pgTable("interactions", {
   id: serial("id").primaryKey(),
@@ -396,6 +423,15 @@ export const insertCitySchema = createInsertSchema(city).pick({
   era: true,
 });
 
+// Paylaşılan konular insert schema
+export const insertSharedTopicSchema = createInsertSchema(sharedTopics).pick({
+  userId: true,
+  topicId: true,
+  title: true,
+  description: true,
+  cardCount: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -437,3 +473,6 @@ export type InsertComment = z.infer<typeof insertCommentSchema>;
 
 export type City = typeof city.$inferSelect;
 export type InsertCity = z.infer<typeof insertCitySchema>;
+
+export type SharedTopic = typeof sharedTopics.$inferSelect;
+export type InsertSharedTopic = z.infer<typeof insertSharedTopicSchema>;
