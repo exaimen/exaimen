@@ -1053,11 +1053,8 @@ export default function Explore() {
                 }}
               >
                 {/* Detay header - now part of background */}
-                <div className="p-6 pb-2">
+                <div className="p-6 pb-0">
                   <h2 className="text-white text-xl font-bold">Detay</h2>
-                  <p className="text-white/90 text-sm mt-2 leading-relaxed">
-                    {selectedSharedTopic.content}
-                  </p>
                 </div>
 
                 {/* User profile section - with follow button */}
@@ -1126,8 +1123,15 @@ export default function Explore() {
                 </div>
               </div>
               
-              {/* White content area - action buttons only */}
+              {/* White content area - description and action buttons */}
               <div className="p-6 bg-white">
+                {/* Description */}
+                <div className="mb-6">
+                  <p className="text-gray-700 leading-relaxed">
+                    {selectedSharedTopic.content}
+                  </p>
+                </div>
+                
                 {/* Action buttons */}
                 <div className="flex space-x-3">
                   <Button
