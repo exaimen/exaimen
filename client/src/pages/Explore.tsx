@@ -133,6 +133,8 @@ export default function Explore() {
       setShareTitle("");
       setShareDescription("");
       setShareCardCount("all");
+      setIncludeSubtopics(true);
+      setShareImageUrl("");
       // Refresh posts to show the new shared topic
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
     },
@@ -217,7 +219,7 @@ export default function Explore() {
       type: "shared_topic",
       title: sharedTopic.title,
       content: sharedTopic.description,
-      imageUrl: null,
+      imageUrl: sharedTopic.imageUrl,
       contentReferenceId: sharedTopic.id,
       contentReferenceType: "shared_topic",
       likeCount: sharedTopic.likeCount || 0,

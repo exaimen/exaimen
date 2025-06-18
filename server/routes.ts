@@ -2371,6 +2371,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           title: sharedTopics.title,
           description: sharedTopics.description,
           cardCount: sharedTopics.cardCount,
+          imageUrl: sharedTopics.imageUrl,
           likeCount: sharedTopics.likeCount,
           downloadCount: sharedTopics.downloadCount,
           createdAt: sharedTopics.createdAt,
