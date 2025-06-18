@@ -53,23 +53,21 @@ export default function Explore() {
   const carouselRef = useRef<HTMLDivElement>(null);
   const autoSlideInterval = useRef<NodeJS.Timeout | null>(null);
 
-  // Get all posts for the social media feed - cleared content as requested
+  // Get all posts for the social media feed - show shadow content
   const { 
     data: allPosts = [], 
     isLoading: isLoadingPosts 
   } = useQuery({
     queryKey: ["/api/posts"],
-    enabled: false, // Disable to clear content while maintaining design
   });
 
-  // Get all shared topics to integrate into feed - cleared content as requested
+  // Get all shared topics to integrate into feed - show shadow content  
   const { data: sharedTopics = [] } = useQuery({
     queryKey: ['/api/shared-topics'],
     queryFn: async () => {
       const response = await fetch('/api/shared-topics');
       return await response.json();
     },
-    enabled: false, // Disable to clear content while maintaining design
   });
 
   // Get user's topics for sharing (hierarchical structure)
@@ -759,12 +757,12 @@ export default function Explore() {
                             </div>
                             {mainTopic.subtopics?.length > 0 && (
                               <div
-                                onClick={(e) => {
+                                onMouseDown={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
                                   setShowAllSubtopics(!showAllSubtopics);
                                 }}
-                                className="p-1 hover:bg-gray-200 rounded ml-2 cursor-pointer"
+                                className="p-1 hover:bg-gray-200 rounded ml-2 cursor-pointer select-none"
                               >
                                 {showAllSubtopics ? 
                                   <ChevronUp className="h-3 w-3" /> : 
@@ -938,6 +936,7 @@ export default function Explore() {
               <Button
                 onClick={handleShareSubmit}
                 disabled={shareTopicMutation.isPending || !selectedTopicId || !shareTitle.trim() || !shareDescription.trim()}
+                className="min-w-[80px]"
               >
                 {shareTopicMutation.isPending ? 'Paylaşılıyor...' : 'Paylaş'}
               </Button>
