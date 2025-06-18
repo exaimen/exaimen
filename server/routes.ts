@@ -2276,5 +2276,284 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Paylaşılan Konular API'leri
+  app.get("/api/shared-topics", async (req: Request, res: Response) => {
+    try {
+      const sharedTopics = await storage.getSharedTopics();
+      res.json(sharedTopics);
+    } catch (error) {
+      console.error("Paylaşılan konuları getirme hatası:", error);
+      res.status(500).json({ message: "Paylaşılan konular alınırken bir hata oluştu" });
+    }
+  });
+
+  app.get("/api/shared-topics/user/:userId", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Geçersiz kullanıcı ID" });
+      }
+
+      const sharedTopics = await storage.getSharedTopicsByUser(userId);
+      res.json(sharedTopics);
+    } catch (error) {
+      console.error("Kullanıcının paylaşılan konularını getirme hatası:", error);
+      res.status(500).json({ message: "Kullanıcı paylaşımları alınırken bir hata oluştu" });
+    }
+  });
+
+  app.get("/api/shared-topics/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Geçersiz paylaşım ID" });
+      }
+
+      const sharedTopic = await storage.getSharedTopic(id);
+      if (!sharedTopic) {
+        return res.status(404).json({ message: "Paylaşılan konu bulunamadı" });
+      }
+
+      res.json(sharedTopic);
+    } catch (error) {
+      console.error("Paylaşılan konu getirme hatası:", error);
+      res.status(500).json({ message: "Paylaşılan konu alınırken bir hata oluştu" });
+    }
+  });
+
+  app.post("/api/shared-topics", async (req: Request, res: Response) => {
+    try {
+      // Get user ID from query params or session
+      let userId = req.body.userId;
+      
+      if (req.isAuthenticated()) {
+        userId = req.user.id;
+        req.body.userId = userId;
+      } else if (!userId) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+
+      const sharedTopicData = insertSharedTopicSchema.parse(req.body);
+      
+      // Konunun var olduğunu ve kullanıcıya ait olduğunu kontrol et
+      const topic = await storage.getTopic(sharedTopicData.topicId);
+      if (!topic) {
+        return res.status(404).json({ message: "Konu bulunamadı" });
+      }
+      
+      if (topic.userId !== userId) {
+        return res.status(403).json({ message: "Bu konuyu paylaşma yetkiniz yok" });
+      }
+
+      // Konuda en az 10 kart olduğunu kontrol et
+      const topicCards = await storage.getFlashcardsByTopic(sharedTopicData.topicId);
+      if (topicCards.length < 10) {
+        return res.status(400).json({ message: "Konu paylaşabilmek için en az 10 kartınız olmalı" });
+      }
+
+      const sharedTopic = await storage.createSharedTopic(sharedTopicData);
+      
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'shared_topic_created', 
+        payload: { sharedTopic } 
+      });
+      
+      res.status(201).json(sharedTopic);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Geçersiz paylaşım verileri", errors: error.errors });
+      }
+      console.error("Konu paylaşma hatası:", error);
+      res.status(500).json({ message: "Konu paylaşılırken bir hata oluştu" });
+    }
+  });
+
+  app.post("/api/shared-topics/:id/study", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Geçersiz paylaşım ID" });
+      }
+
+      let userId = req.body.userId;
+      if (req.isAuthenticated()) {
+        userId = req.user.id;
+      } else if (!userId) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+
+      // Paylaşılan konunun var olduğunu kontrol et
+      const sharedTopic = await storage.getSharedTopic(id);
+      if (!sharedTopic) {
+        return res.status(404).json({ message: "Paylaşılan konu bulunamadı" });
+      }
+
+      // Çalışma sayısını artır
+      await storage.incrementSharedTopicStudyCount(id);
+      
+      // Kullanıcının çalışma etkileşimini kaydet
+      await storage.createSharedTopicInteraction({
+        userId,
+        sharedTopicId: id,
+        type: 'study'
+      });
+
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'shared_topic_studied', 
+        payload: { sharedTopicId: id, userId } 
+      });
+      
+      res.json({ success: true, message: "Çalışma başarıyla kaydedildi" });
+    } catch (error) {
+      console.error("Paylaşılan konu çalışma hatası:", error);
+      res.status(500).json({ message: "Çalışma kaydedilirken bir hata oluştu" });
+    }
+  });
+
+  app.post("/api/shared-topics/:id/like", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Geçersiz paylaşım ID" });
+      }
+
+      let userId = req.body.userId;
+      if (req.isAuthenticated()) {
+        userId = req.user.id;
+      } else if (!userId) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+
+      // Paylaşılan konunun var olduğunu kontrol et
+      const sharedTopic = await storage.getSharedTopic(id);
+      if (!sharedTopic) {
+        return res.status(404).json({ message: "Paylaşılan konu bulunamadı" });
+      }
+
+      // Daha önce beğenilip beğenilmediğini kontrol et
+      const existingLike = await storage.getSharedTopicInteraction(userId, id, 'like');
+      if (existingLike) {
+        return res.status(400).json({ message: "Bu konuyu zaten beğendiniz" });
+      }
+
+      // Beğeni etkileşimini kaydet
+      await storage.createSharedTopicInteraction({
+        userId,
+        sharedTopicId: id,
+        type: 'like'
+      });
+
+      // Beğeni sayısını artır
+      await storage.updateSharedTopic(id, { 
+        likeCount: sharedTopic.likeCount + 1 
+      });
+
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'shared_topic_liked', 
+        payload: { sharedTopicId: id, userId } 
+      });
+      
+      res.json({ success: true, message: "Konu beğenildi" });
+    } catch (error) {
+      console.error("Paylaşılan konu beğenme hatası:", error);
+      res.status(500).json({ message: "Beğeni kaydedilirken bir hata oluştu" });
+    }
+  });
+
+  app.delete("/api/shared-topics/:id/like", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Geçersiz paylaşım ID" });
+      }
+
+      let userId = req.body.userId;
+      if (req.isAuthenticated()) {
+        userId = req.user.id;
+      } else if (!userId) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+
+      // Paylaşılan konunun var olduğunu kontrol et
+      const sharedTopic = await storage.getSharedTopic(id);
+      if (!sharedTopic) {
+        return res.status(404).json({ message: "Paylaşılan konu bulunamadı" });
+      }
+
+      // Beğeni etkileşimini sil
+      await storage.deleteSharedTopicInteraction(userId, id, 'like');
+
+      // Beğeni sayısını azalt
+      await storage.updateSharedTopic(id, { 
+        likeCount: Math.max(0, sharedTopic.likeCount - 1) 
+      });
+
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'shared_topic_unliked', 
+        payload: { sharedTopicId: id, userId } 
+      });
+      
+      res.json({ success: true, message: "Beğeni kaldırıldı" });
+    } catch (error) {
+      console.error("Paylaşılan konu beğeni kaldırma hatası:", error);
+      res.status(500).json({ message: "Beğeni kaldırılırken bir hata oluştu" });
+    }
+  });
+
+  app.post("/api/shared-topics/:id/save", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Geçersiz paylaşım ID" });
+      }
+
+      let userId = req.body.userId;
+      if (req.isAuthenticated()) {
+        userId = req.user.id;
+      } else if (!userId) {
+        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
+      }
+
+      // Paylaşılan konunun var olduğunu kontrol et
+      const sharedTopic = await storage.getSharedTopic(id);
+      if (!sharedTopic) {
+        return res.status(404).json({ message: "Paylaşılan konu bulunamadı" });
+      }
+
+      // Daha önce kaydedilip kaydedilmediğini kontrol et
+      const existingSave = await storage.getSharedTopicInteraction(userId, id, 'save');
+      if (existingSave) {
+        return res.status(400).json({ message: "Bu konuyu zaten kaydettiriniz" });
+      }
+
+      // Kaydetme etkileşimini kaydet
+      await storage.createSharedTopicInteraction({
+        userId,
+        sharedTopicId: id,
+        type: 'save'
+      });
+
+      // Kaydetme sayısını artır
+      await storage.updateSharedTopic(id, { 
+        saveCount: sharedTopic.saveCount + 1 
+      });
+
+      // WebSocket ile bildirim gönder
+      (wss as any).broadcast({ 
+        type: 'shared_topic_saved', 
+        payload: { sharedTopicId: id, userId } 
+      });
+      
+      res.json({ success: true, message: "Konu kaydedildi" });
+    } catch (error) {
+      console.error("Paylaşılan konu kaydetme hatası:", error);
+      res.status(500).json({ message: "Konu kaydedilirken bir hata oluştu" });
+    }
+  });
+
   return httpServer;
 }
