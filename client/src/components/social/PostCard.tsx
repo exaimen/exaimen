@@ -8,11 +8,12 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
 import { Link } from "wouter";
-import { Heart, MessageCircle, Send, Share2, BookOpen } from "lucide-react";
+import { Heart, MessageCircle, Send, Share2, BookOpen, Eye } from "lucide-react";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { type Comment, type Post, type User } from "@shared/schema";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 interface PostCardProps {
   post: Post & { user: User };
@@ -243,14 +244,48 @@ export default function PostCard({ post }: PostCardProps) {
             Yorum Yap
           </Button>
           
-          {/* Paylaşılan konu için Çalış butonu */}
+          {/* Paylaşılan konu için detay ve çalış butonları */}
           {(post.type === "topic_share" || post.type === "shared_topic") && post.contentReferenceId && (
-            <Link href={`/flashcards?topicId=${post.contentReferenceId}`}>
-              <Button variant="ghost" size="sm" className="flex-1 text-green-600 hover:text-green-700">
-                <BookOpen className="mr-2 h-4 w-4" />
-                Çalış
-              </Button>
-            </Link>
+            <>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="flex-1 text-blue-600 hover:text-blue-700">
+                    <Eye className="mr-2 h-4 w-4" />
+                    Detay
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle>{post.title}</DialogTitle>
+                  </DialogHeader>
+                  <div className="py-4">
+                    <p className="text-gray-700 mb-4">{post.content}</p>
+                    {post.imageUrl && (
+                      <img 
+                        src={post.imageUrl} 
+                        alt="Konu görseli" 
+                        className="w-full max-h-48 object-cover rounded-lg mb-4"
+                      />
+                    )}
+                    <div className="flex justify-center">
+                      <Link href={`/flashcards?topicId=${post.contentReferenceId}`}>
+                        <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
+                          <BookOpen className="mr-2 h-4 w-4" />
+                          Bu Konuyu Çalış
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+              
+              <Link href={`/flashcards?topicId=${post.contentReferenceId}`}>
+                <Button variant="ghost" size="sm" className="flex-1 text-green-600 hover:text-green-700">
+                  <BookOpen className="mr-2 h-4 w-4" />
+                  Çalış
+                </Button>
+              </Link>
+            </>
           )}
           
           <Button variant="ghost" size="sm" className="flex-1">

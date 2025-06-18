@@ -33,7 +33,7 @@ export default function Explore() {
   const [shareImageUrl, setShareImageUrl] = useState("");
   const [showMyShares, setShowMyShares] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Set<number>>(new Set());
-  const [showAllSubtopics, setShowAllSubtopics] = useState(false);
+  const [expandedMainTopics, setExpandedMainTopics] = useState<Set<number>>(new Set());
 
   // Toggle topic expansion
   const toggleTopicExpansion = (topicId: number) => {
@@ -371,48 +371,31 @@ export default function Explore() {
     return feed;
   };
 
-  // Simple Post Card for Grid Layout
+  // Simple Post Card for Grid Layout - Shadow/placeholder version
   const SimplePostCard = ({ post }: { post: Post }) => {
-    // Get user info from the post data if available
-    const userDisplayName = (post as any).user?.displayName || 'Kullanıcı';
-    const userInitial = userDisplayName[0]?.toUpperCase() || 'U';
-    
     return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow min-h-[160px] flex flex-col">
-        <div className="p-4 flex-1 flex flex-col">
-          <div className="flex items-center space-x-2 mb-3">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-              <span className="text-white text-sm font-semibold">
-                {userInitial}
-              </span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <h4 className="text-sm font-medium text-gray-900 truncate">
-                {userDisplayName}
-              </h4>
-            </div>
+      <div className="bg-gray-100 rounded-lg border border-gray-300 overflow-hidden min-h-[160px] flex flex-col opacity-50">
+        {/* Placeholder cover image */}
+        <div className="h-24 bg-gradient-to-r from-gray-300 to-gray-400 flex items-center justify-center">
+          <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center opacity-60">
+            <BookOpen className="w-6 h-6 text-gray-500" />
+          </div>
+        </div>
+        
+        <div className="p-3 flex-1 flex flex-col">
+          <div className="flex items-center space-x-2 mb-2">
+            <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
+            <div className="h-3 bg-gray-300 rounded flex-1"></div>
           </div>
           
-          {post.title && (
-            <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 text-sm">
-              {post.title}
-            </h3>
-          )}
+          <div className="h-4 bg-gray-300 rounded mb-2"></div>
+          <div className="h-3 bg-gray-300 rounded mb-1"></div>
+          <div className="h-3 bg-gray-300 rounded w-3/4"></div>
           
-          <p className="text-gray-700 text-xs line-clamp-3 mb-3 flex-1">
-            {post.content}
-          </p>
-          
-          <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
-            <div className="flex items-center space-x-4">
-              <span className="flex items-center space-x-2 text-gray-600 hover:text-red-500 transition-colors cursor-pointer">
-                <Heart className="w-4 h-4" />
-                <span className="text-sm font-medium">{post.likeCount || 0}</span>
-              </span>
-              <span className="flex items-center space-x-2 text-gray-600 hover:text-blue-500 transition-colors cursor-pointer">
-                <MessageCircle className="w-4 h-4" />
-                <span className="text-sm font-medium">{post.commentCount || 0}</span>
-              </span>
+          <div className="flex items-center justify-between mt-auto pt-2">
+            <div className="flex items-center space-x-3">
+              <div className="h-3 w-8 bg-gray-300 rounded"></div>
+              <div className="h-3 w-8 bg-gray-300 rounded"></div>
             </div>
           </div>
         </div>
@@ -720,7 +703,7 @@ export default function Explore() {
                     // Find selected topic and set default title
                     const allTopics = shareableTopics.flatMap((mainTopic: any) => [
                       mainTopic,
-                      ...(showAllSubtopics ? (mainTopic.subtopics || []) : [])
+                      ...(expandedMainTopics.has(mainTopic.id) ? (mainTopic.subtopics || []) : [])
                     ]);
                     const topic = allTopics.find((t: any) => t.id === topicId);
                     if (topic) {
@@ -760,11 +743,19 @@ export default function Explore() {
                                 onMouseDown={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  setShowAllSubtopics(!showAllSubtopics);
+                                  setExpandedMainTopics(prev => {
+                                    const newSet = new Set(prev);
+                                    if (newSet.has(mainTopic.id)) {
+                                      newSet.delete(mainTopic.id);
+                                    } else {
+                                      newSet.add(mainTopic.id);
+                                    }
+                                    return newSet;
+                                  });
                                 }}
                                 className="p-1 hover:bg-gray-200 rounded ml-2 cursor-pointer select-none"
                               >
-                                {showAllSubtopics ? 
+                                {expandedMainTopics.has(mainTopic.id) ? 
                                   <ChevronUp className="h-3 w-3" /> : 
                                   <ChevronDown className="h-3 w-3" />
                                 }
@@ -772,8 +763,8 @@ export default function Explore() {
                             )}
                           </div>
                         </SelectItem>,
-                        // Subtopics (only show if showAllSubtopics is true)
-                        ...(showAllSubtopics ? (mainTopic.subtopics || []).map((subTopic: any) => (
+                        // Subtopics (only show if this specific main topic is expanded)
+                        ...(expandedMainTopics.has(mainTopic.id) ? (mainTopic.subtopics || []).map((subTopic: any) => (
                           <SelectItem 
                             key={subTopic.id} 
                             value={subTopic.id.toString()}
