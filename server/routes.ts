@@ -2324,6 +2324,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Shared Topics: Get all shared topics
   app.get("/api/shared-topics", async (req: Request, res: Response) => {
     try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : null;
+      
+      let whereConditions = eq(sharedTopics.isActive, true);
+      
+      // Eğer userId parametresi varsa, sadece o kullanıcının paylaştığı konuları getir
+      if (userId) {
+        whereConditions = and(eq(sharedTopics.isActive, true), eq(sharedTopics.userId, userId));
+      }
+      
       const sharedTopicsWithUsers = await db
         .select({
           id: sharedTopics.id,
@@ -2346,7 +2355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(sharedTopics)
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
         .innerJoin(users, eq(sharedTopics.userId, users.id))
-        .where(eq(sharedTopics.isActive, true))
+        .where(whereConditions)
         .orderBy(desc(sharedTopics.createdAt));
 
       res.json(sharedTopicsWithUsers);
