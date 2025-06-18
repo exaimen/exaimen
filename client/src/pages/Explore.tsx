@@ -435,11 +435,6 @@ export default function Explore() {
               }}
             />
           </div>
-          
-          {/* Topic name overlay */}
-          <div className="text-white font-bold text-center text-lg drop-shadow-lg">
-            {post.title}
-          </div>
         </div>
         
         <div className="p-3 flex-1 flex flex-col">
