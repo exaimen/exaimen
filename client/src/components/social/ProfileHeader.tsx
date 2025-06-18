@@ -95,6 +95,17 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     queryKey: [`/api/is-following/${userId}`],
     enabled: !!userId && !!currentUser && !isCurrentUser,
   });
+
+  // Fetch shared topics count
+  const { data: sharedTopics = [] } = useQuery({
+    queryKey: [`/api/shared-topics`, userId],
+    queryFn: async () => {
+      const response = await fetch(`/api/shared-topics?userId=${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch shared topics');
+      return response.json();
+    },
+    enabled: !!userId
+  });
   
   // Follow user mutation
   const followMutation = useMutation({
@@ -304,6 +315,10 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
             <div className="text-center sm:text-left">
               <span className="font-semibold text-sm sm:text-base">0</span>{" "}
               <span className="text-gray-500 text-xs sm:text-sm">{t('profile.posts')}</span>
+            </div>
+            <div className="text-center sm:text-left">
+              <span className="font-semibold text-sm sm:text-base">{sharedTopics.length}</span>{" "}
+              <span className="text-gray-500 text-xs sm:text-sm">Paylaşılan Konu</span>
             </div>
           </div>
           
