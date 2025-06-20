@@ -1506,6 +1506,8 @@ export default function MyFlashcards() {
             if (totalHardMedium >= 1 && easyCount < requiredEasy) {
               console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${totalHardMedium} zor/orta var, ${easyCount} kolay (${requiredEasy} gerekli) - YETERSİZ!`);
               incompleteCards.push(card);
+            } else {
+              console.log(`✅ Kart ${card.id} tamamlandı: ${totalHardMedium} zor/orta + ${easyCount} kolay`);
             }
           }
           
