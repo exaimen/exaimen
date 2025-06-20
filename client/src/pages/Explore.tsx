@@ -602,21 +602,14 @@ export default function Explore() {
                     )}
                   </div>
                   
-                  {/* Content section with exaimen gradient background */}
-                  <div 
-                    className="p-4"
-                    style={{
-                      background: post.id && !post.id.toString().startsWith('shadow') 
-                        ? 'linear-gradient(135deg, #4338ca, #9333ea)' 
-                        : 'transparent'
-                    }}
-                  >
+                  {/* Content section */}
+                  <div className="p-4">
                     {post.id && !post.id.toString().startsWith('shadow') ? (
                       <>
-                        <h3 className="text-sm font-semibold text-white mb-1 line-clamp-1">
+                        <h3 className="text-sm font-semibold text-gray-900 mb-1 line-clamp-1">
                           {(post as any).topicName || post.title}
                         </h3>
-                        <p className="text-xs text-white/90 line-clamp-2">
+                        <p className="text-xs text-gray-600 line-clamp-2">
                           {post.content || (post as any).description}
                         </p>
                       </>
