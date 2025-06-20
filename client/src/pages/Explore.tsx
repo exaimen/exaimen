@@ -528,20 +528,24 @@ export default function Explore() {
             }
 
             const previousPosition = (index - previousCarouselIndex + carouselPosts.length) % carouselPosts.length;
+            let normalizedPreviousPosition = previousPosition;
+            if (previousPosition === carouselPosts.length - 1) {
+              normalizedPreviousPosition = 2; // Last card becomes left position
+            }
             
             // Determine animation class
             let animationClass = '';
-            if (position === 0 && previousPosition === 1) {
+            if (normalizedPosition === 0 && normalizedPreviousPosition === 1) {
               animationClass = 'animate-slideFromRight'; // Coming from right to center
-            } else if (position === 0 && previousPosition === 2) {
+            } else if (normalizedPosition === 0 && normalizedPreviousPosition === 2) {
               animationClass = 'animate-slideFromLeft'; // Coming from left to center
-            } else if (position === 1 && previousPosition === 0) {
+            } else if (normalizedPosition === 1 && normalizedPreviousPosition === 0) {
               animationClass = 'animate-slideToRight'; // Going from center to right
-            } else if (position === 1 && previousPosition === 2) {
+            } else if (normalizedPosition === 1 && normalizedPreviousPosition === 2) {
               animationClass = 'animate-slideLeftToRight'; // Going from left to right
-            } else if (position === 2 && previousPosition === 0) {
+            } else if (normalizedPosition === 2 && normalizedPreviousPosition === 0) {
               animationClass = 'animate-slideToLeft'; // Going from center to left
-            } else if (position === 2 && previousPosition === 1) {
+            } else if (normalizedPosition === 2 && normalizedPreviousPosition === 1) {
               animationClass = 'animate-slideRightToLeft'; // Going from right to left
             }
 
@@ -550,19 +554,19 @@ export default function Explore() {
                 key={`featured-3d-${post.id}-${index}-${currentCarouselIndex}-${animationTrigger}`}
                 className={`absolute transform ${cardClass} ${translateX} ${scale} ${animationClass}`}
                 style={{
-                  transform: `translateX(${position === 0 ? '0' : position === 1 ? '120px' : '-120px'}) 
-                             translateY(${position === 0 ? '0' : '0px'})
-                             scale(${position === 0 ? '1.1' : '0.85'}) 
-                             ${position === 0 ? 'rotateY(0deg)' : position === 1 ? 'rotateY(-35deg)' : 'rotateY(35deg)'}
-                             ${position === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
-                  zIndex: position === 0 ? 30 : 10,
-                  filter: position === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.8) blur(1px)',
-                  opacity: position === 0 ? 1 : 0.9,
+                  transform: `translateX(${normalizedPosition === 0 ? '0' : normalizedPosition === 1 ? '120px' : '-120px'}) 
+                             translateY(${normalizedPosition === 0 ? '0' : '0px'})
+                             scale(${normalizedPosition === 0 ? '1.1' : '0.85'}) 
+                             ${normalizedPosition === 0 ? 'rotateY(0deg)' : normalizedPosition === 1 ? 'rotateY(-35deg)' : 'rotateY(35deg)'}
+                             ${normalizedPosition === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
+                  zIndex: normalizedPosition === 0 ? 30 : 10,
+                  filter: normalizedPosition === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.8) blur(1px)',
+                  opacity: normalizedPosition === 0 ? 1 : 0.9,
                   transition: animationClass ? 'none' : 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
                 }}
               >
                 <div 
-                  className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer ${position === 0 ? 'carousel-card-center' : ''}`}
+                  className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer ${normalizedPosition === 0 ? 'carousel-card-center' : ''}`}
                   onClick={() => {
                     if (post.id && !post.id.toString().startsWith('shadow')) {
                       setSelectedSharedTopic(post);
