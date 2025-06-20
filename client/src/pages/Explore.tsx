@@ -253,17 +253,25 @@ export default function Explore() {
     return [...nonTopicSharePosts, ...sharedTopicPosts];
   }, [allPosts, sharedTopicPosts]);
 
-  // Featured posts for carousel (first 5 from combined posts)
+  // Featured posts for carousel (prioritize shared topics)
   const featuredPosts = useMemo(() => {
-    return combinedPosts.slice(0, 5).map(post => ({
+    // Get only shared topic posts for carousel
+    const sharedTopicOnly = sharedTopicPosts.slice(0, 5);
+    // If we have less than 5 shared topics, fill with other posts
+    const remainingSlots = 5 - sharedTopicOnly.length;
+    const otherPosts = combinedPosts.filter(post => post.type !== "shared_topic").slice(0, remainingSlots);
+    
+    return [...sharedTopicOnly, ...otherPosts].map(post => ({
       ...post,
       featured: true
     }));
-  }, [combinedPosts]);
+  }, [sharedTopicPosts, combinedPosts]);
 
   // Regular posts for grid (remaining posts + duplicated for scrolling)
   const regularPosts = useMemo(() => {
-    const originalPosts = combinedPosts.slice(5);
+    // Remove featured posts from grid to avoid duplication
+    const featuredIds = featuredPosts.map(p => p.id);
+    const originalPosts = combinedPosts.filter(post => !featuredIds.includes(post.id));
     // Duplicate posts multiple times to create scrollable content
     const duplicatedPosts = [];
     for (let i = 0; i < 20; i++) {
