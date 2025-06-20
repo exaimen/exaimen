@@ -2314,6 +2314,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         contentReferenceType: "topic"
       });
 
+      // WebSocket broadcast for real-time updates
+      (wss as any).broadcast({ 
+        type: 'shared_topic_created', 
+        payload: { 
+          sharedTopic: sharedTopic[0],
+          forceRefresh: true 
+        } 
+      });
+
       res.json(sharedTopic[0]);
     } catch (error) {
       console.error("Share topic error:", error);
@@ -2428,6 +2437,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .set({ isActive: false })
         .where(eq(sharedTopics.id, sharedTopicId));
 
+      // WebSocket broadcast for real-time updates
+      (wss as any).broadcast({ 
+        type: 'shared_topic_deleted', 
+        payload: { 
+          sharedTopicId,
+          forceRefresh: true 
+        } 
+      });
+
       res.json({ message: "Shared topic deleted successfully" });
     } catch (error) {
       console.error("Delete shared topic error:", error);
@@ -2457,14 +2475,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Update the shared topic
-      await db
+      const updatedTopic = await db
         .update(sharedTopics)
         .set({ 
           title: title || existingTopic[0].title,
           description: description || existingTopic[0].description,
           imageUrl: imageUrl || existingTopic[0].imageUrl
         })
-        .where(eq(sharedTopics.id, sharedTopicId));
+        .where(eq(sharedTopics.id, sharedTopicId))
+        .returning();
+
+      // WebSocket broadcast for real-time updates
+      (wss as any).broadcast({ 
+        type: 'shared_topic_updated', 
+        payload: { 
+          sharedTopic: updatedTopic[0],
+          forceRefresh: true 
+        } 
+      });
 
       res.json({ message: "Shared topic updated successfully" });
     } catch (error) {
