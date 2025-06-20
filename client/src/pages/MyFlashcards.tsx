@@ -709,16 +709,22 @@ export default function MyFlashcards() {
     return parent?.name || "Konu";
   };
   
-  // Backend filtreleme tam olarak çalışmıyor, client-side ek filtreleme yapalım
+  // FIXED: Strict topic filtering - cards only show in their exact topic
   const filteredFlashcards = flashcards.filter(card => {
     // Ana sayfa (Ana Konular) ise, HİÇ KART GÖSTERMEYELİM - sadece konular görünsün
     if (parentTopicStack.length === 0) {
       return false;
     }
     
-    // Seçili konu varsa (örneğin Tesla'dayız), SADECE o konuya ait kartları göster
-    // Farklı konulara ait kartları GÖSTERMEYELİM (örneğin İblis kartlarını Tesla içinde göstermeyelim)
-    return card.topicId === currentParentId;
+    // STRICT FILTERING: Only show cards that belong EXACTLY to current topic
+    // No cross-topic contamination allowed
+    const belongsToCurrentTopic = card.topicId === currentParentId;
+    
+    if (!belongsToCurrentTopic) {
+      console.log(`🚫 FILTERED OUT: Card ${card.id} (topic ${card.topicId}) does not belong to current topic ${currentParentId}`);
+    }
+    
+    return belongsToCurrentTopic;
   });
   
   // Create new topic
@@ -1357,18 +1363,9 @@ export default function MyFlashcards() {
     // Anlik güncellemeyi çağır
     updateActiveCountsImmediately(cardId, difficulty);
     
-    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
-    if (sessionMode && sessionStartTime && difficulty === "hard") {
-      const delayMinutes = 0.5; // 30 saniye
-      // Hard card detected - 30 second repeat timer
-      handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (sessionMode && sessionStartTime && difficulty === "medium") {
-      const delayMinutes = 1; // 1 dakika
-      // Medium card detected - 1 minute repeat timer
-      handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (sessionMode && difficulty === "easy") {
-      // Easy card - removing from timer system
-    }
+    // DISABLE TIMER SYSTEM - causes session end conflicts with spaced repetition
+    // Timer system disabled - only spaced repetition rules control session end
+    console.log(`⏰ Timer system disabled for session mode - using only spaced repetition rules`);
     
     // Look in all possible arrays to find the card
     const currentCards = isReviewMode ? reviewCards : (isRandomStudyActive ? randomFlashcards : allFlashcards);
@@ -1496,30 +1493,7 @@ export default function MyFlashcards() {
         // SON KARTA GELİNDİ - Spaced repetition kurallarını kontrol et
         console.log(`🏁 SON KARTA GELİNDİ - Spaced repetition kontrolü başlıyor`);
         
-        // Her kartın spaced repetition durumunu kontrol et - SADECE GERÇEK SPACED REPETITION KURALLARI
-        const checkAllCardsCompleted = () => {
-          console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
-          
-          // Manuel kontrol - gerçek spaced repetition kurallarına göre
-          for (const card of reviewCards) {
-            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
-            const hardMediumCount = cardState.hardCount + cardState.mediumCount;
-            const easyCount = cardState.easyCount;
-            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
-            
-            console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount || 0}, e=${card.easyCount || 0} | Yeni: h=${cardState.hardCount}, e=${cardState.easyCount}`);
-            console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
-            
-            // KURAL: Zor/orta yapılan kartlar yeterli kolay puan alana kadar devam etmeli
-            if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
-              console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
-              return false; // Bu kart yeterince kolay yapılmamış
-            }
-          }
-          
-          console.log('✅ OTURUM BİTEBİLİR: Tüm kartlar yeterince kolay yapıldı');
-          return true; // Tüm kartlar tamam
-        };
+        // REMOVE OLD LOCAL STATE CHECK - will be replaced by database check
         
         // FIXED SPACED REPETITION CHECK - use actual database data, not local state
         const checkSpacedRepetitionCompleted = async () => {

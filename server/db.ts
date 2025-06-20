@@ -13,11 +13,11 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Create connection pool with proper error handling
+// Create connection pool with reduced limits to prevent connection exhaustion
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
-  max: 5, // Limit connections to avoid overwhelming the server
-  idleTimeoutMillis: 30000, // Close idle connections after 30 seconds
+  max: 2, // Reduced from 5 to prevent overwhelming Neon
+  idleTimeoutMillis: 10000, // Reduced from 30s to 10s for faster cleanup
   connectionTimeoutMillis: 5000, // Connection timeout after 5 seconds
 });
 
