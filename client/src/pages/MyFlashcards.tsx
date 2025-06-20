@@ -1488,11 +1488,8 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
       
-      // If this is the last card and no hard cards remain AND no pending timer cards, end session
-      const pendingTimerCards = Object.keys(timedRepeatCards).length;
-      const totalPendingCards = pendingCards.length;
-      
-      console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
+      // Session end logic - ONLY based on spaced repetition rules, no timer interference
+      console.log(`🔍 Session end check: only spaced repetition rules matter`);
       
       // SPACED REPETITION KONTROLÜ - Oturum bitmeden önce yeterince kolay yapılmayan kartları kontrol et
       if (remainingCards <= 0) {
@@ -1524,68 +1521,105 @@ export default function MyFlashcards() {
           return true; // Tüm kartlar tamam
         };
         
-        // SPACED REPETITION KONTROLÜ
-        if (!checkAllCardsCompleted()) {
-          // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
-          const incompleteCards = reviewCards.filter(card => {
-            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
-            const hardMediumCount = cardState.hardCount + cardState.mediumCount;
-            const easyCount = cardState.easyCount;
-            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
-            return hardMediumCount >= 1 && easyCount < requiredEasyCount;
-          });
+        // FIXED SPACED REPETITION CHECK - use actual database data, not local state
+        const checkSpacedRepetitionCompleted = async () => {
+          // Get fresh card data from database
+          const freshCards = await Promise.all(
+            reviewCards.map(async (card) => {
+              try {
+                const response = await fetch(`/api/flashcards/${card.id}`);
+                if (response.ok) {
+                  return await response.json();
+                }
+                return card; // fallback to original
+              } catch {
+                return card; // fallback to original
+              }
+            })
+          );
           
-          console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
-          incompleteCards.forEach(card => {
-            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
-            console.log(`📝 Eksik kart ${card.id}: ${cardState.hardCount || 0} zor, ${cardState.mediumCount || 0} orta, ${cardState.easyCount || 0} kolay`);
-          });
+          const incompleteCards = [];
           
-          // Eksik kartları yeniden listeye ekle
-          setReviewCards(incompleteCards);
-          setCurrentCardIndex(0);
-          setShowAnswer(false);
-          return; // Oturum devam ediyor, burada çık
-        }
-        
-        // Tüm kartlar spaced repetition kurallarına göre tamamlandı - oturumu bitir
-        console.log(`✅ Session completed - no more cards to review`);
-        setIsReviewMode(false);
-        setSessionMode(false);
-        setSessionStartTime(null);
-        setTimedRepeatCards({});
-        setPendingCards([]);
-        
-        // Session completed - immediate UI update
-        console.log("🔄 Session completed - immediate topic count update");
-        
-        // Find the topic ID for cards completed in this session
-        const topicsAffected = new Set<number>();
-        reviewCards.forEach(card => {
-          if (card && card.topicId && typeof card.topicId === 'number') {
-            topicsAffected.add(card.topicId);
+          for (const card of freshCards) {
+            const hardCount = card.hardCount || 0;
+            const mediumCount = card.mediumCount || 0; 
+            const easyCount = card.easyCount || 0;
+            const totalHardMedium = hardCount + mediumCount;
+            const requiredEasy = totalHardMedium >= 3 ? 2 : 1;
+            
+            console.log(`🔍 Kart ${card.id} - ${hardCount} zor, ${mediumCount} orta, ${easyCount} kolay`);
+            
+            if (totalHardMedium >= 1 && easyCount < requiredEasy) {
+              console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${totalHardMedium} zor/orta var, ${easyCount} kolay (${requiredEasy} gerekli) - YETERSİZ!`);
+              incompleteCards.push(card);
+            }
           }
+          
+          if (incompleteCards.length > 0) {
+            console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
+            incompleteCards.forEach(card => {
+              console.log(`📝 Eksik kart ${card.id}: ${card.hardCount || 0} zor, ${card.mediumCount || 0} orta, ${card.easyCount || 0} kolay`);
+            });
+            
+            // Restart session with incomplete cards
+            setReviewCards(incompleteCards);
+            setCurrentCardIndex(0);
+            setShowAnswer(false);
+            return false; // Session continues
+          }
+          
+          return true; // All cards completed
+        };
+        
+        // Execute async check
+        checkSpacedRepetitionCompleted().then((completed) => {
+          if (!completed) return; // Session continues with incomplete cards
+          
+          // Tüm kartlar spaced repetition kurallarına göre tamamlandı - oturumu bitir
+          console.log(`✅ Session completed - no hard cards to repeat`);
+          setIsReviewMode(false);
+          setSessionMode(false);
+          setSessionStartTime(null);
+          
+          // ANLIK OTURUM BİTİŞİ - Tüm çalışılan kartları pasif yap
+          const handleSessionCompletion = () => {
+            setIsImmediateUpdateActive(true);
+            
+            // Çalışılan kartların topic'lerini bul ve sayıları sıfırla
+            const topicsToUpdate = new Set<number>();
+            reviewCards.forEach(card => {
+              topicsToUpdate.add(card.topicId);
+            });
+            
+            topicsToUpdate.forEach(topicId => {
+              // Bu topic'teki aktif kart sayısını sıfırla
+              dispatchTopicCounts({
+                type: 'SET_TOPIC_TO_ZERO',
+                payload: { topicId }
+              });
+              console.log(`📉 OTURUM BİTİŞİ: Topic ${topicId} aktif kart sayısı sıfırlandı`);
+            });
+            
+            // Flag'i 5 saniye sonra temizle
+            setTimeout(() => {
+              setIsImmediateUpdateActive(false);
+              console.log('🚩 Session completion update flag cleared');
+            }, 5000);
+          };
+          
+          handleSessionCompletion();
+          
+          // Force component rerender
+          setForceRenderKey(prev => prev + 1);
+          
+          // Background cache refresh
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+            queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+          }, 200);
         });
-        
-        // Immediately update local topic counts to 0 for affected topics
-        topicsAffected.forEach(topicId => {
-          console.log(`📉 IMMEDIATE UPDATE: Setting topic ${topicId} active count to 0`);
-          dispatchTopicCounts({ 
-            type: 'SET_TOPIC_TO_ZERO', 
-            payload: { topicId } 
-          });
-        });
-        
-        // Force component rerender for immediate visual feedback
-        setForceRenderKey(prev => prev + 1);
-        
-        // Background cache refresh (non-blocking)
-        setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        }, 100);
       } else {
-        console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
+        console.log(`🔄 Session continues - remaining: ${remainingCards}`);
       }
     }
     
