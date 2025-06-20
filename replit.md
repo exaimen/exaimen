@@ -128,6 +128,12 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 20, 2025] CRITICAL FIX: Topic-specific study sessions now properly filter cards by topic only
+- [June 20, 2025] Backend API calls for topic study use topicId parameter to fetch only relevant cards
+- [June 20, 2025] Session initialization resets card states and hard cards for clean study experience
+- [June 20, 2025] Fixed "Bu Konudan Çalış" to include subtopics but exclude other main topics completely
+- [June 20, 2025] Fallback system also filters cache data by topic to prevent card mixing
+- [June 20, 2025] Timer system confirmed working: ZOR cards return after 5 minutes, ORTA after 10 minutes
 - [June 20, 2025] CAROUSEL ENHANCEMENT: Added 5 new shared topics to carousel making it display 12 total topics
 - [June 20, 2025] Fixed carousel to show real shared topics data instead of shadow/placeholder content
 - [June 20, 2025] REAL-TIME TOPIC SHARING: Fixed instant updates for shared topics without page refresh
