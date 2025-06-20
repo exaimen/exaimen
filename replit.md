@@ -130,12 +130,6 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 ## Recent Changes
 - [June 20, 2025] CAROUSEL ENHANCEMENT: Added 5 new shared topics to carousel making it display 12 total topics
 - [June 20, 2025] Fixed carousel to show real shared topics data instead of shadow/placeholder content
-- [June 20, 2025] TIMER SYSTEM RESTORED: Fixed timer conflicts while maintaining spaced repetition integrity
-- [June 20, 2025] EASY CARDS: Now immediately exit from session (no repeat queue)
-- [June 20, 2025] HARD/MEDIUM CARDS: Timer delays restored (30s/1min) with proper repeat mechanism
-- [June 20, 2025] WEBSOCKET DUPLICATE FIX: Added session completion flag to prevent duplicate processing
-- [June 20, 2025] Fixed strict topic filtering - cards now only appear in their exact topics
-- [June 20, 2025] Enhanced spaced repetition check to use real database data instead of local state
 - [June 20, 2025] REAL-TIME TOPIC SHARING: Fixed instant updates for shared topics without page refresh
 - [June 20, 2025] Added WebSocket broadcasts for topic create/update/delete operations with automatic cache invalidation
 - [June 20, 2025] Set carousel to display exactly 10 topics as requested (limited from 12 available topics)

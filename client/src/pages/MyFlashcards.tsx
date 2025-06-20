@@ -1,11 +1,14 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useReducer } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { useWebSocket } from "@/context/WebSocketContext";
 import { useAuth } from "@/hooks/use-auth";
 import { BackToTopicsButton } from "@/components/HomeButton";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { 
@@ -42,18 +45,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Flashcard from "@/components/Flashcard";
 import FlashcardForm from "@/components/FlashcardForm";
-import FlashcardReview from "@/components/FlashcardReviewOld";
-import FlashcardReviewNew from "@/components/FlashcardReviewNew";
+import FlashcardReview from "@/components/FlashcardReview";
+import RandomFlashcardReview from "@/components/RandomFlashcardReview";
 import CompactFlashcard from "@/components/CompactFlashcard";
 import AIFlashcardGenerator from "@/components/AIFlashcardGenerator";
 
 import { useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { type Flashcard as FlashcardType, type Topic } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import TodoList from "@/components/TodoList";
+
 
 export default function MyFlashcards() {
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const { 
     currentUser, 
     topics,
@@ -63,14 +68,126 @@ export default function MyFlashcards() {
     removeFromParentStack,
     resetParentStack,
     studyMode,
-    setStudyMode
+    setStudyMode,
+    refreshTopics
   } = useAppContext();
+  
+  // Statistics Modal Component
+  const StatsModal = () => {
+    const { lastMessage } = useWebSocket();
+    
+    const { data: topicStats = { easy: 0, medium: 0, hard: 0 }, refetch: refetchTopicStats } = useQuery<{easy: number, medium: number, hard: number}>({
+      queryKey: ["/api/stats/difficulty", currentUser?.id, selectedStatsTopic?.id],
+      queryFn: async () => {
+        if (!currentUser?.id || currentUser.id <= 0) {
+          throw new Error('No valid user ID');
+        }
+        
+        const url = selectedStatsTopic 
+          ? `/api/stats/difficulty?userId=${currentUser.id}&topicId=${selectedStatsTopic.id}`
+          : `/api/stats/difficulty?userId=${currentUser.id}`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Failed to fetch stats');
+        return response.json();
+      },
+      enabled: false, // Sadece manuel çağrı
+      retry: false,
+      refetchOnWindowFocus: false,
+      refetchInterval: false,
+      staleTime: Infinity
+    });
+
+    // Modal açıldığında istatistikleri yükle
+    useEffect(() => {
+      if (isStatsModalOpen && currentUser?.id && currentUser.id > 0) {
+        refetchTopicStats();
+      }
+    }, [isStatsModalOpen, currentUser?.id, refetchTopicStats]);
+
+    // WebSocket dinleyicisi - kart çalışıldığında istatistikleri güncelle
+    useEffect(() => {
+      if (lastMessage?.type === 'flashcard_reviewed' && isStatsModalOpen && currentUser?.id && currentUser.id > 0) {
+        refetchTopicStats();
+      }
+    }, [lastMessage, isStatsModalOpen, refetchTopicStats, currentUser?.id]);
+
+    const totalCards = topicStats.easy + topicStats.medium + topicStats.hard;
+
+    return (
+      <Dialog open={isStatsModalOpen} onOpenChange={setStatsModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <i className="ri-bar-chart-line"></i>
+              <span>İstatistikler</span>
+            </DialogTitle>
+            <DialogDescription>
+              {selectedStatsTopic ? `${selectedStatsTopic.name} konusu için detaylı istatistikler` : 'Genel istatistikler'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {selectedStatsTopic && (
+              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <div 
+                  className="w-4 h-4 rounded-sm"
+                  style={{ backgroundColor: selectedStatsTopic.color }}
+                ></div>
+                <span className="font-medium">{selectedStatsTopic.name}</span>
+              </div>
+            )}
+            
+            <div className="grid grid-cols-3 gap-3">
+              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg text-center">
+                <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                  {topicStats.easy}
+                </div>
+                <div className="text-sm text-green-600 dark:text-green-400">Kolay</div>
+              </div>
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg text-center">
+                <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+                  {topicStats.medium}
+                </div>
+                <div className="text-sm text-yellow-600 dark:text-yellow-400">Orta</div>
+              </div>
+              <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg text-center">
+                <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+                  {topicStats.hard}
+                </div>
+                <div className="text-sm text-red-600 dark:text-red-400">Zor</div>
+              </div>
+            </div>
+            
+            <div className="p-3 bg-blue-50 rounded-lg">
+              <div className="text-center">
+                <div className="text-lg font-bold text-blue-600">
+                  {totalCards}
+                </div>
+                <div className="text-sm text-blue-600">Toplam Kart</div>
+              </div>
+            </div>
+            
+            {totalCards === 0 && (
+              <div className="text-center py-4 text-gray-500">
+                <i className="ri-file-text-line text-2xl mb-2"></i>
+                <p>Bu konuda henüz kart bulunmuyor</p>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  };
   
   // Random study session state (must be defined before useEffect)
   const [isRandomStudyActive, setIsRandomStudyActive] = useState(false);
   
   // BASİT ZOR KART SİSTEMİ
   const [hardCardsInSession, setHardCardsInSession] = useState<FlashcardType[]>([]);
+  const hardCardsRef = useRef<FlashcardType[]>([]);
+  
+  // Event deduplication for WebSocket events
+  const processedEventsRef = useRef<Set<number>>(new Set());
   
   // localStorage'dan ana sayfaya gitme yönergesi var mı kontrol et
   useEffect(() => {
@@ -87,6 +204,10 @@ export default function MyFlashcards() {
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
   const [isAIFlashcardGeneratorOpen, setIsAIFlashcardGeneratorOpen] = useState(false);
   const [selectedFlashcard, setSelectedFlashcard] = useState<FlashcardType | undefined>(undefined);
+  
+  // Statistics modal state
+  const [isStatsModalOpen, setStatsModalOpen] = useState(false);
+  const [selectedStatsTopic, setSelectedStatsTopic] = useState<Topic | null>(null);
   
   // State for topic operations
   const [isTopicFormOpen, setIsTopicFormOpen] = useState(false);
@@ -108,6 +229,50 @@ export default function MyFlashcards() {
   const [randomFlashcards, setRandomFlashcards] = useState<FlashcardType[]>([]);
   const [currentRandomIndex, setCurrentRandomIndex] = useState(0);
   
+  // Force re-render key
+  const [forceRenderKey, setForceRenderKey] = useState(0);
+  
+  // Prevent duplicate updates
+  const [lastProcessedCard, setLastProcessedCard] = useState<number | null>(null);
+  
+  // Flag to prevent WebSocket from overriding immediate local updates
+  const [isImmediateUpdateActive, setIsImmediateUpdateActive] = useState(false);
+  
+  // Local topic counts state - bypasses React Query cache
+  // Use reducer for guaranteed state updates
+  type TopicCountAction = 
+    | { type: 'UPDATE'; payload: {[key: number]: {total: number, due: number}} }
+    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number } }
+    | { type: 'SET_TOPIC_TO_ZERO'; payload: { topicId: number } };
+    
+  const topicCountsReducer = (state: {[key: number]: {total: number, due: number}}, action: TopicCountAction) => {
+    if (action.type === 'UPDATE') {
+      return {...action.payload};
+    } else if (action.type === 'UPDATE_SINGLE_TOPIC') {
+      const { topicId, change } = action.payload;
+      const currentCount = state[topicId] || { total: 0, due: 0 };
+      return {
+        ...state,
+        [topicId]: {
+          ...currentCount,
+          due: Math.max(0, currentCount.due + change) // Negatif sayıları önle
+        }
+      };
+    } else if (action.type === 'SET_TOPIC_TO_ZERO') {
+      const { topicId } = action.payload;
+      const currentCount = state[topicId] || { total: 0, due: 0 };
+      return {
+        ...state,
+        [topicId]: {
+          ...currentCount,
+          due: 0 // Aktif kart sayısını sıfırla
+        }
+      };
+    }
+    return state;
+  };
+  const [localTopicCounts, dispatchTopicCounts] = useReducer(topicCountsReducer, {});
+  
   // State for topic sharing
   const [isShareTopicOpen, setIsShareTopicOpen] = useState(false);
   const [topicToShare, setTopicToShare] = useState<Topic | null>(null);
@@ -122,13 +287,90 @@ export default function MyFlashcards() {
   // Kart zorluklarını takip etmek için state'ler
   const [cardDifficultyHistory, setCardDifficultyHistory] = useState<{[key: number]: string[]}>({});
   
-  // OTURUM ÖZEL TEKRAR SİSTEMİ
+  // OTURUM ÖZEL TEKRAR SİSTEMİ - İKİ KUYRUK
   const [sessionReviewCards, setSessionReviewCards] = useState<FlashcardType[]>([]);
   const [sessionMode, setSessionMode] = useState(false);
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
+  const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
+  
+  // ZAMAN BAZLI TEKRAR SİSTEMİ
+  const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
+  const [timedRepeatCards, setTimedRepeatCards] = useState<{[key: number]: NodeJS.Timeout}>({});
+  // Bekleme listesindeki kartlar - 10 saniye geçmiş ama henüz eklenmemiş
+  const [pendingCards, setPendingCards] = useState<FlashcardType[]>([]);
+  
+  // YENİ ALGORİTMA - Tam Uygulama
+  const [cardStates, setCardStates] = useState<{
+    [id: number]: {
+      hardCount: number;
+      mediumCount: number;
+      easyCount: number;
+      maxRepeats: number;
+      currentRepeats: number;
+    };
+  }>({});
+
+  // Kart tekrar edilmeli mi kontrolü
+  const shouldRepeat = (cardId: number) => {
+    const state = cardStates[cardId];
+    if (!state) return false;
+    
+    if (state.easyCount >= 2) return false;
+    if ((state.hardCount + state.mediumCount) > state.currentRepeats && state.currentRepeats < state.maxRepeats) {
+      return true;
+    }
+    return false;
+  };
+
+  // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
+  const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
+    // Önceki timer varsa temizle
+    if (timedRepeatCards[cardId]) {
+      clearTimeout(timedRepeatCards[cardId]);
+    }
+    
+    // Kartı bul
+    const card = allFlashcards.find(c => c.id === cardId);
+    if (!card) {
+      return;
+    }
+    
+    // Timer başlat
+    const timeoutId = setTimeout(() => {
+      // Sadece aktif oturum varsa ekle
+      if (sessionMode && (isReviewMode || isRandomStudyActive)) {
+        setPendingCards(prev => {
+          if (prev.find(c => c.id === cardId)) {
+            return prev;
+          }
+          return [...prev, card];
+        });
+      }
+      
+      // Timer'ı temizle
+      setTimedRepeatCards(prev => {
+        const newTimers = {...prev};
+        delete newTimers[cardId];
+        return newTimers;
+      });
+    }, delayMinutes * 60 * 1000);
+    
+    // Timer'ı sakla
+    setTimedRepeatCards(prev => ({
+      ...prev,
+      [cardId]: timeoutId
+    }));
+  };
+
+  // Track current card index changes
+  useEffect(() => {
+    // Silent tracking for debugging when needed
+  }, [currentCardIndex]);
+  
+
   
   // Real-time updates with polling
-  const { forceRefresh } = useWebSocket();
+  const { forceRefresh, lastMessage } = useWebSocket();
 
   // Get current parent ID
   const currentParentId = parentTopicStack.length === 0 ? null : parentTopicStack[parentTopicStack.length - 1];
@@ -140,48 +382,321 @@ export default function MyFlashcards() {
     includeChildTopics: false // Sadece seçili konuya ait kartları getir, alt konulara ait olanları getirme
   };
   
-  // Debug için API parametrelerini göster
-  console.log("API isteği parametreleri:", requestParams);
+  // API request parameters configured
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
+    queryKey: ['/api/flashcards', currentUser?.id || 0, currentParentId || null],
+    queryFn: () => fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`).then(res => res.json()),
     enabled: !!currentUser,
-    // Use normal fetch behavior, no polling
-    refetchOnWindowFocus: true,
-    refetchOnMount: true,
-    refetchOnReconnect: true
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false
   });
   
-  // Fetch difficulty statistics
+  // Fetch difficulty statistics - disabled to prevent constant API calls
   const { data: difficultyStats = { easy: 0, medium: 0, hard: 0 }, isLoading: isStatsLoading } = useQuery<{easy: number, medium: number, hard: number}>({
     queryKey: ["/api/stats/difficulty", { userId: currentUser?.id }],
-    enabled: !!currentUser,
-    refetchOnWindowFocus: true,
-    refetchOnMount: true
+    enabled: false, // Sadece modal açıldığında yüklenecek
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   // Tüm kartları al (kart sayısı hesabı için)
   const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
+    queryKey: ['/api/flashcards-all', currentUser?.id || 0],
+    queryFn: () => fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`).then(res => res.json()),
     enabled: !!currentUser,
-    refetchOnWindowFocus: true,
-    refetchOnMount: true
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
+
+  // Local topic state for instant UI updates
+  const [localTopicsList, setLocalTopicsList] = useState<any[]>([]);
   
-  // Rekursif olarak bir konuya ve alt konularına ait toplam kart sayısını hesapla
-  const getTotalCardsInTopicAndSubtopics = (topicId: number): number => {
-    // Bu konuya doğrudan ait kartların sayısı (tüm kartlardan filtrele)
-    const directCards = allFlashcards.filter(f => f.topicId === topicId).length;
+  // Force re-render key specifically for UI updates
+  const [uiUpdateKey, setUiUpdateKey] = useState(0);
+
+  // Topics with counts query - direkt refetch için
+  const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
+    queryKey: ['/api/topics-with-counts', currentUser?.id || 0],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        userId: String(currentUser?.id || 0)
+      });
+      const response = await fetch(`/api/topics-with-counts?${params}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!response.ok) throw new Error('Failed to fetch topics with counts');
+      return response.json();
+    },
+    enabled: !!currentUser?.id,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchInterval: false,
+    refetchOnReconnect: false
+  });
+
+  // Update local topic state and counts when query data changes
+  useEffect(() => {
+    if (topicsWithCounts.length > 0) {
+      // Update local topics list for direct UI rendering
+      setLocalTopicsList(topicsWithCounts);
+      
+      const counts: {[key: number]: {total: number, due: number}} = {};
+      topicsWithCounts.forEach((topic: any) => {
+        counts[topic.id] = {
+          total: topic.totalCardCount || 0,
+          due: topic.todayCardCount || 0
+        };
+      });
+      
+      // Session modunda sessizce güncelle, console log'ları gösterme
+      if (!sessionMode) {
+        console.log("📊 Loading backend topic counts:", counts);
+      }
+      
+      dispatchTopicCounts({type: 'UPDATE', payload: counts});
+      setForceRenderKey(prev => prev + 1);
+      
+      // Force complete re-render by updating component state
+      setRefreshTrigger(prev => prev + 1);
+    }
+  }, [topicsWithCounts, sessionMode]);
+
+  // Memoized active card count calculation that updates immediately
+  const getActiveCardCount = useMemo(() => {
+    return (topicId: number) => {
+      const count = localTopicCounts[topicId]?.due || 0;
+      return count;
+    };
+  }, [localTopicCounts, forceRenderKey]);
+
+  // Force a complete component re-render when localTopicCounts changes
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  useEffect(() => {
+    setRefreshTrigger(prev => prev + 1);
+  }, [localTopicCounts]);
+
+  // Listen for card completion events from WebSocket
+  useEffect(() => {
+    const handleCardCompleted = (event: CustomEvent) => {
+      const { topicId, cardId } = event.detail;
+      console.log(`📉 REAL-TIME UPDATE: Card ${cardId} completed, decrementing topic ${topicId} count`);
+      
+      dispatchTopicCounts({ 
+        type: 'UPDATE_SINGLE_TOPIC', 
+        payload: { topicId, change: -1 } 
+      });
+      
+      setForceRenderKey(prev => prev + 1);
+    };
+
+    // Listen for topic creation events from WebSocket
+    const handleTopicCreated = (event: CustomEvent) => {
+      console.log('🆕 TOPIC CREATED EVENT RECEIVED:', event.detail);
+      
+      // EVENT DEDUPLICATION - prevent processing same event multiple times
+      const eventKey = `create-${event.detail.id}-${Date.now()}`;
+      if (processedEventsRef.current.has(event.detail.id)) {
+        console.log('🛑 DUPLICATE EVENT DETECTED - already processed topic:', event.detail.id);
+        return;
+      }
+      processedEventsRef.current.add(event.detail.id);
+      
+      // Clear processed events after 5 seconds to allow for legitimate updates
+      setTimeout(() => {
+        processedEventsRef.current.delete(event.detail.id);
+      }, 5000);
+      
+      // INSTANT local state update - no API dependency
+      const newTopic = {
+        ...event.detail,
+        todayCardCount: 0,
+        totalCardCount: 0
+      };
+      
+      setLocalTopicsList(prev => {
+        // STRICT duplicate check - prevent any duplicate topics
+        if (prev.find(t => t.id === newTopic.id)) {
+          console.log('🛑 DUPLICATE TOPIC DETECTED - skipping:', newTopic.id);
+          return prev;
+        }
+        // Add new topic to the beginning
+        const newList = [newTopic, ...prev];
+        console.log('LOCAL STATE UPDATED - Topic added:', newTopic.id, 'Total topics:', newList.length);
+        return newList;
+      });
+      
+      // INSTANT UI UPDATE - multiple triggers
+      setUiUpdateKey(prev => prev + 1);
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // FORCE REACT TO DETECT STATE CHANGE
+      setTimeout(() => {
+        setUiUpdateKey(prev => prev + 2);
+        setForceRenderKey(prev => prev + 2);
+        setRefreshTrigger(prev => prev + 2);
+      }, 10);
+      
+      // CACHE MANIPULATION - direct queryClient update
+      const cacheKey = `/api/topics-with-counts?userId=${currentUser?.id}`;
+      queryClient.setQueryData([cacheKey], (oldData: any) => {
+        if (!oldData) return [newTopic];
+        // Prevent duplicate in cache as well
+        if (oldData.find((t: any) => t.id === newTopic.id)) {
+          console.log('🛑 DUPLICATE IN CACHE DETECTED - skipping cache update');
+          return oldData;
+        }
+        return [newTopic, ...oldData];
+      });
+      
+      // Force component re-render via DOM
+      setTimeout(() => {
+        const gridElement = document.querySelector('[data-topics-grid]');
+        if (gridElement) {
+          gridElement.setAttribute('key', `topics-${Date.now()}`);
+        }
+      }, 50);
+    };
+
+    // Listen for topic deletion events from WebSocket
+    const handleTopicDeleted = (event: CustomEvent) => {
+      console.log('🗑️ TOPIC DELETED EVENT RECEIVED:', event.detail);
+      
+      // INSTANT local state update - remove topic immediately
+      setLocalTopicsList(prev => {
+        const filteredList = prev.filter(topic => topic.id !== event.detail.id);
+        console.log('LOCAL STATE UPDATED - Topic removed:', event.detail.id, 'Remaining topics:', filteredList.length);
+        return filteredList;
+      });
+      
+      // INSTANT UI UPDATE - multiple triggers
+      setUiUpdateKey(prev => prev + 1);
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
+      // FORCE REACT TO DETECT STATE CHANGE
+      setTimeout(() => {
+        setUiUpdateKey(prev => prev + 2);
+        setForceRenderKey(prev => prev + 2);
+        setRefreshTrigger(prev => prev + 2);
+      }, 10);
+      
+      // CACHE MANIPULATION - direct queryClient update
+      const cacheKey = `/api/topics-with-counts?userId=${currentUser?.id}`;
+      queryClient.setQueryData([cacheKey], (oldData: any) => {
+        if (!oldData) return [];
+        return oldData.filter((topic: any) => topic.id !== event.detail.id);
+      });
+      
+      // Force component re-render via DOM
+      setTimeout(() => {
+        const gridElement = document.querySelector('[data-topics-grid]');
+        if (gridElement) {
+          gridElement.setAttribute('key', `topics-${Date.now()}`);
+        }
+      }, 50);
+    };
+
+    // Listen for flashcard creation events from WebSocket
+    const handleFlashcardCreated = (event: CustomEvent) => {
+      console.log('🆕 FLASHCARD CREATED EVENT RECEIVED:', event.detail);
+      
+      const { topicId, cardId, isNewCard } = event.detail;
+      
+      if (isNewCard && topicId) {
+        console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
+        
+        // Update local topic counts immediately
+        dispatchTopicCounts({ 
+          type: 'UPDATE_SINGLE_TOPIC', 
+          payload: { topicId, change: 1 } 
+        });
+        
+        // Force UI re-render
+        setUiUpdateKey(prev => prev + 1);
+        setForceRenderKey(prev => prev + 1);
+      }
+    };
+
+    window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
+    window.addEventListener('topicCreated', handleTopicCreated as EventListener);
+    window.addEventListener('topicDeleted', handleTopicDeleted as EventListener);
+    window.addEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
+    
+    return () => {
+      window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
+      window.removeEventListener('topicCreated', handleTopicCreated as EventListener);
+      window.removeEventListener('topicDeleted', handleTopicDeleted as EventListener);
+      window.removeEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
+    };
+  }, [refetchTopicsWithCounts]);
+  
+  // 🧠 Aktif/Pasif Kart Belirleme Algoritması
+  const isCardActive = (card: FlashcardType): boolean => {
+    // Eğer hiç çalışılmamışsa aktif
+    if (!card.lastReviewed) return true;
+    
+    // Eğer nextReviewDate varsa, o tarihi kontrol et
+    if (card.nextReviewDate) {
+      const now = new Date();
+      const nextReview = new Date(card.nextReviewDate);
+      // Eğer next review tarihi henüz gelmemişse pasif
+      return now >= nextReview;
+    }
+    
+    // Fallback: Eski algoritma (nextReviewDate yoksa)
+    const totalEasy = card.easyCount || 0;
+    const totalMedium = card.mediumCount || 0;
+    const totalHard = card.hardCount || 0;
+    
+    let inactiveDays = 0;
+
+    if (totalHard >= 3) {
+      inactiveDays = 1;
+    }
+    else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
+      inactiveDays = 4;
+    }
+    else if (
+      (totalMedium >= 2 && totalHard >= 1) ||
+      (totalHard >= 2 && totalMedium >= 1)
+    ) {
+      inactiveDays = 2;
+    }
+    else if (totalMedium >= 3) {
+      inactiveDays = 2;
+    }
+    else if (
+      (totalMedium === 1 && totalHard === 1) ||
+      (totalMedium + totalHard >= 1 && totalMedium + totalHard <= 2)
+    ) {
+      inactiveDays = 2;
+    }
+    
+    const now = new Date();
+    const lastReviewedDate = new Date(card.lastReviewed);
+    const diffInDays = (now.getTime() - lastReviewedDate.getTime()) / (1000 * 60 * 60 * 24);
+
+    return diffInDays >= inactiveDays;
+  };
+
+  // Rekursif olarak bir konuya ve alt konularına ait AKTİF kart sayısını hesapla
+  const getActiveCardsInTopicAndSubtopics = (topicId: number): number => {
+    // Bu konuya doğrudan ait aktif kartların sayısı
+    const directCards = allFlashcards.filter(f => f.topicId === topicId && isCardActive(f)).length;
     
     // Alt konuları bul
     const childTopics = topics.filter(t => t.parentId === topicId);
     
-    // Alt konulardaki kartları rekursif olarak say
+    // Alt konulardaki aktif kartları rekursif olarak say
     const childCards = childTopics.reduce((total, childTopic) => {
-      return total + getTotalCardsInTopicAndSubtopics(childTopic.id);
+      return total + getActiveCardsInTopicAndSubtopics(childTopic.id);
     }, 0);
     
-    // Toplam kartlar (doğrudan kartlar + alt konulardaki kartlar)
+    // Toplam aktif kartlar
     return directCards + childCards;
   };
 
@@ -235,9 +750,30 @@ export default function MyFlashcards() {
       return await response.json();
     },
     onSuccess: () => {
+      // Çoklu cache invalidation ve immediate refetch
       queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+      
+      // Force immediate refetch
+      refetchTopicsWithCounts();
+      
+      // Force component re-render
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
       setIsTopicFormOpen(false);
       setNewTopicName("");
+      
+      toast({
+        title: "Başarılı!",
+        description: "Yeni konu oluşturuldu.",
+      });
+      
+      // Delayed refetch for safety
+      setTimeout(() => {
+        refetchTopicsWithCounts();
+        setForceRenderKey(prev => prev + 1);
+      }, 100);
     }
   });
   
@@ -251,10 +787,31 @@ export default function MyFlashcards() {
       return await response.json();
     },
     onSuccess: () => {
+      // Çoklu cache invalidation ve immediate refetch
       queryClient.invalidateQueries({ queryKey: ["/api/topics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      
+      // Force immediate refetch
+      refetchTopicsWithCounts();
+      
+      // Force component re-render
+      setForceRenderKey(prev => prev + 1);
+      setRefreshTrigger(prev => prev + 1);
+      
       setIsDeleteTopicDialogOpen(false);
       setTopicToDelete(null);
+      
+      toast({
+        title: t("toast.success"),
+        description: t("topic.deleted"),
+      });
+      
+      // Delayed refetch for safety
+      setTimeout(() => {
+        refetchTopicsWithCounts();
+        setForceRenderKey(prev => prev + 1);
+      }, 100);
     }
   });
   
@@ -290,8 +847,8 @@ export default function MyFlashcards() {
     },
     onSuccess: () => {
       toast({
-        title: "Konu paylaşıldı!",
-        description: "Konunuz Keşfet sayfasında görünecek.",
+        title: t("topic.shared"),
+        description: t("topic.share.description"),
       });
       setIsShareTopicOpen(false);
       setTopicToShare(null);
@@ -299,8 +856,8 @@ export default function MyFlashcards() {
     },
     onError: () => {
       toast({
-        title: "Hata!",
-        description: "Konu paylaşılırken bir hata oluştu.",
+        title: t("toast.error"),
+        description: t("topic.share.error"),
         variant: "destructive"
       });
     }
@@ -333,38 +890,105 @@ export default function MyFlashcards() {
   };
 
   // Start study for a specific topic
-  const handleStartStudyForTopic = (topic: Topic) => {
-    // Get all cards for this topic and its subtopics
-    const topicCards = allFlashcards.filter(card => {
+  const handleStartStudyForTopic = async (topic: Topic) => {
+    console.log(`🎯 "${topic.name}" konusundan çalışma başlatılıyor...`);
+    
+    // İLK AŞAMA: Cache'deki kartları hızlıca kontrol et
+    let topicCards = allFlashcards.filter(card => {
       // Direct cards
-      if (card.topicId === topic.id) return true;
+      if (card.topicId === topic.id && isCardActive(card)) return true;
       
       // Cards from subtopics
       const isInSubtopic = (topicId: number): boolean => {
         const childTopics = topics.filter(t => t.parentId === topicId);
         return childTopics.some(child => 
-          card.topicId === child.id || isInSubtopic(child.id)
+          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
         );
       };
       
       return isInSubtopic(topic.id);
     });
 
+    console.log(`📊 Cache'de bulunan aktif kartlar: ${topicCards.length}`);
+
+    // İKİNCİ AŞAMA: Eğer cache'de kart yoksa fresh data çek
     if (topicCards.length === 0) {
-      alert("Bu konuda çalışmak için kart bulunamadı!");
+      console.log(`🔄 Cache'de kart bulunamadı, fresh data çekiliyor...`);
+      
+      try {
+        const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+        const freshCards = await response.json();
+        
+        console.log(`📥 Fresh data: ${freshCards.length} kart alındı`);
+        
+        // Fresh kartları filtrele
+        topicCards = freshCards.filter((card: any) => isCardActive(card));
+        
+        console.log(`📊 Fresh data'da aktif kartlar: ${topicCards.length}`);
+        
+        // Cache'i güncelle
+        if (freshCards.length > 0) {
+          queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
+            if (!oldData) return freshCards;
+            
+            // Yeni kartları mevcut cache'e ekle
+            const updatedData = [...oldData];
+            freshCards.forEach((newCard: any) => {
+              if (!updatedData.find((existing: any) => existing.id === newCard.id)) {
+                updatedData.push(newCard);
+              }
+            });
+            return updatedData;
+          });
+        }
+        
+      } catch (error) {
+        console.error("Fresh data fetch hatası:", error);
+      }
+    }
+
+    if (topicCards.length === 0) {
+      toast({
+        title: t("toast.error"),
+        description: t("card.no.cards"),
+        variant: "destructive",
+      });
       return;
     }
 
-    // Start review with all cards from this topic
+    // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
+    setSessionStartTime(Date.now());
+    setTimedRepeatCards({});
+    setSessionMode(true);
+    
+    // Start review with cached cards immediately for speed
     setReviewCards(topicCards);
     setCurrentCardIndex(0);
     setShowAnswer(false);
     setIsReviewMode(true);
+    
+    // Background fresh data fetch - sadece gerekirse güncelle
+    try {
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+      const freshCards = await response.json();
+      
+      // Aktif kartları filtrele
+      const freshTopicCards = freshCards.filter((card: any) => isCardActive(card));
+      
+      // Sadece kart sayısı değiştiyse güncelle
+      if (freshTopicCards.length !== topicCards.length) {
+        console.log(`🔄 ${topic.name} konusu için kart listesi güncellendi: ${topicCards.length} → ${freshTopicCards.length}`);
+        setReviewCards(freshTopicCards);
+      }
+    } catch (error) {
+      console.error("Background fresh data fetch hatası:", error);
+      // Cache'deki kartlarla devam et - hata yok
+    }
   };
 
   // Handle random study from topic (with card count selection)
   const handleRandomStudyFromTopic = (topic: Topic) => {
-    // Get all cards from this topic and its subtopics
+    // Get all cards from this topic and its subtopics - TÜM kartları al (aktif/pasif bakmadan)
     const topicCards = allFlashcards.filter(card => {
       // Direct cards
       if (card.topicId === topic.id) return true;
@@ -381,7 +1005,11 @@ export default function MyFlashcards() {
     });
 
     if (topicCards.length === 0) {
-      alert("Bu konuda çalışmak için kart bulunamadı!");
+      toast({
+        title: "Hata",
+        description: "Bu konuda çalışılacak kart bulunamadı.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -391,108 +1019,580 @@ export default function MyFlashcards() {
     setIsRandomStudyOpen(true);
   };
 
-  // BASİT ÇÖZÜM - Repeat card event listener
+  // Repeat card event listener
   useEffect(() => {
     const handleRepeatCard = (event: CustomEvent) => {
       const { card, difficulty } = event.detail;
-      console.log(`🎯 BASİT ÇÖZÜM - Zor kart listenin sonuna ekleniyor: ${card.id}`);
       
-      // ZOR KARTI MEVCUT INDEX'TEN SONRA ÖNCE GETIRIR
+      // Add hard card after current index for immediate review
       setRandomFlashcards(prev => {
-        // Kart zaten listede var mı?
+        // Check if card already exists in list
         if (!prev.find(c => c.id === card.id)) {
-          // Mevcut index'ten sonra hemen ekle
+          // Add after current index
           const currentCards = prev.slice(0, currentRandomIndex + 1);
           const remainingCards = prev.slice(currentRandomIndex + 1);
           const newList = [...currentCards, card, ...remainingCards];
-          console.log(`✅ Zor kart ${card.id} sonraki sıraya eklendi! Index: ${currentRandomIndex + 1}, Toplam: ${newList.length}`);
           return newList;
         } else {
-          console.log(`⚠️ Kart ${card.id} zaten listede var`);
           return prev;
         }
       });
-      
-      console.log(`🎯 Zor kart eklendi - Index değişmedi: ${currentRandomIndex}`);
     };
 
     window.addEventListener('repeat-card', handleRepeatCard as EventListener);
     return () => window.removeEventListener('repeat-card', handleRepeatCard as EventListener);
   }, []);
 
-  // ESKI GLOBAL EVENT LİSTENER - Session review kartlarını dinle
+  // Timer effect to check for cards that need to be reshown
   useEffect(() => {
-    const handleSessionReviewCard = (event: CustomEvent) => {
-      const { cardId, card, difficulty } = event.detail;
-      console.log(`🌍 Global event alındı - Kart: ${cardId}, Zorluk: ${difficulty}`);
-      
-      // Session istatistiklerini güncelle
-      setSessionDifficultyStats(prev => ({
-        easy: prev.easy + (difficulty === 'easy' ? 1 : 0),
-        medium: prev.medium + (difficulty === 'medium' ? 1 : 0),
-        hard: prev.hard + (difficulty === 'hard' ? 1 : 0)
-      }));
-
-      // Kart zorluk geçmişini güncelle
-      setCardDifficultyHistory(prev => ({
-        ...prev,
-        [cardId]: [...(prev[cardId] || []), difficulty]
-      }));
-      
-      // Zor/orta kartları session review listesine ekle
-      if (difficulty === 'hard' || difficulty === 'medium') {
-        setSessionReviewCards(prev => {
-          // Kart zaten session listesinde var mı?
-          if (!prev.find(src => src.id === cardId)) {
-            const newList = [...prev, card];
-            console.log(`✅ Kart ${cardId} session review listesine eklendi (${difficulty}) - Yeni liste: ${newList.length}`);
-            return newList;
-          }
-          return prev;
-        });
-      }
-      
-      // Kolay seçildiğinde kartı tamamlanmış olarak işaretle ama doğrulama kontrolü yap
-      if (difficulty === 'easy') {
-        const cardHistory = (cardDifficultyHistory[cardId] || []).concat([difficulty]);
-        const recentHardMediumCount = cardHistory.slice(-4, -1).filter(d => d === 'hard' || d === 'medium').length;
+    const interval = setInterval(() => {
+      const now = Date.now();
+      Object.entries(cardTimers).forEach(([cardIdStr, timer]) => {
+        const cardId = parseInt(cardIdStr);
+        const timePassed = now - timer.time;
         
-        if (recentHardMediumCount >= 3) {
-          // 3 kez zor/orta seçilmiş, doğrulama gerekiyor
-          console.log(`🔄 Kart ${cardId} için doğrulama gerekiyor (3 kez zor/orta seçilmiş)`);
-          setSessionReviewCards(prev => {
-            if (!prev.find(src => src.id === cardId)) {
-              return [...prev, card];
-            }
-            return prev;
-          });
+        // Hard cards: 5 minutes (300000ms), Medium cards: 10 minutes (600000ms)
+        const threshold = timer.difficulty === 'hard' ? 300000 : 600000;
+        
+        if (timePassed >= threshold) {
+          // Find the card and add it back to current review if not already there
+          const card = hardCardsInSession.find(c => c.id === cardId);
+          if (card && currentCardIndex < reviewCards.length - 1) {
+            // Insert the card right after current position
+            setReviewCards(prev => {
+              const newCards = [...prev];
+              newCards.splice(currentCardIndex + 1, 0, card);
+              return newCards;
+            });
+            
+            // Remove from timers
+            setCardTimers(prev => {
+              const newTimers = {...prev};
+              delete newTimers[cardId];
+              return newTimers;
+            });
+            
+            console.log(`⏰ Card ${cardId} (${timer.difficulty}) reshown after ${Math.round(timePassed/60000)} minutes`);
+          }
+        }
+      });
+    }, 30000); // Check every 30 seconds
+    
+    return () => clearInterval(interval);
+  }, [cardTimers, hardCardsInSession, currentCardIndex, reviewCards]);
+
+  // WebSocket listener for flashcard review updates - simplified for session management only
+  useEffect(() => {
+    const handleMessage = (data: any) => {
+      if (data.type === 'flashcard_reviewed') {
+        const { flashcard } = data.payload;
+        
+        // Only update local flashcard data, no topic count updates
+        queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+          if (!oldData) return oldData;
+          return oldData.map((card: any) => 
+            card.id === flashcard.id ? flashcard : card
+          );
+        });
+        
+        // Session management: check if card should be removed from session using UPDATED data
+        console.log(`🔍 Oturum kontrolü - Kart ${flashcard.id}: ${flashcard.hardCount || 0} zor, ${flashcard.mediumCount || 0} orta, ${flashcard.easyCount || 0} kolay`);
+        
+        // Güncellenmiş verilerle spaced repetition kontrolü
+        const updatedHardCount = flashcard.hardCount || 0;
+        const updatedMediumCount = flashcard.mediumCount || 0;
+        const updatedEasyCount = flashcard.easyCount || 0;
+        const totalHardMedium = updatedHardCount + updatedMediumCount;
+        
+        // Spaced repetition tamamlanma kuralları (güncellenmiş verilerle)
+        let shouldRemoveFromSession = false;
+        
+        if (totalHardMedium === 0 && updatedEasyCount >= 1) {
+          // Sadece kolay: 1 kolay yeterli
+          shouldRemoveFromSession = true;
+          console.log(`✅ Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
+        } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
+          // 1-2 zor/orta: 1 kolay yeterli  
+          shouldRemoveFromSession = true;
+          console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+        } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
+          // 3+ zor/orta: 2 kolay gerekli
+          shouldRemoveFromSession = true;
+          console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
         } else {
-          console.log(`✅ Kart ${cardId} başarıyla tamamlandı - doğrulama gerekmedi`);
+          console.log(`🔄 Kart ${flashcard.id} devam ediyor: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay - yeterli değil`);
+        }
+        
+        if (shouldRemoveFromSession) {
+          setHardCardsInSession(prev => {
+            const newList = prev.filter(c => c.id !== flashcard.id);
+            setTimeout(() => {
+              hardCardsRef.current = newList;
+            }, 0);
+            console.log(`🎯 Kart ${flashcard.id} oturum listesinden çıkarıldı`);
+            return newList;
+          });
+          setCardTimers(prev => {
+            const newTimers = {...prev};
+            delete newTimers[flashcard.id];
+            return newTimers;
+          });
         }
       }
     };
 
-    // Event listener ekle
-    window.addEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
-    
-    // Cleanup
-    return () => {
-      window.removeEventListener('addSessionReviewCard', handleSessionReviewCard as EventListener);
-    };
+    window.addEventListener('websocket-message', handleMessage);
+    return () => window.removeEventListener('websocket-message', handleMessage);
   }, []);
 
-  // OTURUM ÖZEL TEKRAR SİSTEMİ FONKSİYONLARI
-  const handleSessionDifficultySelect = (cardId: number, difficulty: string) => {
-    console.log(`🎯 handleSessionDifficultySelect çağrıldı - Kart: ${cardId}, Zorluk: ${difficulty}`);
-    // Bu fonksiyon artık sadece fallback - asıl iş global event ile yapılıyor
-  };
+  // Form kapatıldığında refresh event listener
+  useEffect(() => {
+    const handleFormClosed = () => {
+      console.log('📊 Form kapatıldı, ana sayfa verileri yenileniyor');
+      
+      // Ana sayfa cache'ini tamamen temizle
+      queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+      
+      // Fresh data çek
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+      }, 200);
+    };
 
-  const getSessionReviewCards = (): FlashcardType[] => {
-    // BASIT YAKLAŞIM: Session review listesindeki tüm kartları döndür
-    console.log('getSessionReviewCards çağrıldı, mevcut kartlar:', sessionReviewCards.length);
-    console.log('Session review kartları:', sessionReviewCards.map(c => `${c.id}: ${c.question}`));
+    // Form kapatma event'ini dinle
+    window.addEventListener('flashcard-form-closed', handleFormClosed);
     
-    return sessionReviewCards;
+    return () => {
+      window.removeEventListener('flashcard-form-closed', handleFormClosed);
+    };
+  }, [queryClient]);
+
+  // WebSocket listener using lastMessage hook - session management only  
+  useEffect(() => {
+    if (lastMessage && lastMessage.type === 'flashcard_reviewed' && lastMessage.payload) {
+      const { flashcard } = lastMessage.payload;
+      
+      // Only update local flashcard data for session management
+      queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
+        if (!oldData) return oldData;
+        return oldData.map((card: any) => 
+          card.id === flashcard.id ? flashcard : card
+        );
+      });
+      
+      // Session management using UPDATED data (duplicate control for safety)
+      console.log(`🔍 İkinci listener - Kart ${flashcard.id}: ${flashcard.hardCount || 0} zor, ${flashcard.mediumCount || 0} orta, ${flashcard.easyCount || 0} kolay`);
+      
+      // Güncellenmiş verilerle spaced repetition kontrolü
+      const updatedHardCount = flashcard.hardCount || 0;
+      const updatedMediumCount = flashcard.mediumCount || 0;
+      const updatedEasyCount = flashcard.easyCount || 0;
+      const totalHardMedium = updatedHardCount + updatedMediumCount;
+      
+      // Spaced repetition tamamlanma kuralları (güncellenmiş verilerle)
+      let shouldRemoveFromSession = false;
+      
+      if (totalHardMedium === 0 && updatedEasyCount >= 1) {
+        // Sadece kolay: 1 kolay yeterli
+        shouldRemoveFromSession = true;
+        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
+      } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
+        // 1-2 zor/orta: 1 kolay yeterli  
+        shouldRemoveFromSession = true;
+        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+      } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
+        // 3+ zor/orta: 2 kolay gerekli
+        shouldRemoveFromSession = true;
+        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+      } else {
+        console.log(`🔄 İkinci listener - Kart ${flashcard.id} devam ediyor: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay - yeterli değil`);
+      }
+      
+      if (shouldRemoveFromSession) {
+        setHardCardsInSession(prev => {
+          const newList = prev.filter(c => c.id !== flashcard.id);
+          setTimeout(() => {
+            hardCardsRef.current = newList;
+          }, 0);
+          console.log(`🎯 İkinci listener - Kart ${flashcard.id} oturum listesinden çıkarıldı`);
+          return newList;
+        });
+        setCardTimers(prev => {
+          const newTimers = {...prev};
+          delete newTimers[flashcard.id];
+          return newTimers;
+        });
+      }
+    }
+  }, [lastMessage, queryClient]);
+
+  // Navigation listener - ana sayfaya döndüğünde otomatik refresh
+  useEffect(() => {
+    const handleFocus = () => {
+      // Sayfa focus olduğunda veya navigation sonrası fresh data çek
+      queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+      
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+      }, 50);
+    };
+
+    // Component mount olduğunda da çalışsın
+    handleFocus();
+
+    // Window focus ve visibility change event'lerini dinle
+    window.addEventListener('focus', handleFocus);
+    
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [queryClient]);
+
+  // Router navigation listener - sayfa içi navigation için
+  useEffect(() => {
+    let lastUrl = window.location.href;
+    
+    const checkForUrlChange = () => {
+      const currentUrl = window.location.href;
+      if (currentUrl !== lastUrl && currentUrl.includes('/dashboard')) {
+        lastUrl = currentUrl;
+        
+        // Ana sayfaya navigation yapıldı, fresh data çek
+        setTimeout(() => {
+          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+          
+          setTimeout(() => {
+            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+          }, 100);
+        }, 200);
+      }
+    };
+
+    // Check for URL changes periodically
+    const interval = setInterval(checkForUrlChange, 500);
+    
+    return () => clearInterval(interval);
+  }, [queryClient]);
+
+  // YENİ ALGORİTMA - Kodbekod Uygulama
+  const handleFlashcardReview = (cardId: number, difficulty: string) => {
+    console.log(`🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: ${cardId}, Difficulty: ${difficulty}`);
+    console.log(`📊 Current mode - isReviewMode: ${isReviewMode}, isRandomStudyActive: ${isRandomStudyActive}`);
+    console.log(`📊 Current arrays - reviewCards: ${reviewCards.length}, randomFlashcards: ${randomFlashcards.length}`);
+    
+    // CRITICAL DEBUG: Her button click'inde difficulty'yi logla
+    if (difficulty === "hard") {
+      console.log(`🚨🚨🚨 ZOR BUTON ALGILAN DI! HARD DIFFICULTY DETECTED!`);
+    } else if (difficulty === "medium") {
+      console.log(`🟡🟡🟡 ORTA BUTON ALGILAN DI! MEDIUM DIFFICULTY DETECTED!`);
+    } else if (difficulty === "easy") {
+      console.log(`🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!`);
+    }
+    
+    // ANLIK AKTİF KART SAYISI GÜNCELLEMESİ
+    const updateActiveCountsImmediately = (cardId: number, difficulty: string) => {
+      const card = allFlashcards.find(c => c.id === cardId);
+      if (!card) return;
+      
+      // Set flag to prevent WebSocket override
+      setIsImmediateUpdateActive(true);
+      
+      // Kartın şu anki durumunu hesapla (bugün çalışılması gereken mi?)
+      const now = new Date();
+      const wasActive = !card.nextReviewDate || new Date(card.nextReviewDate) <= now;
+      
+      // Tüm kartlar çalışıldıktan sonra gelecek tekrar tarihine göre pasif olur
+      // Easy: 4+ gün sonra (pasif)
+      // Medium: 1-2 gün sonra (genelde pasif) 
+      // Hard: Hemen tekrar (aktif kalır ama çok kısa süre)
+      let willBeActive = false;
+      
+      // Oturum modunda çalışılan kartlar genelde sonraki güne ertelenir
+      if (sessionMode) {
+        // Oturum modunda bütün kartlar bitirildiğinde pasif olur
+        willBeActive = false;
+      } else {
+        // Normal modda difficulty'ye göre tahmin
+        if (difficulty === 'easy') {
+          willBeActive = false;
+        } else if (difficulty === 'medium') {
+          willBeActive = false; // Medium da genelde yarın için ertelenir
+        } else if (difficulty === 'hard') {
+          willBeActive = true; // Hard kartlar hemen tekrar çıkar
+        }
+      }
+      
+      // Eğer durum değiştiyse, sayıları güncelle
+      if (wasActive && !willBeActive) {
+        // Aktif karttan pasif karta geçti - sayıyı azalt
+        dispatchTopicCounts({
+          type: 'UPDATE_SINGLE_TOPIC',
+          payload: { topicId: card.topicId, change: -1 }
+        });
+        // Card became inactive - topic count decreased
+      } else if (!wasActive && willBeActive) {
+        // Pasif karttan aktif karta geçti - sayıyı artır
+        dispatchTopicCounts({
+          type: 'UPDATE_SINGLE_TOPIC', 
+          payload: { topicId: card.topicId, change: 1 }
+        });
+        // Card became active - topic count increased
+      } else {
+        // No state change for this card
+      }
+      
+      // Clear flag after 3 seconds
+      setTimeout(() => {
+        setIsImmediateUpdateActive(false);
+        // Immediate update flag cleared
+      }, 3000);
+    };
+    
+    // Anlik güncellemeyi çağır
+    updateActiveCountsImmediately(cardId, difficulty);
+    
+    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
+    if (sessionMode && sessionStartTime && difficulty === "hard") {
+      const delayMinutes = 0.5; // 30 saniye
+      // Hard card detected - 30 second repeat timer
+      handleTimedRepeatCard(cardId, delayMinutes);
+    } else if (sessionMode && sessionStartTime && difficulty === "medium") {
+      const delayMinutes = 1; // 1 dakika
+      // Medium card detected - 1 minute repeat timer
+      handleTimedRepeatCard(cardId, delayMinutes);
+    } else if (sessionMode && difficulty === "easy") {
+      // Easy card - removing from timer system
+    }
+    
+    // Look in all possible arrays to find the card
+    const currentCards = isReviewMode ? reviewCards : (isRandomStudyActive ? randomFlashcards : allFlashcards);
+    let card = currentCards.find(c => c.id === cardId);
+    
+    // If not found, try all flashcards array as fallback
+    if (!card) {
+      card = allFlashcards.find(c => c.id === cardId);
+      // Card found in allFlashcards fallback
+    }
+    
+    if (!card) {
+      // Card not found in any array
+      return;
+    }
+    // Card found successfully
+
+    // Kart durumunu al veya başlat
+    const currentState = cardStates[cardId] || {
+      hardCount: 0,
+      mediumCount: 0,
+      easyCount: 0,
+      maxRepeats: 3,
+      currentRepeats: 0
+    };
+
+    // Yanıtı işle ve güncel durumu hazırla
+    const updatedState = { ...currentState };
+    
+    switch(difficulty) {
+      case 'hard':
+        updatedState.hardCount++;
+        if (!sessionMode) console.log(`🔴 Card ${cardId} hardCount: ${updatedState.hardCount}`);
+        break;
+      case 'medium':
+        updatedState.mediumCount++;
+        if (!sessionMode) console.log(`🟡 Card ${cardId} mediumCount: ${updatedState.mediumCount}`);
+        break;
+      case 'easy':
+        updatedState.easyCount++;
+        if (!sessionMode) console.log(`🟢 Card ${cardId} easyCount: ${updatedState.easyCount}`);
+        break;
+    }
+
+    // shouldRepeat kontrolü - YENİ SPACED REPETITION KURALLARI
+    const shouldRepeatCard = () => {
+      const totalHardMedium = updatedState.hardCount + updatedState.mediumCount;
+      
+      // KURAL 1: Sadece kolay seçildiyse direkt çıkar
+      if (totalHardMedium === 0 && updatedState.easyCount >= 1) {
+        if (!sessionMode) console.log(`📝 Card ${cardId} - only easy answers, completed after 1 easy`);
+        return false;
+      }
+      
+      // KURAL 2: 1-2 zor/orta → 1 kolay yeterli
+      if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedState.easyCount >= 1) {
+        if (!sessionMode) console.log(`📝 Card ${cardId} - 1-2 hard/medium (${totalHardMedium}), 1 easy sufficient`);
+        return false;
+      }
+      
+      // KURAL 3: 3+ zor/orta → 2 kolay gerekli
+      if (totalHardMedium >= 3 && updatedState.easyCount >= 2) {
+        if (!sessionMode) console.log(`📝 Card ${cardId} - 3+ hard/medium (${totalHardMedium}), 2 easy sufficient`);
+        return false;
+      }
+      
+      // DEVAM: Henüz yeterli kolay almadı
+      const neededEasy = totalHardMedium >= 3 ? 2 : (totalHardMedium >= 1 ? 1 : 1);
+      if (!sessionMode) console.log(`📝 Card ${cardId} - hard/medium: ${totalHardMedium}, easy: ${updatedState.easyCount}, needs ${neededEasy - updatedState.easyCount} more easy`);
+      return true;
+    };
+
+    // Tekrar kararı - doğru array'i kullan
+    const currentCardsArray = isReviewMode ? reviewCards : (isRandomStudyActive ? randomFlashcards : allFlashcards);
+    const currentIndexVar = isReviewMode ? currentCardIndex : currentRandomIndex;
+    const alreadyQueued = currentCardsArray.slice(currentIndexVar + 1).some(c => c.id === cardId);
+    if (!sessionMode) console.log(`📝 Card ${cardId} already in queue: ${alreadyQueued}`);
+    
+    if (shouldRepeatCard() && !alreadyQueued) {
+      updatedState.currentRepeats++;
+      if (!sessionMode) console.log(`🔄 Adding card ${cardId} to queue (repeat ${updatedState.currentRepeats}/${updatedState.maxRepeats})`);
+      
+      // Add to the correct array based on study mode - IMMEDIATE REPEAT for non-timer cards
+      if (isReviewMode) {
+        setReviewCards(prev => [...prev, card]);
+        // Also add to hardCardsRef for compatibility with existing system
+        hardCardsRef.current = [...hardCardsRef.current, card];
+        if (!sessionMode) console.log(`🔄 Also added to hardCardsRef, total: ${hardCardsRef.current.length}`);
+        
+        // For non-timer cards (easy), add immediately to the queue
+        if (difficulty === 'easy') {
+          if (!sessionMode) console.log(`🔄 Easy card - adding to immediate repeat queue`);
+        }
+      } else if (isRandomStudyActive) {
+        setRandomFlashcards(prev => [...prev, card]);
+      }
+    } else if (updatedState.easyCount >= 2) {
+      if (!sessionMode) console.log(`✅ Card ${cardId} completed! (${updatedState.easyCount} easy answers)`);
+    } else if (alreadyQueued) {
+      if (!sessionMode) console.log(`⚠️ Card ${cardId} already in queue`);
+    } else {
+      if (!sessionMode) console.log(`⛔ Card ${cardId} no more repeats needed`);
+    }
+
+    // Kart durumunu güncelle
+    setCardStates(prev => ({
+      ...prev,
+      [cardId]: updatedState
+    }));
+
+    if (!sessionMode) console.log(`📊 Card ${cardId} state:`, updatedState);
+    
+    // Check if session should end after card review - IMMEDIATE CHECK
+    if (sessionMode && isReviewMode) {
+      const remainingCards = reviewCards.length - (currentCardIndex + 1);
+      const hardCardsCount = hardCardsInSession.length;
+      
+      console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
+      
+      // If this is the last card and no hard cards remain AND no pending timer cards, end session
+      const pendingTimerCards = Object.keys(timedRepeatCards).length;
+      const totalPendingCards = pendingCards.length;
+      
+      console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
+      
+      // SPACED REPETITION KONTROLÜ - Oturum bitmeden önce yeterince kolay yapılmayan kartları kontrol et
+      if (remainingCards <= 0) {
+        // SON KARTA GELİNDİ - Spaced repetition kurallarını kontrol et
+        console.log(`🏁 SON KARTA GELİNDİ - Spaced repetition kontrolü başlıyor`);
+        
+        // Her kartın spaced repetition durumunu kontrol et - SADECE GERÇEK SPACED REPETITION KURALLARI
+        const checkAllCardsCompleted = () => {
+          console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
+          
+          // Manuel kontrol - gerçek spaced repetition kurallarına göre
+          for (const card of reviewCards) {
+            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+            const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+            const easyCount = cardState.easyCount;
+            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+            
+            console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount || 0}, e=${card.easyCount || 0} | Yeni: h=${cardState.hardCount}, e=${cardState.easyCount}`);
+            console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
+            
+            // KURAL: Zor/orta yapılan kartlar yeterli kolay puan alana kadar devam etmeli
+            if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
+              console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
+              return false; // Bu kart yeterince kolay yapılmamış
+            }
+          }
+          
+          console.log('✅ OTURUM BİTEBİLİR: Tüm kartlar yeterince kolay yapıldı');
+          return true; // Tüm kartlar tamam
+        };
+        
+        // SPACED REPETITION KONTROLÜ
+        if (!checkAllCardsCompleted()) {
+          // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
+          const incompleteCards = reviewCards.filter(card => {
+            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+            const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+            const easyCount = cardState.easyCount;
+            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+            return hardMediumCount >= 1 && easyCount < requiredEasyCount;
+          });
+          
+          console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
+          incompleteCards.forEach(card => {
+            const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+            console.log(`📝 Eksik kart ${card.id}: ${cardState.hardCount || 0} zor, ${cardState.mediumCount || 0} orta, ${cardState.easyCount || 0} kolay`);
+          });
+          
+          // Eksik kartları yeniden listeye ekle
+          setReviewCards(incompleteCards);
+          setCurrentCardIndex(0);
+          setShowAnswer(false);
+          return; // Oturum devam ediyor, burada çık
+        }
+        
+        // Tüm kartlar spaced repetition kurallarına göre tamamlandı - oturumu bitir
+        console.log(`✅ Session completed - no more cards to review`);
+        setIsReviewMode(false);
+        setSessionMode(false);
+        setSessionStartTime(null);
+        setTimedRepeatCards({});
+        setPendingCards([]);
+        
+        // Session completed - immediate UI update
+        console.log("🔄 Session completed - immediate topic count update");
+        
+        // Find the topic ID for cards completed in this session
+        const topicsAffected = new Set<number>();
+        reviewCards.forEach(card => {
+          if (card && card.topicId && typeof card.topicId === 'number') {
+            topicsAffected.add(card.topicId);
+          }
+        });
+        
+        // Immediately update local topic counts to 0 for affected topics
+        topicsAffected.forEach(topicId => {
+          console.log(`📉 IMMEDIATE UPDATE: Setting topic ${topicId} active count to 0`);
+          dispatchTopicCounts({ 
+            type: 'SET_TOPIC_TO_ZERO', 
+            payload: { topicId } 
+          });
+        });
+        
+        // Force component rerender for immediate visual feedback
+        setForceRenderKey(prev => prev + 1);
+        
+        // Background cache refresh (non-blocking)
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        }, 100);
+      } else {
+        console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
+      }
+    }
+    
+    // NORMAL MODE: Topic counts updated via WebSocket
+    if (!sessionMode && !isReviewMode && !isRandomStudyActive) {
+      console.log("🔄 Normal mode card review - topic counts updated via WebSocket");
+    }
   };
 
 
@@ -645,30 +1745,42 @@ export default function MyFlashcards() {
     }
   };
   
-  // Next random card
+  // YENİ ÇÖZÜM: SONRAKI KARTA GEÇERKEN BEKLEYENLERİ EKLE
   const handleNextRandomCard = () => {
-    console.log(`🔍 handleNextRandomCard çağrıldı - Index: ${currentRandomIndex}, Toplam: ${randomFlashcards.length}`);
+    // Navigate to next card
     
-    // Aktif çalışma oturumu sırasında navigate_to_home flag'ini temizle
+    // ÖNEMLİ: Kullanıcı sonraki karta geçerken bekleme listesindeki kartları ekle
+    if (pendingCards.length > 0) {
+      // Adding pending cards to queue
+      setRandomFlashcards(prev => {
+        const newCards = [...prev];
+        // Mevcut kartın hemen sonrasına ekle
+        const insertPosition = currentRandomIndex + 1;
+        newCards.splice(insertPosition, 0, ...pendingCards);
+        // Cards added to position
+        return newCards;
+      });
+      
+      // Bekleme listesini temizle
+      setPendingCards([]);
+    }
+    
     if (isRandomStudyActive) {
       localStorage.removeItem("navigate_to_home");
     }
     
     if (currentRandomIndex < randomFlashcards.length - 1) {
       setCurrentRandomIndex(currentRandomIndex + 1);
-      console.log(`➡️ Sonraki karta geçiyor: ${currentRandomIndex + 1}`);
+      // Move to next card
     } else {
-      // Zor kartlar varsa onları ekle ve devam et
-      if (hardCardsInSession.length > 0) {
-        console.log(`🔄 ZOR KARTLAR EKLENİYOR: ${hardCardsInSession.map(c => c.id).join(', ')}`);
-        setRandomFlashcards(prev => [...prev, ...hardCardsInSession]);
-        setHardCardsInSession([]);
-        setCurrentRandomIndex(currentRandomIndex + 1);
-        return;
-      }
-      
-      console.log(`✅ Oturum tamamlandı - Tüm kartlar bitti`);
+      // All cards completed - session end
       setIsRandomStudyActive(false);
+      setSessionMode(false);
+      setSessionStartTime(null);
+      setTimedRepeatCards({});
+      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
+      
+      // Topic counts will be updated via WebSocket real-time updates
     }
   };
 
@@ -676,24 +1788,124 @@ export default function MyFlashcards() {
   const addHardCard = (card: FlashcardType) => {
     setHardCardsInSession(prev => {
       if (prev.find(c => c.id === card.id)) return prev;
-      console.log(`✅ ZOR KART EKLENDİ: ${card.id}`);
+      // Hard card added to session
       return [...prev, card];
     });
   };
 
-  // Flashcard review handler
-  const handleFlashcardReview = (cardId: number, difficulty: string) => {
-    console.log(`📝 handleFlashcardReview: ${cardId} -> ${difficulty}`);
-    
-    // If hard difficulty, add to session review
-    if (difficulty === 'hard') {
-      const currentCard = randomFlashcards[currentRandomIndex];
-      if (currentCard && currentCard.id === cardId) {
-        addHardCard(currentCard);
-      }
-    }
-  };
+  // Duplicate function removed - using the main handleFlashcardReview function above
   
+  // Oturum çıkış fonksiyonu - çalışılan kartların verilerini koruyarak oturumu bitirir
+  const handleExitSession = () => {
+    console.log('🚪 Oturum manuel olarak sonlandırılıyor - veriler korunuyor');
+    
+    // DOĞRU ÇÖZÜM: Çalışılan tüm kartları hesapla (random study mode için)
+    if (isRandomStudyActive && randomFlashcards.length > 0 && currentRandomIndex >= 0) {
+      const studiedCards = randomFlashcards.slice(0, currentRandomIndex + 1); // Şu ana kadar çalışılan kartlar
+      console.log(`📝 Random study: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
+      
+      // Tamamlanan kartları bul
+      const completedCards = studiedCards.filter(card => {
+        const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+        const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+        const easyCount = cardState.easyCount;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+        
+        // Kart tamamlandı mı kontrolü
+        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+      });
+      
+      console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
+      
+      // Tamamlanan kartların topic'lerini bul ve sayıları güncelle
+      const topicsAffected = new Set<number>();
+      completedCards.forEach(card => {
+        if (card.topicId) {
+          topicsAffected.add(card.topicId);
+        }
+      });
+      
+      // Topic sayılarını hemen güncelle
+      topicsAffected.forEach(topicId => {
+        const completedCardsInTopic = completedCards.filter(card => card.topicId === topicId).length;
+        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${completedCardsInTopic} kart düşülüyor`);
+        
+        for (let i = 0; i < completedCardsInTopic; i++) {
+          dispatchTopicCounts({ 
+            type: 'UPDATE_SINGLE_TOPIC', 
+            payload: { topicId, change: -1 } 
+          });
+        }
+      });
+      
+      // Force re-render
+      setForceRenderKey(prev => prev + 1);
+    }
+    
+    // Review mode için ayrı kontrol
+    else if (isReviewMode && reviewCards.length > 0 && currentCardIndex >= 0) {
+      const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
+      console.log(`📝 Review mode: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
+      
+      // Tamamlanan kartları bul
+      const completedCards = studiedCards.filter(card => {
+        const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
+        const hardMediumCount = cardState.hardCount + cardState.mediumCount;
+        const easyCount = cardState.easyCount;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+        
+        // Kart tamamlandı mı kontrolü
+        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+      });
+      
+      console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
+      
+      // Tamamlanan kartların topic'lerini bul ve sayıları güncelle
+      const topicsAffected = new Set<number>();
+      completedCards.forEach(card => {
+        if (card.topicId) {
+          topicsAffected.add(card.topicId);
+        }
+      });
+      
+      // Topic sayılarını hemen güncelle
+      topicsAffected.forEach(topicId => {
+        const completedCardsInTopic = completedCards.filter(card => card.topicId === topicId).length;
+        console.log(`📉 MANUEL ÇIKIŞ: Topic ${topicId} sayısından ${completedCardsInTopic} kart düşülüyor`);
+        
+        for (let i = 0; i < completedCardsInTopic; i++) {
+          dispatchTopicCounts({ 
+            type: 'UPDATE_SINGLE_TOPIC', 
+            payload: { topicId, change: -1 } 
+          });
+        }
+      });
+      
+      // Force re-render
+      setForceRenderKey(prev => prev + 1);
+    }
+    
+    // Oturum modunu kapat
+    setIsReviewMode(false);
+    setSessionMode(false);
+    setSessionStartTime(null);
+    
+    // Timer'ları temizle
+    setTimedRepeatCards({});
+    Object.values(timedRepeatCards).forEach(timer => clearTimeout(timer));
+    
+    // Pending kartları temizle
+    setPendingCards([]);
+    
+    // Random study'yi de kapat
+    setIsRandomStudyActive(false);
+    
+    // Backend'i de güncelle
+    queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+    
+    console.log('✅ Oturum başarıyla sonlandırıldı - ana sayfaya dönülüyor');
+  };
+
   // Get topic name by ID
   const getTopicNameById = (topicId: number): string => {
     const topic = topics.find(t => t.id === topicId);
@@ -722,7 +1934,7 @@ export default function MyFlashcards() {
   };
   
   // Open study topic folder (double-click)
-  const handleOpenStudyTopic = (topic: Topic) => {
+  const handleOpenStudyTopic = async (topic: Topic) => {
     // Check if there are actually subtopics
     const hasSubtopics = topics.some(t => t.parentId === topic.id);
     
@@ -730,7 +1942,7 @@ export default function MyFlashcards() {
       setPracticeParentTopicStack([...practiceParentTopicStack, topic.id]);
     } else {
       // If no subtopics, start study with this topic
-      startStudyWithTopic(topic);
+      await startStudyWithTopic(topic);
     }
   };
   
@@ -753,10 +1965,10 @@ export default function MyFlashcards() {
       : practiceParentTopicStack[practiceParentTopicStack.length - 1];
   };
   
-  // Get active topics for practice
+  // Get active topics for practice - LOCAL STATE VERSION for instant updates
   const getActivePracticeTopics = (): Topic[] => {
     const currentParentId = getPracticeCurrentParentId();
-    return topics.filter(topic => topic.parentId === currentParentId);
+    return localTopicsList.filter(topic => topic.parentId === currentParentId);
   };
   
   // Çalışma sekmesi için kart filtresi - "Notlarım" kısmındaki gibi sadece seçili konuya ait kartları gösterir
@@ -770,19 +1982,48 @@ export default function MyFlashcards() {
     
     // ÖNEMLİ DEĞİŞİKLİK: Artık sadece seçili konuya ait kartları gösteriyoruz (alt konuları değil)
     // Bu değişiklik, "Notlarım" kısmındaki gibi tam olarak sadece o konuya ait kartları gösterir
-    return flashcards.filter(card => card.topicId === currentPracticeTopicId);
+    // VE sadece aktif kartları göster
+    return flashcards.filter(card => 
+      card.topicId === currentPracticeTopicId && isCardActive(card)
+    );
   };
   
-  // Start study with a specific topic
-  const startStudyWithTopic = (topic: Topic) => {
-    // Get flashcards for this topic ONLY (to match the UI filtering approach)
-    const topicFlashcards = flashcards.filter(card => {
-      // Only include cards from the exact topic (not from child topics)
-      return card.topicId === topic.id;
-    });
+  // YENİ ALGORİTMA - ChatGPT mantığı ile Start study with a specific topic
+  const startStudyWithTopic = async (topic: Topic) => {
+    // Fresh data fetch için önce cache'i temizle
+    queryClient.removeQueries({ queryKey: ['/api/flashcards'] });
+    
+    let topicFlashcards: any[] = [];
+    
+    // Bu konuya ait güncel kartları fetch et
+    try {
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=false`);
+      const freshTopicCards = await response.json();
+      
+      // Aktif kartları filtrele
+      topicFlashcards = freshTopicCards.filter((card: any) => {
+        // Aktif kart kontrolü - yeni algoritma
+        if (!isCardActive(card)) return false;
+        return true;
+      });
+      
+      console.log(`🔄 ${topic.name} konusu için ${topicFlashcards.length} güncel aktif kart bulundu`);
+    } catch (error) {
+      console.error("Fresh data fetch hatası:", error);
+      // Fallback olarak mevcut cache'deki kartları kullan
+      topicFlashcards = flashcards.filter(card => {
+        if (card.topicId !== topic.id) return false;
+        if (!isCardActive(card)) return false;
+        return true;
+      });
+    }
     
     if (topicFlashcards.length === 0) {
-      alert("Bu konuda çalışılacak kart bulunamadı. Lütfen önce birkaç kart ekleyin.");
+      toast({
+        title: "Hata",
+        description: "Bu konuda çalışılacak aktif kart bulunamadı.",
+        variant: "destructive",
+      });
       return;
     }
     
@@ -795,6 +2036,20 @@ export default function MyFlashcards() {
     
     // Take the first 20 cards that need review the most
     const cardsToStudy = sortedCards.slice(0, 20);
+    
+    console.log(`📚 ${topic.name} konusundan ${cardsToStudy.length} kart çalışmaya hazırlandı`);
+    
+    // YENİ ALGORİTMA: Kart durumlarını sıfırla
+    setCardStates({});
+    setHardCardsInSession([]);
+    hardCardsRef.current = [];
+    setCardDifficultyHistory({});
+    
+    // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
+    setSessionStartTime(Date.now());
+    setTimedRepeatCards({});
+    setPendingCards([]); // Önceki konudan kalan pending kartları temizle
+    setSessionMode(true);
     
     setRandomFlashcards(cardsToStudy);
     setCurrentRandomIndex(0);
@@ -879,14 +2134,11 @@ export default function MyFlashcards() {
             }
           }
         }}>
-        {/* Header with logo and hamburger menu */}
+        {/* Header with logo */}
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-purple-600 dark:text-purple-400">exaimen</h1>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" className="h-10 w-10">
-              <i className="ri-menu-line text-xl"></i>
-            </Button>
           </div>
         </div>
         
@@ -898,7 +2150,7 @@ export default function MyFlashcards() {
               className="h-8 px-2 text-gray-500 hover:text-gray-900"
               onClick={handleNavigateHome}
             >
-              Ana Sayfa
+              {t("nav.home")}
             </Button>
             
             {/* Konuları benzersiz şekilde göster (tekrar etmesin) */}
@@ -919,10 +2171,19 @@ export default function MyFlashcards() {
                     onClick={() => {
                       // Bu konuma git (sonraki klasörleri kaldır)
                       const topicIndex = parentTopicStack.indexOf(topicId);
+                      console.log("🎯 Breadcrumb tıklandı - topicId:", topicId, "index:", topicIndex);
+                      console.log("🎯 Mevcut parentTopicStack:", parentTopicStack);
+                      
+                      // Stack'i bu konuma kadar kes
+                      const newStack = parentTopicStack.slice(0, topicIndex + 1);
+                      console.log("🎯 Yeni stack:", newStack);
+                      
+                      // Stack'i temizle ve yeniden oluştur
                       resetParentStack();
-                      // Sadece bu konuma kadar olanları ekle
-                      for (let i = 0; i <= topicIndex; i++) {
-                        addToParentStack(parentTopicStack[i]);
+                      
+                      // Yeni stack'i ekle
+                      for (const id of newStack) {
+                        addToParentStack(id);
                       }
                     }}
                   >
@@ -938,18 +2199,19 @@ export default function MyFlashcards() {
           <div className="hidden md:flex justify-between items-center mb-6">
             <div className="flex gap-2">
               <Button onClick={handleCreateTopic}>
-                <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                <i className="ri-folder-add-line mr-1"></i> {t("topic.create")}
               </Button>
               <Button onClick={handleCreateFlashcard} variant="outline">
-                <i className="ri-add-line mr-1"></i> Yeni Kart
+                <i className="ri-add-line mr-1"></i> {t("card.create")}
               </Button>
               <Button 
                 onClick={handleCreateWithAI} 
                 variant="secondary"
                 className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700"
               >
-                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
+                <i className="ri-robot-line mr-1"></i> {t("card.createWithAI")}
               </Button>
+
             </div>
             
             {parentTopicStack.length > 0 && (
@@ -963,35 +2225,40 @@ export default function MyFlashcards() {
               {/* First row: Yeni Konu + Yeni Kart */}
               <div className="flex gap-2">
                 <Button onClick={handleCreateTopic} className="flex-1">
-                  <i className="ri-folder-add-line mr-1"></i> Yeni Konu
+                  <i className="ri-folder-add-line mr-1"></i> {t("topic.create")}
                 </Button>
                 <Button onClick={handleCreateFlashcard} variant="outline" className="flex-1">
-                  <i className="ri-add-line mr-1"></i> Yeni Kart
+                  <i className="ri-add-line mr-1"></i> {t("card.create")}
                 </Button>
               </div>
               
-              {/* Second row: AI ile Oluştur */}
-              <Button 
-                onClick={handleCreateWithAI} 
-                variant="secondary"
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 w-full"
-              >
-                <i className="ri-robot-line mr-1"></i> AI ile Oluştur
-              </Button>
+              {/* Second row: AI ile Oluştur + Yenile */}
+              <div className="flex gap-2">
+                <Button 
+                  onClick={handleCreateWithAI} 
+                  variant="secondary"
+                  className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white hover:from-purple-600 hover:to-indigo-700 flex-1"
+                >
+                  <i className="ri-robot-line mr-1"></i> {t("card.createWithAI")}
+                </Button>
+
+              </div>
             </div>
           </div>
           
+
+
           {/* Ana konular & Alt konular - Ana sayfa */}
           {parentTopicStack.length === 0 ? (
             // Ana konular - ana sayfada yatay görünüm
             <div className="mb-8">
-              <h3 className="text-lg font-semibold mb-4 dark:text-white">Ana Konular</h3>
-              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2">
+              <h3 className="text-lg font-semibold mb-4 dark:text-white">{t("topic.mainTopics")}</h3>
+              <div className="flex flex-wrap gap-4 overflow-x-auto pb-4 md:gap-4 gap-2" data-topics-grid="notes-main">
                 {activeTopics
                   .filter(topic => topic.userId === currentUser?.id && topic.parentId === null)
                   .map((topic) => (
                     <div 
-                      key={topic.id}
+                      key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}-${refreshTrigger}`}
                       className="group relative bg-white dark:bg-gray-800 w-full md:min-w-[180px] md:max-w-[240px] p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow transition-all cursor-pointer"
                     >
                       <div 
@@ -1016,6 +2283,7 @@ export default function MyFlashcards() {
                             sideOffset={5}
                             onCloseAutoFocus={(e) => e.preventDefault()}
                           >
+
                             <DropdownMenuItem 
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1023,7 +2291,17 @@ export default function MyFlashcards() {
                               }}
                             >
                               <i className="ri-shuffle-line mr-2"></i>
-                              Random Çalışma
+                              {t("study.randomStudy")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setStatsModalOpen(true);
+                                setSelectedStatsTopic(topic);
+                              }}
+                            >
+                              <i className="ri-bar-chart-line mr-2"></i>
+                              {t("general.statistics")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -1053,7 +2331,7 @@ export default function MyFlashcards() {
                         <div className="flex-1">
                           <h3 className="font-medium text-gray-900 dark:text-white">{topic.name}</h3>
                           <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                            {getActiveCardCount(topic.id)} {t("card.card")} • {topics.filter(t => t.parentId === topic.id).length} {t("topic.subtopic")}
                           </p>
                         </div>
                       </div>
@@ -1062,17 +2340,18 @@ export default function MyFlashcards() {
                       <Button 
                         size="sm"
                         variant="outline"
-                        className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                        className="mt-1 w-full px-4 py-2 text-sm h-8 justify-center border"
                         style={{
                           backgroundColor: `${topic.color}20`,
                           borderColor: `${topic.color}40`,
                           color: topic.color,
                         }}
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation();
-                          handleStartStudyForTopic(topic);
+                          await handleStartStudyForTopic(topic);
                         }}
-                        disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                        disabled={getActiveCardCount(topic.id) === 0}
+                        key={`study-btn-${topic.id}-${forceRenderKey}`}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor = `${topic.color}30`;
                         }}
@@ -1080,37 +2359,66 @@ export default function MyFlashcards() {
                           e.currentTarget.style.backgroundColor = `${topic.color}20`;
                         }}
                       >
-                        Bu Konudan Çalış
+                        {t("study.studyFromTopic")}
                       </Button>
                     </div>
                 ))}
               </div>
             </div>
           ) : (
-            // Alt konular - hiyerarşik görünüm
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-              {activeTopics
-                .filter(topic => topic.userId === currentUser?.id)
+            // Alt konular - hiyerarşik görünüm - LOCAL STATE VERSION for instant updates
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8" key={`topics-grid-${uiUpdateKey}`} data-topics-grid="notes-sub">
+              {localTopicsList
+                .filter(topic => topic.userId === currentUser?.id && topic.parentId === currentParentId)
                 .map((topic) => (
                   <div 
-                    key={topic.id}
+                    key={`${topic.id}-${forceRenderKey}-${localTopicCounts[topic.id]?.due || 0}-${refreshTrigger}-${uiUpdateKey}`}
                     className="group relative bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all cursor-pointer"
                   >
                     <div 
                       className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1"
                     >
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-gray-500 hover:text-blue-500"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleShareTopic(topic);
-                        }}
-                        title="Konuyu Paylaş"
-                      >
-                        <i className="ri-share-line"></i>
-                      </Button>
+                      {/* Üç nokta menü */}
+                      <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                            onClick={(e) => e.stopPropagation()}
+                            title="Daha fazla seçenek"
+                          >
+                            <i className="ri-more-2-line"></i>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent 
+                          align="end" 
+                          side="bottom"
+                          sideOffset={5}
+                          onCloseAutoFocus={(e) => e.preventDefault()}
+                        >
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setStatsModalOpen(true);
+                              setSelectedStatsTopic(topic);
+                            }}
+                          >
+                            <i className="ri-bar-chart-line mr-2"></i>
+                            İstatistikler
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShareTopic(topic);
+                            }}
+                          >
+                            <i className="ri-share-line mr-2"></i>
+                            Konuyu Paylaş
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      
                       <Button
                         variant="ghost"
                         size="icon"
@@ -1136,7 +2444,7 @@ export default function MyFlashcards() {
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{topic.name}</h3>
                         <p className="text-sm text-gray-500">
-                          {getTotalCardsInTopicAndSubtopics(topic.id)} kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
+                          <span id={`topic-count-${topic.id}`} key={`count-${topic.id}-${forceRenderKey}`}>{getActiveCardCount(topic.id)}</span> kart • {topics.filter(t => t.parentId === topic.id).length} alt konu
                         </p>
                       </div>
                     </div>
@@ -1145,17 +2453,18 @@ export default function MyFlashcards() {
                     <Button 
                       size="sm"
                       variant="outline"
-                      className="mt-3 w-full px-4 py-2 text-sm h-8 justify-center border"
+                      className="mt-1 w-full px-4 py-2 text-sm h-8 justify-center border"
                       style={{
                         backgroundColor: `${topic.color}20`,
                         borderColor: `${topic.color}40`,
                         color: topic.color,
                       }}
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        handleStartStudyForTopic(topic);
+                        await handleStartStudyForTopic(topic);
                       }}
-                      disabled={getTotalCardsInTopicAndSubtopics(topic.id) === 0}
+                      disabled={getActiveCardCount(topic.id) === 0}
+                      key={`study-btn-2-${topic.id}-${forceRenderKey}`}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = `${topic.color}30`;
                       }}
@@ -1170,20 +2479,55 @@ export default function MyFlashcards() {
             </div>
           )}
 
-          <Separator className="my-6" />
-          
-          {/* Ana sayfa'da sadece Yapılacaklar Listesi ve Konu Klasörleri */}
-          <div className="grid grid-cols-1 gap-6">
-            {/* Sadece Ana Sayfa'da Yapılacaklar Listesini Göster */}
+          {/* Ana sayfa'da konu klasörleri */}
+          <div className="grid grid-cols-1 gap-3">
             {parentTopicStack.length === 0 ? (
               <>
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                  {/* Sol taraf - Yapılacaklar Listesi */}
-                  <div className="lg:col-span-1">
-                    <TodoList />
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3">
+                {isFlashcardsLoading ? (
+                  [1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-20 rounded-lg bg-gray-100 animate-pulse" />
+                  ))
+                ) : filteredFlashcards.length > 0 ? (
+                  filteredFlashcards.map((flashcard: FlashcardType) => (
+                    <div key={flashcard.id} className="relative group">
+                      <CompactFlashcard 
+                        flashcard={flashcard} 
+                        onClick={() => handleEditCard(flashcard)}
+                      />
+                      <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-white rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditCard(flashcard);
+                          }}
+                        >
+                          <i className="ri-pencil-line text-xs"></i>
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 bg-white/90 hover:bg-red-50 rounded-full shadow-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCard(flashcard.id);
+                          }}
+                        >
+                          <i className="ri-delete-bin-line text-xs text-red-500"></i>
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="flex justify-center col-span-full">
+                    <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
+                      <i className="ri-add-line mr-1"></i> {t("card.create")}
+                    </Button>
                   </div>
-                  
-
+                )}
                 </div>
               </>
             ) : (
@@ -1228,7 +2572,7 @@ export default function MyFlashcards() {
                 ) : (
                   <div className="flex justify-center col-span-full">
                     <Button onClick={handleCreateFlashcard} size="lg" className="mt-6">
-                      <i className="ri-add-line mr-1"></i> Yeni Kart Oluştur
+                      <i className="ri-add-line mr-1"></i> {t("card.create")}
                     </Button>
                   </div>
                 )}
@@ -1294,9 +2638,9 @@ export default function MyFlashcards() {
             )}
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6" key={`practice-topics-${uiUpdateKey}`} data-topics-grid="practice">
             {getActivePracticeTopics().map((topic) => (
-              <ContextMenu key={topic.id}>
+              <ContextMenu key={`practice-topic-${topic.id}-${uiUpdateKey}`}>
                 <ContextMenuTrigger>
                   <div 
                     className="bg-white dark:bg-gray-800 p-5 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all cursor-pointer"
@@ -1321,15 +2665,21 @@ export default function MyFlashcards() {
                     
                     <div className="space-y-2 mb-4">
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500 dark:text-gray-400">Toplam Kart:</span>
-                        <span className="font-medium dark:text-white">
-                          {getTotalCardsInTopicAndSubtopics(topic.id)}
+                        <span className="text-gray-500 dark:text-gray-400">Bugün Çalışılacak:</span>
+                        <span className="font-medium text-blue-600 dark:text-blue-400">
+                          {localTopicCounts[topic.id]?.due || (topic as any).todayCardCount || 0} kart
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500 dark:text-gray-400">Bu Konudaki Kartlar:</span>
+                        <span className="text-gray-500 dark:text-gray-400">Toplam Kart:</span>
                         <span className="font-medium dark:text-white">
-                          {flashcards.filter(f => f.topicId === topic.id).length}
+                          {localTopicCounts[topic.id]?.total || (topic as any).totalCardCount || 0}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500 dark:text-gray-400">Alt Konular:</span>
+                        <span className="font-medium dark:text-white">
+                          {topics.filter(t => t.parentId === topic.id).length}
                         </span>
                       </div>
                     </div>
@@ -1365,6 +2715,12 @@ export default function MyFlashcards() {
                     handleStartRandomStudy();
                   }}>
                     <i className="ri-shuffle-line mr-2"></i> Rastgele Çalış
+                  </ContextMenuItem>
+                  <ContextMenuItem asChild>
+                    <Link to={`/statistics?topic=${topic.id}`} className="flex items-center w-full">
+                      <i className="ri-bar-chart-line mr-2"></i>
+                      İstatistikler
+                    </Link>
                   </ContextMenuItem>
                 </ContextMenuContent>
               </ContextMenu>
@@ -1759,7 +3115,7 @@ export default function MyFlashcards() {
             </Button>
             
             <div className="flex-1 overflow-hidden">
-                <FlashcardReview
+                <RandomFlashcardReview
                   flashcard={{
                     ...randomFlashcards[currentRandomIndex],
                     currentIndex: currentRandomIndex,
@@ -1767,22 +3123,6 @@ export default function MyFlashcards() {
                     topicName: topics.find(t => t.id === randomFlashcards[currentRandomIndex].topicId)?.name || "Konu"
                   }}
                   onNextCard={handleNextRandomCard}
-                  sessionMode={true}
-                  onDifficultySelect={(cardId, difficulty) => {
-                    console.log(`🚀 BASIT SISTEM - Kart: ${cardId}, Zorluk: ${difficulty}`);
-                    
-                    // Zor seçilirse kartı kaydet
-                    if (difficulty === 'hard') {
-                      const currentCard = randomFlashcards[currentRandomIndex];
-                      if (currentCard) {
-                        addHardCard(currentCard);
-                      }
-                    }
-                    
-                    // Eski sistem de çalışsın
-                    handleSessionDifficultySelect(cardId, difficulty);
-                  }}
-                  difficultyHistory={cardDifficultyHistory}
                 />
             </div>
             
@@ -1852,6 +3192,11 @@ export default function MyFlashcards() {
         isOpen={isFlashcardFormOpen} 
         onClose={() => setIsFlashcardFormOpen(false)}
         flashcard={selectedFlashcard}
+        onCreateAnother={() => {
+          // Yeni kart oluşturma modunda kal - formu açık tut
+          setSelectedFlashcard(undefined); // Formu temizle
+          // isFlashcardFormOpen zaten true, bu yüzden form açık kalacak
+        }}
       />
       
       {/* AI ile Kart Oluşturucu */}
@@ -1869,6 +3214,7 @@ export default function MyFlashcards() {
               {randomStudyTopic && (() => {
                 const topic = topics.find(t => t.id === randomStudyTopic);
                 const totalCards = allFlashcards.filter(card => {
+                  // TÜM kartları say (aktif/pasif bakmadan)
                   if (card.topicId === randomStudyTopic) return true;
                   const isInSubtopic = (topicId: number): boolean => {
                     const childTopics = topics.filter(t => t.parentId === topicId);
@@ -1912,7 +3258,7 @@ export default function MyFlashcards() {
                         </SelectItem>
                       );
                     }
-                    if (totalCards > 0 && !options.find(opt => opt.key === totalCards)) {
+                    if (totalCards > 0 && !options.find(opt => opt.key === totalCards.toString())) {
                       options.push(
                         <SelectItem key={totalCards} value={totalCards.toString()}>
                           Tümü ({totalCards} kart)
@@ -1928,12 +3274,12 @@ export default function MyFlashcards() {
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsRandomStudyOpen(false)}>
-              İptal
+              {t("form.cancel")}
             </Button>
             <Button 
               onClick={() => {
                 if (randomStudyTopic) {
-                  // Get all cards from topic and subtopics
+                  // Get all cards from topic and subtopics - TÜM kartları al (aktif/pasif bakmadan)
                   const topicCards = allFlashcards.filter(card => {
                     if (card.topicId === randomStudyTopic) return true;
                     const isInSubtopic = (topicId: number): boolean => {
@@ -1949,23 +3295,24 @@ export default function MyFlashcards() {
                   const shuffledCards = [...topicCards].sort(() => Math.random() - 0.5);
                   const selectedCards = shuffledCards.slice(0, randomStudyCount);
                   
-                  // Start review with selected cards
-                  setReviewCards(selectedCards);
-                  setCurrentCardIndex(0);
-                  setShowAnswer(false);
-                  setIsReviewMode(true);
+                  console.log("🎲 RANDOM ÇALIŞMA BAŞLATILIYOR!");
+                  
+                  // RANDOM ÇALIŞMA MODU - Normal review değil!
+                  setRandomFlashcards(selectedCards);
+                  setCurrentRandomIndex(0);
+                  setIsRandomStudyActive(true);
                   setIsRandomStudyOpen(false);
                 }
               }}
             >
-              Çalışmaya Başla
+              {t("card.start.study")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* SM2 Review Mode */}
-      {isReviewMode && reviewCards.length > 0 && (
+      {isReviewMode && reviewCards.length > 0 && !isRandomStudyActive && (
         <div className="fixed inset-0 z-50 overflow-hidden">
           <div className="w-full h-full flex flex-col">
             <Button 
@@ -1985,22 +3332,182 @@ export default function MyFlashcards() {
                   totalCards: reviewCards.length,
                   topicName: topics.find(t => t.id === reviewCards[currentCardIndex].topicId)?.name || "Konu"
                 }}
+                sessionMode={sessionMode}
+                randomMode={false}
+                sessionStartTime={sessionStartTime}
+                onTimedRepeatCard={handleTimedRepeatCard}
+                onDifficultySelect={handleFlashcardReview}
+                difficultyHistory={cardDifficultyHistory}
+                onExitSession={handleExitSession}
+                onTopicCountRefresh={() => {
+                  console.log("🔄 MyFlashcards: Force re-render triggered");
+                  // Force component re-render by changing the query key
+                  setForceRenderKey(prev => prev + 1);
+                  console.log("✅ Component force re-rendered");
+                }}
                 onNextCard={() => {
+                  // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
+                  if (pendingCards.length > 0) {
+                    console.log(`🔄 Review mode: Bekleme listesindeki ${pendingCards.length} kart sıraya ekleniyor`);
+                    setReviewCards(prev => {
+                      const newCards = [...prev];
+                      // Mevcut kartın hemen sonrasına ekle
+                      const insertPosition = currentCardIndex + 1;
+                      newCards.splice(insertPosition, 0, ...pendingCards);
+                      console.log(`✅ Review mode: Kartlar pozisyon ${insertPosition}'e eklendi`);
+                      return newCards;
+                    });
+                    
+                    // Bekleme listesini temizle
+                    setPendingCards([]);
+                  }
+                  
+                  // Session ending - her zaman kontrol yap
+                  console.log(`🎯 OTURUM KONTROLÜ: currentCardIndex=${currentCardIndex}, reviewCards.length=${reviewCards.length}`);
+                  
                   if (currentCardIndex < reviewCards.length - 1) {
+                    console.log(`➡️ Sonraki karta geçiliyor: ${currentCardIndex + 1}`);
                     setCurrentCardIndex(currentCardIndex + 1);
                     setShowAnswer(false);
                   } else {
-                    setIsReviewMode(false);
+                    console.log(`🏁 SON KARTA GELİNDİ - Oturum bitiş kontrolü başlıyor`);
+                    // Session ending - check completion criteria
+                    
+                    // SPACED REPETITION KURALI: Zor/orta kartlar yeterince kolay yapılana kadar devam
+                    const checkAllCardsCompleted = () => {
+                      console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
+                      
+                      // Güncel flashcard verilerini kullan (WebSocket'ten gelen)
+                      const updatedCards = reviewCards.map(card => {
+                        const updatedCard = allFlashcards.find(fc => fc.id === card.id);
+                        console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount}, e=${card.easyCount} | Yeni: h=${updatedCard?.hardCount}, e=${updatedCard?.easyCount}`);
+                        return updatedCard || card; // Güncel veri yoksa eski veriyi kullan
+                      });
+                      
+                      // Tüm kartları kontrol et, hiçbiri eksik kolay yapılmamış olmalı
+                      for (let card of updatedCards) {
+                        const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
+                        const easyCount = card.easyCount || 0;
+                        
+                        console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
+                        
+                        // YENİ SPACED REPETITION KURALLARI:
+                        // 1-2 kez orta/zor → 1 kez kolay yeterli
+                        // 3+ kez orta/zor → 2 kez kolay gerekli
+                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+                        
+                        if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
+                          console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
+                          return false; // Bu kart yeterince kolay yapılmamış
+                        }
+                      }
+                      
+                      console.log('✅ OTURUM BİTEBİLİR: Tüm kartlar yeterince kolay yapıldı');
+                      return true; // Tüm kartlar tamam
+                    };
+                    
+                    // ÖNCELİKLE SPACED REPETITION KONTROLÜ YAP
+                    if (!checkAllCardsCompleted()) {
+                      // Oturum bitemez - eksik kartları tekrar kuyruğa ekle
+                      const incompleteCards = reviewCards.map(card => {
+                        const updatedCard = allFlashcards.find(fc => fc.id === card.id);
+                        return updatedCard || card;
+                      }).filter(card => {
+                        const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
+                        const easyCount = card.easyCount || 0;
+                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+                        return hardMediumCount >= 1 && easyCount < requiredEasyCount;
+                      });
+                      
+                      console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
+                      incompleteCards.forEach(card => {
+                        console.log(`📝 Kart ${card.id}: ${card.hardCount || 0} zor, ${card.mediumCount || 0} orta, ${card.easyCount || 0} kolay`);
+                      });
+                      
+                      // Eksik kartları yeniden listeye ekle
+                      setReviewCards(incompleteCards);
+                      setCurrentCardIndex(0);
+                      setShowAnswer(false);
+                    } else if (hardCardsRef.current.length > 0) {
+                      console.log(`📚 Session ended! ${hardCardsRef.current.length} hard cards to repeat`);
+                      
+                      // Replace reviewCards with hard cards
+                      setReviewCards([...hardCardsRef.current]);
+                      setCurrentCardIndex(0);
+                      setShowAnswer(false);
+                      
+                      // Clear hard cards list since we're now reviewing them
+                      setHardCardsInSession([]);
+                      hardCardsRef.current = [];
+                      
+                      // No notification - silent transition
+                    } else {
+                      console.log(`✅ Session completed - no hard cards to repeat`);
+                      
+                      // ANLIK OTURUM BİTİŞİ - Tüm çalışılan kartları pasif yap
+                      const handleSessionCompletion = () => {
+                        setIsImmediateUpdateActive(true);
+                        
+                        // Çalışılan kartların topic'lerini bul ve sayıları sıfırla
+                        const topicsToUpdate = new Set<number>();
+                        reviewCards.forEach(card => {
+                          topicsToUpdate.add(card.topicId);
+                        });
+                        
+                        topicsToUpdate.forEach(topicId => {
+                          // Bu topic'teki aktif kart sayısını sıfırla
+                          dispatchTopicCounts({
+                            type: 'SET_TOPIC_TO_ZERO',
+                            payload: { topicId }
+                          });
+                          console.log(`📉 OTURUM BİTİŞİ: Topic ${topicId} aktif kart sayısı sıfırlandı`);
+                        });
+                        
+                        // Flag'i 5 saniye sonra temizle
+                        setTimeout(() => {
+                          setIsImmediateUpdateActive(false);
+                          console.log('🚩 Session completion update flag cleared');
+                        }, 5000);
+                      };
+                      
+                      handleSessionCompletion();
+                      
+                      setIsReviewMode(false);
+                      setSessionMode(false);
+                      setSessionStartTime(null);
+                      setTimedRepeatCards({});
+                      setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
+                      
+                      // Automatically refresh topic counts when session completes - IMMEDIATE
+                      console.log("🔄 Session completed - refreshing topic counts and flashcard data");
+                      refetchTopicsWithCounts();
+                      
+                      // Also refresh flashcard data to update active card calculations
+                      queryClient.invalidateQueries({ 
+                        queryKey: [`/api/flashcards`],
+                        exact: false 
+                      });
+                      
+                      // Force immediate refresh for better UX
+                      setTimeout(() => {
+                        console.log("🔄 Session completed via FlashcardReview - forcing immediate refresh");
+                        refetchTopicsWithCounts();
+                        queryClient.invalidateQueries({ 
+                          queryKey: [`/api/flashcards`],
+                          exact: false 
+                        });
+                      }, 100);
+                    }
                   }
                 }}
-                sessionMode={true}
-                onDifficultySelect={handleFlashcardReview}
-                difficultyHistory={cardDifficultyHistory}
               />
             </div>
           </div>
         </div>
       )}
+      
+      {/* Statistics Modal */}
+      <StatsModal />
     </div>
   );
 }

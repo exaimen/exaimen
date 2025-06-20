@@ -41,9 +41,8 @@ export default function FocusMode() {
     // Focus sessions hata veriyorsa varsayılan boş dizi kullan
     queryFn: async () => {
       try {
-        // Get user ID from localStorage
-        const userId = localStorage.getItem('userId') || '16';
-        const response = await fetch(`/api/focus-sessions?userId=${userId}`);
+        // Geçici olarak hardcoded user ID kullan
+        const response = await fetch("/api/focus-sessions?userId=1");
         if (!response.ok) {
           console.log("Focus sessions için boş dizi kullanılıyor");
           return [];
