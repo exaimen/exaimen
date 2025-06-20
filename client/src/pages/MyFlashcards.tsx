@@ -899,20 +899,10 @@ export default function MyFlashcards() {
   const handleStartStudyForTopic = async (topic: Topic) => {
     console.log(`🎯 "${topic.name}" konusundan çalışma başlatılıyor...`);
     
-    // İLK AŞAMA: Cache'deki kartları hızlıca kontrol et
+    // İLK AŞAMA: Cache'deki kartları hızlıca kontrol et - SADECE bu topic'in kartları
     let topicCards = allFlashcards.filter(card => {
-      // Direct cards
-      if (card.topicId === topic.id && isCardActive(card)) return true;
-      
-      // Cards from subtopics
-      const isInSubtopic = (topicId: number): boolean => {
-        const childTopics = topics.filter(t => t.parentId === topicId);
-        return childTopics.some(child => 
-          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
-        );
-      };
-      
-      return isInSubtopic(topic.id);
+      // STRICT FILTERING: Only direct cards from this exact topic
+      return card.topicId === topic.id && isCardActive(card);
     });
 
     console.log(`📊 Cache'de bulunan aktif kartlar: ${topicCards.length}`);
@@ -922,7 +912,7 @@ export default function MyFlashcards() {
       console.log(`🔄 Cache'de kart bulunamadı, fresh data çekiliyor...`);
       
       try {
-        const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+        const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=false`);
         const freshCards = await response.json();
         
         console.log(`📥 Fresh data: ${freshCards.length} kart alındı`);
@@ -975,7 +965,7 @@ export default function MyFlashcards() {
     
     // Background fresh data fetch - sadece gerekirse güncelle
     try {
-      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=false`);
       const freshCards = await response.json();
       
       // Aktif kartları filtrele
@@ -994,20 +984,10 @@ export default function MyFlashcards() {
 
   // Handle random study from topic (with card count selection)
   const handleRandomStudyFromTopic = (topic: Topic) => {
-    // Get all cards from this topic and its subtopics - TÜM kartları al (aktif/pasif bakmadan)
+    // STRICT FILTERING: Get cards from this exact topic only - no subtopics
     const topicCards = allFlashcards.filter(card => {
-      // Direct cards
-      if (card.topicId === topic.id) return true;
-      
-      // Cards from subtopics
-      const isInSubtopic = (topicId: number): boolean => {
-        const childTopics = topics.filter(t => t.parentId === topicId);
-        return childTopics.some(child => 
-          card.topicId === child.id || isInSubtopic(child.id)
-        );
-      };
-      
-      return isInSubtopic(topic.id);
+      // Only direct cards from this exact topic
+      return card.topicId === topic.id;
     });
 
     if (topicCards.length === 0) {
@@ -3222,15 +3202,8 @@ export default function MyFlashcards() {
               {randomStudyTopic && (() => {
                 const topic = topics.find(t => t.id === randomStudyTopic);
                 const totalCards = allFlashcards.filter(card => {
-                  // TÜM kartları say (aktif/pasif bakmadan)
-                  if (card.topicId === randomStudyTopic) return true;
-                  const isInSubtopic = (topicId: number): boolean => {
-                    const childTopics = topics.filter(t => t.parentId === topicId);
-                    return childTopics.some(child => 
-                      card.topicId === child.id || isInSubtopic(child.id)
-                    );
-                  };
-                  return isInSubtopic(randomStudyTopic);
+                  // STRICT FILTERING: Only cards from exact topic, no subtopics
+                  return card.topicId === randomStudyTopic;
                 }).length;
                 
                 return `${topic?.name} konusundan kaç kart çalışmak istiyorsun? (Toplam: ${totalCards} kart)`;
@@ -3248,14 +3221,8 @@ export default function MyFlashcards() {
                 <SelectContent>
                   {randomStudyTopic && (() => {
                     const totalCards = allFlashcards.filter(card => {
-                      if (card.topicId === randomStudyTopic) return true;
-                      const isInSubtopic = (topicId: number): boolean => {
-                        const childTopics = topics.filter(t => t.parentId === topicId);
-                        return childTopics.some(child => 
-                          card.topicId === child.id || isInSubtopic(child.id)
-                        );
-                      };
-                      return isInSubtopic(randomStudyTopic);
+                      // STRICT FILTERING: Only cards from exact topic, no subtopics
+                      return card.topicId === randomStudyTopic;
                     }).length;
                     
                     const options = [];
@@ -3287,16 +3254,9 @@ export default function MyFlashcards() {
             <Button 
               onClick={() => {
                 if (randomStudyTopic) {
-                  // Get all cards from topic and subtopics - TÜM kartları al (aktif/pasif bakmadan)
+                  // STRICT FILTERING: Get cards from exact topic only, no subtopics
                   const topicCards = allFlashcards.filter(card => {
-                    if (card.topicId === randomStudyTopic) return true;
-                    const isInSubtopic = (topicId: number): boolean => {
-                      const childTopics = topics.filter(t => t.parentId === topicId);
-                      return childTopics.some(child => 
-                        card.topicId === child.id || isInSubtopic(child.id)
-                      );
-                    };
-                    return isInSubtopic(randomStudyTopic);
+                    return card.topicId === randomStudyTopic;
                   });
                   
                   // Shuffle and take the selected count
