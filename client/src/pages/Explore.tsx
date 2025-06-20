@@ -477,10 +477,8 @@ export default function Explore() {
 
     return (
       <div 
-        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0"
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 opacity-60"
         style={{ 
-          background: 'linear-gradient(135deg, #6366f1, #a855f7, #6366f1)',
-          opacity: 0.15,
           perspective: '1200px',
           marginLeft: 'calc(-50vw + 50%)',
           marginRight: 'calc(-50vw + 50%)',
