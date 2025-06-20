@@ -253,13 +253,13 @@ export default function Explore() {
     return [...nonTopicSharePosts, ...sharedTopicPosts];
   }, [allPosts, sharedTopicPosts]);
 
-  // Featured posts for carousel (first 3 from combined posts)
+  // Featured posts for carousel (first 10 from shared topics only)
   const featuredPosts = useMemo(() => {
-    return combinedPosts.slice(0, 3).map(post => ({
+    return sharedTopicPosts.slice(0, 10).map(post => ({
       ...post,
       featured: true
     }));
-  }, [combinedPosts]);
+  }, [sharedTopicPosts]);
 
   // Regular posts for grid (remaining posts + duplicated for scrolling)
   const regularPosts = useMemo(() => {
@@ -470,10 +470,10 @@ export default function Explore() {
 
 
 
-  // Featured Carousel Component - Shadow/placeholder version  
+  // Featured Carousel Component - Real data version  
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
-    // Always show shadow carousel regardless of posts
-    const shadowPosts = Array(10).fill(null).map((_, i) => ({ id: `shadow-${i}` }));
+    // Use real posts data, fallback to shadow posts if no data
+    const carouselPosts = posts.length > 0 ? posts : Array(10).fill(null).map((_, i) => ({ id: `shadow-${i}` }));
 
     return (
       <div 
@@ -488,8 +488,8 @@ export default function Explore() {
         }}
       >
         <div className="relative flex items-center justify-center w-full">
-          {shadowPosts.map((post, index) => {
-            const position = (index - currentCarouselIndex + shadowPosts.length) % shadowPosts.length;
+          {carouselPosts.map((post, index) => {
+            const position = (index - currentCarouselIndex + carouselPosts.length) % carouselPosts.length;
             let cardClass = "";
             let zIndex = 0;
             let translateX = "";
@@ -516,7 +516,7 @@ export default function Explore() {
               rotateY = "rotateY(5deg)";
             }
 
-            const previousPosition = (index - previousCarouselIndex + shadowPosts.length) % shadowPosts.length;
+            const previousPosition = (index - previousCarouselIndex + carouselPosts.length) % carouselPosts.length;
             
             // Determine animation class
             let animationClass = '';
@@ -550,32 +550,77 @@ export default function Explore() {
                   transition: animationClass ? 'none' : 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
                 }}
               >
-                <div className={`w-48 h-56 bg-gray-100 rounded-xl shadow-2xl overflow-hidden opacity-60 ${position === 0 ? 'carousel-card-center' : ''}`}>
-                  <div className="h-36 bg-gradient-to-br from-gray-300 to-gray-400 relative overflow-hidden flex items-center justify-center">
-                    <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center opacity-60">
-                      <BookOpen className="w-6 h-6 text-gray-500" />
-                    </div>
-                    
-                    {/* Placeholder overlay */}
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gray-600/70 to-transparent p-3">
-                      <div className="flex items-center text-white/60 text-xs">
-                        <span className="flex items-center mr-3">
-                          <div className="w-3 h-3 bg-gray-400 rounded mr-1"></div>
-                          <div className="w-4 h-2 bg-gray-400 rounded"></div>
-                        </span>
-                        <span className="flex items-center">
-                          <div className="w-3 h-3 bg-gray-400 rounded mr-1"></div>
-                          <div className="w-4 h-2 bg-gray-400 rounded"></div>
-                        </span>
+                <div 
+                  className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer ${position === 0 ? 'carousel-card-center' : ''}`}
+                  onClick={() => {
+                    if (post.id && !post.id.toString().startsWith('shadow')) {
+                      setSelectedSharedTopic(post);
+                      setIsDetailModalOpen(true);
+                    }
+                  }}
+                >
+                  {/* Image section */}
+                  <div 
+                    className="h-36 relative overflow-hidden flex items-center justify-center"
+                    style={{ 
+                      background: post.imageUrl 
+                        ? `url(${post.imageUrl}) center/cover` 
+                        : `linear-gradient(135deg, ${(post as any).topicColor || '#10B981'}, ${(post as any).topicColor || '#10B981'}dd)`
+                    }}
+                  >
+                    {/* Real content or fallback */}
+                    {post.id && !post.id.toString().startsWith('shadow') ? (
+                      <>
+                        {/* User profile icon */}
+                        <div className="absolute top-2 left-2">
+                          <img
+                            src={(post as any).user?.avatarUrl || '/default-avatar.png'}
+                            alt={(post as any).user?.displayName}
+                            className="w-6 h-6 rounded-full border border-white shadow-sm"
+                          />
+                        </div>
+                        
+                        {/* Interaction overlay */}
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                          <div className="flex items-center text-white text-xs">
+                            <span className="flex items-center mr-3">
+                              <Heart className="w-3 h-3 mr-1" />
+                              {(post as any).likeCount || 0}
+                            </span>
+                            <span className="flex items-center">
+                              <BookOpen className="w-3 h-3 mr-1" />
+                              {(post as any).cardCount || 0}
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      /* Fallback placeholder */
+                      <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center opacity-60">
+                        <BookOpen className="w-6 h-6 text-gray-500" />
                       </div>
-                    </div>
+                    )}
                   </div>
                   
-                  {/* Placeholder content */}
+                  {/* Content section */}
                   <div className="p-4">
-                    <div className="h-4 bg-gray-300 rounded mb-2"></div>
-                    <div className="h-3 bg-gray-300 rounded mb-1"></div>
-                    <div className="h-3 bg-gray-300 rounded w-3/4"></div>
+                    {post.id && !post.id.toString().startsWith('shadow') ? (
+                      <>
+                        <h3 className="text-sm font-semibold text-gray-900 mb-1 line-clamp-1">
+                          {(post as any).topicName || post.title}
+                        </h3>
+                        <p className="text-xs text-gray-600 line-clamp-2">
+                          {post.content || (post as any).description}
+                        </p>
+                      </>
+                    ) : (
+                      /* Placeholder content */
+                      <>
+                        <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                        <div className="h-3 bg-gray-300 rounded mb-1"></div>
+                        <div className="h-3 bg-gray-300 rounded w-3/4"></div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -583,9 +628,9 @@ export default function Explore() {
           })}
         </div>
         
-        {/* Navigation dots - placeholder */}
+        {/* Navigation dots */}
         <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-          {shadowPosts.slice(0, 5).map((_, index) => (
+          {carouselPosts.slice(0, 5).map((_, index) => (
             <div
               key={index}
               className={`w-2 h-2 rounded-full bg-gray-400 opacity-40`}
