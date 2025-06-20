@@ -253,9 +253,9 @@ export default function Explore() {
     return [...nonTopicSharePosts, ...sharedTopicPosts];
   }, [allPosts, sharedTopicPosts]);
 
-  // Featured posts for carousel (first 3 from combined posts)
+  // Featured posts for carousel (first 5 from combined posts)
   const featuredPosts = useMemo(() => {
-    return combinedPosts.slice(0, 3).map(post => ({
+    return combinedPosts.slice(0, 5).map(post => ({
       ...post,
       featured: true
     }));
@@ -263,7 +263,7 @@ export default function Explore() {
 
   // Regular posts for grid (remaining posts + duplicated for scrolling)
   const regularPosts = useMemo(() => {
-    const originalPosts = combinedPosts.slice(3);
+    const originalPosts = combinedPosts.slice(5);
     // Duplicate posts multiple times to create scrollable content
     const duplicatedPosts = [];
     for (let i = 0; i < 20; i++) {
