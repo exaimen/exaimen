@@ -893,97 +893,84 @@ export default function MyFlashcards() {
   const handleStartStudyForTopic = async (topic: Topic) => {
     console.log(`🎯 "${topic.name}" konusundan çalışma başlatılıyor...`);
     
-    // İLK AŞAMA: Cache'deki kartları hızlıca kontrol et
-    let topicCards = allFlashcards.filter(card => {
-      // Direct cards
-      if (card.topicId === topic.id && isCardActive(card)) return true;
+    // KONUYA ÖZEL KARTLARI FETCH ET - Backend'den direkt konu filtreli veri al
+    let topicCards: any[] = [];
+    
+    try {
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
+      const freshCards = await response.json();
       
-      // Cards from subtopics
-      const isInSubtopic = (topicId: number): boolean => {
-        const childTopics = topics.filter(t => t.parentId === topicId);
-        return childTopics.some(child => 
-          (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
-        );
-      };
+      console.log(`📥 Backend'den ${topic.name} konusu için ${freshCards.length} kart alındı`);
       
-      return isInSubtopic(topic.id);
-    });
-
-    console.log(`📊 Cache'de bulunan aktif kartlar: ${topicCards.length}`);
-
-    // İKİNCİ AŞAMA: Eğer cache'de kart yoksa fresh data çek
-    if (topicCards.length === 0) {
-      console.log(`🔄 Cache'de kart bulunamadı, fresh data çekiliyor...`);
-      
-      try {
-        const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
-        const freshCards = await response.json();
-        
-        console.log(`📥 Fresh data: ${freshCards.length} kart alındı`);
-        
-        // Fresh kartları filtrele
-        topicCards = freshCards.filter((card: any) => isCardActive(card));
-        
-        console.log(`📊 Fresh data'da aktif kartlar: ${topicCards.length}`);
-        
-        // Cache'i güncelle
-        if (freshCards.length > 0) {
-          queryClient.setQueryData(['/api/flashcards'], (oldData: any) => {
-            if (!oldData) return freshCards;
-            
-            // Yeni kartları mevcut cache'e ekle
-            const updatedData = [...oldData];
-            freshCards.forEach((newCard: any) => {
-              if (!updatedData.find((existing: any) => existing.id === newCard.id)) {
-                updatedData.push(newCard);
-              }
-            });
-            return updatedData;
-          });
+      // Sadece bu konuya ait aktif kartları filtrele
+      topicCards = freshCards.filter((card: any) => {
+        // Konuya ait olmayan kartları filtrele
+        if (card.topicId !== topic.id) {
+          // Alt konuları da kontrol et
+          const isInSubtopic = (targetTopicId: number): boolean => {
+            const childTopics = topics.filter(t => t.parentId === targetTopicId);
+            return childTopics.some(child => 
+              card.topicId === child.id || isInSubtopic(child.id)
+            );
+          };
+          
+          if (!isInSubtopic(topic.id)) {
+            return false; // Bu konuya ait değil
+          }
         }
         
-      } catch (error) {
-        console.error("Fresh data fetch hatası:", error);
-      }
+        // Aktif kart kontrolü
+        return isCardActive(card);
+      });
+      
+      console.log(`📊 ${topic.name} konusundan ${topicCards.length} aktif kart filtrelendi`);
+      
+    } catch (error) {
+      console.error("Fresh data fetch hatası:", error);
+      
+      // Fallback: Cache'deki kartları konuya özel filtrele
+      topicCards = allFlashcards.filter(card => {
+        // Direkt konu kontrolü
+        if (card.topicId === topic.id && isCardActive(card)) return true;
+        
+        // Alt konu kontrolü
+        const isInSubtopic = (targetTopicId: number): boolean => {
+          const childTopics = topics.filter(t => t.parentId === targetTopicId);
+          return childTopics.some(child => 
+            (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
+          );
+        };
+        
+        return isInSubtopic(topic.id);
+      });
+      
+      console.log(`📊 Cache'den ${topic.name} konusu için ${topicCards.length} aktif kart bulundu`);
     }
 
     if (topicCards.length === 0) {
       toast({
         title: t("toast.error"),
-        description: t("card.no.cards"),
+        description: `${topic.name} konusunda çalışılacak aktif kart bulunamadı.`,
         variant: "destructive",
       });
       return;
     }
 
-    // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
+    // OTURUM AYARLARI
     setSessionStartTime(Date.now());
     setTimedRepeatCards({});
     setSessionMode(true);
+    setCardStates({}); // Kart durumlarını sıfırla
+    setHardCardsInSession([]); // Zor kartları sıfırla
+    hardCardsRef.current = []; // Ref'i de sıfırla
     
-    // Start review with cached cards immediately for speed
+    // SADECE BU KONUYA AİT KARTLARLA OTURUM BAŞLAT
     setReviewCards(topicCards);
     setCurrentCardIndex(0);
     setShowAnswer(false);
     setIsReviewMode(true);
     
-    // Background fresh data fetch - sadece gerekirse güncelle
-    try {
-      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
-      const freshCards = await response.json();
-      
-      // Aktif kartları filtrele
-      const freshTopicCards = freshCards.filter((card: any) => isCardActive(card));
-      
-      // Sadece kart sayısı değiştiyse güncelle
-      if (freshTopicCards.length !== topicCards.length) {
-        console.log(`🔄 ${topic.name} konusu için kart listesi güncellendi: ${topicCards.length} → ${freshTopicCards.length}`);
-        setReviewCards(freshTopicCards);
-      }
-    } catch (error) {
-      console.error("Background fresh data fetch hatası:", error);
-      // Cache'deki kartlarla devam et - hata yok
-    }
+    console.log(`✅ ${topic.name} konusundan oturum başlatıldı - ${topicCards.length} kart`);
   };
 
   // Handle random study from topic (with card count selection)
