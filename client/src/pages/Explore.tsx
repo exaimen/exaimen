@@ -293,7 +293,7 @@ export default function Explore() {
   };
 
   const nextSlide = useCallback(() => {
-    const cardCount = featuredPosts.length; // Use all available cards
+    const cardCount = Math.min(featuredPosts.length, 10); // Limit to 10 cards
     setCurrentCarouselIndex(prev => {
       setPreviousCarouselIndex(prev);
       return prev === cardCount - 1 ? 0 : prev + 1;
@@ -317,7 +317,7 @@ export default function Explore() {
   }, [featuredPosts.length, nextSlide]);
 
   const prevSlide = () => {
-    const cardCount = featuredPosts.length;
+    const cardCount = Math.min(featuredPosts.length, 10);
     setCurrentCarouselIndex(prev => {
       setPreviousCarouselIndex(prev);
       return prev === 0 ? cardCount - 1 : prev - 1;
@@ -472,8 +472,8 @@ export default function Explore() {
 
   // Featured Carousel Component - Real data version  
   const FeaturedCarousel = ({ posts }: { posts: FeaturedPost[] }) => {
-    // Use real posts data, fallback to shadow posts if no data
-    const carouselPosts = posts.length > 0 ? posts : Array(10).fill(null).map((_, i) => ({ id: `shadow-${i}` }));
+    // Use real posts data, limit to 10 cards
+    const carouselPosts = posts.length > 0 ? posts.slice(0, 10) : Array(10).fill(null).map((_, i) => ({ id: `shadow-${i}` }));
 
     return (
       <div 
