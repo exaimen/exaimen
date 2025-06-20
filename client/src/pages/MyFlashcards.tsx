@@ -1399,8 +1399,14 @@ export default function MyFlashcards() {
         break;
     }
 
-    // shouldRepeat kontrolü - YENİ SPACED REPETITION KURALLARI
+    // shouldRepeat kontrolü - IMMEDIATE EXIT FOR EASY CARDS
     const shouldRepeatCard = () => {
+      // ÖNCELİK: KOLAY yanıt verildiğinde hemen çık
+      if (difficulty === 'easy') {
+        if (!sessionMode) console.log(`🟢 Card ${cardId} - EASY response given, immediate exit from session`);
+        return false; // Kolay kartlar ASLA tekrar kuyruğuna eklenmez
+      }
+      
       const totalHardMedium = updatedState.hardCount + updatedState.mediumCount;
       
       // KURAL 1: Sadece kolay seçildiyse direkt çıkar
@@ -1421,7 +1427,7 @@ export default function MyFlashcards() {
         return false;
       }
       
-      // DEVAM: Henüz yeterli kolay almadı
+      // DEVAM: Henüz yeterli kolay almadı - ZOR ve ORTA kartlar tekrar gelir
       const neededEasy = totalHardMedium >= 3 ? 2 : (totalHardMedium >= 1 ? 1 : 1);
       if (!sessionMode) console.log(`📝 Card ${cardId} - hard/medium: ${totalHardMedium}, easy: ${updatedState.easyCount}, needs ${neededEasy - updatedState.easyCount} more easy`);
       return true;
@@ -1439,7 +1445,7 @@ export default function MyFlashcards() {
       
       // Add to the correct array based on study mode - WITH TIMER DELAYS
       if (isReviewMode) {
-        // Timer delays: Hard = 30 seconds, Medium = 1 minute, Easy = immediate
+        // Timer delays: Hard = 30 seconds, Medium = 1 minute, Easy = NO REPEAT (should not reach here)
         const delay = difficulty === 'hard' ? 30000 : (difficulty === 'medium' ? 60000 : 0);
         
         if (delay > 0) {
@@ -1450,10 +1456,8 @@ export default function MyFlashcards() {
             console.log(`⏰ Timer expired - card ${cardId} added back to queue`);
           }, delay);
         } else {
-          // Easy cards - immediate repeat
-          setReviewCards(prev => [...prev, card]);
-          hardCardsRef.current = [...hardCardsRef.current, card];
-          if (!sessionMode) console.log(`🔄 Easy card - added to immediate repeat queue`);
+          // Easy cards should NOT reach here - they should be completed immediately
+          console.log(`⚠️ ERROR: Easy card ${cardId} should not be added to repeat queue!`);
         }
       } else if (isRandomStudyActive) {
         setRandomFlashcards(prev => [...prev, card]);
@@ -1481,95 +1485,19 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
       
-      // Session end logic - ONLY based on spaced repetition rules, no timer interference
-      console.log(`🔍 Session end check: only spaced repetition rules matter`);
+      // Session end logic - ORIGINAL WORKING VERSION
+      console.log(`🔍 Session end check: using hardCardsInSession.length = ${hardCardsInSession.length}`);
       
-      // SPACED REPETITION KONTROLÜ - Oturum bitmeden önce yeterince kolay yapılmayan kartları kontrol et
-      if (remainingCards <= 0) {
-        // SON KARTA GELİNDİ - Spaced repetition kurallarını kontrol et
-        console.log(`🏁 SON KARTA GELİNDİ - Spaced repetition kontrolü başlıyor`);
+      if (remainingCards <= 0 && hardCardsInSession.length === 0) {
+        // SIMPLE WORKING LOGIC: No remaining cards + no hard cards = session complete
+        console.log(`✅ Session completed - no hard cards to repeat`);
+        setSessionCompletionProcessed(true);
+        setIsReviewMode(false);
+        setSessionMode(false);
+        setSessionStartTime(null);
         
-        // REMOVE OLD LOCAL STATE CHECK - will be replaced by database check
-        
-        // FIXED SPACED REPETITION CHECK - use actual database data, not local state
-        const checkSpacedRepetitionCompleted = async () => {
-          console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
-          
-          // Get fresh card data from database with small delay to ensure API call completed
-          await new Promise(resolve => setTimeout(resolve, 500));
-          
-          const freshCards = await Promise.all(
-            reviewCards.map(async (card) => {
-              try {
-                const response = await fetch(`/api/flashcards/${card.id}`);
-                if (response.ok) {
-                  const freshCard = await response.json();
-                  console.log(`🔄 Fresh data for card ${card.id}: ${freshCard.hardCount || 0} zor, ${freshCard.mediumCount || 0} orta, ${freshCard.easyCount || 0} kolay`);
-                  return freshCard;
-                }
-                return card; // fallback to original
-              } catch {
-                return card; // fallback to original
-              }
-            })
-          );
-          
-          const incompleteCards = [];
-          const seenCardIds = new Set();
-          
-          for (const card of freshCards) {
-            // Skip duplicates
-            if (seenCardIds.has(card.id)) {
-              console.log(`🔄 DUPLICATE SKIP: Kart ${card.id} zaten kontrol edildi`);
-              continue;
-            }
-            seenCardIds.add(card.id);
-            
-            const hardCount = card.hardCount || 0;
-            const mediumCount = card.mediumCount || 0; 
-            const easyCount = card.easyCount || 0;
-            const totalHardMedium = hardCount + mediumCount;
-            const requiredEasy = totalHardMedium >= 3 ? 2 : (totalHardMedium >= 1 ? 1 : 0);
-            
-            console.log(`🔍 FRESH CHECK: Kart ${card.id} - ${hardCount} zor, ${mediumCount} orta, ${easyCount} kolay (${requiredEasy} kolay gerekli)`);
-            
-            if (totalHardMedium >= 1 && easyCount < requiredEasy) {
-              console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${totalHardMedium} zor/orta var, ${easyCount} kolay (${requiredEasy} gerekli) - YETERSİZ!`);
-              incompleteCards.push(card);
-            } else {
-              console.log(`✅ Kart ${card.id} tamamlandı: ${totalHardMedium} zor/orta + ${easyCount} kolay`);
-            }
-          }
-          
-          if (incompleteCards.length > 0) {
-            console.log(`🔄 ${incompleteCards.length} kart yeterince kolay yapılmadı - tekrar kuyruğa ekleniyor`);
-            incompleteCards.forEach(card => {
-              console.log(`📝 Eksik kart ${card.id}: ${card.hardCount || 0} zor, ${card.mediumCount || 0} orta, ${card.easyCount || 0} kolay`);
-            });
-            
-            // Restart session with incomplete cards
-            setReviewCards(incompleteCards);
-            setCurrentCardIndex(0);
-            setShowAnswer(false);
-            return false; // Session continues
-          }
-          
-          return true; // All cards completed
-        };
-        
-        // Execute async check
-        checkSpacedRepetitionCompleted().then((completed) => {
-          if (!completed) return; // Session continues with incomplete cards
-          
-          // Tüm kartlar spaced repetition kurallarına göre tamamlandı - oturumu bitir
-          console.log(`✅ Session completed - no hard cards to repeat`);
-          setSessionCompletionProcessed(true); // Prevent WebSocket duplicate processing
-          setIsReviewMode(false);
-          setSessionMode(false);
-          setSessionStartTime(null);
-          
-          // ANLIK OTURUM BİTİŞİ - Tüm çalışılan kartları pasif yap
-          const handleSessionCompletion = () => {
+        // ANLIK OTURUM BİTİŞİ - Tüm çalışılan kartları pasif yap
+        const handleSessionCompletion = () => {
             setIsImmediateUpdateActive(true);
             
             // Çalışılan kartların topic'lerini bul ve sayıları sıfırla
@@ -1605,7 +1533,9 @@ export default function MyFlashcards() {
             queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
             queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
           }, 200);
-        });
+        };
+        
+        handleSessionCompletion();
       } else {
         console.log(`🔄 Session continues - remaining: ${remainingCards}`);
       }
