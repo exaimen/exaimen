@@ -545,8 +545,8 @@ export default function Explore() {
                              ${position === 0 ? 'rotateY(0deg)' : position === 1 ? 'rotateY(-35deg)' : 'rotateY(35deg)'}
                              ${position === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
                   zIndex: position === 0 ? 30 : 10,
-                  filter: position === 0 ? 'brightness(1.1) blur(0px)' : 'brightness(0.8) blur(1px)',
-                  opacity: position === 0 ? 1 : 0.9,
+                  filter: position === 0 ? 'brightness(1.05) blur(0px)' : 'brightness(0.75) blur(1px)',
+                  opacity: position === 0 ? 1 : 0.85,
                   transition: animationClass ? 'none' : 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
                 }}
               >
