@@ -130,6 +130,8 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 ## Recent Changes
 - [June 20, 2025] CAROUSEL ENHANCEMENT: Added 5 new shared topics to carousel making it display 12 total topics
 - [June 20, 2025] Fixed carousel to show real shared topics data instead of shadow/placeholder content
+- [June 20, 2025] REAL-TIME TOPIC SHARING: Fixed instant updates for shared topics without page refresh
+- [June 20, 2025] Added WebSocket broadcasts for topic create/update/delete operations with automatic cache invalidation
 - [June 20, 2025] Set carousel to display exactly 10 topics as requested (limited from 12 available topics)
 - [June 20, 2025] Carousel auto-rotation working perfectly with 5-second intervals and real content
 - [June 20, 2025] Enhanced carousel cards with user avatars, topic names, descriptions, and card counts

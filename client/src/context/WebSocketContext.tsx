@@ -113,6 +113,20 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           queryClient.refetchQueries({ queryKey: ['/api/posts'] });
           queryClient.refetchQueries({ queryKey: ['/api/my-shared-topics'] });
         }, 100);
+      } else if (message.type === 'shared_topic_updated') {
+        console.log('Konu paylaşımı güncellendi!', message.payload);
+        
+        // Shared topics cache'ini anında güncelle
+        queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
+        
+        // Güncellemelerin anında görünmesi için force refresh
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
+          queryClient.refetchQueries({ queryKey: ['/api/posts'] });
+          queryClient.refetchQueries({ queryKey: ['/api/my-shared-topics'] });
+        }, 100);
       } else if (message.type === 'post_created') {
         console.log('Yeni gönderi oluşturuldu!', message.payload);
         
