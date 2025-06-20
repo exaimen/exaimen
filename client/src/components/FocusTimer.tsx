@@ -123,8 +123,9 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
 
   const recordFocusSession = async () => {
     try {
+      const userId = parseInt(localStorage.getItem('userId') || '16');
       await apiRequest("POST", "/api/focus-sessions", {
-        userId: 1, // Default user
+        userId: userId,
         duration: timerDuration / 60, // Convert to minutes
         completedAt: new Date().toISOString(),
       });

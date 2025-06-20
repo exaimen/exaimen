@@ -1477,13 +1477,19 @@ export default function MyFlashcards() {
         
         // FIXED SPACED REPETITION CHECK - use actual database data, not local state
         const checkSpacedRepetitionCompleted = async () => {
-          // Get fresh card data from database
+          console.log(`🔍 SPACED REPETITION CHECK: reviewCards.length = ${reviewCards.length}`);
+          
+          // Get fresh card data from database with small delay to ensure API call completed
+          await new Promise(resolve => setTimeout(resolve, 500));
+          
           const freshCards = await Promise.all(
             reviewCards.map(async (card) => {
               try {
                 const response = await fetch(`/api/flashcards/${card.id}`);
                 if (response.ok) {
-                  return await response.json();
+                  const freshCard = await response.json();
+                  console.log(`🔄 Fresh data for card ${card.id}: ${freshCard.hardCount || 0} zor, ${freshCard.mediumCount || 0} orta, ${freshCard.easyCount || 0} kolay`);
+                  return freshCard;
                 }
                 return card; // fallback to original
               } catch {
@@ -1493,15 +1499,23 @@ export default function MyFlashcards() {
           );
           
           const incompleteCards = [];
+          const seenCardIds = new Set();
           
           for (const card of freshCards) {
+            // Skip duplicates
+            if (seenCardIds.has(card.id)) {
+              console.log(`🔄 DUPLICATE SKIP: Kart ${card.id} zaten kontrol edildi`);
+              continue;
+            }
+            seenCardIds.add(card.id);
+            
             const hardCount = card.hardCount || 0;
             const mediumCount = card.mediumCount || 0; 
             const easyCount = card.easyCount || 0;
             const totalHardMedium = hardCount + mediumCount;
-            const requiredEasy = totalHardMedium >= 3 ? 2 : 1;
+            const requiredEasy = totalHardMedium >= 3 ? 2 : (totalHardMedium >= 1 ? 1 : 0);
             
-            console.log(`🔍 Kart ${card.id} - ${hardCount} zor, ${mediumCount} orta, ${easyCount} kolay`);
+            console.log(`🔍 FRESH CHECK: Kart ${card.id} - ${hardCount} zor, ${mediumCount} orta, ${easyCount} kolay (${requiredEasy} kolay gerekli)`);
             
             if (totalHardMedium >= 1 && easyCount < requiredEasy) {
               console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${totalHardMedium} zor/orta var, ${easyCount} kolay (${requiredEasy} gerekli) - YETERSİZ!`);
