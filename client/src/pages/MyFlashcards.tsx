@@ -238,6 +238,9 @@ export default function MyFlashcards() {
   // Flag to prevent WebSocket from overriding immediate local updates
   const [isImmediateUpdateActive, setIsImmediateUpdateActive] = useState(false);
   
+  // Flag to prevent duplicate WebSocket processing after session completion
+  const [sessionCompletionProcessed, setSessionCompletionProcessed] = useState(false);
+  
   // Local topic counts state - bypasses React Query cache
   // Use reducer for guaranteed state updates
   type TopicCountAction = 
@@ -1160,6 +1163,12 @@ export default function MyFlashcards() {
     if (lastMessage && lastMessage.type === 'flashcard_reviewed' && lastMessage.payload) {
       const { flashcard } = lastMessage.payload;
       
+      // PREVENT DUPLICATE PROCESSING: Skip if session completion already processed
+      if (sessionCompletionProcessed) {
+        console.log(`🚫 Session completion already processed - skipping WebSocket listener for card ${flashcard.id}`);
+        return;
+      }
+      
       // Only update local flashcard data for session management
       queryClient.setQueryData([`/api/flashcards`], (oldData: any) => {
         if (!oldData) return oldData;
@@ -1428,16 +1437,23 @@ export default function MyFlashcards() {
       updatedState.currentRepeats++;
       if (!sessionMode) console.log(`🔄 Adding card ${cardId} to queue (repeat ${updatedState.currentRepeats}/${updatedState.maxRepeats})`);
       
-      // Add to the correct array based on study mode - IMMEDIATE REPEAT for non-timer cards
+      // Add to the correct array based on study mode - WITH TIMER DELAYS
       if (isReviewMode) {
-        setReviewCards(prev => [...prev, card]);
-        // Also add to hardCardsRef for compatibility with existing system
-        hardCardsRef.current = [...hardCardsRef.current, card];
-        if (!sessionMode) console.log(`🔄 Also added to hardCardsRef, total: ${hardCardsRef.current.length}`);
+        // Timer delays: Hard = 30 seconds, Medium = 1 minute, Easy = immediate
+        const delay = difficulty === 'hard' ? 30000 : (difficulty === 'medium' ? 60000 : 0);
         
-        // For non-timer cards (easy), add immediately to the queue
-        if (difficulty === 'easy') {
-          if (!sessionMode) console.log(`🔄 Easy card - adding to immediate repeat queue`);
+        if (delay > 0) {
+          if (!sessionMode) console.log(`⏰ Card ${cardId} will return in ${delay/1000} seconds (${difficulty})`);
+          setTimeout(() => {
+            setReviewCards(prev => [...prev, card]);
+            hardCardsRef.current = [...hardCardsRef.current, card];
+            console.log(`⏰ Timer expired - card ${cardId} added back to queue`);
+          }, delay);
+        } else {
+          // Easy cards - immediate repeat
+          setReviewCards(prev => [...prev, card]);
+          hardCardsRef.current = [...hardCardsRef.current, card];
+          if (!sessionMode) console.log(`🔄 Easy card - added to immediate repeat queue`);
         }
       } else if (isRandomStudyActive) {
         setRandomFlashcards(prev => [...prev, card]);
@@ -1547,6 +1563,7 @@ export default function MyFlashcards() {
           
           // Tüm kartlar spaced repetition kurallarına göre tamamlandı - oturumu bitir
           console.log(`✅ Session completed - no hard cards to repeat`);
+          setSessionCompletionProcessed(true); // Prevent WebSocket duplicate processing
           setIsReviewMode(false);
           setSessionMode(false);
           setSessionStartTime(null);
@@ -1573,6 +1590,7 @@ export default function MyFlashcards() {
             // Flag'i 5 saniye sonra temizle
             setTimeout(() => {
               setIsImmediateUpdateActive(false);
+              setSessionCompletionProcessed(false); // Reset flag after 5 seconds
               console.log('🚩 Session completion update flag cleared');
             }, 5000);
           };
