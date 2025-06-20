@@ -1221,7 +1221,7 @@ export default function MyFlashcards() {
         });
       }
     }
-  }, [lastMessage, queryClient]);
+  }, [lastMessage, queryClient, sessionCompletionProcessed]);
 
   // Navigation listener - ana sayfaya döndüğünde otomatik refresh
   useEffect(() => {
