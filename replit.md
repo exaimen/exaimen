@@ -132,7 +132,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - [June 20, 2025] Fixed carousel to show real shared topics data instead of shadow/placeholder content
 - [June 20, 2025] Carousel auto-rotation working perfectly with 5-second intervals and real content
 - [June 20, 2025] Enhanced carousel cards with user avatars, topic names, descriptions, and card counts
-- [June 20, 2025] Fine-tuned carousel color brightness for optimal visual balance (brightness: 1.05 center, 0.75 sides)
+- [June 20, 2025] Synchronized carousel colors with grid cards for consistent visual experience (gradient suffix 'dd', brightness 1.0/0.8)
 - [June 18, 2025] CRITICAL PRIVACY FIX: Fixed shared topics filtering so users only see their own content in profiles
 - [June 18, 2025] Backend API now properly filters shared topics by userId parameter for profile pages
 - [June 18, 2025] Explore page shows all shared topics, profile pages show only user's own shared topics
