@@ -293,7 +293,7 @@ export default function Explore() {
   };
 
   const nextSlide = useCallback(() => {
-    const cardCount = Math.min(featuredPosts.length, 10);
+    const cardCount = featuredPosts.length; // Use all available cards
     setCurrentCarouselIndex(prev => {
       setPreviousCarouselIndex(prev);
       return prev === cardCount - 1 ? 0 : prev + 1;
@@ -317,7 +317,7 @@ export default function Explore() {
   }, [featuredPosts.length, nextSlide]);
 
   const prevSlide = () => {
-    const cardCount = Math.min(featuredPosts.length, 10);
+    const cardCount = featuredPosts.length;
     setCurrentCarouselIndex(prev => {
       setPreviousCarouselIndex(prev);
       return prev === 0 ? cardCount - 1 : prev - 1;
@@ -490,25 +490,36 @@ export default function Explore() {
         <div className="relative flex items-center justify-center w-full">
           {carouselPosts.map((post, index) => {
             const position = (index - currentCarouselIndex + carouselPosts.length) % carouselPosts.length;
+            
+            // Only show center and adjacent cards for 3D effect
+            if (position !== 0 && position !== 1 && position !== carouselPosts.length - 1) {
+              return null; // Hide cards that are not center, right, or left
+            }
+            
+            // Normalize position for 3D positioning (0=center, 1=right, 2=left)  
+            let normalizedPosition = position;
+            if (position === carouselPosts.length - 1) {
+              normalizedPosition = 2; // Last card becomes left position
+            }
             let cardClass = "";
             let zIndex = 0;
             let translateX = "";
             let scale = "";
             let rotateY = "";
 
-            if (position === 0) { // Center card
+            if (normalizedPosition === 0) { // Center card
               cardClass = "z-30";
               zIndex = 30;
               translateX = "translate-x-0";
               scale = "scale-110";
               rotateY = "rotateY(0deg)";
-            } else if (position === 1) { // Right card
+            } else if (normalizedPosition === 1) { // Right card
               cardClass = "z-10";
               zIndex = 10;
               translateX = "translate-x-0";
               scale = "scale-105";
               rotateY = "rotateY(-5deg)";
-            } else { // Left card
+            } else { // Left card (normalizedPosition === 2)
               cardClass = "z-10";
               zIndex = 10;
               translateX = "-translate-x-0";
