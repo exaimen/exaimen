@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
 import { type Post } from "@shared/schema";
-import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp, BookOpen } from "lucide-react";
+import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp, BookOpen, Play } from "lucide-react";
+import ExploreFlashcardReview from "@/components/ExploreFlashcardReview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,16 @@ export default function Explore() {
   const [expandedMainTopics, setExpandedMainTopics] = useState<Set<number>>(new Set());
   const [selectedSharedTopic, setSelectedSharedTopic] = useState<any>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  
+  // Study mode states - Keşfet sayfası için çalışma sistemi (algoritmaları bozmadan)
+  const [isStudyMode, setIsStudyMode] = useState(false);
+  const [studyCards, setStudyCards] = useState<any[]>([]);
+  const [currentStudyIndex, setCurrentStudyIndex] = useState(0);
+  const [studySessionMode, setStudySessionMode] = useState(true);
+  const [cardStates, setCardStates] = useState<{[key: number]: {hardCount: number, mediumCount: number, easyCount: number, currentRepeats: number, maxRepeats: number}}>({});
+  const [hardCardsInSession, setHardCardsInSession] = useState<any[]>([]);
+  const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
+  const [studyTopicName, setStudyTopicName] = useState("");
 
   // Toggle topic expansion
   const toggleTopicExpansion = (topicId: number) => {
@@ -51,6 +62,157 @@ export default function Explore() {
       }
       return newSet;
     });
+  };
+
+  // Keşfet sayfası için çalışma başlatma - İSTATİSTİK TUTMAZ
+  const handleStartStudyFromSharedTopic = async (sharedTopic: any) => {
+    console.log(`🎯 KEŞFET: "${sharedTopic.title}" konusundan çalışma başlatılıyor (istatistik tutulmayacak)...`);
+    
+    try {
+      // Paylaşılan konuya ait kartları al
+      const response = await fetch(`/api/shared-topics/${sharedTopic.id}/flashcards`);
+      const cards = await response.json();
+      
+      if (!cards || cards.length === 0) {
+        toast({
+          title: "Hata",
+          description: "Bu konuda çalışılacak kart bulunamadı.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      console.log(`📊 KEŞFET: ${sharedTopic.title} konusundan ${cards.length} kart bulundu`);
+      
+      // Çalışma durumunu başlat - İSTATİSTİK YOK
+      setStudyCards(cards);
+      setCurrentStudyIndex(0);
+      setStudySessionMode(true);
+      setCardStates({}); // Kart durumlarını sıfırla
+      setHardCardsInSession([]); // Zor kartları sıfırla
+      setCardTimers({}); // Timer'ları sıfırla
+      setStudyTopicName(sharedTopic.title);
+      setIsStudyMode(true);
+      
+      console.log(`✅ KEŞFET: ${sharedTopic.title} konusundan çalışma başlatıldı - İSTATİSTİK TUTULMAYACAK`);
+      
+    } catch (error) {
+      console.error("Keşfet çalışma hatası:", error);
+      toast({
+        title: "Hata",
+        description: "Kartlar yüklenirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Keşfet çalışma modunda kart değerlendirme - İSTATİSTİK TUTMAZ
+  const handleStudyCardReview = (cardId: number, difficulty: string) => {
+    console.log(`🎯 KEŞFET ÇALIŞMA: Kart ${cardId} - ${difficulty} (İSTATİSTİK TUTULMAYACAK)`);
+    
+    // Kart durumunu güncelle (sadece local state, backend'e gönderilmez)
+    const updatedState = {
+      hardCount: difficulty === 'hard' ? 1 : 0,
+      mediumCount: difficulty === 'medium' ? 1 : 0,
+      easyCount: difficulty === 'easy' ? 1 : 0,
+      currentRepeats: 0,
+      maxRepeats: 3
+    };
+    
+    setCardStates(prev => ({
+      ...prev,
+      [cardId]: {
+        ...prev[cardId],
+        ...updatedState
+      }
+    }));
+    
+    // Timer sistemi - ZOR ve ORTA kartlar için
+    if (difficulty === 'hard' || difficulty === 'medium') {
+      const card = studyCards.find(c => c.id === cardId);
+      if (card) {
+        setHardCardsInSession(prev => {
+          if (prev.find(c => c.id === cardId)) return prev;
+          return [...prev, card];
+        });
+        
+        // Timer ekle
+        setCardTimers(prev => ({
+          ...prev,
+          [cardId]: {
+            time: Date.now(),
+            difficulty: difficulty
+          }
+        }));
+        
+        console.log(`⏰ KEŞFET: Kart ${cardId} timer başlatıldı (${difficulty})`);
+      }
+    }
+    
+    // Sonraki karta geç
+    handleNextStudyCard();
+  };
+
+  // Timer kontrolü - ZOR 5dk, ORTA 10dk sonra geri gelir
+  useEffect(() => {
+    if (!isStudyMode) return;
+    
+    const interval = setInterval(() => {
+      const now = Date.now();
+      Object.entries(cardTimers).forEach(([cardIdStr, timer]) => {
+        const cardId = parseInt(cardIdStr);
+        const timePassed = now - timer.time;
+        
+        // Hard cards: 5 minutes (300000ms), Medium cards: 10 minutes (600000ms)
+        const threshold = timer.difficulty === 'hard' ? 300000 : 600000;
+        
+        if (timePassed >= threshold) {
+          // Kartı study queue'ya geri ekle
+          const card = hardCardsInSession.find(c => c.id === cardId);
+          if (card && currentStudyIndex < studyCards.length - 1) {
+            setStudyCards(prev => {
+              const newCards = [...prev];
+              newCards.splice(currentStudyIndex + 1, 0, card);
+              return newCards;
+            });
+            
+            // Timer'ı kaldır
+            setCardTimers(prev => {
+              const newTimers = {...prev};
+              delete newTimers[cardId];
+              return newTimers;
+            });
+            
+            console.log(`⏰ KEŞFET: Kart ${cardId} (${timer.difficulty}) ${Math.round(timePassed/60000)} dakika sonra geri geldi`);
+          }
+        }
+      });
+    }, 30000); // Her 30 saniyede kontrol et
+    
+    return () => clearInterval(interval);
+  }, [isStudyMode, cardTimers, hardCardsInSession, currentStudyIndex, studyCards]);
+
+  // Sonraki çalışma kartına geç
+  const handleNextStudyCard = () => {
+    if (currentStudyIndex < studyCards.length - 1) {
+      setCurrentStudyIndex(currentStudyIndex + 1);
+    } else {
+      // Çalışma tamamlandı
+      handleExitStudyMode();
+    }
+  };
+
+  // Çalışma modundan çık
+  const handleExitStudyMode = () => {
+    console.log('🚪 KEŞFET: Çalışma modu sonlandırılıyor');
+    setIsStudyMode(false);
+    setStudyCards([]);
+    setCurrentStudyIndex(0);
+    setCardStates({});
+    setHardCardsInSession([]);
+    setCardTimers({});
+    setStudyTopicName("");
+    console.log('✅ KEŞFET: Çalışma modu temizlendi - hiç istatistik kaydedilmedi');
   };
   const { toast } = useToast();
   const queryClient = useQueryClient();

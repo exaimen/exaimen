@@ -2453,6 +2453,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Shared Topics: Get flashcards for a shared topic (for study mode)
+  app.get("/api/shared-topics/:id/flashcards", async (req: Request, res: Response) => {
+    try {
+      const sharedTopicId = parseInt(req.params.id);
+      
+      if (isNaN(sharedTopicId)) {
+        return res.status(400).json({ message: "Invalid shared topic ID" });
+      }
+
+      // Get shared topic info
+      const sharedTopic = await db
+        .select()
+        .from(sharedTopics)
+        .where(and(eq(sharedTopics.id, sharedTopicId), eq(sharedTopics.isActive, true)))
+        .limit(1);
+
+      if (sharedTopic.length === 0) {
+        return res.status(404).json({ message: "Shared topic not found" });
+      }
+
+      const topic = sharedTopic[0];
+      
+      // Get flashcards for this shared topic
+      const flashcards = await storage.getFlashcardsForSharedTopic(
+        topic.topicId, 
+        topic.includeSubtopics,
+        topic.cardCount
+      );
+
+      console.log(`📊 SHARED TOPIC API: ${flashcards.length} kart döndürülüyor (topic: ${topic.topicId})`);
+      
+      res.json(flashcards);
+    } catch (error) {
+      console.error("Get shared topic flashcards error:", error);
+      res.status(500).json({ message: "Failed to get shared topic flashcards" });
+    }
+  });
+
   // Shared Topics: Update a shared topic
   app.put("/api/shared-topics/:id", async (req: Request, res: Response) => {
     try {
