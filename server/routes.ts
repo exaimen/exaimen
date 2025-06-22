@@ -2581,7 +2581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Decrease like count
       await db.update(sharedTopics)
-        .set({ likes: sql`${sharedTopics.likes} - 1` })
+        .set({ likes: sql`GREATEST(${sharedTopics.likes} - 1, 0)` })
         .where(eq(sharedTopics.id, sharedTopicId));
         
       res.json({ liked: false });
@@ -2664,7 +2664,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Decrease save count
       await db.update(sharedTopics)
-        .set({ saves: sql`${sharedTopics.saves} - 1` })
+        .set({ saves: sql`GREATEST(${sharedTopics.saves} - 1, 0)` })
         .where(eq(sharedTopics.id, sharedTopicId));
         
       res.json({ saved: false });

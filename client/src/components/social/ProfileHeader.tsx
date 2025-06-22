@@ -21,7 +21,8 @@ import {
   Trash2,
   ChevronRight,
   Building,
-  Bell
+  Bell,
+  X
 } from "lucide-react";
 import { 
   DropdownMenu,
@@ -499,6 +500,80 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
           )}
         </div>
       </div>
+      
+      {/* Notifications Modal */}
+      {showNotifications && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowNotifications(false)}>
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[80vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center p-4 border-b">
+              <h3 className="text-lg font-semibold">Bildirimler</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowNotifications(false)}
+                className="hover:bg-gray-100 rounded-full p-2"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="overflow-y-auto max-h-96">
+              {notifications.length === 0 ? (
+                <div className="text-center py-8">
+                  <Bell className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                  <p className="text-gray-500">Henüz bildirim yok</p>
+                  <p className="text-sm text-gray-400 mt-1">Yeni bildirimler burada görünecek</p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {notifications.map((notification: any) => (
+                    <div
+                      key={notification.id}
+                      className={`p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer ${
+                        !notification.read ? 'bg-blue-50/50' : ''
+                      }`}
+                      onClick={() => {
+                        // Mark as read when clicked
+                        if (!notification.read) {
+                          markAsReadMutation.mutate(notification.id);
+                        }
+                      }}
+                    >
+                      <div className="flex items-start space-x-3">
+                        <img
+                          src={notification.fromUser?.avatarUrl || '/default-avatar.png'}
+                          alt={notification.fromUser?.displayName}
+                          className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm">
+                            <span className="font-medium text-gray-900">
+                              {notification.fromUser?.displayName || notification.fromUser?.username}
+                            </span>{' '}
+                            <span className="text-gray-700">{notification.message}</span>
+                          </p>
+                          <div className="flex items-center justify-between mt-1">
+                            <p className="text-xs text-gray-500">
+                              {new Date(notification.createdAt).toLocaleDateString('tr-TR', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                            {!notification.read && (
+                              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
