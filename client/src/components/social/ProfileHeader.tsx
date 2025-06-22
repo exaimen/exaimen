@@ -306,12 +306,33 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   return (
     <div className="w-full bg-white rounded-lg shadow-sm p-3 sm:p-4 md:p-6 mb-4 sm:mb-6">
       <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4 md:gap-6">
-        <Avatar className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 border-2 border-primary/20 flex-shrink-0">
-          <AvatarImage src={user?.avatarUrl || ""} alt={user?.displayName || user?.username} />
-          <AvatarFallback className="text-sm sm:text-lg md:text-xl">
-            {user?.displayName?.[0] || user?.username?.[0] || "U"}
-          </AvatarFallback>
-        </Avatar>
+        <div className="relative flex-shrink-0">
+          <Avatar className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 border-2 border-primary/20">
+            <AvatarImage src={user?.avatarUrl || ""} alt={user?.displayName || user?.username} />
+            <AvatarFallback className="text-sm sm:text-lg md:text-xl">
+              {user?.displayName?.[0] || user?.username?.[0] || "U"}
+            </AvatarFallback>
+          </Avatar>
+          
+          {/* Notification button - positioned next to avatar for current user */}
+          {isCurrentUser && (
+            <div className="absolute -top-2 -right-2">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="h-8 w-8 p-0 rounded-full bg-white shadow-md hover:shadow-lg border-2"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </Button>
+            </div>
+          )}
+        </div>
         
         <div className="flex-1 text-center sm:text-left min-w-0">
           <h1 className="text-lg sm:text-xl md:text-2xl font-bold truncate">{user?.displayName || user?.username}</h1>
@@ -351,26 +372,6 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
         </div>
         
         <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2 sm:gap-2 md:gap-2 mt-2 sm:mt-0">
-          {/* Notification button for current user */}
-          {isCurrentUser && (
-            <div className="relative">
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setShowNotifications(!showNotifications)}
-                className="flex items-center gap-1"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="hidden sm:inline">Bildirimler</span>
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
-              </Button>
-            </div>
-          )}
-
           {!isCurrentUser ? (
             <>
               <Button

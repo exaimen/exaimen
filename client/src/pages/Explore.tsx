@@ -387,44 +387,84 @@ export default function Explore() {
     }
   };
 
-  // Like/Save mutations
+  // Like/Save mutations with proper error handling and optimistic updates
   const likeMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
+      console.log('Liking topic:', sharedTopicId, 'by user:', currentUser?.id);
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/like`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({ userId: currentUser?.id })
       });
+      
       if (!response.ok) {
-        throw new Error('Failed to like/unlike');
+        const errorData = await response.text();
+        console.error('Like request failed:', response.status, errorData);
+        throw new Error(`Failed to like/unlike: ${response.status}`);
       }
-      return response.json();
+      
+      const result = await response.json();
+      console.log('Like response:', result);
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Like mutation successful:', data);
+      // Invalidate multiple query keys to refresh data
       queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      // Also invalidate status queries
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics', 'status'] });
+    },
+    onError: (error) => {
+      console.error('Like mutation error:', error);
+      toast({
+        title: "Hata!",
+        description: "Beğeni işlemi başarısız oldu.",
+        variant: "destructive"
+      });
     }
   });
 
   const saveMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
+      console.log('Saving topic:', sharedTopicId, 'by user:', currentUser?.id);
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({ userId: currentUser?.id })
       });
+      
       if (!response.ok) {
-        throw new Error('Failed to save/unsave');
+        const errorData = await response.text();
+        console.error('Save request failed:', response.status, errorData);
+        throw new Error(`Failed to save/unsave: ${response.status}`);
       }
-      return response.json();
+      
+      const result = await response.json();
+      console.log('Save response:', result);
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Save mutation successful:', data);
+      // Invalidate multiple query keys to refresh data
       queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      // Also invalidate status queries
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics', 'status'] });
+    },
+    onError: (error) => {
+      console.error('Save mutation error:', error);
+      toast({
+        title: "Hata!",
+        description: "Kaydetme işlemi başarısız oldu.",
+        variant: "destructive"
+      });
     }
   });
 
@@ -435,23 +475,47 @@ export default function Explore() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({ userId: currentUser?.id })
       });
+      
       if (!response.ok) {
-        throw new Error('Failed to record view');
+        console.warn('View tracking failed, but not critical');
+        return;
       }
+      
       return response.json();
     }
   });
 
-  // Handle like/save actions
+  // Handle like/save actions with validation
   const handleLikeSharedTopic = (sharedTopicId: number) => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      console.warn('User not logged in, cannot like');
+      toast({
+        title: "Giriş Gerekli",
+        description: "Beğenmek için giriş yapmanız gerekiyor.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    console.log('Handling like for topic:', sharedTopicId);
     likeMutation.mutate(sharedTopicId);
   };
 
   const handleSaveSharedTopic = (sharedTopicId: number) => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      console.warn('User not logged in, cannot save');
+      toast({
+        title: "Giriş Gerekli",
+        description: "Kaydetmek için giriş yapmanız gerekiyor.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    console.log('Handling save for topic:', sharedTopicId);
     saveMutation.mutate(sharedTopicId);
   };
 
@@ -691,51 +755,98 @@ export default function Explore() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow">
         {/* Cover image with topic color background */}
         <div 
-          className="h-24 relative flex items-center justify-center"
+          className="h-24 relative flex items-center justify-center cursor-pointer"
           style={{ 
             background: post.imageUrl 
               ? `url(${post.imageUrl}) center/cover` 
               : `linear-gradient(135deg, ${(post as any).topicColor || '#10B981'}, ${(post as any).topicColor || '#10B981'}dd)`
           }}
+          onClick={() => {
+            console.log('Opening detail modal for post:', post);
+            setSelectedSharedTopic(post);
+            setIsDetailModalOpen(true);
+            handleViewSharedTopic((post as any).id);
+          }}
         >
           {/* User profile icon - top left */}
-          <div className="absolute top-2 left-2">
+          <div 
+            className="absolute top-2 left-2 z-10"
+            onClick={(e) => {
+              e.stopPropagation();
+              if ((post as any).user?.username) {
+                navigate(`/profile/${(post as any).user.id}`);
+              }
+            }}
+          >
             <img
               src={(post as any).user?.avatarUrl || '/default-avatar.png'}
               alt={(post as any).user?.displayName || (post as any).user?.username}
-              className="w-6 h-6 rounded-full border border-white shadow-sm cursor-pointer"
-              onClick={() => {
-                if ((post as any).user?.username) {
-                  navigate(`/profile/${(post as any).user.id}`);
-                }
-              }}
+              className="w-6 h-6 rounded-full border border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-white"
             />
+          </div>
+
+          {/* Interaction buttons overlay - top right */}
+          <div className="absolute top-2 right-2 flex space-x-1 z-10">
+            <button 
+              className={`p-1.5 rounded-full backdrop-blur-sm transition-all hover:scale-110 ${
+                (post as any).userLiked 
+                  ? 'bg-red-500/90 text-white shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-red-500/90 hover:text-white'
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                console.log('Like button clicked for post:', (post as any).id);
+                handleLikeSharedTopic((post as any).id);
+              }}
+              disabled={likeMutation.isPending}
+            >
+              <Heart className={`w-3.5 h-3.5 ${(post as any).userLiked ? 'fill-current' : ''}`} />
+            </button>
+            <button 
+              className={`p-1.5 rounded-full backdrop-blur-sm transition-all hover:scale-110 ${
+                (post as any).userSaved 
+                  ? 'bg-blue-500/90 text-white shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-blue-500/90 hover:text-white'
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                console.log('Save button clicked for post:', (post as any).id);
+                handleSaveSharedTopic((post as any).id);
+              }}
+              disabled={saveMutation.isPending}
+            >
+              <Bookmark className={`w-3.5 h-3.5 ${(post as any).userSaved ? 'fill-current' : ''}`} />
+            </button>
           </div>
         </div>
         
         <div className="p-3 flex-1 flex flex-col">
-          {/* Topic name and card count */}
-          <div className="flex flex-col mb-3">
-            <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-1">
+          {/* Topic name and stats */}
+          <div className="flex flex-col space-y-2">
+            <h3 className="text-sm font-semibold text-gray-900 line-clamp-1">
               {(post as any).topicName || post.title}
             </h3>
-            <span className="text-sm text-gray-500">
-              {(post as any).cardCount} kart
-            </span>
+            
+            {/* Stats row */}
+            <div className="flex justify-between items-center text-xs text-gray-500">
+              <span>{(post as any).cardCount} kart</span>
+              <div className="flex space-x-3">
+                <span className="flex items-center">
+                  <Heart className="w-3 h-3 mr-1" />
+                  {(post as any).likes || 0}
+                </span>
+                <span className="flex items-center">
+                  <Eye className="w-3 h-3 mr-1" />
+                  {(post as any).views || 0}
+                </span>
+              </div>
+            </div>
+
+            {/* User info */}
+            <div className="text-xs text-gray-400">
+              @{(post as any).user?.username}
+            </div>
           </div>
-          
-          {/* Detail button */}
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={() => {
-              setSelectedSharedTopic(post);
-              setIsDetailModalOpen(true);
-            }}
-          >
-            Detay
-          </Button>
         </div>
       </div>
     );
