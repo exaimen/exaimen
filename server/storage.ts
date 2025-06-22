@@ -550,6 +550,51 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
+  // Get flashcards for a shared topic (for Keşfet study mode)
+  async getFlashcardsForSharedTopic(topicId: number, includeSubtopics: boolean = true, cardCount?: number | null): Promise<Flashcard[]> {
+    let query = this.db
+      .select()
+      .from(flashcards)
+      .where(eq(flashcards.topicId, topicId));
+
+    // If include subtopics, get all child topics recursively
+    if (includeSubtopics) {
+      const allTopics = await this.db.select().from(topics);
+      const childTopicIds = this.getChildTopicIds(topicId, allTopics);
+      
+      if (childTopicIds.length > 0) {
+        query = this.db
+          .select()
+          .from(flashcards)
+          .where(sql`${flashcards.topicId} = ${topicId} OR ${flashcards.topicId} IN (${childTopicIds.join(',')})`);
+      }
+    }
+
+    let cards = await query;
+    
+    // Apply card count limit if specified
+    if (cardCount && cardCount > 0) {
+      cards = cards.slice(0, cardCount);
+    }
+    
+    return cards;
+  }
+
+  // Helper method to get child topic IDs recursively
+  private getChildTopicIds(parentId: number, allTopics: Topic[]): number[] {
+    const childIds: number[] = [];
+    const directChildren = allTopics.filter(t => t.parentId === parentId);
+    
+    for (const child of directChildren) {
+      childIds.push(child.id);
+      // Recursively get grandchildren
+      const grandchildIds = this.getChildTopicIds(child.id, allTopics);
+      childIds.push(...grandchildIds);
+    }
+    
+    return childIds;
+  }
+
   async getFlashcardsByTopic(topicId: number, includeChildTopics: boolean = false): Promise<Flashcard[]> {
     // Get flashcards directly in this topic only
     const directFlashcards = await db.select().from(flashcards)

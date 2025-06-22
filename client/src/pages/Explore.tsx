@@ -613,18 +613,36 @@ export default function Explore() {
             </span>
           </div>
           
-          {/* Detail button */}
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={() => {
-              setSelectedSharedTopic(post);
-              setIsDetailModalOpen(true);
-            }}
-          >
-            Detay
-          </Button>
+          {/* Action buttons */}
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              onClick={() => {
+                setSelectedSharedTopic(post);
+                setIsDetailModalOpen(true);
+              }}
+            >
+              Detay
+            </Button>
+            <Button
+              size="sm"
+              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+              onClick={() => {
+                // Find matching shared topic for study
+                const sharedTopic = sharedTopics.find(st => 
+                  st.title === ((post as any).topicName || post.title)
+                );
+                if (sharedTopic) {
+                  handleStartStudyFromSharedTopic(sharedTopic);
+                }
+              }}
+            >
+              <Play className="w-3 h-3 mr-1" />
+              Çalış
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -1352,13 +1370,14 @@ export default function Explore() {
                 {/* Action buttons */}
                 <div className="flex space-x-3">
                   <Button
-                    className="flex-1"
+                    className="flex-1 bg-green-600 hover:bg-green-700"
                     onClick={() => {
-                      const topicId = (selectedSharedTopic as any).contentReferenceId;
-                      console.log('Start studying topic:', topicId);
+                      console.log('Starting study from detail modal:', selectedSharedTopic);
                       setIsDetailModalOpen(false);
+                      handleStartStudyFromSharedTopic(selectedSharedTopic);
                     }}
                   >
+                    <Play className="w-4 h-4 mr-2" />
                     Bu Konuyu Çalış
                   </Button>
                   
@@ -1374,6 +1393,21 @@ export default function Explore() {
           )}
         </DialogContent>
       </Dialog>
+      
+      {/* Study Mode Modal - İstatistik tutmayan çalışma */}
+      {isStudyMode && studyCards.length > 0 && (
+        <ExploreFlashcardReview
+          flashcard={{
+            ...studyCards[currentStudyIndex],
+            currentIndex: currentStudyIndex,
+            totalCards: studyCards.length,
+            topicName: studyTopicName
+          }}
+          onNextCard={handleNextStudyCard}
+          onDifficultySelect={handleStudyCardReview}
+          onExitSession={handleExitStudyMode}
+        />
+      )}
     </div>
   );
 }
