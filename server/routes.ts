@@ -2565,7 +2565,7 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
 
     // Check if already liked
     const liked = await db
-      .select({ id: sharedTopicLikes.id })
+      .select()
       .from(sharedTopicLikes)
       .where(and(
         eq(sharedTopicLikes.userId, userId),
@@ -2584,13 +2584,14 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       
       // Get current topic data
       const topic = await db
-        .select({ likes: sharedTopics.likes })
+        .select()
         .from(sharedTopics)
         .where(eq(sharedTopics.id, topicId))
         .limit(1);
       
       if (topic.length > 0) {
-        const newLikes = Math.max(0, topic[0].likes - 1);
+        const currentLikes = topic[0].likes || 0;
+        const newLikes = Math.max(0, currentLikes - 1);
         await db
           .update(sharedTopics)
           .set({ likes: newLikes })
@@ -2606,13 +2607,14 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       
       // Get current topic data
       const topic = await db
-        .select({ likes: sharedTopics.likes, userId: sharedTopics.userId, title: sharedTopics.title })
+        .select()
         .from(sharedTopics)
         .where(eq(sharedTopics.id, topicId))
         .limit(1);
       
       if (topic.length > 0) {
-        const newLikes = topic[0].likes + 1;
+        const currentLikes = topic[0].likes || 0;
+        const newLikes = currentLikes + 1;
         await db
           .update(sharedTopics)
           .set({ likes: newLikes })
@@ -2651,7 +2653,7 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
 
     // Check if already saved
     const saved = await db
-      .select({ id: sharedTopicSaves.id })
+      .select()
       .from(sharedTopicSaves)
       .where(and(
         eq(sharedTopicSaves.userId, userId),
@@ -2670,13 +2672,14 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
       
       // Get current topic data
       const topic = await db
-        .select({ saves: sharedTopics.saves })
+        .select()
         .from(sharedTopics)
         .where(eq(sharedTopics.id, topicId))
         .limit(1);
       
       if (topic.length > 0) {
-        const newSaves = Math.max(0, topic[0].saves - 1);
+        const currentSaves = topic[0].saves || 0;
+        const newSaves = Math.max(0, currentSaves - 1);
         await db
           .update(sharedTopics)
           .set({ saves: newSaves })
@@ -2692,13 +2695,14 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
       
       // Get current topic data
       const topic = await db
-        .select({ saves: sharedTopics.saves, userId: sharedTopics.userId, title: sharedTopics.title })
+        .select()
         .from(sharedTopics)
         .where(eq(sharedTopics.id, topicId))
         .limit(1);
       
       if (topic.length > 0) {
-        const newSaves = topic[0].saves + 1;
+        const currentSaves = topic[0].saves || 0;
+        const newSaves = currentSaves + 1;
         await db
           .update(sharedTopics)
           .set({ saves: newSaves })
