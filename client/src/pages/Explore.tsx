@@ -387,7 +387,7 @@ export default function Explore() {
     }
   };
 
-  // Like/Save mutations with proper error handling and optimistic updates
+  // Like mutation with optimistic update for instant feedback
   const likeMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
       console.log('LIKE MUTATION STARTED - Topic ID:', sharedTopicId, 'User ID:', currentUser?.id);
@@ -406,8 +406,6 @@ export default function Explore() {
         body: JSON.stringify({ userId: currentUser.id })
       });
       
-      console.log('Like request sent, response status:', response.status);
-      
       if (!response.ok) {
         const errorData = await response.text();
         console.error('Like request failed:', response.status, errorData);
@@ -418,21 +416,45 @@ export default function Explore() {
       console.log('Like response received:', result);
       return result;
     },
-    onSuccess: (data) => {
-      console.log('Like mutation successful:', data);
-      // Invalidate multiple query keys to refresh data
-      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-      // Also invalidate status queries
-      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics', 'status'] });
+    onMutate: async (sharedTopicId: number) => {
+      // Cancel outgoing refetches (so they don't overwrite our optimistic update)
+      await queryClient.cancelQueries({ queryKey: ['/api/shared-topics'] });
+      
+      // Snapshot the previous value
+      const previousSharedTopics = queryClient.getQueryData(['/api/shared-topics']);
+      
+      // Optimistically update to the new value
+      queryClient.setQueryData(['/api/shared-topics'], (old: any) => {
+        if (!old) return old;
+        return old.map((topic: any) => 
+          topic.id === sharedTopicId 
+            ? { 
+                ...topic, 
+                userLiked: !topic.userLiked, 
+                likes: topic.userLiked ? topic.likes - 1 : topic.likes + 1 
+              }
+            : topic
+        );
+      });
+      
+      // Return a context object with the snapshotted value
+      return { previousSharedTopics };
     },
-    onError: (error) => {
-      console.error('Like mutation error:', error);
+    onError: (err, sharedTopicId, context) => {
+      // If the mutation fails, use the context returned from onMutate to roll back
+      if (context?.previousSharedTopics) {
+        queryClient.setQueryData(['/api/shared-topics'], context.previousSharedTopics);
+      }
+      console.error('Like mutation error:', err);
       toast({
         title: "Hata!",
         description: "Beğeni işlemi başarısız oldu.",
         variant: "destructive"
       });
+    },
+    onSettled: () => {
+      // Always refetch after error or success to sync with server
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
     }
   });
 
@@ -826,7 +848,7 @@ export default function Explore() {
           {/* Interaction buttons overlay - top right */}
           <div className="absolute top-2 right-2 flex space-x-1 z-10">
             <button 
-              className={`p-1.5 rounded-full backdrop-blur-sm transition-all hover:scale-110 ${
+              className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                 (post as any).userLiked 
                   ? 'bg-red-500/90 text-white shadow-lg' 
                   : 'bg-white/90 text-gray-700 hover:bg-red-500/90 hover:text-white'
@@ -837,15 +859,14 @@ export default function Explore() {
                 console.log('Like button clicked for post:', topicId);
                 handleLikeSharedTopic(topicId);
               }}
-              disabled={likeMutation.isPending}
             >
-              <Heart className={`w-3.5 h-3.5 ${(post as any).userLiked ? 'fill-current' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-current' : ''}`} />
             </button>
             <button 
-              className={`p-1.5 rounded-full backdrop-blur-sm transition-all hover:scale-110 ${
+              className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                 (post as any).userSaved 
-                  ? 'bg-blue-500/90 text-white shadow-lg' 
-                  : 'bg-white/90 text-gray-700 hover:bg-blue-500/90 hover:text-white'
+                  ? 'bg-white/90 text-gray-800 shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-gray-800'
               }`}
               onClick={(e) => {
                 e.stopPropagation();
@@ -853,9 +874,8 @@ export default function Explore() {
                 console.log('Save button clicked for post:', topicId);
                 handleSaveSharedTopic(topicId);
               }}
-              disabled={saveMutation.isPending}
             >
-              <Bookmark className={`w-3.5 h-3.5 ${(post as any).userSaved ? 'fill-current' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-current' : ''}`} />
             </button>
           </div>
         </div>
@@ -1586,30 +1606,28 @@ export default function Explore() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/30' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
                           const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
                           handleLikeSharedTopic(topicId);
                         }}
-                        disabled={likeMutation.isPending}
                       >
-                        <Heart className={`w-5 h-5 ${(selectedSharedTopic as any)?.userLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
+                        <Heart className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userSaved ? 'bg-white/30' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'bg-white/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);
                           const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
                           handleSaveSharedTopic(topicId);
                         }}
-                        disabled={saveMutation.isPending}
                       >
-                        <Bookmark className={`w-5 h-5 ${(selectedSharedTopic as any)?.userSaved ? 'fill-white text-white' : 'text-white'}`} />
+                        <Bookmark className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'fill-white text-white' : 'text-white'}`} />
                       </Button>
                     </div>
                   </div>
