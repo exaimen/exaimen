@@ -2553,179 +2553,157 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-// Like a shared topic
+// Like shared topic endpoint
 app.post('/api/shared-topics/:id/like', async (req, res) => {
   try {
     const topicId = parseInt(req.params.id);
     const { userId } = req.body;
     
     if (!userId || !topicId) {
-      return res.status(400).json({ error: 'Missing required fields' });
+      return res.status(400).json({ error: 'Missing fields' });
     }
 
-    // Check if already liked
-    const liked = await db
-      .select()
-      .from(sharedTopicLikes)
-      .where(and(
+    // Check existing like
+    const existingLike = await db.query.sharedTopicLikes.findFirst({
+      where: and(
         eq(sharedTopicLikes.userId, userId),
         eq(sharedTopicLikes.sharedTopicId, topicId)
-      ))
-      .limit(1);
+      )
+    });
 
-    if (liked.length > 0) {
-      // Unlike
-      await db
-        .delete(sharedTopicLikes)
-        .where(and(
+    if (existingLike) {
+      // Remove like
+      await db.delete(sharedTopicLikes).where(
+        and(
           eq(sharedTopicLikes.userId, userId),
           eq(sharedTopicLikes.sharedTopicId, topicId)
-        ));
+        )
+      );
       
-      // Get current topic data
-      const topic = await db
-        .select()
-        .from(sharedTopics)
-        .where(eq(sharedTopics.id, topicId))
-        .limit(1);
+      // Update count
+      const topic = await db.query.sharedTopics.findFirst({
+        where: eq(sharedTopics.id, topicId)
+      });
       
-      if (topic.length > 0) {
-        const currentLikes = topic[0].likes || 0;
-        const newLikes = Math.max(0, currentLikes - 1);
-        await db
-          .update(sharedTopics)
-          .set({ likes: newLikes })
+      if (topic) {
+        await db.update(sharedTopics)
+          .set({ likes: Math.max(0, (topic.likes || 0) - 1) })
           .where(eq(sharedTopics.id, topicId));
       }
       
-      res.json({ liked: false });
+      return res.json({ liked: false });
     } else {
-      // Like
-      await db
-        .insert(sharedTopicLikes)
-        .values({ userId, sharedTopicId: topicId });
+      // Add like
+      await db.insert(sharedTopicLikes).values({
+        userId,
+        sharedTopicId: topicId
+      });
       
-      // Get current topic data
-      const topic = await db
-        .select()
-        .from(sharedTopics)
-        .where(eq(sharedTopics.id, topicId))
-        .limit(1);
+      // Update count
+      const topic = await db.query.sharedTopics.findFirst({
+        where: eq(sharedTopics.id, topicId)
+      });
       
-      if (topic.length > 0) {
-        const currentLikes = topic[0].likes || 0;
-        const newLikes = currentLikes + 1;
-        await db
-          .update(sharedTopics)
-          .set({ likes: newLikes })
+      if (topic) {
+        await db.update(sharedTopics)
+          .set({ likes: (topic.likes || 0) + 1 })
           .where(eq(sharedTopics.id, topicId));
 
-        // Create notification if not self-like
-        if (topic[0].userId !== userId) {
+        // Notification
+        if (topic.userId !== userId) {
           await db.insert(notifications).values({
-            userId: topic[0].userId,
+            userId: topic.userId,
             fromUserId: userId,
             type: 'like',
             entityType: 'shared_topic',
             entityId: topicId,
-            message: `konunuzu beğendi: ${topic[0].title}`
+            message: `konunuzu beğendi: ${topic.title}`
           });
         }
       }
       
-      res.json({ liked: true });
+      return res.json({ liked: true });
     }
   } catch (error) {
     console.error('Like error:', error);
-    res.status(500).json({ error: 'Failed to like/unlike topic' });
+    return res.status(500).json({ error: 'Failed to like/unlike topic' });
   }
 });
 
-// Save a shared topic
+// Save shared topic endpoint
 app.post('/api/shared-topics/:id/save', async (req, res) => {
   try {
     const topicId = parseInt(req.params.id);
     const { userId } = req.body;
     
     if (!userId || !topicId) {
-      return res.status(400).json({ error: 'Missing required fields' });
+      return res.status(400).json({ error: 'Missing fields' });
     }
 
-    // Check if already saved
-    const saved = await db
-      .select()
-      .from(sharedTopicSaves)
-      .where(and(
+    // Check existing save
+    const existingSave = await db.query.sharedTopicSaves.findFirst({
+      where: and(
         eq(sharedTopicSaves.userId, userId),
         eq(sharedTopicSaves.sharedTopicId, topicId)
-      ))
-      .limit(1);
+      )
+    });
 
-    if (saved.length > 0) {
-      // Unsave
-      await db
-        .delete(sharedTopicSaves)
-        .where(and(
+    if (existingSave) {
+      // Remove save
+      await db.delete(sharedTopicSaves).where(
+        and(
           eq(sharedTopicSaves.userId, userId),
           eq(sharedTopicSaves.sharedTopicId, topicId)
-        ));
+        )
+      );
       
-      // Get current topic data
-      const topic = await db
-        .select()
-        .from(sharedTopics)
-        .where(eq(sharedTopics.id, topicId))
-        .limit(1);
+      // Update count
+      const topic = await db.query.sharedTopics.findFirst({
+        where: eq(sharedTopics.id, topicId)
+      });
       
-      if (topic.length > 0) {
-        const currentSaves = topic[0].saves || 0;
-        const newSaves = Math.max(0, currentSaves - 1);
-        await db
-          .update(sharedTopics)
-          .set({ saves: newSaves })
+      if (topic) {
+        await db.update(sharedTopics)
+          .set({ saves: Math.max(0, (topic.saves || 0) - 1) })
           .where(eq(sharedTopics.id, topicId));
       }
       
-      res.json({ saved: false });
+      return res.json({ saved: false });
     } else {
-      // Save
-      await db
-        .insert(sharedTopicSaves)
-        .values({ userId, sharedTopicId: topicId });
+      // Add save
+      await db.insert(sharedTopicSaves).values({
+        userId,
+        sharedTopicId: topicId
+      });
       
-      // Get current topic data
-      const topic = await db
-        .select()
-        .from(sharedTopics)
-        .where(eq(sharedTopics.id, topicId))
-        .limit(1);
+      // Update count
+      const topic = await db.query.sharedTopics.findFirst({
+        where: eq(sharedTopics.id, topicId)
+      });
       
-      if (topic.length > 0) {
-        const currentSaves = topic[0].saves || 0;
-        const newSaves = currentSaves + 1;
-        await db
-          .update(sharedTopics)
-          .set({ saves: newSaves })
+      if (topic) {
+        await db.update(sharedTopics)
+          .set({ saves: (topic.saves || 0) + 1 })
           .where(eq(sharedTopics.id, topicId));
 
-        // Create notification if not self-save
-        if (topic[0].userId !== userId) {
+        // Notification
+        if (topic.userId !== userId) {
           await db.insert(notifications).values({
-            userId: topic[0].userId,
+            userId: topic.userId,
             fromUserId: userId,
             type: 'save',
             entityType: 'shared_topic',
             entityId: topicId,
-            message: `konunuzu kaydetti: ${topic[0].title}`
+            message: `konunuzu kaydetti: ${topic.title}`
           });
         }
       }
       
-      res.json({ saved: true });
+      return res.json({ saved: true });
     }
   } catch (error) {
     console.error('Save error:', error);
-    res.status(500).json({ error: 'Failed to save/unsave topic' });
+    return res.status(500).json({ error: 'Failed to save/unsave topic' });
   }
 });
 
