@@ -647,7 +647,22 @@ export default function Explore() {
       // Regular post - show as placeholder
       return (
         <div className="bg-gray-100 rounded-lg border border-gray-300 overflow-hidden min-h-[160px] flex flex-col opacity-50">
-          <div className="h-24 bg-gradient-to-r from-gray-300 to-gray-400 flex items-center justify-center">
+          <div className="h-24 bg-gradient-to-r from-gray-300 to-gray-400 flex items-center justify-center relative">
+            {/* Interaction buttons overlay for placeholder */}
+            <div className="absolute bottom-2 right-2 flex space-x-1">
+              <button 
+                className="p-1 rounded-full bg-white/60 text-gray-400 cursor-not-allowed"
+                disabled
+              >
+                <Heart className="w-3 h-3" />
+              </button>
+              <button 
+                className="p-1 rounded-full bg-white/60 text-gray-400 cursor-not-allowed"
+                disabled
+              >
+                <Bookmark className="w-3 h-3" />
+              </button>
+            </div>
             <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center opacity-60">
               <BookOpen className="w-6 h-6 text-gray-500" />
             </div>

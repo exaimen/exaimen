@@ -351,6 +351,26 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
         </div>
         
         <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2 sm:gap-2 md:gap-2 mt-2 sm:mt-0">
+          {/* Notification button for current user */}
+          {isCurrentUser && (
+            <div className="relative">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="flex items-center gap-1"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="hidden sm:inline">Bildirimler</span>
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </Button>
+            </div>
+          )}
+
           {!isCurrentUser ? (
             <>
               <Button
