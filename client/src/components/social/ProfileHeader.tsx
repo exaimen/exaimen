@@ -314,9 +314,9 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
             </AvatarFallback>
           </Avatar>
           
-          {/* Notification button - positioned next to avatar for current user */}
+          {/* Notification button - positioned to the right side of avatar for current user */}
           {isCurrentUser && (
-            <div className="absolute -top-2 -right-2">
+            <div className="absolute top-0 -right-10">
               <Button 
                 variant="outline" 
                 size="sm"

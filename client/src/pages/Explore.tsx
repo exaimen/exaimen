@@ -1546,16 +1546,28 @@ export default function Explore() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-white hover:bg-white/20 p-2"
+                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/20' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
+                          handleLikeSharedTopic((selectedSharedTopic as any)?.id);
+                        }}
+                        disabled={likeMutation.isPending}
                       >
-                        <Heart className="w-5 h-5" />
+                        <Heart className={`w-5 h-5 ${(selectedSharedTopic as any)?.userLiked ? 'fill-current' : ''}`} />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-white hover:bg-white/20 p-2"
+                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userSaved ? 'bg-blue-500/20' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);
+                          handleSaveSharedTopic((selectedSharedTopic as any)?.id);
+                        }}
+                        disabled={saveMutation.isPending}
                       >
-                        <BookOpen className="w-5 h-5" />
+                        <Bookmark className={`w-5 h-5 ${(selectedSharedTopic as any)?.userSaved ? 'fill-current' : ''}`} />
                       </Button>
                     </div>
                   </div>
