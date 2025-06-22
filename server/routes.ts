@@ -2553,157 +2553,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-// Like shared topic endpoint
+// Like endpoint - basit ve çalışan versiyonu
 app.post('/api/shared-topics/:id/like', async (req, res) => {
   try {
     const topicId = parseInt(req.params.id);
     const { userId } = req.body;
     
+    console.log('Like isteği:', { topicId, userId });
+    
     if (!userId || !topicId) {
-      return res.status(400).json({ error: 'Missing fields' });
+      return res.status(400).json({ error: 'Eksik veriler' });
     }
 
-    // Check existing like
-    const existingLike = await db.query.sharedTopicLikes.findFirst({
-      where: and(
-        eq(sharedTopicLikes.userId, userId),
-        eq(sharedTopicLikes.sharedTopicId, topicId)
-      )
-    });
+    // Mevcut beğeniyi kontrol et
+    const likeResult = await db.execute(sql`
+      SELECT id FROM shared_topic_likes 
+      WHERE user_id = ${userId} AND shared_topic_id = ${topicId} 
+      LIMIT 1
+    `);
+    
+    const hasLike = likeResult.rows.length > 0;
+    console.log('Mevcut beğeni:', hasLike);
 
-    if (existingLike) {
-      // Remove like
-      await db.delete(sharedTopicLikes).where(
-        and(
-          eq(sharedTopicLikes.userId, userId),
-          eq(sharedTopicLikes.sharedTopicId, topicId)
-        )
-      );
+    if (hasLike) {
+      // Beğeniyi kaldır
+      await db.execute(sql`
+        DELETE FROM shared_topic_likes 
+        WHERE user_id = ${userId} AND shared_topic_id = ${topicId}
+      `);
       
-      // Update count
-      const topic = await db.query.sharedTopics.findFirst({
-        where: eq(sharedTopics.id, topicId)
-      });
+      // Sayıyı azalt
+      await db.execute(sql`
+        UPDATE shared_topics 
+        SET likes = GREATEST(likes - 1, 0) 
+        WHERE id = ${topicId}
+      `);
       
-      if (topic) {
-        await db.update(sharedTopics)
-          .set({ likes: Math.max(0, (topic.likes || 0) - 1) })
-          .where(eq(sharedTopics.id, topicId));
-      }
-      
+      console.log('Beğeni kaldırıldı');
       return res.json({ liked: false });
     } else {
-      // Add like
-      await db.insert(sharedTopicLikes).values({
-        userId,
-        sharedTopicId: topicId
-      });
+      // Beğeni ekle
+      await db.execute(sql`
+        INSERT INTO shared_topic_likes (user_id, shared_topic_id) 
+        VALUES (${userId}, ${topicId})
+      `);
       
-      // Update count
-      const topic = await db.query.sharedTopics.findFirst({
-        where: eq(sharedTopics.id, topicId)
-      });
+      // Sayıyı artır
+      await db.execute(sql`
+        UPDATE shared_topics 
+        SET likes = likes + 1 
+        WHERE id = ${topicId}
+      `);
       
-      if (topic) {
-        await db.update(sharedTopics)
-          .set({ likes: (topic.likes || 0) + 1 })
-          .where(eq(sharedTopics.id, topicId));
-
-        // Notification
-        if (topic.userId !== userId) {
-          await db.insert(notifications).values({
-            userId: topic.userId,
-            fromUserId: userId,
-            type: 'like',
-            entityType: 'shared_topic',
-            entityId: topicId,
-            message: `konunuzu beğendi: ${topic.title}`
-          });
-        }
-      }
-      
+      console.log('Beğeni eklendi');
       return res.json({ liked: true });
     }
   } catch (error) {
-    console.error('Like error:', error);
-    return res.status(500).json({ error: 'Failed to like/unlike topic' });
+    console.error('Like hatası:', error);
+    return res.status(500).json({ error: 'Beğeni işlemi başarısız' });
   }
 });
 
-// Save shared topic endpoint
+// Save endpoint - basit ve çalışan versiyonu
 app.post('/api/shared-topics/:id/save', async (req, res) => {
   try {
     const topicId = parseInt(req.params.id);
     const { userId } = req.body;
     
+    console.log('Save isteği:', { topicId, userId });
+    
     if (!userId || !topicId) {
-      return res.status(400).json({ error: 'Missing fields' });
+      return res.status(400).json({ error: 'Eksik veriler' });
     }
 
-    // Check existing save
-    const existingSave = await db.query.sharedTopicSaves.findFirst({
-      where: and(
-        eq(sharedTopicSaves.userId, userId),
-        eq(sharedTopicSaves.sharedTopicId, topicId)
-      )
-    });
+    // Mevcut kayıtı kontrol et
+    const saveResult = await db.execute(sql`
+      SELECT id FROM shared_topic_saves 
+      WHERE user_id = ${userId} AND shared_topic_id = ${topicId} 
+      LIMIT 1
+    `);
+    
+    const hasSave = saveResult.rows.length > 0;
+    console.log('Mevcut kayıt:', hasSave);
 
-    if (existingSave) {
-      // Remove save
-      await db.delete(sharedTopicSaves).where(
-        and(
-          eq(sharedTopicSaves.userId, userId),
-          eq(sharedTopicSaves.sharedTopicId, topicId)
-        )
-      );
+    if (hasSave) {
+      // Kayıtı kaldır
+      await db.execute(sql`
+        DELETE FROM shared_topic_saves 
+        WHERE user_id = ${userId} AND shared_topic_id = ${topicId}
+      `);
       
-      // Update count
-      const topic = await db.query.sharedTopics.findFirst({
-        where: eq(sharedTopics.id, topicId)
-      });
+      // Sayıyı azalt
+      await db.execute(sql`
+        UPDATE shared_topics 
+        SET saves = GREATEST(saves - 1, 0) 
+        WHERE id = ${topicId}
+      `);
       
-      if (topic) {
-        await db.update(sharedTopics)
-          .set({ saves: Math.max(0, (topic.saves || 0) - 1) })
-          .where(eq(sharedTopics.id, topicId));
-      }
-      
+      console.log('Kayıt kaldırıldı');
       return res.json({ saved: false });
     } else {
-      // Add save
-      await db.insert(sharedTopicSaves).values({
-        userId,
-        sharedTopicId: topicId
-      });
+      // Kayıt ekle
+      await db.execute(sql`
+        INSERT INTO shared_topic_saves (user_id, shared_topic_id) 
+        VALUES (${userId}, ${topicId})
+      `);
       
-      // Update count
-      const topic = await db.query.sharedTopics.findFirst({
-        where: eq(sharedTopics.id, topicId)
-      });
+      // Sayıyı artır
+      await db.execute(sql`
+        UPDATE shared_topics 
+        SET saves = saves + 1 
+        WHERE id = ${topicId}
+      `);
       
-      if (topic) {
-        await db.update(sharedTopics)
-          .set({ saves: (topic.saves || 0) + 1 })
-          .where(eq(sharedTopics.id, topicId));
-
-        // Notification
-        if (topic.userId !== userId) {
-          await db.insert(notifications).values({
-            userId: topic.userId,
-            fromUserId: userId,
-            type: 'save',
-            entityType: 'shared_topic',
-            entityId: topicId,
-            message: `konunuzu kaydetti: ${topic.title}`
-          });
-        }
-      }
-      
+      console.log('Kayıt eklendi');
       return res.json({ saved: true });
     }
   } catch (error) {
-    console.error('Save error:', error);
-    return res.status(500).json({ error: 'Failed to save/unsave topic' });
+    console.error('Save hatası:', error);
+    return res.status(500).json({ error: 'Kayıt işlemi başarısız' });
   }
 });
 
