@@ -128,11 +128,12 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 22, 2025] SPACED REPETITION IN EXPLORE: Implemented full spaced repetition algorithm in Explore mode without statistics
+- [June 22, 2025] ZOR/ORTA cards now repeat immediately instead of timer-based system (like main algorithm)
+- [June 22, 2025] Session completion: requires 2+ KOLAY ratings and 0 ZOR/ORTA remaining per card
+- [June 22, 2025] Explore and MyFlashcards systems completely independent - no cross-interference
 - [June 22, 2025] KEŞFET STUDY SYSTEM: Completed Explore page study functionality with no statistics tracking
 - [June 22, 2025] Removed grid "Çalış" buttons - only detail modal "Bu Konudan Çalış" button remains active
-- [June 22, 2025] Fixed timer system for ZOR (5min) and ORTA (10min) cards to properly return to study queue
-- [June 22, 2025] Enhanced timer precision from 30s to 1s intervals for more accurate card timing
-- [June 22, 2025] Study mode preserves full spaced repetition algorithm without saving any statistics
 - [June 20, 2025] CRITICAL FIX: Topic-specific study sessions now properly filter cards by topic only
 - [June 20, 2025] Backend API calls for topic study use topicId parameter to fetch only relevant cards
 - [June 20, 2025] Session initialization resets card states and hard cards for clean study experience

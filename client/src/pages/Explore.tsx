@@ -113,8 +113,6 @@ export default function Explore() {
       setCurrentStudyIndex(0);
       setStudySessionMode(true);
       setCardStates({}); // Kart durumlarını sıfırla
-      setHardCardsInSession([]); // Zor kartları sıfırla
-      setCardTimers({}); // Timer'ları sıfırla
       setStudyTopicName(sharedTopic.title);
       setIsStudyMode(true);
       
@@ -132,47 +130,43 @@ export default function Explore() {
     }
   };
 
-  // Keşfet çalışma modunda kart değerlendirme - İSTATİSTİK TUTMAZ
+  // Keşfet çalışma modunda kart değerlendirme - SPACED REPETITION ALGORİTMASI
   const handleStudyCardReview = (cardId: number, difficulty: string) => {
     console.log(`🎯 KEŞFET ÇALIŞMA: Kart ${cardId} - ${difficulty} (İSTATİSTİK TUTULMAYACAK)`);
     
-    // Kart durumunu güncelle (sadece local state, backend'e gönderilmez)
-    const updatedState = {
-      hardCount: difficulty === 'hard' ? 1 : 0,
-      mediumCount: difficulty === 'medium' ? 1 : 0,
-      easyCount: difficulty === 'easy' ? 1 : 0,
-      currentRepeats: 0,
-      maxRepeats: 3
+    // Mevcut kart durumunu al
+    const currentState = cardStates[cardId] || {
+      hardCount: 0,
+      mediumCount: 0,
+      easyCount: 0
     };
     
+    // Yeni durumu hesapla (sayıları artır)
+    const updatedState = {
+      hardCount: currentState.hardCount + (difficulty === 'hard' ? 1 : 0),
+      mediumCount: currentState.mediumCount + (difficulty === 'medium' ? 1 : 0),
+      easyCount: currentState.easyCount + (difficulty === 'easy' ? 1 : 0)
+    };
+    
+    // Kart durumunu güncelle
     setCardStates(prev => ({
       ...prev,
-      [cardId]: {
-        ...prev[cardId],
-        ...updatedState
-      }
+      [cardId]: updatedState
     }));
     
-    // Timer sistemi - ZOR ve ORTA kartlar için
+    console.log(`📊 KEŞFET: Kart ${cardId} durumu - Hard:${updatedState.hardCount}, Medium:${updatedState.mediumCount}, Easy:${updatedState.easyCount}`);
+    
+    // ZOR veya ORTA seçildiyse kartı hemen tekrar getir
     if (difficulty === 'hard' || difficulty === 'medium') {
-      const card = studyCards[currentStudyIndex];
-      if (card) {
-        // Kartı hard cards listesine ekle (eğer yoksa)
-        setHardCardsInSession(prev => {
-          if (prev.find(c => c.id === cardId)) return prev;
-          return [...prev, card];
+      const currentCard = studyCards[currentStudyIndex];
+      if (currentCard) {
+        setStudyCards(prev => {
+          const newCards = [...prev];
+          // Kartı mevcut pozisyondan sonraki ilk pozisyona ekle
+          newCards.splice(currentStudyIndex + 1, 0, currentCard);
+          return newCards;
         });
-        
-        // Timer ekle - daha hassas zaman damgası
-        setCardTimers(prev => ({
-          ...prev,
-          [cardId]: {
-            time: Date.now(),
-            difficulty: difficulty
-          }
-        }));
-        
-        console.log(`⏰ KEŞFET: Kart ${cardId} timer başlatıldı (${difficulty}) - ${difficulty === 'hard' ? '5 dakika' : '10 dakika'} sonra tekrar gelecek`);
+        console.log(`🔄 KEŞFET: Kart ${cardId} (${difficulty}) hemen tekrar getirildi`);
       }
     }
     
@@ -180,48 +174,23 @@ export default function Explore() {
     handleNextStudyCard();
   };
 
-  // Timer kontrolü - ZOR 5dk, ORTA 10dk sonra geri gelir
-  useEffect(() => {
-    if (!isStudyMode) return;
+  // Spaced Repetition Algorithm - ZOR/ORTA kartlar hemen tekrar gelir
+  const checkSessionCompletion = () => {
+    const currentCard = studyCards[currentStudyIndex];
+    if (!currentCard) return false;
     
-    const interval = setInterval(() => {
-      const now = Date.now();
-      Object.entries(cardTimers).forEach(([cardIdStr, timer]) => {
-        const cardId = parseInt(cardIdStr);
-        const timePassed = now - timer.time;
-        
-        // Hard cards: 5 minutes (300000ms), Medium cards: 10 minutes (600000ms)
-        const threshold = timer.difficulty === 'hard' ? 300000 : 600000;
-        
-        if (timePassed >= threshold) {
-          // Kartı study queue'ya geri ekle
-          const card = hardCardsInSession.find(c => c.id === cardId);
-          if (card) {
-            setStudyCards(prev => {
-              const newCards = [...prev];
-              // Kartı mevcut pozisyondan sonraki ilk pozisyona ekle
-              newCards.splice(currentStudyIndex + 1, 0, card);
-              return newCards;
-            });
-            
-            // Timer'ı kaldır
-            setCardTimers(prev => {
-              const newTimers = {...prev};
-              delete newTimers[cardId];
-              return newTimers;
-            });
-            
-            // Kartı hard cards listesinden çıkar
-            setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
-            
-            console.log(`⏰ KEŞFET: Kart ${cardId} (${timer.difficulty}) ${Math.round(timePassed/60000)} dakika sonra geri geldi`);
-          }
-        }
-      });
-    }, 1000); // Her saniyede kontrol et (daha hassas)
+    const state = cardStates[currentCard.id] || {
+      hardCount: 0,
+      mediumCount: 0,
+      easyCount: 0
+    };
     
-    return () => clearInterval(interval);
-  }, [isStudyMode, cardTimers, hardCardsInSession, currentStudyIndex, studyCards]);
+    // Session bitirme koşulları: En az 2 KOLAY ve hiç ZOR/ORTA kalmamış
+    const hasEnoughEasy = state.easyCount >= 2;
+    const hasNoHardOrMedium = state.hardCount === 0 && state.mediumCount === 0;
+    
+    return hasEnoughEasy && hasNoHardOrMedium;
+  };
 
   // Sonraki çalışma kartına geç
   const handleNextStudyCard = () => {
