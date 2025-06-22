@@ -67,10 +67,32 @@ export default function Explore() {
   // Keşfet sayfası için çalışma başlatma - İSTATİSTİK TUTMAZ
   const handleStartStudyFromSharedTopic = async (sharedTopic: any) => {
     console.log(`🎯 KEŞFET: "${sharedTopic.title}" konusundan çalışma başlatılıyor (istatistik tutulmayacak)...`);
+    console.log('🔍 KEŞFET: Shared topic data:', sharedTopic);
     
     try {
+      // Get the actual shared topic ID (handle different formats)
+      let sharedTopicId = sharedTopic.id;
+      
+      // If it's a generated post ID like "shared-8-0", extract the shared topic ID  
+      if (typeof sharedTopicId === 'string' && sharedTopicId.startsWith('shared-')) {
+        const parts = sharedTopicId.split('-');
+        sharedTopicId = parseInt(parts[1]); // Get the shared topic ID
+      }
+      
+      // If we have contentReferenceId, use that instead (it's the actual shared topic ID)
+      if (sharedTopic.contentReferenceId) {
+        sharedTopicId = sharedTopic.contentReferenceId;
+      }
+      
+      console.log(`🆔 KEŞFET: Using shared topic ID: ${sharedTopicId}`);
+      
       // Paylaşılan konuya ait kartları al
-      const response = await fetch(`/api/shared-topics/${sharedTopic.id}/flashcards`);
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/flashcards`);
+      
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+      }
+      
       const cards = await response.json();
       
       if (!cards || cards.length === 0) {
@@ -95,6 +117,7 @@ export default function Explore() {
       setIsStudyMode(true);
       
       console.log(`✅ KEŞFET: ${sharedTopic.title} konusundan çalışma başlatıldı - İSTATİSTİK TUTULMAYACAK`);
+      console.log(`🎮 KEŞFET: Study mode aktif, ${cards.length} kart yüklendi`);
       
     } catch (error) {
       console.error("Keşfet çalışma hatası:", error);
@@ -630,13 +653,8 @@ export default function Explore() {
               size="sm"
               className="flex-1 bg-green-600 hover:bg-green-700 text-white"
               onClick={() => {
-                // Find matching shared topic for study
-                const sharedTopic = sharedTopics.find(st => 
-                  st.title === ((post as any).topicName || post.title)
-                );
-                if (sharedTopic) {
-                  handleStartStudyFromSharedTopic(sharedTopic);
-                }
+                // Use the post directly as it contains shared topic data
+                handleStartStudyFromSharedTopic(post);
               }}
             >
               <Play className="w-3 h-3 mr-1" />

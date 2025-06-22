@@ -2459,8 +2459,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sharedTopicId = parseInt(req.params.id);
       
       if (isNaN(sharedTopicId)) {
+        console.log(`❌ Invalid shared topic ID: ${req.params.id}`);
         return res.status(400).json({ message: "Invalid shared topic ID" });
       }
+
+      console.log(`🔍 Looking for shared topic with ID: ${sharedTopicId}`);
 
       // Get shared topic info
       const sharedTopic = await db
@@ -2470,21 +2473,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .limit(1);
 
       if (sharedTopic.length === 0) {
+        console.log(`❌ Shared topic not found: ${sharedTopicId}`);
         return res.status(404).json({ message: "Shared topic not found" });
       }
 
       const topic = sharedTopic[0];
+      console.log(`✅ Found shared topic: ${topic.title} (topicId: ${topic.topicId})`);
       
-      // Get flashcards for this shared topic
-      const flashcards = await storage.getFlashcardsForSharedTopic(
+      // Get flashcards directly using topic ID
+      const flashcards = await storage.getFlashcardsByTopic(
         topic.topicId, 
-        topic.includeSubtopics,
-        topic.cardCount
+        topic.includeSubtopics || true
       );
 
-      console.log(`📊 SHARED TOPIC API: ${flashcards.length} kart döndürülüyor (topic: ${topic.topicId})`);
+      // Apply card count limit if specified
+      let limitedFlashcards = flashcards;
+      if (topic.cardCount && topic.cardCount > 0) {
+        limitedFlashcards = flashcards.slice(0, topic.cardCount);
+      }
+
+      console.log(`📊 SHARED TOPIC API: ${limitedFlashcards.length} kart döndürülüyor (topic: ${topic.topicId})`);
       
-      res.json(flashcards);
+      res.json(limitedFlashcards);
     } catch (error) {
       console.error("Get shared topic flashcards error:", error);
       res.status(500).json({ message: "Failed to get shared topic flashcards" });

@@ -552,21 +552,22 @@ export class DatabaseStorage implements IStorage {
 
   // Get flashcards for a shared topic (for Keşfet study mode)
   async getFlashcardsForSharedTopic(topicId: number, includeSubtopics: boolean = true, cardCount?: number | null): Promise<Flashcard[]> {
-    let query = this.db
+    let query = db
       .select()
       .from(flashcards)
       .where(eq(flashcards.topicId, topicId));
 
     // If include subtopics, get all child topics recursively
     if (includeSubtopics) {
-      const allTopics = await this.db.select().from(topics);
+      const allTopics = await db.select().from(topics);
       const childTopicIds = this.getChildTopicIds(topicId, allTopics);
       
       if (childTopicIds.length > 0) {
-        query = this.db
+        // Use inArray for better query construction
+        query = db
           .select()
           .from(flashcards)
-          .where(sql`${flashcards.topicId} = ${topicId} OR ${flashcards.topicId} IN (${childTopicIds.join(',')})`);
+          .where(inArray(flashcards.topicId, [topicId, ...childTopicIds]));
       }
     }
 
@@ -577,6 +578,7 @@ export class DatabaseStorage implements IStorage {
       cards = cards.slice(0, cardCount);
     }
     
+    console.log(`📊 SHARED TOPIC STORAGE: Topic ${topicId} has ${cards.length} flashcards`);
     return cards;
   }
 
@@ -592,6 +594,7 @@ export class DatabaseStorage implements IStorage {
       childIds.push(...grandchildIds);
     }
     
+    console.log(`📊 Child topics for ${parentId}: [${childIds.join(', ')}]`);
     return childIds;
   }
 
