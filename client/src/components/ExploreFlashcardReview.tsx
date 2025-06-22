@@ -240,7 +240,7 @@ export default function ExploreFlashcardReview({
                 onClick={() => handleDifficultySelect("hard")}
                 disabled={showAnswerDisabled}
                 variant="destructive"
-                className="py-3"
+                className="py-2 px-1 text-xs"
               >
                 ZOR
                 <div className="text-xs opacity-80">5dk sonra</div>
@@ -249,7 +249,7 @@ export default function ExploreFlashcardReview({
                 onClick={() => handleDifficultySelect("medium")}
                 disabled={showAnswerDisabled}
                 variant="outline"
-                className="py-3 border-yellow-400 text-yellow-600 hover:bg-yellow-50"
+                className="py-2 px-1 text-xs border-yellow-400 text-yellow-600 hover:bg-yellow-50"
               >
                 ORTA
                 <div className="text-xs opacity-80">10dk sonra</div>
@@ -258,7 +258,7 @@ export default function ExploreFlashcardReview({
                 onClick={() => handleDifficultySelect("easy")}
                 disabled={showAnswerDisabled}
                 variant="default"
-                className="py-3 bg-green-600 hover:bg-green-700"
+                className="py-2 px-1 text-xs bg-green-600 hover:bg-green-700"
               >
                 KOLAY
                 <div className="text-xs opacity-80">Tamamlandı</div>
