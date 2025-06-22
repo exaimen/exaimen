@@ -181,7 +181,26 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   });
 
   // Count unread notifications
-  const unreadCount = notifications.filter((n: any) => !n.read).length;
+  const unreadCount = Array.isArray(notifications) 
+    ? notifications.filter((n: any) => !n.read).length 
+    : 0;
+    
+  // Mark notification as read mutation
+  const markAsReadMutation = useMutation({
+    mutationFn: async (notificationId: number) => {
+      const response = await fetch(`/api/notifications/${notificationId}/read`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) throw new Error('Failed to mark as read');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/notifications/${currentUser?.id}`] });
+    },
+  });
   
   // Logout mutation
   const logoutMutation = useMutation({

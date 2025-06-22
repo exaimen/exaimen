@@ -2564,37 +2564,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     // Check if already liked
-    const existingLike = await db.query.sharedTopicLikes.findFirst({
-      where: and(
-        eq(sharedTopicLikes.userId, userId),
-        eq(sharedTopicLikes.sharedTopicId, sharedTopicId)
-      )
-    });
-    
-    if (existingLike) {
-      // Unlike
-      await db.delete(sharedTopicLikes)
-        .where(and(
+    const existingLike = await db
+      .select()
+      .from(sharedTopicLikes)
+      .where(
+        and(
           eq(sharedTopicLikes.userId, userId),
           eq(sharedTopicLikes.sharedTopicId, sharedTopicId)
-        ));
+        )
+      )
+      .limit(1);
+    
+    if (existingLike.length > 0) {
+      // Unlike
+      await db
+        .delete(sharedTopicLikes)
+        .where(
+          and(
+            eq(sharedTopicLikes.userId, userId),
+            eq(sharedTopicLikes.sharedTopicId, sharedTopicId)
+          )
+        );
       
       // Decrease like count
-      await db.update(sharedTopics)
-        .set({ likes: sql`GREATEST(${sharedTopics.likes} - 1, 0)` })
+      await db
+        .update(sharedTopics)
+        .set({ 
+          likes: sql`GREATEST(${sharedTopics.likes} - 1, 0)`
+        })
         .where(eq(sharedTopics.id, sharedTopicId));
         
       res.json({ liked: false });
     } else {
       // Like
-      await db.insert(sharedTopicLikes).values({
-        userId,
-        sharedTopicId
-      });
+      await db
+        .insert(sharedTopicLikes)
+        .values({
+          userId,
+          sharedTopicId
+        });
       
       // Increase like count
-      await db.update(sharedTopics)
-        .set({ likes: sql`${sharedTopics.likes} + 1` })
+      await db
+        .update(sharedTopics)
+        .set({ 
+          likes: sql`${sharedTopics.likes} + 1`
+        })
         .where(eq(sharedTopics.id, sharedTopicId));
       
       // Get shared topic owner for notification
@@ -2647,37 +2662,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     // Check if already saved
-    const existingSave = await db.query.sharedTopicSaves.findFirst({
-      where: and(
-        eq(sharedTopicSaves.userId, userId),
-        eq(sharedTopicSaves.sharedTopicId, sharedTopicId)
-      )
-    });
-    
-    if (existingSave) {
-      // Unsave
-      await db.delete(sharedTopicSaves)
-        .where(and(
+    const existingSave = await db
+      .select()
+      .from(sharedTopicSaves)
+      .where(
+        and(
           eq(sharedTopicSaves.userId, userId),
           eq(sharedTopicSaves.sharedTopicId, sharedTopicId)
-        ));
+        )
+      )
+      .limit(1);
+    
+    if (existingSave.length > 0) {
+      // Unsave
+      await db
+        .delete(sharedTopicSaves)
+        .where(
+          and(
+            eq(sharedTopicSaves.userId, userId),
+            eq(sharedTopicSaves.sharedTopicId, sharedTopicId)
+          )
+        );
       
       // Decrease save count
-      await db.update(sharedTopics)
-        .set({ saves: sql`GREATEST(${sharedTopics.saves} - 1, 0)` })
+      await db
+        .update(sharedTopics)
+        .set({ 
+          saves: sql`GREATEST(${sharedTopics.saves} - 1, 0)`
+        })
         .where(eq(sharedTopics.id, sharedTopicId));
         
       res.json({ saved: false });
     } else {
       // Save
-      await db.insert(sharedTopicSaves).values({
-        userId,
-        sharedTopicId
-      });
+      await db
+        .insert(sharedTopicSaves)
+        .values({
+          userId,
+          sharedTopicId
+        });
       
       // Increase save count
-      await db.update(sharedTopics)
-        .set({ saves: sql`${sharedTopics.saves} + 1` })
+      await db
+        .update(sharedTopics)
+        .set({ 
+          saves: sql`${sharedTopics.saves} + 1`
+        })
         .where(eq(sharedTopics.id, sharedTopicId));
       
       // Get shared topic owner for notification
