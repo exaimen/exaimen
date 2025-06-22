@@ -9,6 +9,8 @@ import IsoGridTest from "./pages/iso-grid";
 import Profile from "./pages/Profile";
 import ProfileSettings from "./pages/ProfileSettings";
 import CountrySettings from "./pages/CountrySettings";
+import LikedTopics from "./pages/LikedTopics";
+import SavedTopics from "./pages/SavedTopics";
 import MoodTracker from "./pages/MoodTracker";
 import Statistics from "./pages/Statistics";
 import TodoList from "./pages/TodoList";
@@ -68,6 +70,8 @@ function Router() {
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/profile/:userId" component={Profile} />
+      <ProtectedRoute path="/liked" component={LikedTopics} />
+      <ProtectedRoute path="/saved" component={SavedTopics} />
       <ProtectedRoute path="/mood" component={MoodTracker} />
       <ProtectedRoute path="/statistics" component={Statistics} />
       <ProtectedRoute path="/todos" component={TodoList} />

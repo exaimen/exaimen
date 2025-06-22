@@ -591,6 +591,8 @@ export default function Explore() {
       type: "shared_topic",
       title: sharedTopic.title,
       content: sharedTopic.description,
+      userLiked: sharedTopic.userLiked,
+      userSaved: sharedTopic.userSaved,
       imageUrl: sharedTopic.imageUrl,
       contentReferenceId: sharedTopic.topicId,
       contentReferenceType: "shared_topic",

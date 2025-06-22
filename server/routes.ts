@@ -2712,51 +2712,83 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
   }
 });
 
-  // Get user's liked shared topics
-  app.get('/api/user-likes/:userId', async (req, res) => {
+// Get user's liked topics - UPDATED WITH RAW SQL
+app.get('/api/user-likes/:userId', async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
+    console.log('Getting liked topics for user:', userId);
     
-    const likedTopics = await db.query.sharedTopicLikes.findMany({
-      where: eq(sharedTopicLikes.userId, userId),
-      with: {
-        sharedTopic: {
-          with: {
-            user: true
-          }
-        }
-      },
-      orderBy: desc(sharedTopicLikes.createdAt)
-    });
+    const likedTopics = await db.execute(sql`
+      SELECT 
+        st.id,
+        st.title,
+        st.description,
+        st.image_url as "imageUrl",
+        st.topic_id as "topicId",
+        st.likes,
+        st.saves,
+        st.views,
+        (
+          SELECT COUNT(*) 
+          FROM flashcards f 
+          INNER JOIN topics t ON f.topic_id = t.id 
+          WHERE t.id = st.topic_id OR t.parent_id = st.topic_id
+        ) as "cardCount",
+        u.username,
+        u.display_name as "displayName",
+        u.avatar_url as "avatarUrl"
+      FROM shared_topics st
+      INNER JOIN shared_topic_likes stl ON st.id = stl.shared_topic_id
+      INNER JOIN users u ON st.user_id = u.id
+      WHERE stl.user_id = ${userId}
+      ORDER BY stl.created_at DESC
+    `);
     
-    res.json(likedTopics.map(like => like.sharedTopic));
+    console.log('Found liked topics:', likedTopics.rows.length);
+    res.json(likedTopics.rows);
   } catch (error) {
-    console.error('Get likes error:', error);
-    res.status(500).json({ error: 'Failed to get liked topics' });
+    console.error('User likes hatası:', error);
+    res.status(500).json({ error: 'Beğenilen konular getirilemedi' });
   }
 });
 
-  // Get user's saved shared topics
-  app.get('/api/user-saves/:userId', async (req, res) => {
+// Get user's saved topics - UPDATED WITH RAW SQL  
+app.get('/api/user-saves/:userId', async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
+    console.log('Getting saved topics for user:', userId);
     
-    const savedTopics = await db.query.sharedTopicSaves.findMany({
-      where: eq(sharedTopicSaves.userId, userId),
-      with: {
-        sharedTopic: {
-          with: {
-            user: true
-          }
-        }
-      },
-      orderBy: desc(sharedTopicSaves.createdAt)
-    });
+    const savedTopics = await db.execute(sql`
+      SELECT 
+        st.id,
+        st.title,
+        st.description,
+        st.image_url as "imageUrl",
+        st.topic_id as "topicId",
+        st.likes,
+        st.saves,
+        st.views,
+        (
+          SELECT COUNT(*) 
+          FROM flashcards f 
+          INNER JOIN topics t ON f.topic_id = t.id 
+          WHERE t.id = st.topic_id OR t.parent_id = st.topic_id
+        ) as "cardCount",
+        u.username,
+        u.display_name as "displayName",
+        u.avatar_url as "avatarUrl"
+      FROM shared_topics st
+      INNER JOIN shared_topic_saves sts ON st.id = sts.shared_topic_id
+      INNER JOIN users u ON st.user_id = u.id
+      WHERE sts.user_id = ${userId}
+      ORDER BY sts.created_at DESC
+    `);
     
-    res.json(savedTopics.map(save => save.sharedTopic));
+    console.log('Found saved topics:', savedTopics.rows.length);
+    res.json(savedTopics.rows);
   } catch (error) {
-    console.error('Get saves error:', error);
-    res.status(500).json({ error: 'Failed to get saved topics' });
+    console.error('User saves hatası:', error);
+    res.status(500).json({ error: 'Kaydedilen konular getirilemedi' });
   }
 });
 
