@@ -128,6 +128,9 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 22, 2025] USER DATA BACKUP SYSTEM: Added export/import functionality to prevent data loss
+- [June 22, 2025] Profile page backup buttons: download/upload user data as JSON files
+- [June 22, 2025] Data protection: backup includes topics, flashcards, and user stats
 - [June 22, 2025] EXPLORE UX IMPROVEMENTS: Removed algorithm info icon, exit/completion returns to detail modal instead of main page
 - [June 22, 2025] Better navigation flow: study exit and completion both redirect to detail modal for seamless UX
 - [June 22, 2025] SPACED REPETITION IN EXPLORE: Implemented full spaced repetition algorithm in Explore mode without statistics
