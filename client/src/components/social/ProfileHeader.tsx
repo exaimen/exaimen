@@ -20,7 +20,8 @@ import {
   Languages,
   Trash2,
   ChevronRight,
-  Building
+  Building,
+  Bell
 } from "lucide-react";
 import { 
   DropdownMenu,
@@ -47,6 +48,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   const { currentUser } = useAppContext();
   const { currentLanguage, t } = useLanguage();
   const [, navigate] = useLocation();
+  const [showNotifications, setShowNotifications] = useState(false);
   
 
   
@@ -165,6 +167,20 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       });
     }
   });
+
+  // Get user's notifications - only for current user
+  const { data: notifications = [] } = useQuery({
+    queryKey: ['/api/notifications', currentUser?.id],
+    queryFn: async () => {
+      if (!currentUser?.id) return [];
+      const response = await fetch(`/api/notifications/${currentUser.id}`);
+      return await response.json();
+    },
+    enabled: !!currentUser?.id && isCurrentUser
+  });
+
+  // Count unread notifications
+  const unreadCount = notifications.filter((n: any) => !n.read).length;
   
   // Logout mutation
   const logoutMutation = useMutation({

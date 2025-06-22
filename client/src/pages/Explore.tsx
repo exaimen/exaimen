@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input";
 import PostCard from "@/components/social/PostCard";
 import { useAppContext } from "@/context/AppContext";
 import { type Post } from "@shared/schema";
-import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp, BookOpen, Play } from "lucide-react";
+import { Loader2, Search, Heart, MessageCircle, Share2, ChevronLeft, ChevronRight, Plus, ChevronDown, ChevronUp, BookOpen, Play, Eye, Bookmark } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { tr } from "date-fns/locale";
 import ExploreFlashcardReview from "@/components/ExploreFlashcardReview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -383,6 +385,79 @@ export default function Explore() {
     if (confirm("Bu paylaşımı silmek istediğinizden emin misiniz?")) {
       deleteSharedTopicMutation.mutate(sharedTopicId);
     }
+  };
+
+  // Like/Save mutations
+  const likeMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/like`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      if (!response.ok) {
+        throw new Error('Failed to like/unlike');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+    }
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/save`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      if (!response.ok) {
+        throw new Error('Failed to save/unsave');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+    }
+  });
+
+  const viewMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/view`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      if (!response.ok) {
+        throw new Error('Failed to record view');
+      }
+      return response.json();
+    }
+  });
+
+  // Handle like/save actions
+  const handleLikeSharedTopic = (sharedTopicId: number) => {
+    if (!currentUser) return;
+    likeMutation.mutate(sharedTopicId);
+  };
+
+  const handleSaveSharedTopic = (sharedTopicId: number) => {
+    if (!currentUser) return;
+    saveMutation.mutate(sharedTopicId);
+  };
+
+  const handleViewSharedTopic = (sharedTopicId: number) => {
+    if (!currentUser) return;
+    viewMutation.mutate(sharedTopicId);
   };
 
   // Handle share submit
