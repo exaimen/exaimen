@@ -2584,10 +2584,6 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       return res.status(404).json({ error: 'Topic not found' });
     }
     
-    if (!userId) {
-      return res.status(401).json({ error: 'User authentication required' });
-    }
-    
     // Check if already liked
     const existingLike = await db
       .select()
@@ -2600,8 +2596,10 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       )
       .limit(1);
     
+    console.log('Existing like check:', existingLike.length > 0 ? 'Found' : 'Not found');
+
     if (existingLike.length > 0) {
-      // Unlike
+      // Unlike - remove the like
       await db
         .delete(sharedTopicLikes)
         .where(
@@ -2611,17 +2609,18 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
           )
         );
       
-      // Decrease like count
+      // Decrement like count
       await db
         .update(sharedTopics)
         .set({ 
           likes: sql`GREATEST(${sharedTopics.likes} - 1, 0)`
         })
         .where(eq(sharedTopics.id, sharedTopicId));
-        
-      res.json({ liked: false });
+      
+      console.log('Topic unliked successfully');
+      res.json({ liked: false, message: 'Topic unliked' });
     } else {
-      // Like
+      // Like - add the like
       await db
         .insert(sharedTopicLikes)
         .values({
@@ -2629,7 +2628,7 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
           sharedTopicId
         });
       
-      // Increase like count
+      // Increment like count
       await db
         .update(sharedTopics)
         .set({ 
@@ -2720,9 +2719,11 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
         )
       )
       .limit(1);
-    
+
+    console.log('Existing save check:', existingSave.length > 0 ? 'Found' : 'Not found');
+
     if (existingSave.length > 0) {
-      // Unsave
+      // Unsave - remove the save
       await db
         .delete(sharedTopicSaves)
         .where(
@@ -2732,17 +2733,18 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
           )
         );
       
-      // Decrease save count
+      // Decrement save count
       await db
         .update(sharedTopics)
         .set({ 
           saves: sql`GREATEST(${sharedTopics.saves} - 1, 0)`
         })
         .where(eq(sharedTopics.id, sharedTopicId));
-        
-      res.json({ saved: false });
+      
+      console.log('Topic unsaved successfully');
+      res.json({ saved: false, message: 'Topic unsaved' });
     } else {
-      // Save
+      // Save - add the save
       await db
         .insert(sharedTopicSaves)
         .values({
@@ -2750,7 +2752,7 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
           sharedTopicId
         });
       
-      // Increase save count
+      // Increment save count
       await db
         .update(sharedTopics)
         .set({ 
