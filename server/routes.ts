@@ -2553,11 +2553,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Like/Save/View shared topics endpoints
-  app.post('/api/shared-topics/:id/like', async (req, res) => {
+// Like a shared topic
+app.post('/api/shared-topics/:id/like', async (req, res) => {
   try {
-    const sharedTopicId = parseInt(req.params.id);
-    const userId = parseInt(req.body.userId);
+    const { id } = req.params;
+    const { userId } = req.body;
+    
+    console.log('Like request received:', { id, userId, body: req.body });
+    
+    if (!userId) {
+      console.error('No userId provided in like request');
+      return res.status(400).json({ error: 'User ID required' });
+    }
+
+    const sharedTopicId = parseInt(id);
+    if (isNaN(sharedTopicId)) {
+      console.error('Invalid shared topic ID:', id);
+      return res.status(400).json({ error: 'Invalid topic ID' });
+    }
+    
+    // Check if topic exists
+    const topic = await db
+      .select()
+      .from(sharedTopics)
+      .where(eq(sharedTopics.id, sharedTopicId))
+      .limit(1);
+      
+    if (topic.length === 0) {
+      console.error('Topic not found:', sharedTopicId);
+      return res.status(404).json({ error: 'Topic not found' });
+    }
     
     if (!userId) {
       return res.status(401).json({ error: 'User authentication required' });
@@ -2644,21 +2669,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      res.json({ liked: true });
+      console.log('Topic liked successfully');
+      res.json({ liked: true, message: 'Topic liked' });
     }
   } catch (error) {
-    console.error('Like error:', error);
-    res.status(500).json({ error: 'Failed to like/unlike' });
+    console.error('Like topic error:', error);
+    res.status(500).json({ error: 'Failed to like/unlike topic' });
   }
 });
 
-  app.post('/api/shared-topics/:id/save', async (req, res) => {
+// Save a shared topic
+app.post('/api/shared-topics/:id/save', async (req, res) => {
   try {
-    const sharedTopicId = parseInt(req.params.id);
-    const userId = parseInt(req.body.userId);
+    const { id } = req.params;
+    const { userId } = req.body;
+    
+    console.log('Save request received:', { id, userId, body: req.body });
     
     if (!userId) {
-      return res.status(401).json({ error: 'User authentication required' });
+      console.error('No userId provided in save request');
+      return res.status(400).json({ error: 'User ID required' });
+    }
+
+    const sharedTopicId = parseInt(id);
+    if (isNaN(sharedTopicId)) {
+      console.error('Invalid shared topic ID:', id);
+      return res.status(400).json({ error: 'Invalid topic ID' });
+    }
+    
+    // Check if topic exists
+    const topic = await db
+      .select()
+      .from(sharedTopics)
+      .where(eq(sharedTopics.id, sharedTopicId))
+      .limit(1);
+      
+    if (topic.length === 0) {
+      console.error('Topic not found:', sharedTopicId);
+      return res.status(404).json({ error: 'Topic not found' });
     }
     
     // Check if already saved
@@ -2742,11 +2790,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      res.json({ saved: true });
+      console.log('Topic saved successfully');
+      res.json({ saved: true, message: 'Topic saved' });
     }
   } catch (error) {
-    console.error('Save error:', error);
-    res.status(500).json({ error: 'Failed to save/unsave' });
+    console.error('Save topic error:', error);
+    res.status(500).json({ error: 'Failed to save/unsave topic' });
   }
 });
 
