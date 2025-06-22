@@ -1039,17 +1039,53 @@ export default function Explore() {
                           />
                         </div>
                         
-                        {/* Interaction overlay */}
+                        {/* Interaction overlay with like/save buttons */}
                         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                          <div className="flex items-center text-white text-xs">
-                            <span className="flex items-center mr-3">
-                              <Heart className="w-3 h-3 mr-1" />
-                              {(post as any).likeCount || 0}
-                            </span>
-                            <span className="flex items-center">
-                              <BookOpen className="w-3 h-3 mr-1" />
-                              {(post as any).cardCount || 0}
-                            </span>
+                          <div className="flex items-center justify-between text-white text-xs">
+                            <div className="flex items-center space-x-3">
+                              <span className="flex items-center">
+                                <Heart className="w-3 h-3 mr-1" />
+                                {(post as any).likes || 0}
+                              </span>
+                              <span className="flex items-center">
+                                <BookOpen className="w-3 h-3 mr-1" />
+                                {(post as any).cardCount || 0}
+                              </span>
+                            </div>
+                            
+                            {/* Interaction buttons */}
+                            <div className="flex items-center space-x-1">
+                              <button 
+                                className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
+                                  (post as any).userLiked 
+                                    ? 'bg-red-500/90 text-white shadow-lg' 
+                                    : 'bg-white/90 text-gray-700 hover:bg-red-500/90 hover:text-white'
+                                }`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  const topicId = (post as any).id || (post as any).sharedTopicId;
+                                  console.log('Carousel like button clicked for post:', topicId);
+                                  handleLikeSharedTopic(topicId);
+                                }}
+                              >
+                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-current' : ''}`} />
+                              </button>
+                              <button 
+                                className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
+                                  (post as any).userSaved 
+                                    ? 'bg-white/90 text-gray-800 shadow-lg' 
+                                    : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-gray-800'
+                                }`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  const topicId = (post as any).id || (post as any).sharedTopicId;
+                                  console.log('Carousel save button clicked for post:', topicId);
+                                  handleSaveSharedTopic(topicId);
+                                }}
+                              >
+                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-current' : ''}`} />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </>
