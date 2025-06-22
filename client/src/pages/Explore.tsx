@@ -1584,7 +1584,7 @@ export default function Explore() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/20' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
@@ -1593,12 +1593,12 @@ export default function Explore() {
                         }}
                         disabled={likeMutation.isPending}
                       >
-                        <Heart className={`w-5 h-5 ${(selectedSharedTopic as any)?.userLiked ? 'fill-current' : ''}`} />
+                        <Heart className={`w-5 h-5 ${(selectedSharedTopic as any)?.userLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userSaved ? 'bg-blue-500/20' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 ${(selectedSharedTopic as any)?.userSaved ? 'bg-white/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);
@@ -1607,7 +1607,7 @@ export default function Explore() {
                         }}
                         disabled={saveMutation.isPending}
                       >
-                        <Bookmark className={`w-5 h-5 ${(selectedSharedTopic as any)?.userSaved ? 'fill-current' : ''}`} />
+                        <Bookmark className={`w-5 h-5 ${(selectedSharedTopic as any)?.userSaved ? 'fill-white text-white' : 'text-white'}`} />
                       </Button>
                     </div>
                   </div>
