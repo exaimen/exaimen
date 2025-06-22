@@ -240,28 +240,25 @@ export default function ExploreFlashcardReview({
                 onClick={() => handleDifficultySelect("hard")}
                 disabled={showAnswerDisabled}
                 variant="destructive"
-                className="py-1 px-1 text-[10px] leading-tight"
+                className="py-2 px-2 text-sm font-medium"
               >
                 ZOR
-                <div className="text-[9px] opacity-80">5dk sonra</div>
               </Button>
               <Button
                 onClick={() => handleDifficultySelect("medium")}
                 disabled={showAnswerDisabled}
                 variant="outline"
-                className="py-1 px-1 text-[10px] leading-tight border-yellow-400 text-yellow-600 hover:bg-yellow-50"
+                className="py-2 px-2 text-sm font-medium border-yellow-400 text-yellow-600 hover:bg-yellow-50"
               >
                 ORTA
-                <div className="text-[9px] opacity-80">10dk sonra</div>
               </Button>
               <Button
                 onClick={() => handleDifficultySelect("easy")}
                 disabled={showAnswerDisabled}
                 variant="default"
-                className="py-1 px-1 text-[10px] leading-tight bg-green-600 hover:bg-green-700"
+                className="py-2 px-2 text-sm font-medium bg-green-600 hover:bg-green-700"
               >
                 KOLAY
-                <div className="text-[9px] opacity-80">Tamamlandı</div>
               </Button>
             </div>
 
