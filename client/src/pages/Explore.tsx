@@ -390,24 +390,32 @@ export default function Explore() {
   // Like/Save mutations with proper error handling and optimistic updates
   const likeMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
-      console.log('Liking topic:', sharedTopicId, 'by user:', currentUser?.id);
+      console.log('LIKE MUTATION STARTED - Topic ID:', sharedTopicId, 'User ID:', currentUser?.id);
+      
+      if (!currentUser?.id) {
+        console.error('No user ID available for like');
+        throw new Error('Kullanıcı girişi gerekli');
+      }
+      
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/like`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify({ userId: currentUser?.id })
+        body: JSON.stringify({ userId: currentUser.id })
       });
+      
+      console.log('Like request sent, response status:', response.status);
       
       if (!response.ok) {
         const errorData = await response.text();
         console.error('Like request failed:', response.status, errorData);
-        throw new Error(`Failed to like/unlike: ${response.status}`);
+        throw new Error(`Beğeni işlemi başarısız: ${response.status}`);
       }
       
       const result = await response.json();
-      console.log('Like response:', result);
+      console.log('Like response received:', result);
       return result;
     },
     onSuccess: (data) => {
