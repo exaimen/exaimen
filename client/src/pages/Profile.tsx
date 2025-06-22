@@ -7,7 +7,10 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Heart, MessageCircle, Bookmark, Users, MoreVertical, Edit, Trash2 } from "lucide-react";
+import { Heart, MessageCircle, Bookmark, Users, MoreVertical, Edit, Trash2, Bell, Globe, Settings } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { tr } from "date-fns/locale";
+import { useEffect } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,12 +30,50 @@ export default function Profile() {
     description: '',
     imageUrl: ''
   });
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [activeTab, setActiveTab] = useState('posts');
   const { toast } = useToast();
   
   // URL'den user id parametresini al
   const urlParts = location.split('/');
   const userId = urlParts.length > 2 ? parseInt(urlParts[2]) : currentUser?.id;
   const isCurrentUser = userId === currentUser?.id;
+
+  // Get user's liked topics
+  const { data: likedTopics = [] } = useQuery({
+    queryKey: ['/api/user-likes', currentUser?.id],
+    queryFn: async () => {
+      if (!currentUser?.id) return [];
+      const response = await fetch(`/api/user-likes/${currentUser.id}`);
+      return await response.json();
+    },
+    enabled: !!currentUser?.id && activeTab === 'likes'
+  });
+
+  // Get user's saved topics
+  const { data: savedTopics = [] } = useQuery({
+    queryKey: ['/api/user-saves', currentUser?.id],
+    queryFn: async () => {
+      if (!currentUser?.id) return [];
+      const response = await fetch(`/api/user-saves/${currentUser.id}`);
+      return await response.json();
+    },
+    enabled: !!currentUser?.id && activeTab === 'saves'
+  });
+
+  // Get user's notifications
+  const { data: notifications = [] } = useQuery({
+    queryKey: ['/api/notifications', currentUser?.id],
+    queryFn: async () => {
+      if (!currentUser?.id) return [];
+      const response = await fetch(`/api/notifications/${currentUser.id}`);
+      return await response.json();
+    },
+    enabled: !!currentUser?.id && showNotifications
+  });
+
+  // Count unread notifications
+  const unreadCount = notifications.filter((n: any) => !n.read).length;
 
   // Shared topics verilerini çek
   const { data: sharedTopics = [], isLoading: isLoadingSharedTopics } = useQuery({

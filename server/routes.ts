@@ -2553,5 +2553,325 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+// Like/Save/View shared topics endpoints
+router.post('/api/shared-topics/:id/like', async (req, res) => {
+  try {
+    const sharedTopicId = parseInt(req.params.id);
+    const userId = parseInt(req.body.userId);
+    
+    if (!userId) {
+      return res.status(401).json({ error: 'User authentication required' });
+    }
+    
+    // Check if already liked
+    const existingLike = await db.query.sharedTopicLikes.findFirst({
+      where: and(
+        eq(sharedTopicLikes.userId, userId),
+        eq(sharedTopicLikes.sharedTopicId, sharedTopicId)
+      )
+    });
+    
+    if (existingLike) {
+      // Unlike
+      await db.delete(sharedTopicLikes)
+        .where(and(
+          eq(sharedTopicLikes.userId, userId),
+          eq(sharedTopicLikes.sharedTopicId, sharedTopicId)
+        ));
+      
+      // Decrease like count
+      await db.update(sharedTopics)
+        .set({ likes: sql`${sharedTopics.likes} - 1` })
+        .where(eq(sharedTopics.id, sharedTopicId));
+        
+      res.json({ liked: false });
+    } else {
+      // Like
+      await db.insert(sharedTopicLikes).values({
+        userId,
+        sharedTopicId
+      });
+      
+      // Increase like count
+      await db.update(sharedTopics)
+        .set({ likes: sql`${sharedTopics.likes} + 1` })
+        .where(eq(sharedTopics.id, sharedTopicId));
+      
+      // Get shared topic owner for notification
+      const sharedTopic = await db.query.sharedTopics.findFirst({
+        where: eq(sharedTopics.id, sharedTopicId),
+        with: { user: true }
+      });
+      
+      if (sharedTopic && sharedTopic.userId !== userId) {
+        // Create notification
+        await db.insert(notifications).values({
+          userId: sharedTopic.userId,
+          fromUserId: userId,
+          type: 'like',
+          entityType: 'shared_topic',
+          entityId: sharedTopicId,
+          message: `konunuzu beğendi: ${sharedTopic.title}`
+        });
+        
+        // Broadcast notification via WebSocket
+        wss.clients.forEach((client) => {
+          if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify({
+              type: 'notification',
+              payload: {
+                userId: sharedTopic.userId,
+                type: 'like',
+                message: `konunuzu beğendi: ${sharedTopic.title}`
+              }
+            }));
+          }
+        });
+      }
+      
+      res.json({ liked: true });
+    }
+  } catch (error) {
+    console.error('Like error:', error);
+    res.status(500).json({ error: 'Failed to like/unlike' });
+  }
+});
+
+router.post('/api/shared-topics/:id/save', async (req, res) => {
+  try {
+    const sharedTopicId = parseInt(req.params.id);
+    const userId = parseInt(req.body.userId);
+    
+    if (!userId) {
+      return res.status(401).json({ error: 'User authentication required' });
+    }
+    
+    // Check if already saved
+    const existingSave = await db.query.sharedTopicSaves.findFirst({
+      where: and(
+        eq(sharedTopicSaves.userId, userId),
+        eq(sharedTopicSaves.sharedTopicId, sharedTopicId)
+      )
+    });
+    
+    if (existingSave) {
+      // Unsave
+      await db.delete(sharedTopicSaves)
+        .where(and(
+          eq(sharedTopicSaves.userId, userId),
+          eq(sharedTopicSaves.sharedTopicId, sharedTopicId)
+        ));
+      
+      // Decrease save count
+      await db.update(sharedTopics)
+        .set({ saves: sql`${sharedTopics.saves} - 1` })
+        .where(eq(sharedTopics.id, sharedTopicId));
+        
+      res.json({ saved: false });
+    } else {
+      // Save
+      await db.insert(sharedTopicSaves).values({
+        userId,
+        sharedTopicId
+      });
+      
+      // Increase save count
+      await db.update(sharedTopics)
+        .set({ saves: sql`${sharedTopics.saves} + 1` })
+        .where(eq(sharedTopics.id, sharedTopicId));
+      
+      // Get shared topic owner for notification
+      const sharedTopic = await db.query.sharedTopics.findFirst({
+        where: eq(sharedTopics.id, sharedTopicId),
+        with: { user: true }
+      });
+      
+      if (sharedTopic && sharedTopic.userId !== userId) {
+        // Create notification
+        await db.insert(notifications).values({
+          userId: sharedTopic.userId,
+          fromUserId: userId,
+          type: 'save',
+          entityType: 'shared_topic',
+          entityId: sharedTopicId,
+          message: `konunuzu kaydetti: ${sharedTopic.title}`
+        });
+        
+        // Broadcast notification via WebSocket
+        wss.clients.forEach((client) => {
+          if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify({
+              type: 'notification',
+              payload: {
+                userId: sharedTopic.userId,
+                type: 'save',
+                message: `konunuzu kaydetti: ${sharedTopic.title}`
+              }
+            }));
+          }
+        });
+      }
+      
+      res.json({ saved: true });
+    }
+  } catch (error) {
+    console.error('Save error:', error);
+    res.status(500).json({ error: 'Failed to save/unsave' });
+  }
+});
+
+router.post('/api/shared-topics/:id/view', async (req, res) => {
+  try {
+    const sharedTopicId = parseInt(req.params.id);
+    const userId = parseInt(req.body.userId);
+    
+    if (!userId) {
+      return res.status(401).json({ error: 'User authentication required' });
+    }
+    
+    // Check if already viewed (only count unique views per user)
+    const existingView = await db.query.sharedTopicViews.findFirst({
+      where: and(
+        eq(sharedTopicViews.userId, userId),
+        eq(sharedTopicViews.sharedTopicId, sharedTopicId)
+      )
+    });
+    
+    if (!existingView) {
+      // Add view record
+      await db.insert(sharedTopicViews).values({
+        userId,
+        sharedTopicId
+      });
+      
+      // Increase view count
+      await db.update(sharedTopics)
+        .set({ views: sql`${sharedTopics.views} + 1` })
+        .where(eq(sharedTopics.id, sharedTopicId));
+    }
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('View error:', error);
+    res.status(500).json({ error: 'Failed to record view' });
+  }
+});
+
+// Get user's liked shared topics
+router.get('/api/user-likes/:userId', async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId);
+    
+    const likedTopics = await db.query.sharedTopicLikes.findMany({
+      where: eq(sharedTopicLikes.userId, userId),
+      with: {
+        sharedTopic: {
+          with: {
+            user: true
+          }
+        }
+      },
+      orderBy: desc(sharedTopicLikes.createdAt)
+    });
+    
+    res.json(likedTopics.map(like => like.sharedTopic));
+  } catch (error) {
+    console.error('Get likes error:', error);
+    res.status(500).json({ error: 'Failed to get liked topics' });
+  }
+});
+
+// Get user's saved shared topics
+router.get('/api/user-saves/:userId', async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId);
+    
+    const savedTopics = await db.query.sharedTopicSaves.findMany({
+      where: eq(sharedTopicSaves.userId, userId),
+      with: {
+        sharedTopic: {
+          with: {
+            user: true
+          }
+        }
+      },
+      orderBy: desc(sharedTopicSaves.createdAt)
+    });
+    
+    res.json(savedTopics.map(save => save.sharedTopic));
+  } catch (error) {
+    console.error('Get saves error:', error);
+    res.status(500).json({ error: 'Failed to get saved topics' });
+  }
+});
+
+// Get user's notifications
+router.get('/api/notifications/:userId', async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId);
+    
+    const userNotifications = await db.query.notifications.findMany({
+      where: eq(notifications.userId, userId),
+      with: {
+        fromUser: true
+      },
+      orderBy: desc(notifications.createdAt),
+      limit: 50
+    });
+    
+    res.json(userNotifications);
+  } catch (error) {
+    console.error('Get notifications error:', error);
+    res.status(500).json({ error: 'Failed to get notifications' });
+  }
+});
+
+// Mark notification as read
+router.put('/api/notifications/:id/read', async (req, res) => {
+  try {
+    const notificationId = parseInt(req.params.id);
+    
+    await db.update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, notificationId));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Mark read error:', error);
+    res.status(500).json({ error: 'Failed to mark as read' });
+  }
+});
+
+// Get user's like/save status for shared topics
+router.get('/api/shared-topics/:id/status/:userId', async (req, res) => {
+  try {
+    const sharedTopicId = parseInt(req.params.id);
+    const userId = parseInt(req.params.userId);
+    
+    const [likeRecord, saveRecord] = await Promise.all([
+      db.query.sharedTopicLikes.findFirst({
+        where: and(
+          eq(sharedTopicLikes.userId, userId),
+          eq(sharedTopicLikes.sharedTopicId, sharedTopicId)
+        )
+      }),
+      db.query.sharedTopicSaves.findFirst({
+        where: and(
+          eq(sharedTopicSaves.userId, userId),
+          eq(sharedTopicSaves.sharedTopicId, sharedTopicId)
+        )
+      })
+    ]);
+    
+    res.json({
+      liked: !!likeRecord,
+      saved: !!saveRecord
+    });
+  } catch (error) {
+    console.error('Get status error:', error);
+    res.status(500).json({ error: 'Failed to get status' });
+  }
+});
+
   return httpServer;
 }
