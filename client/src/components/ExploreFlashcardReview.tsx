@@ -173,9 +173,11 @@ export default function ExploreFlashcardReview({
                 Soru
               </h3>
               <div className="bg-gray-50 dark:bg-gray-900 p-6 rounded-lg min-h-[200px] flex items-center justify-center">
-                <ReactMarkdown className="prose dark:prose-invert max-w-none text-center">
-                  {flashcard.question}
-                </ReactMarkdown>
+                <div className="prose dark:prose-invert max-w-none text-center">
+                  <ReactMarkdown>
+                    {flashcard.question}
+                  </ReactMarkdown>
+                </div>
               </div>
             </div>
             
@@ -213,17 +215,21 @@ export default function ExploreFlashcardReview({
               <div>
                 <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">Soru</h4>
                 <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg min-h-[150px]">
-                  <ReactMarkdown className="prose dark:prose-invert max-w-none text-sm">
-                    {flashcard.question}
-                  </ReactMarkdown>
+                  <div className="prose dark:prose-invert max-w-none text-sm">
+                    <ReactMarkdown>
+                      {flashcard.question}
+                    </ReactMarkdown>
+                  </div>
                 </div>
               </div>
               <div>
                 <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">Cevap</h4>
                 <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg min-h-[150px]">
-                  <ReactMarkdown className="prose dark:prose-invert max-w-none text-sm">
-                    {flashcard.answer}
-                  </ReactMarkdown>
+                  <div className="prose dark:prose-invert max-w-none text-sm">
+                    <ReactMarkdown>
+                      {flashcard.answer}
+                    </ReactMarkdown>
+                  </div>
                 </div>
               </div>
             </div>

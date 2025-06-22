@@ -95,9 +95,11 @@ export default function Explore() {
       
       const cards = await response.json();
       
-      if (!cards || cards.length === 0) {
+      console.log(`📊 KEŞFET: API Response:`, cards);
+      
+      if (!cards || !Array.isArray(cards) || cards.length === 0) {
         toast({
-          title: "Hata",
+          title: "Hata", 
           description: "Bu konuda çalışılacak kart bulunamadı.",
           variant: "destructive",
         });
@@ -118,6 +120,7 @@ export default function Explore() {
       
       console.log(`✅ KEŞFET: ${sharedTopic.title} konusundan çalışma başlatıldı - İSTATİSTİK TUTULMAYACAK`);
       console.log(`🎮 KEŞFET: Study mode aktif, ${cards.length} kart yüklendi`);
+      console.log(`🎯 KEŞFET: İlk kart:`, cards[0]);
       
     } catch (error) {
       console.error("Keşfet çalışma hatası:", error);
@@ -1413,7 +1416,7 @@ export default function Explore() {
       </Dialog>
       
       {/* Study Mode Modal - İstatistik tutmayan çalışma */}
-      {isStudyMode && studyCards.length > 0 && (
+      {isStudyMode && studyCards && studyCards.length > 0 && currentStudyIndex < studyCards.length && (
         <ExploreFlashcardReview
           flashcard={{
             ...studyCards[currentStudyIndex],
