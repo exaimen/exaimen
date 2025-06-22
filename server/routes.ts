@@ -2553,8 +2553,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-// Like/Save/View shared topics endpoints
-router.post('/api/shared-topics/:id/like', async (req, res) => {
+  // Like/Save/View shared topics endpoints
+  app.post('/api/shared-topics/:id/like', async (req, res) => {
   try {
     const sharedTopicId = parseInt(req.params.id);
     const userId = parseInt(req.body.userId);
@@ -2637,7 +2637,7 @@ router.post('/api/shared-topics/:id/like', async (req, res) => {
   }
 });
 
-router.post('/api/shared-topics/:id/save', async (req, res) => {
+  app.post('/api/shared-topics/:id/save', async (req, res) => {
   try {
     const sharedTopicId = parseInt(req.params.id);
     const userId = parseInt(req.body.userId);
@@ -2720,7 +2720,7 @@ router.post('/api/shared-topics/:id/save', async (req, res) => {
   }
 });
 
-router.post('/api/shared-topics/:id/view', async (req, res) => {
+  app.post('/api/shared-topics/:id/view', async (req, res) => {
   try {
     const sharedTopicId = parseInt(req.params.id);
     const userId = parseInt(req.body.userId);
@@ -2757,8 +2757,8 @@ router.post('/api/shared-topics/:id/view', async (req, res) => {
   }
 });
 
-// Get user's liked shared topics
-router.get('/api/user-likes/:userId', async (req, res) => {
+  // Get user's liked shared topics
+  app.get('/api/user-likes/:userId', async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
     
@@ -2781,8 +2781,8 @@ router.get('/api/user-likes/:userId', async (req, res) => {
   }
 });
 
-// Get user's saved shared topics
-router.get('/api/user-saves/:userId', async (req, res) => {
+  // Get user's saved shared topics
+  app.get('/api/user-saves/:userId', async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
     
@@ -2805,8 +2805,8 @@ router.get('/api/user-saves/:userId', async (req, res) => {
   }
 });
 
-// Get user's notifications
-router.get('/api/notifications/:userId', async (req, res) => {
+  // Get user's notifications
+  app.get('/api/notifications/:userId', async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
     
@@ -2826,8 +2826,8 @@ router.get('/api/notifications/:userId', async (req, res) => {
   }
 });
 
-// Mark notification as read
-router.put('/api/notifications/:id/read', async (req, res) => {
+  // Mark notification as read
+  app.put('/api/notifications/:id/read', async (req, res) => {
   try {
     const notificationId = parseInt(req.params.id);
     
@@ -2842,8 +2842,8 @@ router.put('/api/notifications/:id/read', async (req, res) => {
   }
 });
 
-// Get user's like/save status for shared topics
-router.get('/api/shared-topics/:id/status/:userId', async (req, res) => {
+  // Get user's like/save status for shared topics
+  app.get('/api/shared-topics/:id/status/:userId', async (req, res) => {
   try {
     const sharedTopicId = parseInt(req.params.id);
     const userId = parseInt(req.params.userId);

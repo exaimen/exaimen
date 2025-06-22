@@ -315,8 +315,45 @@ export const sharedTopics = pgTable("shared_topics", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Likes table for shared topics
+export const sharedTopicLikes = pgTable("shared_topic_likes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  sharedTopicId: integer("shared_topic_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Saves table for shared topics
+export const sharedTopicSaves = pgTable("shared_topic_saves", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  sharedTopicId: integer("shared_topic_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Views table for shared topics
+export const sharedTopicViews = pgTable("shared_topic_views", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  sharedTopicId: integer("shared_topic_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Notifications table
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  fromUserId: integer("from_user_id").notNull(),
+  type: text("type").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityId: integer("entity_id").notNull(),
+  message: text("message").notNull(),
+  read: boolean("read").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Paylaşılan konular için ilişkiler
-export const sharedTopicsRelations = relations(sharedTopics, ({ one }) => ({
+export const sharedTopicsRelations = relations(sharedTopics, ({ one, many }) => ({
   user: one(users, {
     fields: [sharedTopics.userId],
     references: [users.id],
@@ -324,6 +361,53 @@ export const sharedTopicsRelations = relations(sharedTopics, ({ one }) => ({
   topic: one(topics, {
     fields: [sharedTopics.topicId],
     references: [topics.id],
+  }),
+  likes: many(sharedTopicLikes),
+  saves: many(sharedTopicSaves),
+  views: many(sharedTopicViews),
+}));
+
+export const sharedTopicLikesRelations = relations(sharedTopicLikes, ({ one }) => ({
+  user: one(users, {
+    fields: [sharedTopicLikes.userId],
+    references: [users.id],
+  }),
+  sharedTopic: one(sharedTopics, {
+    fields: [sharedTopicLikes.sharedTopicId],
+    references: [sharedTopics.id],
+  }),
+}));
+
+export const sharedTopicSavesRelations = relations(sharedTopicSaves, ({ one }) => ({
+  user: one(users, {
+    fields: [sharedTopicSaves.userId],
+    references: [users.id],
+  }),
+  sharedTopic: one(sharedTopics, {
+    fields: [sharedTopicSaves.sharedTopicId],
+    references: [sharedTopics.id],
+  }),
+}));
+
+export const sharedTopicViewsRelations = relations(sharedTopicViews, ({ one }) => ({
+  user: one(users, {
+    fields: [sharedTopicViews.userId],
+    references: [users.id],
+  }),
+  sharedTopic: one(sharedTopics, {
+    fields: [sharedTopicViews.sharedTopicId],
+    references: [sharedTopics.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+  fromUser: one(users, {
+    fields: [notifications.fromUserId],
+    references: [users.id],
   }),
 }));
 
@@ -435,6 +519,11 @@ export const insertSharedTopicSchema = createInsertSchema(sharedTopics).pick({
   imageUrl: true,
   includeSubtopics: true,
 });
+
+export const insertSharedTopicLikeSchema = createInsertSchema(sharedTopicLikes);
+export const insertSharedTopicSaveSchema = createInsertSchema(sharedTopicSaves);
+export const insertSharedTopicViewSchema = createInsertSchema(sharedTopicViews);
+export const insertNotificationSchema = createInsertSchema(notifications);
 
 // Types
 export type User = typeof users.$inferSelect;
