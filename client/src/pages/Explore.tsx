@@ -155,14 +155,15 @@ export default function Explore() {
     
     // Timer sistemi - ZOR ve ORTA kartlar için
     if (difficulty === 'hard' || difficulty === 'medium') {
-      const card = studyCards.find(c => c.id === cardId);
+      const card = studyCards[currentStudyIndex];
       if (card) {
+        // Kartı hard cards listesine ekle (eğer yoksa)
         setHardCardsInSession(prev => {
           if (prev.find(c => c.id === cardId)) return prev;
           return [...prev, card];
         });
         
-        // Timer ekle
+        // Timer ekle - daha hassas zaman damgası
         setCardTimers(prev => ({
           ...prev,
           [cardId]: {
@@ -171,7 +172,7 @@ export default function Explore() {
           }
         }));
         
-        console.log(`⏰ KEŞFET: Kart ${cardId} timer başlatıldı (${difficulty})`);
+        console.log(`⏰ KEŞFET: Kart ${cardId} timer başlatıldı (${difficulty}) - ${difficulty === 'hard' ? '5 dakika' : '10 dakika'} sonra tekrar gelecek`);
       }
     }
     
@@ -195,9 +196,10 @@ export default function Explore() {
         if (timePassed >= threshold) {
           // Kartı study queue'ya geri ekle
           const card = hardCardsInSession.find(c => c.id === cardId);
-          if (card && currentStudyIndex < studyCards.length - 1) {
+          if (card) {
             setStudyCards(prev => {
               const newCards = [...prev];
+              // Kartı mevcut pozisyondan sonraki ilk pozisyona ekle
               newCards.splice(currentStudyIndex + 1, 0, card);
               return newCards;
             });
@@ -209,11 +211,14 @@ export default function Explore() {
               return newTimers;
             });
             
+            // Kartı hard cards listesinden çıkar
+            setHardCardsInSession(prev => prev.filter(c => c.id !== cardId));
+            
             console.log(`⏰ KEŞFET: Kart ${cardId} (${timer.difficulty}) ${Math.round(timePassed/60000)} dakika sonra geri geldi`);
           }
         }
       });
-    }, 30000); // Her 30 saniyede kontrol et
+    }, 1000); // Her saniyede kontrol et (daha hassas)
     
     return () => clearInterval(interval);
   }, [isStudyMode, cardTimers, hardCardsInSession, currentStudyIndex, studyCards]);
@@ -639,31 +644,18 @@ export default function Explore() {
             </span>
           </div>
           
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1"
-              onClick={() => {
-                setSelectedSharedTopic(post);
-                setIsDetailModalOpen(true);
-              }}
-            >
-              Detay
-            </Button>
-            <Button
-              size="sm"
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-              onClick={() => {
-                // Use the post directly as it contains shared topic data
-                handleStartStudyFromSharedTopic(post);
-              }}
-            >
-              <Play className="w-3 h-3 mr-1" />
-              Çalış
-            </Button>
-          </div>
+          {/* Detail button */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            onClick={() => {
+              setSelectedSharedTopic(post);
+              setIsDetailModalOpen(true);
+            }}
+          >
+            Detay
+          </Button>
         </div>
       </div>
     );
