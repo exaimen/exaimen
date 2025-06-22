@@ -17,6 +17,10 @@ import {
   comments,
   users,
   sharedTopics,
+  sharedTopicLikes,
+  sharedTopicSaves,
+  sharedTopicViews,
+  notifications,
   topics,
   posts,
   type InsertUser

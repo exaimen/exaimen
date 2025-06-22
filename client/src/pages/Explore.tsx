@@ -236,7 +236,25 @@ export default function Explore() {
     queryKey: ['/api/shared-topics'],
     queryFn: async () => {
       const response = await fetch('/api/shared-topics');
-      return await response.json();
+      const topics = await response.json();
+      
+      // Get user's like/save status for each topic
+      if (currentUser?.id) {
+        const topicsWithStatus = await Promise.all(
+          topics.map(async (topic: any) => {
+            try {
+              const statusResponse = await fetch(`/api/shared-topics/${topic.id}/status/${currentUser.id}`);
+              const status = await statusResponse.json();
+              return { ...topic, userLiked: status.liked, userSaved: status.saved };
+            } catch (error) {
+              return { ...topic, userLiked: false, userSaved: false };
+            }
+          })
+        );
+        return topicsWithStatus;
+      }
+      
+      return topics.map((topic: any) => ({ ...topic, userLiked: false, userSaved: false }));
     },
   });
 
