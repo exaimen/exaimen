@@ -489,7 +489,7 @@ export default function Explore() {
   });
 
   // Handle like/save actions with validation
-  const handleLikeSharedTopic = (sharedTopicId: number) => {
+  const handleLikeSharedTopic = (sharedTopicId: string | number) => {
     if (!currentUser) {
       console.warn('User not logged in, cannot like');
       toast({
@@ -500,11 +500,25 @@ export default function Explore() {
       return;
     }
     
-    console.log('Handling like for topic:', sharedTopicId);
-    likeMutation.mutate(sharedTopicId);
+    // Handle shared-X format and extract numeric ID
+    let numericId: number;
+    if (typeof sharedTopicId === 'string' && sharedTopicId.startsWith('shared-')) {
+      numericId = parseInt(sharedTopicId.replace('shared-', ''));
+    } else {
+      numericId = typeof sharedTopicId === 'string' ? parseInt(sharedTopicId) : sharedTopicId;
+    }
+    
+    console.log('Handling like for topic:', sharedTopicId, '-> numeric ID:', numericId);
+    
+    if (isNaN(numericId)) {
+      console.error('Invalid topic ID for like:', sharedTopicId);
+      return;
+    }
+    
+    likeMutation.mutate(numericId);
   };
 
-  const handleSaveSharedTopic = (sharedTopicId: number) => {
+  const handleSaveSharedTopic = (sharedTopicId: string | number) => {
     if (!currentUser) {
       console.warn('User not logged in, cannot save');
       toast({
@@ -515,8 +529,22 @@ export default function Explore() {
       return;
     }
     
-    console.log('Handling save for topic:', sharedTopicId);
-    saveMutation.mutate(sharedTopicId);
+    // Handle shared-X format and extract numeric ID
+    let numericId: number;
+    if (typeof sharedTopicId === 'string' && sharedTopicId.startsWith('shared-')) {
+      numericId = parseInt(sharedTopicId.replace('shared-', ''));
+    } else {
+      numericId = typeof sharedTopicId === 'string' ? parseInt(sharedTopicId) : sharedTopicId;
+    }
+    
+    console.log('Handling save for topic:', sharedTopicId, '-> numeric ID:', numericId);
+    
+    if (isNaN(numericId)) {
+      console.error('Invalid topic ID for save:', sharedTopicId);
+      return;
+    }
+    
+    saveMutation.mutate(numericId);
   };
 
   const handleViewSharedTopic = (sharedTopicId: number) => {
@@ -795,8 +823,9 @@ export default function Explore() {
               }`}
               onClick={(e) => {
                 e.stopPropagation();
-                console.log('Like button clicked for post:', (post as any).id);
-                handleLikeSharedTopic((post as any).id);
+                const topicId = (post as any).id || (post as any).sharedTopicId;
+                console.log('Like button clicked for post:', topicId);
+                handleLikeSharedTopic(topicId);
               }}
               disabled={likeMutation.isPending}
             >
@@ -810,8 +839,9 @@ export default function Explore() {
               }`}
               onClick={(e) => {
                 e.stopPropagation();
-                console.log('Save button clicked for post:', (post as any).id);
-                handleSaveSharedTopic((post as any).id);
+                const topicId = (post as any).id || (post as any).sharedTopicId;
+                console.log('Save button clicked for post:', topicId);
+                handleSaveSharedTopic(topicId);
               }}
               disabled={saveMutation.isPending}
             >
@@ -1550,7 +1580,8 @@ export default function Explore() {
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
-                          handleLikeSharedTopic((selectedSharedTopic as any)?.id);
+                          const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
+                          handleLikeSharedTopic(topicId);
                         }}
                         disabled={likeMutation.isPending}
                       >
@@ -1563,7 +1594,8 @@ export default function Explore() {
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);
-                          handleSaveSharedTopic((selectedSharedTopic as any)?.id);
+                          const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
+                          handleSaveSharedTopic(topicId);
                         }}
                         disabled={saveMutation.isPending}
                       >

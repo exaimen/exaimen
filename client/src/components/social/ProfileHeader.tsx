@@ -316,14 +316,15 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
           
           {/* Notification button - positioned to the right side of avatar for current user */}
           {isCurrentUser && (
-            <div className="absolute top-0 -right-10">
+            <div className="absolute top-0 -right-16">
               <Button 
                 variant="outline" 
                 size="sm"
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="h-8 w-8 p-0 rounded-full bg-white shadow-md hover:shadow-lg border-2"
+                className="h-8 px-3 rounded-full bg-white shadow-md hover:shadow-lg border-2 flex items-center gap-1"
               >
                 <Bell className="h-4 w-4" />
+                <span className="text-xs font-medium">Bildirim</span>
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                     {unreadCount > 9 ? '9+' : unreadCount}
