@@ -209,10 +209,13 @@ export default function Explore() {
     setStudyCards([]);
     setCurrentStudyIndex(0);
     setCardStates({});
-    setHardCardsInSession([]);
-    setCardTimers({});
     setStudyTopicName("");
+    
+    // Detay modalını tekrar aç
+    setIsDetailModalOpen(true);
+    
     console.log('✅ KEŞFET: Çalışma modu temizlendi - hiç istatistik kaydedilmedi');
+    console.log('🔙 KEŞFET: Detay modalı açılıyor');
   };
   const { toast } = useToast();
   const queryClient = useQueryClient();

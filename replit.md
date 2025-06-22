@@ -128,6 +128,8 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 22, 2025] EXPLORE UX IMPROVEMENTS: Removed algorithm info icon, exit/completion returns to detail modal instead of main page
+- [June 22, 2025] Better navigation flow: study exit and completion both redirect to detail modal for seamless UX
 - [June 22, 2025] SPACED REPETITION IN EXPLORE: Implemented full spaced repetition algorithm in Explore mode without statistics
 - [June 22, 2025] ZOR/ORTA cards now repeat immediately instead of timer-based system (like main algorithm)
 - [June 22, 2025] Session completion: requires 2+ KOLAY ratings and 0 ZOR/ORTA remaining per card

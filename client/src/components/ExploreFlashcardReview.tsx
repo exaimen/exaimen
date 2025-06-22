@@ -117,15 +117,7 @@ export default function ExploreFlashcardReview({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleToggleAlgorithm}
-              className="h-8 w-8"
-              title="Algoritma bilgisi"
-            >
-              <Info className="h-4 w-4" />
-            </Button>
+
             <Button
               variant="ghost"
               size="icon"
