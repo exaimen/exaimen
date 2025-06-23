@@ -480,21 +480,45 @@ export default function Explore() {
       console.log('Save response:', result);
       return result;
     },
-    onSuccess: (data) => {
-      console.log('Save mutation successful:', data);
-      // Invalidate multiple query keys to refresh data
-      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-      // Also invalidate status queries
-      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics', 'status'] });
+    onMutate: async (sharedTopicId: number) => {
+      // Cancel outgoing refetches (so they don't overwrite our optimistic update)
+      await queryClient.cancelQueries({ queryKey: ['/api/shared-topics'] });
+      
+      // Snapshot the previous value
+      const previousSharedTopics = queryClient.getQueryData(['/api/shared-topics']);
+      
+      // Optimistically update to the new value
+      queryClient.setQueryData(['/api/shared-topics'], (old: any) => {
+        if (!old) return old;
+        return old.map((topic: any) => 
+          topic.id === sharedTopicId 
+            ? { 
+                ...topic, 
+                userSaved: !topic.userSaved, 
+                saves: topic.userSaved ? topic.saves - 1 : topic.saves + 1 
+              }
+            : topic
+        );
+      });
+      
+      // Return a context object with the snapshotted value
+      return { previousSharedTopics };
     },
-    onError: (error) => {
-      console.error('Save mutation error:', error);
+    onError: (err, sharedTopicId, context) => {
+      // If the mutation fails, use the context returned from onMutate to roll back
+      if (context?.previousSharedTopics) {
+        queryClient.setQueryData(['/api/shared-topics'], context.previousSharedTopics);
+      }
+      console.error('Save mutation error:', err);
       toast({
         title: "Hata!",
         description: "Kaydetme işlemi başarısız oldu.",
         variant: "destructive"
       });
+    },
+    onSettled: () => {
+      // Always refetch after error or success to sync with server
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
     }
   });
 
