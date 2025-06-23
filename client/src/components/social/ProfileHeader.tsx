@@ -194,6 +194,8 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
         queryClient.invalidateQueries({ 
           queryKey: ['/api/notifications', currentUser.id] 
         });
+        // Also trigger immediate refetch
+        refetchNotifications();
       }
     };
 
