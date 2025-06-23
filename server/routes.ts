@@ -28,6 +28,7 @@ import {
 import { z } from "zod";
 import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
+import { sql } from "drizzle-orm";
 import { setupAuth } from "./auth";
 import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, initializeEmailService } from "./email";
 import { countryList } from "./countryData";
@@ -2627,8 +2628,8 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
             await db.insert(notifications).values({
               userId: ownerId,
               fromUserId: userId,
-              type: 'like',
-              entityType: 'shared_topic', 
+              type: 'like' as const,
+              entityType: 'shared_topic' as const, 
               entityId: topicId,
               message: notificationMessage,
               read: false
@@ -2732,8 +2733,8 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
             await db.insert(notifications).values({
               userId: ownerId,
               fromUserId: userId,
-              type: 'save',
-              entityType: 'shared_topic',
+              type: 'save' as const,
+              entityType: 'shared_topic' as const,
               entityId: topicId, 
               message: notificationMessage,
               read: false
