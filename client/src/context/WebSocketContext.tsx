@@ -6,13 +6,17 @@ interface WebSocketContextType {
   lastMessage: any | null;
   sendMessage: (data: any) => void;
   forceRefresh: () => void;
+  addListener: (event: string, handler: (data: any) => void) => void;
+  removeListener: (event: string, handler: (data: any) => void) => void;
 }
 
 const WebSocketContext = createContext<WebSocketContextType>({
   isConnected: false,
   lastMessage: null,
   sendMessage: () => {},
-  forceRefresh: () => {}
+  forceRefresh: () => {},
+  addListener: () => {},
+  removeListener: () => {}
 });
 
 export function useWebSocket() {
@@ -28,11 +32,35 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Event listeners map
+  const listenersRef = useRef<Map<string, Set<(data: any) => void>>>(new Map());
+
+  const addListener = useCallback((event: string, handler: (data: any) => void) => {
+    if (!listenersRef.current.has(event)) {
+      listenersRef.current.set(event, new Set());
+    }
+    listenersRef.current.get(event)?.add(handler);
+  }, []);
+
+  const removeListener = useCallback((event: string, handler: (data: any) => void) => {
+    listenersRef.current.get(event)?.delete(handler);
+  }, []);
+
+  // Dispatch events to listeners
+  const dispatchEvent = useCallback((eventType: string, data: any) => {
+    const listeners = listenersRef.current.get(eventType);
+    if (listeners) {
+      listeners.forEach(handler => handler(data));
+    }
+  }, []);
+
   // WebSocket mesajını dinleyecek handler
   const handleMessage = useCallback((event: MessageEvent) => {
     try {
       const message = JSON.parse(event.data);
-      // WebSocket message received
+      
+      // Dispatch to specific event listeners first
+      dispatchEvent(message.type, message);
       
       // Mesaj tipine göre işlem yap
       if (message.type === 'flashcard_created') {
@@ -472,11 +500,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     };
   }, [connectWebSocket, queryClient]);
 
+
+
   const value = {
     isConnected,
     lastMessage,
     sendMessage,
-    forceRefresh
+    forceRefresh,
+    addListener,
+    removeListener
   };
 
   return (

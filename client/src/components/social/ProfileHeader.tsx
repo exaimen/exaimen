@@ -184,7 +184,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
 
   // Listen for real-time notification events
   useEffect(() => {
-    if (!isCurrentUser || !currentUser?.id) return;
+    if (!isCurrentUser || !currentUser?.id || !addListener || !removeListener) return;
 
     const handleNotificationReceived = (data: any) => {
       console.log('📢 REAL-TIME NOTIFICATION:', data);
