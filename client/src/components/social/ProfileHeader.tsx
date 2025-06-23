@@ -355,6 +355,70 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
           )}
         </div>
         
+        {/* Notifications Panel - positioned below avatar for current user */}
+        {isCurrentUser && showNotifications && (
+          <div className="absolute top-full left-0 mt-2 w-full max-w-md bg-white rounded-lg shadow-lg border border-gray-200 p-4 z-50">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-gray-900">Bildirimler</h3>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowNotifications(false)}
+                className="h-6 w-6 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            
+            <div className="max-h-64 overflow-y-auto space-y-2">
+              {notifications.length === 0 ? (
+                <p className="text-gray-500 text-sm text-center py-4">Henüz bildiriminiz yok</p>
+              ) : (
+                notifications.slice(0, 10).map((notification: any) => (
+                  <div 
+                    key={notification.id}
+                    className={`p-3 rounded-lg border ${notification.read ? 'bg-gray-50' : 'bg-blue-50 border-blue-200'} hover:bg-gray-100 transition-colors cursor-pointer`}
+                    onClick={() => {
+                      if (!notification.read) {
+                        markAsReadMutation.mutate(notification.id);
+                      }
+                    }}
+                  >
+                    <div className="flex items-start gap-2">
+                      <div className="flex-shrink-0">
+                        {notification.type === 'like' && <Heart className="h-4 w-4 text-red-500 mt-0.5" />}
+                        {notification.type === 'save' && <Bookmark className="h-4 w-4 text-blue-500 mt-0.5" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-gray-900 break-words">{notification.message}</p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {new Date(notification.createdAt).toLocaleDateString('tr-TR', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </p>
+                      </div>
+                      {!notification.read && (
+                        <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-2"></div>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+            
+            {notifications.length > 10 && (
+              <div className="pt-2 border-t border-gray-200 mt-3">
+                <p className="text-xs text-gray-500 text-center">
+                  {notifications.length - 10} daha bildirim var
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+        
         <div className="flex-1 text-center sm:text-left min-w-0">
           <h1 className="text-lg sm:text-xl md:text-2xl font-bold truncate">{user?.displayName || user?.username}</h1>
           {user?.displayName && user?.username && (

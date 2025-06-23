@@ -188,6 +188,22 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Kullanıcının kendisine ait bilgilerse /api/user endpoint'ini de yenile
         queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       }
+      else if (message.type === 'notification_received') {
+        console.log('Gerçek zamanlı bildirim alındı:', message.payload);
+        
+        // Bildirimler cache'ini güncelle
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/notifications/${message.payload.userId}`] 
+        });
+        
+        // Browser notification göster (eğer izin varsa)
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Yeni Bildirim', {
+            body: message.payload.message,
+            icon: '/favicon.ico'
+          });
+        }
+      }
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, anında UI güncelleniyor!', message.payload);
         
