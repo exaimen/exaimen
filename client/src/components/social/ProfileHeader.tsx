@@ -1,11 +1,12 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { useWebSocket } from "@/context/WebSocketContext";
 import { 
   Loader2, 
   UserCheck, 
@@ -50,6 +51,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   const { currentLanguage, t } = useLanguage();
   const [, navigate] = useLocation();
   const [showNotifications, setShowNotifications] = useState(false);
+  const { addListener, removeListener } = useWebSocket();
   
 
   
@@ -179,6 +181,28 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     },
     enabled: !!currentUser?.id && isCurrentUser
   });
+
+  // Listen for real-time notification events
+  useEffect(() => {
+    if (!isCurrentUser || !currentUser?.id) return;
+
+    const handleNotificationReceived = (data: any) => {
+      console.log('📢 REAL-TIME NOTIFICATION:', data);
+      // Check if this notification is for the current user
+      if (data.payload?.userId === currentUser.id) {
+        // Invalidate notifications cache to refetch
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/notifications', currentUser.id] 
+        });
+      }
+    };
+
+    addListener('notification_received', handleNotificationReceived);
+
+    return () => {
+      removeListener('notification_received', handleNotificationReceived);
+    };
+  }, [isCurrentUser, currentUser?.id, addListener, removeListener]);
 
   // Count unread notifications
   const unreadCount = Array.isArray(notifications) 
