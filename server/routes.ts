@@ -2624,10 +2624,15 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
           if (ownerId !== userId) {
             // Create notification
             const notificationMessage = `${likerUsername} "${topicTitle}" konunuzu beğendi`;
-            await db.execute(sql`
-              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message, read)
-              VALUES (${ownerId}, ${userId}, 'like', 'shared_topic', ${topicId}, ${notificationMessage}, false)
-            `);
+            await db.insert(notifications).values({
+              userId: ownerId,
+              fromUserId: userId,
+              type: 'like',
+              entityType: 'shared_topic',
+              entityId: topicId,
+              message: notificationMessage,
+              read: false
+            });
             
             // WebSocket broadcast for real-time notification
             (wss as any).broadcast({ 
@@ -2724,10 +2729,15 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
           if (ownerId !== userId) {
             // Create notification
             const notificationMessage = `${saverUsername} "${topicTitle}" konunuzu kaydetti`;
-            await db.execute(sql`
-              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message, read)
-              VALUES (${ownerId}, ${userId}, 'save', 'shared_topic', ${topicId}, ${notificationMessage}, false)
-            `);
+            await db.insert(notifications).values({
+              userId: ownerId,
+              fromUserId: userId,
+              type: 'save',
+              entityType: 'shared_topic',
+              entityId: topicId,
+              message: notificationMessage,
+              read: false
+            });
             
             // WebSocket broadcast for real-time notification
             (wss as any).broadcast({ 
