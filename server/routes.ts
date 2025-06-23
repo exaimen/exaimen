@@ -2605,39 +2605,43 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
         WHERE id = ${topicId}
       `);
       
-      // Get shared topic owner to create notification
-      const sharedTopicResult = await db.execute(sql`
-        SELECT st.user_id as owner_id, st.title, u.username as liker_username
-        FROM shared_topics st
-        JOIN users u ON u.id = ${userId}
-        WHERE st.id = ${topicId}
-        LIMIT 1
-      `);
-      
-      if (sharedTopicResult.rows.length > 0) {
-        const ownerId = sharedTopicResult.rows[0][0];
-        const topicTitle = sharedTopicResult.rows[0][1];
-        const likerUsername = sharedTopicResult.rows[0][2];
+      // Try to create notification (don't let this fail the main operation)
+      try {
+        const sharedTopicResult = await db.execute(sql`
+          SELECT st.user_id as owner_id, st.title, u.username as liker_username
+          FROM shared_topics st
+          JOIN users u ON u.id = ${userId}
+          WHERE st.id = ${topicId}
+          LIMIT 1
+        `);
         
-        // Only create notification if it's not the owner liking their own content
-        if (ownerId !== userId) {
-          // Create notification
-          const notificationMessage = `${likerUsername} "${topicTitle}" konunuzu beğendi`;
-          await db.execute(sql`
-            INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
-            VALUES (${ownerId}, ${userId}, 'like', 'shared_topic', ${topicId}, ${notificationMessage})
-          `);
+        if (sharedTopicResult.rows.length > 0) {
+          const ownerId = sharedTopicResult.rows[0][0];
+          const topicTitle = sharedTopicResult.rows[0][1];
+          const likerUsername = sharedTopicResult.rows[0][2];
           
-          // WebSocket broadcast for real-time notification
-          (wss as any).broadcast({ 
-            type: 'notification_received', 
-            payload: { 
-              userId: ownerId,
-              message: `${likerUsername} "${topicTitle}" konunuzu beğendi`,
-              type: 'like'
-            } 
-          });
+          // Only create notification if it's not the owner liking their own content
+          if (ownerId !== userId) {
+            // Create notification
+            const notificationMessage = `${likerUsername} "${topicTitle}" konunuzu beğendi`;
+            await db.execute(sql`
+              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
+              VALUES (${ownerId}, ${userId}, 'like', 'shared_topic', ${topicId}, ${notificationMessage})
+            `);
+            
+            // WebSocket broadcast for real-time notification
+            (wss as any).broadcast({ 
+              type: 'notification_received', 
+              payload: { 
+                userId: ownerId,
+                message: `${likerUsername} "${topicTitle}" konunuzu beğendi`,
+                type: 'like'
+              } 
+            });
+          }
         }
+      } catch (notificationError) {
+        console.log('Bildirim oluşturulamadı (kritik değil):', notificationError);
       }
       
       console.log('Beğeni eklendi');
@@ -2701,39 +2705,43 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
         WHERE id = ${topicId}
       `);
       
-      // Get shared topic owner to create notification
-      const sharedTopicResult = await db.execute(sql`
-        SELECT st.user_id as owner_id, st.title, u.username as saver_username
-        FROM shared_topics st
-        JOIN users u ON u.id = ${userId}
-        WHERE st.id = ${topicId}
-        LIMIT 1
-      `);
-      
-      if (sharedTopicResult.rows.length > 0) {
-        const ownerId = sharedTopicResult.rows[0][0];
-        const topicTitle = sharedTopicResult.rows[0][1];
-        const saverUsername = sharedTopicResult.rows[0][2];
+      // Try to create notification (don't let this fail the main operation)
+      try {
+        const sharedTopicResult = await db.execute(sql`
+          SELECT st.user_id as owner_id, st.title, u.username as saver_username
+          FROM shared_topics st
+          JOIN users u ON u.id = ${userId}
+          WHERE st.id = ${topicId}
+          LIMIT 1
+        `);
         
-        // Only create notification if it's not the owner saving their own content
-        if (ownerId !== userId) {
-          // Create notification
-          const notificationMessage = `${saverUsername} "${topicTitle}" konunuzu kaydetti`;
-          await db.execute(sql`
-            INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
-            VALUES (${ownerId}, ${userId}, 'save', 'shared_topic', ${topicId}, ${notificationMessage})
-          `);
+        if (sharedTopicResult.rows.length > 0) {
+          const ownerId = sharedTopicResult.rows[0][0];
+          const topicTitle = sharedTopicResult.rows[0][1];
+          const saverUsername = sharedTopicResult.rows[0][2];
           
-          // WebSocket broadcast for real-time notification
-          (wss as any).broadcast({ 
-            type: 'notification_received', 
-            payload: { 
-              userId: ownerId,
-              message: `${saverUsername} "${topicTitle}" konunuzu kaydetti`,
-              type: 'save'
-            } 
-          });
+          // Only create notification if it's not the owner saving their own content
+          if (ownerId !== userId) {
+            // Create notification
+            const notificationMessage = `${saverUsername} "${topicTitle}" konunuzu kaydetti`;
+            await db.execute(sql`
+              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
+              VALUES (${ownerId}, ${userId}, 'save', 'shared_topic', ${topicId}, ${notificationMessage})
+            `);
+            
+            // WebSocket broadcast for real-time notification
+            (wss as any).broadcast({ 
+              type: 'notification_received', 
+              payload: { 
+                userId: ownerId,
+                message: `${saverUsername} "${topicTitle}" konunuzu kaydetti`,
+                type: 'save'
+              } 
+            });
+          }
         }
+      } catch (notificationError) {
+        console.log('Bildirim oluşturulamadı (kritik değil):', notificationError);
       }
       
       console.log('Kayıt eklendi');
