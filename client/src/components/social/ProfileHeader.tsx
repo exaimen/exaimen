@@ -172,14 +172,15 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   });
 
   // Get user's notifications - only for current user
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [], refetch: refetchNotifications } = useQuery({
     queryKey: ['/api/notifications', currentUser?.id],
     queryFn: async () => {
       if (!currentUser?.id) return [];
       const response = await fetch(`/api/notifications/${currentUser.id}`);
       return await response.json();
     },
-    enabled: !!currentUser?.id && isCurrentUser
+    enabled: !!currentUser?.id && isCurrentUser,
+    refetchInterval: 5000, // Refetch every 5 seconds for real-time updates
   });
 
   // Listen for real-time notification events
