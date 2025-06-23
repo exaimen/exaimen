@@ -2617,7 +2617,7 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
         `);
         
         if (sharedTopicResult.rows.length > 0) {
-          const ownerId = sharedTopicResult.rows[0][0];
+          const ownerId = parseInt(sharedTopicResult.rows[0][0]);
           const topicTitle = sharedTopicResult.rows[0][1];
           const likerUsername = sharedTopicResult.rows[0][2];
           
@@ -2722,7 +2722,7 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
         `);
         
         if (sharedTopicResult.rows.length > 0) {
-          const ownerId = sharedTopicResult.rows[0][0];
+          const ownerId = parseInt(sharedTopicResult.rows[0][0]);
           const topicTitle = sharedTopicResult.rows[0][1];
           const saverUsername = sharedTopicResult.rows[0][2];
           
