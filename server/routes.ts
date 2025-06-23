@@ -2608,10 +2608,10 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       // Try to create notification (don't let this fail the main operation)
       try {
         const sharedTopicResult = await db.execute(sql`
-          SELECT st.user_id as owner_id, st.title, u.username as liker_username
+          SELECT st.user_id as owner_id, st.title, liker.username as liker_username
           FROM shared_topics st
-          JOIN users u ON u.id = ${userId}
-          WHERE st.id = ${topicId}
+          CROSS JOIN users liker
+          WHERE st.id = ${topicId} AND liker.id = ${userId}
           LIMIT 1
         `);
         
@@ -2625,8 +2625,8 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
             // Create notification
             const notificationMessage = `${likerUsername} "${topicTitle}" konunuzu beğendi`;
             await db.execute(sql`
-              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
-              VALUES (${ownerId}, ${userId}, 'like', 'shared_topic', ${topicId}, ${notificationMessage})
+              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message, read, created_at)
+              VALUES (${ownerId}, ${userId}, 'like', 'shared_topic', ${topicId}, ${notificationMessage}, false, NOW())
             `);
             
             // WebSocket broadcast for real-time notification
@@ -2708,10 +2708,10 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
       // Try to create notification (don't let this fail the main operation)
       try {
         const sharedTopicResult = await db.execute(sql`
-          SELECT st.user_id as owner_id, st.title, u.username as saver_username
+          SELECT st.user_id as owner_id, st.title, saver.username as saver_username
           FROM shared_topics st
-          JOIN users u ON u.id = ${userId}
-          WHERE st.id = ${topicId}
+          CROSS JOIN users saver
+          WHERE st.id = ${topicId} AND saver.id = ${userId}
           LIMIT 1
         `);
         
@@ -2725,8 +2725,8 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
             // Create notification
             const notificationMessage = `${saverUsername} "${topicTitle}" konunuzu kaydetti`;
             await db.execute(sql`
-              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
-              VALUES (${ownerId}, ${userId}, 'save', 'shared_topic', ${topicId}, ${notificationMessage})
+              INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message, read, created_at)
+              VALUES (${ownerId}, ${userId}, 'save', 'shared_topic', ${topicId}, ${notificationMessage}, false, NOW())
             `);
             
             // WebSocket broadcast for real-time notification
