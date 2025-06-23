@@ -2622,9 +2622,10 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
         // Only create notification if it's not the owner liking their own content
         if (ownerId !== userId) {
           // Create notification
+          const notificationMessage = `${likerUsername} "${topicTitle}" konunuzu beğendi`;
           await db.execute(sql`
             INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
-            VALUES (${ownerId}, ${userId}, 'like', 'shared_topic', ${topicId}, ${`${likerUsername} "${topicTitle}" konunuzu beğendi`})
+            VALUES (${ownerId}, ${userId}, 'like', 'shared_topic', ${topicId}, ${notificationMessage})
           `);
           
           // WebSocket broadcast for real-time notification
@@ -2717,9 +2718,10 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
         // Only create notification if it's not the owner saving their own content
         if (ownerId !== userId) {
           // Create notification
+          const notificationMessage = `${saverUsername} "${topicTitle}" konunuzu kaydetti`;
           await db.execute(sql`
             INSERT INTO notifications (user_id, from_user_id, type, entity_type, entity_id, message)
-            VALUES (${ownerId}, ${userId}, 'save', 'shared_topic', ${topicId}, ${`${saverUsername} "${topicTitle}" konunuzu kaydetti`})
+            VALUES (${ownerId}, ${userId}, 'save', 'shared_topic', ${topicId}, ${notificationMessage})
           `);
           
           // WebSocket broadcast for real-time notification
