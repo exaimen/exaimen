@@ -188,15 +188,18 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     if (!isCurrentUser || !currentUser?.id || !addListener || !removeListener) return;
 
     const handleNotificationReceived = (data: any) => {
-      console.log('📢 REAL-TIME NOTIFICATION:', data);
+      console.log('📢 REAL-TIME NOTIFICATION RECEIVED:', data);
       // Check if this notification is for the current user
       if (data.payload?.userId === currentUser.id) {
+        console.log('✅ Notification is for current user, invalidating cache...');
         // Invalidate notifications cache to refetch
         queryClient.invalidateQueries({ 
           queryKey: ['/api/notifications', currentUser.id] 
         });
         // Also trigger immediate refetch
         refetchNotifications();
+      } else {
+        console.log('❌ Notification not for current user:', data.payload?.userId, 'vs', currentUser.id);
       }
     };
 
