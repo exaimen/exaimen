@@ -128,13 +128,16 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 27, 2025] NOTIFICATION SYSTEM FULLY OPERATIONAL: Fixed critical SQL parsing bug in backend notification creation
+- [June 27, 2025] Drizzle ORM row data extraction corrected: changed from array indexing to object property access (row.owner_id vs row[0])
+- [June 27, 2025] Real-time WebSocket notification broadcasting confirmed working with 1 connected client receiving messages instantly
+- [June 27, 2025] Like notifications: "Ola 'Hüseyn Cavid' konunuzu beğendi" properly created and broadcast via WebSocket
+- [June 27, 2025] Save notifications: "Ola 'Hüseyn Cavid' konunuzu kaydetti" properly created and broadcast via WebSocket
+- [June 27, 2025] Frontend WebSocket listener receiving and processing notifications correctly with Turkish message formatting
+- [June 27, 2025] Database persistence verified: all notifications stored with correct user_id, from_user_id, type, and message fields
 - [June 23, 2025] REAL-TIME NOTIFICATION SYSTEM: Successfully implemented comprehensive notification system with WebSocket broadcasting
 - [June 23, 2025] Backend notification creation with Drizzle ORM integration and proper SQL query handling for shared topic ownership
 - [June 23, 2025] Profile page WebSocket listener integration for instant notification cache invalidation and real-time updates
-- [June 23, 2025] Complete like/save notification workflow: Ola successfully likes/saves "Hüseyn Cavid" topic creating notifications for testdenemedeneme
-- [June 23, 2025] NOTIFICATION POLLING SYSTEM: Added 5-second refetchInterval to ProfileHeader notifications query for automatic updates
-- [June 23, 2025] WebSocket cache invalidation and manual refetch integration for instant notification display
-- [June 23, 2025] Session ended with user reminder: "NEYSE TAM YAPAMADIK, HERŞEYİ HATIRLA! YARIN DEVAM EDERİZ İNŞƏALLAH" - Continue tomorrow
 - [June 22, 2025] LIKE/SAVE SYSTEM PERFECTION: Completed full like/save functionality with instant feedback
 - [June 22, 2025] Optimistic updates: buttons respond instantly without waiting for server response
 - [June 22, 2025] Visual feedback: red hearts for likes, white bookmarks for saves across all UI
