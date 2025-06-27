@@ -2727,10 +2727,14 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
           LIMIT 1
         `);
         
+        console.log('📊 Save notification SQL result:', sharedTopicResult.rows);
+        
         if (sharedTopicResult.rows.length > 0) {
           const ownerId = parseInt(sharedTopicResult.rows[0][0]);
           const topicTitle = sharedTopicResult.rows[0][1];
           const saverUsername = sharedTopicResult.rows[0][2];
+          
+          console.log('📊 Save notification data:', { ownerId, topicTitle, saverUsername, topicId });
           
           // Only create notification if it's not the owner saving their own content
           if (ownerId !== userId) {

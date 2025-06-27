@@ -59,6 +59,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     try {
       const message = JSON.parse(event.data);
       
+      console.log('🔄 WebSocket mesajı alındı:', message);
+      
       // Dispatch to specific event listeners first
       dispatchEvent(message.type, message);
       
