@@ -2626,6 +2626,15 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
           if (ownerId !== userId) {
             // Create notification  
             const notificationMessage = `${likerUsername} "${topicTitle}" konunuzu beğendi`;
+            
+            console.log('🔍 NOTIFICATION DEBUG:', {
+              ownerId, userId, topicId,
+              ownerIdType: typeof ownerId,
+              userIdType: typeof userId,
+              topicIdType: typeof topicId,
+              likerUsername, topicTitle
+            });
+            
             await db.insert(notifications).values({
               userId: ownerId,
               fromUserId: userId,
