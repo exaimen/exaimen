@@ -203,9 +203,11 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       }
     };
 
+    console.log('🔧 ProfileHeader: Adding WebSocket listener for notification_received');
     addListener('notification_received', handleNotificationReceived);
 
     return () => {
+      console.log('🔧 ProfileHeader: Removing WebSocket listener');
       removeListener('notification_received', handleNotificationReceived);
     };
   }, [isCurrentUser, currentUser?.id, addListener, removeListener]);

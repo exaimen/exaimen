@@ -2560,7 +2560,8 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
     const topicId = parseInt(req.params.id);
     const { userId } = req.body;
     
-    console.log('Like isteği:', { topicId, userId });
+    console.log('Like isteği:', { topicId, userId, topicIdType: typeof topicId });
+    console.log('Raw params:', req.params);
     
     if (!userId || !topicId) {
       return res.status(400).json({ error: 'Eksik veriler' });
