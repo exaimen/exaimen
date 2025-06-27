@@ -2609,6 +2609,8 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       
       // Try to create notification (don't let this fail the main operation)
       try {
+        console.log('🚀 NOTIFICATION: Starting SQL query with:', { topicId, userId });
+        
         const sharedTopicResult = await db.execute(sql`
           SELECT st.user_id as owner_id, st.title, liker.username as liker_username
           FROM shared_topics st
@@ -2617,10 +2619,18 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
           LIMIT 1
         `);
         
+        console.log('🔍 SQL Result:', { 
+          rows: sharedTopicResult.rows.length, 
+          data: sharedTopicResult.rows,
+          firstRow: sharedTopicResult.rows[0] 
+        });
+        
         if (sharedTopicResult.rows.length > 0) {
           const ownerId = parseInt(sharedTopicResult.rows[0][0]);
           const topicTitle = sharedTopicResult.rows[0][1];
           const likerUsername = sharedTopicResult.rows[0][2];
+          
+          console.log('📊 Parsed values:', { ownerId, topicTitle, likerUsername });
           
           // Only create notification if it's not the owner liking their own content
           if (ownerId !== userId) {
