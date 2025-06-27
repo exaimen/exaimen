@@ -2636,14 +2636,20 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
             });
             
             // WebSocket broadcast for real-time notification
-            (wss as any).broadcast({ 
-              type: 'notification_received', 
-              payload: { 
-                userId: ownerId,
-                message: `${likerUsername} "${topicTitle}" konunuzu beğendi`,
-                type: 'like'
-              } 
-            });
+            console.log('🚀 WebSocket notification broadcast:', ownerId);
+            if (wss && typeof (wss as any).broadcast === 'function') {
+              (wss as any).broadcast({ 
+                type: 'notification_received', 
+                payload: { 
+                  userId: ownerId,
+                  message: `${likerUsername} "${topicTitle}" konunuzu beğendi`,
+                  type: 'like'
+                } 
+              });
+              console.log('✅ WebSocket broadcast sent successfully');
+            } else {
+              console.log('❌ WebSocket broadcast function not available');
+            }
           }
         }
       } catch (notificationError) {
@@ -2741,14 +2747,20 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
             });
             
             // WebSocket broadcast for real-time notification
-            (wss as any).broadcast({ 
-              type: 'notification_received', 
-              payload: { 
-                userId: ownerId,
-                message: `${saverUsername} "${topicTitle}" konunuzu kaydetti`,
-                type: 'save'
-              } 
-            });
+            console.log('🚀 WebSocket notification broadcast:', ownerId);
+            if (wss && typeof (wss as any).broadcast === 'function') {
+              (wss as any).broadcast({ 
+                type: 'notification_received', 
+                payload: { 
+                  userId: ownerId,
+                  message: `${saverUsername} "${topicTitle}" konunuzu kaydetti`,
+                  type: 'save'
+                } 
+              });
+              console.log('✅ WebSocket broadcast sent successfully');
+            } else {
+              console.log('❌ WebSocket broadcast function not available');
+            }
           }
         }
       } catch (notificationError) {
