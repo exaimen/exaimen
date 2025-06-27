@@ -2609,8 +2609,6 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       
       // Try to create notification (don't let this fail the main operation)
       try {
-        console.log('🚀 NOTIFICATION: Starting SQL query with:', { topicId, userId });
-        
         const sharedTopicResult = await db.execute(sql`
           SELECT st.user_id as owner_id, st.title, liker.username as liker_username
           FROM shared_topics st
@@ -2619,23 +2617,11 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
           LIMIT 1
         `);
         
-        console.log('🔍 SQL Result:', { 
-          rows: sharedTopicResult.rows.length, 
-          data: sharedTopicResult.rows,
-          firstRow: sharedTopicResult.rows[0] 
-        });
-        
         if (sharedTopicResult.rows.length > 0) {
           const row = sharedTopicResult.rows[0];
-          console.log('🔬 Raw row object:', row);
-          console.log('🔬 Row keys:', Object.keys(row));
-          console.log('🔬 Row values:', Object.values(row));
-          
-          const ownerId = row.owner_id || row['owner_id'];
-          const topicTitle = row.title || row['title'];
-          const likerUsername = row.liker_username || row['liker_username'];
-          
-          console.log('📊 Parsed values:', { ownerId, topicTitle, likerUsername });
+          const ownerId = row.owner_id;
+          const topicTitle = row.title;
+          const likerUsername = row.liker_username;
           
           // Only create notification if it's not the owner liking their own content
           if (ownerId !== userId) {
@@ -2661,7 +2647,6 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
             });
             
             // WebSocket broadcast for real-time notification
-            console.log('🚀 WebSocket notification broadcast:', ownerId);
             if (wss && typeof (wss as any).broadcast === 'function') {
               (wss as any).broadcast({ 
                 type: 'notification_received', 
@@ -2671,9 +2656,6 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
                   type: 'like'
                 } 
               });
-              console.log('✅ WebSocket broadcast sent successfully');
-            } else {
-              console.log('❌ WebSocket broadcast function not available');
             }
           }
         }
@@ -2752,14 +2734,11 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
           LIMIT 1
         `);
         
-        console.log('📊 Save notification SQL result:', sharedTopicResult.rows);
-        
         if (sharedTopicResult.rows.length > 0) {
-          const ownerId = parseInt(sharedTopicResult.rows[0][0]);
-          const topicTitle = sharedTopicResult.rows[0][1];
-          const saverUsername = sharedTopicResult.rows[0][2];
-          
-          console.log('📊 Save notification data:', { ownerId, topicTitle, saverUsername, topicId });
+          const row = sharedTopicResult.rows[0];
+          const ownerId = row.owner_id;
+          const topicTitle = row.title;
+          const saverUsername = row.saver_username;
           
           // Only create notification if it's not the owner saving their own content
           if (ownerId !== userId) {
@@ -2776,7 +2755,6 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
             });
             
             // WebSocket broadcast for real-time notification
-            console.log('🚀 WebSocket notification broadcast:', ownerId);
             if (wss && typeof (wss as any).broadcast === 'function') {
               (wss as any).broadcast({ 
                 type: 'notification_received', 
@@ -2786,9 +2764,6 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
                   type: 'save'
                 } 
               });
-              console.log('✅ WebSocket broadcast sent successfully');
-            } else {
-              console.log('❌ WebSocket broadcast function not available');
             }
           }
         }
