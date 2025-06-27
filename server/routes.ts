@@ -2965,5 +2965,25 @@ app.get('/api/user-saves/:userId', async (req, res) => {
   }
 });
 
+  // WebSocket test endpoint
+  app.post('/test-websocket-broadcast', (req, res) => {
+    console.log('🧪 TEST: WebSocket broadcast trigger');
+    if (wss && typeof (wss as any).broadcast === 'function') {
+      (wss as any).broadcast({ 
+        type: 'notification_received', 
+        payload: { 
+          userId: 16,
+          message: 'TEST WebSocket çalışıyor!',
+          type: 'test'
+        } 
+      });
+      console.log('✅ TEST: WebSocket broadcast sent');
+      res.json({ success: true });
+    } else {
+      console.log('❌ TEST: WebSocket broadcast unavailable');
+      res.json({ success: false, error: 'WebSocket not available' });
+    }
+  });
+
   return httpServer;
 }
