@@ -2630,7 +2630,7 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
               fromUserId: userId,
               type: 'like' as const,
               entityType: 'shared_topic' as const, 
-              entityId: parseInt(topicId.toString()),
+              entityId: topicId,
               message: notificationMessage,
               read: false
             });
@@ -2735,7 +2735,7 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
               fromUserId: userId,
               type: 'save' as const,
               entityType: 'shared_topic' as const,
-              entityId: parseInt(topicId.toString()),
+              entityId: topicId,
               message: notificationMessage,
               read: false
             });
