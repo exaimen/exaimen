@@ -2626,9 +2626,14 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
         });
         
         if (sharedTopicResult.rows.length > 0) {
-          const ownerId = parseInt(sharedTopicResult.rows[0][0]);
-          const topicTitle = sharedTopicResult.rows[0][1];
-          const likerUsername = sharedTopicResult.rows[0][2];
+          const row = sharedTopicResult.rows[0];
+          console.log('🔬 Raw row object:', row);
+          console.log('🔬 Row keys:', Object.keys(row));
+          console.log('🔬 Row values:', Object.values(row));
+          
+          const ownerId = row.owner_id || row['owner_id'];
+          const topicTitle = row.title || row['title'];
+          const likerUsername = row.liker_username || row['liker_username'];
           
           console.log('📊 Parsed values:', { ownerId, topicTitle, likerUsername });
           
