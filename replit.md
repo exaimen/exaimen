@@ -128,6 +128,10 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 28, 2025] GLOBAL EXPLORE SYSTEM IMPLEMENTED: Transformed Explore page from user-specific to global social media feed
+- [June 28, 2025] Enhanced search system: Now searches across all shared topics by title, description, topic name, username, and display name
+- [June 28, 2025] Grid pagination system: Limited to 16 posts with "Show More" button for additional content
+- [June 28, 2025] Direct shared topics integration: Removed duplication system, now uses real shared topics data only
 - [June 28, 2025] CROSS-USER PAYLAŞIM SORUNU ÇÖZÜLDÜ: Ola'nın eksik Fizik, Matematik ve Biyoloji paylaşımları veritabanına eklendi
 - [June 28, 2025] MOBİL CACHE TAMAMEN ÇÖZÜLDÜ: AI kart ve shared topics için timestamp'li güçlü cache yenileme sistemi eklendi
 - [June 28, 2025] CROSS-DEVICE SYNC FİX: Timestamp parameters ve no-cache headers ile mobil senkronizasyon sorunları giderildi

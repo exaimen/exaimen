@@ -54,6 +54,9 @@ export default function Explore() {
   const [hardCardsInSession, setHardCardsInSession] = useState<any[]>([]);
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   const [studyTopicName, setStudyTopicName] = useState("");
+  
+  // Pagination state for grid when it fills up
+  const [showAllPosts, setShowAllPosts] = useState(false);
 
   // Toggle topic expansion
   const toggleTopicExpansion = (topicId: number) => {
@@ -739,14 +742,34 @@ export default function Explore() {
     return duplicatedPosts;
   }, [combinedPosts]);
 
-  // Filter posts based on search
+  // Filter posts based on search - Enhanced search across all shared topics
   const filteredPosts = useMemo(() => {
-    if (!searchQuery) return regularPosts;
-    return regularPosts.filter(post => 
-      post.content?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      post.title?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [regularPosts, searchQuery]);
+    let postsToShow;
+    
+    if (searchQuery) {
+      // Search in all shared topics when searching
+      const searchTerm = searchQuery.toLowerCase();
+      postsToShow = sharedTopicPosts.filter(post => 
+        post.content?.toLowerCase().includes(searchTerm) ||
+        post.title?.toLowerCase().includes(searchTerm) ||
+        (post as any).topicName?.toLowerCase().includes(searchTerm) ||
+        (post as any).user?.username?.toLowerCase().includes(searchTerm) ||
+        (post as any).user?.displayName?.toLowerCase().includes(searchTerm)
+      );
+      console.log(`🔍 ARAMA SONUCU: "${searchQuery}" için ${postsToShow.length} sonuç bulundu`);
+    } else {
+      // Normal mode: use shared topics directly (not regularPosts with duplication)
+      postsToShow = sharedTopicPosts;
+    }
+    
+    // Grid pagination: Show first 16 posts or all if showAllPosts is true
+    const maxGridPosts = 16;
+    if (!showAllPosts && postsToShow.length > maxGridPosts) {
+      return postsToShow.slice(0, maxGridPosts);
+    }
+    
+    return postsToShow;
+  }, [sharedTopicPosts, searchQuery, showAllPosts]);
 
   // Manual carousel navigation
   const goToSlide = (index: number) => {
@@ -1270,7 +1293,22 @@ export default function Explore() {
             )}
           </div>
         ) : (
-          renderFeed()
+          <>
+            {renderFeed()}
+            
+            {/* Show More Button when grid is full and there are more posts */}
+            {!searchQuery && !showAllPosts && sharedTopicPosts.length > 16 && (
+              <div className="text-center mt-8">
+                <Button
+                  onClick={() => setShowAllPosts(true)}
+                  variant="outline"
+                  className="w-48 h-12 border-purple-300 text-purple-600 hover:bg-purple-50 hover:border-purple-400"
+                >
+                  Daha Fazla Göster ({sharedTopicPosts.length - 16} konu daha)
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
 
