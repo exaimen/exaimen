@@ -45,12 +45,17 @@ export function ProtectedRoute({
     );
   }
 
-  // Kullanıcı oturum açmamış mı kontrolü
+  // Kullanıcı oturum açmamış mı kontrolü - localStorage varsa bypass et
   if (!isAuthenticated && !hasLocalStorageUser) {
     // ACİL YÖNLENDİRME KULLAN - window.location.replace
     console.log("Protected Route: Kullanıcı giriş yapmamış, ACİL YÖNLENDİRME: /auth");
     window.location.replace("/auth");
     return null;
+  }
+  
+  // LocalStorage varsa authentication bypass - geçici test için
+  if (hasLocalStorageUser) {
+    console.log("Protected Route: LocalStorage kullanıcısı tespit edildi, erişim izni veriliyor");
   }
   
   // Kullanıcı doğrulama sayfasında mı kontrol et
