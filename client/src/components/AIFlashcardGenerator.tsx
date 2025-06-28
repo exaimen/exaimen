@@ -71,49 +71,22 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
   
   const generateFlashcardsMutation = useMutation({
     mutationFn: async () => {
-      console.log("AI kart oluşturma - currentUser:", currentUser);
-      console.log("AI kart oluşturma - topicId:", topicId);
-      console.log("AI kart oluşturma - content length:", content.trim().length);
+      console.log("AI kart oluşturma başlatıldı");
+      console.log("currentUser:", currentUser);
+      console.log("topicId:", topicId);
+      console.log("content length:", content.trim().length);
       
-      if (!currentUser) {
-        console.error("currentUser null:", currentUser);
-        // localStorage'dan direct user bilgisi almayı dene
-        try {
-          const localUserData = localStorage.getItem('exaimen_user');
-          if (localUserData) {
-            const localUser = JSON.parse(localUserData);
-            console.log("localStorage'dan kullanıcı bulundu:", localUser);
-            if (localUser.id) {
-              console.log("localStorage user ID kullanılıyor:", localUser.id);
-              // Geçici olarak localStorage'daki user'ı kullan
-              const tempUser = localUser;
-              
-              // AI endpoint'e istek gönder
-              return apiRequest("POST", "/api/flashcards/generate", {
-                content: content.trim(),
-                count: parseInt(cardCount),
-                topicId: parseInt(topicId),
-                userId: tempUser.id
-              });
-            }
-          }
-        } catch (error) {
-          console.error("localStorage'dan user alma hatası:", error);
-        }
-        throw new Error("Giriş yapmalısınız veya sayfa yeniden yüklenmelidir");
-      }
-      if (!topicId) {
-        console.error("topicId boş:", topicId);
-        throw new Error("Lütfen bir konu seçin");
-      }
+      // Form validasyonları
       if (!content.trim()) {
-        console.error("content boş");
         throw new Error("İçerik alanı boş olamaz");
       }
       
-      // İçerik çok kısa ise hata göster
       if (content.trim().length < 50) {
         throw new Error("İçerik en az 50 karakter olmalıdır");
+      }
+      
+      if (!topicId) {
+        throw new Error("Lütfen bir konu seçin");
       }
       
       const count = parseInt(cardCount);
@@ -121,12 +94,44 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
         throw new Error("Lütfen 1-20 arası geçerli bir kart sayısı girin");
       }
       
+      // User ID'sini belirle - önce currentUser, yoksa localStorage
+      let userId;
+      if (currentUser?.id) {
+        userId = currentUser.id;
+        console.log("currentUser.id kullanılıyor:", userId);
+      } else {
+        // localStorage'dan user ID al
+        try {
+          const localUserData = localStorage.getItem('exaimen_user');
+          if (localUserData) {
+            const localUser = JSON.parse(localUserData);
+            if (localUser.id) {
+              userId = localUser.id;
+              console.log("localStorage user ID kullanılıyor:", userId);
+            }
+          }
+        } catch (error) {
+          console.error("localStorage okuma hatası:", error);
+        }
+        
+        if (!userId) {
+          throw new Error("Kullanıcı girişi yapılmamış. Lütfen giriş yapın.");
+        }
+      }
+      
+      console.log("API'ye gönderilecek veriler:", {
+        content: content.trim().substring(0, 50) + "...",
+        count,
+        topicId: parseInt(topicId),
+        userId
+      });
+      
       // AI endpoint'e istek gönder
       return apiRequest("POST", "/api/flashcards/generate", {
         content: content.trim(),
         count: count,
         topicId: parseInt(topicId),
-        userId: currentUser.id
+        userId: userId
       });
     },
     onSuccess: (response) => {
@@ -243,14 +248,14 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
                   </DialogClose>
                   <Button 
                     type="submit" 
-                    disabled={generateFlashcardsMutation.isPending || !content.trim() || !topicId || !currentUser}
+                    disabled={generateFlashcardsMutation.isPending || !content.trim() || !topicId}
                   >
                     {generateFlashcardsMutation.isPending ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         İşleniyor...
                       </>
-                    ) : !currentUser ? "Kullanıcı yükleniyor..." : "Kartları Oluştur"}
+                    ) : "Kartları Oluştur"}
                   </Button>
                 </div>
               </DialogFooter>
