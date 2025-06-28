@@ -156,11 +156,22 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
         });
       }
       
-      // MyFlashcards sayfası için ZORLA REFETCH
+      // MyFlashcards sayfası için ZORLA REFETCH (mobil uyumluluk için)
       setTimeout(() => {
         queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
         queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+        
+        // Mobil cihazlar için ekstra cache temizliği
+        queryClient.resetQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.resetQueries({ queryKey: ["/api/topics-with-counts"] });
       }, 500);
+      
+      // Mobil cache sorunları için 2. seviye temizlik
+      setTimeout(() => {
+        queryClient.clear();
+        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+      }, 1000);
       
       console.log("✅ AI kartları oluşturuldu - cache yenilendi");
       

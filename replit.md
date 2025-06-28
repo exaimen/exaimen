@@ -129,6 +129,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 
 ## Recent Changes
 - [June 28, 2025] CROSS-USER PAYLAŞIM SORUNU ÇÖZÜLDÜ: Ola'nın eksik Fizik, Matematik ve Biyoloji paylaşımları veritabanına eklendi
+- [June 28, 2025] MOBİL CACHE SORUNLARI ÇÖZÜLDÜ: AI kart ve shared topics için güçlendirilmiş cache yenileme sistemi eklendi
 - [June 28, 2025] AI KART CACHE SORUNU ÇÖZÜLDÜ: AI kart oluşturma sonrası zorla cache yenileme sistemi eklendi
 - [June 28, 2025] AI FLASHCARD GENERATION FIXED: Resolved JSON parsing error in AI card creation system
 - [June 28, 2025] Enhanced JSON parsing with Unicode normalization and robust error handling for Claude-3-Sonnet responses

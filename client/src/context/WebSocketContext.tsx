@@ -115,10 +115,18 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Bulk flashcards created (AI kartları)
         console.log('🤖 AI kartları oluşturuldu, cache yenileniyor...');
         
-        // Tüm flashcard cache'lerini yenile
+        // Tüm flashcard cache'lerini yenile (mobil uyumluluk için güçlendirildi)
         queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        
+        // Mobil cache sorunları için zorla yenileme
+        setTimeout(() => {
+          queryClient.resetQueries({ queryKey: ['/api/flashcards'] });
+          queryClient.resetQueries({ queryKey: ['/api/topics-with-counts'] });
+          queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
+          queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+        }, 300);
         
         // Konu sayısını güncellemek için event gönder
         const event = new CustomEvent('flashcardsCreated', {
@@ -132,10 +140,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       } else if (message.type === 'shared_topic_created') {
         console.log('🔥 YENİ KONU PAYLAŞIMI OLUŞTURULDU!', message.payload);
         
-        // Anında cache invalidate et
+        // Anında cache invalidate et (mobil uyumluluk için güçlendirildi)
         queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
+        
+        // Mobil cache sorunları için ekstra temizlik
+        queryClient.resetQueries({ queryKey: ['/api/shared-topics'] });
+        queryClient.resetQueries({ queryKey: ['/api/posts'] });
         
         // Güçlü refetch - 3 kez deneme sistemi + anında UI güncelleme
         const forceRefetch = async () => {
