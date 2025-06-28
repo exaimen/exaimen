@@ -150,17 +150,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.resetQueries({ queryKey: ['/api/shared-topics'] });
         queryClient.resetQueries({ queryKey: ['/api/posts'] });
         
-        // Shared topics için özel broadcast event
+        // Desktop seviyesi shared topics cache düzeltmesi
         setTimeout(() => {
-          queryClient.clear(); // Tüm cache'i temizle (mobil sorunları için)
+          // Desktop'ta çalışan sistem: direkt invalidate + refetch
+          queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+          queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
           queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
           queryClient.refetchQueries({ queryKey: ['/api/posts'] });
-          
-          const event = new CustomEvent('forceSharedTopicsRefresh', {
-            detail: { timestamp: new Date().toISOString() }
-          });
-          window.dispatchEvent(event);
-        }, 500);
+        }, 0); // Desktop gibi anında
         
         // Güçlü refetch - 3 kez deneme sistemi + anında UI güncelleme
         const forceRefetch = async () => {
