@@ -233,12 +233,20 @@ export default function Explore() {
     queryKey: ["/api/posts"],
   });
 
-  // Get all shared topics to integrate into feed - show shadow content  
-  const { data: sharedTopics = [] } = useQuery({
+  // Get all shared topics to integrate into feed - GÜÇLÜ SENKRONİZASYON
+  const { data: sharedTopics = [], refetch: refetchSharedTopics } = useQuery({
     queryKey: ['/api/shared-topics'],
     queryFn: async () => {
-      const response = await fetch('/api/shared-topics');
+      console.log('🔍 SHARED TOPICS FETCH - Tüm kullanıcılardan paylaşımlar getiriliyor');
+      const response = await fetch('/api/shared-topics', {
+        cache: 'no-cache',
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
       const topics = await response.json();
+      console.log('📋 SHARED TOPICS FETCH SONUCU:', topics.length, 'paylaşım bulundu');
       
       // Get user's like/save status for each topic
       if (currentUser?.id) {
@@ -258,6 +266,10 @@ export default function Explore() {
       
       return topics.map((topic: any) => ({ ...topic, userLiked: false, userSaved: false }));
     },
+    staleTime: 0, // Her zaman fresh data iste
+    gcTime: 0, // Cache'i hemen temizle (React Query v5)
+    refetchOnWindowFocus: true, // Pencere focus olduğunda yenile
+    refetchInterval: 30000, // 30 saniyede bir otomatik yenile
   });
 
   // Get user's topics for sharing (hierarchical structure)

@@ -137,14 +137,31 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
         
-        // Güçlü refetch - 3 kez deneme sistemi
+        // Güçlü refetch - 3 kez deneme sistemi + anında UI güncelleme
         const forceRefetch = async () => {
+          // Anında bir kez invalidate et
+          queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+          
           for (let i = 0; i < 3; i++) {
             console.log(`🔄 SHARED TOPICS FORCE REFETCH - Deneme ${i + 1}/3`);
-            await queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
-            await queryClient.refetchQueries({ queryKey: ['/api/posts'] });
-            await new Promise(resolve => setTimeout(resolve, 200));
+            await queryClient.refetchQueries({ 
+              queryKey: ['/api/shared-topics'],
+              exact: true,
+              type: 'active'
+            });
+            await queryClient.refetchQueries({ 
+              queryKey: ['/api/posts'],
+              exact: true,
+              type: 'active'
+            });
+            await new Promise(resolve => setTimeout(resolve, 300));
           }
+          
+          // Global shared topic event gönder
+          const event = new CustomEvent('sharedTopicUpdated', { 
+            detail: { action: 'created', payload: message.payload } 
+          });
+          window.dispatchEvent(event);
         };
         forceRefetch();
       } else if (message.type === 'shared_topic_deleted') {
