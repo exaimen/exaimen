@@ -120,12 +120,18 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         
-        // Mobil cache sorunları için zorla yenileme
+        // Mobil cache sorunları için zorla yenileme (AI kartlar için)
         setTimeout(() => {
           queryClient.resetQueries({ queryKey: ['/api/flashcards'] });
           queryClient.resetQueries({ queryKey: ['/api/topics-with-counts'] });
           queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
           queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+          
+          // Özel broadcast event gönder
+          const event = new CustomEvent('forceAICardRefresh', {
+            detail: { isFinalSync: message.isFinalSync, timestamp: new Date().toISOString() }
+          });
+          window.dispatchEvent(event);
         }, 300);
         
         // Konu sayısını güncellemek için event gönder
@@ -145,9 +151,21 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
         
-        // Mobil cache sorunları için ekstra temizlik
+        // Mobil cache sorunları için ekstra temizlik (shared topics)
         queryClient.resetQueries({ queryKey: ['/api/shared-topics'] });
         queryClient.resetQueries({ queryKey: ['/api/posts'] });
+        
+        // Shared topics için özel broadcast event
+        setTimeout(() => {
+          queryClient.clear(); // Tüm cache'i temizle (mobil sorunları için)
+          queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
+          queryClient.refetchQueries({ queryKey: ['/api/posts'] });
+          
+          const event = new CustomEvent('forceSharedTopicsRefresh', {
+            detail: { timestamp: new Date().toISOString() }
+          });
+          window.dispatchEvent(event);
+        }, 500);
         
         // Güçlü refetch - 3 kez deneme sistemi + anında UI güncelleme
         const forceRefetch = async () => {
