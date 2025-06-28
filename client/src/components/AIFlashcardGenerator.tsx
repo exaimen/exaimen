@@ -141,8 +141,23 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
         description: "Yapay zeka ile kartlar başarıyla oluşturuldu!",
       });
       
-      // Tüm flashcard verilerini yenile
+      // Tüm ilgili cache'leri yenile
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+      
+      // Spesifik topic için flashcard'ları da yenile
+      if (topicId) {
+        const targetUserId = userId || currentUser?.id;
+        queryClient.invalidateQueries({ 
+          queryKey: ["/api/flashcards", { 
+            userId: targetUserId, 
+            topicId: parseInt(topicId), 
+            includeChildTopics: true 
+          }] 
+        });
+      }
+      
+      console.log("✅ AI kartları oluşturuldu - cache yenilendi");
       
       // Formu kapat ve temizle
       resetForm();

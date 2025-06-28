@@ -1258,7 +1258,7 @@ export default function Explore() {
               <>
                 {/* Topic Selection */}
             <div>
-              <Label htmlFor="topic">Paylaşılacak Konu (En az 10 kartlı konular)</Label>
+              <Label htmlFor="topic">Paylaşılacak Konu (En az 5 kartlı konular)</Label>
               <div className="flex items-center gap-2 mt-1">
                 <Select 
                   value={selectedTopicId?.toString() || ""}
