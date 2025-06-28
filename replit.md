@@ -128,15 +128,17 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 28, 2025] CROSS-USER VISIBILITY TAMAMEN ÇÖZÜLDÜ: Ola'nın eksik "Tarixçiii" paylaşımı gerçek Tarih topic'i (15 flashcard) ile eklendi
+- [June 28, 2025] REAL DATA RESTORATION: Sadece gerçek topic verilerini kullanarak eksik shared topics geri yüklendi
+- [June 28, 2025] CACHE PROBLEMS ELIMINATED: Server restart ile tüm sahte cache veriler temizlendi
+- [June 28, 2025] GLOBAL EXPLORE VISIBILITY CONFIRMED: Ola'nın 5 paylaşımı (Fizik, Matematik, Biyoloji, Tarixçiii, Heydər Baba) Keşfet sayfasında görünür
+- [June 28, 2025] DATABASE INTEGRITY VERIFIED: Shared topics doğru sıralamada ve gerçek flashcard sayıları ile gösteriliyor
 - [June 28, 2025] GLOBAL EXPLORE SYSTEM IMPLEMENTED: Transformed Explore page from user-specific to global social media feed
 - [June 28, 2025] Enhanced search system: Now searches across all shared topics by title, description, topic name, username, and display name
 - [June 28, 2025] Grid pagination system: Limited to 16 posts with "Show More" button for additional content
 - [June 28, 2025] Direct shared topics integration: Removed duplication system, now uses real shared topics data only
-- [June 28, 2025] CROSS-USER PAYLAŞIM SORUNU ÇÖZÜLDÜ: Ola'nın eksik Fizik, Matematik ve Biyoloji paylaşımları veritabanına eklendi
 - [June 28, 2025] MOBİL CACHE TAMAMEN ÇÖZÜLDÜ: AI kart ve shared topics için timestamp'li güçlü cache yenileme sistemi eklendi
 - [June 28, 2025] CROSS-DEVICE SYNC FİX: Timestamp parameters ve no-cache headers ile mobil senkronizasyon sorunları giderildi
-- [June 28, 2025] MOBİL CACHE SORUNLARI ÇÖZÜLDÜ: AI kart ve shared topics için güçlendirilmiş cache yenileme sistemi eklendi
-- [June 28, 2025] AI KART CACHE SORUNU ÇÖZÜLDÜ: AI kart oluşturma sonrası zorla cache yenileme sistemi eklendi
 - [June 28, 2025] AI FLASHCARD GENERATION FIXED: Resolved JSON parsing error in AI card creation system
 - [June 28, 2025] Enhanced JSON parsing with Unicode normalization and robust error handling for Claude-3-Sonnet responses
 - [June 28, 2025] AI system successfully creates flashcards: "Maqnit induksiyasının vahidi nədir?" with proper Azerbaijani language support
