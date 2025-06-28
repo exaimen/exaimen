@@ -251,6 +251,7 @@ export default function Explore() {
       });
       const topics = await response.json();
       console.log('📋 SHARED TOPICS FETCH SONUCU:', topics.length, 'paylaşım bulundu');
+      console.log('🔍 FRONTEND SHARED TOPICS DATA:', topics);
       
       // Get user's like/save status for each topic
       if (currentUser?.id) {
@@ -683,6 +684,8 @@ export default function Explore() {
 
   // Featured posts for carousel (first 10 from shared topics only)
   const featuredPosts = useMemo(() => {
+    console.log('🎠 CAROUSEL FEATURED POSTS - sharedTopicPosts:', sharedTopicPosts.length, 'adet');
+    console.log('🎠 CAROUSEL FEATURED POSTS - İlk 10 post:', sharedTopicPosts.slice(0, 10));
     return sharedTopicPosts.slice(0, 10).map(post => ({
       ...post,
       featured: true
