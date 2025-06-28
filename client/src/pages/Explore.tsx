@@ -274,14 +274,14 @@ export default function Explore() {
       
       return mainTopics.map((mainTopic: any) => ({
         ...mainTopic,
-        canShare: mainTopic.totalCardCount >= 10,
+        canShare: mainTopic.totalCardCount >= 5,
         level: 0,
         isMainTopic: true,
         subtopics: subTopics
           .filter((sub: any) => sub.parentId === mainTopic.id)
           .map((subTopic: any) => ({
             ...subTopic,
-            canShare: subTopic.totalCardCount >= 10,
+            canShare: subTopic.totalCardCount >= 5,
             level: 1,
             isMainTopic: false
           }))
@@ -1293,7 +1293,7 @@ export default function Explore() {
                   <SelectContent>
                     {shareableTopics.length === 0 ? (
                       <SelectItem value="none" disabled>
-                        Paylaşılabilir konu bulunamadı (en az 10 kart gerekli)
+                        Paylaşılabilir konu bulunamadı (en az 5 kart gerekli)
                       </SelectItem>
                     ) : (
                       shareableTopics.map((mainTopic: any) => [
@@ -1310,7 +1310,6 @@ export default function Explore() {
                               />
                               <span className={`font-medium flex-1 ${mainTopic.canShare ? "" : "text-gray-400"}`}>
                                 {mainTopic.name} ({mainTopic.totalCardCount} kart)
-                                {!mainTopic.canShare && " - Az kart"}
                               </span>
                             </div>
                           </SelectItem>
@@ -1354,7 +1353,6 @@ export default function Explore() {
                               />
                               <span className={`text-sm ${subTopic.canShare ? "" : "text-gray-400"}`}>
                                 {subTopic.name} ({subTopic.totalCardCount} kart)
-                                {!subTopic.canShare && " - Az kart"}
                               </span>
                             </div>
                           </SelectItem>
