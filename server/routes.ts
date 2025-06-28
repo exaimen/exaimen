@@ -1135,11 +1135,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         savedFlashcards.push(savedCard);
       }
       
-      // WebSocket ile değişiklik bildirimi gönder
+      // WebSocket ile değişiklik bildirimi gönder (mobil uyumluluk için güçlendirildi)
       (wss as any).broadcast({ 
         type: 'flashcards',
         action: 'create',
-        data: savedFlashcards.map(card => ({ id: card.id }))
+        data: savedFlashcards.map(card => ({ id: card.id })),
+        topicId: parseInt(topicId),
+        userId: parseInt(userId),
+        isFinalSync: true,
+        timestamp: new Date().toISOString()
       });
       
       res.status(201).json(savedFlashcards);

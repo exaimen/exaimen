@@ -238,11 +238,15 @@ export default function Explore() {
     queryKey: ['/api/shared-topics'],
     queryFn: async () => {
       console.log('🔍 SHARED TOPICS FETCH - Tüm kullanıcılardan paylaşımlar getiriliyor');
-      const response = await fetch('/api/shared-topics', {
+      
+      // Mobil cache sorunları için timestamp ekle
+      const timestamp = Date.now();
+      const response = await fetch(`/api/shared-topics?_t=${timestamp}`, {
         cache: 'no-cache',
         headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache'
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
         }
       });
       const topics = await response.json();
@@ -253,7 +257,13 @@ export default function Explore() {
         const topicsWithStatus = await Promise.all(
           topics.map(async (topic: any) => {
             try {
-              const statusResponse = await fetch(`/api/shared-topics/${topic.id}/status/${currentUser.id}`);
+              const statusResponse = await fetch(`/api/shared-topics/${topic.id}/status/${currentUser.id}?_t=${timestamp}`, {
+                cache: 'no-cache',
+                headers: {
+                  'Cache-Control': 'no-cache, no-store, must-revalidate',
+                  'Pragma': 'no-cache'
+                }
+              });
               const status = await statusResponse.json();
               return { ...topic, userLiked: status.liked, userSaved: status.saved };
             } catch (error) {
