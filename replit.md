@@ -235,4 +235,4 @@ Privacy requirement: Each user must only see their own shared topics in their pr
 Layout preference: 2x2 grid system for both Explore and Profile sections
 Performance requirement: Instant response for like/save buttons - optimistic updates mandatory
 UI consistency: Red hearts for likes, white bookmarks for saves across all components
-Continuation note: User emphasized remembering everything for future sessions
+Session continuation: "ŞİMDİLİK HERŞEYİ HATIRLA! İNŞƏALLAH YARIN DEVAM EDERİZ OLUR MU?" - Remember everything for tomorrow's continuation
