@@ -1087,12 +1087,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { content, count, topicId, userId } = req.body;
       
+      console.log("AI flashcard generate isteği:", { content: content?.substring(0, 50), count, topicId, userId });
+      
       // Parametreleri kontrol et
       if (!content || typeof content !== 'string') {
         return res.status(400).json({ message: "Not içeriği gerekli ve metin olmalıdır" });
       }
       
+      if (!userId || isNaN(parseInt(userId))) {
+        console.error("Geçersiz userId:", userId);
+        return res.status(400).json({ message: "Geçerli bir kullanıcı ID'si gereklidir" });
+      }
+      
       if (!topicId || isNaN(parseInt(topicId))) {
+        console.error("Geçersiz topicId:", topicId);
         return res.status(400).json({ message: "Geçerli bir konu ID'si gereklidir" });
       }
       

@@ -71,9 +71,22 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
   
   const generateFlashcardsMutation = useMutation({
     mutationFn: async () => {
-      if (!currentUser) throw new Error("Giriş yapmalısınız");
-      if (!topicId) throw new Error("Lütfen bir konu seçin");
-      if (!content.trim()) throw new Error("İçerik alanı boş olamaz");
+      console.log("AI kart oluşturma - currentUser:", currentUser);
+      console.log("AI kart oluşturma - topicId:", topicId);
+      console.log("AI kart oluşturma - content length:", content.trim().length);
+      
+      if (!currentUser) {
+        console.error("currentUser null:", currentUser);
+        throw new Error("Giriş yapmalısınız");
+      }
+      if (!topicId) {
+        console.error("topicId boş:", topicId);
+        throw new Error("Lütfen bir konu seçin");
+      }
+      if (!content.trim()) {
+        console.error("content boş");
+        throw new Error("İçerik alanı boş olamaz");
+      }
       
       // İçerik çok kısa ise hata göster
       if (content.trim().length < 50) {
