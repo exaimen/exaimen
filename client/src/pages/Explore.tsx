@@ -724,12 +724,12 @@ export default function Explore() {
     }));
   }, [sharedTopicPosts]);
 
-  // Regular posts for grid (remaining posts + minimal duplication)
+  // Regular posts for grid (remaining posts + duplication to ensure enough posts)
   const regularPosts = useMemo(() => {
-    const originalPosts = combinedPosts.slice(3);
-    // Light duplication to create some scrollable content
+    const originalPosts = combinedPosts.slice(0); // Use all combined posts, not slice(3)
+    // Ensure minimum 20 posts for proper grid display
     const duplicatedPosts = [];
-    for (let i = 0; i < 2; i++) { // Reduced from 20 to 2
+    for (let i = 0; i < 5; i++) { // Increased from 2 to 5 for better grid coverage
       duplicatedPosts.push(...originalPosts.map(post => ({
         ...post,
         id: typeof post.id === 'string' ? `${post.id}-${i}` : post.id + (i * 1000), // Ensure unique IDs
