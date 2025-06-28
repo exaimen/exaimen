@@ -911,15 +911,8 @@ export default function Explore() {
     }
 
     // Shared topic - show real data
-    // Debug: Check username from console logs - we see "username":"Ola" in logs
-    const username = console.log('🔍 CHECKING USERNAME:', (post as any).user?.username) || (post as any).user?.username;
-    const isOlaPost = username === 'Ola';
-    console.log('🔍 IS OLA POST:', { username, isOlaPost });
-    
     return (
-      <div className={`bg-white rounded-lg border overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow ${
-        isOlaPost ? 'border-red-500 border-4 bg-red-50' : 'border-gray-200'
-      }`}>
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow">
         {/* Cover image with topic color background */}
         <div 
           className="h-24 relative flex items-center justify-center cursor-pointer"
