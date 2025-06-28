@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useWebSocket } from "@/context/WebSocketContext";
 
 // Featured Post Interface for Carousel
 interface FeaturedPost extends Post {
@@ -26,6 +27,7 @@ interface FeaturedPost extends Post {
 export default function Explore() {
   const { currentUser } = useAppContext();
   const [, navigate] = useLocation();
+  const webSocket = useWebSocket();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
   const [animationTrigger, setAnimationTrigger] = useState(0);
@@ -294,6 +296,21 @@ export default function Explore() {
       fetchSharedTopics();
     }
   }, [currentUser, fetchSharedTopics]);
+
+  // WebSocket listener for shared topic creation - Cross-user real-time updates
+  useEffect(() => {
+    const handleSharedTopicCreated = (data: any) => {
+      console.log('🔥 EXPLORE PAGE: Yeni shared topic oluşturuldu, direkt fetch ediliyor!', data);
+      // Direct fetch to bypass cache - cross-user visibility fix
+      fetchSharedTopics();
+    };
+
+    webSocket.addListener('shared_topic_created', handleSharedTopicCreated);
+
+    return () => {
+      webSocket.removeListener('shared_topic_created', handleSharedTopicCreated);
+    };
+  }, [webSocket, fetchSharedTopics]);
 
   // Get user's topics for sharing (hierarchical structure)
   const { data: shareableTopics = [] } = useQuery({
