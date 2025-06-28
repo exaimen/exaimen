@@ -911,7 +911,11 @@ export default function Explore() {
     }
 
     // Shared topic - show real data
-    const isOlaPost = (post as any).user?.username === 'Ola';
+    // Debug: Check username from console logs - we see "username":"Ola" in logs
+    const username = console.log('🔍 CHECKING USERNAME:', (post as any).user?.username) || (post as any).user?.username;
+    const isOlaPost = username === 'Ola';
+    console.log('🔍 IS OLA POST:', { username, isOlaPost });
+    
     return (
       <div className={`bg-white rounded-lg border overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow ${
         isOlaPost ? 'border-red-500 border-4 bg-red-50' : 'border-gray-200'
