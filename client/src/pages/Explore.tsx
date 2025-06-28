@@ -744,6 +744,10 @@ export default function Explore() {
 
   // Filter posts based on search - Enhanced search across all shared topics
   const filteredPosts = useMemo(() => {
+    console.log(`🎯 FILTERED POSTS DEBUG: sharedTopicPosts.length = ${sharedTopicPosts.length}`);
+    console.log(`🎯 FILTERED POSTS DEBUG: searchQuery = "${searchQuery}"`);
+    console.log(`🎯 FILTERED POSTS DEBUG: showAllPosts = ${showAllPosts}`);
+    
     let postsToShow;
     
     if (searchQuery) {
@@ -760,14 +764,17 @@ export default function Explore() {
     } else {
       // Normal mode: use shared topics directly (not regularPosts with duplication)
       postsToShow = sharedTopicPosts;
+      console.log(`🎯 NORMAL MODE: ${postsToShow.length} post gösterilecek`);
     }
     
     // Grid pagination: Show first 16 posts or all if showAllPosts is true
     const maxGridPosts = 16;
     if (!showAllPosts && postsToShow.length > maxGridPosts) {
+      console.log(`🎯 PAGINATION: ${postsToShow.length} posttan ilk ${maxGridPosts} gösterilecek`);
       return postsToShow.slice(0, maxGridPosts);
     }
     
+    console.log(`🎯 FINAL FILTERED POSTS: ${postsToShow.length} post döndürülüyor`);
     return postsToShow;
   }, [sharedTopicPosts, searchQuery, showAllPosts]);
 
