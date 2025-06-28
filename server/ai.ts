@@ -64,12 +64,13 @@ export async function generateFlashcardsFromContent(
             {
               "flashcards": [
                 {
-                  "question": "Soru 1",
-                  "answer": "Cevap 1"
-                },
-                ...
+                  "question": "Soru metni burada",
+                  "answer": "Cevap metni burada"
+                }
               ]
             }
+            
+            NOT: Kesinlikle geçerli JSON formatında yanıt ver, kod blokları veya ek açıklamalar ekleme.
             
             İşte metin:
             
@@ -105,16 +106,45 @@ export async function generateFlashcardsFromContent(
       
       if (choice.message && choice.message.content) {
         try {
+          console.log("AI ham yanıtı:", choice.message.content);
+          
+          let content = choice.message.content.trim();
+          
+          // Markdown kod blokları varsa temizle
+          if (content.startsWith('```')) {
+            content = content.replace(/```(?:json)?\s*/g, '').replace(/```\s*$/g, '');
+          }
+          
+          // Ekstra metin varsa JSON kısmını çıkar
+          const jsonMatch = content.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            content = jsonMatch[0];
+          }
+          
+          // Unicode karakterleri normalize et
+          content = content.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+          
+          console.log("Temizlenmiş JSON:", content);
+          console.log("JSON uzunluğu:", content.length);
+          console.log("Position 85 civarı:", content.substring(80, 90));
+          
           // Content'i JSON olarak ayrıştırmayı dene
-          const parsed = JSON.parse(choice.message.content);
+          const parsed = JSON.parse(content);
           if (parsed && parsed.flashcards && Array.isArray(parsed.flashcards)) {
             flashcardsData = parsed.flashcards;
           } else {
-            throw new Error("JSON yanıtında flashcards dizisi bulunamadı");
+            // Eğer flashcards property'si yoksa ama array ise direkt kullan
+            if (Array.isArray(parsed)) {
+              flashcardsData = parsed;
+            } else {
+              console.error("Beklenmeyen JSON yapısı:", parsed);
+              throw new Error("JSON yanıtında flashcards dizisi bulunamadı");
+            }
           }
         } catch (jsonError) {
           console.error("JSON ayrıştırma hatası:", jsonError);
-          throw new Error("AI yanıtı geçerli JSON formatında değil");
+          console.error("Ham içerik:", choice.message.content);
+          throw new Error(`AI yanıtı geçerli JSON formatında değil: ${(jsonError as Error).message}`);
         }
       } else {
         throw new Error("AI yanıtında message.content bulunamadı");
@@ -130,6 +160,22 @@ export async function generateFlashcardsFromContent(
     }));
   } catch (error: any) {
     console.error("AI kart üretimi hatası:", error);
+    
+    // API key eksik ise özel hata mesajı
+    if (!OPENROUTER_API_KEY) {
+      throw new Error("AI servisi yapılandırılmamış. Lütfen yöneticiye başvurun.");
+    }
+    
+    // Network hataları için
+    if (error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
+      throw new Error("AI servisine bağlanılamadı. İnternet bağlantınızı kontrol edin.");
+    }
+    
+    // JSON parsing hataları için özel mesaj
+    if (error.message.includes('JSON')) {
+      throw new Error("AI yanıtı işlenirken hata oluştu. Tekrar deneyiniz.");
+    }
+    
     const errorMessage = error.message || "Bilinmeyen hata";
     throw new Error(`Kartlar üretilirken bir hata oluştu: ${errorMessage}`);
   }

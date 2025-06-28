@@ -128,6 +128,11 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 28, 2025] AI FLASHCARD GENERATION FIXED: Resolved JSON parsing error in AI card creation system
+- [June 28, 2025] Enhanced JSON parsing with Unicode normalization and robust error handling for Claude-3-Sonnet responses
+- [June 28, 2025] AI system successfully creates flashcards: "Maqnit induksiyasının vahidi nədir?" with proper Azerbaijani language support
+- [June 28, 2025] Improved debugging with detailed logs showing raw AI responses and parse positions for troubleshooting
+- [June 28, 2025] WebSocket broadcasting confirmed working for AI-generated flashcard creation events
 - [June 27, 2025] NOTIFICATION SYSTEM FULLY OPERATIONAL: Fixed critical SQL parsing bug in backend notification creation
 - [June 27, 2025] Drizzle ORM row data extraction corrected: changed from array indexing to object property access (row.owner_id vs row[0])
 - [June 27, 2025] Real-time WebSocket notification broadcasting confirmed working with 1 connected client receiving messages instantly
