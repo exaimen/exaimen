@@ -878,6 +878,14 @@ export default function Explore() {
   const SimplePostCard = ({ post }: { post: Post }) => {
     const isSharedTopic = post.type === "topic_share" || post.id?.toString().startsWith('shared-');
     
+    console.log('🎪 SIMPLE POST CARD RENDER:', {
+      postId: post.id,
+      postType: post.type,
+      isSharedTopic,
+      username: (post as any).user?.username,
+      title: post.title
+    });
+    
     if (!isSharedTopic) {
       // Regular post - show as placeholder
       return (
