@@ -2346,12 +2346,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Shared Topics: Get all shared topics
   app.get("/api/shared-topics", async (req: Request, res: Response) => {
     try {
-      const userId = req.query.userId ? parseInt(req.query.userId as string) : null;
+      console.log('🔍 SHARED TOPICS API - Tüm kullanıcılardan paylaşımlar getiriliyor');
       
-      // Build the where condition based on whether userId is provided
-      const whereCondition = userId 
-        ? and(eq(sharedTopics.isActive, true), eq(sharedTopics.userId, userId))
-        : eq(sharedTopics.isActive, true);
+      // KEŞFET SAYFASI İÇİN: Her zaman TÜM kullanıcıların paylaşımlarını getir
+      // userId parametresi varsa bile yoksay, tüm paylaşımları döndür
+      const whereCondition = eq(sharedTopics.isActive, true);
 
       const sharedTopicsWithUsers = await db
         .select({
@@ -2377,6 +2376,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .innerJoin(users, eq(sharedTopics.userId, users.id))
         .where(whereCondition)
         .orderBy(desc(sharedTopics.createdAt));
+
+      console.log(`📊 SHARED TOPICS SONUÇ: ${sharedTopicsWithUsers.length} paylaşım bulundu`);
+      sharedTopicsWithUsers.forEach(topic => {
+        console.log(`   - ${topic.title} (${topic.user.username}) - ID: ${topic.id}`);
+      });
 
       res.json(sharedTopicsWithUsers);
     } catch (error) {
