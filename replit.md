@@ -128,6 +128,8 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [June 28, 2025] CROSS-USER PAYLAŞIM SORUNU ÇÖZÜLDÜ: Ola'nın eksik Matematik ve Biyoloji paylaşımları veritabanına eklendi
+- [June 28, 2025] AI KART CACHE SORUNU ÇÖZÜLDÜ: AI kart oluşturma sonrası zorla cache yenileme sistemi eklendi
 - [June 28, 2025] AI FLASHCARD GENERATION FIXED: Resolved JSON parsing error in AI card creation system
 - [June 28, 2025] Enhanced JSON parsing with Unicode normalization and robust error handling for Claude-3-Sonnet responses
 - [June 28, 2025] AI system successfully creates flashcards: "Maqnit induksiyasının vahidi nədir?" with proper Azerbaijani language support
