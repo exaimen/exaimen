@@ -141,7 +141,7 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
         description: "Yapay zeka ile kartlar başarıyla oluşturuldu!",
       });
       
-      // Tüm ilgili cache'leri yenile
+      // Tüm ilgili cache'leri ZORLA yenile
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
       queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
       
@@ -155,6 +155,12 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
           }] 
         });
       }
+      
+      // MyFlashcards sayfası için ZORLA REFETCH
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+      }, 500);
       
       console.log("✅ AI kartları oluşturuldu - cache yenilendi");
       
