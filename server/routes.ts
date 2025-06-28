@@ -28,13 +28,12 @@ import {
 import { z } from "zod";
 import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
-import { sql } from "drizzle-orm";
+import { sql, eq, desc, and } from "drizzle-orm";
 import { setupAuth } from "./auth";
 import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, initializeEmailService } from "./email";
 import { countryList } from "./countryData";
 import { generateFlashcardsFromContent } from "./ai";
 import { getCityData, updateCityData } from "./routes/city";
-import { eq, desc, and, sql } from "drizzle-orm";
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
@@ -2350,11 +2349,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Shared Topics: Get all shared topics
   app.get("/api/shared-topics", async (req: Request, res: Response) => {
     try {
-      console.log('🔍 SHARED TOPICS API - Tüm kullanıcılardan paylaşımlar getiriliyor');
+      const requestedUserId = req.query.userId ? parseInt(req.query.userId as string) : null;
       
-      // KEŞFET SAYFASI İÇİN: Her zaman TÜM kullanıcıların paylaşımlarını getir
-      // userId parametresi varsa bile yoksay, tüm paylaşımları döndür
-      const whereCondition = eq(sharedTopics.isActive, true);
+      let whereCondition;
+      if (requestedUserId) {
+        console.log(`🔍 SHARED TOPICS API - Sadece ${requestedUserId} kullanıcısının paylaşımları getiriliyor (Profile sayfası)`);
+        // PROFİL SAYFASI İÇİN: Sadece belirtilen kullanıcının paylaşımlarını getir
+        whereCondition = and(
+          eq(sharedTopics.isActive, true),
+          eq(sharedTopics.userId, requestedUserId)
+        );
+      } else {
+        console.log('🔍 SHARED TOPICS API - Tüm kullanıcılardan paylaşımlar getiriliyor (Keşfet sayfası)');
+        // KEŞFET SAYFASI İÇİN: Tüm kullanıcıların paylaşımlarını getir
+        whereCondition = eq(sharedTopics.isActive, true);
+      }
 
       const sharedTopicsWithUsers = await db
         .select({

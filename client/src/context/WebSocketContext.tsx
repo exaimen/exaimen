@@ -120,19 +120,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         
-        // Mobil cache sorunları için zorla yenileme (AI kartlar için)
+        // Desktop seviyesi mobil cache düzeltmesi
         setTimeout(() => {
-          queryClient.resetQueries({ queryKey: ['/api/flashcards'] });
-          queryClient.resetQueries({ queryKey: ['/api/topics-with-counts'] });
+          // Desktop'ta çalışan sistem: direkt invalidate + refetch
+          queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
           queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
           queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
-          
-          // Özel broadcast event gönder
-          const event = new CustomEvent('forceAICardRefresh', {
-            detail: { isFinalSync: message.isFinalSync, timestamp: new Date().toISOString() }
-          });
-          window.dispatchEvent(event);
-        }, 300);
+        }, 0); // Desktop gibi anında
         
         // Konu sayısını güncellemek için event gönder
         const event = new CustomEvent('flashcardsCreated', {
