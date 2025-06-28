@@ -801,11 +801,11 @@ export default function Explore() {
         </div>
       );
       
-      for (let i = 0; i < 8 && i < totalPosts; i += 2) {
-        const rowPosts = filteredPosts.slice(i, i + 2);
+      for (let i = 0; i < 8 && i < totalPosts; i += 4) {
+        const rowPosts = filteredPosts.slice(i, i + 4);
         if (rowPosts.length > 0) {
           feed.push(
-            <div key={`grid-row-1-${i}`} className="grid grid-cols-2 gap-4 mb-6">
+            <div key={`grid-row-1-${i}`} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
               {rowPosts.map((post, index) => (
                 <div key={`post-1-${i + index}`} className="w-full">
                   <SimplePostCard post={post} />
@@ -825,11 +825,11 @@ export default function Explore() {
         </div>
       );
       
-      for (let i = 8; i < 16 && i < totalPosts; i += 2) {
-        const rowPosts = filteredPosts.slice(i, i + 2);
+      for (let i = 8; i < 16 && i < totalPosts; i += 4) {
+        const rowPosts = filteredPosts.slice(i, i + 4);
         if (rowPosts.length > 0) {
           feed.push(
-            <div key={`grid-row-2-${i}`} className="grid grid-cols-2 gap-4 mb-6">
+            <div key={`grid-row-2-${i}`} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
               {rowPosts.map((post, index) => (
                 <div key={`post-2-${i + index}`} className="w-full">
                   <SimplePostCard post={post} />
