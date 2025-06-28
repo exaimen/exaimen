@@ -1166,7 +1166,7 @@ export default function Explore() {
                     {post.id && !post.id.toString().startsWith('shadow') ? (
                       <>
                         <h3 className="text-sm font-semibold text-gray-900 mb-1 line-clamp-1">
-                          {(post as any).topicName || post.title}
+                          {post.title}
                         </h3>
                         <p className="text-xs text-gray-600 line-clamp-2">
                           {post.content || (post as any).description}
