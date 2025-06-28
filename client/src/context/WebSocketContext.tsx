@@ -112,30 +112,20 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
       } else if (message.type === 'flashcards' && message.action === 'create') {
-        // Bulk flashcards created (AI generated cards)
-        console.log('🤖 AI KARTLARI OLUŞTURULDU - CACHE YENİLENİYOR', message.data);
-        
-        // Topic counts ve flashcard cache'ini kapsamlı yenile
+        // Bulk flashcards created
+        // Kart cache'ini yenile
         queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-        
-        // Force refetch ile garantili güncelleme
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
-          queryClient.refetchQueries({ queryKey: ['/api/flashcards'] });
-        }, 100);
       } else if (message.type === 'shared_topic_created') {
-        console.log('🆕 KONU PAYLAŞIMI OLUŞTURULDU - TÜM KULLANICILAR İÇİN CACHE YENİLENİYOR!', message.payload);
+        console.log('Yeni konu paylaşımı oluşturuldu!', message.payload);
         
         // Shared topics cache'ini anında güncelle
         queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
         
-        // Keşfet sayfasında anında görünmesi için force refresh - tüm kullanıcılar için
+        // Keşfet sayfasında anında görünmesi için force refresh
         setTimeout(() => {
-          console.log('🔄 SHARED TOPICS FORCE REFRESH BAŞLATILDI');
           queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
           queryClient.refetchQueries({ queryKey: ['/api/posts'] });
         }, 100);
