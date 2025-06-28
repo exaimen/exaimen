@@ -233,10 +233,14 @@ export default function Explore() {
     queryKey: ["/api/posts"],
   });
 
-  // Get all shared topics to integrate into feed - GÜÇLÜ SENKRONİZASYON
-  const { data: sharedTopics = [], refetch: refetchSharedTopics } = useQuery({
-    queryKey: ['/api/shared-topics'],
-    queryFn: async () => {
+  // STATE - Direct shared topics state (React Query problemi çözümü)
+  const [sharedTopics, setSharedTopics] = useState<any[]>([]);
+  const [isLoadingSharedTopics, setIsLoadingSharedTopics] = useState(false);
+
+  // DIRECT FETCH - Shared topics'i doğrudan fetch et (cache sorununu çözmek için)
+  const fetchSharedTopics = useCallback(async () => {
+    setIsLoadingSharedTopics(true);
+    try {
       console.log('🔍 SHARED TOPICS FETCH - Tüm kullanıcılardan paylaşımlar getiriliyor');
       
       // Mobil cache sorunları için timestamp ekle
@@ -272,16 +276,24 @@ export default function Explore() {
             }
           })
         );
-        return topicsWithStatus;
+        setSharedTopics(topicsWithStatus);
+      } else {
+        setSharedTopics(topics.map((topic: any) => ({ ...topic, userLiked: false, userSaved: false })));
       }
-      
-      return topics.map((topic: any) => ({ ...topic, userLiked: false, userSaved: false }));
-    },
-    staleTime: 0, // Her zaman fresh data iste
-    gcTime: 0, // Cache'i hemen temizle (React Query v5)
-    refetchOnWindowFocus: true, // Pencere focus olduğunda yenile
-    refetchInterval: 30000, // 30 saniyede bir otomatik yenile
-  });
+    } catch (error) {
+      console.error('Shared topics fetch error:', error);
+      setSharedTopics([]);
+    } finally {
+      setIsLoadingSharedTopics(false);
+    }
+  }, [currentUser?.id]);
+
+  // Effect - Sayfa yüklendiğinde ve kullanıcı değiştiğinde shared topics'i fetch et
+  useEffect(() => {
+    if (currentUser) {
+      fetchSharedTopics();
+    }
+  }, [currentUser, fetchSharedTopics]);
 
   // Get user's topics for sharing (hierarchical structure)
   const { data: shareableTopics = [] } = useQuery({
