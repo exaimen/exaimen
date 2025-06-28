@@ -985,7 +985,7 @@ export default function Explore() {
 
     return (
       <div 
-        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 opacity-60"
+        className="relative w-full h-80 flex items-center justify-center overflow-hidden carousel-3d-container px-0 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 md:opacity-100 opacity-90 md:border-t md:border-b md:border-gray-200"
         style={{ 
           perspective: '1200px',
           marginLeft: 'calc(-50vw + 50%)',
@@ -1068,13 +1068,13 @@ export default function Explore() {
                              ${normalizedPosition === 0 ? 'rotateY(0deg)' : normalizedPosition === 1 ? 'rotateY(-35deg)' : 'rotateY(35deg)'}
                              ${normalizedPosition === 0 ? 'rotateX(0deg)' : 'rotateX(5deg)'}`,
                   zIndex: normalizedPosition === 0 ? 30 : 10,
-                  filter: normalizedPosition === 0 ? 'brightness(1) blur(0px)' : 'brightness(0.8) blur(1px)',
+                  filter: normalizedPosition === 0 ? 'brightness(1.1) blur(0px)' : 'brightness(1.0) blur(0.5px)',
                   opacity: normalizedPosition === 0 ? 1 : 0.9,
                   transition: animationClass ? 'none' : 'transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.2s ease, filter 1.2s ease'
                 }}
               >
                 <div 
-                  className={`w-48 h-56 bg-white rounded-xl shadow-2xl overflow-hidden cursor-pointer ${normalizedPosition === 0 ? 'carousel-card-center' : ''}`}
+                  className={`w-48 h-56 bg-white rounded-xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.4)] overflow-hidden cursor-pointer ${normalizedPosition === 0 ? 'carousel-card-center shadow-[0_35px_60px_-12px_rgba(0,0,0,0.5)]' : ''}`}
                   onClick={() => {
                     if (post.id && !post.id.toString().startsWith('shadow')) {
                       setSelectedSharedTopic(post);
