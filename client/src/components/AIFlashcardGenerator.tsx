@@ -77,7 +77,30 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
       
       if (!currentUser) {
         console.error("currentUser null:", currentUser);
-        throw new Error("Giriş yapmalısınız");
+        // localStorage'dan direct user bilgisi almayı dene
+        try {
+          const localUserData = localStorage.getItem('exaimen_user');
+          if (localUserData) {
+            const localUser = JSON.parse(localUserData);
+            console.log("localStorage'dan kullanıcı bulundu:", localUser);
+            if (localUser.id) {
+              console.log("localStorage user ID kullanılıyor:", localUser.id);
+              // Geçici olarak localStorage'daki user'ı kullan
+              const tempUser = localUser;
+              
+              // AI endpoint'e istek gönder
+              return apiRequest("POST", "/api/flashcards/generate", {
+                content: content.trim(),
+                count: parseInt(cardCount),
+                topicId: parseInt(topicId),
+                userId: tempUser.id
+              });
+            }
+          }
+        } catch (error) {
+          console.error("localStorage'dan user alma hatası:", error);
+        }
+        throw new Error("Giriş yapmalısınız veya sayfa yeniden yüklenmelidir");
       }
       if (!topicId) {
         console.error("topicId boş:", topicId);
@@ -220,14 +243,14 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
                   </DialogClose>
                   <Button 
                     type="submit" 
-                    disabled={generateFlashcardsMutation.isPending || !content.trim() || !topicId}
+                    disabled={generateFlashcardsMutation.isPending || !content.trim() || !topicId || !currentUser}
                   >
                     {generateFlashcardsMutation.isPending ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         İşleniyor...
                       </>
-                    ) : "Kartları Oluştur"}
+                    ) : !currentUser ? "Kullanıcı yükleniyor..." : "Kartları Oluştur"}
                   </Button>
                 </div>
               </DialogFooter>

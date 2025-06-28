@@ -154,9 +154,8 @@ function AppProvider({ children }: { children: ReactNode }) {
     // Sunucudan en güncel kullanıcı verilerini al
     const fetchCurrentUser = async () => {
       try {
-        // localStorage'da kullanıcı yoksa kullanıcı ID'si 1'i kullan (Demo kullanıcı)
         // localStorage'da kullanıcı varsa o kullanıcının ID'sini kullan
-        const userId = localUser?.id || (localUser ? null : 1);
+        const userId = localUser?.id;
         
         if (!userId) {
           console.log("AppContext: Kullanıcı ID'si bulunamadı, istek gönderilmiyor");
