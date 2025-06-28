@@ -146,11 +146,10 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
       queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
       
       // Spesifik topic için flashcard'ları da yenile
-      if (topicId) {
-        const targetUserId = userId || currentUser?.id;
+      if (topicId && currentUser?.id) {
         queryClient.invalidateQueries({ 
           queryKey: ["/api/flashcards", { 
-            userId: targetUserId, 
+            userId: currentUser.id, 
             topicId: parseInt(topicId), 
             includeChildTopics: true 
           }] 

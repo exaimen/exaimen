@@ -112,23 +112,41 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
       } else if (message.type === 'flashcards' && message.action === 'create') {
-        // Bulk flashcards created
-        // Kart cache'ini yenile
-        queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
-      } else if (message.type === 'shared_topic_created') {
-        console.log('Yeni konu paylaşımı oluşturuldu!', message.payload);
+        // Bulk flashcards created (AI kartları)
+        console.log('🤖 AI kartları oluşturuldu, cache yenileniyor...');
         
-        // Shared topics cache'ini anında güncelle
+        // Tüm flashcard cache'lerini yenile
+        queryClient.invalidateQueries({ queryKey: ['/api/flashcards'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+        
+        // Konu sayısını güncellemek için event gönder
+        const event = new CustomEvent('flashcardsCreated', {
+          detail: { 
+            topicId: message.payload?.topicId,
+            count: message.payload?.count || 1,
+            isAIGenerated: true
+          }
+        });
+        window.dispatchEvent(event);
+      } else if (message.type === 'shared_topic_created') {
+        console.log('🔥 YENİ KONU PAYLAŞIMI OLUŞTURULDU!', message.payload);
+        
+        // Anında cache invalidate et
         queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
         queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
         queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
         
-        // Keşfet sayfasında anında görünmesi için force refresh
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
-          queryClient.refetchQueries({ queryKey: ['/api/posts'] });
-        }, 100);
+        // Güçlü refetch - 3 kez deneme sistemi
+        const forceRefetch = async () => {
+          for (let i = 0; i < 3; i++) {
+            console.log(`🔄 SHARED TOPICS FORCE REFETCH - Deneme ${i + 1}/3`);
+            await queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
+            await queryClient.refetchQueries({ queryKey: ['/api/posts'] });
+            await new Promise(resolve => setTimeout(resolve, 200));
+          }
+        };
+        forceRefetch();
       } else if (message.type === 'shared_topic_deleted') {
         console.log('Konu paylaşımı silindi!', message.payload);
         
