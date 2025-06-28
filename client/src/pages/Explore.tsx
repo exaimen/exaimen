@@ -654,7 +654,8 @@ export default function Explore() {
 
   // Convert shared topics to post format for display
   const sharedTopicPosts = useMemo(() => {
-    return sharedTopics.map((sharedTopic: any) => ({
+    console.log('🔄 SHARED TOPIC POSTS CONVERSION - Gelen sharedTopics:', sharedTopics.length, 'adet');
+    const convertedPosts = sharedTopics.map((sharedTopic: any) => ({
       id: `shared-${sharedTopic.id}`,
       userId: sharedTopic.user.id,
       type: "shared_topic",
@@ -674,6 +675,8 @@ export default function Explore() {
       topicColor: sharedTopic.topicColor,
       cardCount: sharedTopic.cardCount
     }));
+    console.log('🔄 CONVERTED POSTS - Ola paylaşımları:', convertedPosts.filter(p => p.user.username === 'Ola'));
+    return convertedPosts;
   }, [sharedTopics]);
 
   // Combine all posts (prioritize shared topics over duplicate posts)
