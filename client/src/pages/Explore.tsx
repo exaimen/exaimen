@@ -667,19 +667,9 @@ export default function Explore() {
     }));
   }, [sharedTopicPosts]);
 
-  // Regular posts for grid (remaining posts + minimal duplication)
+  // Regular posts for grid (no duplication for performance)
   const regularPosts = useMemo(() => {
-    const originalPosts = combinedPosts.slice(3);
-    // Light duplication to create some scrollable content
-    const duplicatedPosts = [];
-    for (let i = 0; i < 2; i++) { // Reduced from 20 to 2
-      duplicatedPosts.push(...originalPosts.map(post => ({
-        ...post,
-        id: typeof post.id === 'string' ? `${post.id}-${i}` : post.id + (i * 1000), // Ensure unique IDs
-        title: `${post.title}${i > 0 ? ` (${i + 1})` : ''}`
-      })));
-    }
-    return duplicatedPosts;
+    return combinedPosts.slice(0, 16); // Simple, no duplication, max 16 posts
   }, [combinedPosts]);
 
   // Filter posts based on search
