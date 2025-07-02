@@ -2330,13 +2330,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         contentReferenceType: "topic"
       });
 
-      // WebSocket broadcast for real-time updates
-      (wss as any).broadcast({ 
-        type: 'shared_topic_created', 
-        payload: { 
-          sharedTopic: sharedTopic[0],
-          forceRefresh: true 
-        } 
+      // WebSocket broadcast - sadece paylaşan kullanıcıya forceRefresh gönder
+      wss.clients.forEach((client: any) => {
+        if (client.readyState === WebSocket.OPEN) {
+          try {
+            client.send(JSON.stringify({
+              type: 'shared_topic_created',
+              payload: {
+                sharedTopic: sharedTopic[0],
+                forceRefresh: false,  // Diğer kullanıcılar için refresh yok
+                userId: sharedTopic[0].userId  // Kimin paylaştığını belirt
+              }
+            }));
+          } catch (error) {
+            console.error('WebSocket send error:', error);
+          }
+        }
       });
 
       res.json(sharedTopic[0]);
@@ -2426,7 +2435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
         .from(sharedTopics)
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
-        .where(eq(sharedTopics.userId, userId) && eq(sharedTopics.isActive, true))
+        .where(and(eq(sharedTopics.userId, userId), eq(sharedTopics.isActive, true)))
         .orderBy(desc(sharedTopics.createdAt));
 
       res.json(userSharedTopics);
@@ -2467,13 +2476,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .set({ isActive: false })
         .where(eq(sharedTopics.id, sharedTopicId));
 
-      // WebSocket broadcast for real-time updates
-      (wss as any).broadcast({ 
-        type: 'shared_topic_deleted', 
-        payload: { 
-          sharedTopicId,
-          forceRefresh: true 
-        } 
+      // WebSocket broadcast - sadece paylaşan kullanıcıya forceRefresh gönder
+      wss.clients.forEach((client: any) => {
+        if (client.readyState === WebSocket.OPEN) {
+          try {
+            client.send(JSON.stringify({
+              type: 'shared_topic_deleted',
+              payload: {
+                sharedTopicId,
+                forceRefresh: false,  // Diğer kullanıcılar için refresh yok
+                userId: userId  // Kimin sildiğini belirt
+              }
+            }));
+          } catch (error) {
+            console.error('WebSocket send error:', error);
+          }
+        }
       });
 
       res.json({ message: "Shared topic deleted successfully" });

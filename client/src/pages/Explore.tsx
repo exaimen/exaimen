@@ -303,9 +303,14 @@ export default function Explore() {
   // WebSocket listener for shared topic creation - Cross-user real-time updates
   useEffect(() => {
     const handleSharedTopicCreated = (data: any) => {
-      console.log('🔥 EXPLORE PAGE: Yeni shared topic oluşturuldu, direkt fetch ediliyor!', data);
-      // Direct fetch to bypass cache - cross-user visibility fix
-      fetchSharedTopics();
+      console.log('🔥 EXPLORE PAGE: Yeni shared topic oluşturuldu!', data);
+      // Sadece sessiz güncelleme - refresh yok
+      if (data.payload && !data.payload.forceRefresh) {
+        console.log('📋 Sessiz güncelleme: Yeni konu arka planda ekleniyor');
+        // Shared topics listesini sessizce güncelle
+        queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      }
     };
 
     webSocket.addListener('shared_topic_created', handleSharedTopicCreated);
