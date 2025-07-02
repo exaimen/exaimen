@@ -2426,7 +2426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
         .from(sharedTopics)
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
-        .where(eq(sharedTopics.userId, userId) && eq(sharedTopics.isActive, true))
+        .where(and(eq(sharedTopics.userId, userId), eq(sharedTopics.isActive, true)))
         .orderBy(desc(sharedTopics.createdAt));
 
       res.json(userSharedTopics);

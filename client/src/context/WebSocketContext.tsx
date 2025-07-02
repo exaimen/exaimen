@@ -141,51 +141,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       } else if (message.type === 'shared_topic_created') {
         console.log('🔥 YENİ KONU PAYLAŞIMI OLUŞTURULDU!', message.payload);
         
-        // Anında cache invalidate et (mobil uyumluluk için güçlendirildi)
-        queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/my-shared-topics'] });
+        // SADECE paylaşan kullanıcı için cache yenileme - diğer kullanıcılar için sadece event
+        // Global shared topic event gönder - TÜM kullanıcılar için
+        const event = new CustomEvent('sharedTopicUpdated', { 
+          detail: { action: 'created', payload: message.payload } 
+        });
+        window.dispatchEvent(event);
         
-        // Mobil cache sorunları için ekstra temizlik (shared topics)
-        queryClient.resetQueries({ queryKey: ['/api/shared-topics'] });
-        queryClient.resetQueries({ queryKey: ['/api/posts'] });
-        
-        // Desktop seviyesi shared topics cache düzeltmesi
-        setTimeout(() => {
-          // Desktop'ta çalışan sistem: direkt invalidate + refetch
-          queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
-          queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-          queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
-          queryClient.refetchQueries({ queryKey: ['/api/posts'] });
-        }, 0); // Desktop gibi anında
-        
-        // Güçlü refetch - 3 kez deneme sistemi + anında UI güncelleme
-        const forceRefetch = async () => {
-          // Anında bir kez invalidate et
-          queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
-          
-          for (let i = 0; i < 3; i++) {
-            console.log(`🔄 SHARED TOPICS FORCE REFETCH - Deneme ${i + 1}/3`);
-            await queryClient.refetchQueries({ 
-              queryKey: ['/api/shared-topics'],
-              exact: true,
-              type: 'active'
-            });
-            await queryClient.refetchQueries({ 
-              queryKey: ['/api/posts'],
-              exact: true,
-              type: 'active'
-            });
-            await new Promise(resolve => setTimeout(resolve, 300));
-          }
-          
-          // Global shared topic event gönder
-          const event = new CustomEvent('sharedTopicUpdated', { 
-            detail: { action: 'created', payload: message.payload } 
-          });
-          window.dispatchEvent(event);
-        };
-        forceRefetch();
+        // Bu mesajı sadece event olarak işle - cache yenileme yok
+        // Diğer kullanıcılar için loading spinner görünmez
       } else if (message.type === 'shared_topic_deleted') {
         console.log('Konu paylaşımı silindi!', message.payload);
         
