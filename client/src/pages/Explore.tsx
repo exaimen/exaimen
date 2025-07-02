@@ -303,14 +303,9 @@ export default function Explore() {
   // WebSocket listener for shared topic creation - Cross-user real-time updates
   useEffect(() => {
     const handleSharedTopicCreated = (data: any) => {
-      console.log('🔥 EXPLORE PAGE: Yeni shared topic oluşturuldu!', data);
-      // Sadece sessiz güncelleme - refresh yok
-      if (data.payload && !data.payload.forceRefresh) {
-        console.log('📋 Sessiz güncelleme: Yeni konu arka planda ekleniyor');
-        // Shared topics listesini sessizce güncelle
-        queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
-      }
+      console.log('🔥 EXPLORE PAGE: Yeni shared topic oluşturuldu, direkt fetch ediliyor!', data);
+      // Direct fetch to bypass cache - cross-user visibility fix
+      fetchSharedTopics();
     };
 
     webSocket.addListener('shared_topic_created', handleSharedTopicCreated);
@@ -323,7 +318,6 @@ export default function Explore() {
   // Get user's topics for sharing (hierarchical structure)
   const { data: shareableTopics = [] } = useQuery({
     queryKey: ['/api/topics-with-counts', currentUser?.id],
-    refetchInterval: 2000, // Her 2 saniyede bir güncelle - yeni konular için
     queryFn: async () => {
       if (!currentUser?.id) return [];
       const response = await fetch(`/api/topics-with-counts?userId=${currentUser.id}`);
@@ -956,8 +950,8 @@ export default function Explore() {
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                 (post as any).userLiked 
-                  ? 'bg-white/90 text-red-500 shadow-lg' 
-                  : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-red-500'
+                  ? 'bg-red-500/90 text-white shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-red-500/90 hover:text-white'
               }`}
               onClick={(e) => {
                 e.stopPropagation();
@@ -966,13 +960,13 @@ export default function Explore() {
                 handleLikeSharedTopic(topicId);
               }}
             >
-              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-red-500' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-current' : ''}`} />
             </button>
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                 (post as any).userSaved 
-                  ? 'bg-white/90 text-white shadow-lg' 
-                  : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-white'
+                  ? 'bg-white/90 text-gray-800 shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-gray-800'
               }`}
               onClick={(e) => {
                 e.stopPropagation();
@@ -981,7 +975,7 @@ export default function Explore() {
                 handleSaveSharedTopic(topicId);
               }}
             >
-              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-white' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-current' : ''}`} />
             </button>
           </div>
         </div>
@@ -1164,8 +1158,8 @@ export default function Explore() {
                               <button 
                                 className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                                   (post as any).userLiked 
-                                    ? 'bg-white/90 text-red-500 shadow-lg' 
-                                    : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-red-500'
+                                    ? 'bg-red-500/90 text-white shadow-lg' 
+                                    : 'bg-white/90 text-gray-700 hover:bg-red-500/90 hover:text-white'
                                 }`}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1174,13 +1168,13 @@ export default function Explore() {
                                   handleLikeSharedTopic(topicId);
                                 }}
                               >
-                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-red-500' : ''}`} />
+                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-current' : ''}`} />
                               </button>
                               <button 
                                 className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                                   (post as any).userSaved 
-                                    ? 'bg-white/90 text-white shadow-lg' 
-                                    : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-white'
+                                    ? 'bg-white/90 text-gray-800 shadow-lg' 
+                                    : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-gray-800'
                                 }`}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1189,7 +1183,7 @@ export default function Explore() {
                                   handleSaveSharedTopic(topicId);
                                 }}
                               >
-                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-white' : ''}`} />
+                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-current' : ''}`} />
                               </button>
                             </div>
                           </div>
@@ -1761,7 +1755,7 @@ export default function Explore() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'bg-white/20' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
@@ -1774,7 +1768,7 @@ export default function Explore() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'bg-white/20' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'bg-white/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);

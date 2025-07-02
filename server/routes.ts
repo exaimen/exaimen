@@ -2330,7 +2330,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         contentReferenceType: "topic"
       });
 
-      // WebSocket broadcast kaldırıldı - global refresh sorunu giderildi
+      // WebSocket broadcast for real-time updates
+      (wss as any).broadcast({ 
+        type: 'shared_topic_created', 
+        payload: { 
+          sharedTopic: sharedTopic[0],
+          forceRefresh: true 
+        } 
+      });
 
       res.json(sharedTopic[0]);
     } catch (error) {
@@ -2419,7 +2426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
         .from(sharedTopics)
         .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
-        .where(and(eq(sharedTopics.userId, userId), eq(sharedTopics.isActive, true)))
+        .where(eq(sharedTopics.userId, userId) && eq(sharedTopics.isActive, true))
         .orderBy(desc(sharedTopics.createdAt));
 
       res.json(userSharedTopics);
@@ -2460,7 +2467,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .set({ isActive: false })
         .where(eq(sharedTopics.id, sharedTopicId));
 
-      // WebSocket broadcast kaldırıldı - global refresh sorunu giderildi
+      // WebSocket broadcast for real-time updates
+      (wss as any).broadcast({ 
+        type: 'shared_topic_deleted', 
+        payload: { 
+          sharedTopicId,
+          forceRefresh: true 
+        } 
+      });
 
       res.json({ message: "Shared topic deleted successfully" });
     } catch (error) {
