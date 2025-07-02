@@ -2330,23 +2330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         contentReferenceType: "topic"
       });
 
-      // WebSocket broadcast - sadece paylaşan kullanıcıya forceRefresh gönder
-      wss.clients.forEach((client: any) => {
-        if (client.readyState === WebSocket.OPEN) {
-          try {
-            client.send(JSON.stringify({
-              type: 'shared_topic_created',
-              payload: {
-                sharedTopic: sharedTopic[0],
-                forceRefresh: false,  // Diğer kullanıcılar için refresh yok
-                userId: sharedTopic[0].userId  // Kimin paylaştığını belirt
-              }
-            }));
-          } catch (error) {
-            console.error('WebSocket send error:', error);
-          }
-        }
-      });
+      // WebSocket broadcast kaldırıldı - global refresh sorunu giderildi
 
       res.json(sharedTopic[0]);
     } catch (error) {
@@ -2476,23 +2460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .set({ isActive: false })
         .where(eq(sharedTopics.id, sharedTopicId));
 
-      // WebSocket broadcast - sadece paylaşan kullanıcıya forceRefresh gönder
-      wss.clients.forEach((client: any) => {
-        if (client.readyState === WebSocket.OPEN) {
-          try {
-            client.send(JSON.stringify({
-              type: 'shared_topic_deleted',
-              payload: {
-                sharedTopicId,
-                forceRefresh: false,  // Diğer kullanıcılar için refresh yok
-                userId: userId  // Kimin sildiğini belirt
-              }
-            }));
-          } catch (error) {
-            console.error('WebSocket send error:', error);
-          }
-        }
-      });
+      // WebSocket broadcast kaldırıldı - global refresh sorunu giderildi
 
       res.json({ message: "Shared topic deleted successfully" });
     } catch (error) {

@@ -323,6 +323,7 @@ export default function Explore() {
   // Get user's topics for sharing (hierarchical structure)
   const { data: shareableTopics = [] } = useQuery({
     queryKey: ['/api/topics-with-counts', currentUser?.id],
+    refetchInterval: 2000, // Her 2 saniyede bir güncelle - yeni konular için
     queryFn: async () => {
       if (!currentUser?.id) return [];
       const response = await fetch(`/api/topics-with-counts?userId=${currentUser.id}`);
