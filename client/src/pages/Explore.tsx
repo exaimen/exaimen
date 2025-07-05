@@ -57,6 +57,9 @@ export default function Explore() {
   
   // Pagination state for grid when it fills up
   const [showAllPosts, setShowAllPosts] = useState(false);
+  
+  // Optimistic updates for like/save actions
+  const [optimisticUpdates, setOptimisticUpdates] = useState<{[key: string]: {liked?: boolean, saved?: boolean, likeCount?: number}}>({});
 
   // Toggle topic expansion
   const toggleTopicExpansion = (topicId: number) => {
@@ -624,6 +627,21 @@ export default function Explore() {
       return;
     }
     
+    // Optimistic update - anında UI güncellemesi
+    const topicKey = `shared-${numericId}`;
+    const currentTopic = sharedTopics.find(t => t.id === numericId);
+    const currentLiked = optimisticUpdates[topicKey]?.liked ?? currentTopic?.userLiked ?? false;
+    const currentLikeCount = optimisticUpdates[topicKey]?.likeCount ?? currentTopic?.likeCount ?? 0;
+    
+    setOptimisticUpdates(prev => ({
+      ...prev,
+      [topicKey]: {
+        ...prev[topicKey],
+        liked: !currentLiked,
+        likeCount: currentLiked ? currentLikeCount - 1 : currentLikeCount + 1
+      }
+    }));
+    
     likeMutation.mutate(numericId);
   };
 
@@ -652,6 +670,19 @@ export default function Explore() {
       console.error('Invalid topic ID for save:', sharedTopicId);
       return;
     }
+    
+    // Optimistic update - anında UI güncellemesi
+    const topicKey = `shared-${numericId}`;
+    const currentTopic = sharedTopics.find(t => t.id === numericId);
+    const currentSaved = optimisticUpdates[topicKey]?.saved ?? currentTopic?.userSaved ?? false;
+    
+    setOptimisticUpdates(prev => ({
+      ...prev,
+      [topicKey]: {
+        ...prev[topicKey],
+        saved: !currentSaved
+      }
+    }));
     
     saveMutation.mutate(numericId);
   };
@@ -949,7 +980,7 @@ export default function Explore() {
           <div className="absolute top-2 right-2 flex space-x-1 z-10">
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                (post as any).userLiked 
+                (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).userLiked)
                   ? 'bg-red-500 text-white shadow-lg' 
                   : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
               }`}
@@ -960,12 +991,12 @@ export default function Explore() {
                 handleLikeSharedTopic(topicId);
               }}
             >
-              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).userLiked) ? 'fill-current text-white' : ''}`} />
             </button>
-            <span className="text-xs text-gray-600 font-medium">{(post as any).likeCount || 0}</span>
+
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                (post as any).userSaved 
+                (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).userSaved)
                   ? 'bg-gray-800 text-white shadow-lg' 
                   : 'bg-white/90 text-gray-700 hover:bg-gray-800 hover:text-white'
               }`}
@@ -976,7 +1007,7 @@ export default function Explore() {
                 handleSaveSharedTopic(topicId);
               }}
             >
-              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-white' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).userSaved) ? 'fill-current text-white' : ''}`} />
             </button>
           </div>
         </div>
@@ -994,7 +1025,7 @@ export default function Explore() {
               <div className="flex space-x-3">
                 <span className="flex items-center">
                   <Heart className="w-3 h-3 mr-1" />
-                  {(post as any).likes || 0}
+                  {(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likeCount || 0)}
                 </span>
                 <span className="flex items-center">
                   <Eye className="w-3 h-3 mr-1" />
@@ -1158,7 +1189,7 @@ export default function Explore() {
                             <div className="flex items-center space-x-1">
                               <button 
                                 className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                                  (post as any).userLiked 
+                                  (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).userLiked)
                                     ? 'bg-red-500 text-white shadow-lg' 
                                     : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
                                 }`}
@@ -1169,11 +1200,11 @@ export default function Explore() {
                                   handleLikeSharedTopic(topicId);
                                 }}
                               >
-                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : ''}`} />
+                                <Heart className={`w-3 h-3 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).userLiked) ? 'fill-current text-white' : ''}`} />
                               </button>
                               <button 
                                 className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                                  (post as any).userSaved 
+                                  (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).userSaved)
                                     ? 'bg-gray-800 text-white shadow-lg' 
                                     : 'bg-white/90 text-gray-700 hover:bg-gray-800 hover:text-white'
                                 }`}
@@ -1184,7 +1215,7 @@ export default function Explore() {
                                   handleSaveSharedTopic(topicId);
                                 }}
                               >
-                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-white' : ''}`} />
+                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).userSaved) ? 'fill-current text-white' : ''}`} />
                               </button>
                             </div>
                           </div>
