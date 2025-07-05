@@ -28,6 +28,7 @@ export default function Explore() {
   const { currentUser } = useAppContext();
   const [, navigate] = useLocation();
   const webSocket = useWebSocket();
+  const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(0);
   const [animationTrigger, setAnimationTrigger] = useState(0);
@@ -60,6 +61,36 @@ export default function Explore() {
   
   // Optimistic updates for like/save actions
   const [optimisticUpdates, setOptimisticUpdates] = useState<{[key: string]: {liked?: boolean, saved?: boolean, likeCount?: number}}>({});
+
+  // WebSocket listener for like/save real-time updates
+  useEffect(() => {
+    if (!webSocket?.addListener || !webSocket?.removeListener) return;
+
+    const handleLikeSaveUpdate = (data: any) => {
+      console.log('🔄 LIKE/SAVE REAL-TIME UPDATE:', data);
+      
+      // Invalidate shared topics to refetch like/save counts
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      
+      // Also invalidate status queries for immediate UI updates
+      if (data.payload?.topicId) {
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/shared-topics/${data.payload.topicId}/status`] 
+        });
+      }
+    };
+
+    console.log('🔧 Explore: Adding like/save WebSocket listeners');
+    webSocket.addListener('like_update', handleLikeSaveUpdate);
+    webSocket.addListener('save_update', handleLikeSaveUpdate);
+
+    return () => {
+      console.log('🔧 Explore: Removing like/save WebSocket listeners');
+      webSocket.removeListener('like_update', handleLikeSaveUpdate);
+      webSocket.removeListener('save_update', handleLikeSaveUpdate);
+    };
+  }, [webSocket, queryClient]);
 
   // Toggle topic expansion
   const toggleTopicExpansion = (topicId: number) => {
@@ -228,7 +259,6 @@ export default function Explore() {
     console.log('🔙 KEŞFET: Detay modalı açılıyor');
   };
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   const [previousCarouselIndex, setPreviousCarouselIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   const autoSlideInterval = useRef<NodeJS.Timeout | null>(null);

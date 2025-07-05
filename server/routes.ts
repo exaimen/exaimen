@@ -2662,6 +2662,19 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       `);
       
       console.log('Beğeni kaldırıldı');
+      
+      // WebSocket broadcast for like removal
+      if (wss && typeof (wss as any).broadcast === 'function') {
+        (wss as any).broadcast({ 
+          type: 'like_update', 
+          payload: { 
+            topicId: topicId,
+            action: 'removed',
+            userId: userId
+          } 
+        });
+      }
+      
       return res.json({ liked: false });
     } else {
       // Beğeni ekle
@@ -2734,6 +2747,19 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       }
       
       console.log('Beğeni eklendi');
+      
+      // WebSocket broadcast for like addition
+      if (wss && typeof (wss as any).broadcast === 'function') {
+        (wss as any).broadcast({ 
+          type: 'like_update', 
+          payload: { 
+            topicId: topicId,
+            action: 'added',
+            userId: userId
+          } 
+        });
+      }
+      
       return res.json({ liked: true });
     }
   } catch (error) {
@@ -2779,6 +2805,19 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
       `);
       
       console.log('Kayıt kaldırıldı');
+      
+      // WebSocket broadcast for save removal
+      if (wss && typeof (wss as any).broadcast === 'function') {
+        (wss as any).broadcast({ 
+          type: 'save_update', 
+          payload: { 
+            topicId: topicId,
+            action: 'removed',
+            userId: userId
+          } 
+        });
+      }
+      
       return res.json({ saved: false });
     } else {
       // Kayıt ekle
@@ -2842,6 +2881,19 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
       }
       
       console.log('Kayıt eklendi');
+      
+      // WebSocket broadcast for save addition
+      if (wss && typeof (wss as any).broadcast === 'function') {
+        (wss as any).broadcast({ 
+          type: 'save_update', 
+          payload: { 
+            topicId: topicId,
+            action: 'added',
+            userId: userId
+          } 
+        });
+      }
+      
       return res.json({ saved: true });
     }
   } catch (error) {

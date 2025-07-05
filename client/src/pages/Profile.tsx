@@ -16,11 +16,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useWebSocket } from "@/context/WebSocketContext";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function Profile() {
   const { currentUser } = useAppContext();
   const { currentLanguage, t } = useLanguage();
   const [location] = useLocation();
+  const webSocket = useWebSocket();
+  const queryClientHook = useQueryClient();
   const [selectedSharedTopic, setSelectedSharedTopic] = useState<any>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -85,6 +89,35 @@ export default function Profile() {
     },
     enabled: !!userId
   });
+
+  // WebSocket listener for like/save real-time updates
+  useEffect(() => {
+    if (!webSocket?.addListener || !webSocket?.removeListener) return;
+
+    const handleLikeSaveUpdate = (data: any) => {
+      console.log('🔄 PROFILE LIKE/SAVE REAL-TIME UPDATE:', data);
+      
+      // Invalidate shared topics to refetch like/save counts
+      queryClientHook.invalidateQueries({ queryKey: ['/api/shared-topics', userId] });
+      
+      // Also invalidate status queries for immediate UI updates
+      if (data.payload?.topicId) {
+        queryClientHook.invalidateQueries({ 
+          queryKey: [`/api/shared-topics/${data.payload.topicId}/status`] 
+        });
+      }
+    };
+
+    console.log('🔧 Profile: Adding like/save WebSocket listeners');
+    webSocket.addListener('like_update', handleLikeSaveUpdate);
+    webSocket.addListener('save_update', handleLikeSaveUpdate);
+
+    return () => {
+      console.log('🔧 Profile: Removing like/save WebSocket listeners');
+      webSocket.removeListener('like_update', handleLikeSaveUpdate);
+      webSocket.removeListener('save_update', handleLikeSaveUpdate);
+    };
+  }, [webSocket, queryClientHook, userId]);
 
   // Delete mutation
   const deleteMutation = useMutation({
