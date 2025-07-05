@@ -112,7 +112,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     enabled: !!userId
   });
   
-  // Follow user mutation
+  // Follow/Unfollow toggle mutation - tek endpoint kullanır
   const followMutation = useMutation({
     mutationFn: async () => {
       if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
@@ -124,42 +124,15 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/is-following/${userId}`] });
       
+      const action = data.following ? "takip etmeye başladınız" : "takip etmeyi bıraktınız";
       toast({
         title: "Başarılı!",
-        description: `${user?.displayName || user?.username} kullanıcısını takip etmeye başladınız.`,
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Hata",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  });
-  
-  // Unfollow user mutation
-  const unfollowMutation = useMutation({
-    mutationFn: async () => {
-      if (!currentUser) throw new Error("Oturum açmanız gerekiyor");
-      
-      const response = await apiRequest("DELETE", `/api/unfollow/${userId}`, {});
-      
-      return await response.json();
-    },
-    onSuccess: () => {
-      // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/is-following/${userId}`] });
-      
-      toast({
-        title: "Başarılı!",
-        description: `${user?.displayName || user?.username} kullanıcısını takip etmeyi bıraktınız.`,
+        description: `${user?.displayName || user?.username} kullanıcısını ${action}.`,
       });
     },
     onError: (error: Error) => {
@@ -340,11 +313,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   const isFollowing = followStatus?.isFollowing;
   
   const handleFollowAction = () => {
-    if (isFollowing) {
-      unfollowMutation.mutate();
-    } else {
-      followMutation.mutate();
-    }
+    followMutation.mutate();
   };
   
   if (isLoading) {
@@ -494,11 +463,11 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
               <Button
                 onClick={handleFollowAction}
                 variant={isFollowing ? "outline" : "default"}
-                disabled={followMutation.isPending || unfollowMutation.isPending}
+                disabled={followMutation.isPending}
                 className="flex-1 sm:flex-none text-sm sm:text-base px-3 sm:px-4 py-2"
                 size="sm"
               >
-                {followMutation.isPending || unfollowMutation.isPending ? (
+                {followMutation.isPending ? (
                   <Loader2 className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
                 ) : isFollowing ? (
                   <UserCheck className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
