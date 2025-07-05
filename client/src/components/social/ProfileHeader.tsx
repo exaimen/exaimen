@@ -129,13 +129,44 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       
       return await response.json();
     },
-    onSuccess: async (data) => {
-      // Optimistic updates ile anında güncelleme
-      queryClient.setQueryData([`/api/is-following/${userId}`, currentUser?.id], { isFollowing: data.following });
+    onMutate: async () => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: [`/api/is-following/${userId}`, currentUser?.id] });
+      await queryClient.cancelQueries({ queryKey: [`/api/followers/${userId}`] });
       
-      // Manual refetch ile sayıları güncelle
-      await queryClient.refetchQueries({ queryKey: [`/api/followers/${userId}`] });
-      await queryClient.refetchQueries({ queryKey: [`/api/following/${currentUser?.id}`] });
+      // Snapshot previous values
+      const previousFollowStatus = queryClient.getQueryData([`/api/is-following/${userId}`, currentUser?.id]);
+      const previousFollowers = queryClient.getQueryData([`/api/followers/${userId}`]);
+      
+      // Optimistically update follow status
+      const newFollowStatus = !previousFollowStatus?.isFollowing;
+      queryClient.setQueryData([`/api/is-following/${userId}`, currentUser?.id], { isFollowing: newFollowStatus });
+      
+      // Optimistically update followers count
+      if (Array.isArray(previousFollowers)) {
+        if (newFollowStatus) {
+          // Adding follow - add current user to followers
+          queryClient.setQueryData([`/api/followers/${userId}`], [...previousFollowers, currentUser]);
+        } else {
+          // Removing follow - remove current user from followers
+          queryClient.setQueryData([`/api/followers/${userId}`], previousFollowers.filter(f => f.id !== currentUser?.id));
+        }
+      }
+      
+      return { previousFollowStatus, previousFollowers };
+    },
+    onError: (err, variables, context) => {
+      // Revert optimistic updates on error
+      if (context?.previousFollowStatus) {
+        queryClient.setQueryData([`/api/is-following/${userId}`, currentUser?.id], context.previousFollowStatus);
+      }
+      if (context?.previousFollowers) {
+        queryClient.setQueryData([`/api/followers/${userId}`], context.previousFollowers);
+      }
+    },
+    onSuccess: (data) => {
+      // Ensure the correct final state is set
+      queryClient.setQueryData([`/api/is-following/${userId}`, currentUser?.id], { isFollowing: data.following });
       
       const action = data.following ? "takip etmeye başladınız" : "takip etmeyi bıraktınız";
       toast({
@@ -319,9 +350,8 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   
   const isLoading = isLoadingUser || isLoadingFollowers || isLoadingFollowing || isCheckingFollow;
   
-  // Optimistic follow status - mutation pending sırasında değiştirilmiş durumu göster
-  const currentFollowStatus = followStatus?.isFollowing;
-  const isFollowing = followMutation.isPending ? !currentFollowStatus : currentFollowStatus;
+  // Optimistic follow status - cache'den direk oku
+  const isFollowing = followStatus?.isFollowing;
   
   const handleFollowAction = () => {
     followMutation.mutate();
