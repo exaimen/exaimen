@@ -928,15 +928,9 @@ export default function Explore() {
             handleViewSharedTopic((post as any).id);
           }}
         >
-          {/* Like count - top left */}
-          <div className="absolute top-2 left-2 z-10 flex items-center space-x-1 bg-black/20 backdrop-blur-sm rounded-full px-2 py-1">
-            <Heart className="w-3 h-3 text-red-500 fill-current" />
-            <span className="text-white text-xs font-medium">{(post as any).likeCount || 0}</span>
-          </div>
-
-          {/* User profile icon - top right */}
+          {/* User profile icon - top left */}
           <div 
-            className="absolute top-2 right-2 z-10"
+            className="absolute top-2 left-2 z-10"
             onClick={(e) => {
               e.stopPropagation();
               if ((post as any).user?.username) {
@@ -956,8 +950,8 @@ export default function Explore() {
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                 (post as any).userLiked 
-                  ? 'bg-red-500/90 text-white shadow-lg' 
-                  : 'bg-white/90 text-gray-700 hover:bg-red-500/90 hover:text-white'
+                  ? 'bg-red-500 text-white shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
               }`}
               onClick={(e) => {
                 e.stopPropagation();
@@ -966,13 +960,14 @@ export default function Explore() {
                 handleLikeSharedTopic(topicId);
               }}
             >
-              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : 'text-gray-700'}`} />
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : ''}`} />
             </button>
+            <span className="text-xs text-gray-600 font-medium">{(post as any).likeCount || 0}</span>
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                 (post as any).userSaved 
-                  ? 'bg-white/90 text-gray-800 shadow-lg' 
-                  : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-gray-800'
+                  ? 'bg-gray-800 text-white shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-gray-800 hover:text-white'
               }`}
               onClick={(e) => {
                 e.stopPropagation();
@@ -981,7 +976,7 @@ export default function Explore() {
                 handleSaveSharedTopic(topicId);
               }}
             >
-              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-gray-800' : 'text-gray-700'}`} />
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-white' : ''}`} />
             </button>
           </div>
         </div>
@@ -1164,8 +1159,8 @@ export default function Explore() {
                               <button 
                                 className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                                   (post as any).userLiked 
-                                    ? 'bg-red-500/90 text-white shadow-lg' 
-                                    : 'bg-white/90 text-gray-700 hover:bg-red-500/90 hover:text-white'
+                                    ? 'bg-red-500 text-white shadow-lg' 
+                                    : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
                                 }`}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1174,13 +1169,13 @@ export default function Explore() {
                                   handleLikeSharedTopic(topicId);
                                 }}
                               >
-                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : 'text-gray-700'}`} />
+                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : ''}`} />
                               </button>
                               <button 
                                 className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
                                   (post as any).userSaved 
-                                    ? 'bg-white/90 text-gray-800 shadow-lg' 
-                                    : 'bg-white/90 text-gray-700 hover:bg-white/100 hover:text-gray-800'
+                                    ? 'bg-gray-800 text-white shadow-lg' 
+                                    : 'bg-white/90 text-gray-700 hover:bg-gray-800 hover:text-white'
                                 }`}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1189,7 +1184,7 @@ export default function Explore() {
                                   handleSaveSharedTopic(topicId);
                                 }}
                               >
-                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-gray-800' : 'text-gray-700'}`} />
+                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-white' : ''}`} />
                               </button>
                             </div>
                           </div>
