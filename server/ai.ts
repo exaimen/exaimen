@@ -159,72 +159,74 @@ export async function generateFlashcardsFromContent(
           // Content'i JSON olarak ayrıştırmayı dene
           let parsed;
           
-          // Robust JSON düzeltme sistemi
+          // KESİK JSON TAMAMI - Azerbaycan dili uyumlu
           try {
             parsed = JSON.parse(content);
           } catch (parseError) {
-            console.log("JSON parse başarısız, kapsamlı düzeltme yapılıyor...");
+            console.log("JSON parse başarısız, kesik JSON düzeltmesi yapılıyor...");
             
             try {
               let fixed = content;
               
-              // 1. JSON boundaries temizle
+              // 1. JSON boundaries belirle
               const startIndex = fixed.indexOf('{');
-              const endIndex = fixed.lastIndexOf('}');
-              if (startIndex >= 0 && endIndex >= 0) {
-                fixed = fixed.substring(startIndex, endIndex + 1);
+              if (startIndex >= 0) {
+                fixed = fixed.substring(startIndex);
               }
               
-              // 2. String değerleri içindeki control karakterleri escape et
-              fixed = fixed.replace(/\n/g, '\\n');
-              fixed = fixed.replace(/\r/g, '\\r'); 
-              fixed = fixed.replace(/\t/g, '\\t');
+              // 2. Kesik JSON'u tamamla - en yaygın sorun
+              if (!fixed.endsWith('}')) {
+                // Son tırnak açık kalmış mı kontrol et
+                if (fixed.includes('"answer":') && !fixed.endsWith('"')) {
+                  fixed += '"'; // Son tırnağı kapat
+                }
+                
+                // Son object ve array'i kapat
+                if (fixed.includes('"flashcards"')) {
+                  if (!fixed.endsWith('}')) {
+                    fixed += '\n    }\n  ]\n}'; // Eksik kapanışları ekle
+                  }
+                } else {
+                  fixed += '}'; // Basit obje kapanışı
+                }
+              }
               
-              // 3. Smart quotes düzelt
+              // 3. Azerbaycan karakterleri düzelt
+              fixed = fixed.replace(/–/g, '-');  // En dash
+              fixed = fixed.replace(/—/g, '-');  // Em dash
               fixed = fixed.replace(/[""]/g, '"');
               fixed = fixed.replace(/['']/g, "'");
               
-              // 4. String değerlerinde sorunlu karakterleri temizle
-              // Answer/question string'lerindeki escape edilmemiş tırnakları bul ve düzelt
-              fixed = fixed.replace(/"answer"\s*:\s*"([^"]*(?:"[^"]*)*[^"]*)"/g, (match, value) => {
-                const cleanValue = value.replace(/"/g, '\\"');
-                return `"answer": "${cleanValue}"`;
-              });
+              // 4. Control karakterleri
+              fixed = fixed.replace(/\n/g, ' ');
+              fixed = fixed.replace(/\r/g, ' ');
+              fixed = fixed.replace(/\t/g, ' ');
+              fixed = fixed.replace(/\s+/g, ' ');
               
-              fixed = fixed.replace(/"question"\s*:\s*"([^"]*(?:"[^"]*)*[^"]*)"/g, (match, value) => {
-                const cleanValue = value.replace(/"/g, '\\"');
-                return `"question": "${cleanValue}"`;
-              });
-              
-              // 5. Trailing commas kaldır
+              // 5. Trailing commas
               fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
               
-              // 6. Eksik kommaları ekle
-              fixed = fixed.replace(/}(\s*)(?=\{)/g, '},$1');
-              
-              console.log("Düzeltme tamamlandı, parse deneniyor...");
+              console.log("Kesik JSON düzeltme denemesi:", fixed.substring(fixed.length-100));
               parsed = JSON.parse(fixed);
-              console.log("JSON düzeltme başarılı!");
+              console.log("Kesik JSON düzeltme başarılı!");
               
             } catch (secondError) {
-              // Fallback: Daha agresif temizlik
-              console.log("İkinci deneme başarısız, agresif temizlik yapılıyor...");
+              console.log("Manuel düzeltme başarısız, regex extraction deneniyor...");
               
               try {
-                // Sadece flashcards array'ini çıkar
-                const flashcardsMatch = content.match(/"flashcards"\s*:\s*\[([\s\S]*)\]/);
-                if (flashcardsMatch) {
-                  let cards = '[' + flashcardsMatch[1] + ']';
-                  
-                  // Basit karakter temizliği
-                  cards = cards.replace(/\n/g, ' ');
-                  cards = cards.replace(/\r/g, ' ');
-                  cards = cards.replace(/[""]/g, '"');
-                  cards = cards.replace(/,(\s*\])/g, '$1');
-                  
-                  const cardsArray = JSON.parse(cards);
-                  parsed = { flashcards: cardsArray };
-                  console.log("Fallback extraction başarılı!");
+                // JSON objelerini tek tek çıkar
+                const cardMatches = content.match(/"question"\s*:\s*"[^"]*",?\s*"answer"\s*:\s*"[^"]*"/g);
+                if (cardMatches && cardMatches.length > 0) {
+                  const cards = cardMatches.map(match => {
+                    const questionMatch = match.match(/"question"\s*:\s*"([^"]*)"/);
+                    const answerMatch = match.match(/"answer"\s*:\s*"([^"]*)"/);
+                    return {
+                      question: questionMatch ? questionMatch[1] : "",
+                      answer: answerMatch ? answerMatch[1] : ""
+                    };
+                  });
+                  parsed = { flashcards: cards };
+                  console.log(`Regex extraction başarılı: ${cards.length} kart bulundu`);
                 } else {
                   throw parseError;
                 }
