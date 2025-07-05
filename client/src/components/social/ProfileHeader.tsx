@@ -129,13 +129,23 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       
       return await response.json();
     },
-    onSuccess: (data) => {
-      // Anında cache güncelleme
+    onSuccess: async (data) => {
+      // Cache'i zorla güncelle
       queryClient.setQueryData([`/api/is-following/${userId}`, currentUser?.id], { isFollowing: data.following });
       
-      // Followers listesini hemen refetch et
-      queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
-      queryClient.refetchQueries({ queryKey: [`/api/followers/${userId}`] });
+      // Tüm takip ile ilgili cache'leri temizle ve yenile
+      await queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
+      await queryClient.invalidateQueries({ queryKey: [`/api/following/${currentUser?.id}`] });
+      
+      // Zorla yeniden fetch et
+      queryClient.removeQueries({ queryKey: [`/api/followers/${userId}`] });
+      queryClient.removeQueries({ queryKey: [`/api/is-following/${userId}`, currentUser?.id] });
+      
+      // Yeniden fetch başlat
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: [`/api/followers/${userId}`] });
+        queryClient.refetchQueries({ queryKey: [`/api/is-following/${userId}`, currentUser?.id] });
+      }, 100);
       
       const action = data.following ? "takip etmeye başladınız" : "takip etmeyi bıraktınız";
       toast({
