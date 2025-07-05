@@ -23,6 +23,7 @@ import {
   notifications,
   topics,
   posts,
+  follows,
   type InsertUser
 } from "@shared/schema";
 import { z } from "zod";
@@ -2035,15 +2036,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post("/api/follow", async (req: Request, res: Response) => {
     try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
-      }
-      
       const { followerId, followedId } = req.body;
       
-      // Kullanıcı sadece kendisi adına takip edebilir
-      if (followerId !== req.user.id) {
-        return res.status(403).json({ message: "Başka bir kullanıcı adına takip işlemi yapamazsınız" });
+      console.log('Follow isteği:', { followerId, followedId });
+      
+      if (!followerId || !followedId) {
+        return res.status(400).json({ message: "Eksik parametreler" });
       }
       
       // Kendini takip edemez
@@ -2057,18 +2055,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Takip edilecek kullanıcı bulunamadı" });
       }
       
-      const follow = await storage.followUser(followerId, followedId);
-      
-      // WebSocket ile bildirim gönder
-      (wss as any).broadcast({ 
-        type: 'user_followed', 
-        payload: { 
-          followerId,
-          followedId
-        } 
+      // Mevcut takip durumunu kontrol et
+      const existingFollow = await db.query.follows.findFirst({
+        where: and(
+          eq(follows.followerId, followerId),
+          eq(follows.followedId, followedId)
+        )
       });
       
-      res.status(201).json(follow);
+      if (existingFollow) {
+        // Takip kaldır
+        await db.delete(follows)
+          .where(and(
+            eq(follows.followerId, followerId),
+            eq(follows.followedId, followedId)
+          ));
+        
+        console.log(`Takip kaldırıldı: ${followerId} -> ${followedId}`);
+        res.json({ following: false, message: "Takip bırakıldı" });
+      } else {
+        // Takip et
+        const follow = await storage.followUser(followerId, followedId);
+        
+        // Takip edilen kullanıcıya bildirim oluştur
+        const followerUser = await storage.getUser(followerId);
+        if (followerUser) {
+          const notification = await db.insert(notifications).values({
+            userId: followedId,
+            fromUserId: followerId,
+            type: 'follow',
+            message: `${followerUser.displayName || followerUser.username} sizi takip etmeye başladı`,
+            read: false
+          }).returning();
+          
+          console.log('✅ Takip bildirimi oluşturuldu:', notification[0]);
+          
+          // WebSocket ile bildirim gönder
+          (wss as any).broadcast({ 
+            type: 'notification_received', 
+            payload: { 
+              userId: followedId,
+              notification: notification[0],
+              fromUser: followerUser
+            } 
+          });
+        }
+        
+        console.log(`Takip edildi: ${followerId} -> ${followedId}`);
+        res.status(201).json({ following: true, message: "Takip edildi" });
+      }
     } catch (error) {
       console.error("Takip etme hatası:", error);
       res.status(500).json({ message: "Takip işlemi sırasında bir hata oluştu" });
