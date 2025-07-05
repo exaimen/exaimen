@@ -139,6 +139,11 @@ export async function generateFlashcardsFromContent(
           content = content.replace(/'/g, "'"); // Smart apostrophes
           content = content.replace(/'/g, "'"); // Smart apostrophes
           
+          // KRİTİK: Azerbaycan dilindeki tire karakterler (JSON'u bozan)
+          content = content.replace(/–/g, '-');  // En dash (Azerbaycan'da çok sık)
+          content = content.replace(/—/g, '-');  // Em dash
+          content = content.replace(/…/g, '...');  // Ellipsis
+          
           // Trailing commas ve diğer JSON hatalarını temizle
           content = content.replace(/,(\s*[}\]])/g, '$1'); // Trailing commas
           content = content.replace(/\\n/g, ' '); // Newline karakterlerini boşlukla değiştir
