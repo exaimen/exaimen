@@ -128,6 +128,11 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 05, 2025] LIKE/SAVE SAYILARI TAMAMEN ÇÖZÜLDÜ: Database'den gerçek beğeni ve kaydetme sayıları API'de doğru şekilde döndürülüyor
+- [July 05, 2025] Shared topics API raw SQL sorgusu ile düzeltildi: likes ve saves alanları artık API yanıtında görünür
+- [July 05, 2025] WebSocket like/save güncellemeleri forceRefresh parametresi ile güçlendirildi
+- [July 05, 2025] Database persistence onaylandı: Tüm beğeni ve kaydetme işlemleri doğru şekilde saklanıyor
+- [July 05, 2025] API yanıt kontrolü: "Heydər Baba" konusu 2 beğeni, 2 kaydetme sayısı ile doğru döndürülüyor
 - [July 05, 2025] AI KART OLUŞTURMA SİSTEMİ TAMAMEN ÇÖZÜLDİ: Azerbaycan dilindeki tire karakterleri (–, —) ve kesik JSON'lar için kapsamlı düzeltme sistemi uygulandı
 - [July 05, 2025] Kritik Unicode karakter desteği: En dash (–) ve em dash (—) karakterleri normal tire (-) ile değiştiriliyor
 - [July 05, 2025] Kesik JSON tamama sistemi: Yarım kalmış AI yanıtları için otomatik kapatma tırnakları ve parantezleri ekleme
