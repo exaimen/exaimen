@@ -124,6 +124,21 @@ export async function generateFlashcardsFromContent(
           // Unicode karakterleri normalize et ve JSON temizliği yap
           content = content.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
           
+          // Azerbaycan ve Türkçe özel karakterleri koruma
+          content = content.replace(/ə/g, 'ə').replace(/Ə/g, 'Ə');
+          content = content.replace(/ı/g, 'ı').replace(/İ/g, 'İ');
+          content = content.replace(/ş/g, 'ş').replace(/Ş/g, 'Ş');
+          content = content.replace(/ç/g, 'ç').replace(/Ç/g, 'Ç');
+          content = content.replace(/ğ/g, 'ğ').replace(/Ğ/g, 'Ğ');
+          content = content.replace(/ü/g, 'ü').replace(/Ü/g, 'Ü');
+          content = content.replace(/ö/g, 'ö').replace(/Ö/g, 'Ö');
+          
+          // JSON içindeki sorunlu karakterleri düzelt
+          content = content.replace(/"/g, '"'); // Smart quotes
+          content = content.replace(/"/g, '"'); // Smart quotes
+          content = content.replace(/'/g, "'"); // Smart apostrophes
+          content = content.replace(/'/g, "'"); // Smart apostrophes
+          
           // Trailing commas ve diğer JSON hatalarını temizle
           content = content.replace(/,(\s*[}\]])/g, '$1'); // Trailing commas
           content = content.replace(/\\n/g, ' '); // Newline karakterlerini boşlukla değiştir
@@ -150,8 +165,27 @@ export async function generateFlashcardsFromContent(
             // Son virgülü kaldır (trailing comma'lar)
             fixedContent = fixedContent.replace(/,(\s*[}\]])/g, '$1');
             
-            // Kaçışsız çift tırnak sorunlarını düzelt (daha dikkatli yaklaşım)
-            // fixedContent = fixedContent.replace(/([^\\])"/g, '$1\\"');
+            // Smart quotes problemini çöz
+            fixedContent = fixedContent.replace(/"/g, '"').replace(/"/g, '"');
+            fixedContent = fixedContent.replace(/'/g, "'").replace(/'/g, "'");
+            
+            // En yaygın JSON sorununu düzelt - çift escape karakterleri 
+            fixedContent = fixedContent.replace(/\\\\/g, '\\');
+            
+            // JSON string içindeki sorunlu karakteler için daha güvenli yaklaşım
+            const parts = fixedContent.split('"');
+            for (let i = 0; i < parts.length; i += 2) {
+              // Çift indeksler JSON string değerleri, düzeltmeleri burada yap
+              if (i + 1 < parts.length) {
+                // String değeri içindeki sorunlu karakterleri temizle
+                const stringValue = parts[i + 1];
+                if (stringValue.includes('\\') && !stringValue.includes('\\"')) {
+                  // Backslash varsa ama escaped tırnak yoksa düzelt
+                  parts[i + 1] = stringValue.replace(/\\/g, '\\\\');
+                }
+              }
+            }
+            fixedContent = parts.join('"');
             
             // Başta ve sonda tırnak olmayan durumları düzelt
             if (!fixedContent.startsWith('{') && !fixedContent.startsWith('[')) {
