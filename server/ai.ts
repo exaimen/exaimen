@@ -154,25 +154,35 @@ export async function generateFlashcardsFromContent(
           // Content'i JSON olarak ayrıştırmayı dene
           let parsed;
           
-          // Basit ama etkili JSON temizleme
+          // JSON temizleme - satır sonu sorunlarına odaklanarak
           try {
-            // İlk parse denemesi
             parsed = JSON.parse(content);
           } catch (firstError) {
-            console.log("İlk JSON parse başarısız, karakter düzeltme yapılıyor...");
+            console.log("İlk JSON parse başarısız, satır sonu düzeltmesi yapılıyor...");
             
             try {
-              // Manuel JSON düzeltme - sadece kritik karakterleri düzelt
               let cleanContent = content;
               
-              // Unicode smart quotes
+              // En kritik sorun: JSON string içindeki escape edilmemiş satır sonları
+              cleanContent = cleanContent.replace(/\n/g, '\\n');
+              cleanContent = cleanContent.replace(/\r/g, '\\r');
+              cleanContent = cleanContent.replace(/\t/g, '\\t');
+              
+              // Smart quotes
               cleanContent = cleanContent.replace(/[""]/g, '"');
               cleanContent = cleanContent.replace(/['']/g, "'");
+              
+              // String değerleri içindeki problematik karakterleri temizle
+              cleanContent = cleanContent.replace(/"([^"]*)"(\s*:\s*"[^"]*)"([^"]*)"([^,}\]]*)/g, (match, key, middle, value, end) => {
+                // String değeri içindeki çift tırnakları escape et
+                const cleanValue = value.replace(/"/g, '\\"');
+                return `"${key}"${middle}"${cleanValue}"${end}`;
+              });
               
               // Trailing commas
               cleanContent = cleanContent.replace(/,(\s*[}\]])/g, '$1');
               
-              // JSON wrapper kontrol
+              // JSON boundaries
               if (!cleanContent.trim().startsWith('{')) {
                 const start = cleanContent.indexOf('{');
                 if (start > 0) cleanContent = cleanContent.substring(start);
@@ -183,31 +193,12 @@ export async function generateFlashcardsFromContent(
                 if (end > 0) cleanContent = cleanContent.substring(0, end + 1);
               }
               
-              console.log("Temizlenmiş JSON ilk 200 karakter:", cleanContent.substring(0, 200));
-              
               parsed = JSON.parse(cleanContent);
-              console.log("JSON düzeltme başarılı!");
+              console.log("Satır sonu düzeltmesi başarılı!");
               
             } catch (secondError) {
-              console.error("İkinci parse de başarısız:", secondError);
-              
-              // Son çare: Regex ile JSON objelerini ayıkla
-              try {
-                const jsonMatch = content.match(/\{[\s\S]*\}/);
-                if (jsonMatch) {
-                  let extracted = jsonMatch[0];
-                  extracted = extracted.replace(/[""]/g, '"').replace(/['']/g, "'");
-                  extracted = extracted.replace(/,(\s*[}\]])/g, '$1');
-                  
-                  parsed = JSON.parse(extracted);
-                  console.log("Regex extraction başarılı!");
-                } else {
-                  throw firstError;
-                }
-              } catch (thirdError) {
-                console.error("Tüm parse denemeleri başarısız");
-                throw firstError;
-              }
+              console.error("İkinci parse başarısız:", secondError);
+              throw firstError;
             }
           }
           if (parsed && parsed.flashcards && Array.isArray(parsed.flashcards)) {
