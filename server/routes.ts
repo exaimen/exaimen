@@ -1146,6 +1146,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timestamp: new Date().toISOString()
       });
       
+      // SHARED TOPICS CACHE YENİLEME - AI kart oluşturulduktan sonra
+      // Keşfet sayfasındaki shared topics'lerin 10+ kart şartını kontrol etmesi için
+      (wss as any).broadcast({
+        type: 'shared_topics_update',
+        action: 'refresh_cache',
+        topicId: parseInt(topicId),
+        userId: parseInt(userId),
+        timestamp: new Date().toISOString()
+      });
+      
       res.status(201).json(savedFlashcards);
     } catch (error) {
       console.error("AI flashcard oluşturma hatası:", error);

@@ -62,7 +62,7 @@ export default function Explore() {
   // Optimistic updates for like/save actions
   const [optimisticUpdates, setOptimisticUpdates] = useState<{[key: string]: {liked?: boolean, saved?: boolean, likeCount?: number}}>({});
 
-  // WebSocket listener for like/save real-time updates
+  // WebSocket listener for like/save real-time updates + shared topics cache refresh
   useEffect(() => {
     if (!webSocket?.addListener || !webSocket?.removeListener) return;
 
@@ -81,14 +81,28 @@ export default function Explore() {
       }
     };
 
-    console.log('🔧 Explore: Adding like/save WebSocket listeners');
+    // SHARED TOPICS CACHE YENİLEME - AI kart oluşturulduktan sonra 10+ kart kontrolü
+    const handleSharedTopicsUpdate = (data: any) => {
+      console.log('🔄 SHARED TOPICS CACHE REFRESH:', data);
+      
+      // AI kart oluşturulduktan sonra shared topics'leri yenile
+      // Böylece 10+ kart şartını karşılayan konular aktif hale gelir
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      
+      console.log('✅ Shared topics cache yenilendi - 10+ kart şartı kontrol edilecek');
+    };
+
+    console.log('🔧 Explore: Adding WebSocket listeners for real-time updates');
     webSocket.addListener('like_update', handleLikeSaveUpdate);
     webSocket.addListener('save_update', handleLikeSaveUpdate);
+    webSocket.addListener('shared_topics_update', handleSharedTopicsUpdate);
 
     return () => {
-      console.log('🔧 Explore: Removing like/save WebSocket listeners');
+      console.log('🔧 Explore: Removing WebSocket listeners');
       webSocket.removeListener('like_update', handleLikeSaveUpdate);
       webSocket.removeListener('save_update', handleLikeSaveUpdate);
+      webSocket.removeListener('shared_topics_update', handleSharedTopicsUpdate);
     };
   }, [webSocket, queryClient]);
 
