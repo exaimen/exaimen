@@ -200,6 +200,33 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
     };
   }, [isCurrentUser, currentUser?.id, addListener, removeListener]);
 
+  // Listen for follow notifications to update follower count
+  useEffect(() => {
+    if (!addListener || !removeListener || !currentUser) return;
+
+    const handleFollowNotification = (data: any) => {
+      console.log('👥 FOLLOW NOTIFICATION RECEIVED:', data);
+      
+      // Check if this is a follow notification for the profile being viewed
+      if (data.payload?.notification?.type === 'follow' && 
+          data.payload?.userId === userId) {
+        console.log('✅ Follow notification for this profile, updating follower count...');
+        
+        // Invalidate and refetch follower data immediately
+        queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
+        queryClient.refetchQueries({ queryKey: [`/api/followers/${userId}`] });
+      }
+    };
+
+    console.log('🔧 ProfileHeader: Adding follow notification listener for userId:', userId);
+    addListener('notification_received', handleFollowNotification);
+
+    return () => {
+      console.log('🔧 ProfileHeader: Removing follow notification listener');
+      removeListener('notification_received', handleFollowNotification);
+    };
+  }, [userId, addListener, removeListener, queryClient]);
+
   // Count unread notifications
   const unreadCount = Array.isArray(notifications) 
     ? notifications.filter((n: any) => !n.read).length 
