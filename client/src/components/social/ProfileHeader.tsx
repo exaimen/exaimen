@@ -1,9 +1,9 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import { useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useWebSocket } from "@/context/WebSocketContext";
@@ -52,6 +52,7 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   const [, navigate] = useLocation();
   const [showNotifications, setShowNotifications] = useState(false);
   const { addListener, removeListener } = useWebSocket();
+  const queryClient = useQueryClient();
   
 
   
@@ -134,22 +135,14 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       return await response.json();
     },
     onSuccess: async (data) => {
-      // Cache'i zorla güncelle
-      queryClient.setQueryData([`/api/is-following/${userId}`, currentUser?.id], { isFollowing: data.following });
-      
-      // Tüm takip ile ilgili cache'leri temizle ve yenile
+      // Her zaman fresh data için invalidate et
+      await queryClient.invalidateQueries({ queryKey: [`/api/is-following/${userId}`] });
       await queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
       await queryClient.invalidateQueries({ queryKey: [`/api/following/${currentUser?.id}`] });
       
-      // Zorla yeniden fetch et
-      queryClient.removeQueries({ queryKey: [`/api/followers/${userId}`] });
-      queryClient.removeQueries({ queryKey: [`/api/is-following/${userId}`, currentUser?.id] });
-      
-      // Yeniden fetch başlat
-      setTimeout(() => {
-        queryClient.refetchQueries({ queryKey: [`/api/followers/${userId}`] });
-        queryClient.refetchQueries({ queryKey: [`/api/is-following/${userId}`, currentUser?.id] });
-      }, 100);
+      // Anında refetch
+      await queryClient.refetchQueries({ queryKey: [`/api/is-following/${userId}`] });
+      await queryClient.refetchQueries({ queryKey: [`/api/followers/${userId}`] });
       
       const action = data.following ? "takip etmeye başladınız" : "takip etmeyi bıraktınız";
       toast({
