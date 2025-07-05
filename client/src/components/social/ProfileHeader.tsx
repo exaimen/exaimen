@@ -97,7 +97,12 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   
   // Check if current user is following this profile
   const { data: followStatus, isLoading: isCheckingFollow } = useQuery({
-    queryKey: [`/api/is-following/${userId}`],
+    queryKey: [`/api/is-following/${userId}`, currentUser?.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/is-following/${userId}?userId=${currentUser?.id}`);
+      if (!response.ok) throw new Error('Failed to check follow status');
+      return response.json();
+    },
     enabled: !!userId && !!currentUser && !isCurrentUser,
   });
 
@@ -125,9 +130,10 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       return await response.json();
     },
     onSuccess: (data) => {
-      // Invalidate relevant queries
+      // Invalidate relevant queries - hem takip edilen hem takip eden için
       queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/is-following/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/following/${currentUser?.id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/is-following/${userId}`, currentUser?.id] });
       
       const action = data.following ? "takip etmeye başladınız" : "takip etmeyi bıraktınız";
       toast({

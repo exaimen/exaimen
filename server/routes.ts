@@ -2145,11 +2145,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get("/api/is-following/:followedId", async (req: Request, res: Response) => {
     try {
-      if (!req.isAuthenticated()) {
+      // Query parameter'dan userId al (like diğer endpoint'ler gibi)
+      const userIdFromQuery = parseInt(req.query.userId as string);
+      
+      let followerId: number;
+      
+      if (userIdFromQuery && !isNaN(userIdFromQuery)) {
+        followerId = userIdFromQuery;
+      } else if (req.isAuthenticated() && req.user) {
+        followerId = req.user.id;
+      } else {
         return res.status(401).json({ message: "Oturum açmanız gerekiyor" });
       }
       
-      const followerId = req.user.id;
       const followedId = parseInt(req.params.followedId);
       
       if (isNaN(followedId)) {
