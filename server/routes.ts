@@ -2084,6 +2084,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             userId: followedId,
             fromUserId: followerId,
             type: 'follow',
+            entityType: 'user',
+            entityId: followerId,
             message: `${followerUser.displayName || followerUser.username} sizi takip etmeye başladı`,
             read: false
           }).returning();
