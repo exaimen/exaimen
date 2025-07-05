@@ -2406,48 +2406,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const requestedUserId = req.query.userId ? parseInt(req.query.userId as string) : null;
       
-      let whereCondition;
+      let query = `
+        SELECT 
+          st.id,
+          st.title,
+          st.description,
+          st.card_count as "cardCount",
+          st.image_url as "imageUrl",
+          st.likes as "likeCount",
+          st.saves as "saveCount",
+          st.download_count as "downloadCount",
+          st.created_at as "createdAt",
+          t.name as "topicName",
+          t.color as "topicColor",
+          u.id as "userId",
+          u.username,
+          u.display_name as "displayName",
+          u.avatar_url as "avatarUrl"
+        FROM shared_topics st
+        INNER JOIN topics t ON st.topic_id = t.id
+        INNER JOIN users u ON st.user_id = u.id
+        WHERE st.is_active = true
+      `;
+      
       if (requestedUserId) {
         console.log(`🔍 SHARED TOPICS API - Sadece ${requestedUserId} kullanıcısının paylaşımları getiriliyor (Profile sayfası)`);
-        // PROFİL SAYFASI İÇİN: Sadece belirtilen kullanıcının paylaşımlarını getir
-        whereCondition = and(
-          eq(sharedTopics.isActive, true),
-          eq(sharedTopics.userId, requestedUserId)
-        );
+        query += ` AND st.user_id = ${requestedUserId}`;
       } else {
         console.log('🔍 SHARED TOPICS API - Tüm kullanıcılardan paylaşımlar getiriliyor (Keşfet sayfası)');
-        // KEŞFET SAYFASI İÇİN: Tüm kullanıcıların paylaşımlarını getir
-        whereCondition = eq(sharedTopics.isActive, true);
       }
+      
+      query += ` ORDER BY st.created_at DESC`;
 
-      const sharedTopicsWithUsers = await db
-        .select({
-          id: sharedTopics.id,
-          title: sharedTopics.title,
-          description: sharedTopics.description,
-          cardCount: sharedTopics.cardCount,
-          imageUrl: sharedTopics.imageUrl,
-          likeCount: sharedTopics.likeCount,
-          downloadCount: sharedTopics.downloadCount,
-          createdAt: sharedTopics.createdAt,
-          topicName: topics.name,
-          topicColor: topics.color,
-          user: {
-            id: users.id,
-            username: users.username,
-            displayName: users.displayName,
-            avatarUrl: users.avatarUrl
-          }
-        })
-        .from(sharedTopics)
-        .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
-        .innerJoin(users, eq(sharedTopics.userId, users.id))
-        .where(whereCondition)
-        .orderBy(desc(sharedTopics.createdAt));
+      const result = await db.execute(sql.raw(query));
+      const sharedTopicsWithUsers = result.rows.map((row: any) => ({
+        id: row.id,
+        title: row.title,
+        description: row.description,
+        cardCount: row.cardCount,
+        imageUrl: row.imageUrl,
+        likeCount: row.likeCount,
+        saveCount: row.saveCount,
+        downloadCount: row.downloadCount,
+        createdAt: row.createdAt,
+        topicName: row.topicName,
+        topicColor: row.topicColor,
+        user: {
+          id: row.userId,
+          username: row.username,
+          displayName: row.displayName,
+          avatarUrl: row.avatarUrl
+        }
+      }));
 
       console.log(`📊 SHARED TOPICS SONUÇ: ${sharedTopicsWithUsers.length} paylaşım bulundu`);
       sharedTopicsWithUsers.forEach(topic => {
-        console.log(`   - ${topic.title} (${topic.user.username}) - ID: ${topic.id}`);
+        console.log(`   - ${topic.title} (${topic.user.username}) - ID: ${topic.id} - Likes: ${topic.likeCount}`);
       });
 
       res.json(sharedTopicsWithUsers);
@@ -2673,14 +2687,15 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       
       console.log('Beğeni kaldırıldı');
       
-      // WebSocket broadcast for like removal
+      // WebSocket broadcast for like removal + force cache refresh
       if (wss && typeof (wss as any).broadcast === 'function') {
         (wss as any).broadcast({ 
           type: 'like_update', 
           payload: { 
             topicId: topicId,
             action: 'removed',
-            userId: userId
+            userId: userId,
+            forceRefresh: true
           } 
         });
       }
