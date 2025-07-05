@@ -486,7 +486,7 @@ export default function Explore() {
             ? { 
                 ...topic, 
                 userLiked: !topic.userLiked, 
-                likes: topic.userLiked ? topic.likes - 1 : topic.likes + 1 
+                likeCount: topic.userLiked ? (topic.likeCount || 0) - 1 : (topic.likeCount || 0) + 1 
               }
             : topic
         );
@@ -550,7 +550,7 @@ export default function Explore() {
             ? { 
                 ...topic, 
                 userSaved: !topic.userSaved, 
-                saves: topic.userSaved ? topic.saves - 1 : topic.saves + 1 
+                saveCount: topic.userSaved ? (topic.saveCount || 0) - 1 : (topic.saveCount || 0) + 1 
               }
             : topic
         );
@@ -928,9 +928,15 @@ export default function Explore() {
             handleViewSharedTopic((post as any).id);
           }}
         >
-          {/* User profile icon - top left */}
+          {/* Like count - top left */}
+          <div className="absolute top-2 left-2 z-10 flex items-center space-x-1 bg-black/20 backdrop-blur-sm rounded-full px-2 py-1">
+            <Heart className="w-3 h-3 text-red-500 fill-current" />
+            <span className="text-white text-xs font-medium">{(post as any).likeCount || 0}</span>
+          </div>
+
+          {/* User profile icon - top right */}
           <div 
-            className="absolute top-2 left-2 z-10"
+            className="absolute top-2 right-2 z-10"
             onClick={(e) => {
               e.stopPropagation();
               if ((post as any).user?.username) {
@@ -960,7 +966,7 @@ export default function Explore() {
                 handleLikeSharedTopic(topicId);
               }}
             >
-              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-current' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : 'text-gray-700'}`} />
             </button>
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
@@ -975,7 +981,7 @@ export default function Explore() {
                 handleSaveSharedTopic(topicId);
               }}
             >
-              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-current' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-gray-800' : 'text-gray-700'}`} />
             </button>
           </div>
         </div>
@@ -1168,7 +1174,7 @@ export default function Explore() {
                                   handleLikeSharedTopic(topicId);
                                 }}
                               >
-                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-current' : ''}`} />
+                                <Heart className={`w-3 h-3 transition-all duration-150 ${(post as any).userLiked ? 'fill-current text-white' : 'text-gray-700'}`} />
                               </button>
                               <button 
                                 className={`p-1 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
@@ -1183,7 +1189,7 @@ export default function Explore() {
                                   handleSaveSharedTopic(topicId);
                                 }}
                               >
-                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-current' : ''}`} />
+                                <Bookmark className={`w-3 h-3 transition-all duration-150 ${(post as any).userSaved ? 'fill-current text-gray-800' : 'text-gray-700'}`} />
                               </button>
                             </div>
                           </div>
