@@ -121,15 +121,68 @@ export async function generateFlashcardsFromContent(
             content = jsonMatch[0];
           }
           
-          // Unicode karakterleri normalize et
+          // Unicode karakterleri normalize et ve JSON temizliği yap
           content = content.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
           
-          console.log("Temizlenmiş JSON:", content);
+          // Trailing commas ve diğer JSON hatalarını temizle
+          content = content.replace(/,(\s*[}\]])/g, '$1'); // Trailing commas
+          content = content.replace(/\\n/g, ' '); // Newline karakterlerini boşlukla değiştir
+          content = content.replace(/\n/g, ' '); // Gerçek newline'ları temizle
+          content = content.replace(/\r/g, ''); // Carriage return temizle
+          content = content.replace(/\t/g, ' '); // Tab karakterleri
+          content = content.replace(/\s+/g, ' '); // Çoklu boşlukları tek boşluğa dönüştür
+          content = content.trim(); // Baş ve sondaki boşlukları temizle
+          
+          console.log("Temizlenmiş JSON:", content.substring(0, 200) + "...");
           console.log("JSON uzunluğu:", content.length);
-          console.log("Position 85 civarı:", content.substring(80, 90));
           
           // Content'i JSON olarak ayrıştırmayı dene
-          const parsed = JSON.parse(content);
+          let parsed;
+          try {
+            parsed = JSON.parse(content);
+          } catch (firstParseError) {
+            // İlk parse başarısız olursa, JSON'u manuel olarak düzelmeyi dene
+            console.log("İlk JSON parse başarısız, manuel düzeltme deneniyor...");
+            
+            // Yaygın sorunları düzelt
+            let fixedContent = content;
+            
+            // Son virgülü kaldır (trailing comma'lar)
+            fixedContent = fixedContent.replace(/,(\s*[}\]])/g, '$1');
+            
+            // Kaçışsız çift tırnak sorunlarını düzelt (daha dikkatli yaklaşım)
+            // fixedContent = fixedContent.replace(/([^\\])"/g, '$1\\"');
+            
+            // Başta ve sonda tırnak olmayan durumları düzelt
+            if (!fixedContent.startsWith('{') && !fixedContent.startsWith('[')) {
+              // JSON başlangıcını bul
+              const jsonStart = fixedContent.indexOf('{') !== -1 ? fixedContent.indexOf('{') : fixedContent.indexOf('[');
+              if (jsonStart > 0) {
+                fixedContent = fixedContent.substring(jsonStart);
+              }
+            }
+            
+            // Son kapatma karakterini kontrol et
+            const lastChar = fixedContent.trim().slice(-1);
+            if (lastChar !== '}' && lastChar !== ']') {
+              // JSON sonu eksikse tamamla
+              if (fixedContent.includes('flashcards')) {
+                fixedContent += ']}';
+              } else {
+                fixedContent += '}';
+              }
+            }
+            
+            console.log("Düzeltilmiş JSON:", fixedContent.substring(0, 200) + "...");
+            
+            try {
+              parsed = JSON.parse(fixedContent);
+              console.log("JSON düzeltme başarılı!");
+            } catch (secondParseError) {
+              // Her iki parse de başarısız olursa orijinal hatayı fırlat
+              throw firstParseError;
+            }
+          }
           if (parsed && parsed.flashcards && Array.isArray(parsed.flashcards)) {
             flashcardsData = parsed.flashcards;
           } else {
@@ -144,7 +197,16 @@ export async function generateFlashcardsFromContent(
         } catch (jsonError) {
           console.error("JSON ayrıştırma hatası:", jsonError);
           console.error("Ham içerik:", choice.message.content);
-          throw new Error(`AI yanıtı geçerli JSON formatında değil: ${(jsonError as Error).message}`);
+          
+          // JSON hatasının pozisyonunu göster
+          const errorMsg = (jsonError as Error).message;
+          const match = errorMsg.match(/position (\d+)/);
+          if (match) {
+            const pos = parseInt(match[1]);
+            console.error("Hata pozisyonu civarı:", choice.message.content.substring(Math.max(0, pos - 50), pos + 50));
+          }
+          
+          throw new Error(`AI yanıtı işlenirken hata oluştu. Tekrar deneyiniz.`);
         }
       } else {
         throw new Error("AI yanıtında message.content bulunamadı");
