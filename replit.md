@@ -128,6 +128,11 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 05, 2025] AI KART OLUŞTURMA SİSTEMİ TAMAMEN ÇÖZÜLDİ: Azerbaycan dilindeki tire karakterleri (–, —) ve kesik JSON'lar için kapsamlı düzeltme sistemi uygulandı
+- [July 05, 2025] Kritik Unicode karakter desteği: En dash (–) ve em dash (—) karakterleri normal tire (-) ile değiştiriliyor
+- [July 05, 2025] Kesik JSON tamama sistemi: Yarım kalmış AI yanıtları için otomatik kapatma tırnakları ve parantezleri ekleme
+- [July 05, 2025] 3 aşamalı hata düzeltme: JSON parse, manuel düzeltme, regex extraction fallback sistemi
+- [July 05, 2025] Azerbaycan dili tam uyumluluğu: "1881–1885-ci illərdə" gibi metinler artık sorunsuz işleniyor
 - [July 05, 2025] FOLLOW SYSTEM REAL-TIME UPDATES COMPLETED: Follow/unfollow buttons now update instantly without page refresh required
 - [July 05, 2025] Cache system optimized with staleTime: 0 and gcTime: 0 for immediate data freshness
 - [July 05, 2025] Mutation onSuccess handlers trigger immediate query invalidation and refetch for follow status and follower counts
