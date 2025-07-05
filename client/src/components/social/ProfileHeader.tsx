@@ -87,6 +87,8 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   const { data: followers = [], isLoading: isLoadingFollowers } = useQuery({
     queryKey: [`/api/followers/${userId}`],
     enabled: !!userId,
+    staleTime: 0, // Always refetch
+    gcTime: 0, // Don't cache
   });
   
   // Fetch following count
@@ -104,6 +106,8 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       return response.json();
     },
     enabled: !!userId && !!currentUser && !isCurrentUser,
+    staleTime: 0, // Always refetch
+    gcTime: 0, // Don't cache
   });
 
   // Fetch shared topics count
