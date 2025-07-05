@@ -129,11 +129,13 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
       
       return await response.json();
     },
-    onSuccess: (data) => {
-      // Invalidate relevant queries - hem takip edilen hem takip eden için
-      queryClient.invalidateQueries({ queryKey: [`/api/followers/${userId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/following/${currentUser?.id}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/is-following/${userId}`, currentUser?.id] });
+    onSuccess: async (data) => {
+      // Optimistic updates ile anında güncelleme
+      queryClient.setQueryData([`/api/is-following/${userId}`, currentUser?.id], { isFollowing: data.following });
+      
+      // Manual refetch ile sayıları güncelle
+      await queryClient.refetchQueries({ queryKey: [`/api/followers/${userId}`] });
+      await queryClient.refetchQueries({ queryKey: [`/api/following/${currentUser?.id}`] });
       
       const action = data.following ? "takip etmeye başladınız" : "takip etmeyi bıraktınız";
       toast({
@@ -316,7 +318,10 @@ export default function ProfileHeader({ userId, isCurrentUser = false }: Profile
   };
   
   const isLoading = isLoadingUser || isLoadingFollowers || isLoadingFollowing || isCheckingFollow;
-  const isFollowing = followStatus?.isFollowing;
+  
+  // Optimistic follow status - mutation pending sırasında değiştirilmiş durumu göster
+  const currentFollowStatus = followStatus?.isFollowing;
+  const isFollowing = followMutation.isPending ? !currentFollowStatus : currentFollowStatus;
   
   const handleFollowAction = () => {
     followMutation.mutate();
