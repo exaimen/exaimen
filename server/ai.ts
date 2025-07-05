@@ -154,51 +154,79 @@ export async function generateFlashcardsFromContent(
           // Content'i JSON olarak ayrıştırmayı dene
           let parsed;
           
-          // JSON temizleme - satır sonu sorunlarına odaklanarak
+          // Robust JSON düzeltme sistemi
           try {
             parsed = JSON.parse(content);
-          } catch (firstError) {
-            console.log("İlk JSON parse başarısız, satır sonu düzeltmesi yapılıyor...");
+          } catch (parseError) {
+            console.log("JSON parse başarısız, kapsamlı düzeltme yapılıyor...");
             
             try {
-              let cleanContent = content;
+              let fixed = content;
               
-              // En kritik sorun: JSON string içindeki escape edilmemiş satır sonları
-              cleanContent = cleanContent.replace(/\n/g, '\\n');
-              cleanContent = cleanContent.replace(/\r/g, '\\r');
-              cleanContent = cleanContent.replace(/\t/g, '\\t');
+              // 1. JSON boundaries temizle
+              const startIndex = fixed.indexOf('{');
+              const endIndex = fixed.lastIndexOf('}');
+              if (startIndex >= 0 && endIndex >= 0) {
+                fixed = fixed.substring(startIndex, endIndex + 1);
+              }
               
-              // Smart quotes
-              cleanContent = cleanContent.replace(/[""]/g, '"');
-              cleanContent = cleanContent.replace(/['']/g, "'");
+              // 2. String değerleri içindeki control karakterleri escape et
+              fixed = fixed.replace(/\n/g, '\\n');
+              fixed = fixed.replace(/\r/g, '\\r'); 
+              fixed = fixed.replace(/\t/g, '\\t');
               
-              // String değerleri içindeki problematik karakterleri temizle
-              cleanContent = cleanContent.replace(/"([^"]*)"(\s*:\s*"[^"]*)"([^"]*)"([^,}\]]*)/g, (match, key, middle, value, end) => {
-                // String değeri içindeki çift tırnakları escape et
+              // 3. Smart quotes düzelt
+              fixed = fixed.replace(/[""]/g, '"');
+              fixed = fixed.replace(/['']/g, "'");
+              
+              // 4. String değerlerinde sorunlu karakterleri temizle
+              // Answer/question string'lerindeki escape edilmemiş tırnakları bul ve düzelt
+              fixed = fixed.replace(/"answer"\s*:\s*"([^"]*(?:"[^"]*)*[^"]*)"/g, (match, value) => {
                 const cleanValue = value.replace(/"/g, '\\"');
-                return `"${key}"${middle}"${cleanValue}"${end}`;
+                return `"answer": "${cleanValue}"`;
               });
               
-              // Trailing commas
-              cleanContent = cleanContent.replace(/,(\s*[}\]])/g, '$1');
+              fixed = fixed.replace(/"question"\s*:\s*"([^"]*(?:"[^"]*)*[^"]*)"/g, (match, value) => {
+                const cleanValue = value.replace(/"/g, '\\"');
+                return `"question": "${cleanValue}"`;
+              });
               
-              // JSON boundaries
-              if (!cleanContent.trim().startsWith('{')) {
-                const start = cleanContent.indexOf('{');
-                if (start > 0) cleanContent = cleanContent.substring(start);
-              }
+              // 5. Trailing commas kaldır
+              fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
               
-              if (!cleanContent.trim().endsWith('}')) {
-                const end = cleanContent.lastIndexOf('}');
-                if (end > 0) cleanContent = cleanContent.substring(0, end + 1);
-              }
+              // 6. Eksik kommaları ekle
+              fixed = fixed.replace(/}(\s*)(?=\{)/g, '},$1');
               
-              parsed = JSON.parse(cleanContent);
-              console.log("Satır sonu düzeltmesi başarılı!");
+              console.log("Düzeltme tamamlandı, parse deneniyor...");
+              parsed = JSON.parse(fixed);
+              console.log("JSON düzeltme başarılı!");
               
             } catch (secondError) {
-              console.error("İkinci parse başarısız:", secondError);
-              throw firstError;
+              // Fallback: Daha agresif temizlik
+              console.log("İkinci deneme başarısız, agresif temizlik yapılıyor...");
+              
+              try {
+                // Sadece flashcards array'ini çıkar
+                const flashcardsMatch = content.match(/"flashcards"\s*:\s*\[([\s\S]*)\]/);
+                if (flashcardsMatch) {
+                  let cards = '[' + flashcardsMatch[1] + ']';
+                  
+                  // Basit karakter temizliği
+                  cards = cards.replace(/\n/g, ' ');
+                  cards = cards.replace(/\r/g, ' ');
+                  cards = cards.replace(/[""]/g, '"');
+                  cards = cards.replace(/,(\s*\])/g, '$1');
+                  
+                  const cardsArray = JSON.parse(cards);
+                  parsed = { flashcards: cardsArray };
+                  console.log("Fallback extraction başarılı!");
+                } else {
+                  throw parseError;
+                }
+              } catch (thirdError) {
+                console.error("Tüm düzeltme denemeleri başarısız");
+                throw parseError;
+              }
             }
           }
           if (parsed && parsed.flashcards && Array.isArray(parsed.flashcards)) {
