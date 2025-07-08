@@ -143,8 +143,11 @@ export default function Explore() {
       
       // Track study session start
       if (currentUser && typeof sharedTopicId === 'number') {
-        console.log(`📊 STUDY TRACKING: Tracking study start for shared topic ${sharedTopicId}`);
+        console.log(`📊 STUDY TRACKING: Tracking study start for shared topic ${sharedTopicId}, user ${currentUser.id}`);
+        console.log(`📊 STUDY TRACKING: About to call study mutation for topic ${sharedTopicId}`);
         studyMutation.mutate(sharedTopicId);
+      } else {
+        console.log(`❌ STUDY TRACKING: Cannot track study - currentUser: ${!!currentUser}, sharedTopicId type: ${typeof sharedTopicId}, value: ${sharedTopicId}`);
       }
       
       // Paylaşılan konuya ait kartları al
@@ -752,6 +755,8 @@ export default function Explore() {
   // Study tracking mutation - when user starts studying a shared topic
   const studyMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
+      console.log(`🚀 STUDY MUTATION: Starting API call for topic ${sharedTopicId}, user ${currentUser?.id}`);
+      
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/study`, {
         method: 'POST',
         headers: {
@@ -760,18 +765,26 @@ export default function Explore() {
         body: JSON.stringify({ userId: currentUser?.id })
       });
       
+      console.log(`📡 STUDY MUTATION: API response status: ${response.status} ${response.statusText}`);
+      
       if (!response.ok) {
-        throw new Error('Failed to track study session');
+        const errorText = await response.text();
+        console.error(`❌ STUDY MUTATION: API error - ${response.status}: ${errorText}`);
+        throw new Error(`Failed to track study session: ${response.status}`);
       }
-      return await response.json();
+      
+      const result = await response.json();
+      console.log(`✅ STUDY MUTATION: API success response:`, result);
+      return result;
     },
-    onSuccess: () => {
-      console.log('✅ Study session tracked successfully');
+    onSuccess: (data) => {
+      console.log('✅ STUDY MUTATION: onSuccess triggered, data:', data);
+      console.log('🔄 STUDY MUTATION: Invalidating shared topics cache to refresh counts');
       // Invalidate shared topics to refresh study counts
       queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
     },
     onError: (error) => {
-      console.error('Study tracking error:', error);
+      console.error('❌ STUDY MUTATION: onError triggered:', error);
     }
   });
 
