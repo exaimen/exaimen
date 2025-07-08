@@ -361,10 +361,17 @@ export default function Explore() {
       fetchSharedTopics();
     };
 
+    const handleStudyUpdate = (data: any) => {
+      console.log('📚 EXPLORE PAGE: Study update received, refetching shared topics!', data);
+      fetchSharedTopics();
+    };
+
     webSocket.addListener('shared_topic_created', handleSharedTopicCreated);
+    webSocket.addListener('study_update', handleStudyUpdate);
 
     return () => {
       webSocket.removeListener('shared_topic_created', handleSharedTopicCreated);
+      webSocket.removeListener('study_update', handleStudyUpdate);
     };
   }, [webSocket, fetchSharedTopics]);
 
