@@ -38,19 +38,19 @@ export default function Search() {
   useEffect(() => {
     const handleLikeUpdate = (data: any) => {
       console.log('🔍 SEARCH: Like update received:', data);
-      queryClient.invalidateQueries({ queryKey: ['/api/search'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics/like-status'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
     };
 
     const handleSaveUpdate = (data: any) => {
       console.log('🔍 SEARCH: Save update received:', data);
-      queryClient.invalidateQueries({ queryKey: ['/api/search'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics/like-status'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
     };
 
     const handleStudyUpdate = (data: any) => {
       console.log('🔍 SEARCH: Study update received:', data);
-      queryClient.invalidateQueries({ queryKey: ['/api/search'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
     };
 
     // Add event listeners
@@ -84,15 +84,20 @@ export default function Search() {
     }
   }, [searchQuery]);
 
-  // Search topics query
+  // Search topics query - Real shared topics API kullan
   const { data: topicsData, isLoading: isLoadingTopics } = useQuery({
     queryKey: ['search-topics', debouncedQuery],
     queryFn: async () => {
       if (!debouncedQuery.trim() || searchType !== 'topics') return [];
       
-      const response = await fetch(`/api/search/topics?q=${encodeURIComponent(debouncedQuery)}`);
-      if (!response.ok) throw new Error('Failed to search topics');
-      return response.json();
+      try {
+        const response = await fetch(`/api/search/topics?q=${encodeURIComponent(debouncedQuery)}`);
+        if (!response.ok) return [];
+        return response.json();
+      } catch (error) {
+        console.error('Search topics error:', error);
+        return [];
+      }
     },
     enabled: searchType === 'topics' && debouncedQuery.trim().length > 0,
   });
@@ -103,18 +108,23 @@ export default function Search() {
     queryFn: async () => {
       if (!debouncedQuery.trim() || searchType !== 'users') return [];
       
-      const query = debouncedQuery.startsWith('@') ? debouncedQuery.slice(1) : debouncedQuery;
-      const response = await fetch(`/api/search/users?q=${encodeURIComponent(query)}`);
-      if (!response.ok) throw new Error('Failed to search users');
-      return response.json();
+      try {
+        const query = debouncedQuery.startsWith('@') ? debouncedQuery.slice(1) : debouncedQuery;
+        const response = await fetch(`/api/search/users?q=${encodeURIComponent(query)}`);
+        if (!response.ok) return [];
+        return response.json();
+      } catch (error) {
+        console.error('Search users error:', error);
+        return [];
+      }
     },
     enabled: searchType === 'users' && debouncedQuery.trim().length > 0,
   });
 
-  // Like/save mutations - Explore səhifəsi ilə eyni API endpoint-ləri
+  // Like/save mutations - Real shared topics API üçün düzgün query keys
   const likeMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
-      console.log('Liking topic:', sharedTopicId, 'by user:', currentUser?.id);
+      console.log('🔍 SEARCH: Liking topic:', sharedTopicId, 'by user:', currentUser?.id);
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/like`, {
         method: 'POST',
         headers: {
@@ -126,23 +136,23 @@ export default function Search() {
       
       if (!response.ok) {
         const errorData = await response.text();
-        console.error('Like request failed:', response.status, errorData);
+        console.error('🔍 SEARCH: Like request failed:', response.status, errorData);
         throw new Error(`Failed to like/unlike: ${response.status}`);
       }
       
       const result = await response.json();
-      console.log('Like response:', result);
+      console.log('🔍 SEARCH: Like response:', result);
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/is-liked'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
     }
   });
 
   const saveMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
-      console.log('Saving topic:', sharedTopicId, 'by user:', currentUser?.id);
+      console.log('🔍 SEARCH: Saving topic:', sharedTopicId, 'by user:', currentUser?.id);
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/save`, {
         method: 'POST',
         headers: {
@@ -154,47 +164,42 @@ export default function Search() {
       
       if (!response.ok) {
         const errorData = await response.text();
-        console.error('Save request failed:', response.status, errorData);
+        console.error('🔍 SEARCH: Save request failed:', response.status, errorData);
         throw new Error(`Failed to save/unsave: ${response.status}`);
       }
       
       const result = await response.json();
-      console.log('Save response:', result);
+      console.log('🔍 SEARCH: Save response:', result);
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/is-liked'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
     }
   });
 
-  // Check like/save status for each topic - Explore səhifəsi kimi credentials ilə
+  // Like status query for real shared topics
   const { data: likeStatusData } = useQuery({
-    queryKey: ['/api/is-liked', debouncedQuery],
+    queryKey: ['search-like-status', currentUser?.id, topicsData?.length],
     queryFn: async () => {
-      if (!currentUser || !topicsData || topicsData.length === 0) return {};
+      if (!currentUser?.id || !topicsData?.length) return {};
       
-      const statusPromises = topicsData.map(async (topic: any) => {
-        const [likeRes, saveRes] = await Promise.all([
-          fetch(`/api/is-liked?sharedTopicId=${topic.id}`, {
-            credentials: 'include'
-          }).then(r => r.ok ? r.json() : { isLiked: false }),
-          fetch(`/api/is-liked?sharedTopicId=${topic.id}&action=save`, {
-            credentials: 'include'
-          }).then(r => r.ok ? r.json() : { isLiked: false })
-        ]);
-        return {
-          [topic.id]: {
-            isLiked: likeRes.isLiked,
-            isSaved: saveRes.isLiked
-          }
-        };
-      });
-      
-      const statusResults = await Promise.all(statusPromises);
-      return Object.assign({}, ...statusResults);
+      try {
+        const statusPromises = topicsData.map((topic: any) =>
+          fetch(`/api/shared-topics/${topic.id}/status/${currentUser.id}`)
+            .then(res => res.ok ? res.json() : { liked: false, saved: false })
+            .then(status => ({ [topic.id]: status }))
+            .catch(() => ({ [topic.id]: { liked: false, saved: false } }))
+        );
+        
+        const results = await Promise.all(statusPromises);
+        return results.reduce((acc, curr) => ({ ...acc, ...curr }), {});
+      } catch (error) {
+        console.error('Like status error:', error);
+        return {};
+      }
     },
-    enabled: !!currentUser && !!topicsData && topicsData.length > 0,
+    enabled: !!currentUser?.id && !!topicsData?.length,
   });
 
   const handleLike = async (e: React.MouseEvent, topicId: number) => {
@@ -541,13 +546,13 @@ export default function Search() {
                               className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
                               onClick={(e) => handleLike(e, topic.id)}
                             >
-                              <Heart className={`w-3 h-3 ${likeStatusData?.[topic.id]?.isLiked ? 'text-red-500 fill-red-500' : 'text-red-500'}`} />
+                              <Heart className={`w-3 h-3 ${likeStatusData?.[topic.id]?.liked ? 'text-red-500 fill-red-500' : 'text-red-500'}`} />
                             </button>
                             <button 
                               className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
                               onClick={(e) => handleSave(e, topic.id)}
                             >
-                              <Bookmark className={`w-3 h-3 ${likeStatusData?.[topic.id]?.isSaved ? 'text-blue-500 fill-blue-500' : 'text-blue-500'}`} />
+                              <Bookmark className={`w-3 h-3 ${likeStatusData?.[topic.id]?.saved ? 'text-blue-500 fill-blue-500' : 'text-blue-500'}`} />
                             </button>
                           </div>
                         </div>
@@ -734,7 +739,7 @@ export default function Search() {
                   }}
                   className="px-4"
                 >
-                  <Heart className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.isLiked ? 'text-red-500 fill-red-500' : 'text-gray-600'}`} />
+                  <Heart className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.liked ? 'text-red-500 fill-red-500' : 'text-gray-600'}`} />
                 </Button>
                 <Button 
                   variant="outline"
@@ -744,7 +749,7 @@ export default function Search() {
                   }}
                   className="px-4"
                 >
-                  <Bookmark className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.isSaved ? 'text-blue-500 fill-blue-500' : 'text-gray-600'}`} />
+                  <Bookmark className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.saved ? 'text-blue-500 fill-blue-500' : 'text-gray-600'}`} />
                 </Button>
               </div>
             </div>

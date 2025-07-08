@@ -128,6 +128,8 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 08, 2025] SEARCH SƏHİFƏSİ REAL DATA SİSTEMİ TAMAMEN DÜZƏLDI: Saxta user data tamamilə çıxarıldı, real shared topics API search sistemi quruldu
+- [July 08, 2025] Search səhifəsi düzgün field istifadə edir (liked/saved), error handling əlavə edildi, Keşfet ilə eyni real data göstərir
 - [July 08, 2025] SUBTOPIC CARD COUNT SYSTEM TAMAMEN DÜZƏLDI: Shared topics artık subtopic-lərdəki kartları da sayır
 - [July 08, 2025] SQL UPDATE sorğusu: 22 shared topic başarıyla güncellendi - subtopic kartları daxil edildi
 - [July 08, 2025] English shared topic: 1 kart (subtopic "Sözlər"də), Tarixçiii: 42 kart (15 birbaşa + 27 subtopic)
