@@ -122,6 +122,58 @@ export default function Search() {
     enabled: searchType === 'users' && debouncedQuery.trim().length > 0,
   });
 
+  // View tracking mutation
+  const viewMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/view`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to track view');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
+    }
+  });
+
+  // Save mutation
+  const saveMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      console.log('🔍 SEARCH: Saving topic:', sharedTopicId, 'by user:', currentUser?.id);
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/save`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('🔍 SEARCH: Save request failed:', response.status, errorData);
+        throw new Error(`Failed to save/unsave: ${response.status}`);
+      }
+      
+      const result = await response.json();
+      console.log('🔍 SEARCH: Save response:', result);
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['search-save-status'] });
+    }
+  });
+
   // Like/save mutations - Real shared topics API üçün düzgün query keys
   const likeMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
@@ -151,33 +203,94 @@ export default function Search() {
     }
   });
 
-  const saveMutation = useMutation({
-    mutationFn: async (sharedTopicId: number) => {
-      console.log('🔍 SEARCH: Saving topic:', sharedTopicId, 'by user:', currentUser?.id);
-      const response = await fetch(`/api/shared-topics/${sharedTopicId}/save`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({ userId: currentUser?.id })
+  const handleLikeSharedTopic = (sharedTopicId: string | number) => {
+    if (!currentUser) {
+      console.warn('User not logged in, cannot like');
+      toast({
+        title: "Giriş Gerekli", 
+        description: "Beğenmek için giriş yapmanız gerekiyor.",
+        variant: "destructive"
       });
-      
-      if (!response.ok) {
-        const errorData = await response.text();
-        console.error('🔍 SEARCH: Save request failed:', response.status, errorData);
-        throw new Error(`Failed to save/unsave: ${response.status}`);
-      }
-      
-      const result = await response.json();
-      console.log('🔍 SEARCH: Save response:', result);
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
-      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
+      return;
     }
-  });
+    
+    // Handle shared-X format and extract numeric ID
+    let numericId: number;
+    if (typeof sharedTopicId === 'string' && sharedTopicId.startsWith('shared-')) {
+      numericId = parseInt(sharedTopicId.replace('shared-', ''));
+    } else {
+      numericId = typeof sharedTopicId === 'string' ? parseInt(sharedTopicId) : sharedTopicId;
+    }
+    
+    console.log('Handling like for topic:', sharedTopicId, '-> numeric ID:', numericId);
+    
+    if (isNaN(numericId)) {
+      console.error('Invalid topic ID for like:', sharedTopicId);
+      return;
+    }
+    
+    // Optimistic update - anında UI güncellemesi
+    const topicKey = `shared-${numericId}`;
+    const currentTopic = topicsData?.find(t => t.id === numericId);
+    const currentLiked = optimisticUpdates[topicKey]?.liked ?? currentTopic?.userLiked ?? false;
+    
+    setOptimisticUpdates(prev => ({
+      ...prev,
+      [topicKey]: {
+        ...prev[topicKey],
+        liked: !currentLiked
+      }
+    }));
+    
+    likeMutation.mutate(numericId);
+  };
+
+  const handleSaveSharedTopic = (sharedTopicId: string | number) => {
+    if (!currentUser) {
+      console.warn('User not logged in, cannot save');
+      toast({
+        title: "Giriş Gerekli",
+        description: "Kaydetmek için giriş yapmanız gerekiyor.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Handle shared-X format and extract numeric ID
+    let numericId: number;
+    if (typeof sharedTopicId === 'string' && sharedTopicId.startsWith('shared-')) {
+      numericId = parseInt(sharedTopicId.replace('shared-', ''));
+    } else {
+      numericId = typeof sharedTopicId === 'string' ? parseInt(sharedTopicId) : sharedTopicId;
+    }
+    
+    console.log('Handling save for topic:', sharedTopicId, '-> numeric ID:', numericId);
+    
+    if (isNaN(numericId)) {
+      console.error('Invalid topic ID for save:', sharedTopicId);
+      return;
+    }
+    
+    // Optimistic update - anında UI güncellemesi
+    const topicKey = `shared-${numericId}`;
+    const currentTopic = topicsData?.find(t => t.id === numericId);
+    const currentSaved = optimisticUpdates[topicKey]?.saved ?? currentTopic?.userSaved ?? false;
+    
+    setOptimisticUpdates(prev => ({
+      ...prev,
+      [topicKey]: {
+        ...prev[topicKey],
+        saved: !currentSaved
+      }
+    }));
+    
+    saveMutation.mutate(numericId);
+  };
+
+  const handleViewSharedTopic = (sharedTopicId: number) => {
+    if (!currentUser) return;
+    viewMutation.mutate(sharedTopicId);
+  };
 
   // Like status query for real shared topics
   const { data: likeStatusData } = useQuery({
