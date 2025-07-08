@@ -35,37 +35,58 @@ export default function Search() {
   const webSocket = useWebSocket();
   const { toast } = useToast();
 
-  // WebSocket listener - real-time updates
+  // WebSocket real-time updates - Search səhifəsi üçün
   useEffect(() => {
-    const handleLikeUpdate = (data: any) => {
-      console.log('🔍 SEARCH: Like update received:', data);
-      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
-      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
+    if (!webSocket) return;
+
+    const handleLikeSaveUpdate = (data: any) => {
+      console.log('🔄 SEARCH: Like/Save real-time update:', data);
+      
+      // Optimistic updates local state-i yenilə
+      if (data.topicId) {
+        setOptimisticUpdates(prev => ({
+          ...prev,
+          [`shared-${data.topicId}`]: {
+            ...prev[`shared-${data.topicId}`],
+            liked: data.type === 'like_update' ? data.liked : prev[`shared-${data.topicId}`]?.liked,
+            saved: data.type === 'save_update' ? data.saved : prev[`shared-${data.topicId}`]?.saved,
+            likeCount: data.type === 'like_update' ? data.likeCount : prev[`shared-${data.topicId}`]?.likeCount
+          }
+        }));
+      }
+      
+      // Search topics cache yenilə
+      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
     };
 
-    const handleSaveUpdate = (data: any) => {
-      console.log('🔍 SEARCH: Save update received:', data);
-      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
-      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
-    };
-
-    const handleStudyUpdate = (data: any) => {
-      console.log('🔍 SEARCH: Study update received:', data);
-      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
-    };
-
-    // Add event listeners
-    webSocket.addListener('like_update', handleLikeUpdate);
-    webSocket.addListener('save_update', handleSaveUpdate);
-    webSocket.addListener('study_count_update', handleStudyUpdate);
+    console.log('🔧 Search: Adding WebSocket listeners for real-time updates');
+    webSocket.addListener('like_update', handleLikeSaveUpdate);
+    webSocket.addListener('save_update', handleLikeSaveUpdate);
 
     return () => {
-      // Remove event listeners
-      webSocket.removeListener('like_update', handleLikeUpdate);
-      webSocket.removeListener('save_update', handleSaveUpdate);
-      webSocket.removeListener('study_count_update', handleStudyUpdate);
+      console.log('🔧 Search: Removing WebSocket listeners');
+      webSocket.removeListener('like_update', handleLikeSaveUpdate);
+      webSocket.removeListener('save_update', handleLikeSaveUpdate);
     };
   }, [webSocket, queryClient]);
+
+  // Study count tracking
+  const studyMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/study`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      if (!response.ok) throw new Error('Failed to track study');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
+      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
+    }
+  });
 
   // Debounce search query
   useEffect(() => {
@@ -232,13 +253,14 @@ export default function Search() {
     // Optimistic update - anında UI güncellemesi
     const topicKey = `shared-${numericId}`;
     const currentTopic = topicsData?.find(t => t.id === numericId);
-    const currentLiked = optimisticUpdates[topicKey]?.liked ?? currentTopic?.userLiked ?? false;
+    const currentLiked = optimisticUpdates[topicKey]?.liked ?? currentTopic?.liked ?? false;
     
     setOptimisticUpdates(prev => ({
       ...prev,
       [topicKey]: {
         ...prev[topicKey],
-        liked: !currentLiked
+        liked: !currentLiked,
+        likeCount: (currentTopic?.likes || 0) + (!currentLiked ? 1 : -1)
       }
     }));
     
@@ -274,7 +296,7 @@ export default function Search() {
     // Optimistic update - anında UI güncellemesi
     const topicKey = `shared-${numericId}`;
     const currentTopic = topicsData?.find(t => t.id === numericId);
-    const currentSaved = optimisticUpdates[topicKey]?.saved ?? currentTopic?.userSaved ?? false;
+    const currentSaved = optimisticUpdates[topicKey]?.saved ?? currentTopic?.saved ?? false;
     
     setOptimisticUpdates(prev => ({
       ...prev,
@@ -483,30 +505,7 @@ export default function Search() {
     }
   };
 
-  // WebSocket real-time updates - Explore səhifəsi kimi
-  useEffect(() => {
-    if (!webSocket) return;
 
-    const handleLikeSaveUpdate = (data: any) => {
-      console.log('🔄 SEARCH: Like/Save real-time update:', data);
-      
-      // Search queries cache yenile
-      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/is-liked'] });
-      
-      console.log('✅ Search cache yenilendi');
-    };
-
-    console.log('🔧 Search: Adding WebSocket listeners for real-time updates');
-    webSocket.addListener('like_update', handleLikeSaveUpdate);
-    webSocket.addListener('save_update', handleLikeSaveUpdate);
-
-    return () => {
-      console.log('🔧 Search: Removing WebSocket listeners');
-      webSocket.removeListener('like_update', handleLikeSaveUpdate);
-      webSocket.removeListener('save_update', handleLikeSaveUpdate);
-    };
-  }, [webSocket, queryClient]);
 
   const handleTopicClick = (topic: any) => {
     // Navigate to topic detail or trigger study mode
@@ -609,7 +608,7 @@ export default function Search() {
               <div className="flex space-x-3">
                 <span className="flex items-center">
                   <Heart className="w-3 h-3 mr-1" />
-                  {(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likeCount || 0)}
+                  {(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likes || 0)}
                 </span>
                 <span className="flex items-center">
                   <Eye className="w-3 h-3 mr-1" />
@@ -853,7 +852,7 @@ export default function Search() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/30' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.liked ? 'bg-red-500/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
@@ -861,12 +860,12 @@ export default function Search() {
                           handleLikeSharedTopic(topicId);
                         }}
                       >
-                        <Heart className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
+                        <Heart className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.liked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'bg-white/30' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.saved ? 'bg-white/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);
@@ -874,7 +873,7 @@ export default function Search() {
                           handleSaveSharedTopic(topicId);
                         }}
                       >
-                        <Bookmark className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'fill-white text-white' : 'text-white'}`} />
+                        <Bookmark className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.saved ? 'fill-white text-white' : 'text-white'}`} />
                       </Button>
                     </div>
                   </div>
