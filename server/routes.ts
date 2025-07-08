@@ -2932,8 +2932,19 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
 
   app.post('/api/shared-topics/:id/view', async (req, res) => {
   try {
-    const sharedTopicId = parseInt(req.params.id);
+    // Handle "shared-24" format and extract numeric ID
+    let rawId = req.params.id;
+    if (rawId.startsWith('shared-')) {
+      rawId = rawId.replace('shared-', '');
+    }
+    
+    const sharedTopicId = parseInt(rawId);
     const userId = parseInt(req.body.userId);
+    
+    if (isNaN(sharedTopicId)) {
+      console.log(`❌ Invalid shared topic ID: ${req.params.id} -> ${rawId}`);
+      return res.status(400).json({ error: 'Invalid shared topic ID' });
+    }
     
     if (!userId) {
       return res.status(401).json({ error: 'User authentication required' });
