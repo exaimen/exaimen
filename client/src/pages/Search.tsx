@@ -782,110 +782,163 @@ export default function Search() {
         )}
       </div>
 
-      {/* Detail Modal - Keşfet ilə eyni */}
-      {selectedSharedTopic && (
-        <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-          <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
-            {/* Cover image */}
-            <div 
-              className="h-48 w-full rounded-lg mb-4 flex items-center justify-center relative"
-              style={{ 
-                background: selectedSharedTopic.imageUrl 
-                  ? `url(${selectedSharedTopic.imageUrl}) center/cover` 
-                  : `linear-gradient(135deg, ${selectedSharedTopic.topicColor || '#10B981'}, ${selectedSharedTopic.topicColor || '#10B981'}dd)`
-              }}
-            >
-              <div className="absolute inset-0 bg-black/20 rounded-lg"></div>
-              <div className="relative text-white text-center">
-                <h2 className="text-2xl font-bold mb-2">{selectedSharedTopic.title}</h2>
-                <p className="text-sm opacity-90">@{selectedSharedTopic.user.username}</p>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4">
-                <div 
-                  className="cursor-pointer"
-                  onClick={() => navigate(`/profile/${selectedSharedTopic.user.id}`)}
-                >
-                  <img
-                    src={selectedSharedTopic.user.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${selectedSharedTopic.user.username}`}
-                    alt={selectedSharedTopic.user.displayName}
-                    className="w-10 h-10 rounded-full"
-                  />
+      {/* Shared Topic Detail Modal - Keşfet ilə eyni */}
+      <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 overflow-hidden">
+          {selectedSharedTopic && (
+            <>
+              {/* Full background with topic cover/color - extends to dialog header */}
+              <div 
+                className="relative min-h-[300px] flex flex-col"
+                style={{ 
+                  background: selectedSharedTopic.imageUrl 
+                    ? `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url(${selectedSharedTopic.imageUrl}) center/cover` 
+                    : `linear-gradient(135deg, ${(selectedSharedTopic as any).topicColor || '#10B981'}, ${(selectedSharedTopic as any).topicColor || '#10B981'}dd)`
+                }}
+              >
+                {/* Detay header - now part of background */}
+                <div className="p-6 pb-0">
+                  <h2 className="text-white text-xl font-bold">Detay</h2>
                 </div>
-                <div>
-                  <h3 className="font-semibold">{selectedSharedTopic.user.displayName}</h3>
-                  <p className="text-sm text-gray-500">@{selectedSharedTopic.user.username}</p>
+
+                {/* User profile section - with follow button */}
+                <div className="flex items-center justify-between px-6 py-4">
+                  <div className="flex items-center space-x-3">
+                    <img
+                      src={(selectedSharedTopic as any).user?.avatarUrl || '/default-avatar.png'}
+                      alt={(selectedSharedTopic as any).user?.displayName || (selectedSharedTopic as any).user?.username}
+                      className="w-12 h-12 rounded-full border-2 border-white shadow-lg cursor-pointer hover:scale-105 transition-transform"
+                      onClick={() => {
+                        if ((selectedSharedTopic as any).user?.username) {
+                          setIsDetailModalOpen(false);
+                          navigate(`/profile/${(selectedSharedTopic as any).user.id}`);
+                        }
+                      }}
+                    />
+                    <div className="text-white">
+                      <h3 className="font-semibold text-lg">
+                        {(selectedSharedTopic as any).user?.displayName || (selectedSharedTopic as any).user?.username}
+                      </h3>
+                      <p className="text-white/80 text-sm">
+                        @{(selectedSharedTopic as any).user?.username}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {/* Follow button */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="bg-white/20 border-white/30 text-white hover:bg-white/30"
+                  >
+                    Takip Et
+                  </Button>
+                </div>
+                
+                {/* Topic info section */}
+                <div className="px-6 pb-6 mt-auto">
+                  {/* Topic name */}
+                  <h2 className="text-white text-2xl font-bold mb-2">
+                    {(selectedSharedTopic as any).topicName || selectedSharedTopic.title}
+                  </h2>
+                  
+                  {/* Card count and interaction buttons */}
+                  <div className="flex items-center justify-between">
+                    <div className="text-white/90 text-sm">
+                      {(selectedSharedTopic as any).cardCount} kart paylaşıldı
+                    </div>
+                    
+                    {/* Like and Save buttons */}
+                    <div className="flex items-center space-x-3">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'bg-red-500/30' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
+                          const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
+                          handleLikeSharedTopic(topicId);
+                        }}
+                      >
+                        <Heart className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.userLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'bg-white/30' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);
+                          const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
+                          handleSaveSharedTopic(topicId);
+                        }}
+                      >
+                        <Bookmark className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.userSaved ? 'fill-white text-white' : 'text-white'}`} />
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div>
-                <h4 className="font-medium mb-2">Açıklama</h4>
-                <p className="text-gray-700 dark:text-gray-300">{selectedSharedTopic.description}</p>
-              </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-4 py-4 border-t border-gray-200 dark:border-gray-700">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">{selectedSharedTopic.cardCount || 0}</div>
-                  <div className="text-sm text-gray-500">Kart</div>
+              
+              {/* White content area - description and action buttons */}
+              <div className="p-6 bg-white">
+                {/* Description */}
+                <div className="mb-6">
+                  <p className="text-gray-700 leading-relaxed">
+                    {selectedSharedTopic.content}
+                  </p>
                 </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">{selectedSharedTopic.studyCount || 0}</div>
-                  <div className="text-sm text-gray-500">Çalışma</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-600">{selectedSharedTopic.likes || 0}</div>
-                  <div className="text-sm text-gray-500">Beğeni</div>
+                
+                {/* Action buttons */}
+                <div className="flex space-x-3">
+                  <Button
+                    className="flex-1 bg-green-600 hover:bg-green-700 relative z-50 pointer-events-auto"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      console.log('🚀🚀🚀 SEARCH MODAL: Bu Konuyu Çalış button clicked!!! 🚀🚀🚀');
+                      console.log('🚀🚀🚀 SEARCH MODAL: selectedSharedTopic:', selectedSharedTopic);
+                      console.log('🚀🚀🚀 SEARCH MODAL: handleStartStudyFromSharedTopic fonksiyonu:', handleStartStudyFromSharedTopic);
+                      try {
+                        console.log('🚀🚀🚀 SEARCH MODAL: handleStartStudyFromSharedTopic ÇAĞRILIYOR...');
+                        handleStartStudyFromSharedTopic(selectedSharedTopic);
+                        console.log('🚀🚀🚀 SEARCH MODAL: handleStartStudyFromSharedTopic ÇAĞRILDI!');
+                      } catch (error) {
+                        console.error('🚀🚀🚀 SEARCH MODAL: handleStartStudyFromSharedTopic HATA:', error);
+                      }
+                      setIsDetailModalOpen(false);
+                    }}
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    Bu Konuyu Çalış
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsDetailModalOpen(false)}
+                  >
+                    Kapat
+                  </Button>
                 </div>
               </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
-              {/* Action buttons */}
-              <div className="flex space-x-3">
-                <Button 
-                  onClick={() => handleStartStudy(selectedSharedTopic.topicId, selectedSharedTopic.title)}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                  disabled={!selectedSharedTopic.cardCount || selectedSharedTopic.cardCount === 0}
-                >
-                  <Play className="w-4 h-4 mr-2" />
-                  Bu Konudan Çalış
-                </Button>
-                <Button 
-                  variant="outline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleLike(e, selectedSharedTopic.id);
-                  }}
-                  className="px-4"
-                >
-                  <Heart className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.liked ? 'text-red-500 fill-red-500' : 'text-gray-600'}`} />
-                </Button>
-                <Button 
-                  variant="outline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSave(e, selectedSharedTopic.id);
-                  }}
-                  className="px-4"
-                >
-                  <Bookmark className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.saved ? 'text-blue-500 fill-blue-500' : 'text-gray-600'}`} />
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
-
-      {/* Study Mode */}
-      {isStudyMode && studyCards.length > 0 && (
+      {/* Study Mode Modal - İstatistik tutmayan çalışma */}
+      {isStudyMode && studyCards && studyCards.length > 0 && currentStudyIndex < studyCards.length && (
         <ExploreFlashcardReview
-          cards={studyCards}
-          currentIndex={currentStudyIndex}
-          onReview={handleExploreReview}
-          onExit={() => setIsStudyMode(false)}
-          topicName={studyTopicName}
+          flashcard={{
+            ...studyCards[currentStudyIndex],
+            currentIndex: currentStudyIndex,
+            totalCards: studyCards.length,
+            topicName: studyTopicName
+          }}
+          onNextCard={handleNextStudyCard}
+          onDifficultySelect={handleStudyCardReview}
+          onExitSession={handleExitStudyMode}
         />
       )}
     </div>
