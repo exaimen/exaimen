@@ -1063,10 +1063,12 @@ export default function Explore() {
               : `linear-gradient(135deg, ${(post as any).topicColor || '#10B981'}, ${(post as any).topicColor || '#10B981'}dd)`
           }}
           onClick={() => {
-            console.log('Opening detail modal for post:', post);
+            console.log('🎯🎯🎯 GRID CARD CLICKED! Opening detail modal for post:', post);
+            console.log('🎯🎯🎯 GRID CARD: Modal açılıyor...');
             setSelectedSharedTopic(post);
             setIsDetailModalOpen(true);
             handleViewSharedTopic((post as any).id);
+            console.log('🎯🎯🎯 GRID CARD: Modal açıldı! isDetailModalOpen = true');
           }}
         >
           {/* User profile icon - top left */}
