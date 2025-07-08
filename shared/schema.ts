@@ -308,6 +308,10 @@ export const sharedTopics = pgTable("shared_topics", {
   cardCount: integer("card_count"), // null means all cards
   includeSubtopics: boolean("include_subtopics").default(true),
   imageUrl: text("image_url"), // Resim URL'si
+  likes: integer("likes").default(0), // Beğeni sayısı
+  saves: integer("saves").default(0), // Kaydetme sayısı
+  studies: integer("studies").default(0), // Çalışma sayısı (göz ikonu için)
+  views: integer("views").default(0), // Görüntülenme sayısı
   likeCount: integer("like_count").default(0),
   downloadCount: integer("download_count").default(0),
   isActive: boolean("is_active").default(true),
@@ -333,6 +337,14 @@ export const sharedTopicSaves = pgTable("shared_topic_saves", {
 
 // Views table for shared topics
 export const sharedTopicViews = pgTable("shared_topic_views", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  sharedTopicId: integer("shared_topic_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Study sessions table - tracks who studied which shared topic
+export const sharedTopicStudies = pgTable("shared_topic_studies", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   sharedTopicId: integer("shared_topic_id").notNull(),
@@ -365,6 +377,7 @@ export const sharedTopicsRelations = relations(sharedTopics, ({ one, many }) => 
   likes: many(sharedTopicLikes),
   saves: many(sharedTopicSaves),
   views: many(sharedTopicViews),
+  studies: many(sharedTopicStudies),
 }));
 
 export const sharedTopicLikesRelations = relations(sharedTopicLikes, ({ one }) => ({
@@ -396,6 +409,17 @@ export const sharedTopicViewsRelations = relations(sharedTopicViews, ({ one }) =
   }),
   sharedTopic: one(sharedTopics, {
     fields: [sharedTopicViews.sharedTopicId],
+    references: [sharedTopics.id],
+  }),
+}));
+
+export const sharedTopicStudiesRelations = relations(sharedTopicStudies, ({ one }) => ({
+  user: one(users, {
+    fields: [sharedTopicStudies.userId],
+    references: [users.id],
+  }),
+  sharedTopic: one(sharedTopics, {
+    fields: [sharedTopicStudies.sharedTopicId],
     references: [sharedTopics.id],
   }),
 }));
@@ -523,6 +547,7 @@ export const insertSharedTopicSchema = createInsertSchema(sharedTopics).pick({
 export const insertSharedTopicLikeSchema = createInsertSchema(sharedTopicLikes);
 export const insertSharedTopicSaveSchema = createInsertSchema(sharedTopicSaves);
 export const insertSharedTopicViewSchema = createInsertSchema(sharedTopicViews);
+export const insertSharedTopicStudySchema = createInsertSchema(sharedTopicStudies);
 export const insertNotificationSchema = createInsertSchema(notifications);
 
 // Types
@@ -569,3 +594,6 @@ export type InsertCity = z.infer<typeof insertCitySchema>;
 
 export type SharedTopic = typeof sharedTopics.$inferSelect;
 export type InsertSharedTopic = z.infer<typeof insertSharedTopicSchema>;
+
+export type SharedTopicStudy = typeof sharedTopicStudies.$inferSelect;
+export type InsertSharedTopicStudy = z.infer<typeof insertSharedTopicStudySchema>;

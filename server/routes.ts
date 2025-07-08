@@ -20,6 +20,7 @@ import {
   sharedTopicLikes,
   sharedTopicSaves,
   sharedTopicViews,
+  sharedTopicStudies,
   notifications,
   topics,
   posts,
@@ -2415,6 +2416,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           st.image_url as "imageUrl",
           st.likes as "likeCount",
           st.saves as "saveCount",
+          st.studies as "studyCount",
           st.download_count as "downloadCount",
           st.created_at as "createdAt",
           t.name as "topicName",
@@ -2447,6 +2449,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         imageUrl: row.imageUrl,
         likeCount: row.likeCount,
         saveCount: row.saveCount,
+        studyCount: row.studyCount,
         downloadCount: row.downloadCount,
         createdAt: row.createdAt,
         topicName: row.topicName,
@@ -2961,6 +2964,64 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
   } catch (error) {
     console.error('View error:', error);
     res.status(500).json({ error: 'Failed to record view' });
+  }
+});
+
+// Study tracking endpoint - when user starts studying a shared topic
+app.post('/api/shared-topics/:id/study', async (req, res) => {
+  try {
+    const sharedTopicId = parseInt(req.params.id);
+    const userId = parseInt(req.body.userId);
+    
+    if (!userId) {
+      return res.status(401).json({ error: 'User authentication required' });
+    }
+    
+    console.log(`📚 STUDY TRACKING: User ${userId} started studying shared topic ${sharedTopicId}`);
+    
+    // Check if already studied by this user 
+    const existingStudy = await db.query.sharedTopicStudies.findFirst({
+      where: and(
+        eq(sharedTopicStudies.userId, userId),
+        eq(sharedTopicStudies.sharedTopicId, sharedTopicId)
+      )
+    });
+    
+    if (!existingStudy) {
+      // Add study record
+      await db.insert(sharedTopicStudies).values({
+        userId,
+        sharedTopicId
+      });
+      
+      // Increase study count in shared_topics table
+      await db.execute(sql`
+        UPDATE shared_topics 
+        SET studies = studies + 1 
+        WHERE id = ${sharedTopicId}
+      `);
+      
+      console.log(`✅ STUDY TRACKING: Study count increased for shared topic ${sharedTopicId}`);
+      
+      // WebSocket broadcast for real-time study count update
+      if (wss && typeof (wss as any).broadcast === 'function') {
+        (wss as any).broadcast({ 
+          type: 'study_update', 
+          payload: { 
+            topicId: sharedTopicId,
+            action: 'studied',
+            userId: userId
+          } 
+        });
+      }
+    } else {
+      console.log(`⚠️ STUDY TRACKING: User ${userId} already studied shared topic ${sharedTopicId}`);
+    }
+    
+    res.json({ success: true, studied: true });
+  } catch (error) {
+    console.error('Study tracking error:', error);
+    res.status(500).json({ error: 'Failed to track study session' });
   }
 });
 

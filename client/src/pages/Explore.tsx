@@ -141,6 +141,12 @@ export default function Explore() {
       
       console.log(`🆔 KEŞFET: Using shared topic ID: ${sharedTopicId}`);
       
+      // Track study session start
+      if (currentUser && typeof sharedTopicId === 'number') {
+        console.log(`📊 STUDY TRACKING: Tracking study start for shared topic ${sharedTopicId}`);
+        studyMutation.mutate(sharedTopicId);
+      }
+      
       // Paylaşılan konuya ait kartları al
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/flashcards`);
       
@@ -736,6 +742,32 @@ export default function Explore() {
     viewMutation.mutate(sharedTopicId);
   };
 
+  // Study tracking mutation - when user starts studying a shared topic
+  const studyMutation = useMutation({
+    mutationFn: async (sharedTopicId: number) => {
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/study`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to track study session');
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      console.log('✅ Study session tracked successfully');
+      // Invalidate shared topics to refresh study counts
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+    },
+    onError: (error) => {
+      console.error('Study tracking error:', error);
+    }
+  });
+
   // Handle share submit
   const handleShareSubmit = () => {
     if (!selectedTopicId || !shareTitle.trim() || !shareDescription.trim()) {
@@ -1073,7 +1105,7 @@ export default function Explore() {
                 </span>
                 <span className="flex items-center">
                   <Eye className="w-3 h-3 mr-1" />
-                  {(post as any).views || 0}
+                  {(post as any).studyCount || 0}
                 </span>
               </div>
             </div>
@@ -1221,7 +1253,11 @@ export default function Explore() {
                             <div className="flex items-center space-x-3">
                               <span className="flex items-center">
                                 <Heart className="w-3 h-3 mr-1" />
-                                {(post as any).likes || 0}
+                                {(post as any).likeCount || 0}
+                              </span>
+                              <span className="flex items-center">
+                                <Eye className="w-3 h-3 mr-1" />
+                                {(post as any).studyCount || 0}
                               </span>
                               <span className="flex items-center">
                                 <BookOpen className="w-3 h-3 mr-1" />
