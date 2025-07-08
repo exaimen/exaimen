@@ -3179,6 +3179,110 @@ app.get('/api/user-saves/:userId', async (req, res) => {
   }
 });
 
+  // Search API endpoints
+  app.get('/api/search/topics', async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.trim().length === 0) {
+        return res.json([]);
+      }
+
+      const searchTerm = `%${query.trim().toLowerCase()}%`;
+      
+      // Search shared topics by title and description
+      const searchResults = await db.execute(sql`
+        SELECT 
+          st.id,
+          st.title,
+          st.description,
+          st.card_count as "cardCount",
+          st.likes as "likeCount",
+          st.saves as "saveCount",
+          st.views as "viewCount",
+          st.created_at as "createdAt",
+          u.id as "userId",
+          u.username,
+          u.display_name as "displayName",
+          u.avatar_url as "avatarUrl",
+          (SELECT COUNT(*) FROM shared_topic_studies sts WHERE sts.shared_topic_id = st.id) as "studyCount"
+        FROM shared_topics st
+        JOIN users u ON st.user_id = u.id
+        WHERE (LOWER(st.title) LIKE ${searchTerm} OR LOWER(st.description) LIKE ${searchTerm})
+        ORDER BY st.created_at DESC
+        LIMIT 50
+      `);
+
+      const topics = searchResults.rows.map((row: any) => ({
+        id: row.id,
+        title: row.title,
+        description: row.description,
+        cardCount: row.cardCount,
+        likeCount: row.likeCount,
+        saveCount: row.saveCount,
+        viewCount: row.viewCount,
+        studyCount: row.studyCount,
+        createdAt: row.createdAt,
+        user: {
+          id: row.userId,
+          username: row.username,
+          displayName: row.displayName,
+          avatarUrl: row.avatarUrl
+        }
+      }));
+
+      res.json(topics);
+    } catch (error) {
+      console.error('Search topics error:', error);
+      res.status(500).json({ error: 'Failed to search topics' });
+    }
+  });
+
+  app.get('/api/search/users', async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.trim().length === 0) {
+        return res.json([]);
+      }
+
+      const searchTerm = `%${query.trim().toLowerCase()}%`;
+      
+      // Search users by username and display name
+      const searchResults = await db.execute(sql`
+        SELECT 
+          u.id,
+          u.username,
+          u.display_name as "displayName",
+          u.avatar_url as "avatarUrl",
+          u.bio,
+          u.created_at as "createdAt",
+          (SELECT COUNT(*) FROM follows f WHERE f.followed_id = u.id) as "followersCount",
+          (SELECT COUNT(*) FROM follows f WHERE f.follower_id = u.id) as "followingCount",
+          (SELECT COUNT(*) FROM shared_topics st WHERE st.user_id = u.id) as "sharedTopicsCount"
+        FROM users u
+        WHERE (LOWER(u.username) LIKE ${searchTerm} OR LOWER(u.display_name) LIKE ${searchTerm})
+        ORDER BY u.created_at DESC
+        LIMIT 50
+      `);
+
+      const users = searchResults.rows.map((row: any) => ({
+        id: row.id,
+        username: row.username,
+        displayName: row.displayName,
+        avatarUrl: row.avatarUrl,
+        bio: row.bio,
+        createdAt: row.createdAt,
+        followersCount: row.followersCount,
+        followingCount: row.followingCount,
+        sharedTopicsCount: row.sharedTopicsCount
+      }));
+
+      res.json(users);
+    } catch (error) {
+      console.error('Search users error:', error);
+      res.status(500).json({ error: 'Failed to search users' });
+    }
+  });
+
   // WebSocket test endpoint
   app.post('/test-websocket-broadcast', (req, res) => {
     console.log('🧪 TEST: WebSocket broadcast trigger');

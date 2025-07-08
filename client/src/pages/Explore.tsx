@@ -1440,9 +1440,11 @@ export default function Explore() {
           <Input
             type="text"
             placeholder="Ara..."
-            className="w-40 pl-9 text-sm h-10 border-purple-300 focus:border-purple-500 focus:ring-purple-500"
+            className="w-40 pl-9 text-sm h-10 border-purple-300 focus:border-purple-500 focus:ring-purple-500 cursor-pointer"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onClick={() => navigate('/search')}
+            readOnly
           />
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Search className="h-4 w-4 text-purple-400" />
@@ -1477,11 +1479,11 @@ export default function Explore() {
             {!searchQuery && !showAllPosts && sharedTopicPosts.length > 16 && (
               <div className="text-center mt-8">
                 <Button
-                  onClick={() => setShowAllPosts(true)}
+                  onClick={() => navigate('/search')}
                   variant="outline"
                   className="w-48 h-12 border-purple-300 text-purple-600 hover:bg-purple-50 hover:border-purple-400"
                 >
-                  Daha Fazla Göster ({sharedTopicPosts.length - 16} konu daha)
+                  Daha Fazla Keşfet
                 </Button>
               </div>
             )}
