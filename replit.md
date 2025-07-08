@@ -128,6 +128,10 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 08, 2025] GRID STUDY COUNT REAL-TIME SYSTEM COMPLETED: Fixed event name mismatch between backend and frontend WebSocket listeners
+- [July 08, 2025] WebSocket event `study_count_update` corrected to `study_update` matching backend broadcast
+- [July 08, 2025] Grid cards now receive real-time study count updates identical to carousel system
+- [July 08, 2025] Both carousel and grid layouts show accurate study counts with instant WebSocket synchronization
 - [July 08, 2025] STUDY COUNT GRID CARD ISSUE FIXED: Grid cards (SimplePostCard) were missing click handlers preventing modal opening and study functionality
 - [July 08, 2025] Grid card click handlers successfully added - users can now click anywhere on 2x2 grid cards to open detail modal
 - [July 08, 2025] Complete study tracking flow confirmed: card click → modal open → study button → API call → WebSocket broadcast → real-time count updates
