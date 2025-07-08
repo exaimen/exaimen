@@ -1154,7 +1154,10 @@ export default function Explore() {
             
             {/* Stats row */}
             <div className="flex justify-between items-center text-xs text-gray-500">
-              <span>{(post as any).cardCount} kart</span>
+              <span>{(() => {
+                console.log(`🃏 GRID cardCount for ${(post as any).title}: ${(post as any).cardCount}`);
+                return (post as any).cardCount || 0;
+              })()} kart</span>
               <div className="flex space-x-3">
                 <span className="flex items-center">
                   <Heart className="w-3 h-3 mr-1" />
@@ -1324,7 +1327,10 @@ export default function Explore() {
                               </span>
                               <span className="flex items-center">
                                 <BookOpen className="w-3 h-3 mr-1" />
-                                {(post as any).cardCount || 0}
+                                {(() => {
+                                  console.log(`🃏 CAROUSEL cardCount for ${(post as any).title}: ${(post as any).cardCount}`);
+                                  return (post as any).cardCount || 0;
+                                })()}
                               </span>
                             </div>
                             
