@@ -2990,43 +2990,31 @@ app.post('/api/shared-topics/:id/study', async (req, res) => {
     
     console.log(`📚 STUDY TRACKING: User ${userId} started studying shared topic ${sharedTopicId}`);
     
-    // Check if already studied by this user 
-    const existingStudy = await db.query.sharedTopicStudies.findFirst({
-      where: and(
-        eq(sharedTopicStudies.userId, userId),
-        eq(sharedTopicStudies.sharedTopicId, sharedTopicId)
-      )
+    // Add study record for each session (allowing multiple studies by same user)
+    await db.insert(sharedTopicStudies).values({
+      userId,
+      sharedTopicId
     });
     
-    if (!existingStudy) {
-      // Add study record
-      await db.insert(sharedTopicStudies).values({
-        userId,
-        sharedTopicId
+    // Increase study count in shared_topics table for every study session
+    await db.execute(sql`
+      UPDATE shared_topics 
+      SET studies = studies + 1 
+      WHERE id = ${sharedTopicId}
+    `);
+    
+    console.log(`✅ STUDY TRACKING: Study count increased for shared topic ${sharedTopicId} (user ${userId})`);
+    
+    // WebSocket broadcast for real-time study count update
+    if (wss && typeof (wss as any).broadcast === 'function') {
+      (wss as any).broadcast({ 
+        type: 'study_update', 
+        payload: { 
+          topicId: sharedTopicId,
+          action: 'studied',
+          userId: userId
+        } 
       });
-      
-      // Increase study count in shared_topics table
-      await db.execute(sql`
-        UPDATE shared_topics 
-        SET studies = studies + 1 
-        WHERE id = ${sharedTopicId}
-      `);
-      
-      console.log(`✅ STUDY TRACKING: Study count increased for shared topic ${sharedTopicId}`);
-      
-      // WebSocket broadcast for real-time study count update
-      if (wss && typeof (wss as any).broadcast === 'function') {
-        (wss as any).broadcast({ 
-          type: 'study_update', 
-          payload: { 
-            topicId: sharedTopicId,
-            action: 'studied',
-            userId: userId
-          } 
-        });
-      }
-    } else {
-      console.log(`⚠️ STUDY TRACKING: User ${userId} already studied shared topic ${sharedTopicId}`);
     }
     
     res.json({ success: true, studied: true });
