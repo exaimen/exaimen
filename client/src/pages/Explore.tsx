@@ -367,7 +367,9 @@ export default function Explore() {
 
   // Effect - Sayfa yüklendiğinde ve kullanıcı değiştiğinde shared topics'i fetch et
   useEffect(() => {
+    console.log('🚀 USEEFFECT FETCH SHARED TOPICS:', currentUser ? 'User found' : 'No user');
     if (currentUser) {
+      console.log('📡 CALLING fetchSharedTopics()...');
       fetchSharedTopics();
     }
   }, [currentUser, fetchSharedTopics]);
@@ -830,6 +832,7 @@ export default function Explore() {
   // Convert shared topics to post format for display
   const sharedTopicPosts = useMemo(() => {
     console.log('🔄 SHARED TOPIC POSTS CONVERSION - Gelen sharedTopics:', sharedTopics.length, 'adet');
+    console.log('🔍 FIRST SHARED TOPIC RAW DATA:', sharedTopics[0]);
     const convertedPosts = sharedTopics.map((sharedTopic: any) => ({
       id: `shared-${sharedTopic.id}`,
       userId: sharedTopic.user.id,
@@ -842,6 +845,7 @@ export default function Explore() {
       contentReferenceId: sharedTopic.topicId,
       contentReferenceType: "shared_topic",
       likeCount: sharedTopic.likeCount || 0,
+      studyCount: sharedTopic.studyCount || 0,
       commentCount: 0,
       createdAt: sharedTopic.createdAt,
       updatedAt: sharedTopic.createdAt,
