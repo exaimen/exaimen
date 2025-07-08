@@ -1053,22 +1053,24 @@ export default function Explore() {
 
     // Shared topic - show real data
     return (
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow">
+      <div 
+        className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+        onClick={() => {
+          console.log('🎯🎯🎯 GRID CARD CLICKED! Opening detail modal for post:', post);
+          console.log('🎯🎯🎯 GRID CARD: Modal açılıyor...');
+          setSelectedSharedTopic(post);
+          setIsDetailModalOpen(true);
+          handleViewSharedTopic((post as any).id);
+          console.log('🎯🎯🎯 GRID CARD: Modal açıldı! isDetailModalOpen = true');
+        }}
+      >
         {/* Cover image with topic color background */}
         <div 
-          className="h-24 relative flex items-center justify-center cursor-pointer"
+          className="h-24 relative flex items-center justify-center"
           style={{ 
             background: post.imageUrl 
               ? `url(${post.imageUrl}) center/cover` 
               : `linear-gradient(135deg, ${(post as any).topicColor || '#10B981'}, ${(post as any).topicColor || '#10B981'}dd)`
-          }}
-          onClick={() => {
-            console.log('🎯🎯🎯 GRID CARD CLICKED! Opening detail modal for post:', post);
-            console.log('🎯🎯🎯 GRID CARD: Modal açılıyor...');
-            setSelectedSharedTopic(post);
-            setIsDetailModalOpen(true);
-            handleViewSharedTopic((post as any).id);
-            console.log('🎯🎯🎯 GRID CARD: Modal açıldı! isDetailModalOpen = true');
           }}
         >
           {/* User profile icon - top left */}
