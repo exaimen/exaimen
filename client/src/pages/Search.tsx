@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, useQueries } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -83,8 +83,8 @@ export default function Search() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
-      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topic-status'] });
     }
   });
 
@@ -143,6 +143,28 @@ export default function Search() {
     enabled: searchType === 'users' && debouncedQuery.trim().length > 0,
   });
 
+  // Status queries for each shared topic
+  const statusQueries = useQueries({
+    queries: (topicsData || []).map((topic: any) => ({
+      queryKey: ['search-topic-status', topic.id, currentUser?.id],
+      queryFn: async () => {
+        if (!currentUser?.id) return { liked: false, saved: false };
+        
+        try {
+          const response = await fetch(`/api/shared-topics/${topic.id}/status/${currentUser.id}`);
+          if (!response.ok) return { liked: false, saved: false };
+          return response.json();
+        } catch (error) {
+          console.error('Status fetch error:', error);
+          return { liked: false, saved: false };
+        }
+      },
+      enabled: !!currentUser?.id && !!topic.id,
+      staleTime: 0,
+      gcTime: 0
+    }))
+  });
+
   // View tracking mutation
   const viewMutation = useMutation({
     mutationFn: async (sharedTopicId: number) => {
@@ -191,7 +213,7 @@ export default function Search() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['search-topics'] });
-      queryClient.invalidateQueries({ queryKey: ['search-save-status'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topic-status'] });
     }
   });
 
@@ -220,7 +242,7 @@ export default function Search() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['search-topics'] });
-      queryClient.invalidateQueries({ queryKey: ['search-like-status'] });
+      queryClient.invalidateQueries({ queryKey: ['search-topic-status'] });
     }
   });
 
@@ -523,6 +545,14 @@ export default function Search() {
   const SimplePostCard = ({ post }: { post: any }) => {
     const isSharedTopic = post.type === "topic_share" || post.id?.toString().startsWith('shared-');
     
+    // Find status for this topic
+    const topicIndex = (topicsData || []).findIndex((topic: any) => topic.id === post.id);
+    const topicStatus = topicIndex >= 0 ? statusQueries[topicIndex]?.data : { liked: false, saved: false };
+    
+    // Use optimistic updates if available, otherwise use status data
+    const isLiked = optimisticUpdates[`shared-${post.id}`]?.liked ?? topicStatus?.liked ?? false;
+    const isSaved = optimisticUpdates[`shared-${post.id}`]?.saved ?? topicStatus?.saved ?? false;
+    
     // Shared topic - show real data
     return (
       <div 
@@ -563,34 +593,34 @@ export default function Search() {
           <div className="absolute top-2 right-2 flex space-x-1 z-10">
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).liked)
+                isLiked 
                   ? 'bg-red-500 text-white shadow-lg' 
                   : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
               }`}
               onClick={(e) => {
                 e.stopPropagation();
                 const topicId = (post as any).id || (post as any).sharedTopicId;
-                console.log('Like button clicked for post:', topicId);
+                console.log('🔍 SEARCH: Like button clicked for post:', topicId);
                 handleLikeSharedTopic(topicId);
               }}
             >
-              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).liked) ? 'fill-current text-white' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${isLiked ? 'fill-current text-white' : ''}`} />
             </button>
 
             <button 
               className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).saved)
+                isSaved
                   ? 'bg-gray-800 text-white shadow-lg' 
                   : 'bg-white/90 text-gray-700 hover:bg-gray-800 hover:text-white'
               }`}
               onClick={(e) => {
                 e.stopPropagation();
                 const topicId = (post as any).id || (post as any).sharedTopicId;
-                console.log('Save button clicked for post:', topicId);
+                console.log('🔍 SEARCH: Save button clicked for post:', topicId);
                 handleSaveSharedTopic(topicId);
               }}
             >
-              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).saved) ? 'fill-current text-white' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${isSaved ? 'fill-current text-white' : ''}`} />
             </button>
           </div>
         </div>
@@ -785,6 +815,16 @@ export default function Search() {
       <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 overflow-hidden">
           {selectedSharedTopic && (
+            (() => {
+              // Find status for selected topic
+              const selectedTopicIndex = (topicsData || []).findIndex((topic: any) => topic.id === selectedSharedTopic.id);
+              const selectedTopicStatus = selectedTopicIndex >= 0 ? statusQueries[selectedTopicIndex]?.data : { liked: false, saved: false };
+              
+              // Use optimistic updates if available, otherwise use status data
+              const modalIsLiked = optimisticUpdates[`shared-${selectedSharedTopic.id}`]?.liked ?? selectedTopicStatus?.liked ?? false;
+              const modalIsSaved = optimisticUpdates[`shared-${selectedSharedTopic.id}`]?.saved ?? selectedTopicStatus?.saved ?? false;
+              
+              return (
             <>
               {/* Full background with topic cover/color - extends to dialog header */}
               <div 
@@ -852,28 +892,28 @@ export default function Search() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.liked ? 'bg-red-500/30' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${modalIsLiked ? 'bg-red-500/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
-                          console.log('Detail modal like clicked for topic:', selectedSharedTopic?.id);
+                          console.log('🔍 SEARCH MODAL: Like clicked for topic:', selectedSharedTopic?.id);
                           const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
                           handleLikeSharedTopic(topicId);
                         }}
                       >
-                        <Heart className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.liked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
+                        <Heart className={`w-5 h-5 transition-all duration-150 ${modalIsLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${(selectedSharedTopic as any)?.saved ? 'bg-white/30' : ''}`}
+                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${modalIsSaved ? 'bg-white/30' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
-                          console.log('Detail modal save clicked for topic:', selectedSharedTopic?.id);
+                          console.log('🔍 SEARCH MODAL: Save clicked for topic:', selectedSharedTopic?.id);
                           const topicId = (selectedSharedTopic as any)?.id || (selectedSharedTopic as any)?.sharedTopicId;
                           handleSaveSharedTopic(topicId);
                         }}
                       >
-                        <Bookmark className={`w-5 h-5 transition-all duration-150 ${(selectedSharedTopic as any)?.saved ? 'fill-white text-white' : 'text-white'}`} />
+                        <Bookmark className={`w-5 h-5 transition-all duration-150 ${modalIsSaved ? 'fill-white text-white' : 'text-white'}`} />
                       </Button>
                     </div>
                   </div>
@@ -942,6 +982,8 @@ export default function Search() {
                 </div>
               </div>
             </>
+              );
+            })()
           )}
         </DialogContent>
       </Dialog>
