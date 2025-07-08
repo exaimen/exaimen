@@ -1930,7 +1930,8 @@ export default function Explore() {
                   <Button
                     className="flex-1 bg-green-600 hover:bg-green-700"
                     onClick={() => {
-                      console.log('Starting study from detail modal:', selectedSharedTopic);
+                      console.log('🚀 DETAIL MODAL: Bu Konuyu Çalış button clicked!');
+                      console.log('🚀 DETAIL MODAL: selectedSharedTopic:', selectedSharedTopic);
                       setIsDetailModalOpen(false);
                       handleStartStudyFromSharedTopic(selectedSharedTopic);
                     }}
