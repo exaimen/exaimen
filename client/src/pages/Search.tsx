@@ -164,11 +164,13 @@ export default function Search() {
                         } rounded-lg border overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow cursor-pointer`}
                         onClick={() => handleTopicClick(topic)}
                       >
-                        {/* Cover image with gradient background */}
+                        {/* Cover image with topic color background */}
                         <div 
                           className="h-24 relative flex items-center justify-center"
                           style={{ 
-                            background: `linear-gradient(135deg, #10B981, #10B981dd)`
+                            background: topic.imageUrl 
+                              ? `url(${topic.imageUrl}) center/cover` 
+                              : `linear-gradient(135deg, ${(topic as any).topicColor || '#10B981'}, ${(topic as any).topicColor || '#10B981'}dd)`
                           }}
                         >
                           {/* User profile icon - top left */}
@@ -182,17 +184,19 @@ export default function Search() {
                             <img
                               src={topic.user.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${topic.user.username}`}
                               alt={topic.user.displayName}
-                              className="w-8 h-8 rounded-full border-2 border-white/80 hover:border-white transition-colors"
+                              className="w-6 h-6 rounded-full border-2 border-white/80 hover:border-white transition-colors cursor-pointer"
                             />
                           </div>
 
-                          {/* Center icon */}
-                          <div className="w-12 h-12 bg-white/90 rounded-lg flex items-center justify-center">
-                            <BookOpen className="w-6 h-6 text-gray-700" />
+                          {/* Title overlay in center */}
+                          <div className="text-white text-center px-2">
+                            <h3 className="text-sm font-bold drop-shadow-lg">
+                              {topic.title}
+                            </h3>
                           </div>
 
-                          {/* Action buttons - top right */}
-                          <div className="absolute top-2 right-2 flex space-x-1">
+                          {/* Action buttons - bottom right */}
+                          <div className="absolute bottom-2 right-2 flex space-x-1">
                             <button 
                               className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
                               onClick={(e) => {
