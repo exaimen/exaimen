@@ -144,7 +144,9 @@ export default function Explore() {
     if (currentUser && typeof sharedTopicId === 'number') {
       console.log(`📊 STUDY TRACKING: Tracking study start for shared topic ${sharedTopicId}, user ${currentUser.id}`);
       console.log(`📊 STUDY TRACKING: About to call study mutation for topic ${sharedTopicId}`);
+      console.log(`📊 STUDY TRACKING: studyMutation isPending: ${studyMutation.isPending}, isError: ${studyMutation.isError}`);
       studyMutation.mutate(sharedTopicId);
+      console.log(`📊 STUDY TRACKING: Study mutation called! Status: pending=${studyMutation.isPending}`);
     } else {
       console.log(`❌ STUDY TRACKING: Cannot track study - currentUser: ${!!currentUser}, sharedTopicId type: ${typeof sharedTopicId}, value: ${sharedTopicId}`);
     }
