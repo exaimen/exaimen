@@ -36,28 +36,34 @@ export default function Search() {
 
   // WebSocket listener - real-time updates
   useEffect(() => {
-    const handleWebSocketMessage = (event: MessageEvent) => {
-      try {
-        const data = JSON.parse(event.data);
-        
-        if (data.type === 'like_update' || data.type === 'save_update' || data.type === 'study_count_update') {
-          console.log('🔍 SEARCH: Real-time update received:', data.type);
-          
-          // Invalidate search queries for fresh data
-          queryClient.invalidateQueries({ queryKey: ['/api/search'] });
-          queryClient.invalidateQueries({ queryKey: ['/api/shared-topics/like-status'] });
-        }
-      } catch (error) {
-        console.error('🔍 SEARCH: WebSocket message parse error:', error);
-      }
+    const handleLikeUpdate = (data: any) => {
+      console.log('🔍 SEARCH: Like update received:', data);
+      queryClient.invalidateQueries({ queryKey: ['/api/search'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics/like-status'] });
     };
 
-    if (webSocket) {
-      webSocket.addEventListener('message', handleWebSocketMessage);
-      return () => {
-        webSocket.removeEventListener('message', handleWebSocketMessage);
-      };
-    }
+    const handleSaveUpdate = (data: any) => {
+      console.log('🔍 SEARCH: Save update received:', data);
+      queryClient.invalidateQueries({ queryKey: ['/api/search'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics/like-status'] });
+    };
+
+    const handleStudyUpdate = (data: any) => {
+      console.log('🔍 SEARCH: Study update received:', data);
+      queryClient.invalidateQueries({ queryKey: ['/api/search'] });
+    };
+
+    // Add event listeners
+    webSocket.addListener('like_update', handleLikeUpdate);
+    webSocket.addListener('save_update', handleSaveUpdate);
+    webSocket.addListener('study_count_update', handleStudyUpdate);
+
+    return () => {
+      // Remove event listeners
+      webSocket.removeListener('like_update', handleLikeUpdate);
+      webSocket.removeListener('save_update', handleSaveUpdate);
+      webSocket.removeListener('study_count_update', handleStudyUpdate);
+    };
   }, [webSocket, queryClient]);
 
   // Debounce search query
