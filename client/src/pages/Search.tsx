@@ -140,66 +140,126 @@ export default function Search() {
           </div>
         )}
 
-        {/* Topics Results */}
+        {/* Topics Results - 2x2 Grid Layout like Explore */}
         {searchType === 'topics' && topicsData && topicsData.length > 0 && (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               Konular ({topicsData.length})
             </h2>
-            <div className="grid gap-4">
-              {topicsData.map((topic: any) => (
-                <div
-                  key={topic.id}
-                  className={`${
-                    theme === 'dark' 
-                      ? 'bg-gray-800 border-gray-700 hover:bg-gray-750' 
-                      : 'bg-white border-gray-200 hover:bg-gray-50'
-                  } border rounded-lg p-4 cursor-pointer transition-colors`}
-                  onClick={() => handleTopicClick(topic)}
-                >
-                  <div className="flex items-start space-x-3">
-                    <div className="flex-shrink-0">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                        <BookOpen className="h-5 w-5 text-white" />
-                      </div>
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center space-x-2">
-                        <h3 className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                          {topic.title}
-                        </h3>
-                        <span className={`text-xs px-2 py-1 rounded ${
+            <div className="space-y-6">
+              {/* Render topics in 2x2 grid format like Explore page */}
+              {Array.from({ length: Math.ceil(topicsData.length / 2) }, (_, rowIndex) => {
+                const rowStart = rowIndex * 2;
+                const rowTopics = topicsData.slice(rowStart, rowStart + 2);
+                
+                return (
+                  <div key={`topic-row-${rowIndex}`} className="grid grid-cols-2 gap-4">
+                    {rowTopics.map((topic: any) => (
+                      <div 
+                        key={topic.id} 
+                        className={`${
                           theme === 'dark' 
-                            ? 'bg-gray-700 text-gray-300' 
-                            : 'bg-gray-100 text-gray-600'
-                        }`}>
-                          {topic.cardCount} kart
-                        </span>
+                            ? 'bg-gray-800 border-gray-700' 
+                            : 'bg-white border-gray-200'
+                        } rounded-lg border overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow cursor-pointer`}
+                        onClick={() => handleTopicClick(topic)}
+                      >
+                        {/* Cover image with gradient background */}
+                        <div 
+                          className="h-24 relative flex items-center justify-center"
+                          style={{ 
+                            background: `linear-gradient(135deg, #10B981, #10B981dd)`
+                          }}
+                        >
+                          {/* User profile icon - top left */}
+                          <div 
+                            className="absolute top-2 left-2 z-10"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/profile/${topic.user.id}`);
+                            }}
+                          >
+                            <img
+                              src={topic.user.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${topic.user.username}`}
+                              alt={topic.user.displayName}
+                              className="w-8 h-8 rounded-full border-2 border-white/80 hover:border-white transition-colors"
+                            />
+                          </div>
+
+                          {/* Center icon */}
+                          <div className="w-12 h-12 bg-white/90 rounded-lg flex items-center justify-center">
+                            <BookOpen className="w-6 h-6 text-gray-700" />
+                          </div>
+
+                          {/* Action buttons - top right */}
+                          <div className="absolute top-2 right-2 flex space-x-1">
+                            <button 
+                              className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                console.log('Like clicked:', topic.id);
+                              }}
+                            >
+                              <Heart className="w-3 h-3 text-red-500" />
+                            </button>
+                            <button 
+                              className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                console.log('Save clicked:', topic.id);
+                              }}
+                            >
+                              <Bookmark className="w-3 h-3 text-blue-500" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Content area */}
+                        <div className="p-3 flex-1 flex flex-col">
+                          {/* User info */}
+                          <div className="flex items-center space-x-2 mb-2">
+                            <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                              @{topic.user.username}
+                            </span>
+                            <span className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>·</span>
+                            <span className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+                              {new Date(topic.createdAt).toLocaleDateString('tr-TR', {
+                                day: 'numeric',
+                                month: 'short'
+                              })}
+                            </span>
+                          </div>
+
+                          {/* Title and description */}
+                          <h3 className={`font-semibold text-sm mb-1 line-clamp-1 ${theme === 'dark' ? 'text-gray-100' : 'text-gray-900'}`}>
+                            {topic.title}
+                          </h3>
+                          <p className={`text-xs mb-3 line-clamp-2 flex-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                            {topic.description}
+                          </p>
+
+                          {/* Stats */}
+                          <div className={`flex items-center justify-between text-xs mt-auto ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+                            <div className="flex items-center space-x-3">
+                              <span className="flex items-center space-x-1">
+                                <Heart className="w-3 h-3" />
+                                <span>{topic.likeCount || 0}</span>
+                              </span>
+                              <span className="flex items-center space-x-1">
+                                <Eye className="w-3 h-3" />
+                                <span>{topic.studyCount || 0}</span>
+                              </span>
+                            </div>
+                            <span className="text-xs font-medium">
+                              {topic.cardCount || 0} kart
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      
-                      <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                        {topic.description}
-                      </p>
-                      
-                      <div className="flex items-center space-x-4 mt-2">
-                        <div className={`text-xs flex items-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                          <User className="h-3 w-3 mr-1" />
-                          {topic.user?.displayName || topic.user?.username}
-                        </div>
-                        <div className={`text-xs flex items-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                          <Heart className="h-3 w-3 mr-1" />
-                          {topic.likeCount || 0}
-                        </div>
-                        <div className={`text-xs flex items-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                          <Eye className="h-3 w-3 mr-1" />
-                          {topic.studyCount || 0}
-                        </div>
-                      </div>
-                    </div>
+                    ))}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

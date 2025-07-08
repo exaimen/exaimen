@@ -3240,36 +3240,56 @@ app.get('/api/user-saves/:userId', async (req, res) => {
   app.get('/api/search/users', async (req, res) => {
     try {
       const query = req.query.q as string;
+      console.log('🔍 USER SEARCH DEBUG: Received query:', query);
+      
       if (!query || query.trim().length === 0) {
         return res.json([]);
       }
 
-      const searchTerm = `%${query.trim().toLowerCase()}%`;
+      const cleanQuery = query.trim().toLowerCase();
+      console.log('🔍 USER SEARCH DEBUG: Clean query:', cleanQuery);
       
-      // Search users by username and display name
+      // For partial matching, use LIKE with wildcards
+      const searchTerm = `%${cleanQuery}%`;
+      
+      // Also try exact prefix matching for better results
+      const prefixTerm = `${cleanQuery}%`;
+      
+      // Search users by username and display name with priority for prefix matches
       const searchResults = await db.execute(sql`
         SELECT 
           u.id,
           u.username,
           u.display_name as "displayName",
           u.avatar_url as "avatarUrl",
-          u.bio,
           u.created_at as "createdAt",
           (SELECT COUNT(*) FROM follows f WHERE f.followed_id = u.id) as "followersCount",
           (SELECT COUNT(*) FROM follows f WHERE f.follower_id = u.id) as "followingCount",
-          (SELECT COUNT(*) FROM shared_topics st WHERE st.user_id = u.id) as "sharedTopicsCount"
+          (SELECT COUNT(*) FROM shared_topics st WHERE st.user_id = u.id) as "sharedTopicsCount",
+          CASE 
+            WHEN LOWER(u.username) LIKE ${prefixTerm} THEN 1
+            WHEN LOWER(u.display_name) LIKE ${prefixTerm} THEN 2
+            WHEN LOWER(u.username) LIKE ${searchTerm} THEN 3
+            WHEN LOWER(u.display_name) LIKE ${searchTerm} THEN 4
+            ELSE 5
+          END as "searchPriority"
         FROM users u
         WHERE (LOWER(u.username) LIKE ${searchTerm} OR LOWER(u.display_name) LIKE ${searchTerm})
-        ORDER BY u.created_at DESC
+        ORDER BY "searchPriority" ASC, u.created_at DESC
         LIMIT 50
       `);
+
+      console.log('🔍 USER SEARCH DEBUG: Found users:', searchResults.rows.length);
+      searchResults.rows.forEach((row: any) => {
+        console.log(`🔍 USER SEARCH: ${row.username} (${row.displayName}) - Priority: ${row.searchPriority}`);
+      });
 
       const users = searchResults.rows.map((row: any) => ({
         id: row.id,
         username: row.username,
         displayName: row.displayName,
         avatarUrl: row.avatarUrl,
-        bio: row.bio,
+        bio: null, // Bio field doesn't exist in users table
         createdAt: row.createdAt,
         followersCount: row.followersCount,
         followingCount: row.followingCount,
