@@ -143,9 +143,11 @@ export default function Explore() {
     // Track study session start - MUST BE OUTSIDE TRY-CATCH TO ALWAYS RUN
     if (currentUser && typeof sharedTopicId === 'number') {
       console.log(`📊 STUDY TRACKING: User ${currentUser.id} starting shared topic ${sharedTopicId}`);
+      console.log(`🔥 STUDY TRACKING: Calling studyMutation.mutate() - Bu çalışma sayısı artırılmalı!`);
       studyMutation.mutate(sharedTopicId);
     } else {
       console.log(`❌ STUDY TRACKING: Cannot track study - missing user or topicId`);
+      console.log(`❌ STUDY TRACKING DEBUG: currentUser = ${currentUser}, sharedTopicId = ${sharedTopicId}, type = ${typeof sharedTopicId}`);
     }
     
     try {
