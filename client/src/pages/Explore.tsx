@@ -93,16 +93,32 @@ export default function Explore() {
       console.log('✅ Shared topics cache yenilendi - 10+ kart şartı kontrol edilecek');
     };
 
+    // STUDY COUNT REAL-TIME UPDATE - Grid cards için WebSocket listener
+    const handleStudyUpdate = (data: any) => {
+      console.log('👁️ STUDY COUNT REAL-TIME UPDATE (GRID):', data);
+      
+      // Grid posts için cache yenile - fetchSharedTopics yeniden çağır
+      fetchSharedTopics();
+      
+      // Posts query'ni de yenile (güvenlik için)
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+      
+      console.log('✅ Grid study count cache yenilendi');
+    };
+
     console.log('🔧 Explore: Adding WebSocket listeners for real-time updates');
     webSocket.addListener('like_update', handleLikeSaveUpdate);
     webSocket.addListener('save_update', handleLikeSaveUpdate);
     webSocket.addListener('shared_topics_update', handleSharedTopicsUpdate);
+    webSocket.addListener('study_update', handleStudyUpdate);
 
     return () => {
       console.log('🔧 Explore: Removing WebSocket listeners');
       webSocket.removeListener('like_update', handleLikeSaveUpdate);
       webSocket.removeListener('save_update', handleLikeSaveUpdate);
       webSocket.removeListener('shared_topics_update', handleSharedTopicsUpdate);
+      webSocket.removeListener('study_update', handleStudyUpdate);
     };
   }, [webSocket, queryClient]);
 
