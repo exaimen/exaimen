@@ -4,7 +4,9 @@ import { useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAppContext } from "@/context/AppContext";
-import { Search as SearchIcon, ArrowLeft, User, BookOpen, Eye, Heart, Bookmark } from "lucide-react";
+import { Search as SearchIcon, ArrowLeft, User, BookOpen, Eye, Heart, Bookmark, Play } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import ExploreFlashcardReview from "@/components/ExploreFlashcardReview";
 import { useTheme } from "next-themes";
 import { apiRequest } from "@/lib/queryClient";
 import { useWebSocket } from "@/context/WebSocketContext";
@@ -17,9 +19,46 @@ export default function Search() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchType, setSearchType] = useState<'topics' | 'users'>('topics');
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  
+  // Modal states - Keşfet səhifəsi ilə eyni
+  const [selectedSharedTopic, setSelectedSharedTopic] = useState<any>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  
+  // Study mode states - Keşfet çalışma sistemi
+  const [isStudyMode, setIsStudyMode] = useState(false);
+  const [studyCards, setStudyCards] = useState<any[]>([]);
+  const [currentStudyIndex, setCurrentStudyIndex] = useState(0);
+  const [cardStates, setCardStates] = useState<any>({});
+  const [studyTopicName, setStudyTopicName] = useState("");
   const queryClient = useQueryClient();
   const webSocket = useWebSocket();
   const { toast } = useToast();
+
+  // WebSocket listener - real-time updates
+  useEffect(() => {
+    const handleWebSocketMessage = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data);
+        
+        if (data.type === 'like_update' || data.type === 'save_update' || data.type === 'study_count_update') {
+          console.log('🔍 SEARCH: Real-time update received:', data.type);
+          
+          // Invalidate search queries for fresh data
+          queryClient.invalidateQueries({ queryKey: ['/api/search'] });
+          queryClient.invalidateQueries({ queryKey: ['/api/shared-topics/like-status'] });
+        }
+      } catch (error) {
+        console.error('🔍 SEARCH: WebSocket message parse error:', error);
+      }
+    };
+
+    if (webSocket) {
+      webSocket.addEventListener('message', handleWebSocketMessage);
+      return () => {
+        webSocket.removeEventListener('message', handleWebSocketMessage);
+      };
+    }
+  }, [webSocket, queryClient]);
 
   // Debounce search query
   useEffect(() => {
@@ -168,6 +207,116 @@ export default function Search() {
     }
   };
 
+  // Spaced Repetition Algorithm - Keşfet ilə eyni
+  const handleExploreReview = async (cardId: number, difficulty: 'easy' | 'medium' | 'hard') => {
+    console.log(`🔍 SEARCH: Review card ${cardId} with difficulty: ${difficulty}`);
+    const currentCard = studyCards[currentStudyIndex];
+    
+    if (!currentCard) {
+      console.log('❌ SEARCH: No current card found');
+      return;
+    }
+
+    // Update card state
+    setCardStates(prev => {
+      const current = prev[cardId] || { easyCount: 0, mediumCount: 0, hardCount: 0 };
+      
+      switch (difficulty) {
+        case 'easy':
+          current.easyCount++;
+          break;
+        case 'medium':
+          current.mediumCount++;
+          break;
+        case 'hard':
+          current.hardCount++;
+          break;
+      }
+      
+      return { ...prev, [cardId]: current };
+    });
+
+    // Spaced repetition logic - ZOR/ORTA kartlar hemen tekrar gelir
+    if (difficulty === 'hard' || difficulty === 'medium') {
+      console.log(`🔄 SEARCH: ${difficulty} card will repeat immediately`);
+      
+      // Check if card is already completed
+      const state = cardStates[cardId] || { easyCount: 0, mediumCount: 0, hardCount: 0 };
+      const isCompleted = state.easyCount >= 2 && state.hardCount === 0 && state.mediumCount === 0;
+      
+      if (!isCompleted) {
+        // Add card to next position in queue
+        setStudyCards(prev => {
+          const newCards = [...prev];
+          newCards.splice(currentStudyIndex + 1, 0, currentCard);
+          return newCards;
+        });
+        console.log(`🔄 SEARCH: Card ${cardId} (${difficulty}) added to immediate repeat`);
+      }
+    }
+    
+    // Move to next card
+    handleNextStudyCard();
+  };
+
+  const handleNextStudyCard = () => {
+    if (currentStudyIndex < studyCards.length - 1) {
+      setCurrentStudyIndex(currentStudyIndex + 1);
+    } else {
+      console.log('🎉 SEARCH: Study session completed');
+      handleStudyCompletion();
+    }
+  };
+
+  // Study completion handler - track study count like Explore
+  const handleStudyCompletion = async () => {
+    if (selectedSharedTopic) {
+      try {
+        console.log('📊 SEARCH: Recording study completion for topic:', selectedSharedTopic.topicId);
+        
+        // Record study completion
+        const response = await fetch('/api/shared-topics/study', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            topicId: selectedSharedTopic.topicId,
+            userId: currentUser?.id,
+          }),
+        });
+        
+        if (response.ok) {
+          console.log('✅ SEARCH: Study recorded successfully');
+          
+          // Invalidate cache for fresh data
+          queryClient.invalidateQueries({ queryKey: ['/api/search'] });
+          queryClient.invalidateQueries({ queryKey: ['/api/shared-topics/like-status'] });
+          
+          // Update selected topic study count optimistically
+          setSelectedSharedTopic(prev => ({
+            ...prev,
+            studyCount: (prev.studyCount || 0) + 1
+          }));
+        } else {
+          console.error('❌ SEARCH: Failed to record study');
+        }
+      } catch (error) {
+        console.error('❌ SEARCH: Study recording error:', error);
+      }
+    }
+    
+    // Reset study mode
+    setIsStudyMode(false);
+    setStudyCards([]);
+    setCurrentStudyIndex(0);
+    setCardStates({});
+    setStudyTopicName("");
+    
+    // Return to detail modal
+    setIsDetailModalOpen(true);
+  };
+
   const handleSave = async (e: React.MouseEvent, topicId: number) => {
     e.stopPropagation();
     if (!currentUser) return;
@@ -179,6 +328,47 @@ export default function Search() {
       toast({
         title: "Hata",
         description: "Kaydetme işlemi sırasında bir hata oluştu",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Card click handler - modal açır
+  const handleCardClick = (topic: any) => {
+    console.log('🔍 SEARCH: Card clicked, opening modal for topic:', topic.title);
+    setSelectedSharedTopic(topic);
+    setIsDetailModalOpen(true);
+  };
+
+  // Study mode başlatma - Keşfet sistemi ilə eyni
+  const handleStartStudy = async (topicId: number, topicName: string) => {
+    console.log('📚 SEARCH: Starting study for topic:', topicName);
+    
+    try {
+      // Study cards fetch et
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topicId}&includeChildTopics=true`);
+      const cards = await response.json();
+      
+      if (cards.length === 0) {
+        toast({
+          title: "Bilgi",
+          description: "Bu konuda henüz kart bulunmuyor.",
+          variant: "default",
+        });
+        return;
+      }
+      
+      setStudyCards(cards);
+      setCurrentStudyIndex(0);
+      setCardStates({});
+      setStudyTopicName(topicName);
+      setIsStudyMode(true);
+      setIsDetailModalOpen(false);
+    } catch (error) {
+      console.error('Study start error:', error);
+      toast({
+        title: "Hata",
+        description: "Çalışma başlatılırken bir hata oluştu",
         variant: "destructive",
       });
     }
@@ -311,7 +501,7 @@ export default function Search() {
                             ? 'bg-gray-800 border-gray-700' 
                             : 'bg-white border-gray-200'
                         } rounded-lg border overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow cursor-pointer`}
-                        onClick={() => handleTopicClick(topic)}
+                        onClick={() => handleCardClick(topic)}
                       >
                         {/* Cover image with topic color background */}
                         <div 
@@ -459,6 +649,113 @@ export default function Search() {
           </div>
         )}
       </div>
+
+      {/* Detail Modal - Keşfet ilə eyni */}
+      {selectedSharedTopic && (
+        <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
+          <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
+            {/* Cover image */}
+            <div 
+              className="h-48 w-full rounded-lg mb-4 flex items-center justify-center relative"
+              style={{ 
+                background: selectedSharedTopic.imageUrl 
+                  ? `url(${selectedSharedTopic.imageUrl}) center/cover` 
+                  : `linear-gradient(135deg, ${selectedSharedTopic.topicColor || '#10B981'}, ${selectedSharedTopic.topicColor || '#10B981'}dd)`
+              }}
+            >
+              <div className="absolute inset-0 bg-black/20 rounded-lg"></div>
+              <div className="relative text-white text-center">
+                <h2 className="text-2xl font-bold mb-2">{selectedSharedTopic.title}</h2>
+                <p className="text-sm opacity-90">@{selectedSharedTopic.user.username}</p>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-4">
+                <div 
+                  className="cursor-pointer"
+                  onClick={() => navigate(`/profile/${selectedSharedTopic.user.id}`)}
+                >
+                  <img
+                    src={selectedSharedTopic.user.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${selectedSharedTopic.user.username}`}
+                    alt={selectedSharedTopic.user.displayName}
+                    className="w-10 h-10 rounded-full"
+                  />
+                </div>
+                <div>
+                  <h3 className="font-semibold">{selectedSharedTopic.user.displayName}</h3>
+                  <p className="text-sm text-gray-500">@{selectedSharedTopic.user.username}</p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-medium mb-2">Açıklama</h4>
+                <p className="text-gray-700 dark:text-gray-300">{selectedSharedTopic.description}</p>
+              </div>
+
+              {/* Stats */}
+              <div className="grid grid-cols-3 gap-4 py-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-600">{selectedSharedTopic.cardCount || 0}</div>
+                  <div className="text-sm text-gray-500">Kart</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-600">{selectedSharedTopic.studyCount || 0}</div>
+                  <div className="text-sm text-gray-500">Çalışma</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-purple-600">{selectedSharedTopic.likes || 0}</div>
+                  <div className="text-sm text-gray-500">Beğeni</div>
+                </div>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex space-x-3">
+                <Button 
+                  onClick={() => handleStartStudy(selectedSharedTopic.topicId, selectedSharedTopic.title)}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                  disabled={!selectedSharedTopic.cardCount || selectedSharedTopic.cardCount === 0}
+                >
+                  <Play className="w-4 h-4 mr-2" />
+                  Bu Konudan Çalış
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleLike(e, selectedSharedTopic.id);
+                  }}
+                  className="px-4"
+                >
+                  <Heart className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.isLiked ? 'text-red-500 fill-red-500' : 'text-gray-600'}`} />
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSave(e, selectedSharedTopic.id);
+                  }}
+                  className="px-4"
+                >
+                  <Bookmark className={`w-4 h-4 ${likeStatusData?.[selectedSharedTopic.id]?.isSaved ? 'text-blue-500 fill-blue-500' : 'text-gray-600'}`} />
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Study Mode */}
+      {isStudyMode && studyCards.length > 0 && (
+        <ExploreFlashcardReview
+          cards={studyCards}
+          currentIndex={currentStudyIndex}
+          onReview={handleExploreReview}
+          onExit={() => setIsStudyMode(false)}
+          topicName={studyTopicName}
+        />
+      )}
     </div>
   );
 }
