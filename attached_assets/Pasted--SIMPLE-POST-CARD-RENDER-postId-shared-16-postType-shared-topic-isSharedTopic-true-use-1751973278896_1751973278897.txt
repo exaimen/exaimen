@@ -1,0 +1,97 @@
+🎪 SIMPLE POST CARD RENDER: {postId: 'shared-16', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Biyoloji'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-14', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'English'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-13', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Heydər Baba'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-10', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Muzeyşünaslıq'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-11', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Fizik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-12', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Tarih'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-9', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sözlər'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-8', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Çayna'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-7', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sinqapur'}
+Console.js:61 `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
+
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-GBN3AWLK.js?v=0c668017:327
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0c668017:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0c668017:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0c668017:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0c668017:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0c668017:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0c668017:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0c668017:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0c668017:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0c668017:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0c668017:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0c668017:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0c668017:18627Understand this error
+Console.js:61 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-GBN3AWLK.js?v=0c668017:341
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0c668017:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0c668017:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0c668017:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0c668017:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0c668017:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0c668017:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0c668017:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0c668017:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0c668017:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0c668017:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0c668017:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0c668017:18627Understand this warning
+Console.js:61 🎬 RENDER FEED DEBUG: filteredPosts.length = 16
+Console.js:61 🎬 RENDER FEED DEBUG: First 10 posts: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-24', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Ermitaj'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-23', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Beşşar Esad'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-22', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Saddam Hüseyn'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-18', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Himn Yazıçısı'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-17', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Fizik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-21', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Tarixçiii'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-15', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Matematik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-16', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Biyoloji'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-14', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'English'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-13', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Heydər Baba'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-10', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Muzeyşünaslıq'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-11', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Fizik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-12', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Tarih'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-9', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sözlər'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-8', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Çayna'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-7', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sinqapur'}
+Console.js:61 🎬 RENDER FEED DEBUG: filteredPosts.length = 16
+Console.js:61 🎬 RENDER FEED DEBUG: First 10 posts: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-24', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Ermitaj'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-23', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Beşşar Esad'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-22', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Saddam Hüseyn'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-18', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Himn Yazıçısı'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-17', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Fizik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-21', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Tarixçiii'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-15', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Matematik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-16', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Biyoloji'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-14', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'English'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-13', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Heydər Baba'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-10', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Muzeyşünaslıq'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-11', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Fizik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-12', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Tarih'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-9', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sözlər'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-8', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Çayna'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-7', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sinqapur'}
+Console.js:61 🎬 RENDER FEED DEBUG: filteredPosts.length = 16
+Console.js:61 🎬 RENDER FEED DEBUG: First 10 posts: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-24', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Ermitaj'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-23', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Beşşar Esad'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-22', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Saddam Hüseyn'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-18', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Himn Yazıçısı'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-17', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Fizik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-21', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Tarixçiii'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-15', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Matematik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-16', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Biyoloji'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-14', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'English'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-13', postType: 'shared_topic', isSharedTopic: true, username: 'Ola', title: 'Heydər Baba'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-10', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Muzeyşünaslıq'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-11', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Fizik'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-12', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Tarih'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-9', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sözlər'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-8', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Çayna'}
+Console.js:61 🎪 SIMPLE POST CARD RENDER: {postId: 'shared-7', postType: 'shared_topic', isSharedTopic: true, username: 'testdenemedeneme', title: 'Sinqapur'}

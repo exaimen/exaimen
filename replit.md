@@ -128,6 +128,10 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 08, 2025] STUDY COUNT SYSTEM DEBUGGED: Resolved apparent "missing real-time updates" issue - system correctly prevents duplicate studies per user per shared topic
+- [July 08, 2025] Study mutation and WebSocket broadcast confirmed working perfectly - backend prevents study count inflation by allowing only one study session per user per topic
+- [July 08, 2025] Database analysis shows User 16 already studied topics 24 (Ermitaj) and 23 (Beşşar Esad), explaining why no new study counts were being added
+- [July 08, 2025] Real-time study tracking system is fully operational - users must study different shared topics to see study count increments
 - [July 05, 2025] LIKE/SAVE SAYILARI TAMAMEN ÇÖZÜLDÜ: Database'den gerçek beğeni ve kaydetme sayıları API'de doğru şekilde döndürülüyor
 - [July 05, 2025] Shared topics API raw SQL sorgusu ile düzeltildi: likes ve saves alanları artık API yanıtında görünür
 - [July 05, 2025] WebSocket like/save güncellemeleri forceRefresh parametresi ile güçlendirildi
