@@ -316,22 +316,6 @@ export default function Search() {
     enabled: !!currentUser?.id && !!topicsData?.length,
   });
 
-  const handleLike = async (e: React.MouseEvent, topicId: number) => {
-    e.stopPropagation();
-    if (!currentUser) return;
-    
-    try {
-      await likeMutation.mutateAsync(topicId);
-    } catch (error) {
-      console.error('Like error:', error);
-      toast({
-        title: "Hata",
-        description: "Beğeni işlemi sırasında bir hata oluştu",
-        variant: "destructive",
-      });
-    }
-  };
-
   // Spaced Repetition Algorithm - Keşfet ilə eyni
   const handleExploreReview = async (cardId: number, difficulty: 'easy' | 'medium' | 'hard') => {
     console.log(`🔍 SEARCH: Review card ${cardId} with difficulty: ${difficulty}`);
@@ -588,7 +572,7 @@ export default function Search() {
                 e.stopPropagation();
                 const topicId = (post as any).id || (post as any).sharedTopicId;
                 console.log('Like button clicked for post:', topicId);
-                handleLike(e, topicId);
+                handleLikeSharedTopic(topicId);
               }}
             >
               <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).liked) ? 'fill-current text-white' : ''}`} />
@@ -604,7 +588,7 @@ export default function Search() {
                 e.stopPropagation();
                 const topicId = (post as any).id || (post as any).sharedTopicId;
                 console.log('Save button clicked for post:', topicId);
-                handleSave(e, topicId);
+                handleSaveSharedTopic(topicId);
               }}
             >
               <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).saved) ? 'fill-current text-white' : ''}`} />
