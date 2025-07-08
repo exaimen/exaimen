@@ -325,11 +325,11 @@ export default function Explore() {
       });
       const topics = await response.json();
       console.log('📋 SHARED TOPICS FETCH SONUCU:', topics.length, 'paylaşım bulundu');
-      console.log('🔍 FRONTEND SHARED TOPICS DATA:', topics);
+      console.log('🔍 RAW API RESPONSE FIRST TOPIC:', topics[0]);
       
       // DEBUG: Study count verisini kontrol et
       topics.forEach((topic: any) => {
-        console.log(`🔍 TOPIC DEBUG: ${topic.title} - studyCount: ${topic.studyCount}, likeCount: ${topic.likeCount}`);
+        console.log(`🔍 INITIAL TOPIC DEBUG: ${topic.title} - studyCount: ${topic.studyCount}, likeCount: ${topic.likeCount}`);
       });
       
       // Get user's like/save status for each topic
@@ -345,7 +345,9 @@ export default function Explore() {
                 }
               });
               const status = await statusResponse.json();
-              return { ...topic, userLiked: status.liked, userSaved: status.saved };
+              const result = { ...topic, userLiked: status.liked, userSaved: status.saved };
+              console.log(`🔍 TRANSFORMATION DEBUG: ${topic.title} - Before: studyCount=${topic.studyCount}, After: studyCount=${result.studyCount}`);
+              return result;
             } catch (error) {
               return { ...topic, userLiked: false, userSaved: false };
             }
