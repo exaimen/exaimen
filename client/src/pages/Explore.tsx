@@ -124,31 +124,32 @@ export default function Explore() {
     console.log(`🎯 KEŞFET: "${sharedTopic.title}" konusundan çalışma başlatılıyor (istatistik tutulmayacak)...`);
     console.log('🔍 KEŞFET: Shared topic data:', sharedTopic);
     
+    // Get the actual shared topic ID (handle different formats) - OUTSIDE TRY-CATCH
+    let sharedTopicId = sharedTopic.id;
+    
+    // If it's a generated post ID like "shared-8-0", extract the shared topic ID  
+    if (typeof sharedTopicId === 'string' && sharedTopicId.startsWith('shared-')) {
+      const parts = sharedTopicId.split('-');
+      sharedTopicId = parseInt(parts[1]); // Get the shared topic ID
+    }
+    
+    // If we have contentReferenceId, use that instead (it's the actual shared topic ID)
+    if (sharedTopic.contentReferenceId) {
+      sharedTopicId = sharedTopic.contentReferenceId;
+    }
+    
+    console.log(`🆔 KEŞFET: Using shared topic ID: ${sharedTopicId}`);
+    
+    // Track study session start - MUST BE OUTSIDE TRY-CATCH TO ALWAYS RUN
+    if (currentUser && typeof sharedTopicId === 'number') {
+      console.log(`📊 STUDY TRACKING: Tracking study start for shared topic ${sharedTopicId}, user ${currentUser.id}`);
+      console.log(`📊 STUDY TRACKING: About to call study mutation for topic ${sharedTopicId}`);
+      studyMutation.mutate(sharedTopicId);
+    } else {
+      console.log(`❌ STUDY TRACKING: Cannot track study - currentUser: ${!!currentUser}, sharedTopicId type: ${typeof sharedTopicId}, value: ${sharedTopicId}`);
+    }
+    
     try {
-      // Get the actual shared topic ID (handle different formats)
-      let sharedTopicId = sharedTopic.id;
-      
-      // If it's a generated post ID like "shared-8-0", extract the shared topic ID  
-      if (typeof sharedTopicId === 'string' && sharedTopicId.startsWith('shared-')) {
-        const parts = sharedTopicId.split('-');
-        sharedTopicId = parseInt(parts[1]); // Get the shared topic ID
-      }
-      
-      // If we have contentReferenceId, use that instead (it's the actual shared topic ID)
-      if (sharedTopic.contentReferenceId) {
-        sharedTopicId = sharedTopic.contentReferenceId;
-      }
-      
-      console.log(`🆔 KEŞFET: Using shared topic ID: ${sharedTopicId}`);
-      
-      // Track study session start
-      if (currentUser && typeof sharedTopicId === 'number') {
-        console.log(`📊 STUDY TRACKING: Tracking study start for shared topic ${sharedTopicId}, user ${currentUser.id}`);
-        console.log(`📊 STUDY TRACKING: About to call study mutation for topic ${sharedTopicId}`);
-        studyMutation.mutate(sharedTopicId);
-      } else {
-        console.log(`❌ STUDY TRACKING: Cannot track study - currentUser: ${!!currentUser}, sharedTopicId type: ${typeof sharedTopicId}, value: ${sharedTopicId}`);
-      }
       
       // Paylaşılan konuya ait kartları al
       const response = await fetch(`/api/shared-topics/${sharedTopicId}/flashcards`);
