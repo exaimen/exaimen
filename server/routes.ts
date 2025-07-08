@@ -3195,6 +3195,7 @@ app.get('/api/user-saves/:userId', async (req, res) => {
           st.id,
           st.title,
           st.description,
+          st.image_url as "imageUrl",
           st.card_count as "cardCount",
           st.likes as "likeCount",
           st.saves as "saveCount",
@@ -3204,7 +3205,8 @@ app.get('/api/user-saves/:userId', async (req, res) => {
           u.username,
           u.display_name as "displayName",
           u.avatar_url as "avatarUrl",
-          (SELECT COUNT(*) FROM shared_topic_studies sts WHERE sts.shared_topic_id = st.id) as "studyCount"
+          (SELECT COUNT(*) FROM shared_topic_studies sts WHERE sts.shared_topic_id = st.id) as "studyCount",
+          (SELECT color FROM topics t WHERE t.id = st.topic_id) as "topicColor"
         FROM shared_topics st
         JOIN users u ON st.user_id = u.id
         WHERE (LOWER(st.title) LIKE ${searchTerm} OR LOWER(st.description) LIKE ${searchTerm})
@@ -3216,6 +3218,8 @@ app.get('/api/user-saves/:userId', async (req, res) => {
         id: row.id,
         title: row.title,
         description: row.description,
+        imageUrl: row.imageUrl,
+        topicColor: row.topicColor,
         cardCount: row.cardCount,
         likeCount: row.likeCount,
         saveCount: row.saveCount,
