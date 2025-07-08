@@ -1395,30 +1395,17 @@ export default function Explore() {
           <Plus className="h-4 w-4 mr-2" />
           Paylaş
         </Button>
-        <div className="flex items-center space-x-2">
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Ara..."
-              className="w-40 pl-9 text-sm h-10 border-purple-300 focus:border-purple-500 focus:ring-purple-500"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-purple-400" />
-            </div>
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Ara..."
+            className="w-40 pl-9 text-sm h-10 border-purple-300 focus:border-purple-500 focus:ring-purple-500"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-purple-400" />
           </div>
-          <Button
-            onClick={() => {
-              console.log('🔄 MANUAL REFRESH - Fresh data loading...');
-              fetchSharedTopics();
-            }}
-            variant="outline"
-            size="sm"
-            className="h-10 px-3 text-xs"
-          >
-            🔄
-          </Button>
         </div>
       </div>
 

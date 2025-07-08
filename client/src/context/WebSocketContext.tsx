@@ -178,6 +178,18 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           queryClient.refetchQueries({ queryKey: ['/api/posts'] });
           queryClient.refetchQueries({ queryKey: ['/api/my-shared-topics'] });
         }, 100);
+      } else if (message.type === 'study_update') {
+        console.log('👁️ STUDY COUNT UPDATE:', message.payload);
+        
+        // Shared topics cache'ini güncelle - study count değişimi için
+        queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+        
+        // Güncellemelerin anında görünmesi için force refresh
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
+          queryClient.refetchQueries({ queryKey: ['/api/posts'] });
+        }, 100);
       } else if (message.type === 'post_created') {
         console.log('Yeni gönderi oluşturuldu!', message.payload);
         
