@@ -66,14 +66,28 @@ export default function Search() {
     enabled: searchType === 'users' && debouncedQuery.trim().length > 0,
   });
 
-  // Like/save mutations
+  // Like/save mutations - Explore səhifəsi ilə eyni API endpoint-ləri
   const likeMutation = useMutation({
-    mutationFn: async ({ topicId, isLiked }: { topicId: number; isLiked: boolean }) => {
-      if (isLiked) {
-        return apiRequest(`/api/unlike?sharedTopicId=${topicId}`, 'DELETE');
-      } else {
-        return apiRequest('/api/like', 'POST', { sharedTopicId: topicId });
+    mutationFn: async (sharedTopicId: number) => {
+      console.log('Liking topic:', sharedTopicId, 'by user:', currentUser?.id);
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/like`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('Like request failed:', response.status, errorData);
+        throw new Error(`Failed to like/unlike: ${response.status}`);
       }
+      
+      const result = await response.json();
+      console.log('Like response:', result);
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
@@ -82,12 +96,26 @@ export default function Search() {
   });
 
   const saveMutation = useMutation({
-    mutationFn: async ({ topicId, isSaved }: { topicId: number; isSaved: boolean }) => {
-      if (isSaved) {
-        return apiRequest(`/api/unlike?sharedTopicId=${topicId}&action=save`, 'DELETE');
-      } else {
-        return apiRequest('/api/like', 'POST', { sharedTopicId: topicId, action: 'save' });
+    mutationFn: async (sharedTopicId: number) => {
+      console.log('Saving topic:', sharedTopicId, 'by user:', currentUser?.id);
+      const response = await fetch(`/api/shared-topics/${sharedTopicId}/save`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ userId: currentUser?.id })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('Save request failed:', response.status, errorData);
+        throw new Error(`Failed to save/unsave: ${response.status}`);
       }
+      
+      const result = await response.json();
+      console.log('Save response:', result);
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
@@ -95,7 +123,7 @@ export default function Search() {
     }
   });
 
-  // Check like/save status for each topic
+  // Check like/save status for each topic - Explore səhifəsi kimi credentials ilə
   const { data: likeStatusData } = useQuery({
     queryKey: ['/api/is-liked', debouncedQuery],
     queryFn: async () => {
@@ -103,8 +131,12 @@ export default function Search() {
       
       const statusPromises = topicsData.map(async (topic: any) => {
         const [likeRes, saveRes] = await Promise.all([
-          fetch(`/api/is-liked?sharedTopicId=${topic.id}`).then(r => r.json()),
-          fetch(`/api/is-liked?sharedTopicId=${topic.id}&action=save`).then(r => r.json())
+          fetch(`/api/is-liked?sharedTopicId=${topic.id}`, {
+            credentials: 'include'
+          }).then(r => r.ok ? r.json() : { isLiked: false }),
+          fetch(`/api/is-liked?sharedTopicId=${topic.id}&action=save`, {
+            credentials: 'include'
+          }).then(r => r.ok ? r.json() : { isLiked: false })
         ]);
         return {
           [topic.id]: {
@@ -120,24 +152,12 @@ export default function Search() {
     enabled: !!currentUser && !!topicsData && topicsData.length > 0,
   });
 
-  const handleLike = async (e: React.MouseEvent, topicId: number, isLiked: boolean) => {
+  const handleLike = async (e: React.MouseEvent, topicId: number) => {
     e.stopPropagation();
     if (!currentUser) return;
     
     try {
-      await likeMutation.mutateAsync({ topicId, isLiked });
-      
-      // WebSocket broadcast
-      if (webSocket) {
-        webSocket.send(JSON.stringify({
-          type: 'like',
-          data: { 
-            sharedTopicId: topicId, 
-            userId: currentUser.id,
-            action: isLiked ? 'unlike' : 'like'
-          }
-        }));
-      }
+      await likeMutation.mutateAsync(topicId);
     } catch (error) {
       console.error('Like error:', error);
       toast({
@@ -148,24 +168,12 @@ export default function Search() {
     }
   };
 
-  const handleSave = async (e: React.MouseEvent, topicId: number, isSaved: boolean) => {
+  const handleSave = async (e: React.MouseEvent, topicId: number) => {
     e.stopPropagation();
     if (!currentUser) return;
     
     try {
-      await saveMutation.mutateAsync({ topicId, isSaved });
-      
-      // WebSocket broadcast
-      if (webSocket) {
-        webSocket.send(JSON.stringify({
-          type: 'save',
-          data: { 
-            sharedTopicId: topicId, 
-            userId: currentUser.id,
-            action: isSaved ? 'unsave' : 'save'
-          }
-        }));
-      }
+      await saveMutation.mutateAsync(topicId);
     } catch (error) {
       console.error('Save error:', error);
       toast({
@@ -175,6 +183,31 @@ export default function Search() {
       });
     }
   };
+
+  // WebSocket real-time updates - Explore səhifəsi kimi
+  useEffect(() => {
+    if (!webSocket) return;
+
+    const handleLikeSaveUpdate = (data: any) => {
+      console.log('🔄 SEARCH: Like/Save real-time update:', data);
+      
+      // Search queries cache yenile
+      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/is-liked'] });
+      
+      console.log('✅ Search cache yenilendi');
+    };
+
+    console.log('🔧 Search: Adding WebSocket listeners for real-time updates');
+    webSocket.addListener('like_update', handleLikeSaveUpdate);
+    webSocket.addListener('save_update', handleLikeSaveUpdate);
+
+    return () => {
+      console.log('🔧 Search: Removing WebSocket listeners');
+      webSocket.removeListener('like_update', handleLikeSaveUpdate);
+      webSocket.removeListener('save_update', handleLikeSaveUpdate);
+    };
+  }, [webSocket, queryClient]);
 
   const handleTopicClick = (topic: any) => {
     // Navigate to topic detail or trigger study mode
@@ -310,13 +343,13 @@ export default function Search() {
                           <div className="absolute bottom-2 right-2 flex space-x-1">
                             <button 
                               className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
-                              onClick={(e) => handleLike(e, topic.id, likeStatusData?.[topic.id]?.isLiked || false)}
+                              onClick={(e) => handleLike(e, topic.id)}
                             >
                               <Heart className={`w-3 h-3 ${likeStatusData?.[topic.id]?.isLiked ? 'text-red-500 fill-red-500' : 'text-red-500'}`} />
                             </button>
                             <button 
                               className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
-                              onClick={(e) => handleSave(e, topic.id, likeStatusData?.[topic.id]?.isSaved || false)}
+                              onClick={(e) => handleSave(e, topic.id)}
                             >
                               <Bookmark className={`w-3 h-3 ${likeStatusData?.[topic.id]?.isSaved ? 'text-blue-500 fill-blue-500' : 'text-blue-500'}`} />
                             </button>
