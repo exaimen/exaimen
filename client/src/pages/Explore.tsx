@@ -1940,8 +1940,9 @@ export default function Explore() {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      console.log('🚀 DETAIL MODAL: Bu Konuyu Çalış button clicked!');
-                      console.log('🚀 DETAIL MODAL: selectedSharedTopic:', selectedSharedTopic);
+                      console.log('🚀🚀🚀 DETAIL MODAL: Bu Konuyu Çalış button clicked!!! 🚀🚀🚀');
+                      console.log('🚀🚀🚀 DETAIL MODAL: selectedSharedTopic:', selectedSharedTopic);
+                      alert('🚀 BUTTON TIKLANDİ! Console açıp log\'ları kontrol et!');
                       setIsDetailModalOpen(false);
                       handleStartStudyFromSharedTopic(selectedSharedTopic);
                     }}
