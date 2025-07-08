@@ -2441,30 +2441,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       query += ` ORDER BY st.created_at DESC`;
 
       const result = await db.execute(sql.raw(query));
-      const sharedTopicsWithUsers = result.rows.map((row: any) => ({
-        id: row.id,
-        title: row.title,
-        description: row.description,
-        cardCount: row.cardCount,
-        imageUrl: row.imageUrl,
-        likeCount: row.likeCount,
-        saveCount: row.saveCount,
-        studyCount: row.studyCount,
-        downloadCount: row.downloadCount,
-        createdAt: row.createdAt,
-        topicName: row.topicName,
-        topicColor: row.topicColor,
-        user: {
-          id: row.userId,
-          username: row.username,
-          displayName: row.displayName,
-          avatarUrl: row.avatarUrl
-        }
-      }));
+      
+      // DEBUG: Raw result'a baxaq
+      console.log('🔍 RAW SQL RESULT - First topic row:', result.rows[0]);
+      
+      const sharedTopicsWithUsers = result.rows.map((row: any) => {
+        console.log(`🔍 TOPIC ${row.id} - studyCount: ${row.studyCount}, raw studies: ${row.studies}`);
+        return {
+          id: row.id,
+          title: row.title,
+          description: row.description,
+          cardCount: row.cardCount,
+          imageUrl: row.imageUrl,
+          likeCount: row.likeCount,
+          saveCount: row.saveCount,
+          studyCount: row.studyCount,
+          downloadCount: row.downloadCount,
+          createdAt: row.createdAt,
+          topicName: row.topicName,
+          topicColor: row.topicColor,
+          user: {
+            id: row.userId,
+            username: row.username,
+            displayName: row.displayName,
+            avatarUrl: row.avatarUrl
+          }
+        };
+      });
 
       console.log(`📊 SHARED TOPICS SONUÇ: ${sharedTopicsWithUsers.length} paylaşım bulundu`);
       sharedTopicsWithUsers.forEach(topic => {
-        console.log(`   - ${topic.title} (${topic.user.username}) - ID: ${topic.id} - Likes: ${topic.likeCount}`);
+        console.log(`   - ${topic.title} (${topic.user.username}) - ID: ${topic.id} - Likes: ${topic.likeCount} - Studies: ${topic.studyCount}`);
       });
 
       res.json(sharedTopicsWithUsers);
