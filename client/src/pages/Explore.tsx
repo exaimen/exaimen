@@ -1162,7 +1162,10 @@ export default function Explore() {
                 </span>
                 <span className="flex items-center">
                   <Eye className="w-3 h-3 mr-1" />
-                  {(post as any).studies || 0}
+                  {(() => {
+                    console.log(`🎪 GRID studyCount for ${(post as any).title}: ${(post as any).studyCount}`);
+                    return (post as any).studyCount || 0;
+                  })()}
                 </span>
               </div>
             </div>
