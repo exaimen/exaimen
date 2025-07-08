@@ -1056,12 +1056,12 @@ export default function Explore() {
       <div 
         className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow cursor-pointer"
         onClick={() => {
-          console.log('🎯🎯🎯 GRID CARD CLICKED! Opening detail modal for post:', post);
-          console.log('🎯🎯🎯 GRID CARD: Modal açılıyor...');
+          console.log('🎯🎯🎯 SIMPLE POST CARD CLICKED! Opening detail modal for post:', post);
+          console.log('🎯🎯🎯 SIMPLE POST CARD: Modal açılıyor...');
           setSelectedSharedTopic(post);
           setIsDetailModalOpen(true);
           handleViewSharedTopic((post as any).id);
-          console.log('🎯🎯🎯 GRID CARD: Modal açıldı! isDetailModalOpen = true');
+          console.log('🎯🎯🎯 SIMPLE POST CARD: Modal açıldı! isDetailModalOpen = true');
         }}
       >
         {/* Cover image with topic color background */}
