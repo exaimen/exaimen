@@ -1928,8 +1928,10 @@ export default function Explore() {
                 {/* Action buttons */}
                 <div className="flex space-x-3">
                   <Button
-                    className="flex-1 bg-green-600 hover:bg-green-700"
-                    onClick={() => {
+                    className="flex-1 bg-green-600 hover:bg-green-700 relative z-50 pointer-events-auto"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       console.log('🚀 DETAIL MODAL: Bu Konuyu Çalış button clicked!');
                       console.log('🚀 DETAIL MODAL: selectedSharedTopic:', selectedSharedTopic);
                       setIsDetailModalOpen(false);
