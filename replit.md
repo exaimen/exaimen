@@ -128,6 +128,11 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 08, 2025] SUBTOPIC CARD COUNT SYSTEM TAMAMEN DÜZƏLDI: Shared topics artık subtopic-lərdəki kartları da sayır
+- [July 08, 2025] SQL UPDATE sorğusu: 22 shared topic başarıyla güncellendi - subtopic kartları daxil edildi
+- [July 08, 2025] English shared topic: 1 kart (subtopic "Sözlər"də), Tarixçiii: 42 kart (15 birbaşa + 27 subtopic)
+- [July 08, 2025] Heydər Baba: 42 kart (15 birbaşa + 27 subtopic), Muzeyşünaslıq: 76 kart (65 birbaşa + 11 subtopic)
+- [July 08, 2025] Card count sistemi artıq hierarchical topic struktur düzgün hesablayır
 - [July 08, 2025] CARD COUNT SYSTEM TAMAMEN DÜZƏLDI: Database'daki NULL card_count değerleri real flashcard sayıları ile dolduruldu
 - [July 08, 2025] SQL UPDATE sorğusu: 14 shared topic başarıyla güncellendi - Ermitaj (11), Beşşar Esad (15), Saddam Hüseyn (12), Himn Yazıçısı (12)
 - [July 08, 2025] API response confirmed: cardCount artık NULL değil, gerçek flashcard sayıları döndürülüyor
