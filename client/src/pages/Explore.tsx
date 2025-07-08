@@ -1982,7 +1982,6 @@ export default function Explore() {
                       e.stopPropagation();
                       console.log('🚀🚀🚀 DETAIL MODAL: Bu Konuyu Çalış button clicked!!! 🚀🚀🚀');
                       console.log('🚀🚀🚀 DETAIL MODAL: selectedSharedTopic:', selectedSharedTopic);
-                      alert('🚀 BUTTON TIKLANDİ! handleStartStudyFromSharedTopic çağrılacak!');
                       console.log('🚀🚀🚀 DETAIL MODAL: handleStartStudyFromSharedTopic fonksiyonu:', handleStartStudyFromSharedTopic);
                       try {
                         console.log('🚀🚀🚀 DETAIL MODAL: handleStartStudyFromSharedTopic ÇAĞRILIYOR...');
