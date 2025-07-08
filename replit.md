@@ -128,6 +128,11 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 08, 2025] SEARCH REAL-TIME LIKE/SAVE STATUS SİSTEMİ TAMAMEN ÇÖZÜLDÜ: useQueries ilə hər topic üçün real-time status sorguları
+- [July 08, 2025] Grid card və modal-larda like/save statusları artıq real-time senkronizasiya olunur
+- [July 08, 2025] Optimistic updates + API status birləşdirildi - instant response və real durumun eyni zamanda göstərilməsi
+- [July 08, 2025] Cache invalidation sistemi düzəldildi - "search-topic-status" key-i ilə düzgün yenilənmə
+- [July 08, 2025] Modal-da like/save button-larının real-time statusu görüntülənməsi tamamlandı
 - [July 08, 2025] SEARCH MODAL SİSTEMİ TAMAMEN KEŞFET KİMİ TAMAMLANDI: Detail modal Keşfet səhifəsi ilə eyni tasarım, real-time like/save sistemi
 - [July 08, 2025] Search səhifəsində optimistic updates, WebSocket real-time güncelleme, study mode ExploreFlashcardReview sistemi tamamlandı
 - [July 08, 2025] SEARCH COMPLETE EXPLORE CLONE SYSTEM IMPLEMENTED: handleViewSharedTopic, handleLikeSharedTopic, handleSaveSharedTopic functions added
