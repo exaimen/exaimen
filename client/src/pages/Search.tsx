@@ -30,6 +30,7 @@ export default function Search() {
   const [currentStudyIndex, setCurrentStudyIndex] = useState(0);
   const [cardStates, setCardStates] = useState<any>({});
   const [studyTopicName, setStudyTopicName] = useState("");
+  const [optimisticUpdates, setOptimisticUpdates] = useState<Record<string, any>>({});
   const queryClient = useQueryClient();
   const webSocket = useWebSocket();
   const { toast } = useToast();
