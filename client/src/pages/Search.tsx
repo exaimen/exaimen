@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAppContext } from "@/context/AppContext";
 import { Search as SearchIcon, ArrowLeft, User, BookOpen, Eye, Heart, Bookmark } from "lucide-react";
 import { useTheme } from "next-themes";
+import { apiRequest } from "@/lib/queryClient";
+import { useWebSocket } from "@/context/WebSocketContext";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Search() {
   const { currentUser } = useAppContext();
@@ -14,6 +17,9 @@ export default function Search() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchType, setSearchType] = useState<'topics' | 'users'>('topics');
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const queryClient = useQueryClient();
+  const webSocket = useWebSocket();
+  const { toast } = useToast();
 
   // Debounce search query
   useEffect(() => {
@@ -59,6 +65,116 @@ export default function Search() {
     },
     enabled: searchType === 'users' && debouncedQuery.trim().length > 0,
   });
+
+  // Like/save mutations
+  const likeMutation = useMutation({
+    mutationFn: async ({ topicId, isLiked }: { topicId: number; isLiked: boolean }) => {
+      if (isLiked) {
+        return apiRequest(`/api/unlike?sharedTopicId=${topicId}`, 'DELETE');
+      } else {
+        return apiRequest('/api/like', 'POST', { sharedTopicId: topicId });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/is-liked'] });
+    }
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async ({ topicId, isSaved }: { topicId: number; isSaved: boolean }) => {
+      if (isSaved) {
+        return apiRequest(`/api/unlike?sharedTopicId=${topicId}&action=save`, 'DELETE');
+      } else {
+        return apiRequest('/api/like', 'POST', { sharedTopicId: topicId, action: 'save' });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/search/topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/is-liked'] });
+    }
+  });
+
+  // Check like/save status for each topic
+  const { data: likeStatusData } = useQuery({
+    queryKey: ['/api/is-liked', debouncedQuery],
+    queryFn: async () => {
+      if (!currentUser || !topicsData || topicsData.length === 0) return {};
+      
+      const statusPromises = topicsData.map(async (topic: any) => {
+        const [likeRes, saveRes] = await Promise.all([
+          fetch(`/api/is-liked?sharedTopicId=${topic.id}`).then(r => r.json()),
+          fetch(`/api/is-liked?sharedTopicId=${topic.id}&action=save`).then(r => r.json())
+        ]);
+        return {
+          [topic.id]: {
+            isLiked: likeRes.isLiked,
+            isSaved: saveRes.isLiked
+          }
+        };
+      });
+      
+      const statusResults = await Promise.all(statusPromises);
+      return Object.assign({}, ...statusResults);
+    },
+    enabled: !!currentUser && !!topicsData && topicsData.length > 0,
+  });
+
+  const handleLike = async (e: React.MouseEvent, topicId: number, isLiked: boolean) => {
+    e.stopPropagation();
+    if (!currentUser) return;
+    
+    try {
+      await likeMutation.mutateAsync({ topicId, isLiked });
+      
+      // WebSocket broadcast
+      if (webSocket) {
+        webSocket.send(JSON.stringify({
+          type: 'like',
+          data: { 
+            sharedTopicId: topicId, 
+            userId: currentUser.id,
+            action: isLiked ? 'unlike' : 'like'
+          }
+        }));
+      }
+    } catch (error) {
+      console.error('Like error:', error);
+      toast({
+        title: "Hata",
+        description: "Beğeni işlemi sırasında bir hata oluştu",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSave = async (e: React.MouseEvent, topicId: number, isSaved: boolean) => {
+    e.stopPropagation();
+    if (!currentUser) return;
+    
+    try {
+      await saveMutation.mutateAsync({ topicId, isSaved });
+      
+      // WebSocket broadcast
+      if (webSocket) {
+        webSocket.send(JSON.stringify({
+          type: 'save',
+          data: { 
+            sharedTopicId: topicId, 
+            userId: currentUser.id,
+            action: isSaved ? 'unsave' : 'save'
+          }
+        }));
+      }
+    } catch (error) {
+      console.error('Save error:', error);
+      toast({
+        title: "Hata",
+        description: "Kaydetme işlemi sırasında bir hata oluştu",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleTopicClick = (topic: any) => {
     // Navigate to topic detail or trigger study mode
@@ -188,32 +304,21 @@ export default function Search() {
                             />
                           </div>
 
-                          {/* Title overlay in center */}
-                          <div className="text-white text-center px-2">
-                            <h3 className="text-sm font-bold drop-shadow-lg">
-                              {topic.title}
-                            </h3>
-                          </div>
+
 
                           {/* Action buttons - bottom right */}
                           <div className="absolute bottom-2 right-2 flex space-x-1">
                             <button 
                               className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                console.log('Like clicked:', topic.id);
-                              }}
+                              onClick={(e) => handleLike(e, topic.id, likeStatusData?.[topic.id]?.isLiked || false)}
                             >
-                              <Heart className="w-3 h-3 text-red-500" />
+                              <Heart className={`w-3 h-3 ${likeStatusData?.[topic.id]?.isLiked ? 'text-red-500 fill-red-500' : 'text-red-500'}`} />
                             </button>
                             <button 
                               className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                console.log('Save clicked:', topic.id);
-                              }}
+                              onClick={(e) => handleSave(e, topic.id, likeStatusData?.[topic.id]?.isSaved || false)}
                             >
-                              <Bookmark className="w-3 h-3 text-blue-500" />
+                              <Bookmark className={`w-3 h-3 ${likeStatusData?.[topic.id]?.isSaved ? 'text-blue-500 fill-blue-500' : 'text-blue-500'}`} />
                             </button>
                           </div>
                         </div>
