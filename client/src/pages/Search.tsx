@@ -608,7 +608,7 @@ export default function Search() {
               <div className="flex space-x-3">
                 <span className="flex items-center">
                   <Heart className="w-3 h-3 mr-1" />
-                  {(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likes || 0)}
+                  {(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likeCount || 0)}
                 </span>
                 <span className="flex items-center">
                   <Eye className="w-3 h-3 mr-1" />
@@ -882,10 +882,30 @@ export default function Search() {
               
               {/* White content area - description and action buttons */}
               <div className="p-6 bg-white">
-                {/* Description */}
+                {/* Stats and Description */}
                 <div className="mb-6">
+                  {/* Stats row */}
+                  <div className="flex justify-between items-center mb-4 p-3 bg-gray-50 rounded-lg">
+                    <span className="text-sm text-gray-600">{(selectedSharedTopic as any).cardCount || 0} kart</span>
+                    <div className="flex space-x-4 text-sm text-gray-600">
+                      <span className="flex items-center">
+                        <Heart className="w-4 h-4 mr-1" />
+                        {(selectedSharedTopic as any).likeCount || 0}
+                      </span>
+                      <span className="flex items-center">
+                        <Bookmark className="w-4 h-4 mr-1" />
+                        {(selectedSharedTopic as any).saveCount || 0}
+                      </span>
+                      <span className="flex items-center">
+                        <Eye className="w-4 h-4 mr-1" />
+                        {(selectedSharedTopic as any).studyCount || 0}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  {/* Description */}
                   <p className="text-gray-700 leading-relaxed">
-                    {selectedSharedTopic.content}
+                    {selectedSharedTopic.description || 'Bu konunun açıklaması mevcut değil.'}
                   </p>
                 </div>
                 
