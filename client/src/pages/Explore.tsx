@@ -319,6 +319,11 @@ export default function Explore() {
       console.log('📋 SHARED TOPICS FETCH SONUCU:', topics.length, 'paylaşım bulundu');
       console.log('🔍 FRONTEND SHARED TOPICS DATA:', topics);
       
+      // DEBUG: Study count verisini kontrol et
+      topics.forEach((topic: any) => {
+        console.log(`🔍 TOPIC DEBUG: ${topic.title} - studyCount: ${topic.studyCount}, likeCount: ${topic.likeCount}`);
+      });
+      
       // Get user's like/save status for each topic
       if (currentUser?.id) {
         const topicsWithStatus = await Promise.all(
