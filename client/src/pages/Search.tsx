@@ -422,6 +422,114 @@ export default function Search() {
     navigate(`/profile/${user.id}`);
   };
 
+  // Simple Post Card for Grid Layout - same as Explore page
+  const SimplePostCard = ({ post }: { post: any }) => {
+    const isSharedTopic = post.type === "topic_share" || post.id?.toString().startsWith('shared-');
+    
+    // Shared topic - show real data
+    return (
+      <div 
+        className="bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+        onClick={() => {
+          setSelectedSharedTopic(post);
+          setIsDetailModalOpen(true);
+          handleViewSharedTopic((post as any).id);
+        }}
+      >
+        {/* Cover image with topic color background */}
+        <div 
+          className="h-24 relative flex items-center justify-center"
+          style={{ 
+            background: post.imageUrl 
+              ? `url(${post.imageUrl}) center/cover` 
+              : `linear-gradient(135deg, ${(post as any).topicColor || '#10B981'}, ${(post as any).topicColor || '#10B981'}dd)`
+          }}
+        >
+          {/* User profile icon - top left */}
+          <div 
+            className="absolute top-2 left-2 z-10"
+            onClick={(e) => {
+              e.stopPropagation();
+              if ((post as any).user?.username) {
+                navigate(`/profile/${(post as any).user.id}`);
+              }
+            }}
+          >
+            <img
+              src={(post as any).user?.avatarUrl || '/default-avatar.png'}
+              alt={(post as any).user?.displayName || (post as any).user?.username}
+              className="w-6 h-6 rounded-full border border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-white"
+            />
+          </div>
+
+          {/* Interaction buttons overlay - top right */}
+          <div className="absolute top-2 right-2 flex space-x-1 z-10">
+            <button 
+              className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
+                (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).liked)
+                  ? 'bg-red-500 text-white shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                const topicId = (post as any).id || (post as any).sharedTopicId;
+                console.log('Like button clicked for post:', topicId);
+                handleLike(e, topicId);
+              }}
+            >
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.liked ?? (post as any).liked) ? 'fill-current text-white' : ''}`} />
+            </button>
+
+            <button 
+              className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
+                (optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).saved)
+                  ? 'bg-gray-800 text-white shadow-lg' 
+                  : 'bg-white/90 text-gray-700 hover:bg-gray-800 hover:text-white'
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                const topicId = (post as any).id || (post as any).sharedTopicId;
+                console.log('Save button clicked for post:', topicId);
+                handleSave(e, topicId);
+              }}
+            >
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.saved ?? (post as any).saved) ? 'fill-current text-white' : ''}`} />
+            </button>
+          </div>
+        </div>
+        
+        <div className="p-3 flex-1 flex flex-col">
+          {/* Topic name and stats */}
+          <div className="flex flex-col space-y-2">
+            <h3 className="text-sm font-semibold text-gray-900 line-clamp-1">
+              {(post as any).topicName || post.title}
+            </h3>
+            
+            {/* Stats row */}
+            <div className="flex justify-between items-center text-xs text-gray-500">
+              <span>{(post as any).cardCount || 0} kart</span>
+              <div className="flex space-x-3">
+                <span className="flex items-center">
+                  <Heart className="w-3 h-3 mr-1" />
+                  {(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likeCount || 0)}
+                </span>
+                <span className="flex items-center">
+                  <Eye className="w-3 h-3 mr-1" />
+                  {(post as any).studyCount || 0}
+                </span>
+              </div>
+            </div>
+
+            {/* User info */}
+            <div className="text-xs text-gray-400">
+              @{(post as any).user?.username}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const isLoading = isLoadingTopics || isLoadingUsers;
   const hasResults = (topicsData && topicsData.length > 0) || (usersData && usersData.length > 0);
 
@@ -497,112 +605,27 @@ export default function Search() {
               Konular ({topicsData.length})
             </h2>
             <div className="space-y-6">
-              {/* Render topics in 2x2 grid format like Explore page */}
-              {Array.from({ length: Math.ceil(topicsData.length / 2) }, (_, rowIndex) => {
-                const rowStart = rowIndex * 2;
-                const rowTopics = topicsData.slice(rowStart, rowStart + 2);
+              {(() => {
+                const feed = [];
                 
-                return (
-                  <div key={`topic-row-${rowIndex}`} className="grid grid-cols-2 gap-4">
-                    {rowTopics.map((topic: any) => (
-                      <div 
-                        key={topic.id} 
-                        className={`${
-                          theme === 'dark' 
-                            ? 'bg-gray-800 border-gray-700' 
-                            : 'bg-white border-gray-200'
-                        } rounded-lg border overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow cursor-pointer`}
-                        onClick={() => handleCardClick(topic)}
-                      >
-                        {/* Cover image with topic color background */}
-                        <div 
-                          className="h-24 relative flex items-center justify-center"
-                          style={{ 
-                            background: topic.imageUrl 
-                              ? `url(${topic.imageUrl}) center/cover` 
-                              : `linear-gradient(135deg, ${(topic as any).topicColor || '#10B981'}, ${(topic as any).topicColor || '#10B981'}dd)`
-                          }}
-                        >
-                          {/* User profile icon - top left */}
-                          <div 
-                            className="absolute top-2 left-2 z-10"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`/profile/${topic.user.id}`);
-                            }}
-                          >
-                            <img
-                              src={topic.user.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${topic.user.username}`}
-                              alt={topic.user.displayName}
-                              className="w-6 h-6 rounded-full border-2 border-white/80 hover:border-white transition-colors cursor-pointer"
-                            />
+                // Simple 2x2 grid for all posts - same as Explore page
+                for (let i = 0; i < topicsData.length; i += 2) {
+                  const rowPosts = topicsData.slice(i, i + 2);
+                  if (rowPosts.length > 0) {
+                    feed.push(
+                      <div key={`grid-row-${i}`} className="grid grid-cols-2 gap-4 mb-6">
+                        {rowPosts.map((post, index) => (
+                          <div key={`post-${i + index}`} className="w-full">
+                            <SimplePostCard post={post} />
                           </div>
-
-
-
-                          {/* Action buttons - bottom right */}
-                          <div className="absolute bottom-2 right-2 flex space-x-1">
-                            <button 
-                              className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
-                              onClick={(e) => handleLike(e, topic.id)}
-                            >
-                              <Heart className={`w-3 h-3 ${likeStatusData?.[topic.id]?.liked ? 'text-red-500 fill-red-500' : 'text-red-500'}`} />
-                            </button>
-                            <button 
-                              className="p-1 rounded-full bg-white/60 hover:bg-white/80 transition-colors"
-                              onClick={(e) => handleSave(e, topic.id)}
-                            >
-                              <Bookmark className={`w-3 h-3 ${likeStatusData?.[topic.id]?.saved ? 'text-blue-500 fill-blue-500' : 'text-blue-500'}`} />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Content area */}
-                        <div className="p-3 flex-1 flex flex-col">
-                          {/* User info */}
-                          <div className="flex items-center space-x-2 mb-2">
-                            <span className={`text-xs font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                              @{topic.user.username}
-                            </span>
-                            <span className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>·</span>
-                            <span className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
-                              {new Date(topic.createdAt).toLocaleDateString('tr-TR', {
-                                day: 'numeric',
-                                month: 'short'
-                              })}
-                            </span>
-                          </div>
-
-                          {/* Title and description */}
-                          <h3 className={`font-semibold text-sm mb-1 line-clamp-1 ${theme === 'dark' ? 'text-gray-100' : 'text-gray-900'}`}>
-                            {topic.title}
-                          </h3>
-                          <p className={`text-xs mb-3 line-clamp-2 flex-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                            {topic.description}
-                          </p>
-
-                          {/* Stats */}
-                          <div className={`flex items-center justify-between text-xs mt-auto ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
-                            <div className="flex items-center space-x-3">
-                              <span className="flex items-center space-x-1">
-                                <Heart className="w-3 h-3" />
-                                <span>{topic.likeCount || 0}</span>
-                              </span>
-                              <span className="flex items-center space-x-1">
-                                <Eye className="w-3 h-3" />
-                                <span>{topic.studyCount || 0}</span>
-                              </span>
-                            </div>
-                            <span className="text-xs font-medium">
-                              {topic.cardCount || 0} kart
-                            </span>
-                          </div>
-                        </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                );
-              })}
+                    );
+                  }
+                }
+                
+                return feed;
+              })()}
             </div>
           </div>
         )}
