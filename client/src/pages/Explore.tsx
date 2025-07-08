@@ -1947,9 +1947,16 @@ export default function Explore() {
                       e.stopPropagation();
                       console.log('🚀🚀🚀 DETAIL MODAL: Bu Konuyu Çalış button clicked!!! 🚀🚀🚀');
                       console.log('🚀🚀🚀 DETAIL MODAL: selectedSharedTopic:', selectedSharedTopic);
-                      alert('🚀 BUTTON TIKLANDİ! Console açıp log\'ları kontrol et!');
+                      alert('🚀 BUTTON TIKLANDİ! handleStartStudyFromSharedTopic çağrılacak!');
+                      console.log('🚀🚀🚀 DETAIL MODAL: handleStartStudyFromSharedTopic fonksiyonu:', handleStartStudyFromSharedTopic);
+                      try {
+                        console.log('🚀🚀🚀 DETAIL MODAL: handleStartStudyFromSharedTopic ÇAĞRILIYOR...');
+                        handleStartStudyFromSharedTopic(selectedSharedTopic);
+                        console.log('🚀🚀🚀 DETAIL MODAL: handleStartStudyFromSharedTopic ÇAĞRILDI!');
+                      } catch (error) {
+                        console.error('🚀🚀🚀 DETAIL MODAL: handleStartStudyFromSharedTopic HATA:', error);
+                      }
                       setIsDetailModalOpen(false);
-                      handleStartStudyFromSharedTopic(selectedSharedTopic);
                     }}
                   >
                     <Play className="w-4 h-4 mr-2" />
