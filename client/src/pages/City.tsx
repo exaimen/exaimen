@@ -6,42 +6,57 @@ import { useWebSocket } from '@/context/WebSocketContext';
 import { ArrowLeft, Coins } from 'lucide-react';
 import { useLocation } from 'wouter';
 
-// Era tanımlamaları
+// Era tanımlamaları - 6 çağ sistemi
 const ERAS = [
-  { id: 'primitive', name: 'İlkel Çağ', minXP: 0, maxXP: 100 },
-  { id: 'ancient', name: 'Antik Çağ', minXP: 100, maxXP: 500 },
-  { id: 'medieval', name: 'Orta Çağ', minXP: 500, maxXP: 1500 },
-  { id: 'renaissance', name: 'Rönesans', minXP: 1500, maxXP: 3000 },
-  { id: 'industrial', name: 'Endüstri Çağı', minXP: 3000, maxXP: 6000 },
-  { id: 'modern', name: 'Modern Çağ', minXP: 6000, maxXP: 12000 },
-  { id: 'cyber', name: 'Siber Çağ', minXP: 12000, maxXP: 25000 },
-  { id: 'galactic', name: 'Galaktik Çağ', minXP: 25000, maxXP: Infinity }
+  { id: 'primitive', name: 'İlkel', minXP: 0, maxXP: 100, bg: 'from-amber-800 to-yellow-700' },
+  { id: 'ancient', name: 'Antik', minXP: 100, maxXP: 500, bg: 'from-stone-600 to-gray-500' },
+  { id: 'medieval', name: 'Orta', minXP: 500, maxXP: 1500, bg: 'from-green-700 to-emerald-600' },
+  { id: 'industrial', name: 'Sanayi', minXP: 1500, maxXP: 4000, bg: 'from-gray-600 to-slate-700' },
+  { id: 'modern', name: 'Modern', minXP: 4000, maxXP: 10000, bg: 'from-blue-600 to-cyan-500' },
+  { id: 'galactic', name: 'Galaktik', minXP: 10000, maxXP: Infinity, bg: 'from-purple-800 to-indigo-900' }
 ];
 
-// Bina türleri - 2D Sprite Style
+// Bina türleri - Çağlara görə
 const BUILDINGS = {
   primitive: [
-    { id: 'campfire', name: 'Ateş', type: 'campfire', cost: 10, era: 'primitive', description: 'İlkel ateş yapısı', sprite: '🔥' },
-    { id: 'hut', name: 'Kulübe', type: 'hut', cost: 25, era: 'primitive', description: 'Basit barınak', sprite: '🏠' },
-    { id: 'totem', name: 'Totem', type: 'totem', cost: 15, era: 'primitive', description: 'Ruhani totem', sprite: '🗿' }
+    { id: 'campfire', name: 'Ateş', cost: 10, description: 'İlkel ateş yapısı', sprite: '🔥' },
+    { id: 'hut', name: 'Kulübe', cost: 25, description: 'Basit barınak', sprite: '🏠' },
+    { id: 'totem', name: 'Totem', cost: 15, description: 'Ruhani totem', sprite: '🗿' }
   ],
   ancient: [
-    { id: 'temple', name: 'Tapınak', type: 'temple', cost: 100, era: 'ancient', description: 'Antik tapınak', sprite: '🏛️' },
-    { id: 'pyramid', name: 'Piramit', type: 'pyramid', cost: 200, era: 'ancient', description: 'Büyük piramit', sprite: '🔺' }
+    { id: 'temple', name: 'Tapınak', cost: 100, description: 'Antik tapınak', sprite: '🏛️' },
+    { id: 'pyramid', name: 'Piramit', cost: 200, description: 'Büyük piramit', sprite: '🔺' },
+    { id: 'colosseum', name: 'Kolezyum', cost: 150, description: 'Gladyatör arenası', sprite: '🏟️' }
   ],
   medieval: [
-    { id: 'castle', name: 'Kale', type: 'castle', cost: 300, era: 'medieval', description: 'Ortaçağ kalesi', sprite: '🏰' },
-    { id: 'church', name: 'Kilise', type: 'church', cost: 150, era: 'medieval', description: 'Gotik kilise', sprite: '⛪' }
+    { id: 'castle', name: 'Kale', cost: 300, description: 'Ortaçağ kalesi', sprite: '🏰' },
+    { id: 'church', name: 'Kilise', cost: 150, description: 'Gotik kilise', sprite: '⛪' },
+    { id: 'windmill', name: 'Dəyirman', cost: 120, description: 'Küləkli dəyirman', sprite: '🌾' }
+  ],
+  industrial: [
+    { id: 'factory', name: 'Fabrik', cost: 500, description: 'Buxar fabriki', sprite: '🏭' },
+    { id: 'train', name: 'Dəmiryol', cost: 400, description: 'Dəmir yolu', sprite: '🚂' },
+    { id: 'bridge', name: 'Körpü', cost: 300, description: 'Dəmir körpü', sprite: '🌉' }
+  ],
+  modern: [
+    { id: 'skyscraper', name: 'Göydələn', cost: 800, description: 'Modern bina', sprite: '🏢' },
+    { id: 'hospital', name: 'Xəstəxana', cost: 600, description: 'Müasir hospital', sprite: '🏥' },
+    { id: 'school', name: 'Məktəb', cost: 500, description: 'Təhsil mərkəzi', sprite: '🏫' }
+  ],
+  galactic: [
+    { id: 'spaceship', name: 'Kosmik gəmi', cost: 1500, description: 'UFO bazası', sprite: '🛸' },
+    { id: 'satellite', name: 'Peyk', cost: 1200, description: 'Kosmik peyk', sprite: '📡' },
+    { id: 'portal', name: 'Portal', cost: 2000, description: 'Ulduzlararası portal', sprite: '🌌' }
   ]
 };
 
-// Təbii maneələr
+// Təbii maneələr - silmə qiyməti ilə
 const NATURAL_OBSTACLES = [
-  { type: 'tree', sprite: '🌲', name: 'Ağac' },
-  { type: 'mountain', sprite: '⛰️', name: 'Dağ' },
-  { type: 'cave', sprite: '🕳️', name: 'Mağara' },
-  { type: 'rock', sprite: '🪨', name: 'Qaya' },
-  { type: 'water', sprite: '💧', name: 'Su' }
+  { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 },
+  { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 },
+  { type: 'cave', sprite: '🕳️', name: 'Mağara', removeCost: 80 },
+  { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 },
+  { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 }
 ];
 
 const GRID_SIZE = 25;
@@ -51,13 +66,14 @@ const VIEWPORT_HEIGHT = 700;
 
 export default function City() {
   const [, navigate] = useLocation();
-  const [selectedEra, setSelectedEra] = useState('primitive');
   const [selectedBuilding, setSelectedBuilding] = useState(null);
   const [scrollX, setScrollX] = useState(0);
   const [scrollY, setScrollY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [showShop, setShowShop] = useState(false);
+  const [currentXP, setCurrentXP] = useState(2500);
+  const [removingObstacle, setRemovingObstacle] = useState(null);
   
   const viewportRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
@@ -159,18 +175,46 @@ export default function City() {
     setIsDragging(false);
   };
 
-  // Tile tıklama - bina yerleştirme
-  const handleTileClick = (index: number) => {
+  // Tile tıklama - bina yerleştirme və ya maneə silmə
+  const handleTileClick = (index: number, event: React.MouseEvent) => {
+    const obstacle = naturalObstacles[index];
+    
+    // Əgər maneə varsa və Ctrl basılıbsa, silməyə çalış
+    if (obstacle && event.ctrlKey) {
+      handleRemoveObstacle(index, obstacle);
+      return;
+    }
+    
     // Təbii maneə varsa, bina qurula bilməz
-    if (naturalObstacles[index]) {
-      alert(`Bu yerdə ${naturalObstacles[index].name} var - bina qurula bilməz!`);
+    if (obstacle) {
+      alert(`Bu yerdə ${obstacle.name} var - bina qurula bilməz! Ctrl+Click ilə silin (${obstacle.removeCost} XP)`);
       return;
     }
     
     if (selectedBuilding) {
-      console.log(`Bina yerleştirildi: ${selectedBuilding.name} at index ${index}`);
-      // TODO: API çağırısı burada olacaq
+      if (currentXP >= selectedBuilding.cost) {
+        console.log(`Bina yerleştirildi: ${selectedBuilding.name} at index ${index}`);
+        setCurrentXP(prev => prev - selectedBuilding.cost);
+        // TODO: API çağırısı burada olacaq
+      } else {
+        alert(`Bu bina üçün ${selectedBuilding.cost} XP lazımdır!`);
+      }
     }
+  };
+
+  // Mevcut çağı hesabla
+  const getCurrentEra = () => {
+    return ERAS.find(era => currentXP >= era.minXP && currentXP < era.maxXP) || ERAS[0];
+  };
+
+  const currentEra = getCurrentEra();
+  const availableBuildings = BUILDINGS[currentEra.id as keyof typeof BUILDINGS] || [];
+
+  // İlerleme çubuğu hesaplama
+  const getProgressPercentage = () => {
+    const era = currentEra;
+    const progress = ((currentXP - era.minXP) / (era.maxXP - era.minXP)) * 100;
+    return Math.min(progress, 100);
   };
 
   // 2D Sprite render - sadə
@@ -184,8 +228,22 @@ export default function City() {
     );
   };
 
-  // Mevcut era üçün binalar
-  const availableBuildings = BUILDINGS[selectedEra as keyof typeof BUILDINGS] || [];
+  // Maneə silmə funksiyası
+  const handleRemoveObstacle = async (index: number, obstacle: any) => {
+    if (currentXP < obstacle.removeCost) {
+      alert(`Bu maneəni silmək üçün ${obstacle.removeCost} XP lazımdır!`);
+      return;
+    }
+    
+    setRemovingObstacle(index);
+    
+    // Animasiya üçün gözləyiş
+    setTimeout(() => {
+      naturalObstacles[index] = null;
+      setCurrentXP(prev => prev - obstacle.removeCost);
+      setRemovingObstacle(null);
+    }, 500);
+  };
 
   if (isLoading) {
     return (
@@ -220,24 +278,36 @@ export default function City() {
   }
 
   return (
-    <div className="h-screen bg-gradient-to-b from-sky-200 to-green-200 flex flex-col">
-      {/* Header - Sadələşdirilmiş */}
-      <div className="bg-white/80 backdrop-blur-sm border-b border-white/20 p-4 flex justify-between items-center">
-        <Button 
-          variant="outline" 
-          onClick={() => navigate('/dashboard')}
-          className="p-2"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        
-        {/* Mini xəritə indikatoru */}
-        <div className="flex items-center gap-2">
-          <div className="text-xs text-green-600">🗺️</div>
+    <div className={`h-screen bg-gradient-to-b ${currentEra.bg} flex flex-col`}>
+      {/* Header - İlerleme çubuğu ilə */}
+      <div className="bg-white/90 backdrop-blur-sm border-b border-white/20 p-4">
+        <div className="flex justify-between items-center mb-3">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/dashboard')}
+            className="p-2"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          
           <div className="flex items-center gap-1">
             <Coins className="h-4 w-4 text-yellow-600" />
-            <span className="font-semibold">2500</span>
+            <span className="font-semibold">{currentXP}</span>
           </div>
+        </div>
+        
+        {/* Çağ ilerleme çubuğu */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium text-gray-700">{currentEra.name}</span>
+          <div className="flex-1 bg-gray-200 rounded-full h-2">
+            <div 
+              className="bg-green-600 h-2 rounded-full transition-all duration-500"
+              style={{ width: `${getProgressPercentage()}%` }}
+            />
+          </div>
+          <span className="text-xs text-gray-500">
+            {currentXP}/{currentEra.maxXP === Infinity ? '∞' : currentEra.maxXP}
+          </span>
         </div>
       </div>
 
@@ -277,23 +347,32 @@ export default function City() {
                 return (
                   <div
                     key={index}
-                    className={`absolute border border-green-300/30 cursor-pointer transition-all
-                      ${obstacle ? 'bg-green-400/40' : 'bg-green-100/60 hover:bg-green-200/80'}
+                    className={`absolute border border-white/20 cursor-pointer transition-all duration-300
+                      ${obstacle ? 'bg-amber-600/40 hover:bg-red-400/60' : 'bg-amber-100/60 hover:bg-amber-200/80'}
                       ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400' : ''}
+                      ${removingObstacle === index ? 'animate-pulse bg-red-500/80' : ''}
                     `}
                     style={{
                       left: col * TILE_SIZE,
                       top: row * TILE_SIZE,
                       width: TILE_SIZE,
-                      height: TILE_SIZE
+                      height: TILE_SIZE,
+                      boxShadow: 'inset 0 0 2px rgba(0,0,0,0.3)'
                     }}
-                    onClick={() => handleTileClick(index)}
+                    onClick={(e) => handleTileClick(index, e)}
                   >
                     {/* Təbii maneə */}
                     {obstacle && renderSprite(obstacle)}
                     
                     {/* Bina */}
                     {building && renderSprite(building)}
+                    
+                    {/* Silmə animasiyası */}
+                    {removingObstacle === index && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-4xl animate-bounce">💥</div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -304,20 +383,16 @@ export default function City() {
         {/* Yan mağaza paneli */}
         {showShop && (
           <div className="w-80 bg-white border-l border-gray-200 p-4 overflow-y-auto">
-            <h3 className="text-lg font-semibold mb-4">Bina Mağazası</h3>
+            <h3 className="text-lg font-semibold mb-4">{currentEra.name} Çağı</h3>
             
-            {/* Era seçimi */}
-            <div className="mb-4">
-              <label className="block text-sm font-medium mb-2">Era seç:</label>
-              <select 
-                value={selectedEra}
-                onChange={(e) => setSelectedEra(e.target.value)}
-                className="w-full p-2 border rounded"
-              >
-                {Object.keys(BUILDINGS).map((era) => (
-                  <option key={era} value={era}>{era}</option>
-                ))}
-              </select>
+            {/* Çağ məlumatı */}
+            <div className="mb-4 p-3 bg-gray-50 rounded">
+              <p className="text-sm text-gray-600">
+                Mevcut çağ: <span className="font-semibold">{currentEra.name}</span>
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                Növbəti çağ üçün {currentEra.maxXP === Infinity ? 'maksimum səviyyə' : `${currentEra.maxXP} XP`} lazımdır
+              </p>
             </div>
 
             {/* Binalar */}
@@ -328,16 +403,20 @@ export default function City() {
                   className={`p-3 border rounded cursor-pointer transition-colors ${
                     selectedBuilding?.id === building.id
                       ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-300 hover:border-gray-400'
+                      : currentXP >= building.cost 
+                        ? 'border-gray-300 hover:border-gray-400'
+                        : 'border-red-300 bg-red-50 opacity-60 cursor-not-allowed'
                   }`}
-                  onClick={() => setSelectedBuilding(building)}
+                  onClick={() => currentXP >= building.cost && setSelectedBuilding(building)}
                 >
                   <div className="flex items-center gap-3">
                     <div className="text-3xl">{building.sprite}</div>
                     <div className="flex-1">
                       <h4 className="font-medium">{building.name}</h4>
                       <p className="text-sm text-gray-600">{building.description}</p>
-                      <p className="text-sm text-green-600 font-medium">{building.cost} XP</p>
+                      <p className={`text-sm font-medium ${currentXP >= building.cost ? 'text-green-600' : 'text-red-600'}`}>
+                        {building.cost} XP
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -359,8 +438,8 @@ export default function City() {
       <div className="bg-white/80 backdrop-blur-sm border-t border-white/20 p-2 text-center">
         <p className="text-sm text-gray-600">
           {selectedBuilding 
-            ? `Seçildi: ${selectedBuilding.name} - Yeşil sahədə yerləşdir` 
-            : 'Mağazadan bina seç və yeşil sahədə yerləşdir'}
+            ? `Seçildi: ${selectedBuilding.name} (${selectedBuilding.cost} XP)` 
+            : 'Mağazadan bina seç • Ctrl+Click ilə maneələri silin'}
         </p>
       </div>
     </div>
