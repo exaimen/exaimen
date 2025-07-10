@@ -59,7 +59,7 @@ const NATURAL_OBSTACLES = [
   { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 }
 ];
 
-const GRID_SIZE = 15;
+const GRID_SIZE = 12;
 const TILE_SIZE = 40;
 const VIEWPORT_WIDTH = 900;
 const VIEWPORT_HEIGHT = 700;
@@ -93,11 +93,11 @@ export default function City() {
       }
     }
     
-    // 2. MEŞƏ ADASI (3x2 - uzun forest island)
-    const forestIslandStartRow = 9;
-    const forestIslandStartCol = 11;
+    // 2. MEŞƏ ADASI (2x2 - forest island)
+    const forestIslandStartRow = 7;
+    const forestIslandStartCol = 9;
     for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 3; col++) {
+      for (let col = 0; col < 2; col++) {
         const newRow = forestIslandStartRow + row;
         const newCol = forestIslandStartCol + col;
         if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
@@ -109,7 +109,7 @@ export default function City() {
     
     // 3. SƏHRA ADASI (2x2 - compact desert island)
     const desertIslandStartRow = 2;
-    const desertIslandStartCol = 12;
+    const desertIslandStartCol = 9;
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 2; col++) {
         const newRow = desertIslandStartRow + row;
@@ -122,8 +122,8 @@ export default function City() {
     }
     
     // 4. VULKAN ADASI (2x2 - powerful volcano island)
-    const volcanoIslandStartRow = 12;
-    const volcanoIslandStartCol = 5;
+    const volcanoIslandStartRow = 9;
+    const volcanoIslandStartCol = 4;
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 2; col++) {
         const newRow = volcanoIslandStartRow + row;
@@ -137,7 +137,7 @@ export default function City() {
     
     // 5. KRISTAL ADASI (L shaped - 3 tiles)
     const crystalPositions = [
-      {row: 7, col: 1}, {row: 7, col: 2}, {row: 8, col: 1}
+      {row: 5, col: 1}, {row: 5, col: 2}, {row: 6, col: 1}
     ];
     crystalPositions.forEach(pos => {
       if (pos.row >= 0 && pos.row < GRID_SIZE && pos.col >= 0 && pos.col < GRID_SIZE) {
