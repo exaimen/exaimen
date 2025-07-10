@@ -1032,49 +1032,149 @@ export default function City() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              perspective: '600px'
+              perspective: '800px'
             }}>
-              {create3DBlock(32, 32, 4, {
-                top: '#8B7355',
-                left: '#654321', 
-                right: '#3E2723'
-              })}
-              
-              {/* Animated fire */}
+              {/* Ground base - 3D platform */}
               <div style={{
                 position: 'absolute',
-                bottom: '18px',
+                bottom: '0px',
                 left: '50%',
-                width: '8px',
-                height: '14px',
-                background: 'linear-gradient(to top, #FF4500 0%, #FF6347 40%, #FFA500 80%, #FFFF00 100%)',
-                borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                width: '36px',
+                height: '36px',
+                transform: 'translateX(-50%) rotateX(60deg) rotateY(-45deg)',
+                transformStyle: 'preserve-3d'
+              }}>
+                {/* Top surface */}
+                <div style={{
+                  position: 'absolute',
+                  width: '36px',
+                  height: '36px',
+                  backgroundColor: '#8B7355',
+                  transform: 'translateZ(3px)',
+                  border: '1px solid #654321'
+                }} />
+                
+                {/* Front face */}
+                <div style={{
+                  position: 'absolute',
+                  width: '36px',
+                  height: '3px',
+                  backgroundColor: '#654321',
+                  transformOrigin: 'bottom',
+                  transform: 'rotateX(-90deg)'
+                }} />
+                
+                {/* Right face */}
+                <div style={{
+                  position: 'absolute',
+                  width: '36px',
+                  height: '3px',
+                  backgroundColor: '#3E2723',
+                  transformOrigin: 'left',
+                  transform: 'translateX(36px) rotateY(90deg)'
+                }} />
+              </div>
+              
+              {/* Stone circle for fire */}
+              <div style={{
+                position: 'absolute',
+                bottom: '8px',
+                left: '50%',
+                width: '28px',
+                height: '28px',
+                border: '3px solid #696969',
+                borderRadius: '50%',
                 transform: 'translateX(-50%)',
-                animation: 'campfire-flicker 1.2s ease-in-out infinite',
-                filter: 'drop-shadow(0 0 6px #FF4500)'
+                backgroundColor: 'transparent'
               }} />
               
-              {/* Wood logs */}
+              {/* Real animated fire effect */}
               <div style={{
                 position: 'absolute',
                 bottom: '12px',
                 left: '50%',
-                width: '18px',
-                height: '2px',
+                width: '12px',
+                height: '18px',
+                background: 'radial-gradient(ellipse at bottom, #FF4500 0%, #FF6347 30%, #FFA500 60%, #FFFF00 100%)',
+                borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                transform: 'translateX(-50%)',
+                animation: 'campfire-flicker 1.5s ease-in-out infinite',
+                filter: 'drop-shadow(0 0 8px #FF4500) brightness(1.2)'
+              }} />
+              
+              {/* Inner flame */}
+              <div style={{
+                position: 'absolute',
+                bottom: '14px',
+                left: '50%',
+                width: '6px',
+                height: '12px',
+                background: 'linear-gradient(to top, #FFD700 0%, #FFFF88 100%)',
+                borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                transform: 'translateX(-50%)',
+                animation: 'campfire-flicker 1s ease-in-out infinite reverse',
+                filter: 'brightness(1.5)'
+              }} />
+              
+              {/* Animated sparks */}
+              {[1, 2, 3].map(i => (
+                <div key={i} style={{
+                  position: 'absolute',
+                  bottom: `${24 + i * 2}px`,
+                  left: `${48 + i * 4}%`,
+                  width: '2px',
+                  height: '2px',
+                  backgroundColor: '#FFA500',
+                  borderRadius: '50%',
+                  animation: `spark-dance ${1.2 + i * 0.3}s ease-out infinite`,
+                  animationDelay: `${i * 0.4}s`
+                }} />
+              ))}
+              
+              {/* Wood logs - realistic 3D */}
+              <div style={{
+                position: 'absolute',
+                bottom: '6px',
+                left: '50%',
+                width: '20px',
+                height: '3px',
                 backgroundColor: '#654321',
-                transform: 'translateX(-50%) rotate(30deg)',
-                borderRadius: '1px'
+                transform: 'translateX(-50%) rotate(25deg)',
+                borderRadius: '2px',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
               }} />
               <div style={{
                 position: 'absolute',
-                bottom: '10px',
+                bottom: '4px',
                 left: '50%',
-                width: '16px',
-                height: '2px',
+                width: '18px',
+                height: '3px',
                 backgroundColor: '#5D4E37',
-                transform: 'translateX(-50%) rotate(-35deg)',
-                borderRadius: '1px'
+                transform: 'translateX(-50%) rotate(-30deg)',
+                borderRadius: '2px',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.3)'
               }} />
+              
+              {/* Level badge */}
+              <div style={{
+                position: 'absolute',
+                top: '-5px',
+                right: '-5px',
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                color: 'white',
+                borderRadius: '50%',
+                width: '16px',
+                height: '16px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: '8px',
+                fontWeight: 'bold',
+                zIndex: 10,
+                border: '2px solid rgba(255,255,255,0.3)'
+              }}>
+                {level}
+              </div>
             </div>
           );
           
@@ -1087,36 +1187,115 @@ export default function City() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              perspective: '600px'
+              perspective: '800px'
             }}>
-              {create3DBlock(38, 38, height, colors)}
-              
-              {/* Triangular roof */}
+              {/* Main 3D hut structure */}
               <div style={{
                 position: 'absolute',
-                top: `${5 - (height - 25) / 4}px`,
+                bottom: '2px',
+                left: '50%',
+                width: '38px',
+                height: '38px',
+                transform: 'translateX(-50%) rotateX(60deg) rotateY(-45deg)',
+                transformStyle: 'preserve-3d'
+              }}>
+                {/* Top surface */}
+                <div style={{
+                  position: 'absolute',
+                  width: '38px',
+                  height: '38px',
+                  backgroundColor: colors.top,
+                  transform: `translateZ(${height}px)`,
+                  border: '1px solid rgba(0,0,0,0.1)',
+                  borderRadius: '2px'
+                }} />
+                
+                {/* Front face */}
+                <div style={{
+                  position: 'absolute',
+                  width: '38px',
+                  height: `${height}px`,
+                  backgroundColor: colors.left,
+                  transformOrigin: 'bottom',
+                  transform: 'rotateX(-90deg)',
+                  border: '1px solid rgba(0,0,0,0.15)',
+                  borderRadius: '1px'
+                }} />
+                
+                {/* Right face - shadow side */}
+                <div style={{
+                  position: 'absolute',
+                  width: '38px',
+                  height: `${height}px`,
+                  backgroundColor: colors.right,
+                  transformOrigin: 'left',
+                  transform: 'translateX(38px) rotateY(90deg)',
+                  border: '1px solid rgba(0,0,0,0.2)',
+                  borderRadius: '1px'
+                }} />
+              </div>
+              
+              {/* 3D Triangular roof */}
+              <div style={{
+                position: 'absolute',
+                top: `${8 - (height - 25) / 4}px`,
                 left: '50%',
                 width: '0',
                 height: '0',
-                borderLeft: '22px solid transparent',
-                borderRight: '22px solid transparent',
-                borderBottom: `14px solid ${colors.accent}`,
+                borderLeft: '24px solid transparent',
+                borderRight: '24px solid transparent',
+                borderBottom: `16px solid ${colors.accent}`,
                 transform: 'translateX(-50%)',
-                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'
+                filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.4))',
+                borderRadius: '2px'
               }} />
               
-              {/* Door */}
+              {/* Door with 3D effect */}
               <div style={{
                 position: 'absolute',
-                bottom: '8px',
+                bottom: `${height - 8}px`,
                 left: '50%',
-                width: '6px',
-                height: '10px',
+                width: '8px',
+                height: '12px',
                 backgroundColor: colors.right,
                 transform: 'translateX(-50%)',
-                border: '1px solid rgba(0,0,0,0.2)',
+                border: '1px solid rgba(0,0,0,0.3)',
+                borderRadius: '2px 2px 0 0',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.2)'
+              }} />
+              
+              {/* Small window */}
+              <div style={{
+                position: 'absolute',
+                bottom: `${height + 5}px`,
+                left: '40%',
+                width: '5px',
+                height: '5px',
+                backgroundColor: '#87CEEB',
+                border: '1px solid rgba(0,0,0,0.3)',
                 borderRadius: '1px'
               }} />
+              
+              {/* Level badge */}
+              <div style={{
+                position: 'absolute',
+                top: '-5px',
+                right: '-5px',
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                color: 'white',
+                borderRadius: '50%',
+                width: '16px',
+                height: '16px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: '8px',
+                fontWeight: 'bold',
+                zIndex: 10,
+                border: '2px solid rgba(255,255,255,0.3)'
+              }}>
+                {level}
+              </div>
             </div>
           );
           
@@ -1129,58 +1308,138 @@ export default function City() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              perspective: '600px'
+              perspective: '800px'
             }}>
-              {create3DBlock(42, 42, height, colors)}
-              
-              {/* Slanted roof */}
+              {/* Main 3D house structure */}
               <div style={{
                 position: 'absolute',
-                top: `${2 - (height - 25) / 4}px`,
+                bottom: '2px',
+                left: '50%',
+                width: '42px',
+                height: '42px',
+                transform: 'translateX(-50%) rotateX(60deg) rotateY(-45deg)',
+                transformStyle: 'preserve-3d'
+              }}>
+                {/* Top surface */}
+                <div style={{
+                  position: 'absolute',
+                  width: '42px',
+                  height: '42px',
+                  backgroundColor: colors.top,
+                  transform: `translateZ(${height}px)`,
+                  border: '1px solid rgba(0,0,0,0.1)',
+                  borderRadius: '2px'
+                }} />
+                
+                {/* Front face */}
+                <div style={{
+                  position: 'absolute',
+                  width: '42px',
+                  height: `${height}px`,
+                  backgroundColor: colors.left,
+                  transformOrigin: 'bottom',
+                  transform: 'rotateX(-90deg)',
+                  border: '1px solid rgba(0,0,0,0.15)',
+                  borderRadius: '1px'
+                }} />
+                
+                {/* Right face - shadow side */}
+                <div style={{
+                  position: 'absolute',
+                  width: '42px',
+                  height: `${height}px`,
+                  backgroundColor: colors.right,
+                  transformOrigin: 'left',
+                  transform: 'translateX(42px) rotateY(90deg)',
+                  border: '1px solid rgba(0,0,0,0.2)',
+                  borderRadius: '1px'
+                }} />
+              </div>
+              
+              {/* 3D Slanted roof */}
+              <div style={{
+                position: 'absolute',
+                top: `${5 - (height - 25) / 4}px`,
                 left: '50%',
                 width: '0',
                 height: '0',
-                borderLeft: '25px solid transparent',
-                borderRight: '25px solid transparent',
-                borderBottom: `16px solid ${colors.top}`,
+                borderLeft: '26px solid transparent',
+                borderRight: '26px solid transparent',
+                borderBottom: `18px solid ${colors.accent}`,
                 transform: 'translateX(-50%)',
-                filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.4))'
+                filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))',
+                borderRadius: '2px'
               }} />
               
-              {/* Windows */}
+              {/* Windows with frames */}
               <div style={{
                 position: 'absolute',
-                top: `${height - 15}px`,
-                left: '30%',
-                width: '5px',
-                height: '5px',
+                bottom: `${height + 8}px`,
+                left: '28%',
+                width: '6px',
+                height: '6px',
                 backgroundColor: '#87CEEB',
-                border: '1px solid rgba(0,0,0,0.3)',
-                borderRadius: '1px'
+                border: '2px solid #654321',
+                borderRadius: '1px',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.3)'
               }} />
               <div style={{
                 position: 'absolute',
-                top: `${height - 15}px`,
-                right: '30%',
-                width: '5px',
-                height: '5px',
+                bottom: `${height + 8}px`,
+                right: '28%',
+                width: '6px',
+                height: '6px',
                 backgroundColor: '#87CEEB',
-                border: '1px solid rgba(0,0,0,0.3)',
-                borderRadius: '1px'
+                border: '2px solid #654321',
+                borderRadius: '1px',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.3)'
               }} />
               
-              {/* Front door */}
+              {/* Front door with 3D effect */}
               <div style={{
                 position: 'absolute',
-                bottom: '8px',
+                bottom: `${height - 5}px`,
                 left: '50%',
-                width: '8px',
-                height: '12px',
+                width: '10px',
+                height: '14px',
                 backgroundColor: colors.right,
                 transform: 'translateX(-50%)',
-                border: '1px solid rgba(0,0,0,0.2)',
-                borderRadius: '1px'
+                border: '1px solid rgba(0,0,0,0.3)',
+                borderRadius: '3px 3px 0 0',
+                boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.2)'
               }} />
+              
+              {/* Door handle */}
+              <div style={{
+                position: 'absolute',
+                bottom: `${height + 2}px`,
+                left: '53%',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#FFD700',
+                borderRadius: '50%'
+              }} />
+              
+              {/* Level badge */}
+              <div style={{
+                position: 'absolute',
+                top: '-5px',
+                right: '-5px',
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                color: 'white',
+                borderRadius: '50%',
+                width: '16px',
+                height: '16px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: '8px',
+                fontWeight: 'bold',
+                zIndex: 10,
+                border: '2px solid rgba(255,255,255,0.3)'
+              }}>
+                {level}
+              </div>
             </div>
           );
           
@@ -1212,27 +1471,6 @@ export default function City() {
         justifyContent: 'center'
       }}>
         {render3DBuilding()}
-        
-        {/* Level badge with animation */}
-        <div className="level-badge" style={{
-          position: 'absolute',
-          top: '2px',
-          right: '2px',
-          backgroundColor: 'rgba(0,0,0,0.8)',
-          color: 'white',
-          borderRadius: '50%',
-          width: '18px',
-          height: '18px',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          fontSize: '9px',
-          fontWeight: 'bold',
-          zIndex: 10,
-          border: '2px solid rgba(255,255,255,0.3)'
-        }}>
-          {building.level}
-        </div>
       </div>
     );
   };
