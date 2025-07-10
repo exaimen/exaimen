@@ -75,16 +75,17 @@ export default function City() {
   const [currentXP, setCurrentXP] = useState(50); // İlkel çağdan başla
   const [removingObstacle, setRemovingObstacle] = useState(null);
   
-  // Ayrı obstacle qrupları yaradır
+  // Obstacle qrupları yaradır - cluster + random
   const generateNaturalObstacles = () => {
     const obstacles = [];
     
-    // 1. Mağara cluster (5-6 grid tam mağara)
-    const caveCenter = { row: 8, col: 6 };
-    for (let offsetRow = -1; offsetRow <= 2; offsetRow++) {
-      for (let offsetCol = -1; offsetCol <= 2; offsetCol++) {
-        const newRow = caveCenter.row + offsetRow;
-        const newCol = caveCenter.col + offsetCol;
+    // 1. BÖYÜK MAĞARA CLUSTER (4x4 = 16 grid bütün mağara)
+    const caveStartRow = 8;
+    const caveStartCol = 6;
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const newRow = caveStartRow + row;
+        const newCol = caveStartCol + col;
         if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
           const index = newRow * GRID_SIZE + newCol;
           obstacles[index] = { type: 'cave', sprite: '🕳️', name: 'Mağara', removeCost: 80 };
@@ -92,12 +93,13 @@ export default function City() {
       }
     }
     
-    // 2. Ağac qrupu (kompakt)
-    const treeCenter = { row: 15, col: 18 };
-    for (let offsetRow = -1; offsetRow <= 1; offsetRow++) {
-      for (let offsetCol = -1; offsetCol <= 1; offsetCol++) {
-        const newRow = treeCenter.row + offsetRow;
-        const newCol = treeCenter.col + offsetCol;
+    // 2. AĞAC QRUPU (3x3 kompakt)
+    const treeStartRow = 15;
+    const treeStartCol = 18;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const newRow = treeStartRow + row;
+        const newCol = treeStartCol + col;
         if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.8) {
           const index = newRow * GRID_SIZE + newCol;
           obstacles[index] = { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 };
@@ -105,25 +107,27 @@ export default function City() {
       }
     }
     
-    // 3. Su hövzəsi (uzaqda)
-    const waterCenter = { row: 4, col: 20 };
-    for (let offsetRow = -1; offsetRow <= 1; offsetRow++) {
-      for (let offsetCol = -1; offsetCol <= 1; offsetCol++) {
-        const newRow = waterCenter.row + offsetRow;
-        const newCol = waterCenter.col + offsetCol;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.7) {
+    // 3. SU HÖVZƏSI (2x2)
+    const waterStartRow = 4;
+    const waterStartCol = 20;
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 2; col++) {
+        const newRow = waterStartRow + row;
+        const newCol = waterStartCol + col;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
           const index = newRow * GRID_SIZE + newCol;
           obstacles[index] = { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 };
         }
       }
     }
     
-    // 4. Dağ cluster (mağara kimi)
-    const mountainCenter = { row: 20, col: 10 };
-    for (let offsetRow = -1; offsetRow <= 2; offsetRow++) {
-      for (let offsetCol = -1; offsetCol <= 2; offsetCol++) {
-        const newRow = mountainCenter.row + offsetRow;
-        const newCol = mountainCenter.col + offsetCol;
+    // 4. DAĞ CLUSTER (3x3)
+    const mountainStartRow = 20;
+    const mountainStartCol = 10;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const newRow = mountainStartRow + row;
+        const newCol = mountainStartCol + col;
         if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.8) {
           const index = newRow * GRID_SIZE + newCol;
           obstacles[index] = { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 };
@@ -131,16 +135,42 @@ export default function City() {
       }
     }
     
-    // 5. Qaya çıxıntıları (ayrı yer)
-    const rockCenter = { row: 12, col: 3 };
-    for (let offsetRow = 0; offsetRow <= 1; offsetRow++) {
-      for (let offsetCol = 0; offsetCol <= 1; offsetCol++) {
-        const newRow = rockCenter.row + offsetRow;
-        const newCol = rockCenter.col + offsetCol;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.6) {
+    // 5. QAYA CLUSTER (2x2)
+    const rockStartRow = 12;
+    const rockStartCol = 3;
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 2; col++) {
+        const newRow = rockStartRow + row;
+        const newCol = rockStartCol + col;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
           const index = newRow * GRID_SIZE + newCol;
           obstacles[index] = { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 };
         }
+      }
+    }
+    
+    // 6. RANDOM TƏK OBSTACLES (10% sahə)
+    const totalTiles = GRID_SIZE * GRID_SIZE;
+    const randomCount = Math.floor(totalTiles * 0.1);
+    const obstacleTypes = [
+      { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 },
+      { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 },
+      { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 },
+      { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 }
+    ];
+    
+    for (let i = 0; i < randomCount; i++) {
+      let randomIndex;
+      let attempts = 0;
+      // Boş yer tap
+      do {
+        randomIndex = Math.floor(Math.random() * totalTiles);
+        attempts++;
+      } while (obstacles[randomIndex] && attempts < 50);
+      
+      if (!obstacles[randomIndex]) {
+        const randomObstacle = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+        obstacles[randomIndex] = randomObstacle;
       }
     }
     
@@ -222,18 +252,16 @@ export default function City() {
   const handleTileClick = (index: number, event: React.MouseEvent) => {
     const obstacle = naturalObstacles[index];
     
-    // Əgər maneə varsa və Ctrl basılıbsa, silməyə çalış
-    if (obstacle && event.ctrlKey) {
-      handleRemoveObstacle(index, obstacle);
-      return;
-    }
-    
-    // Təbii maneə varsa, bina qurula bilməz
+    // Əgər maneə varsa, silinmə və ya bina qurulmasını soruş
     if (obstacle) {
-      alert(`Bu yerdə ${obstacle.name} var - bina qurula bilməz! Ctrl+Click ilə silin (${obstacle.removeCost} XP)`);
+      const confirmRemove = confirm(`${obstacle.name} - silmək istəyirsiniz? (${obstacle.removeCost} XP)`);
+      if (confirmRemove) {
+        handleRemoveObstacle(index, obstacle);
+      }
       return;
     }
     
+    // Boş sahəyə bina qur
     if (selectedBuilding) {
       if (currentXP >= selectedBuilding.cost) {
         console.log(`Bina yerleştirildi: ${selectedBuilding.name} at index ${index}`);
@@ -505,7 +533,7 @@ export default function City() {
         <p className="text-sm text-gray-600">
           {selectedBuilding 
             ? `Seçildi: ${selectedBuilding.name} (${selectedBuilding.cost} XP)` 
-            : 'Mağazadan bina seç • Ctrl+Click ilə maneələri silin'}
+            : 'Mağazadan bina seç • Maneələrə click edərək silin'}
         </p>
       </div>
     </div>
