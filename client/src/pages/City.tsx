@@ -50,13 +50,13 @@ const BUILDINGS = {
   ]
 };
 
-// Təbii maneələr - silmə qiyməti ilə
+// 3D Floating Island Obstacle sistemi
 const NATURAL_OBSTACLES = [
-  { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 },
-  { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 },
-  { type: 'cave', sprite: '🕳️', name: 'Mağara', removeCost: 80 },
-  { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 },
-  { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 }
+  { type: 'water_island', sprite: '🏝️', name: 'Su Adası', removeCost: 120 },
+  { type: 'forest_island', sprite: '🌳', name: 'Meşə Adası', removeCost: 100 },
+  { type: 'desert_island', sprite: '🏜️', name: 'Səhra Adası', removeCost: 140 },
+  { type: 'volcano_island', sprite: '🌋', name: 'Vulkan Adası', removeCost: 200 },
+  { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 }
 ];
 
 const GRID_SIZE = 20;
@@ -75,88 +75,84 @@ export default function City() {
   const [currentXP, setCurrentXP] = useState(50); // İlkel çağdan başla
   const [removingObstacle, setRemovingObstacle] = useState(null);
   
-  // Obstacle qrupları yaradır - cluster + random
+  // 3D Floating Island Cluster sistemi
   const generateNaturalObstacles = () => {
     const obstacles = [];
     
-    // 1. BÖYÜK MAĞARA CLUSTER (4x4 = 16 grid bütün mağara)
-    const caveStartRow = 8;
-    const caveStartCol = 6;
-    for (let row = 0; row < 4; row++) {
+    // 1. SU ADASI CLUSTER (3x3 = büyük floating water island)
+    const waterIslandStartRow = 6;
+    const waterIslandStartCol = 4;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const newRow = waterIslandStartRow + row;
+        const newCol = waterIslandStartCol + col;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
+          const index = newRow * GRID_SIZE + newCol;
+          obstacles[index] = { type: 'water_island', sprite: '🏝️', name: 'Su Adası', removeCost: 120 };
+        }
+      }
+    }
+    
+    // 2. MEŞƏ ADASI (4x2 - uzun forest island)
+    const forestIslandStartRow = 12;
+    const forestIslandStartCol = 14;
+    for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 4; col++) {
-        const newRow = caveStartRow + row;
-        const newCol = caveStartCol + col;
+        const newRow = forestIslandStartRow + row;
+        const newCol = forestIslandStartCol + col;
         if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
           const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'cave', sprite: '🕳️', name: 'Mağara', removeCost: 80 };
+          obstacles[index] = { type: 'forest_island', sprite: '🌳', name: 'Meşə Adası', removeCost: 100 };
         }
       }
     }
     
-    // 2. AĞAC QRUPU (3x3 kompakt)
-    const treeStartRow = 12;
-    const treeStartCol = 15;
+    // 3. SƏHRA ADASI (2x3 - compact desert island)
+    const desertIslandStartRow = 3;
+    const desertIslandStartCol = 16;
     for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 3; col++) {
-        const newRow = treeStartRow + row;
-        const newCol = treeStartCol + col;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.8) {
+      for (let col = 0; col < 2; col++) {
+        const newRow = desertIslandStartRow + row;
+        const newCol = desertIslandStartCol + col;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
           const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 };
+          obstacles[index] = { type: 'desert_island', sprite: '🏜️', name: 'Səhra Adası', removeCost: 140 };
         }
       }
     }
     
-    // 3. SU HÖVZƏSI (2x2)
-    const waterStartRow = 3;
-    const waterStartCol = 17;
+    // 4. VULKAN ADASI (2x2 - powerful volcano island)
+    const volcanoIslandStartRow = 16;
+    const volcanoIslandStartCol = 7;
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 2; col++) {
-        const newRow = waterStartRow + row;
-        const newCol = waterStartCol + col;
+        const newRow = volcanoIslandStartRow + row;
+        const newCol = volcanoIslandStartCol + col;
         if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
           const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 };
+          obstacles[index] = { type: 'volcano_island', sprite: '🌋', name: 'Vulkan Adası', removeCost: 200 };
         }
       }
     }
     
-    // 4. DAĞ CLUSTER (3x3)
-    const mountainStartRow = 16;
-    const mountainStartCol = 8;
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 3; col++) {
-        const newRow = mountainStartRow + row;
-        const newCol = mountainStartCol + col;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.8) {
-          const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 };
-        }
+    // 5. KRISTAL ADASI (L shaped - 3 tiles)
+    const crystalPositions = [
+      {row: 10, col: 1}, {row: 10, col: 2}, {row: 11, col: 1}
+    ];
+    crystalPositions.forEach(pos => {
+      if (pos.row >= 0 && pos.row < GRID_SIZE && pos.col >= 0 && pos.col < GRID_SIZE) {
+        const index = pos.row * GRID_SIZE + pos.col;
+        obstacles[index] = { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 };
       }
-    }
+    });
     
-    // 5. QAYA CLUSTER (2x2)
-    const rockStartRow = 10;
-    const rockStartCol = 2;
-    for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 2; col++) {
-        const newRow = rockStartRow + row;
-        const newCol = rockStartCol + col;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
-          const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 };
-        }
-      }
-    }
-    
-    // 6. RANDOM TƏK OBSTACLES (10% sahə)
+    // 6. RANDOM FLOATING ISLANDS (8% sahə - daha az çünki böyüklər var)
     const totalTiles = GRID_SIZE * GRID_SIZE;
-    const randomCount = Math.floor(totalTiles * 0.1);
-    const obstacleTypes = [
-      { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 },
-      { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 },
-      { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 },
-      { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 }
+    const randomCount = Math.floor(totalTiles * 0.08);
+    const islandTypes = [
+      { type: 'water_island', sprite: '🏝️', name: 'Su Adası', removeCost: 120 },
+      { type: 'forest_island', sprite: '🌳', name: 'Meşə Adası', removeCost: 100 },
+      { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 }
     ];
     
     for (let i = 0; i < randomCount; i++) {
@@ -169,8 +165,8 @@ export default function City() {
       } while (obstacles[randomIndex] && attempts < 50);
       
       if (!obstacles[randomIndex]) {
-        const randomObstacle = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
-        obstacles[randomIndex] = randomObstacle;
+        const randomIsland = islandTypes[Math.floor(Math.random() * islandTypes.length)];
+        obstacles[randomIndex] = randomIsland;
       }
     }
     
@@ -288,135 +284,155 @@ export default function City() {
     return Math.min(progress, 100);
   };
 
-  // Realistik 3D Sprite render - gölgə və depth ilə
+  // 3D Floating Island Sprite render sistemi
   const renderSprite = (item: any) => {
     if (!item) return null;
     
-    const spriteConfig = {
-      tree: { 
-        height: '120%', 
-        shadow: 'ellipse(30px 8px at center bottom)', 
-        color: '#228B22',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(34,139,34,0.3) 0%, transparent 70%)'
+    const islandConfig = {
+      water_island: { 
+        height: '150%', 
+        shadow: 'ellipse(50px 20px at center bottom)', 
+        color: '#20B2AA',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(32,178,170,0.4) 0%, rgba(70,130,180,0.2) 70%, transparent 90%)',
+        glowColor: '#40E0D0'
       },
-      cave: { 
-        height: '80%', 
-        shadow: 'ellipse(40px 12px at center bottom)', 
-        color: '#2F1B14',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(47,27,20,0.6) 0%, transparent 70%)'
-      },
-      mountain: { 
+      forest_island: { 
         height: '140%', 
-        shadow: 'ellipse(45px 15px at center bottom)', 
-        color: '#696969',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(105,105,105,0.4) 0%, transparent 70%)'
+        shadow: 'ellipse(45px 18px at center bottom)', 
+        color: '#228B22',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(34,139,34,0.5) 0%, rgba(0,100,0,0.3) 70%, transparent 90%)',
+        glowColor: '#32CD32'
       },
-      rock: { 
-        height: '90%', 
-        shadow: 'ellipse(25px 6px at center bottom)', 
-        color: '#A0522D',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(160,82,45,0.4) 0%, transparent 70%)'
+      desert_island: { 
+        height: '130%', 
+        shadow: 'ellipse(40px 16px at center bottom)', 
+        color: '#DAA520',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(218,165,32,0.4) 0%, rgba(255,140,0,0.2) 70%, transparent 90%)',
+        glowColor: '#FFD700'
       },
-      water: { 
-        height: '60%', 
-        shadow: 'ellipse(35px 5px at center bottom)', 
-        color: '#4682B4',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(70,130,180,0.5) 0%, transparent 80%)'
+      volcano_island: { 
+        height: '160%', 
+        shadow: 'ellipse(55px 22px at center bottom)', 
+        color: '#DC143C',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(220,20,60,0.6) 0%, rgba(255,69,0,0.4) 70%, transparent 90%)',
+        glowColor: '#FF4500'
+      },
+      crystal_island: { 
+        height: '145%', 
+        shadow: 'ellipse(48px 19px at center bottom)', 
+        color: '#9370DB',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(147,112,219,0.5) 0%, rgba(138,43,226,0.3) 70%, transparent 90%)',
+        glowColor: '#DDA0DD'
       }
     };
     
-    const config = spriteConfig[item.type] || spriteConfig.tree;
+    const config = islandConfig[item.type] || islandConfig.water_island;
     
     return (
       <div className="relative w-full h-full transform-gpu">
-        {/* Yerə düşən gölgə - əsas */}
+        {/* Floating shadow - uzaq kölgə */}
         <div 
           className="absolute bottom-0 left-1/2 transform -translate-x-1/2"
           style={{
-            width: '100%',
-            height: '20px',
+            width: '120%',
+            height: '25px',
             background: config.bgGradient,
             clipPath: config.shadow,
-            opacity: 0.6,
-            zIndex: 0
+            opacity: 0.7,
+            zIndex: 0,
+            animation: 'float-shadow 4s ease-in-out infinite'
           }}
         />
         
-        {/* Arxa gölgə katı */}
+        {/* Deep floating shadow */}
         <div 
-          className="absolute text-4xl"
+          className="absolute text-5xl"
           style={{ 
-            color: 'rgba(0,0,0,0.4)',
-            transform: 'translate(4px, 4px) scale(1.1)',
-            filter: 'blur(2px)',
+            color: 'rgba(0,0,0,0.3)',
+            transform: 'translate(6px, 8px) scale(1.2)',
+            filter: 'blur(3px)',
             zIndex: 1
           }}
         >
           {item.sprite}
         </div>
         
-        {/* Orta gölgə katı */}
+        {/* Mid floating shadow */}
         <div 
-          className="absolute text-4xl"
+          className="absolute text-5xl"
           style={{ 
-            color: 'rgba(0,0,0,0.2)',
-            transform: 'translate(2px, 2px) scale(1.05)',
-            filter: 'blur(1px)',
+            color: 'rgba(0,0,0,0.15)',
+            transform: 'translate(3px, 4px) scale(1.1)',
+            filter: 'blur(1.5px)',
             zIndex: 2
           }}
         >
           {item.sprite}
         </div>
         
-        {/* Əsas sprite - rəngli və həcimli */}
+        {/* Əsas floating island sprite */}
         <div 
-          className="relative text-4xl font-bold select-none"
+          className="relative text-5xl font-bold select-none"
           style={{ 
             height: config.height,
             color: config.color,
-            transform: 'translateZ(10px) scale(1.2)',
+            transform: 'translateZ(15px) scale(1.3)',
             textShadow: `
-              3px 3px 6px rgba(0,0,0,0.6),
-              -2px -2px 4px rgba(255,255,255,0.4),
-              0 0 12px ${config.color}40
+              4px 4px 8px rgba(0,0,0,0.7),
+              -3px -3px 6px rgba(255,255,255,0.5),
+              0 0 20px ${config.glowColor}60,
+              0 0 40px ${config.glowColor}30
             `,
             filter: `
-              drop-shadow(0 8px 16px rgba(0,0,0,0.4))
-              drop-shadow(0 2px 4px rgba(0,0,0,0.2))
-              contrast(1.2) saturate(1.3)
+              drop-shadow(0 12px 24px rgba(0,0,0,0.5))
+              drop-shadow(0 6px 12px rgba(0,0,0,0.3))
+              contrast(1.3) saturate(1.4) brightness(1.1)
             `,
             zIndex: 3,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            animation: 'float-gentle 3s ease-in-out infinite'
           }}
         >
           {item.sprite}
         </div>
         
-        {/* Işıq refleksi effekti */}
+        {/* Magical floating glow */}
         <div 
-          className="absolute text-4xl opacity-30 pointer-events-none"
+          className="absolute text-5xl opacity-40 pointer-events-none"
           style={{ 
-            color: '#FFFFFF',
-            transform: 'translate(-3px, -3px) scale(0.8)',
-            filter: 'blur(1px)',
+            color: config.glowColor,
+            transform: 'translate(-2px, -4px) scale(0.9)',
+            filter: 'blur(2px)',
             zIndex: 4,
-            clipPath: 'ellipse(40% 60% at 30% 30%)'
+            clipPath: 'ellipse(50% 70% at 40% 20%)'
           }}
         >
           {item.sprite}
         </div>
         
-        {/* Ambient parıltı */}
+        {/* Floating island ambient energy */}
         <div 
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: `radial-gradient(ellipse at center, ${config.color}15 0%, transparent 70%)`,
+            background: `radial-gradient(ellipse at center, ${config.glowColor}20 0%, ${config.color}10 50%, transparent 80%)`,
             borderRadius: '50%',
             zIndex: 5,
-            transform: 'scale(1.5)',
-            animation: 'pulse 3s ease-in-out infinite'
+            transform: 'scale(1.8)',
+            animation: 'island-pulse 4s ease-in-out infinite'
+          }}
+        />
+        
+        {/* Magic particles effect */}
+        <div 
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: `conic-gradient(from 0deg, transparent, ${config.glowColor}15, transparent, ${config.glowColor}10, transparent)`,
+            borderRadius: '50%',
+            zIndex: 6,
+            transform: 'scale(2)',
+            animation: 'particle-rotation 8s linear infinite'
           }}
         />
       </div>
