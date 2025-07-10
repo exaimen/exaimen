@@ -75,6 +75,84 @@ const BUILDINGS = {
   ],
 };
 
+// CSS Animasiyaları - Real 3D Effekt üçün
+const cityAnimations = `
+  <style>
+    @keyframes campfire-flicker {
+      0% { transform: translateX(-50%) scaleY(1) scaleX(1); }
+      25% { transform: translateX(-50%) scaleY(1.1) scaleX(0.95); }
+      50% { transform: translateX(-50%) scaleY(0.9) scaleX(1.05); }
+      75% { transform: translateX(-50%) scaleY(1.05) scaleX(0.98); }
+      100% { transform: translateX(-50%) scaleY(1) scaleX(1); }
+    }
+    
+    @keyframes spark-dance {
+      0% { 
+        opacity: 1; 
+        transform: translateY(0px) translateX(0px); 
+      }
+      25% { 
+        opacity: 0.8; 
+        transform: translateY(-3px) translateX(2px); 
+      }
+      50% { 
+        opacity: 0.6; 
+        transform: translateY(-6px) translateX(-1px); 
+      }
+      75% { 
+        opacity: 0.4; 
+        transform: translateY(-4px) translateX(1px); 
+      }
+      100% { 
+        opacity: 0; 
+        transform: translateY(-8px) translateX(0px); 
+      }
+    }
+    
+    @keyframes building-hover {
+      0% { transform: translateZ(0px); }
+      100% { transform: translateZ(2px); }
+    }
+    
+    @keyframes level-pulse {
+      0% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+      }
+      50% { 
+        transform: scale(1.1); 
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0);
+      }
+      100% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+    }
+    
+    .building-3d:hover {
+      animation: building-hover 0.3s ease-in-out forwards;
+    }
+    
+    .level-badge {
+      animation: level-pulse 2s infinite;
+    }
+    
+    .isometric-grid {
+      perspective: 1500px;
+      transform-style: preserve-3d;
+    }
+    
+    .grid-tile {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .grid-tile:hover {
+      transform: translateZ(3px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+  </style>
+`;
+
 // Şehir oyun sayfası
 export default function City() {
   const { currentUser } = useAppContext();
@@ -106,6 +184,92 @@ export default function City() {
   
   const gridRef = useRef<HTMLDivElement>(null);
   
+  // CSS animasiyalarını DOM-a əlavə et
+  useEffect(() => {
+    const styleElement = document.createElement('style');
+    styleElement.innerHTML = `
+      @keyframes campfire-flicker {
+        0% { transform: translateX(-50%) scaleY(1) scaleX(1); }
+        25% { transform: translateX(-50%) scaleY(1.1) scaleX(0.95); }
+        50% { transform: translateX(-50%) scaleY(0.9) scaleX(1.05); }
+        75% { transform: translateX(-50%) scaleY(1.05) scaleX(0.98); }
+        100% { transform: translateX(-50%) scaleY(1) scaleX(1); }
+      }
+      
+      @keyframes spark-dance {
+        0% { 
+          opacity: 1; 
+          transform: translateY(0px) translateX(0px); 
+        }
+        25% { 
+          opacity: 0.8; 
+          transform: translateY(-3px) translateX(2px); 
+        }
+        50% { 
+          opacity: 0.6; 
+          transform: translateY(-6px) translateX(-1px); 
+        }
+        75% { 
+          opacity: 0.4; 
+          transform: translateY(-4px) translateX(1px); 
+        }
+        100% { 
+          opacity: 0; 
+          transform: translateY(-8px) translateX(0px); 
+        }
+      }
+      
+      @keyframes building-hover {
+        0% { transform: translateZ(0px); }
+        100% { transform: translateZ(2px); }
+      }
+      
+      @keyframes level-pulse {
+        0% { 
+          transform: scale(1); 
+          box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+        }
+        50% { 
+          transform: scale(1.1); 
+          box-shadow: 0 0 0 4px rgba(255, 255, 255, 0);
+        }
+        100% { 
+          transform: scale(1); 
+          box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+        }
+      }
+      
+      .building-3d:hover {
+        animation: building-hover 0.3s ease-in-out forwards;
+      }
+      
+      .level-badge {
+        animation: level-pulse 2s infinite;
+      }
+      
+      .isometric-grid {
+        perspective: 1500px;
+        transform-style: preserve-3d;
+      }
+      
+      .grid-tile {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .grid-tile:hover {
+        transform: translateZ(3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      }
+    `;
+    document.head.appendChild(styleElement);
+    
+    return () => {
+      if (document.head.contains(styleElement)) {
+        document.head.removeChild(styleElement);
+      }
+    };
+  }, []);
+
   // Şehir verilerini al
   const { data: cityData, isLoading, error } = useQuery({
     queryKey: ['/api/city', visitUserId || currentUser?.id],
@@ -341,288 +505,473 @@ export default function City() {
     }
   };
 
-  // Bina render fonksiyonu - gelişmiş görsel efektler ve isometrik görünüm
+  // REAL 3D İZOMETRIK BINA RENDER SİSTEMİ
   const renderBuilding = (building: any) => {
     if (!building) return null;
     
-    // Bina türüne göre görseller
-    const getColor = () => {
+    // Era bazlı renk şeması - Screenshot'taki gibi realistik renkler
+    const getEraColors = () => {
       switch (building.era) {
-        case 'primitive': return '#8B4513'; // Brown
-        case 'ancient': return '#DAA520'; // GoldenRod
-        case 'medieval': return '#696969'; // DimGray
-        case 'renaissance': return '#800020'; // Burgundy
-        case 'industrial': return '#708090'; // SlateGray
-        case 'modern': return '#A9A9A9'; // DarkGray
-        case 'cyber': return '#4682B4'; // SteelBlue
-        case 'galactic': return '#9370DB'; // MediumPurple
-        default: return '#8B4513';
+        case 'primitive': 
+          return {
+            top: '#CD853F',      // Açık kahve (üst yüz)
+            left: '#8B4513',     // Koyu kahve (sol yüz)
+            right: '#654321',    // En koyu kahve (sağ yüz/gölge)
+            accent: '#DEB887'    // Vurgu rengi
+          };
+        case 'ancient': 
+          return {
+            top: '#FFD700',      // Altın
+            left: '#DAA520',     // Koyu altın
+            right: '#B8860B',    // En koyu altın
+            accent: '#FFFFE0'    // Açık sarı
+          };
+        case 'medieval': 
+          return {
+            top: '#A9A9A9',      // Açık gri
+            left: '#696969',     // Orta gri
+            right: '#2F4F4F',    // Koyu gri
+            accent: '#D3D3D3'    // Çok açık gri
+          };
+        case 'renaissance': 
+          return {
+            top: '#DC143C',      // Kırmızı
+            left: '#800020',     // Bordo
+            right: '#4B0000',    // Koyu kırmızı
+            accent: '#F08080'    // Açık kırmızı
+          };
+        case 'industrial': 
+          return {
+            top: '#4682B4',      // Çelik mavisi
+            left: '#708090',     // Çelik grisi
+            right: '#2F4F4F',    // Koyu çelik
+            accent: '#B0C4DE'    // Açık çelik
+          };
+        case 'modern': 
+          return {
+            top: '#C0C0C0',      // Gümüş
+            left: '#A9A9A9',     // Koyu gri
+            right: '#696969',    // Çok koyu gri
+            accent: '#F5F5F5'    // Beyazımsı
+          };
+        case 'cyber': 
+          return {
+            top: '#00CED1',      // Parlak turkuaz
+            left: '#4682B4',     // Çelik mavisi
+            right: '#191970',    // Gece mavisi
+            accent: '#87CEEB'    // Gökyüzü mavisi
+          };
+        case 'galactic': 
+          return {
+            top: '#DDA0DD',      // Açık mor
+            left: '#9370DB',     // Orta mor
+            right: '#4B0082',    // Koyu mor
+            accent: '#E6E6FA'    // Lavanta
+          };
+        default: 
+          return {
+            top: '#CD853F',
+            left: '#8B4513', 
+            right: '#654321',
+            accent: '#DEB887'
+          };
       }
     };
     
-    const getHeight = () => {
-      // Bina seviyesine göre yükseklik artar
-      const baseHeight = 30; // px
-      return baseHeight + (building.level - 1) * 5;
-    };
+    const colors = getEraColors();
+    const level = building.level || 1;
+    const baseSize = 40; // Temel küp boyutu
+    const height = 25 + (level - 1) * 8; // Seviyeye göre yükseklik
     
-    // İzometrik efekt için transform değeri
-    const isometricTransform = 'rotateX(60deg) rotateZ(45deg)';
-    
-    // Farklı bina tipleri için farklı şekiller
-    const getBuildingShape = () => {
+    // Real 3D İzometrik Küp Render Fonksiyonu
+    const renderIsometric3DCube = () => {
+      const cubeStyle = {
+        position: 'relative' as const,
+        width: `${baseSize}px`,
+        height: `${height + 20}px`,
+        transformStyle: 'preserve-3d' as const,
+        transform: 'rotateX(-30deg) rotateY(-45deg)',
+        margin: 'auto',
+        top: '50%',
+        left: '50%',
+        transform: `translate(-50%, -50%) rotateX(-30deg) rotateY(-45deg)`,
+        filter: 'drop-shadow(2px 4px 8px rgba(0,0,0,0.3))'
+      };
+      
       switch (building.type) {
         case 'campfire':
           return (
-            <div style={{ 
-              position: 'relative',
-              width: '100%',
-              height: '100%',
-              transformStyle: 'preserve-3d',
-              transform: isometricTransform
-            }}>
+            <div style={cubeStyle}>
+              {/* Ana Ateş Kutusu - Real 3D */}
               <div style={{
                 position: 'absolute',
-                bottom: 0,
-                left: '25%', 
-                width: '50%',
-                height: '30%',
-                backgroundColor: '#654321',
+                width: '35px',
+                height: '15px',
+                backgroundColor: colors.right,
+                bottom: '5px',
+                left: '50%',
+                transform: 'translateX(-50%)',
                 borderRadius: '50%',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+                border: `2px solid ${colors.left}`,
+                boxShadow: `inset 0 2px 4px ${colors.right}`
+              }} />
+              
+              {/* Ateş Alevi - 3D Piramit */}
+              <div style={{
+                position: 'absolute',
+                width: '0',
+                height: '0',
+                borderLeft: '12px solid transparent',
+                borderRight: '12px solid transparent',
+                borderBottom: `${height}px solid #FF4500`,
+                bottom: '15px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: 'drop-shadow(0 2px 8px rgba(255,69,0,0.6))',
+                animation: 'campfire-flicker 1.5s infinite alternate ease-in-out'
+              }} />
+              
+              {/* İç Alev */}
+              <div style={{
+                position: 'absolute',
+                width: '0',
+                height: '0',
+                borderLeft: '8px solid transparent',
+                borderRight: '8px solid transparent',
+                borderBottom: `${height - 8}px solid #FFAA00`,
+                bottom: '18px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: 'drop-shadow(0 1px 4px rgba(255,170,0,0.8))',
+                animation: 'campfire-flicker 1s infinite alternate-reverse ease-in-out'
+              }} />
+              
+              {/* Kıvılcımlar */}
+              <div style={{
+                position: 'absolute',
+                width: '3px',
+                height: '3px',
+                backgroundColor: '#FFA500',
+                borderRadius: '50%',
+                bottom: `${height + 20}px`,
+                left: '15px',
+                animation: 'spark-dance 2s infinite'
               }} />
               <div style={{
                 position: 'absolute',
-                bottom: '25%',
-                left: '35%',
-                width: '30%',
-                height: '40%',
-                backgroundColor: '#FF4500',
-                clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
-                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#FF6347',
+                borderRadius: '50%',
+                bottom: `${height + 25}px`,
+                left: '25px',
+                animation: 'spark-dance 1.5s infinite reverse'
               }} />
+              
+              {/* Seviye göstergesi */}
+              {level > 1 && (
+                <div style={{
+                  position: 'absolute',
+                  top: '-10px',
+                  right: '-5px',
+                  width: '18px',
+                  height: '18px',
+                  backgroundColor: colors.accent,
+                  border: `2px solid ${colors.left}`,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '10px',
+                  fontWeight: 'bold',
+                  color: colors.right,
+                  zIndex: 10
+                }}>
+                  {level}
+                </div>
+              )}
             </div>
           );
-        
+          
         case 'hut':
           return (
-            <div style={{ 
-              position: 'relative',
-              width: '100%',
-              height: '100%',
-              transformStyle: 'preserve-3d',
-              transform: isometricTransform
-            }}>
+            <div style={cubeStyle}>
+              {/* Kulübe Duvarları - Real 3D İzometrik */}
+              {/* Sol duvar */}
               <div style={{
                 position: 'absolute',
-                bottom: 0,
-                left: '15%',
-                width: '70%',
-                height: '60%',
-                backgroundColor: '#8B5A2B',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+                width: `${baseSize * 0.7}px`,
+                height: `${height}px`,
+                backgroundColor: colors.left,
+                bottom: '0px',
+                left: '0px',
+                transform: 'rotateY(-45deg) translateZ(10px)',
+                transformOrigin: 'bottom left',
+                border: `1px solid ${colors.right}`,
+                boxShadow: `inset 2px 0 4px ${colors.right}`
               }} />
+              
+              {/* Sağ duvar */}
               <div style={{
                 position: 'absolute',
-                bottom: '60%',
-                left: '10%',
-                width: '80%',
-                height: '40%',
-                backgroundColor: '#654321',
-                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
+                width: `${baseSize * 0.7}px`,
+                height: `${height}px`,
+                backgroundColor: colors.right,
+                bottom: '0px',
+                right: '0px',
+                transform: 'rotateY(45deg) translateZ(10px)',
+                transformOrigin: 'bottom right',
+                border: `1px solid ${colors.right}`
               }} />
+              
+              {/* Üst yüz */}
+              <div style={{
+                position: 'absolute',
+                width: `${baseSize}px`,
+                height: `${baseSize}px`,
+                backgroundColor: colors.top,
+                top: '0px',
+                left: '0px',
+                transform: 'rotateX(90deg) translateZ(0px)',
+                transformOrigin: 'top left',
+                border: `1px solid ${colors.left}`,
+                clipPath: 'polygon(15% 15%, 85% 15%, 85% 85%, 15% 85%)'
+              }} />
+              
+              {/* Çatı - Üçgen */}
+              <div style={{
+                position: 'absolute',
+                width: '0',
+                height: '0',
+                borderLeft: `${baseSize * 0.4}px solid transparent`,
+                borderRight: `${baseSize * 0.4}px solid transparent`,
+                borderBottom: `${height * 0.4}px solid ${colors.accent}`,
+                top: `-${height * 0.4}px`,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: `drop-shadow(0 2px 4px ${colors.right})`
+              }} />
+              
+              {/* Kapı */}
+              <div style={{
+                position: 'absolute',
+                width: `${baseSize * 0.25}px`,
+                height: `${height * 0.6}px`,
+                backgroundColor: colors.right,
+                bottom: '0px',
+                left: '50%',
+                transform: 'translateX(-50%) rotateY(-45deg)',
+                border: `1px solid ${colors.left}`,
+                borderRadius: '4px 4px 0 0'
+              }} />
+              
+              {/* Seviye göstergesi */}
+              {level > 1 && (
+                <div style={{
+                  position: 'absolute',
+                  top: '-10px',
+                  right: '-5px',
+                  width: '18px',
+                  height: '18px',
+                  backgroundColor: colors.accent,
+                  border: `2px solid ${colors.left}`,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '10px',
+                  fontWeight: 'bold',
+                  color: colors.right,
+                  zIndex: 10
+                }}>
+                  {level}
+                </div>
+              )}
             </div>
           );
           
         case 'house':
           return (
-            <div style={{ 
-              position: 'relative',
-              width: '100%',
-              height: '100%',
-              transformStyle: 'preserve-3d',
-              transform: isometricTransform
-            }}>
+            <div style={cubeStyle}>
+              {/* Ev Duvarları - Real 3D İzometrik */}
+              {/* Sol duvar */}
               <div style={{
                 position: 'absolute',
-                bottom: 0,
-                left: '10%',
-                width: '80%',
-                height: '70%',
-                backgroundColor: '#DAA520',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+                width: `${baseSize}px`,
+                height: `${height}px`,
+                backgroundColor: colors.left,
+                bottom: '0px',
+                left: '0px',
+                transform: 'rotateY(-45deg) translateZ(15px)',
+                transformOrigin: 'bottom left',
+                border: `1px solid ${colors.right}`,
+                boxShadow: `inset 3px 0 6px ${colors.right}`
               }} />
+              
+              {/* Sağ duvar */}
               <div style={{
                 position: 'absolute',
-                bottom: '70%',
-                left: '5%',
-                width: '90%',
-                height: '30%',
-                backgroundColor: '#8B4513',
-                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
+                width: `${baseSize}px`,
+                height: `${height}px`,
+                backgroundColor: colors.right,
+                bottom: '0px',
+                right: '0px',
+                transform: 'rotateY(45deg) translateZ(15px)',
+                transformOrigin: 'bottom right',
+                border: `1px solid ${colors.right}`
               }} />
+              
+              {/* Üst çatı */}
               <div style={{
                 position: 'absolute',
-                bottom: '25%',
-                left: '40%',
-                width: '20%',
-                height: '25%',
-                backgroundColor: '#654321'
+                width: '0',
+                height: '0',
+                borderLeft: `${baseSize * 0.5}px solid transparent`,
+                borderRight: `${baseSize * 0.5}px solid transparent`,
+                borderBottom: `${height * 0.5}px solid ${colors.top}`,
+                top: `-${height * 0.5}px`,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: `drop-shadow(0 3px 6px ${colors.right})`
               }} />
+              
+              {/* Pencere - Sol */}
+              <div style={{
+                position: 'absolute',
+                width: `${baseSize * 0.2}px`,
+                height: `${height * 0.3}px`,
+                backgroundColor: colors.accent,
+                bottom: `${height * 0.4}px`,
+                left: `${baseSize * 0.15}px`,
+                transform: 'rotateY(-45deg)',
+                border: `1px solid ${colors.right}`,
+                borderRadius: '2px'
+              }} />
+              
+              {/* Pencere - Sağ */}
+              <div style={{
+                position: 'absolute',
+                width: `${baseSize * 0.2}px`,
+                height: `${height * 0.3}px`,
+                backgroundColor: colors.accent,
+                bottom: `${height * 0.4}px`,
+                right: `${baseSize * 0.15}px`,
+                transform: 'rotateY(45deg)',
+                border: `1px solid ${colors.right}`,
+                borderRadius: '2px'
+              }} />
+              
+              {/* Kapı */}
+              <div style={{
+                position: 'absolute',
+                width: `${baseSize * 0.3}px`,
+                height: `${height * 0.7}px`,
+                backgroundColor: colors.right,
+                bottom: '0px',
+                left: '50%',
+                transform: 'translateX(-50%) rotateY(-45deg)',
+                border: `1px solid ${colors.left}`,
+                borderRadius: '6px 6px 0 0'
+              }} />
+              
+              {/* Seviye göstergesi */}
+              {level > 1 && (
+                <div style={{
+                  position: 'absolute',
+                  top: '-10px',
+                  right: '-5px',
+                  width: '18px',
+                  height: '18px',
+                  backgroundColor: colors.accent,
+                  border: `2px solid ${colors.left}`,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '10px',
+                  fontWeight: 'bold',
+                  color: colors.right,
+                  zIndex: 10
+                }}>
+                  {level}
+                </div>
+              )}
             </div>
           );
           
-        case 'temple':
-          return (
-            <div style={{ 
-              position: 'relative',
-              width: '100%',
-              height: '100%',
-              transformStyle: 'preserve-3d',
-              transform: isometricTransform
-            }}>
-              <div style={{
-                position: 'absolute',
-                bottom: 0,
-                left: '10%',
-                width: '80%',
-                height: '20%',
-                backgroundColor: '#DAA520',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
-              }} />
-              <div style={{
-                position: 'absolute',
-                bottom: '20%',
-                left: '20%',
-                width: '60%',
-                height: '60%',
-                backgroundColor: '#F5DEB3',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
-              }} />
-              <div style={{
-                position: 'absolute',
-                bottom: '80%',
-                left: '15%',
-                width: '70%',
-                height: '20%',
-                backgroundColor: '#DAA520',
-                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-                filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.3))'
-              }} />
-            </div>
-          );
-          
-        case 'castle':
-          return (
-            <div style={{ 
-              position: 'relative',
-              width: '100%',
-              height: '100%',
-              transformStyle: 'preserve-3d',
-              transform: isometricTransform
-            }}>
-              <div style={{
-                position: 'absolute',
-                bottom: 0,
-                left: '5%',
-                width: '90%',
-                height: '70%',
-                backgroundColor: '#696969',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
-              }} />
-              {/* Sol kule */}
-              <div style={{
-                position: 'absolute',
-                bottom: '70%',
-                left: '10%',
-                width: '15%',
-                height: '40%',
-                backgroundColor: '#696969',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
-              }} />
-              {/* Sağ kule */}
-              <div style={{
-                position: 'absolute',
-                bottom: '70%',
-                left: '75%',
-                width: '15%',
-                height: '40%',
-                backgroundColor: '#696969',
-                boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
-              }} />
-            </div>
-          );
-          
+        // Diğer bina türleri üçün generic 3D küp
         default:
-          // Varsayılan bina şekli - isometrik kare yapı ve çatı
           return (
-            <div style={{ 
-              position: 'relative',
-              width: '100%',
-              height: '100%',
-              transformStyle: 'preserve-3d',
-              transform: isometricTransform
-            }}>
+            <div style={cubeStyle}>
+              {/* Generic 3D Building - Real İzometrik */}
+              {/* Sol yüz */}
               <div style={{
                 position: 'absolute',
-                bottom: 0,
-                left: '10%',
-                width: '80%',
-                height: getHeight(),
-                backgroundColor: getColor(),
-                boxShadow: '0 5px 15px rgba(0,0,0,0.4)'
+                width: `${baseSize}px`,
+                height: `${height}px`,
+                backgroundColor: colors.left,
+                bottom: '0px',
+                left: '0px',
+                transform: 'rotateY(-45deg) translateZ(20px)',
+                transformOrigin: 'bottom left',
+                border: `1px solid ${colors.right}`,
+                boxShadow: `inset 4px 0 8px ${colors.right}`
               }} />
+              
+              {/* Sağ yüz */}
               <div style={{
                 position: 'absolute',
-                bottom: getHeight(),
-                left: '5%',
-                width: '90%',
-                height: '20px',
-                backgroundColor: getColor(),
-                filter: 'brightness(120%) drop-shadow(0 4px 6px rgba(0,0,0,0.3))',
-                clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)'
+                width: `${baseSize}px`,
+                height: `${height}px`,
+                backgroundColor: colors.right,
+                bottom: '0px',
+                right: '0px',
+                transform: 'rotateY(45deg) translateZ(20px)',
+                transformOrigin: 'bottom right',
+                border: `1px solid ${colors.right}`
               }} />
+              
+              {/* Üst yüz */}
+              <div style={{
+                position: 'absolute',
+                width: `${baseSize}px`,
+                height: `${baseSize}px`,
+                backgroundColor: colors.top,
+                top: '0px',
+                left: '0px',
+                transform: 'rotateX(90deg) translateZ(0px)',
+                transformOrigin: 'top left',
+                border: `1px solid ${colors.left}`
+              }} />
+              
+              {/* Seviye göstergesi */}
+              {level > 1 && (
+                <div style={{
+                  position: 'absolute',
+                  top: '-10px',
+                  right: '-5px',
+                  width: '18px',
+                  height: '18px',
+                  backgroundColor: colors.accent,
+                  border: `2px solid ${colors.left}`,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '10px',
+                  fontWeight: 'bold',
+                  color: colors.right,
+                  zIndex: 10
+                }}>
+                  {level}
+                </div>
+              )}
             </div>
           );
       }
     };
     
-    return (
-      <div 
-        className="building"
-        style={{ 
-          position: 'absolute',
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          perspective: '1000px'
-        }}
-      >
-        {getBuildingShape()}
-        <div className="level-badge" style={{
-          position: 'absolute',
-          top: '5px',
-          right: '5px',
-          backgroundColor: 'rgba(0,0,0,0.7)',
-          color: 'white',
-          borderRadius: '50%',
-          width: '20px',
-          height: '20px',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          fontSize: '10px',
-          fontWeight: 'bold',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.3)'
-        }}>
-          {building.level}
-        </div>
-      </div>
-    );
+    return renderIsometric3DCube();
   };
   
   // Mevcut kullanıcı erası için kullanılabilir binaları göster
