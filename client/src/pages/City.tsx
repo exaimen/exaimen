@@ -59,7 +59,7 @@ const NATURAL_OBSTACLES = [
   { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 }
 ];
 
-const GRID_SIZE = 25;
+const GRID_SIZE = 20;
 const TILE_SIZE = 60;
 const VIEWPORT_WIDTH = 900;
 const VIEWPORT_HEIGHT = 700;
@@ -94,8 +94,8 @@ export default function City() {
     }
     
     // 2. AĞAC QRUPU (3x3 kompakt)
-    const treeStartRow = 15;
-    const treeStartCol = 18;
+    const treeStartRow = 12;
+    const treeStartCol = 15;
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < 3; col++) {
         const newRow = treeStartRow + row;
@@ -108,8 +108,8 @@ export default function City() {
     }
     
     // 3. SU HÖVZƏSI (2x2)
-    const waterStartRow = 4;
-    const waterStartCol = 20;
+    const waterStartRow = 3;
+    const waterStartCol = 17;
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 2; col++) {
         const newRow = waterStartRow + row;
@@ -122,8 +122,8 @@ export default function City() {
     }
     
     // 4. DAĞ CLUSTER (3x3)
-    const mountainStartRow = 20;
-    const mountainStartCol = 10;
+    const mountainStartRow = 16;
+    const mountainStartCol = 8;
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < 3; col++) {
         const newRow = mountainStartRow + row;
@@ -136,8 +136,8 @@ export default function City() {
     }
     
     // 5. QAYA CLUSTER (2x2)
-    const rockStartRow = 12;
-    const rockStartCol = 3;
+    const rockStartRow = 10;
+    const rockStartCol = 2;
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 2; col++) {
         const newRow = rockStartRow + row;
