@@ -585,7 +585,7 @@ export default function City() {
     
     // REAL 3D İZOMETRİK ASSET SİSTEMİ - TRUE PERSPECTIVE
     const renderIsometric3DCube = () => {
-      // KÖHNƏ KOD - yeni render3DBuilding istifadə olunur
+      // KÖHNƏ KOD TAMAMEN SİLİNDİ - yalnız yeni render3DBuilding istifadə olunur
       return render3DBuilding();
     };
     
@@ -1248,6 +1248,59 @@ export default function City() {
                 width: '0',
                 height: '0',
                 borderLeft: '24px solid transparent',
+                borderRight: '24px solid transparent',
+                borderBottom: `18px solid ${colors.accent}`,
+                transform: 'translateX(-50%)',
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'
+              }} />
+              
+              {/* Door */}
+              <div style={{
+                position: 'absolute',
+                bottom: `${height - 8}px`,
+                left: '50%',
+                width: '8px',
+                height: '12px',
+                backgroundColor: colors.right,
+                transform: 'translateX(-50%)',
+                border: '1px solid rgba(0,0,0,0.3)',
+                borderRadius: '2px 2px 0 0'
+              }} />
+              
+              {/* Window */}
+              <div style={{
+                position: 'absolute',
+                bottom: `${height + 4}px`,
+                left: '65%',
+                width: '5px',
+                height: '5px',
+                backgroundColor: '#87CEEB',
+                border: '1px solid #654321',
+                borderRadius: '1px'
+              }} />
+              
+              {/* Level badge */}
+              <div style={{
+                position: 'absolute',
+                top: '-5px',
+                right: '-5px',
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                color: 'white',
+                borderRadius: '50%',
+                width: '14px',
+                height: '14px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: '8px',
+                fontWeight: 'bold',
+                zIndex: 10,
+                border: '2px solid rgba(255,255,255,0.3)'
+              }}>
+                {level}
+              </div>
+            </div>
+          );
                 borderRight: '24px solid transparent',
                 borderBottom: `16px solid ${colors.accent}`,
                 transform: 'translateX(-50%)',
