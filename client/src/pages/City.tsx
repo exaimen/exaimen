@@ -585,323 +585,640 @@ export default function City() {
     const baseSize = 40; // Temel küp boyutu
     const height = 25 + (level - 1) * 8; // Seviyeye göre yükseklik
     
-    // YENİ REAL 3D BUILDING SYSTEM - TRUE ISOMETRIC PERSPECTIVE
+    // REAL 3D BUILDING SYSTEM - GRID PERFECT FIT
     const render3DBuilding = () => {
-      const baseSize = 45;
-      const height = 30 + (level - 1) * 10;
+      // Perfect grid tile dimensions
+      const gridSize = 60;
+      const height = 35 + (level - 1) * 8;
       
-      // 3D container with perfect isometric transform
+      // 3D container matching exact grid tile size
       const container3D = {
         position: 'relative' as const,
-        width: `${baseSize}px`,
-        height: `${baseSize + 15}px`,
+        width: `${gridSize}px`,
+        height: `${gridSize}px`,
         transformStyle: 'preserve-3d' as const,
-        transform: 'rotateX(60deg) rotateZ(45deg)',
-        margin: '8px auto',
-        filter: 'drop-shadow(3px 6px 12px rgba(0,0,0,0.4))'
+        boxShadow: 'inset 0 0 2px rgba(0,0,0,0.3)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        perspective: '200px'
       };
 
       switch (building.type) {
         case 'campfire':
           return (
             <div style={container3D}>
-              {/* Base stone circle - 3D flat disc */}
+              {/* 3D Isometric Campfire Structure */}
               <div style={{
-                position: 'absolute',
-                width: '35px',
-                height: '35px',
-                backgroundColor: '#8B7355',
-                borderRadius: '50%',
-                bottom: '0',
-                left: '50%',
-                transform: 'translateX(-50%) rotateX(-90deg)',
-                border: '2px solid #5D4E37',
-                boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.3)'
-              }} />
-              
-              {/* Fire base - darker center */}
-              <div style={{
-                position: 'absolute',
-                width: '25px',
-                height: '25px',
-                backgroundColor: '#2F1B14',
-                borderRadius: '50%',
-                bottom: '2px',
-                left: '50%',
-                transform: 'translateX(-50%) rotateX(-90deg)',
-                boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.5)'
-              }} />
-              
-              {/* Main flame - 3D pyramid */}
-              <div style={{
-                position: 'absolute',
-                width: '0',
-                height: '0',
-                borderLeft: '15px solid transparent',
-                borderRight: '15px solid transparent',
-                borderBottom: `${height}px solid #FF4500`,
-                bottom: '2px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                filter: 'drop-shadow(0 0 8px rgba(255,69,0,0.8))',
-                animation: 'campfire-flicker 2s infinite alternate ease-in-out'
-              }} />
-              
-              {/* Inner flame */}
-              <div style={{
-                position: 'absolute',
-                width: '0',
-                height: '0',
-                borderLeft: '10px solid transparent',
-                borderRight: '10px solid transparent',
-                borderBottom: `${height - 8}px solid #FFD700`,
-                bottom: '4px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                filter: 'drop-shadow(0 0 6px rgba(255,215,0,0.9))',
-                animation: 'campfire-flicker 1.5s infinite alternate-reverse ease-in-out'
-              }} />
-              
-              {/* Core flame */}
-              <div style={{
-                position: 'absolute',
-                width: '0',
-                height: '0',
-                borderLeft: '6px solid transparent',
-                borderRight: '6px solid transparent',
-                borderBottom: `${height - 15}px solid #FFFF00`,
-                bottom: '6px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                filter: 'drop-shadow(0 0 4px rgba(255,255,0,1))',
-                animation: 'campfire-flicker 1s infinite alternate ease-in-out'
-              }} />
-              
-              {/* Animated sparks */}
-              <div style={{
-                position: 'absolute',
-                width: '3px',
-                height: '3px',
-                backgroundColor: '#FFA500',
-                borderRadius: '50%',
-                bottom: `${height + 10}px`,
-                left: '12px',
-                animation: 'spark-float 3s infinite',
-                boxShadow: '0 0 4px #FFA500'
-              }} />
-              <div style={{
-                position: 'absolute',
-                width: '2px',
-                height: '2px',
-                backgroundColor: '#FF6347',
-                borderRadius: '50%',
-                bottom: `${height + 15}px`,
-                left: '28px',
-                animation: 'spark-float 2.5s infinite reverse',
-                boxShadow: '0 0 3px #FF6347'
-              }} />
-              <div style={{
-                position: 'absolute',
-                width: '2px',
-                height: '2px',
-                backgroundColor: '#FFD700',
-                borderRadius: '50%',
-                bottom: `${height + 8}px`,
-                left: '20px',
-                animation: 'spark-float 2s infinite',
-                boxShadow: '0 0 3px #FFD700'
-              }} />
+                position: 'relative',
+                width: '50px',
+                height: '50px',
+                transform: 'rotateX(60deg) rotateY(-45deg)',
+                transformStyle: 'preserve-3d'
+              }}>
+                {/* Stone base - 3D isometric cube */}
+                <div style={{
+                  position: 'absolute',
+                  width: '40px',
+                  height: '40px',
+                  bottom: '0',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  transformStyle: 'preserve-3d'
+                }}>
+                  {/* Top face */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '40px',
+                    height: '40px',
+                    backgroundColor: '#8B7355',
+                    border: '1px solid #654321',
+                    borderRadius: '50%',
+                    transform: 'translateZ(3px)'
+                  }} />
+                  
+                  {/* Front edge */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '40px',
+                    height: '3px',
+                    backgroundColor: '#654321',
+                    borderRadius: '0 0 20px 20px',
+                    bottom: '0',
+                    transformOrigin: 'bottom',
+                    transform: 'rotateX(-90deg)'
+                  }} />
+                </div>
+                
+                {/* Fire pit center */}
+                <div style={{
+                  position: 'absolute',
+                  width: '28px',
+                  height: '28px',
+                  backgroundColor: '#2F1B14',
+                  border: '2px solid #1A0E0A',
+                  borderRadius: '50%',
+                  bottom: '3px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.6)'
+                }} />
+                
+                {/* Realistic flame - multi-layered */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '5px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  transformStyle: 'preserve-3d'
+                }}>
+                  {/* Outer flame */}
+                  <div style={{
+                    width: '18px',
+                    height: '24px',
+                    background: 'radial-gradient(ellipse at bottom, #FF4500 0%, #FF6347 40%, #FFA500 70%, transparent 100%)',
+                    borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                    animation: 'campfire-flicker 2s ease-in-out infinite',
+                    filter: 'blur(0.5px)'
+                  }} />
+                  
+                  {/* Inner flame */}
+                  <div style={{
+                    position: 'absolute',
+                    bottom: '2px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: '12px',
+                    height: '18px',
+                    background: 'linear-gradient(to top, #FFD700 0%, #FFFF88 60%, #FFF8DC 100%)',
+                    borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                    animation: 'campfire-flicker 1.5s ease-in-out infinite reverse'
+                  }} />
+                  
+                  {/* Core glow */}
+                  <div style={{
+                    position: 'absolute',
+                    bottom: '4px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: '6px',
+                    height: '12px',
+                    background: 'linear-gradient(to top, #FFFF00 0%, #FFFFFF 100%)',
+                    borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                    animation: 'campfire-flicker 1s ease-in-out infinite',
+                    filter: 'brightness(1.5)'
+                  }} />
+                </div>
+                
+                {/* Wood logs - realistic 3D placement */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '3px',
+                  left: '50%',
+                  transform: 'translateX(-50%)'
+                }}>
+                  {/* Log 1 */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '24px',
+                    height: '4px',
+                    backgroundColor: '#654321',
+                    borderRadius: '2px',
+                    transform: 'rotate(30deg) translateY(-2px)',
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.4)',
+                    background: 'linear-gradient(90deg, #8B4513 0%, #654321 50%, #4A2C17 100%)'
+                  }} />
+                  
+                  {/* Log 2 */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '22px',
+                    height: '4px',
+                    backgroundColor: '#5D4E37',
+                    borderRadius: '2px',
+                    transform: 'rotate(-25deg) translateY(-1px)',
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.4)',
+                    background: 'linear-gradient(90deg, #8B7355 0%, #5D4E37 50%, #3E2723 100%)'
+                  }} />
+                </div>
+                
+                {/* Floating sparks */}
+                {[1, 2, 3].map(i => (
+                  <div key={i} style={{
+                    position: 'absolute',
+                    width: '2px',
+                    height: '2px',
+                    backgroundColor: '#FFA500',
+                    borderRadius: '50%',
+                    bottom: `${28 + i * 3}px`,
+                    left: `${20 + i * 6}px`,
+                    animation: `spark-dance ${1.5 + i * 0.5}s ease-out infinite`,
+                    animationDelay: `${i * 0.3}s`,
+                    boxShadow: '0 0 3px #FFA500'
+                  }} />
+                ))}
+                
+                {/* Level indicator */}
+                {level > 1 && (
+                  <div style={{
+                    position: 'absolute',
+                    top: '-8px',
+                    right: '-8px',
+                    width: '16px',
+                    height: '16px',
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    color: 'white',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '10px',
+                    fontWeight: 'bold',
+                    border: '2px solid rgba(255,255,255,0.3)',
+                    zIndex: 10
+                  }}>
+                    {level}
+                  </div>
+                )}
+              </div>
             </div>
           );
 
         case 'hut':
           return (
             <div style={container3D}>
-              {/* Hut base - 3D cube foundation */}
+              {/* 3D Isometric Hut Structure */}
               <div style={{
-                position: 'absolute',
-                width: '35px',
-                height: '20px',
-                backgroundColor: colors.top,
-                bottom: '0',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                border: `1px solid ${colors.left}`,
-                borderRadius: '2px'
-              }} />
-              
-              {/* Left wall - isometric */}
-              <div style={{
-                position: 'absolute',
-                width: '35px',
-                height: `${height}px`,
-                backgroundColor: colors.left,
-                bottom: '20px',
-                left: '50%',
-                transform: 'translateX(-50%) rotateY(-30deg) skewY(-15deg)',
-                transformOrigin: 'bottom left',
-                border: `1px solid ${colors.right}`
-              }} />
-              
-              {/* Right wall - isometric */}
-              <div style={{
-                position: 'absolute',
-                width: '35px',
-                height: `${height}px`,
-                backgroundColor: colors.right,
-                bottom: '20px',
-                left: '50%',
-                transform: 'translateX(-50%) rotateY(30deg) skewY(15deg)',
-                transformOrigin: 'bottom right',
-                border: `1px solid ${colors.right}`
-              }} />
-              
-              {/* Roof - triangular 3D */}
-              <div style={{
-                position: 'absolute',
-                width: '0',
-                height: '0',
-                borderLeft: '20px solid transparent',
-                borderRight: '20px solid transparent',
-                borderBottom: `20px solid ${colors.accent}`,
-                bottom: `${height + 20}px`,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                filter: `drop-shadow(2px 2px 4px ${colors.right})`
-              }} />
-              
-              {/* Door */}
-              <div style={{
-                position: 'absolute',
-                width: '12px',
-                height: '16px',
-                backgroundColor: '#8B4513',
-                bottom: '20px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                border: '1px solid #654321',
-                borderRadius: '2px 2px 0 0'
-              }} />
-              
-              {/* Door handle */}
-              <div style={{
-                position: 'absolute',
-                width: '2px',
-                height: '2px',
-                backgroundColor: '#FFD700',
-                borderRadius: '50%',
-                bottom: '28px',
-                left: '22px'
-              }} />
+                position: 'relative',
+                width: '50px',
+                height: '50px',
+                transform: 'rotateX(60deg) rotateY(-45deg)',
+                transformStyle: 'preserve-3d'
+              }}>
+                {/* Foundation - 3D isometric base */}
+                <div style={{
+                  position: 'absolute',
+                  width: '44px',
+                  height: '44px',
+                  bottom: '0',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  transformStyle: 'preserve-3d'
+                }}>
+                  {/* Top surface */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '44px',
+                    height: '44px',
+                    backgroundColor: colors.top,
+                    border: `1px solid ${colors.left}`,
+                    transform: 'translateZ(4px)'
+                  }} />
+                  
+                  {/* Front face */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '44px',
+                    height: '4px',
+                    backgroundColor: colors.left,
+                    bottom: '0',
+                    transformOrigin: 'bottom',
+                    transform: 'rotateX(-90deg)'
+                  }} />
+                  
+                  {/* Right face */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '4px',
+                    height: '44px',
+                    backgroundColor: colors.right,
+                    right: '0',
+                    transformOrigin: 'right',
+                    transform: 'rotateY(90deg)'
+                  }} />
+                </div>
+                
+                {/* Main walls - isometric house */}
+                <div style={{
+                  position: 'absolute',
+                  width: '40px',
+                  height: '32px',
+                  bottom: '4px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  transformStyle: 'preserve-3d'
+                }}>
+                  {/* Front wall */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '40px',
+                    height: '32px',
+                    backgroundColor: colors.left,
+                    border: `1px solid ${colors.right}`,
+                    transform: 'translateZ(20px)'
+                  }} />
+                  
+                  {/* Back wall */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '40px',
+                    height: '32px',
+                    backgroundColor: colors.right,
+                    border: `1px solid ${colors.right}`,
+                    transform: 'translateZ(0px)'
+                  }} />
+                  
+                  {/* Left wall */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '20px',
+                    height: '32px',
+                    backgroundColor: colors.left,
+                    border: `1px solid ${colors.right}`,
+                    left: '0',
+                    transformOrigin: 'left',
+                    transform: 'rotateY(90deg)'
+                  }} />
+                  
+                  {/* Right wall */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '20px',
+                    height: '32px',
+                    backgroundColor: colors.right,
+                    border: `1px solid ${colors.right}`,
+                    right: '0',
+                    transformOrigin: 'right',
+                    transform: 'rotateY(-90deg)'
+                  }} />
+                </div>
+                
+                {/* Triangular roof - 3D */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '36px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  transformStyle: 'preserve-3d'
+                }}>
+                  {/* Roof front */}
+                  <div style={{
+                    width: '0',
+                    height: '0',
+                    borderLeft: '22px solid transparent',
+                    borderRight: '22px solid transparent',
+                    borderBottom: '18px solid ' + colors.accent,
+                    transform: 'translateZ(20px)',
+                    filter: `drop-shadow(1px 1px 2px ${colors.right})`
+                  }} />
+                  
+                  {/* Roof back */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '0',
+                    width: '0',
+                    height: '0',
+                    borderLeft: '22px solid transparent',
+                    borderRight: '22px solid transparent',
+                    borderBottom: '18px solid ' + colors.right,
+                    transform: 'translateZ(0px)'
+                  }} />
+                </div>
+                
+                {/* Door - 3D entrance */}
+                <div style={{
+                  position: 'absolute',
+                  width: '12px',
+                  height: '20px',
+                  backgroundColor: '#8B4513',
+                  border: '1px solid #654321',
+                  borderRadius: '2px 2px 0 0',
+                  bottom: '4px',
+                  left: '50%',
+                  transform: 'translateX(-50%) translateZ(21px)',
+                  boxShadow: 'inset 1px 0 2px rgba(0,0,0,0.3)'
+                }} />
+                
+                {/* Door handle */}
+                <div style={{
+                  position: 'absolute',
+                  width: '3px',
+                  height: '3px',
+                  backgroundColor: '#FFD700',
+                  borderRadius: '50%',
+                  bottom: '14px',
+                  left: '26px',
+                  transform: 'translateZ(22px)',
+                  boxShadow: '0 0 2px #FFD700'
+                }} />
+                
+                {/* Window */}
+                <div style={{
+                  position: 'absolute',
+                  width: '8px',
+                  height: '8px',
+                  backgroundColor: '#87CEEB',
+                  border: '1px solid #4682B4',
+                  bottom: '18px',
+                  left: '16px',
+                  transform: 'translateZ(21px)',
+                  boxShadow: 'inset 0 0 3px rgba(255,255,255,0.5)'
+                }} />
+                
+                {/* Level indicator */}
+                {level > 1 && (
+                  <div style={{
+                    position: 'absolute',
+                    top: '-8px',
+                    right: '-8px',
+                    width: '16px',
+                    height: '16px',
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    color: 'white',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '10px',
+                    fontWeight: 'bold',
+                    border: '2px solid rgba(255,255,255,0.3)',
+                    zIndex: 10
+                  }}>
+                    {level}
+                  </div>
+                )}
+              </div>
             </div>
           );
 
         case 'totem':
           return (
             <div style={container3D}>
-              {/* Totem base - stone foundation */}
+              {/* 3D Isometric Totem Structure */}
               <div style={{
-                position: 'absolute',
-                width: '25px',
-                height: '8px',
-                backgroundColor: '#8B7355',
-                bottom: '0',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                border: '1px solid #5D4E37',
-                borderRadius: '2px'
-              }} />
-              
-              {/* Main totem pole - 3D cylinder effect */}
-              <div style={{
-                position: 'absolute',
-                width: '15px',
-                height: `${height}px`,
-                backgroundColor: colors.left,
-                bottom: '8px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                border: `1px solid ${colors.right}`,
-                borderRadius: '2px',
-                background: `linear-gradient(45deg, ${colors.left} 0%, ${colors.top} 50%, ${colors.right} 100%)`
-              }} />
-              
-              {/* Totem face - carved details */}
-              <div style={{
-                position: 'absolute',
-                width: '13px',
-                height: '8px',
-                backgroundColor: colors.accent,
-                bottom: `${height - 5}px`,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                border: `1px solid ${colors.right}`,
-                borderRadius: '1px'
-              }} />
-              
-              {/* Eyes */}
-              <div style={{
-                position: 'absolute',
-                width: '2px',
-                height: '2px',
-                backgroundColor: '#000',
-                borderRadius: '50%',
-                bottom: `${height - 3}px`,
-                left: '19px'
-              }} />
-              <div style={{
-                position: 'absolute',
-                width: '2px',
-                height: '2px',
-                backgroundColor: '#000',
-                borderRadius: '50%',
-                bottom: `${height - 3}px`,
-                left: '25px'
-              }} />
-              
-              {/* Totem wings/arms */}
-              <div style={{
-                position: 'absolute',
-                width: '8px',
-                height: '3px',
-                backgroundColor: colors.top,
-                bottom: `${height - 10}px`,
-                left: '10px',
-                transform: 'rotate(-15deg)',
-                border: `1px solid ${colors.left}`
-              }} />
-              <div style={{
-                position: 'absolute',
-                width: '8px',
-                height: '3px',
-                backgroundColor: colors.top,
-                bottom: `${height - 10}px`,
-                left: '28px',
-                transform: 'rotate(15deg)',
-                border: `1px solid ${colors.left}`
-              }} />
-              
-              {/* Decorative rings */}
-              <div style={{
-                position: 'absolute',
-                width: '17px',
-                height: '2px',
-                backgroundColor: colors.accent,
-                bottom: `${height - 15}px`,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                border: `1px solid ${colors.right}`
-              }} />
-              <div style={{
-                position: 'absolute',
-                width: '17px',
-                height: '2px',
-                backgroundColor: colors.accent,
-                bottom: `${height - 25}px`,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                border: `1px solid ${colors.right}`
-              }} />
+                position: 'relative',
+                width: '50px',
+                height: '50px',
+                transform: 'rotateX(60deg) rotateY(-45deg)',
+                transformStyle: 'preserve-3d'
+              }}>
+                {/* Stone foundation - 3D base */}
+                <div style={{
+                  position: 'absolute',
+                  width: '32px',
+                  height: '32px',
+                  bottom: '0',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  transformStyle: 'preserve-3d'
+                }}>
+                  {/* Top surface */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '32px',
+                    height: '32px',
+                    backgroundColor: '#8B7355',
+                    border: '1px solid #654321',
+                    borderRadius: '4px',
+                    transform: 'translateZ(4px)'
+                  }} />
+                  
+                  {/* Front edge */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '32px',
+                    height: '4px',
+                    backgroundColor: '#654321',
+                    bottom: '0',
+                    borderRadius: '0 0 4px 4px',
+                    transformOrigin: 'bottom',
+                    transform: 'rotateX(-90deg)'
+                  }} />
+                  
+                  {/* Right edge */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '4px',
+                    height: '32px',
+                    backgroundColor: '#5D4E37',
+                    right: '0',
+                    borderRadius: '0 4px 4px 0',
+                    transformOrigin: 'right',
+                    transform: 'rotateY(90deg)'
+                  }} />
+                </div>
+                
+                {/* Main totem pole - 3D cylinder */}
+                <div style={{
+                  position: 'absolute',
+                  width: '16px',
+                  height: '36px',
+                  bottom: '4px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  transformStyle: 'preserve-3d'
+                }}>
+                  {/* Front face */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '16px',
+                    height: '36px',
+                    background: `linear-gradient(135deg, ${colors.left} 0%, ${colors.top} 50%, ${colors.right} 100%)`,
+                    border: `1px solid ${colors.right}`,
+                    borderRadius: '2px',
+                    transform: 'translateZ(8px)',
+                    boxShadow: 'inset 1px 0 2px rgba(255,255,255,0.2)'
+                  }} />
+                  
+                  {/* Back face */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '16px',
+                    height: '36px',
+                    backgroundColor: colors.right,
+                    border: `1px solid ${colors.right}`,
+                    borderRadius: '2px',
+                    transform: 'translateZ(0px)'
+                  }} />
+                  
+                  {/* Left face */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '8px',
+                    height: '36px',
+                    backgroundColor: colors.left,
+                    border: `1px solid ${colors.right}`,
+                    left: '0',
+                    borderRadius: '2px 0 0 2px',
+                    transformOrigin: 'left',
+                    transform: 'rotateY(90deg)'
+                  }} />
+                  
+                  {/* Right face */}
+                  <div style={{
+                    position: 'absolute',
+                    width: '8px',
+                    height: '36px',
+                    backgroundColor: colors.right,
+                    border: `1px solid ${colors.right}`,
+                    right: '0',
+                    borderRadius: '0 2px 2px 0',
+                    transformOrigin: 'right',
+                    transform: 'rotateY(-90deg)'
+                  }} />
+                </div>
+                
+                {/* Carved totem face */}
+                <div style={{
+                  position: 'absolute',
+                  width: '14px',
+                  height: '12px',
+                  backgroundColor: colors.accent,
+                  border: `2px solid ${colors.right}`,
+                  borderRadius: '2px',
+                  bottom: '24px',
+                  left: '50%',
+                  transform: 'translateX(-50%) translateZ(9px)',
+                  boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.3)'
+                }} />
+                
+                {/* Totem eyes */}
+                <div style={{
+                  position: 'absolute',
+                  width: '2px',
+                  height: '2px',
+                  backgroundColor: '#000',
+                  borderRadius: '50%',
+                  bottom: '28px',
+                  left: '20px',
+                  transform: 'translateZ(10px)',
+                  boxShadow: '0 0 1px #000'
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  width: '2px',
+                  height: '2px',
+                  backgroundColor: '#000',
+                  borderRadius: '50%',
+                  bottom: '28px',
+                  left: '26px',
+                  transform: 'translateZ(10px)',
+                  boxShadow: '0 0 1px #000'
+                }} />
+                
+                {/* Totem wings/arms - 3D */}
+                <div style={{
+                  position: 'absolute',
+                  width: '12px',
+                  height: '4px',
+                  backgroundColor: colors.top,
+                  border: `1px solid ${colors.left}`,
+                  borderRadius: '2px',
+                  bottom: '20px',
+                  left: '8px',
+                  transform: 'rotate(-20deg) translateZ(9px)',
+                  boxShadow: '1px 1px 2px rgba(0,0,0,0.3)'
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  width: '12px',
+                  height: '4px',
+                  backgroundColor: colors.top,
+                  border: `1px solid ${colors.left}`,
+                  borderRadius: '2px',
+                  bottom: '20px',
+                  right: '8px',
+                  transform: 'rotate(20deg) translateZ(9px)',
+                  boxShadow: '1px 1px 2px rgba(0,0,0,0.3)'
+                }} />
+                
+                {/* Decorative rings */}
+                <div style={{
+                  position: 'absolute',
+                  width: '18px',
+                  height: '3px',
+                  backgroundColor: colors.accent,
+                  border: `1px solid ${colors.right}`,
+                  bottom: '16px',
+                  left: '50%',
+                  transform: 'translateX(-50%) translateZ(9px)',
+                  borderRadius: '1px'
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  width: '18px',
+                  height: '3px',
+                  backgroundColor: colors.accent,
+                  border: `1px solid ${colors.right}`,
+                  bottom: '10px',
+                  left: '50%',
+                  transform: 'translateX(-50%) translateZ(9px)',
+                  borderRadius: '1px'
+                }} />
+                
+                {/* Level indicator */}
+                {level > 1 && (
+                  <div style={{
+                    position: 'absolute',
+                    top: '-8px',
+                    right: '-8px',
+                    width: '16px',
+                    height: '16px',
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    color: 'white',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '10px',
+                    fontWeight: 'bold',
+                    border: '2px solid rgba(255,255,255,0.3)',
+                    zIndex: 10
+                  }}>
+                    {level}
+                  </div>
+                )}
+              </div>
             </div>
           );
 
