@@ -69,7 +69,8 @@ export default function Explore() {
     const handleLikeSaveUpdate = (data: any) => {
       console.log('🔄 LIKE/SAVE REAL-TIME UPDATE:', data);
       
-      // Invalidate shared topics to refetch like/save counts
+      // CAROUSEL ISOLATION FIX: Don't call fetchSharedTopics, use optimistic updates instead
+      // Invalidate shared topics to refetch like/save counts WITHOUT refetching everything
       queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
       
@@ -78,6 +79,22 @@ export default function Explore() {
         queryClient.invalidateQueries({ 
           queryKey: [`/api/shared-topics/${data.payload.topicId}/status`] 
         });
+      }
+      
+      // Update local state optimistically without full refetch (CAROUSEL PROTECTION)
+      if (data.payload?.topicId) {
+        setSharedTopics(prev => 
+          prev.map(topic => 
+            topic.id === data.payload.topicId 
+              ? { 
+                  ...topic, 
+                  userLiked: data.payload.liked ?? topic.userLiked,
+                  userSaved: data.payload.saved ?? topic.userSaved,
+                  likeCount: data.payload.likeCount ?? topic.likeCount
+                } 
+              : topic
+          )
+        );
       }
     };
 
@@ -97,14 +114,26 @@ export default function Explore() {
     const handleStudyUpdate = (data: any) => {
       console.log('👁️ STUDY COUNT REAL-TIME UPDATE (GRID):', data);
       
-      // Grid posts için cache yenile - fetchSharedTopics yeniden çağır
-      fetchSharedTopics();
+      // CAROUSEL ISOLATION FIX: Don't call fetchSharedTopics, use optimistic updates
+      // Update local state optimistically without full refetch (CAROUSEL PROTECTION)
+      if (data.payload?.topicId) {
+        setSharedTopics(prev => 
+          prev.map(topic => 
+            topic.id === data.payload.topicId 
+              ? { 
+                  ...topic, 
+                  studyCount: data.payload.studyCount ?? topic.studyCount
+                } 
+              : topic
+          )
+        );
+      }
       
-      // Posts query'ni de yenile (güvenlik için)
+      // Light cache invalidation without full component rerender
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
       queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
       
-      console.log('✅ Grid study count cache yenilendi');
+      console.log('✅ Grid study count optimistically updated - carousel preserved');
     };
 
     console.log('🔧 Explore: Adding WebSocket listeners for real-time updates');
@@ -393,24 +422,27 @@ export default function Explore() {
   // WebSocket listener for shared topic creation - Cross-user real-time updates
   useEffect(() => {
     const handleSharedTopicCreated = (data: any) => {
-      console.log('🔥 EXPLORE PAGE: Yeni shared topic oluşturuldu, direkt fetch ediliyor!', data);
-      // Direct fetch to bypass cache - cross-user visibility fix
-      fetchSharedTopics();
+      console.log('🔥 EXPLORE PAGE: Yeni shared topic oluşturuldu, light cache invalidation!', data);
+      // CAROUSEL ISOLATION FIX: Don't call fetchSharedTopics, use light cache invalidation
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
     };
 
-    const handleStudyUpdate = (data: any) => {
-      console.log('📚 EXPLORE PAGE: Study update received, refetching shared topics!', data);
-      fetchSharedTopics();
+    const handleStudyUpdateSecondary = (data: any) => {
+      console.log('📚 EXPLORE PAGE: Study update received, light cache invalidation!', data);
+      // CAROUSEL ISOLATION FIX: Don't call fetchSharedTopics, use light cache invalidation
+      queryClient.invalidateQueries({ queryKey: ['/api/shared-topics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
     };
 
     webSocket.addListener('shared_topic_created', handleSharedTopicCreated);
-    webSocket.addListener('study_update', handleStudyUpdate);
+    webSocket.addListener('study_update', handleStudyUpdateSecondary);
 
     return () => {
       webSocket.removeListener('shared_topic_created', handleSharedTopicCreated);
-      webSocket.removeListener('study_update', handleStudyUpdate);
+      webSocket.removeListener('study_update', handleStudyUpdateSecondary);
     };
-  }, [webSocket, fetchSharedTopics]);
+  }, [webSocket, queryClient]);
 
   // Get user's topics for sharing (hierarchical structure)
   const { data: shareableTopics = [] } = useQuery({
@@ -958,8 +990,14 @@ export default function Explore() {
   }, [featuredPosts.length]);
 
   // Auto-slide carousel every 5 seconds - works with 10 cards
+  // ISOLATION FIX: Remove fetchSharedTopics dependency to prevent carousel disruption
   useEffect(() => {
     if (featuredPosts.length === 0) return;
+
+    // Clear any existing interval first
+    if (autoSlideInterval.current) {
+      clearInterval(autoSlideInterval.current);
+    }
 
     autoSlideInterval.current = setInterval(() => {
       nextSlide(); // Use nextSlide function for consistent direction
@@ -968,6 +1006,7 @@ export default function Explore() {
     return () => {
       if (autoSlideInterval.current) {
         clearInterval(autoSlideInterval.current);
+        autoSlideInterval.current = null;
       }
     };
   }, [featuredPosts.length, nextSlide]);
