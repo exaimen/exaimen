@@ -509,7 +509,7 @@ export default function City() {
   const renderBuilding = (building: any) => {
     if (!building) return null;
     
-    console.log('🏗️ BUILDING RENDER:', building.type, building.era);
+    // Debug log silindi - clean 3D rendering
     
     // Era bazlı renk şeması - Screenshot'taki gibi realistik renkler
     const getEraColors = () => {
@@ -585,14 +585,412 @@ export default function City() {
     const baseSize = 40; // Temel küp boyutu
     const height = 25 + (level - 1) * 8; // Seviyeye göre yükseklik
     
-    // REAL 3D İZOMETRİK ASSET SİSTEMİ - TRUE PERSPECTIVE
-    const renderIsometric3DCube = () => {
-      // KÖHNƏ KOD TAMAMEN SİLİNDİ - yalnız yeni render3DBuilding istifadə olunur
-      return render3DBuilding();
+    // YENİ REAL 3D BUILDING SYSTEM - TRUE ISOMETRIC PERSPECTIVE
+    const render3DBuilding = () => {
+      const baseSize = 45;
+      const height = 30 + (level - 1) * 10;
+      
+      // 3D container with perfect isometric transform
+      const container3D = {
+        position: 'relative' as const,
+        width: `${baseSize}px`,
+        height: `${baseSize + 15}px`,
+        transformStyle: 'preserve-3d' as const,
+        transform: 'rotateX(60deg) rotateZ(45deg)',
+        margin: '8px auto',
+        filter: 'drop-shadow(3px 6px 12px rgba(0,0,0,0.4))'
+      };
+
+      switch (building.type) {
+        case 'campfire':
+          return (
+            <div style={container3D}>
+              {/* Base stone circle - 3D flat disc */}
+              <div style={{
+                position: 'absolute',
+                width: '35px',
+                height: '35px',
+                backgroundColor: '#8B7355',
+                borderRadius: '50%',
+                bottom: '0',
+                left: '50%',
+                transform: 'translateX(-50%) rotateX(-90deg)',
+                border: '2px solid #5D4E37',
+                boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.3)'
+              }} />
+              
+              {/* Fire base - darker center */}
+              <div style={{
+                position: 'absolute',
+                width: '25px',
+                height: '25px',
+                backgroundColor: '#2F1B14',
+                borderRadius: '50%',
+                bottom: '2px',
+                left: '50%',
+                transform: 'translateX(-50%) rotateX(-90deg)',
+                boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.5)'
+              }} />
+              
+              {/* Main flame - 3D pyramid */}
+              <div style={{
+                position: 'absolute',
+                width: '0',
+                height: '0',
+                borderLeft: '15px solid transparent',
+                borderRight: '15px solid transparent',
+                borderBottom: `${height}px solid #FF4500`,
+                bottom: '2px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: 'drop-shadow(0 0 8px rgba(255,69,0,0.8))',
+                animation: 'campfire-flicker 2s infinite alternate ease-in-out'
+              }} />
+              
+              {/* Inner flame */}
+              <div style={{
+                position: 'absolute',
+                width: '0',
+                height: '0',
+                borderLeft: '10px solid transparent',
+                borderRight: '10px solid transparent',
+                borderBottom: `${height - 8}px solid #FFD700`,
+                bottom: '4px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: 'drop-shadow(0 0 6px rgba(255,215,0,0.9))',
+                animation: 'campfire-flicker 1.5s infinite alternate-reverse ease-in-out'
+              }} />
+              
+              {/* Core flame */}
+              <div style={{
+                position: 'absolute',
+                width: '0',
+                height: '0',
+                borderLeft: '6px solid transparent',
+                borderRight: '6px solid transparent',
+                borderBottom: `${height - 15}px solid #FFFF00`,
+                bottom: '6px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: 'drop-shadow(0 0 4px rgba(255,255,0,1))',
+                animation: 'campfire-flicker 1s infinite alternate ease-in-out'
+              }} />
+              
+              {/* Animated sparks */}
+              <div style={{
+                position: 'absolute',
+                width: '3px',
+                height: '3px',
+                backgroundColor: '#FFA500',
+                borderRadius: '50%',
+                bottom: `${height + 10}px`,
+                left: '12px',
+                animation: 'spark-float 3s infinite',
+                boxShadow: '0 0 4px #FFA500'
+              }} />
+              <div style={{
+                position: 'absolute',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#FF6347',
+                borderRadius: '50%',
+                bottom: `${height + 15}px`,
+                left: '28px',
+                animation: 'spark-float 2.5s infinite reverse',
+                boxShadow: '0 0 3px #FF6347'
+              }} />
+              <div style={{
+                position: 'absolute',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#FFD700',
+                borderRadius: '50%',
+                bottom: `${height + 8}px`,
+                left: '20px',
+                animation: 'spark-float 2s infinite',
+                boxShadow: '0 0 3px #FFD700'
+              }} />
+            </div>
+          );
+
+        case 'hut':
+          return (
+            <div style={container3D}>
+              {/* Hut base - 3D cube foundation */}
+              <div style={{
+                position: 'absolute',
+                width: '35px',
+                height: '20px',
+                backgroundColor: colors.top,
+                bottom: '0',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: `1px solid ${colors.left}`,
+                borderRadius: '2px'
+              }} />
+              
+              {/* Left wall - isometric */}
+              <div style={{
+                position: 'absolute',
+                width: '35px',
+                height: `${height}px`,
+                backgroundColor: colors.left,
+                bottom: '20px',
+                left: '50%',
+                transform: 'translateX(-50%) rotateY(-30deg) skewY(-15deg)',
+                transformOrigin: 'bottom left',
+                border: `1px solid ${colors.right}`
+              }} />
+              
+              {/* Right wall - isometric */}
+              <div style={{
+                position: 'absolute',
+                width: '35px',
+                height: `${height}px`,
+                backgroundColor: colors.right,
+                bottom: '20px',
+                left: '50%',
+                transform: 'translateX(-50%) rotateY(30deg) skewY(15deg)',
+                transformOrigin: 'bottom right',
+                border: `1px solid ${colors.right}`
+              }} />
+              
+              {/* Roof - triangular 3D */}
+              <div style={{
+                position: 'absolute',
+                width: '0',
+                height: '0',
+                borderLeft: '20px solid transparent',
+                borderRight: '20px solid transparent',
+                borderBottom: `20px solid ${colors.accent}`,
+                bottom: `${height + 20}px`,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                filter: `drop-shadow(2px 2px 4px ${colors.right})`
+              }} />
+              
+              {/* Door */}
+              <div style={{
+                position: 'absolute',
+                width: '12px',
+                height: '16px',
+                backgroundColor: '#8B4513',
+                bottom: '20px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: '1px solid #654321',
+                borderRadius: '2px 2px 0 0'
+              }} />
+              
+              {/* Door handle */}
+              <div style={{
+                position: 'absolute',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#FFD700',
+                borderRadius: '50%',
+                bottom: '28px',
+                left: '22px'
+              }} />
+            </div>
+          );
+
+        case 'totem':
+          return (
+            <div style={container3D}>
+              {/* Totem base - stone foundation */}
+              <div style={{
+                position: 'absolute',
+                width: '25px',
+                height: '8px',
+                backgroundColor: '#8B7355',
+                bottom: '0',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: '1px solid #5D4E37',
+                borderRadius: '2px'
+              }} />
+              
+              {/* Main totem pole - 3D cylinder effect */}
+              <div style={{
+                position: 'absolute',
+                width: '15px',
+                height: `${height}px`,
+                backgroundColor: colors.left,
+                bottom: '8px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: `1px solid ${colors.right}`,
+                borderRadius: '2px',
+                background: `linear-gradient(45deg, ${colors.left} 0%, ${colors.top} 50%, ${colors.right} 100%)`
+              }} />
+              
+              {/* Totem face - carved details */}
+              <div style={{
+                position: 'absolute',
+                width: '13px',
+                height: '8px',
+                backgroundColor: colors.accent,
+                bottom: `${height - 5}px`,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: `1px solid ${colors.right}`,
+                borderRadius: '1px'
+              }} />
+              
+              {/* Eyes */}
+              <div style={{
+                position: 'absolute',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#000',
+                borderRadius: '50%',
+                bottom: `${height - 3}px`,
+                left: '19px'
+              }} />
+              <div style={{
+                position: 'absolute',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#000',
+                borderRadius: '50%',
+                bottom: `${height - 3}px`,
+                left: '25px'
+              }} />
+              
+              {/* Totem wings/arms */}
+              <div style={{
+                position: 'absolute',
+                width: '8px',
+                height: '3px',
+                backgroundColor: colors.top,
+                bottom: `${height - 10}px`,
+                left: '10px',
+                transform: 'rotate(-15deg)',
+                border: `1px solid ${colors.left}`
+              }} />
+              <div style={{
+                position: 'absolute',
+                width: '8px',
+                height: '3px',
+                backgroundColor: colors.top,
+                bottom: `${height - 10}px`,
+                left: '28px',
+                transform: 'rotate(15deg)',
+                border: `1px solid ${colors.left}`
+              }} />
+              
+              {/* Decorative rings */}
+              <div style={{
+                position: 'absolute',
+                width: '17px',
+                height: '2px',
+                backgroundColor: colors.accent,
+                bottom: `${height - 15}px`,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: `1px solid ${colors.right}`
+              }} />
+              <div style={{
+                position: 'absolute',
+                width: '17px',
+                height: '2px',
+                backgroundColor: colors.accent,
+                bottom: `${height - 25}px`,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: `1px solid ${colors.right}`
+              }} />
+            </div>
+          );
+
+        default:
+          return (
+            <div style={container3D}>
+              <div style={{
+                position: 'absolute',
+                width: '30px',
+                height: '30px',
+                backgroundColor: colors.top,
+                bottom: '0',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                border: `2px solid ${colors.left}`,
+                borderRadius: '4px'
+              }} />
+            </div>
+          );
+      }
     };
     
-    const renderIsometric3DCubeOLD = () => {
-      const cubeStyle = {
+    // Return the new 3D building render
+    return render3DBuilding();
+  };
+
+  // KÖHNƏ SİSTEM TEMİZLİK TAMAMLANDİ - KOD SİLİNDİ
+  
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="flex justify-center items-center min-h-[80vh]">
+          <div className="flex flex-col items-center">
+            <div className="animate-spin h-12 w-12 border-4 border-primary border-t-transparent rounded-full"></div>
+            <p className="mt-4 text-lg">Şehriniz yükleniyor...</p>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
+  
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="flex justify-center items-center min-h-[80vh]">
+          <Card className="w-full max-w-lg">
+            <CardHeader>
+              <CardTitle className="text-destructive">Hata!</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Şehir verileri yüklenirken bir hata oluştu. Lütfen tekrar deneyin.</p>
+              <Button 
+                className="mt-4" 
+                onClick={() => queryClient.invalidateQueries({ queryKey: ['/api/city'] })}
+              >
+                Tekrar Dene
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
+    );
+  }
+  
+  // Çağa göre arka plan sınıfını al
+  const getEraClass = () => {
+    return `city-era-${currentEra.id}`;
+  };
+  
+  // Çağa özel ikonları tanımla
+  const getEraIcon = () => {
+    switch(currentEra.id) {
+      case 'primitive': return "🔥"; // Ateş - ilkel çağ
+      case 'ancient': return "🏛️"; // Tapınak - antik çağ
+      case 'medieval': return "🏰"; // Kale - orta çağ
+      case 'renaissance': return "🎭"; // Sanat - rönesans
+      case 'industrial': return "🏭"; // Fabrika - endüstri çağı
+      case 'modern': return "🏙️"; // Şehir - modern çağ
+      case 'cyber': return "💻"; // Bilgisayar - siber çağ
+      case 'galactic': return "🚀"; // Roket - galaktik çağ
+      default: return "🔥";
+    }
+  };
+  
+  // Çağ bilgilerini görüntülemek için dialog state
+  const [showEraInfo, setShowEraInfo] = useState(false);
+  
+  // Mağaza paneli için state
+  const [showShop, setShowShop] = useState(false);
         position: 'relative' as const,
         width: `${baseSize}px`,
         height: `${height + 20}px`,
@@ -1816,7 +2214,7 @@ export default function City() {
                       onDrop={(e) => handleDrop(e, rowIndex, colIndex)}
                     >
                       {/* Karo içeriği - varsa bina göster */}
-                      {cell && console.log('🔥 GRID CELL:', cell) && renderBuilding(cell)}
+                      {cell && renderBuilding(cell)}
                     </div>
                   ))
                 ))}
