@@ -44,10 +44,10 @@ const NATURAL_OBSTACLES = [
   { type: 'water', sprite: '💧', name: 'Su' }
 ];
 
-const GRID_SIZE = 20;
+const GRID_SIZE = 25;
 const TILE_SIZE = 60;
-const VIEWPORT_WIDTH = 800;
-const VIEWPORT_HEIGHT = 600;
+const VIEWPORT_WIDTH = 900;
+const VIEWPORT_HEIGHT = 700;
 
 export default function City() {
   const [, navigate] = useLocation();
@@ -76,16 +76,32 @@ export default function City() {
   const gridData = cityResponse?.grid || [];
   const flatGrid = Array.isArray(gridData[0]) ? gridData.flat() : Array(GRID_SIZE * GRID_SIZE).fill(null);
 
-  // Random təbii maneələr yaradır
+  // Random təbii maneələr yaradır - cluster şəklində
   const generateNaturalObstacles = () => {
     const obstacles = [];
     const totalTiles = GRID_SIZE * GRID_SIZE;
-    const obstacleCount = Math.floor(totalTiles * 0.3); // 30%
+    const clusterCount = Math.floor(totalTiles * 0.05); // 5% cluster merkezi
     
-    for (let i = 0; i < obstacleCount; i++) {
-      const randomIndex = Math.floor(Math.random() * totalTiles);
-      const randomObstacle = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
-      obstacles[randomIndex] = randomObstacle;
+    for (let i = 0; i < clusterCount; i++) {
+      const centerRow = Math.floor(Math.random() * GRID_SIZE);
+      const centerCol = Math.floor(Math.random() * GRID_SIZE);
+      const clusterType = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
+      
+      // 5-6 grid ətrafında yayılma
+      for (let offsetRow = -2; offsetRow <= 2; offsetRow++) {
+        for (let offsetCol = -2; offsetCol <= 2; offsetCol++) {
+          const newRow = centerRow + offsetRow;
+          const newCol = centerCol + offsetCol;
+          
+          if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
+            const index = newRow * GRID_SIZE + newCol;
+            // Random yayılma (70% ehtimal)
+            if (Math.random() < 0.7) {
+              obstacles[index] = clusterType;
+            }
+          }
+        }
+      }
     }
     
     return obstacles;
@@ -205,33 +221,23 @@ export default function City() {
 
   return (
     <div className="h-screen bg-gradient-to-b from-sky-200 to-green-200 flex flex-col">
-      {/* Header */}
+      {/* Header - Sadələşdirilmiş */}
       <div className="bg-white/80 backdrop-blur-sm border-b border-white/20 p-4 flex justify-between items-center">
         <Button 
           variant="outline" 
           onClick={() => navigate('/dashboard')}
-          className="flex items-center gap-2"
+          className="p-2"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Geri
+          <ArrowLeft className="h-5 w-5" />
         </Button>
         
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-green-800">Şəhər Quruculuğu</h1>
-          <p className="text-sm text-green-600">Scroll edərək kəşf et və bina qur</p>
-        </div>
-        
-        <div className="flex items-center gap-4">
+        {/* Mini xəritə indikatoru */}
+        <div className="flex items-center gap-2">
+          <div className="text-xs text-green-600">🗺️</div>
           <div className="flex items-center gap-1">
             <Coins className="h-4 w-4 text-yellow-600" />
             <span className="font-semibold">2500</span>
           </div>
-          <Button 
-            onClick={() => setShowShop(!showShop)}
-            className="bg-green-600 hover:bg-green-700"
-          >
-            Mağaza {showShop ? '✕' : '🏪'}
-          </Button>
         </div>
       </div>
 
@@ -288,11 +294,6 @@ export default function City() {
                     
                     {/* Bina */}
                     {building && renderSprite(building)}
-                    
-                    {/* Grid koordinat (test üçün) */}
-                    <div className="absolute top-1 left-1 text-xs text-gray-500 opacity-50">
-                      {row},{col}
-                    </div>
                   </div>
                 );
               })}
@@ -344,6 +345,14 @@ export default function City() {
             </div>
           </div>
         )}
+        
+        {/* Sabit mağaza butonu - sağ aşağı */}
+        <Button 
+          onClick={() => setShowShop(!showShop)}
+          className="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-green-600 hover:bg-green-700 text-white shadow-lg z-50"
+        >
+          {showShop ? '✕' : '🏪'}
+        </Button>
       </div>
 
       {/* Alt bilgi */}
