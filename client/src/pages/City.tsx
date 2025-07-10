@@ -1660,11 +1660,19 @@ export default function City() {
                   <Button
                     key={building.id}
                     variant={selectedBuilding?.id === building.id ? "secondary" : "outline"}
-                    className="h-auto py-2 flex flex-col items-center justify-center"
+                    className="h-auto py-3 flex flex-col items-center justify-center relative"
                     onClick={() => handleSelectBuilding(building)}
                     draggable={true}
                     onDragStart={(e: any) => handleDragStart(e, building)}
                   >
+                    {/* 3D Building Preview */}
+                    <div className="w-12 h-12 mb-2 flex items-center justify-center">
+                      {renderBuilding({ 
+                        type: building.id, 
+                        level: 1,
+                        era: selectedEra
+                      })}
+                    </div>
                     <span className="text-xs font-medium mb-1">{building.name}</span>
                     <span className="text-[10px] text-muted-foreground flex items-center">
                       <Coins className="h-3 w-3 mr-1" /> 
