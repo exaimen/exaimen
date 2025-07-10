@@ -572,33 +572,34 @@ export default function City() {
                 return (
                   <div
                     key={index}
-                    className={`absolute border border-amber-300/60 cursor-pointer transition-all duration-300 transform-gpu
-                      ${obstacle ? 'bg-amber-600/80 hover:bg-red-400/90' : 'bg-amber-100/90 hover:bg-amber-200/95'}
-                      ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400 hover:ring-opacity-80' : ''}
-                      ${removingObstacle === index ? 'animate-pulse bg-red-500/90' : ''}
+                    className={`absolute border-2 cursor-pointer transition-all duration-300 transform-gpu
+                      ${obstacle ? 'border-amber-600 bg-amber-600/90 hover:bg-red-400/90 hover:border-red-500' : 'border-amber-400 bg-amber-50/95 hover:bg-amber-100/95 hover:border-amber-500'}
+                      ${selectedBuilding && !obstacle ? 'hover:ring-4 hover:ring-blue-400 hover:ring-opacity-80' : ''}
+                      ${removingObstacle === index ? 'animate-pulse bg-red-500/90 border-red-600' : ''}
                     `}
                     style={{
                       left: col * TILE_SIZE,
                       top: row * TILE_SIZE,
                       width: TILE_SIZE,
                       height: TILE_SIZE,
-                      transform: `translateZ(${obstacle || building ? '15px' : '2px'})`,
+                      transform: `translateZ(${obstacle || building ? '20px' : '5px'})`,
                       boxShadow: `
-                        inset 2px 2px 8px rgba(255,255,255,0.4),
-                        inset -2px -2px 8px rgba(0,0,0,0.15),
-                        0 ${obstacle || building ? '30px' : '10px'} ${obstacle || building ? '50px' : '20px'} rgba(0,0,0,0.3),
-                        0 ${obstacle || building ? '15px' : '5px'} ${obstacle || building ? '25px' : '10px'} rgba(0,0,0,0.2)
+                        inset 3px 3px 10px rgba(255,255,255,0.6),
+                        inset -3px -3px 10px rgba(0,0,0,0.2),
+                        0 ${obstacle || building ? '40px' : '15px'} ${obstacle || building ? '60px' : '30px'} rgba(0,0,0,0.4),
+                        0 ${obstacle || building ? '20px' : '8px'} ${obstacle || building ? '30px' : '15px'} rgba(0,0,0,0.3),
+                        0 0 20px rgba(245,193,123,0.3)
                       `,
-                      borderRadius: '4px',
+                      borderRadius: '6px',
                       background: obstacle || building 
                         ? `linear-gradient(145deg, 
-                            rgba(245,193,123,0.95) 0%, 
-                            rgba(219,154,86,0.85) 50%, 
-                            rgba(184,134,67,0.75) 100%)`
+                            rgba(245,193,123,1) 0%, 
+                            rgba(219,154,86,0.9) 50%, 
+                            rgba(184,134,67,0.8) 100%)`
                         : `linear-gradient(145deg, 
-                            rgba(252,231,201,0.95) 0%, 
-                            rgba(245,193,123,0.85) 50%, 
-                            rgba(235,183,113,0.75) 100%)`,
+                            rgba(252,231,201,1) 0%, 
+                            rgba(245,193,123,0.9) 50%, 
+                            rgba(235,183,113,0.8) 100%)`,
                       overflow: 'visible'
                     }}
                     onClick={(e) => handleTileClick(index, e)}
