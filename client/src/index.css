@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 3D Building animations */
+@keyframes campfire-flicker {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1.05) rotate(1deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(0.98) rotate(-1deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.03) rotate(0.5deg);
+    opacity: 0.95;
+  }
+}
+
 /* 3D BUILDING ANIMATIONS - REAL CAMPFIRE & SPARK EFFECTS */
 @keyframes campfire-flicker {
   0% { 
