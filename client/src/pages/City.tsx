@@ -72,8 +72,82 @@ export default function City() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [showShop, setShowShop] = useState(false);
-  const [currentXP, setCurrentXP] = useState(2500);
+  const [currentXP, setCurrentXP] = useState(50); // İlkel çağdan başla
   const [removingObstacle, setRemovingObstacle] = useState(null);
+  
+  // Ayrı obstacle qrupları yaradır
+  const generateNaturalObstacles = () => {
+    const obstacles = [];
+    
+    // 1. Mağara cluster (5-6 grid tam mağara)
+    const caveCenter = { row: 8, col: 6 };
+    for (let offsetRow = -1; offsetRow <= 2; offsetRow++) {
+      for (let offsetCol = -1; offsetCol <= 2; offsetCol++) {
+        const newRow = caveCenter.row + offsetRow;
+        const newCol = caveCenter.col + offsetCol;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
+          const index = newRow * GRID_SIZE + newCol;
+          obstacles[index] = { type: 'cave', sprite: '🕳️', name: 'Mağara', removeCost: 80 };
+        }
+      }
+    }
+    
+    // 2. Ağac qrupu (kompakt)
+    const treeCenter = { row: 15, col: 18 };
+    for (let offsetRow = -1; offsetRow <= 1; offsetRow++) {
+      for (let offsetCol = -1; offsetCol <= 1; offsetCol++) {
+        const newRow = treeCenter.row + offsetRow;
+        const newCol = treeCenter.col + offsetCol;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.8) {
+          const index = newRow * GRID_SIZE + newCol;
+          obstacles[index] = { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 };
+        }
+      }
+    }
+    
+    // 3. Su hövzəsi (uzaqda)
+    const waterCenter = { row: 4, col: 20 };
+    for (let offsetRow = -1; offsetRow <= 1; offsetRow++) {
+      for (let offsetCol = -1; offsetCol <= 1; offsetCol++) {
+        const newRow = waterCenter.row + offsetRow;
+        const newCol = waterCenter.col + offsetCol;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.7) {
+          const index = newRow * GRID_SIZE + newCol;
+          obstacles[index] = { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 };
+        }
+      }
+    }
+    
+    // 4. Dağ cluster (mağara kimi)
+    const mountainCenter = { row: 20, col: 10 };
+    for (let offsetRow = -1; offsetRow <= 2; offsetRow++) {
+      for (let offsetCol = -1; offsetCol <= 2; offsetCol++) {
+        const newRow = mountainCenter.row + offsetRow;
+        const newCol = mountainCenter.col + offsetCol;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.8) {
+          const index = newRow * GRID_SIZE + newCol;
+          obstacles[index] = { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 };
+        }
+      }
+    }
+    
+    // 5. Qaya çıxıntıları (ayrı yer)
+    const rockCenter = { row: 12, col: 3 };
+    for (let offsetRow = 0; offsetRow <= 1; offsetRow++) {
+      for (let offsetCol = 0; offsetCol <= 1; offsetCol++) {
+        const newRow = rockCenter.row + offsetRow;
+        const newCol = rockCenter.col + offsetCol;
+        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE && Math.random() < 0.6) {
+          const index = newRow * GRID_SIZE + newCol;
+          obstacles[index] = { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 };
+        }
+      }
+    }
+    
+    return obstacles;
+  };
+  
+  const [naturalObstacles, setNaturalObstacles] = useState(() => generateNaturalObstacles());
   
   const viewportRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
@@ -92,38 +166,7 @@ export default function City() {
   const gridData = cityResponse?.grid || [];
   const flatGrid = Array.isArray(gridData[0]) ? gridData.flat() : Array(GRID_SIZE * GRID_SIZE).fill(null);
 
-  // Random təbii maneələr yaradır - cluster şəklində
-  const generateNaturalObstacles = () => {
-    const obstacles = [];
-    const totalTiles = GRID_SIZE * GRID_SIZE;
-    const clusterCount = Math.floor(totalTiles * 0.05); // 5% cluster merkezi
-    
-    for (let i = 0; i < clusterCount; i++) {
-      const centerRow = Math.floor(Math.random() * GRID_SIZE);
-      const centerCol = Math.floor(Math.random() * GRID_SIZE);
-      const clusterType = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
-      
-      // 5-6 grid ətrafında yayılma
-      for (let offsetRow = -2; offsetRow <= 2; offsetRow++) {
-        for (let offsetCol = -2; offsetCol <= 2; offsetCol++) {
-          const newRow = centerRow + offsetRow;
-          const newCol = centerCol + offsetCol;
-          
-          if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
-            const index = newRow * GRID_SIZE + newCol;
-            // Random yayılma (70% ehtimal)
-            if (Math.random() < 0.7) {
-              obstacles[index] = clusterType;
-            }
-          }
-        }
-      }
-    }
-    
-    return obstacles;
-  };
 
-  const [naturalObstacles] = useState(() => generateNaturalObstacles());
 
   // Scroll handler - Mouse
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -217,18 +260,38 @@ export default function City() {
     return Math.min(progress, 100);
   };
 
-  // 2D Sprite render - sadə
+  // 2D Sprite render - 2.5D kölgə effekti ilə
   const renderSprite = (item: any) => {
     if (!item) return null;
     
+    const is3DObstacle = ['cave', 'mountain', 'rock'].includes(item.type);
+    
     return (
-      <div className="w-full h-full flex items-center justify-center text-2xl">
-        {item.sprite}
+      <div className={`w-full h-full flex items-center justify-center text-2xl relative ${
+        is3DObstacle ? 'transform-gpu' : ''
+      }`}>
+        {/* Kölgə effekti */}
+        {is3DObstacle && (
+          <div 
+            className="absolute top-1 left-1 text-2xl opacity-30 filter blur-sm"
+            style={{ color: '#000', zIndex: 1 }}
+          >
+            {item.sprite}
+          </div>
+        )}
+        
+        {/* Əsas sprite */}
+        <div 
+          className={`relative ${is3DObstacle ? 'transform -translate-x-0.5 -translate-y-0.5' : ''}`}
+          style={{ zIndex: 2 }}
+        >
+          {item.sprite}
+        </div>
       </div>
     );
   };
 
-  // Maneə silmə funksiyası
+  // Maneə silmə funksiyası - tək grid
   const handleRemoveObstacle = async (index: number, obstacle: any) => {
     if (currentXP < obstacle.removeCost) {
       alert(`Bu maneəni silmək üçün ${obstacle.removeCost} XP lazımdır!`);
@@ -239,7 +302,10 @@ export default function City() {
     
     // Animasiya üçün gözləyiş
     setTimeout(() => {
-      naturalObstacles[index] = null;
+      // Yalnız tək grid silinir, cluster-in qalan hissəsi qalır
+      const newObstacles = [...naturalObstacles];
+      newObstacles[index] = null;
+      setNaturalObstacles(newObstacles);
       setCurrentXP(prev => prev - obstacle.removeCost);
       setRemovingObstacle(null);
     }, 500);
