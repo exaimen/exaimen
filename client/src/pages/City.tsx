@@ -608,174 +608,119 @@ export default function City() {
         case 'campfire':
           return (
             <div style={container3D}>
-              {/* 3D Isometric Campfire Structure */}
+              {/* Campfire - simple but effective design */}
               <div style={{
                 position: 'relative',
-                width: '50px',
-                height: '50px',
-                transform: 'rotateX(60deg) rotateY(-45deg)',
-                transformStyle: 'preserve-3d'
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center'
               }}>
-                {/* Stone base - 3D isometric cube */}
+                {/* Stone foundation circle */}
                 <div style={{
                   position: 'absolute',
-                  width: '40px',
-                  height: '40px',
-                  bottom: '0',
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  transformStyle: 'preserve-3d'
-                }}>
-                  {/* Top face */}
-                  <div style={{
-                    position: 'absolute',
-                    width: '40px',
-                    height: '40px',
-                    backgroundColor: '#8B7355',
-                    border: '1px solid #654321',
-                    borderRadius: '50%',
-                    transform: 'translateZ(3px)'
-                  }} />
-                  
-                  {/* Front edge */}
-                  <div style={{
-                    position: 'absolute',
-                    width: '40px',
-                    height: '3px',
-                    backgroundColor: '#654321',
-                    borderRadius: '0 0 20px 20px',
-                    bottom: '0',
-                    transformOrigin: 'bottom',
-                    transform: 'rotateX(-90deg)'
-                  }} />
-                </div>
-                
-                {/* Fire pit center */}
-                <div style={{
-                  position: 'absolute',
-                  width: '28px',
-                  height: '28px',
-                  backgroundColor: '#2F1B14',
-                  border: '2px solid #1A0E0A',
+                  bottom: '10px',
+                  width: '45px',
+                  height: '45px',
+                  backgroundColor: '#8B7355',
+                  border: '2px solid #654321',
                   borderRadius: '50%',
-                  bottom: '3px',
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.6)'
+                  boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.3)'
                 }} />
                 
-                {/* Realistic flame - multi-layered */}
+                {/* Wood logs in cross pattern */}
                 <div style={{
                   position: 'absolute',
-                  bottom: '5px',
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  transformStyle: 'preserve-3d'
-                }}>
-                  {/* Outer flame */}
-                  <div style={{
-                    width: '18px',
-                    height: '24px',
-                    background: 'radial-gradient(ellipse at bottom, #FF4500 0%, #FF6347 40%, #FFA500 70%, transparent 100%)',
-                    borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                    animation: 'campfire-flicker 2s ease-in-out infinite',
-                    filter: 'blur(0.5px)'
-                  }} />
-                  
-                  {/* Inner flame */}
-                  <div style={{
-                    position: 'absolute',
-                    bottom: '2px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: '12px',
-                    height: '18px',
-                    background: 'linear-gradient(to top, #FFD700 0%, #FFFF88 60%, #FFF8DC 100%)',
-                    borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                    animation: 'campfire-flicker 1.5s ease-in-out infinite reverse'
-                  }} />
-                  
-                  {/* Core glow */}
-                  <div style={{
-                    position: 'absolute',
-                    bottom: '4px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: '6px',
-                    height: '12px',
-                    background: 'linear-gradient(to top, #FFFF00 0%, #FFFFFF 100%)',
-                    borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                    animation: 'campfire-flicker 1s ease-in-out infinite',
-                    filter: 'brightness(1.5)'
-                  }} />
-                </div>
-                
-                {/* Wood logs - realistic 3D placement */}
+                  bottom: '12px',
+                  width: '30px',
+                  height: '6px',
+                  backgroundColor: '#654321',
+                  borderRadius: '3px',
+                  border: '1px solid #4A2C17'
+                }} />
                 <div style={{
                   position: 'absolute',
-                  bottom: '3px',
-                  left: '50%',
-                  transform: 'translateX(-50%)'
-                }}>
-                  {/* Log 1 */}
-                  <div style={{
-                    position: 'absolute',
-                    width: '24px',
-                    height: '4px',
-                    backgroundColor: '#654321',
-                    borderRadius: '2px',
-                    transform: 'rotate(30deg) translateY(-2px)',
-                    boxShadow: '0 1px 2px rgba(0,0,0,0.4)',
-                    background: 'linear-gradient(90deg, #8B4513 0%, #654321 50%, #4A2C17 100%)'
-                  }} />
-                  
-                  {/* Log 2 */}
-                  <div style={{
-                    position: 'absolute',
-                    width: '22px',
-                    height: '4px',
-                    backgroundColor: '#5D4E37',
-                    borderRadius: '2px',
-                    transform: 'rotate(-25deg) translateY(-1px)',
-                    boxShadow: '0 1px 2px rgba(0,0,0,0.4)',
-                    background: 'linear-gradient(90deg, #8B7355 0%, #5D4E37 50%, #3E2723 100%)'
-                  }} />
-                </div>
+                  bottom: '15px',
+                  width: '6px',
+                  height: '30px',
+                  backgroundColor: '#654321',
+                  borderRadius: '3px',
+                  border: '1px solid #4A2C17'
+                }} />
                 
-                {/* Floating sparks */}
-                {[1, 2, 3].map(i => (
-                  <div key={i} style={{
-                    position: 'absolute',
-                    width: '2px',
-                    height: '2px',
-                    backgroundColor: '#FFA500',
-                    borderRadius: '50%',
-                    bottom: `${28 + i * 3}px`,
-                    left: `${20 + i * 6}px`,
-                    animation: `spark-dance ${1.5 + i * 0.5}s ease-out infinite`,
-                    animationDelay: `${i * 0.3}s`,
-                    boxShadow: '0 0 3px #FFA500'
-                  }} />
-                ))}
+                {/* Fire base */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '18px',
+                  width: '20px',
+                  height: '20px',
+                  backgroundColor: '#B22222',
+                  borderRadius: '50%',
+                  opacity: 0.8
+                }} />
+                
+                {/* Main flame */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '20px',
+                  width: '16px',
+                  height: '25px',
+                  background: 'linear-gradient(to top, #FF4500 0%, #FF6347 50%, #FFA500 100%)',
+                  borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                  animation: 'campfire-flicker 2s ease-in-out infinite'
+                }} />
+                
+                {/* Inner flame */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '22px',
+                  width: '10px',
+                  height: '18px',
+                  background: 'linear-gradient(to top, #FFD700 0%, #FFFF88 100%)',
+                  borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                  animation: 'campfire-flicker 1.5s ease-in-out infinite reverse'
+                }} />
+                
+                {/* Sparks */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '45px',
+                  left: '20px',
+                  width: '2px',
+                  height: '2px',
+                  backgroundColor: '#FFA500',
+                  borderRadius: '50%',
+                  animation: 'spark-float 3s infinite'
+                }} />
+                <div style={{
+                  position: 'absolute',
+                  bottom: '42px',
+                  right: '25px',
+                  width: '1px',
+                  height: '1px',
+                  backgroundColor: '#FF6347',
+                  borderRadius: '50%',
+                  animation: 'spark-float 2.5s infinite reverse'
+                }} />
                 
                 {/* Level indicator */}
                 {level > 1 && (
                   <div style={{
                     position: 'absolute',
-                    top: '-8px',
-                    right: '-8px',
-                    width: '16px',
-                    height: '16px',
+                    top: '5px',
+                    right: '5px',
+                    width: '14px',
+                    height: '14px',
                     backgroundColor: 'rgba(0,0,0,0.8)',
                     color: 'white',
                     borderRadius: '50%',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '10px',
-                    fontWeight: 'bold',
-                    border: '2px solid rgba(255,255,255,0.3)',
-                    zIndex: 10
+                    fontSize: '9px',
+                    fontWeight: 'bold'
                   }}>
                     {level}
                   </div>
