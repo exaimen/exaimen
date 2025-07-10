@@ -206,12 +206,9 @@ export default function City() {
     const newScrollX = e.clientX - dragStart.x;
     const newScrollY = e.clientY - dragStart.y;
     
-    // Sınırları hesabla
-    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
-    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
-    
-    setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
-    setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
+    // Genişletilmiş sınırlar - daha geniş hareket alanı
+    setScrollX(Math.max(-800, Math.min(800, newScrollX)));
+    setScrollY(Math.max(-800, Math.min(800, newScrollY)));
   };
 
   const handleMouseUp = () => {
@@ -233,11 +230,9 @@ export default function City() {
     const newScrollX = touch.clientX - dragStart.x;
     const newScrollY = touch.clientY - dragStart.y;
     
-    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
-    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
-    
-    setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
-    setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
+    // Genişletilmiş sınırlar - daha geniş hareket alanı  
+    setScrollX(Math.max(-800, Math.min(800, newScrollX)));
+    setScrollY(Math.max(-800, Math.min(800, newScrollY)));
   };
 
   const handleTouchEnd = () => {
@@ -535,6 +530,19 @@ export default function City() {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
+            onWheel={(e) => {
+              e.preventDefault();
+              const delta = e.deltaY;
+              const scrollSpeed = 30;
+              
+              if (e.shiftKey) {
+                // Horizontal scroll with Shift key
+                setScrollX(prev => Math.max(-800, Math.min(800, prev - delta * scrollSpeed / 100)));
+              } else {
+                // Vertical scroll
+                setScrollY(prev => Math.max(-800, Math.min(800, prev - delta * scrollSpeed / 100)));
+              }
+            }}
             style={{ 
               touchAction: 'none',
               perspective: '1200px',
@@ -547,7 +555,7 @@ export default function City() {
               style={{
                 width: GRID_SIZE * TILE_SIZE,
                 height: GRID_SIZE * TILE_SIZE,
-                transform: `translate(${scrollX + 200}px, ${scrollY + 100}px) rotateX(50deg) rotateY(0deg) rotateZ(35deg) scale(0.9)`,
+                transform: `translate(${scrollX + 300}px, ${scrollY + 200}px) rotateX(50deg) rotateY(0deg) rotateZ(35deg) scale(0.6)`,
                 transition: isDragging ? 'none' : 'transform 0.1s ease',
                 transformStyle: 'preserve-3d',
                 transformOrigin: 'center center',
