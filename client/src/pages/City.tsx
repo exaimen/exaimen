@@ -288,33 +288,58 @@ export default function City() {
     return Math.min(progress, 100);
   };
 
-  // 2D Sprite render - 2.5D kölgə effekti ilə
+  // İzometrik Sprite render - 3D kölgə effekti ilə
   const renderSprite = (item: any) => {
     if (!item) return null;
     
     const is3DObstacle = ['cave', 'mountain', 'rock'].includes(item.type);
     
     return (
-      <div className={`w-full h-full flex items-center justify-center text-2xl relative ${
-        is3DObstacle ? 'transform-gpu' : ''
-      }`}>
-        {/* Kölgə effekti */}
+      <div className="relative w-full h-full transform-gpu">
+        {/* 3D Kölgə effekti */}
         {is3DObstacle && (
           <div 
-            className="absolute top-1 left-1 text-2xl opacity-30 filter blur-sm"
-            style={{ color: '#000', zIndex: 1 }}
+            className="absolute text-3xl opacity-40 filter blur-sm"
+            style={{ 
+              color: '#8B4513',
+              transform: 'translate(3px, 3px) translateZ(-5px)',
+              zIndex: 1 
+            }}
           >
             {item.sprite}
           </div>
         )}
         
-        {/* Əsas sprite */}
+        {/* Əsas 3D sprite */}
         <div 
-          className={`relative ${is3DObstacle ? 'transform -translate-x-0.5 -translate-y-0.5' : ''}`}
-          style={{ zIndex: 2 }}
+          className="relative text-3xl font-bold"
+          style={{ 
+            zIndex: 2,
+            transform: is3DObstacle ? 'translateZ(5px)' : 'translateZ(0px)',
+            textShadow: `
+              2px 2px 4px rgba(0,0,0,0.5),
+              -1px -1px 2px rgba(255,255,255,0.3)
+            `,
+            filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))'
+          }}
         >
           {item.sprite}
         </div>
+        
+        {/* Əlavə parıltı effekti */}
+        {is3DObstacle && (
+          <div 
+            className="absolute text-3xl opacity-20"
+            style={{ 
+              color: '#FFD700',
+              transform: 'translate(-1px, -1px) translateZ(8px)',
+              zIndex: 3,
+              filter: 'blur(1px)'
+            }}
+          >
+            {item.sprite}
+          </div>
+        )}
       </div>
     );
   };
@@ -406,9 +431,9 @@ export default function City() {
       </div>
 
       <div className="flex-1 flex">
-        {/* Ana oyun sahəsi */}
-        <div className="flex-1 relative overflow-hidden">
-          {/* Scroll edilə bilən viewport */}
+        {/* İzometrik Oyun Sahəsi */}
+        <div className="flex-1 relative overflow-hidden bg-gradient-to-br from-amber-50 to-amber-200">
+          {/* İzometrik Viewport */}
           <div
             ref={viewportRef}
             className="w-full h-full cursor-grab active:cursor-grabbing select-none"
@@ -419,16 +444,22 @@ export default function City() {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            style={{ touchAction: 'none' }}
+            style={{ 
+              touchAction: 'none',
+              perspective: '1200px',
+              perspectiveOrigin: 'center center'
+            }}
           >
-            {/* Grid container */}
+            {/* İzometrik Grid Container */}
             <div
-              className="relative"
+              className="relative transform-gpu"
               style={{
                 width: GRID_SIZE * TILE_SIZE,
                 height: GRID_SIZE * TILE_SIZE,
-                transform: `translate(${scrollX}px, ${scrollY}px)`,
-                transition: isDragging ? 'none' : 'transform 0.1s ease'
+                transform: `translate(${scrollX + 200}px, ${scrollY + 100}px) rotateX(60deg) rotateY(0deg) rotateZ(45deg) scale(0.8)`,
+                transition: isDragging ? 'none' : 'transform 0.1s ease',
+                transformStyle: 'preserve-3d',
+                transformOrigin: 'center center'
               }}
             >
               {/* Grid tiles */}
@@ -441,8 +472,8 @@ export default function City() {
                 return (
                   <div
                     key={index}
-                    className={`absolute border border-white/20 cursor-pointer transition-all duration-300
-                      ${obstacle ? 'bg-amber-600/40 hover:bg-red-400/60' : 'bg-amber-100/60 hover:bg-amber-200/80'}
+                    className={`absolute border border-white/40 cursor-pointer transition-all duration-300 transform-gpu
+                      ${obstacle ? 'bg-amber-600/70 hover:bg-red-400/80' : 'bg-amber-100/80 hover:bg-amber-200/90'}
                       ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400' : ''}
                       ${removingObstacle === index ? 'animate-pulse bg-red-500/80' : ''}
                     `}
@@ -451,19 +482,54 @@ export default function City() {
                       top: row * TILE_SIZE,
                       width: TILE_SIZE,
                       height: TILE_SIZE,
-                      boxShadow: 'inset 0 0 2px rgba(0,0,0,0.3)'
+                      transform: `translateZ(${obstacle || building ? '20px' : '0px'})`,
+                      boxShadow: `
+                        inset 0 2px 4px rgba(255,255,255,0.3),
+                        inset 0 -2px 4px rgba(0,0,0,0.2),
+                        0 ${obstacle || building ? '25px' : '8px'} ${obstacle || building ? '35px' : '15px'} rgba(0,0,0,0.4)
+                      `,
+                      borderRadius: '3px',
+                      background: obstacle || building 
+                        ? 'linear-gradient(135deg, rgba(245,193,123,0.9) 0%, rgba(219,154,86,0.7) 100%)'
+                        : 'linear-gradient(135deg, rgba(252,231,201,0.9) 0%, rgba(245,193,123,0.7) 100%)'
                     }}
                     onClick={(e) => handleTileClick(index, e)}
                   >
                     {/* Təbii maneə */}
-                    {obstacle && renderSprite(obstacle)}
+                    {obstacle && (
+                      <div 
+                        className="w-full h-full flex items-center justify-center"
+                        style={{ 
+                          transform: 'rotateX(-60deg) rotateZ(-45deg)',
+                          transformOrigin: 'center center'
+                        }}
+                      >
+                        {renderSprite(obstacle)}
+                      </div>
+                    )}
                     
                     {/* Bina */}
-                    {building && renderSprite(building)}
+                    {building && (
+                      <div 
+                        className="w-full h-full flex items-center justify-center"
+                        style={{ 
+                          transform: 'rotateX(-60deg) rotateZ(-45deg)',
+                          transformOrigin: 'center center'
+                        }}
+                      >
+                        {renderSprite(building)}
+                      </div>
+                    )}
                     
                     {/* Silmə animasiyası */}
                     {removingObstacle === index && (
-                      <div className="absolute inset-0 flex items-center justify-center">
+                      <div 
+                        className="absolute inset-0 flex items-center justify-center"
+                        style={{ 
+                          transform: 'rotateX(-60deg) rotateZ(-45deg)',
+                          transformOrigin: 'center center'
+                        }}
+                      >
                         <div className="text-4xl animate-bounce">💥</div>
                       </div>
                     )}
