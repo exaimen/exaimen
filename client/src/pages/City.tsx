@@ -59,7 +59,7 @@ const NATURAL_OBSTACLES = [
   { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 }
 ];
 
-const GRID_SIZE = 20;
+const GRID_SIZE = 15;
 const TILE_SIZE = 60;
 const VIEWPORT_WIDTH = 900;
 const VIEWPORT_HEIGHT = 700;
@@ -80,8 +80,8 @@ export default function City() {
     const obstacles = [];
     
     // 1. SU ADASI CLUSTER (3x3 = büyük floating water island)
-    const waterIslandStartRow = 6;
-    const waterIslandStartCol = 4;
+    const waterIslandStartRow = 4;
+    const waterIslandStartCol = 3;
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < 3; col++) {
         const newRow = waterIslandStartRow + row;
@@ -93,11 +93,11 @@ export default function City() {
       }
     }
     
-    // 2. MEŞƏ ADASI (4x2 - uzun forest island)
-    const forestIslandStartRow = 12;
-    const forestIslandStartCol = 14;
+    // 2. MEŞƏ ADASI (3x2 - uzun forest island)
+    const forestIslandStartRow = 9;
+    const forestIslandStartCol = 11;
     for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 4; col++) {
+      for (let col = 0; col < 3; col++) {
         const newRow = forestIslandStartRow + row;
         const newCol = forestIslandStartCol + col;
         if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
@@ -107,10 +107,10 @@ export default function City() {
       }
     }
     
-    // 3. SƏHRA ADASI (2x3 - compact desert island)
-    const desertIslandStartRow = 3;
-    const desertIslandStartCol = 16;
-    for (let row = 0; row < 3; row++) {
+    // 3. SƏHRA ADASI (2x2 - compact desert island)
+    const desertIslandStartRow = 2;
+    const desertIslandStartCol = 12;
+    for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 2; col++) {
         const newRow = desertIslandStartRow + row;
         const newCol = desertIslandStartCol + col;
@@ -122,8 +122,8 @@ export default function City() {
     }
     
     // 4. VULKAN ADASI (2x2 - powerful volcano island)
-    const volcanoIslandStartRow = 16;
-    const volcanoIslandStartCol = 7;
+    const volcanoIslandStartRow = 12;
+    const volcanoIslandStartCol = 5;
     for (let row = 0; row < 2; row++) {
       for (let col = 0; col < 2; col++) {
         const newRow = volcanoIslandStartRow + row;
@@ -137,7 +137,7 @@ export default function City() {
     
     // 5. KRISTAL ADASI (L shaped - 3 tiles)
     const crystalPositions = [
-      {row: 10, col: 1}, {row: 10, col: 2}, {row: 11, col: 1}
+      {row: 7, col: 1}, {row: 7, col: 2}, {row: 8, col: 1}
     ];
     crystalPositions.forEach(pos => {
       if (pos.row >= 0 && pos.row < GRID_SIZE && pos.col >= 0 && pos.col < GRID_SIZE) {
@@ -339,8 +339,7 @@ export default function City() {
             background: config.bgGradient,
             clipPath: config.shadow,
             opacity: 0.7,
-            zIndex: 0,
-            animation: 'float-shadow 4s ease-in-out infinite'
+            zIndex: 0
           }}
         />
         
@@ -391,8 +390,7 @@ export default function City() {
             zIndex: 3,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            animation: 'float-gentle 3s ease-in-out infinite'
+            justifyContent: 'center'
           }}
         >
           {item.sprite}
@@ -419,8 +417,7 @@ export default function City() {
             background: `radial-gradient(ellipse at center, ${config.glowColor}20 0%, ${config.color}10 50%, transparent 80%)`,
             borderRadius: '50%',
             zIndex: 5,
-            transform: 'scale(1.8)',
-            animation: 'island-pulse 4s ease-in-out infinite'
+            transform: 'scale(1.8)'
           }}
         />
         
@@ -431,8 +428,7 @@ export default function City() {
             background: `conic-gradient(from 0deg, transparent, ${config.glowColor}15, transparent, ${config.glowColor}10, transparent)`,
             borderRadius: '50%',
             zIndex: 6,
-            transform: 'scale(2)',
-            animation: 'particle-rotation 8s linear infinite'
+            transform: 'scale(2)'
           }}
         />
       </div>
