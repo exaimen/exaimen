@@ -68,7 +68,7 @@ function Router() {
       <ProtectedRoute path="/explore" component={Explore} />
       <ProtectedRoute path="/search" component={Search} />
       <ProtectedRoute path="/focus" component={FocusMode} />
-      <ProtectedRoute path="/city" component={City} />
+      <Route path="/city" component={City} />
       <Route path="/test" component={IsoGridTest} />
       <ProtectedRoute path="/profile" component={Profile} />
       <ProtectedRoute path="/profile/:userId" component={Profile} />

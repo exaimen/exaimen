@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWebSocket } from '@/context/WebSocketContext';
-import CityTile from '@/components/CityTile';
-import { useAppContext } from '@/context/AppContext';
-import MainLayout from '@/layouts/MainLayout';
+import { ArrowLeft, Coins } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 // Era tanımlamaları
 const ERAS = [
@@ -19,557 +18,342 @@ const ERAS = [
   { id: 'galactic', name: 'Galaktik Çağ', minXP: 25000, maxXP: Infinity }
 ];
 
-// Bina türleri
+// Bina türleri - 2D Sprite Style
 const BUILDINGS = {
   primitive: [
-    { id: 'campfire', name: 'Ateş', type: 'campfire', cost: 10, era: 'primitive', description: 'İlkel ateş yapısı' },
-    { id: 'hut', name: 'Kulübe', type: 'hut', cost: 25, era: 'primitive', description: 'Basit barınak' },
-    { id: 'totem', name: 'Totem', type: 'totem', cost: 15, era: 'primitive', description: 'Ruhsal totem' }
+    { id: 'campfire', name: 'Ateş', type: 'campfire', cost: 10, era: 'primitive', description: 'İlkel ateş yapısı', sprite: '🔥' },
+    { id: 'hut', name: 'Kulübe', type: 'hut', cost: 25, era: 'primitive', description: 'Basit barınak', sprite: '🏠' },
+    { id: 'totem', name: 'Totem', type: 'totem', cost: 15, era: 'primitive', description: 'Ruhani totem', sprite: '🗿' }
   ],
   ancient: [
-    { id: 'temple', name: 'Tapınak', type: 'temple', cost: 100, era: 'ancient', description: 'Antik tapınak' },
-    { id: 'pyramid', name: 'Piramit', type: 'pyramid', cost: 200, era: 'ancient', description: 'Büyük piramit' }
+    { id: 'temple', name: 'Tapınak', type: 'temple', cost: 100, era: 'ancient', description: 'Antik tapınak', sprite: '🏛️' },
+    { id: 'pyramid', name: 'Piramit', type: 'pyramid', cost: 200, era: 'ancient', description: 'Büyük piramit', sprite: '🔺' }
   ],
   medieval: [
-    { id: 'castle', name: 'Kale', type: 'castle', cost: 300, era: 'medieval', description: 'Ortaçağ kalesi' },
-    { id: 'church', name: 'Kilise', type: 'church', cost: 150, era: 'medieval', description: 'Gotik kilise' }
+    { id: 'castle', name: 'Kale', type: 'castle', cost: 300, era: 'medieval', description: 'Ortaçağ kalesi', sprite: '🏰' },
+    { id: 'church', name: 'Kilise', type: 'church', cost: 150, era: 'medieval', description: 'Gotik kilise', sprite: '⛪' }
   ]
 };
 
-const GRID_SIZE = 10;
+// Təbii maneələr
+const NATURAL_OBSTACLES = [
+  { type: 'tree', sprite: '🌲', name: 'Ağac' },
+  { type: 'mountain', sprite: '⛰️', name: 'Dağ' },
+  { type: 'cave', sprite: '🕳️', name: 'Mağara' },
+  { type: 'rock', sprite: '🪨', name: 'Qaya' },
+  { type: 'water', sprite: '💧', name: 'Su' }
+];
+
+const GRID_SIZE = 20;
+const TILE_SIZE = 60;
+const VIEWPORT_WIDTH = 800;
+const VIEWPORT_HEIGHT = 600;
 
 export default function City() {
-  console.log("🏙️ City component mounted - şehir səhifəsi yükləndi");
-  
+  const [, navigate] = useLocation();
   const [selectedEra, setSelectedEra] = useState('primitive');
   const [selectedBuilding, setSelectedBuilding] = useState(null);
+  const [scrollX, setScrollX] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [showShop, setShowShop] = useState(false);
+  
+  const viewportRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { sendMessage } = useWebSocket();
-  const { user } = useAppContext();
 
-  // Şehir verilerini yükle
-  const { data: cityData = Array(GRID_SIZE * GRID_SIZE).fill(null), isLoading, error } = useQuery({
-    queryKey: ['/api/city', user?.id],
+  // Şəhər verilərini yüklə
+  const { data: cityResponse, isLoading, error } = useQuery({
+    queryKey: ['/api/city'],
     queryFn: async () => {
-      console.log("🏙️ City API request: /api/city", { userId: user?.id });
-      const response = await fetch(`/api/city?userId=${user?.id}`);
-      const data = await response.json();
-      console.log("🏙️ City API response:", data);
-      return data.grid.flat();
-    },
-    enabled: !!user?.id
+      const response = await fetch('/api/city');
+      return response.json();
+    }
   });
 
-  // 3D bina render fonksiyonu
-  const renderBuilding = (type: string, level: number = 1) => {
-    const height = 20 + (level - 1) * 8;
-    const colors = {
-      top: '#D4C5A9',
-      left: '#B8A082',
-      right: '#9D8A6B',
-      accent: '#8B4513'
-    };
+  // Grid data işlə
+  const gridData = cityResponse?.grid || [];
+  const flatGrid = Array.isArray(gridData[0]) ? gridData.flat() : Array(GRID_SIZE * GRID_SIZE).fill(null);
 
-    const container3D = {
-      position: 'relative' as const,
-      width: '100%',
-      height: '100%',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      transformStyle: 'preserve-3d' as const
-    };
-
-    switch (type) {
-      case 'campfire':
-        return (
-          <div style={container3D}>
-            {/* Stone foundation circle */}
-            <div style={{
-              position: 'absolute',
-              bottom: '10px',
-              width: '45px',
-              height: '45px',
-              backgroundColor: '#8B7355',
-              border: '2px solid #654321',
-              borderRadius: '50%',
-              boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.3)'
-            }} />
-            
-            {/* Wood logs in cross pattern */}
-            <div style={{
-              position: 'absolute',
-              bottom: '12px',
-              width: '30px',
-              height: '6px',
-              backgroundColor: '#654321',
-              borderRadius: '3px',
-              border: '1px solid #4A2C17'
-            }} />
-            <div style={{
-              position: 'absolute',
-              bottom: '15px',
-              width: '6px',
-              height: '30px',
-              backgroundColor: '#654321',
-              borderRadius: '3px',
-              border: '1px solid #4A2C17',
-              transform: 'rotate(90deg)'
-            }} />
-            
-            {/* Fire base */}
-            <div style={{
-              position: 'absolute',
-              bottom: '18px',
-              width: '20px',
-              height: '20px',
-              backgroundColor: '#B22222',
-              borderRadius: '50%',
-              opacity: 0.8
-            }} />
-            
-            {/* Main flame */}
-            <div style={{
-              position: 'absolute',
-              bottom: '20px',
-              width: '16px',
-              height: '25px',
-              background: 'linear-gradient(to top, #FF4500 0%, #FF6347 50%, #FFA500 100%)',
-              borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-              animation: 'campfire-flicker 2s ease-in-out infinite'
-            }} />
-            
-            {/* Inner flame */}
-            <div style={{
-              position: 'absolute',
-              bottom: '22px',
-              width: '10px',
-              height: '18px',
-              background: 'linear-gradient(to top, #FFD700 0%, #FFFF88 100%)',
-              borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-              animation: 'campfire-flicker 1.5s ease-in-out infinite reverse'
-            }} />
-
-            {/* Level indicator */}
-            {level > 1 && (
-              <div style={{
-                position: 'absolute',
-                top: '5px',
-                right: '5px',
-                width: '14px',
-                height: '14px',
-                backgroundColor: 'rgba(0,0,0,0.8)',
-                color: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '9px',
-                fontWeight: 'bold'
-              }}>
-                {level}
-              </div>
-            )}
-          </div>
-        );
-
-      case 'hut':
-        return (
-          <div style={container3D}>
-            {/* Main walls */}
-            <div style={{
-              position: 'absolute',
-              width: '40px',
-              height: '25px',
-              backgroundColor: colors.left,
-              bottom: '10px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              border: `2px solid ${colors.right}`,
-              borderRadius: '4px',
-              boxShadow: '2px 2px 8px rgba(0,0,0,0.3)'
-            }} />
-            
-            {/* 3D depth effect */}
-            <div style={{
-              position: 'absolute',
-              width: '8px',
-              height: '25px',
-              backgroundColor: colors.right,
-              bottom: '10px',
-              left: '70%',
-              transform: 'translateX(-50%) skewY(-10deg)',
-              border: `1px solid ${colors.right}`,
-              zIndex: -1
-            }} />
-
-            {/* Triangular roof */}
-            <div style={{
-              position: 'absolute',
-              width: '0',
-              height: '0',
-              borderLeft: '25px solid transparent',
-              borderRight: '25px solid transparent',
-              borderBottom: `20px solid ${colors.accent}`,
-              bottom: '35px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              filter: `drop-shadow(2px 2px 4px ${colors.right})`
-            }} />
-
-            {/* Door */}
-            <div style={{
-              position: 'absolute',
-              width: '8px',
-              height: '15px',
-              backgroundColor: '#8B4513',
-              border: '1px solid #654321',
-              borderRadius: '2px 2px 0 0',
-              bottom: '10px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 2
-            }} />
-
-            {/* Window */}
-            <div style={{
-              position: 'absolute',
-              width: '6px',
-              height: '6px',
-              backgroundColor: '#87CEEB',
-              border: '1px solid #4682B4',
-              bottom: '20px',
-              left: '35%',
-              borderRadius: '1px',
-              zIndex: 2
-            }} />
-
-            {/* Level indicator */}
-            {level > 1 && (
-              <div style={{
-                position: 'absolute',
-                top: '5px',
-                right: '5px',
-                width: '14px',
-                height: '14px',
-                backgroundColor: 'rgba(0,0,0,0.8)',
-                color: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '9px',
-                fontWeight: 'bold'
-              }}>
-                {level}
-              </div>
-            )}
-          </div>
-        );
-
-      case 'totem':
-        return (
-          <div style={container3D}>
-            {/* Base */}
-            <div style={{
-              position: 'absolute',
-              width: '25px',
-              height: '25px',
-              backgroundColor: '#8B7355',
-              border: '2px solid #654321',
-              borderRadius: '4px',
-              bottom: '5px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.3)'
-            }} />
-
-            {/* Main pole */}
-            <div style={{
-              position: 'absolute',
-              width: '12px',
-              height: `${height + 10}px`,
-              background: `linear-gradient(135deg, ${colors.left} 0%, ${colors.top} 50%, ${colors.right} 100%)`,
-              border: `1px solid ${colors.right}`,
-              borderRadius: '2px',
-              bottom: '25px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              boxShadow: '2px 2px 6px rgba(0,0,0,0.3)'
-            }} />
-
-            {/* Totem face */}
-            <div style={{
-              position: 'absolute',
-              width: '10px',
-              height: '8px',
-              backgroundColor: colors.accent,
-              border: `1px solid ${colors.right}`,
-              borderRadius: '2px',
-              bottom: `${height + 15}px`,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 2
-            }} />
-
-            {/* Eyes */}
-            <div style={{
-              position: 'absolute',
-              width: '2px',
-              height: '2px',
-              backgroundColor: '#000',
-              borderRadius: '50%',
-              bottom: `${height + 17}px`,
-              left: '47%'
-            }} />
-            <div style={{
-              position: 'absolute',
-              width: '2px',
-              height: '2px',
-              backgroundColor: '#000',
-              borderRadius: '50%',
-              bottom: `${height + 17}px`,
-              left: '53%'
-            }} />
-
-            {/* Wings */}
-            <div style={{
-              position: 'absolute',
-              width: '8px',
-              height: '3px',
-              backgroundColor: colors.top,
-              border: `1px solid ${colors.left}`,
-              borderRadius: '2px',
-              bottom: `${height + 10}px`,
-              left: '35%',
-              transform: 'rotate(-20deg)'
-            }} />
-            <div style={{
-              position: 'absolute',
-              width: '8px',
-              height: '3px',
-              backgroundColor: colors.top,
-              border: `1px solid ${colors.left}`,
-              borderRadius: '2px',
-              bottom: `${height + 10}px`,
-              right: '35%',
-              transform: 'rotate(20deg)'
-            }} />
-
-            {/* Level indicator */}
-            {level > 1 && (
-              <div style={{
-                position: 'absolute',
-                top: '5px',
-                right: '5px',
-                width: '14px',
-                height: '14px',
-                backgroundColor: 'rgba(0,0,0,0.8)',
-                color: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '9px',
-                fontWeight: 'bold'
-              }}>
-                {level}
-              </div>
-            )}
-          </div>
-        );
-
-      default:
-        return (
-          <div style={container3D}>
-            <div style={{
-              position: 'absolute',
-              width: '40px',
-              height: `${height}px`,
-              backgroundColor: colors.top,
-              bottom: '0',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              border: `2px solid ${colors.left}`,
-              borderRadius: '4px',
-              boxShadow: `2px 2px 8px rgba(0,0,0,0.3)`
-            }} />
-            
-            {/* 3D depth effect */}
-            <div style={{
-              position: 'absolute',
-              width: '8px',
-              height: `${height}px`,
-              backgroundColor: colors.right,
-              bottom: '0',
-              left: '70%',
-              transform: 'translateX(-50%) skewY(-10deg)',
-              border: `1px solid ${colors.right}`,
-              zIndex: -1
-            }} />
-            
-            {/* Level indicator */}
-            {level > 1 && (
-              <div style={{
-                position: 'absolute',
-                top: '5px',
-                right: '5px',
-                width: '14px',
-                height: '14px',
-                backgroundColor: 'rgba(0,0,0,0.8)',
-                color: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '9px',
-                fontWeight: 'bold'
-              }}>
-                {level}
-              </div>
-            )}
-          </div>
-        );
+  // Random təbii maneələr yaradır
+  const generateNaturalObstacles = () => {
+    const obstacles = [];
+    const totalTiles = GRID_SIZE * GRID_SIZE;
+    const obstacleCount = Math.floor(totalTiles * 0.3); // 30%
+    
+    for (let i = 0; i < obstacleCount; i++) {
+      const randomIndex = Math.floor(Math.random() * totalTiles);
+      const randomObstacle = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
+      obstacles[randomIndex] = randomObstacle;
     }
+    
+    return obstacles;
   };
 
-  // Tile tıklama handler
+  const [naturalObstacles] = useState(() => generateNaturalObstacles());
+
+  // Scroll handler - Mouse
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - scrollX, y: e.clientY - scrollY });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    
+    const newScrollX = e.clientX - dragStart.x;
+    const newScrollY = e.clientY - dragStart.y;
+    
+    // Sınırları hesabla
+    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
+    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
+    
+    setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
+    setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // Touch handlers
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    setIsDragging(true);
+    setDragStart({ x: touch.clientX - scrollX, y: touch.clientY - scrollY });
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    
+    const touch = e.touches[0];
+    const newScrollX = touch.clientX - dragStart.x;
+    const newScrollY = touch.clientY - dragStart.y;
+    
+    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
+    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
+    
+    setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
+    setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+  };
+
+  // Tile tıklama - bina yerleştirme
   const handleTileClick = (index: number) => {
+    // Təbii maneə varsa, bina qurula bilməz
+    if (naturalObstacles[index]) {
+      alert(`Bu yerdə ${naturalObstacles[index].name} var - bina qurula bilməz!`);
+      return;
+    }
+    
     if (selectedBuilding) {
-      // Bina yerleştir
       console.log(`Bina yerleştirildi: ${selectedBuilding.name} at index ${index}`);
+      // TODO: API çağırısı burada olacaq
     }
   };
 
-  // Mevcut kullanıcı erası için kullanılabilir binaları göster
+  // 2D Sprite render - sadə
+  const renderSprite = (item: any) => {
+    if (!item) return null;
+    
+    return (
+      <div className="w-full h-full flex items-center justify-center text-2xl">
+        {item.sprite}
+      </div>
+    );
+  };
+
+  // Mevcut era üçün binalar
   const availableBuildings = BUILDINGS[selectedEra as keyof typeof BUILDINGS] || [];
 
   if (isLoading) {
     return (
-      <MainLayout>
-        <div className="flex justify-center items-center min-h-[80vh]">
-          <div className="flex flex-col items-center">
-            <div className="animate-spin h-12 w-12 border-4 border-primary border-t-transparent rounded-full"></div>
-            <p className="mt-4 text-lg">Şehriniz yükleniyor...</p>
-          </div>
+      <div className="flex justify-center items-center min-h-screen bg-green-100">
+        <div className="flex flex-col items-center">
+          <div className="animate-spin h-12 w-12 border-4 border-green-600 border-t-transparent rounded-full"></div>
+          <p className="mt-4 text-lg text-green-800">Şəhər yüklənir...</p>
         </div>
-      </MainLayout>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <MainLayout>
-        <div className="flex justify-center items-center min-h-[80vh]">
-          <Card className="w-full max-w-lg">
-            <CardHeader>
-              <CardTitle className="text-destructive">Hata!</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p>Şehir verileri yüklenirken bir hata oluştu. Lütfen tekrar deneyin.</p>
-              <Button 
-                className="mt-4" 
-                onClick={() => queryClient.invalidateQueries({ queryKey: ['/api/city', user?.id] })}
-              >
-                Tekrar Dene
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </MainLayout>
+      <div className="flex justify-center items-center min-h-screen bg-red-100">
+        <Card className="w-full max-w-lg">
+          <CardHeader>
+            <CardTitle className="text-red-600">Xəta!</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>Şəhər məlumatları yüklənərkən xəta baş verdi.</p>
+            <Button 
+              className="mt-4" 
+              onClick={() => queryClient.invalidateQueries({ queryKey: ['/api/city'] })}
+            >
+              Yenidən cəhd et
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="p-4 space-y-6 max-w-6xl mx-auto">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold mb-2">Şəhər Quruculuğu</h1>
-        <p className="text-gray-600">Öz şəhərini qur və inkişaf etdir</p>
-      </div>
-
-      {/* Era seçimi */}
-      <div className="bg-white rounded-lg p-4 shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Era Seçimi</h2>
-        <div className="flex gap-2 flex-wrap">
-          {Object.keys(BUILDINGS).map((era) => (
-            <button
-              key={era}
-              onClick={() => setSelectedEra(era)}
-              className={`px-4 py-2 rounded-lg border transition-colors ${
-                selectedEra === era
-                  ? 'bg-blue-500 text-white border-blue-500'
-                  : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
-              }`}
-            >
-              {era}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Building Shop */}
-      <div className="bg-white rounded-lg p-4 shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Bina Mağazası</h2>
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-          {availableBuildings.map((building) => (
-            <div
-              key={building.id}
-              className={`p-3 border rounded-lg cursor-pointer transition-colors ${
-                selectedBuilding?.id === building.id
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300 hover:border-gray-400'
-              }`}
-              onClick={() => setSelectedBuilding(building)}
-            >
-              <div className="h-16 mb-2 flex items-center justify-center">
-                {renderBuilding(building.type, 1)}
-              </div>
-              <p className="text-center text-sm font-medium">{building.name}</p>
-              <p className="text-center text-xs text-gray-600">{building.cost} XP</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Grid layout */}
-      <div className="bg-white rounded-lg p-4 shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Şəhər Grid-i</h2>
-        <div
-          className="grid gap-1 mx-auto"
-          style={{
-            gridTemplateColumns: `repeat(${GRID_SIZE}, 60px)`,
-            gridTemplateRows: `repeat(${GRID_SIZE}, 60px)`,
-            width: `${GRID_SIZE * 60 + (GRID_SIZE - 1) * 4}px`,
-            height: `${GRID_SIZE * 60 + (GRID_SIZE - 1) * 4}px`
-          }}
+    <div className="h-screen bg-gradient-to-b from-sky-200 to-green-200 flex flex-col">
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-sm border-b border-white/20 p-4 flex justify-between items-center">
+        <Button 
+          variant="outline" 
+          onClick={() => navigate('/dashboard')}
+          className="flex items-center gap-2"
         >
-          {cityData.map((_, index) => (
-            <CityTile
-              key={index}
-              tileIndex={index}
-              building={cityData[index]}
-              onClick={handleTileClick}
-              renderBuilding={renderBuilding}
-            />
-          ))}
+          <ArrowLeft className="h-4 w-4" />
+          Geri
+        </Button>
+        
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-green-800">Şəhər Quruculuğu</h1>
+          <p className="text-sm text-green-600">Scroll edərək kəşf et və bina qur</p>
+        </div>
+        
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1">
+            <Coins className="h-4 w-4 text-yellow-600" />
+            <span className="font-semibold">2500</span>
+          </div>
+          <Button 
+            onClick={() => setShowShop(!showShop)}
+            className="bg-green-600 hover:bg-green-700"
+          >
+            Mağaza {showShop ? '✕' : '🏪'}
+          </Button>
         </div>
       </div>
 
-      {/* Seçili binada detaylar */}
-      {selectedBuilding && (
-        <div className="bg-white rounded-lg p-4 shadow-md">
-          <h3 className="text-lg font-semibold mb-2">{selectedBuilding.name}</h3>
-          <p className="text-gray-600 mb-3">{selectedBuilding.description}</p>
-          <p className="text-sm">
-            <span className="font-medium">Cost:</span> {selectedBuilding.cost} XP
-          </p>
-          <p className="text-sm">
-            <span className="font-medium">Era:</span> {selectedBuilding.era}
-          </p>
+      <div className="flex-1 flex">
+        {/* Ana oyun sahəsi */}
+        <div className="flex-1 relative overflow-hidden">
+          {/* Scroll edilə bilən viewport */}
+          <div
+            ref={viewportRef}
+            className="w-full h-full cursor-grab active:cursor-grabbing select-none"
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            style={{ touchAction: 'none' }}
+          >
+            {/* Grid container */}
+            <div
+              className="relative"
+              style={{
+                width: GRID_SIZE * TILE_SIZE,
+                height: GRID_SIZE * TILE_SIZE,
+                transform: `translate(${scrollX}px, ${scrollY}px)`,
+                transition: isDragging ? 'none' : 'transform 0.1s ease'
+              }}
+            >
+              {/* Grid tiles */}
+              {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, index) => {
+                const row = Math.floor(index / GRID_SIZE);
+                const col = index % GRID_SIZE;
+                const building = flatGrid[index];
+                const obstacle = naturalObstacles[index];
+                
+                return (
+                  <div
+                    key={index}
+                    className={`absolute border border-green-300/30 cursor-pointer transition-all
+                      ${obstacle ? 'bg-green-400/40' : 'bg-green-100/60 hover:bg-green-200/80'}
+                      ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400' : ''}
+                    `}
+                    style={{
+                      left: col * TILE_SIZE,
+                      top: row * TILE_SIZE,
+                      width: TILE_SIZE,
+                      height: TILE_SIZE
+                    }}
+                    onClick={() => handleTileClick(index)}
+                  >
+                    {/* Təbii maneə */}
+                    {obstacle && renderSprite(obstacle)}
+                    
+                    {/* Bina */}
+                    {building && renderSprite(building)}
+                    
+                    {/* Grid koordinat (test üçün) */}
+                    <div className="absolute top-1 left-1 text-xs text-gray-500 opacity-50">
+                      {row},{col}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      )}
+
+        {/* Yan mağaza paneli */}
+        {showShop && (
+          <div className="w-80 bg-white border-l border-gray-200 p-4 overflow-y-auto">
+            <h3 className="text-lg font-semibold mb-4">Bina Mağazası</h3>
+            
+            {/* Era seçimi */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-2">Era seç:</label>
+              <select 
+                value={selectedEra}
+                onChange={(e) => setSelectedEra(e.target.value)}
+                className="w-full p-2 border rounded"
+              >
+                {Object.keys(BUILDINGS).map((era) => (
+                  <option key={era} value={era}>{era}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Binalar */}
+            <div className="space-y-2">
+              {availableBuildings.map((building) => (
+                <div
+                  key={building.id}
+                  className={`p-3 border rounded cursor-pointer transition-colors ${
+                    selectedBuilding?.id === building.id
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-300 hover:border-gray-400'
+                  }`}
+                  onClick={() => setSelectedBuilding(building)}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="text-3xl">{building.sprite}</div>
+                    <div className="flex-1">
+                      <h4 className="font-medium">{building.name}</h4>
+                      <p className="text-sm text-gray-600">{building.description}</p>
+                      <p className="text-sm text-green-600 font-medium">{building.cost} XP</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    </MainLayout>
+
+      {/* Alt bilgi */}
+      <div className="bg-white/80 backdrop-blur-sm border-t border-white/20 p-2 text-center">
+        <p className="text-sm text-gray-600">
+          {selectedBuilding 
+            ? `Seçildi: ${selectedBuilding.name} - Yeşil sahədə yerləşdir` 
+            : 'Mağazadan bina seç və yeşil sahədə yerləşdir'}
+        </p>
+      </div>
+    </div>
   );
 }
