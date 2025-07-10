@@ -1816,7 +1816,7 @@ export default function City() {
                       onDrop={(e) => handleDrop(e, rowIndex, colIndex)}
                     >
                       {/* Karo içeriği - varsa bina göster */}
-                      {cell && renderBuilding(cell)}
+                      {cell && console.log('🔥 GRID CELL:', cell) && renderBuilding(cell)}
                     </div>
                   ))
                 ))}
