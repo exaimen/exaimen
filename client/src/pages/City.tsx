@@ -509,6 +509,8 @@ export default function City() {
   const renderBuilding = (building: any) => {
     if (!building) return null;
     
+    console.log('🏗️ BUILDING RENDER:', building.type, building.era);
+    
     // Era bazlı renk şeması - Screenshot'taki gibi realistik renkler
     const getEraColors = () => {
       switch (building.era) {
