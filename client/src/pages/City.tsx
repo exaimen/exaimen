@@ -585,6 +585,11 @@ export default function City() {
     
     // REAL 3D İZOMETRİK ASSET SİSTEMİ - TRUE PERSPECTIVE
     const renderIsometric3DCube = () => {
+      // KÖHNƏ KOD - yeni render3DBuilding istifadə olunur
+      return render3DBuilding();
+    };
+    
+    const renderIsometric3DCubeOLD = () => {
       const cubeStyle = {
         position: 'relative' as const,
         width: `${baseSize}px`,
