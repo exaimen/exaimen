@@ -1688,7 +1688,8 @@ export default function City() {
     };
 
     // Building type rendering
-    const render3DBuilding = () => {
+    const render3DBuilding = (buildingData: any) => {
+      const building = buildingData || { type: 'campfire', level: 1, era: 'primitive' };
       switch (building.type) {
         case 'campfire':
           return (
@@ -2162,6 +2163,128 @@ export default function City() {
               </div>
             </div>
           );
+
+        case 'totem':
+          return (
+            <div className="building-3d" style={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              perspective: '800px'
+            }}>
+              {/* Base platform */}
+              <div style={{
+                position: 'absolute',
+                bottom: '0px',
+                left: '50%',
+                width: '30px',
+                height: '30px',
+                transform: 'translateX(-50%) rotateX(60deg) rotateY(-45deg)',
+                transformStyle: 'preserve-3d'
+              }}>
+                <div style={{
+                  position: 'absolute',
+                  width: '30px',
+                  height: '30px',
+                  backgroundColor: '#8B7355',
+                  transform: 'translateZ(2px)',
+                  border: '1px solid #654321'
+                }} />
+              </div>
+              
+              {/* Main totem pole */}
+              <div style={{
+                position: 'absolute',
+                bottom: '2px',
+                left: '50%',
+                width: '8px',
+                height: `${30 + level * 5}px`,
+                backgroundColor: '#8B4513',
+                transform: 'translateX(-50%)',
+                border: '1px solid #654321',
+                borderRadius: '1px'
+              }} />
+              
+              {/* Carved face */}
+              <div style={{
+                position: 'absolute',
+                bottom: `${15 + level * 2}px`,
+                left: '50%',
+                width: '12px',
+                height: '8px',
+                backgroundColor: '#CD853F',
+                transform: 'translateX(-50%)',
+                border: '1px solid #8B4513',
+                borderRadius: '2px'
+              }} />
+              
+              {/* Eyes */}
+              <div style={{
+                position: 'absolute',
+                bottom: `${18 + level * 2}px`,
+                left: '47%',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#000',
+                borderRadius: '50%'
+              }} />
+              <div style={{
+                position: 'absolute',
+                bottom: `${18 + level * 2}px`,
+                left: '53%',
+                width: '2px',
+                height: '2px',
+                backgroundColor: '#000',
+                borderRadius: '50%'
+              }} />
+              
+              {/* Feathers on top */}
+              <div style={{
+                position: 'absolute',
+                bottom: `${25 + level * 5}px`,
+                left: '48%',
+                width: '3px',
+                height: '8px',
+                backgroundColor: '#FF6347',
+                transform: 'rotate(-15deg)',
+                borderRadius: '2px'
+              }} />
+              <div style={{
+                position: 'absolute',
+                bottom: `${25 + level * 5}px`,
+                left: '52%',
+                width: '3px',
+                height: '8px',
+                backgroundColor: '#FFA500',
+                transform: 'rotate(15deg)',
+                borderRadius: '2px'
+              }} />
+              
+              {/* Level badge */}
+              <div style={{
+                position: 'absolute',
+                top: '-5px',
+                right: '-5px',
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                color: 'white',
+                borderRadius: '50%',
+                width: '14px',
+                height: '14px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: '8px',
+                fontWeight: 'bold',
+                zIndex: 10,
+                border: '2px solid rgba(255,255,255,0.3)'
+              }}>
+                {level}
+              </div>
+            </div>
+          );
           
         default:
           // Generic 3D building
@@ -2382,7 +2505,7 @@ export default function City() {
                   >
                     {/* 3D Building Preview */}
                     <div className="w-12 h-12 mb-2 flex items-center justify-center">
-                      {renderBuilding({ 
+                      {render3DBuilding({ 
                         type: building.id, 
                         level: 1,
                         era: selectedEra
@@ -2476,7 +2599,7 @@ export default function City() {
                       onDrop={(e) => handleDrop(e, rowIndex, colIndex)}
                     >
                       {/* Karo içeriği - varsa bina göster */}
-                      {cell && renderBuilding(cell)}
+                      {cell && render3DBuilding(cell)}
                     </div>
                   ))
                 ))}
