@@ -288,58 +288,137 @@ export default function City() {
     return Math.min(progress, 100);
   };
 
-  // İzometrik Sprite render - 3D kölgə effekti ilə
+  // Realistik 3D Sprite render - gölgə və depth ilə
   const renderSprite = (item: any) => {
     if (!item) return null;
     
-    const is3DObstacle = ['cave', 'mountain', 'rock'].includes(item.type);
+    const spriteConfig = {
+      tree: { 
+        height: '120%', 
+        shadow: 'ellipse(30px 8px at center bottom)', 
+        color: '#228B22',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(34,139,34,0.3) 0%, transparent 70%)'
+      },
+      cave: { 
+        height: '80%', 
+        shadow: 'ellipse(40px 12px at center bottom)', 
+        color: '#2F1B14',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(47,27,20,0.6) 0%, transparent 70%)'
+      },
+      mountain: { 
+        height: '140%', 
+        shadow: 'ellipse(45px 15px at center bottom)', 
+        color: '#696969',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(105,105,105,0.4) 0%, transparent 70%)'
+      },
+      rock: { 
+        height: '90%', 
+        shadow: 'ellipse(25px 6px at center bottom)', 
+        color: '#A0522D',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(160,82,45,0.4) 0%, transparent 70%)'
+      },
+      water: { 
+        height: '60%', 
+        shadow: 'ellipse(35px 5px at center bottom)', 
+        color: '#4682B4',
+        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(70,130,180,0.5) 0%, transparent 80%)'
+      }
+    };
+    
+    const config = spriteConfig[item.type] || spriteConfig.tree;
     
     return (
       <div className="relative w-full h-full transform-gpu">
-        {/* 3D Kölgə effekti */}
-        {is3DObstacle && (
-          <div 
-            className="absolute text-3xl opacity-40 filter blur-sm"
-            style={{ 
-              color: '#8B4513',
-              transform: 'translate(3px, 3px) translateZ(-5px)',
-              zIndex: 1 
-            }}
-          >
-            {item.sprite}
-          </div>
-        )}
-        
-        {/* Əsas 3D sprite */}
+        {/* Yerə düşən gölgə - əsas */}
         <div 
-          className="relative text-3xl font-bold"
+          className="absolute bottom-0 left-1/2 transform -translate-x-1/2"
+          style={{
+            width: '100%',
+            height: '20px',
+            background: config.bgGradient,
+            clipPath: config.shadow,
+            opacity: 0.6,
+            zIndex: 0
+          }}
+        />
+        
+        {/* Arxa gölgə katı */}
+        <div 
+          className="absolute text-4xl"
           style={{ 
-            zIndex: 2,
-            transform: is3DObstacle ? 'translateZ(5px)' : 'translateZ(0px)',
-            textShadow: `
-              2px 2px 4px rgba(0,0,0,0.5),
-              -1px -1px 2px rgba(255,255,255,0.3)
-            `,
-            filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))'
+            color: 'rgba(0,0,0,0.4)',
+            transform: 'translate(4px, 4px) scale(1.1)',
+            filter: 'blur(2px)',
+            zIndex: 1
           }}
         >
           {item.sprite}
         </div>
         
-        {/* Əlavə parıltı effekti */}
-        {is3DObstacle && (
-          <div 
-            className="absolute text-3xl opacity-20"
-            style={{ 
-              color: '#FFD700',
-              transform: 'translate(-1px, -1px) translateZ(8px)',
-              zIndex: 3,
-              filter: 'blur(1px)'
-            }}
-          >
-            {item.sprite}
-          </div>
-        )}
+        {/* Orta gölgə katı */}
+        <div 
+          className="absolute text-4xl"
+          style={{ 
+            color: 'rgba(0,0,0,0.2)',
+            transform: 'translate(2px, 2px) scale(1.05)',
+            filter: 'blur(1px)',
+            zIndex: 2
+          }}
+        >
+          {item.sprite}
+        </div>
+        
+        {/* Əsas sprite - rəngli və həcimli */}
+        <div 
+          className="relative text-4xl font-bold select-none"
+          style={{ 
+            height: config.height,
+            color: config.color,
+            transform: 'translateZ(10px) scale(1.2)',
+            textShadow: `
+              3px 3px 6px rgba(0,0,0,0.6),
+              -2px -2px 4px rgba(255,255,255,0.4),
+              0 0 12px ${config.color}40
+            `,
+            filter: `
+              drop-shadow(0 8px 16px rgba(0,0,0,0.4))
+              drop-shadow(0 2px 4px rgba(0,0,0,0.2))
+              contrast(1.2) saturate(1.3)
+            `,
+            zIndex: 3,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          {item.sprite}
+        </div>
+        
+        {/* Işıq refleksi effekti */}
+        <div 
+          className="absolute text-4xl opacity-30 pointer-events-none"
+          style={{ 
+            color: '#FFFFFF',
+            transform: 'translate(-3px, -3px) scale(0.8)',
+            filter: 'blur(1px)',
+            zIndex: 4,
+            clipPath: 'ellipse(40% 60% at 30% 30%)'
+          }}
+        >
+          {item.sprite}
+        </div>
+        
+        {/* Ambient parıltı */}
+        <div 
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: `radial-gradient(ellipse at center, ${config.color}15 0%, transparent 70%)`,
+            borderRadius: '50%',
+            zIndex: 5,
+            transform: 'scale(1.5)',
+            animation: 'pulse 3s ease-in-out infinite'
+          }}
+        />
       </div>
     );
   };
@@ -456,10 +535,11 @@ export default function City() {
               style={{
                 width: GRID_SIZE * TILE_SIZE,
                 height: GRID_SIZE * TILE_SIZE,
-                transform: `translate(${scrollX + 200}px, ${scrollY + 100}px) rotateX(60deg) rotateY(0deg) rotateZ(45deg) scale(0.8)`,
+                transform: `translate(${scrollX + 200}px, ${scrollY + 100}px) rotateX(50deg) rotateY(0deg) rotateZ(35deg) scale(0.9)`,
                 transition: isDragging ? 'none' : 'transform 0.1s ease',
                 transformStyle: 'preserve-3d',
-                transformOrigin: 'center center'
+                transformOrigin: 'center center',
+                filter: 'contrast(1.1) saturate(1.2)'
               }}
             >
               {/* Grid tiles */}
@@ -472,36 +552,45 @@ export default function City() {
                 return (
                   <div
                     key={index}
-                    className={`absolute border border-white/40 cursor-pointer transition-all duration-300 transform-gpu
-                      ${obstacle ? 'bg-amber-600/70 hover:bg-red-400/80' : 'bg-amber-100/80 hover:bg-amber-200/90'}
-                      ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400' : ''}
-                      ${removingObstacle === index ? 'animate-pulse bg-red-500/80' : ''}
+                    className={`absolute border border-amber-300/60 cursor-pointer transition-all duration-300 transform-gpu
+                      ${obstacle ? 'bg-amber-600/80 hover:bg-red-400/90' : 'bg-amber-100/90 hover:bg-amber-200/95'}
+                      ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400 hover:ring-opacity-80' : ''}
+                      ${removingObstacle === index ? 'animate-pulse bg-red-500/90' : ''}
                     `}
                     style={{
                       left: col * TILE_SIZE,
                       top: row * TILE_SIZE,
                       width: TILE_SIZE,
                       height: TILE_SIZE,
-                      transform: `translateZ(${obstacle || building ? '20px' : '0px'})`,
+                      transform: `translateZ(${obstacle || building ? '15px' : '2px'})`,
                       boxShadow: `
-                        inset 0 2px 4px rgba(255,255,255,0.3),
-                        inset 0 -2px 4px rgba(0,0,0,0.2),
-                        0 ${obstacle || building ? '25px' : '8px'} ${obstacle || building ? '35px' : '15px'} rgba(0,0,0,0.4)
+                        inset 2px 2px 8px rgba(255,255,255,0.4),
+                        inset -2px -2px 8px rgba(0,0,0,0.15),
+                        0 ${obstacle || building ? '30px' : '10px'} ${obstacle || building ? '50px' : '20px'} rgba(0,0,0,0.3),
+                        0 ${obstacle || building ? '15px' : '5px'} ${obstacle || building ? '25px' : '10px'} rgba(0,0,0,0.2)
                       `,
-                      borderRadius: '3px',
+                      borderRadius: '4px',
                       background: obstacle || building 
-                        ? 'linear-gradient(135deg, rgba(245,193,123,0.9) 0%, rgba(219,154,86,0.7) 100%)'
-                        : 'linear-gradient(135deg, rgba(252,231,201,0.9) 0%, rgba(245,193,123,0.7) 100%)'
+                        ? `linear-gradient(145deg, 
+                            rgba(245,193,123,0.95) 0%, 
+                            rgba(219,154,86,0.85) 50%, 
+                            rgba(184,134,67,0.75) 100%)`
+                        : `linear-gradient(145deg, 
+                            rgba(252,231,201,0.95) 0%, 
+                            rgba(245,193,123,0.85) 50%, 
+                            rgba(235,183,113,0.75) 100%)`,
+                      overflow: 'visible'
                     }}
                     onClick={(e) => handleTileClick(index, e)}
                   >
                     {/* Təbii maneə */}
                     {obstacle && (
                       <div 
-                        className="w-full h-full flex items-center justify-center"
+                        className="absolute inset-0 flex items-center justify-center"
                         style={{ 
-                          transform: 'rotateX(-60deg) rotateZ(-45deg)',
-                          transformOrigin: 'center center'
+                          transform: 'rotateX(-50deg) rotateZ(-35deg)',
+                          transformOrigin: 'center center',
+                          transformStyle: 'preserve-3d'
                         }}
                       >
                         {renderSprite(obstacle)}
@@ -511,10 +600,11 @@ export default function City() {
                     {/* Bina */}
                     {building && (
                       <div 
-                        className="w-full h-full flex items-center justify-center"
+                        className="absolute inset-0 flex items-center justify-center"
                         style={{ 
-                          transform: 'rotateX(-60deg) rotateZ(-45deg)',
-                          transformOrigin: 'center center'
+                          transform: 'rotateX(-50deg) rotateZ(-35deg)',
+                          transformOrigin: 'center center',
+                          transformStyle: 'preserve-3d'
                         }}
                       >
                         {renderSprite(building)}
@@ -524,13 +614,13 @@ export default function City() {
                     {/* Silmə animasiyası */}
                     {removingObstacle === index && (
                       <div 
-                        className="absolute inset-0 flex items-center justify-center"
+                        className="absolute inset-0 flex items-center justify-center z-50"
                         style={{ 
-                          transform: 'rotateX(-60deg) rotateZ(-45deg)',
+                          transform: 'rotateX(-50deg) rotateZ(-35deg) scale(1.5)',
                           transformOrigin: 'center center'
                         }}
                       >
-                        <div className="text-4xl animate-bounce">💥</div>
+                        <div className="text-5xl animate-bounce filter drop-shadow-lg">💥</div>
                       </div>
                     )}
                   </div>
