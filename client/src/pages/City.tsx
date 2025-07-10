@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWebSocket } from '@/context/WebSocketContext';
 import CityTile from '@/components/CityTile';
+import { useAppContext } from '@/context/AppContext';
+import MainLayout from '@/layouts/MainLayout';
 
 // Era tanımlamaları
 const ERAS = [
@@ -37,19 +39,25 @@ const BUILDINGS = {
 const GRID_SIZE = 10;
 
 export default function City() {
+  console.log("🏙️ City component mounted - şehir səhifəsi yükləndi");
+  
   const [selectedEra, setSelectedEra] = useState('primitive');
   const [selectedBuilding, setSelectedBuilding] = useState(null);
   const queryClient = useQueryClient();
   const { sendMessage } = useWebSocket();
+  const { user } = useAppContext();
 
   // Şehir verilerini yükle
   const { data: cityData = Array(GRID_SIZE * GRID_SIZE).fill(null), isLoading, error } = useQuery({
-    queryKey: ['/api/city'],
+    queryKey: ['/api/city', user?.id],
     queryFn: async () => {
-      const response = await fetch('/api/city');
+      console.log("🏙️ City API request: /api/city", { userId: user?.id });
+      const response = await fetch(`/api/city?userId=${user?.id}`);
       const data = await response.json();
+      console.log("🏙️ City API response:", data);
       return data.grid.flat();
-    }
+    },
+    enabled: !!user?.id
   });
 
   // 3D bina render fonksiyonu
@@ -438,38 +446,43 @@ export default function City() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center min-h-[80vh]">
-        <div className="flex flex-col items-center">
-          <div className="animate-spin h-12 w-12 border-4 border-primary border-t-transparent rounded-full"></div>
-          <p className="mt-4 text-lg">Şehriniz yükleniyor...</p>
+      <MainLayout>
+        <div className="flex justify-center items-center min-h-[80vh]">
+          <div className="flex flex-col items-center">
+            <div className="animate-spin h-12 w-12 border-4 border-primary border-t-transparent rounded-full"></div>
+            <p className="mt-4 text-lg">Şehriniz yükleniyor...</p>
+          </div>
         </div>
-      </div>
+      </MainLayout>
     );
   }
 
   if (error) {
     return (
-      <div className="flex justify-center items-center min-h-[80vh]">
-        <Card className="w-full max-w-lg">
-          <CardHeader>
-            <CardTitle className="text-destructive">Hata!</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p>Şehir verileri yüklenirken bir hata oluştu. Lütfen tekrar deneyin.</p>
-            <Button 
-              className="mt-4" 
-              onClick={() => queryClient.invalidateQueries({ queryKey: ['/api/city'] })}
-            >
-              Tekrar Dene
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <MainLayout>
+        <div className="flex justify-center items-center min-h-[80vh]">
+          <Card className="w-full max-w-lg">
+            <CardHeader>
+              <CardTitle className="text-destructive">Hata!</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Şehir verileri yüklenirken bir hata oluştu. Lütfen tekrar deneyin.</p>
+              <Button 
+                className="mt-4" 
+                onClick={() => queryClient.invalidateQueries({ queryKey: ['/api/city', user?.id] })}
+              >
+                Tekrar Dene
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
     );
   }
 
   return (
-    <div className="p-4 space-y-6 max-w-6xl mx-auto">
+    <MainLayout>
+      <div className="p-4 space-y-6 max-w-6xl mx-auto">
       <div className="text-center">
         <h1 className="text-3xl font-bold mb-2">Şəhər Quruculuğu</h1>
         <p className="text-gray-600">Öz şəhərini qur və inkişaf etdir</p>
@@ -556,6 +569,7 @@ export default function City() {
           </p>
         </div>
       )}
-    </div>
+      </div>
+    </MainLayout>
   );
 }
