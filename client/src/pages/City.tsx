@@ -60,7 +60,7 @@ const NATURAL_OBSTACLES = [
 ];
 
 const GRID_SIZE = 15;
-const TILE_SIZE = 60;
+const TILE_SIZE = 40;
 const VIEWPORT_WIDTH = 900;
 const VIEWPORT_HEIGHT = 700;
 
