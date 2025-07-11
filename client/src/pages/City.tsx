@@ -364,19 +364,29 @@ export default function City() {
       );
     }
     
-    // Ağac elementi üçün asset görüntüsü istifadə et
+    // Ağac elementi üçün gözəl SVG dizayn
     if (item.type === 'tree') {
       return (
         <div className="absolute inset-0 flex items-center justify-center">
-          <img 
-            src="/attached_assets/687f4382-332e-420c-8ffd-634d8e07a786_1752253145606.png"
-            alt="Tree"
-            className="w-12 h-12 object-contain drop-shadow-md"
-            style={{
-              imageRendering: 'pixelated',
-              filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3))'
-            }}
-          />
+          <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-lg">
+            {/* Ağac gövdəsi */}
+            <rect x="20" y="34" width="8" height="12" fill="#8B4513" stroke="#654321" strokeWidth="1" />
+            
+            {/* Ağac yarpaq qrupları - böyük meşə görünüşü */}
+            <circle cx="24" cy="32" r="11" fill="#0F4A0F" opacity="0.8" />
+            <circle cx="24" cy="28" r="10" fill="#1B5E1B" />
+            <circle cx="24" cy="24" r="9" fill="#228B22" />
+            <circle cx="24" cy="20" r="8" fill="#32CD32" />
+            <circle cx="24" cy="17" r="6" fill="#90EE90" />
+            
+            {/* Yarpaq detalları */}
+            <circle cx="18" cy="22" r="4" fill="#228B22" opacity="0.7" />
+            <circle cx="30" cy="24" r="4" fill="#32CD32" opacity="0.7" />
+            <circle cx="24" cy="14" r="3" fill="#ADFF2F" />
+            
+            {/* Kök və kölgə */}
+            <ellipse cx="24" cy="46" rx="8" ry="2" fill="rgba(0,0,0,0.3)" />
+          </svg>
         </div>
       );
     }
