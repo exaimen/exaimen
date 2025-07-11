@@ -121,34 +121,48 @@ export default function City() {
       } while (centerRow >= centerStart && centerRow < centerEnd && 
                centerCol >= centerStart && centerCol < centerEnd);
       
-      // Su elementləri üçün xüsusi cluster
-      const isWaterCluster = Math.random() < 0.3;
-      const obstacleType = isWaterCluster ? 
-        NATURAL_OBSTACLES.find(obs => obs.type === 'water') :
-        NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
-      
-      // Cluster ölçüsü 4-6 arası (40 maneə üçün)
-      const clusterSize = Math.floor(Math.random() * 3) + 4;
-      
-      for (let j = 0; j < clusterSize; j++) {
-        const offsetRow = Math.floor(Math.random() * 3) - 1;
-        const offsetCol = Math.floor(Math.random() * 3) - 1;
-        const row = Math.max(0, Math.min(GRID_SIZE - 1, centerRow + offsetRow));
-        const col = Math.max(0, Math.min(GRID_SIZE - 1, centerCol + offsetCol));
-        
-        // Mərkəz 4x4 sahəni yoxla
-        if (row >= centerStart && row < centerEnd && 
-            col >= centerStart && col < centerEnd) {
-          continue;
+          // Su elementləri üçün xüsusi cluster - 3x4 vahid su sahəsi
+      if (i === 0) {
+        // İlk cluster su olacaq - 3x4 sahə (12 grid)
+        for (let waterRow = 0; waterRow < 3; waterRow++) {
+          for (let waterCol = 0; waterCol < 4; waterCol++) {
+            const row = centerRow + waterRow;
+            const col = centerCol + waterCol;
+            
+            // Grid daxilində olduğunu yoxla
+            if (row >= 0 && row < GRID_SIZE && col >= 0 && col < GRID_SIZE) {
+              // Mərkəz 4x4 sahəni yoxla
+              if (!(row >= centerStart && row < centerEnd && 
+                    col >= centerStart && col < centerEnd)) {
+                const index = row * GRID_SIZE + col;
+                obstacles[index] = { 
+                  ...NATURAL_OBSTACLES.find(obs => obs.type === 'water'),
+                  waterPosition: { row: waterRow, col: waterCol } // Su pozisiyasını yadda saxla
+                };
+              }
+            }
+          }
         }
+      } else {
+        // Digər clusterlər normal maneələr
+        const clusterSize = Math.floor(Math.random() * 3) + 4;
         
-        const index = row * GRID_SIZE + col;
-        
-        if (!obstacles[index]) {
-          if (isWaterCluster) {
-            obstacles[index] = obstacleType;
-          } else {
-            const randomObstacle = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
+        for (let j = 0; j < clusterSize; j++) {
+          const offsetRow = Math.floor(Math.random() * 3) - 1;
+          const offsetCol = Math.floor(Math.random() * 3) - 1;
+          const row = Math.max(0, Math.min(GRID_SIZE - 1, centerRow + offsetRow));
+          const col = Math.max(0, Math.min(GRID_SIZE - 1, centerCol + offsetCol));
+          
+          // Mərkəz 4x4 sahəni yoxla
+          if (row >= centerStart && row < centerEnd && 
+              col >= centerStart && col < centerEnd) {
+            continue;
+          }
+          
+          const index = row * GRID_SIZE + col;
+          
+          if (!obstacles[index]) {
+            const randomObstacle = NATURAL_OBSTACLES[Math.floor(Math.random() * 3)]; // Su yox
             obstacles[index] = randomObstacle;
           }
         }
@@ -262,9 +276,24 @@ export default function City() {
     return Math.min(progress, 100);
   };
 
-  // 2D Sprite render - sadə
+  // 2D Sprite render - su üçün xüsusi dizayn
   const renderSprite = (item: any) => {
     if (!item) return null;
+    
+    // Su elementi üçün vahid 3x4 göl görüntüsü
+    if (item.type === 'water' && item.waterPosition) {
+      return (
+        <div 
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `url('@assets/ChatGPT Image 11 Tem 2025 19_59_38_1752249583083.png')`,
+            backgroundSize: '240px 180px', // 4x60px wide, 3x60px tall
+            backgroundPosition: `${-item.waterPosition.col * 60}px ${-item.waterPosition.row * 60}px`,
+            backgroundRepeat: 'no-repeat'
+          }}
+        />
+      );
+    }
     
     return (
       <div className="w-full h-full flex items-center justify-center text-2xl">
