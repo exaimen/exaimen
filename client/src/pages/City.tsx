@@ -54,6 +54,7 @@ const BUILDINGS = {
 // Təbii maneələr - silmə qiyməti ilə
 const NATURAL_OBSTACLES = [
   { type: 'tree', sprite: '🌳', name: 'Ağac', removeCost: 30 },
+  { type: 'forest', sprite: '🌲', name: 'Meşə', removeCost: 150 },
   { type: 'mountain', sprite: '🏔️', name: 'Dağ', removeCost: 100 },
   { type: 'rock', sprite: '🗿', name: 'Qaya', removeCost: 50 },
   { type: 'water', sprite: '💧', name: 'Göl', removeCost: 60 }
@@ -178,10 +179,41 @@ export default function City() {
         
         const index = row * GRID_SIZE + col;
         
-        // Su hariç digər maneələr
+        // Su hariç digər maneələr - meşə daxil
         const nonWaterObstacles = NATURAL_OBSTACLES.filter(obs => obs.type !== 'water');
         const randomObstacle = nonWaterObstacles[Math.floor(Math.random() * nonWaterObstacles.length)];
-        obstacles[index] = randomObstacle;
+        
+        // Meşə üçün 4x4 alan yoxla
+        if (randomObstacle.type === 'forest') {
+          let canPlaceForest = true;
+          for (let fRow = 0; fRow < 4; fRow++) {
+            for (let fCol = 0; fCol < 4; fCol++) {
+              const forestRow = row + fRow;
+              const forestCol = col + fCol;
+              if (forestRow >= GRID_SIZE || forestCol >= GRID_SIZE || 
+                  obstacles[forestRow * GRID_SIZE + forestCol]) {
+                canPlaceForest = false;
+                break;
+              }
+            }
+            if (!canPlaceForest) break;
+          }
+          
+          if (canPlaceForest) {
+            // 4x4 meşə sahəsini yerləşdir
+            for (let fRow = 0; fRow < 4; fRow++) {
+              for (let fCol = 0; fCol < 4; fCol++) {
+                const forestIndex = (row + fRow) * GRID_SIZE + (col + fCol);
+                obstacles[forestIndex] = { 
+                  ...randomObstacle,
+                  forestPosition: { row: fRow, col: fCol }
+                };
+              }
+            }
+          }
+        } else {
+          obstacles[index] = randomObstacle;
+        }
       }
     }
     
@@ -364,32 +396,21 @@ export default function City() {
       );
     }
     
-    // Ağac elementi üçün sizin meşə asset-iniz
+    // CSS Ağac dizaynı - 1 grid tile
     if (item.type === 'tree') {
-      // Asset-də müxtəlif ağac növləri var - random seçim
-      const treeVariants = [
-        { x: 350, y: 50, width: 60, height: 60 },   // Sağ üst kiçik ağac
-        { x: 350, y: 150, width: 60, height: 60 },  // Sağ orta ağac  
-        { x: 50, y: 350, width: 60, height: 60 },   // Sol alt ağac
-        { x: 200, y: 400, width: 60, height: 60 },  // Orta alt ağac
-        { x: 350, y: 350, width: 60, height: 60 }   // Sağ alt ağac
-      ];
-      
-      const randomTree = treeVariants[Math.floor(Math.random() * treeVariants.length)];
-      
+      const isSmall = Math.random() > 0.5;
       return (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div 
-            className="w-12 h-12"
-            style={{
-              backgroundImage: `url(/tree.png)`,
-              backgroundPosition: `-${randomTree.x}px -${randomTree.y}px`,
-              backgroundSize: '500px 500px',
-              backgroundRepeat: 'no-repeat',
-              filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3))',
-              imageRendering: 'pixelated'
-            }}
-          />
+          <div className={`css-tree ${isSmall ? 'small' : ''}`} />
+        </div>
+      );
+    }
+    
+    // CSS Meşə/Orman dizaynı - 4x4 alan
+    if (item.type === 'forest') {
+      return (
+        <div className="absolute inset-0">
+          <div className="css-forest w-full h-full" />
         </div>
       );
     }

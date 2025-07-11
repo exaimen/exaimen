@@ -14,21 +14,96 @@
   background: #a36e46;
 }
 
-/* Tree cluster styling */
-.tree-cluster {
+/* CSS Tree Design - Sizin kodunuz əsasında */
+.css-tree {
   position: absolute;
-  pointer-events: none;
-  z-index: 5;
+  width: 60px;
+  height: 80px;
+  z-index: 3;
 }
 
-.single-tree {
+/* Ağac yarpaq hissəsi */
+.css-tree::before {
+  content: '';
   position: absolute;
-  background-image: url('/attached_assets/687f4382-332e-420c-8ffd-634d8e07a786_1752253145606.png');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center bottom;
-  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
-  z-index: 3;
+  top: 0;
+  left: -10px;
+  width: 80px;
+  height: 60px;
+  background: radial-gradient(circle at 30% 30%, #4caf50, #2e7d32);
+  border-radius: 50%;
+  box-shadow:
+    0 0 10px rgba(0, 0, 0, 0.2),
+    inset 0 0 8px rgba(255, 255, 255, 0.1);
+}
+
+/* Ağac gövdəsi */
+.css-tree::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 25px;
+  width: 10px;
+  height: 30px;
+  background: #5d4037;
+  border-radius: 2px;
+}
+
+/* Kiçik ağaclar */
+.css-tree.small {
+  width: 40px;
+  height: 50px;
+}
+
+.css-tree.small::before {
+  width: 50px;
+  height: 40px;
+  left: -5px;
+  background: radial-gradient(circle at 30% 30%, #66bb6a, #388e3c);
+}
+
+.css-tree.small::after {
+  left: 15px;
+  width: 8px;
+  height: 20px;
+}
+
+/* 4x4 Meşə/Orman sahəsi */
+.css-forest {
+  position: absolute;
+  width: 240px; /* 4 tile × 60px */
+  height: 240px;
+  background: radial-gradient(circle at 40% 40%, #2e7d32, #1b5e20);
+  border-radius: 20px;
+  z-index: 2;
+}
+
+.css-forest::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 220px;
+  height: 220px;
+  background: 
+    radial-gradient(circle at 20% 20%, #4caf50 30px, transparent 30px),
+    radial-gradient(circle at 80% 30%, #66bb6a 25px, transparent 25px),
+    radial-gradient(circle at 40% 60%, #388e3c 35px, transparent 35px),
+    radial-gradient(circle at 70% 70%, #4caf50 20px, transparent 20px),
+    radial-gradient(circle at 15% 80%, #2e7d32 28px, transparent 28px);
+  border-radius: 15px;
+}
+
+.css-forest::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
 }
 
 /* 3D Building animations */
