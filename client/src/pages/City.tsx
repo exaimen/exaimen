@@ -111,61 +111,77 @@ export default function City() {
     const centerStart = Math.floor(GRID_SIZE / 2) - 2;
     const centerEnd = centerStart + 4;
     
-    for (let i = 0; i < clusterCount; i++) {
+    // İlk olaraq su göl sahəsini təyin et - ayrı mərhələ
+    let waterPlaced = false;
+    
+    // Su üçün uyğun yer tap - 3x4 sahə (3 sıra, 4 sütun)
+    for (let attempt = 0; attempt < 50 && !waterPlaced; attempt++) {
+      const waterStartRow = Math.floor(Math.random() * (GRID_SIZE - 3));
+      const waterStartCol = Math.floor(Math.random() * (GRID_SIZE - 4));
+      
+      // Mərkəz 4x4 sahə ilə üst-üstə düşməsini yoxla
+      let canPlaceWater = true;
+      for (let checkRow = waterStartRow; checkRow < waterStartRow + 3; checkRow++) {
+        for (let checkCol = waterStartCol; checkCol < waterStartCol + 4; checkCol++) {
+          if (checkRow >= centerStart && checkRow < centerEnd && 
+              checkCol >= centerStart && checkCol < centerEnd) {
+            canPlaceWater = false;
+            break;
+          }
+        }
+        if (!canPlaceWater) break;
+      }
+      
+      if (canPlaceWater) {
+        // Su sahəsini yerləşdir
+        for (let waterRow = 0; waterRow < 3; waterRow++) {
+          for (let waterCol = 0; waterCol < 4; waterCol++) {
+            const row = waterStartRow + waterRow;
+            const col = waterStartCol + waterCol;
+            const index = row * GRID_SIZE + col;
+            obstacles[index] = { 
+              ...NATURAL_OBSTACLES.find(obs => obs.type === 'water'),
+              waterPosition: { row: waterRow, col: waterCol }
+            };
+          }
+        }
+        waterPlaced = true;
+      }
+    }
+    
+    // İndi digər maneələri yerləşdir
+    for (let i = 0; i < clusterCount - 1; i++) {
       let centerRow, centerCol;
       
-      // Mərkəz 4x4 sahədən uzaq yer seç
+      // Mərkəz 4x4 sahədən və su sahəsindən uzaq yer seç
       do {
         centerRow = Math.floor(Math.random() * GRID_SIZE);
         centerCol = Math.floor(Math.random() * GRID_SIZE);
-      } while (centerRow >= centerStart && centerRow < centerEnd && 
-               centerCol >= centerStart && centerCol < centerEnd);
+      } while ((centerRow >= centerStart && centerRow < centerEnd && 
+               centerCol >= centerStart && centerCol < centerEnd) ||
+               obstacles[centerRow * GRID_SIZE + centerCol]); // Su sahəsindən uzaq
+      // Normal maneələr - su və digər elementlər
+      const clusterSize = Math.floor(Math.random() * 3) + 3;
       
-          // Su elementləri üçün xüsusi cluster - 3x4 vahid su sahəsi  
-      if (i === 0) {
-        // İlk cluster su olacaq - 3x4 sahə (12 grid)
-        // Grid həddini yoxla ki, tam 3x4 sahə sığsın
-        if (centerRow + 3 <= GRID_SIZE && centerCol + 4 <= GRID_SIZE) {
-          for (let waterRow = 0; waterRow < 3; waterRow++) {
-            for (let waterCol = 0; waterCol < 4; waterCol++) {
-              const row = centerRow + waterRow;
-              const col = centerCol + waterCol;
-              
-              // Mərkəz 4x4 sahəni yoxla
-              if (!(row >= centerStart && row < centerEnd && 
-                    col >= centerStart && col < centerEnd)) {
-                const index = row * GRID_SIZE + col;
-                obstacles[index] = { 
-                  ...NATURAL_OBSTACLES.find(obs => obs.type === 'water'),
-                  waterPosition: { row: waterRow, col: waterCol } // Su pozisiyasını yadda saxla
-                };
-              }
-            }
-          }
-        }
-      } else {
-        // Digər clusterlər normal maneələr
-        const clusterSize = Math.floor(Math.random() * 3) + 4;
+      for (let j = 0; j < clusterSize; j++) {
+        const offsetRow = Math.floor(Math.random() * 3) - 1;
+        const offsetCol = Math.floor(Math.random() * 3) - 1;
+        const row = Math.max(0, Math.min(GRID_SIZE - 1, centerRow + offsetRow));
+        const col = Math.max(0, Math.min(GRID_SIZE - 1, centerCol + offsetCol));
         
-        for (let j = 0; j < clusterSize; j++) {
-          const offsetRow = Math.floor(Math.random() * 3) - 1;
-          const offsetCol = Math.floor(Math.random() * 3) - 1;
-          const row = Math.max(0, Math.min(GRID_SIZE - 1, centerRow + offsetRow));
-          const col = Math.max(0, Math.min(GRID_SIZE - 1, centerCol + offsetCol));
-          
-          // Mərkəz 4x4 sahəni yoxla
-          if (row >= centerStart && row < centerEnd && 
-              col >= centerStart && col < centerEnd) {
-            continue;
-          }
-          
-          const index = row * GRID_SIZE + col;
-          
-          if (!obstacles[index]) {
-            const randomObstacle = NATURAL_OBSTACLES[Math.floor(Math.random() * 3)]; // Su yox
-            obstacles[index] = randomObstacle;
-          }
+        // Mərkəz 4x4 sahəni və mövcud maneələri yoxla
+        if ((row >= centerStart && row < centerEnd && 
+            col >= centerStart && col < centerEnd) ||
+            obstacles[row * GRID_SIZE + col]) {
+          continue;
         }
+        
+        const index = row * GRID_SIZE + col;
+        
+        // Su hariç digər maneələr
+        const nonWaterObstacles = NATURAL_OBSTACLES.filter(obs => obs.type !== 'water');
+        const randomObstacle = nonWaterObstacles[Math.floor(Math.random() * nonWaterObstacles.length)];
+        obstacles[index] = randomObstacle;
       }
     }
     
