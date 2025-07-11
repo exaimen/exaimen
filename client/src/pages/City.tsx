@@ -56,7 +56,7 @@ const NATURAL_OBSTACLES = [
   { type: 'tree', sprite: '🌳', name: 'Ağac', removeCost: 30 },
   { type: 'mountain', sprite: '🏔️', name: 'Dağ', removeCost: 100 },
   { type: 'rock', sprite: '🗿', name: 'Qaya', removeCost: 50 },
-  { type: 'water', sprite: '🌊', name: 'Göl', removeCost: 60 }
+  { type: 'water', sprite: '🟦', name: 'Göl', removeCost: 60 }
 ];
 
 const GRID_SIZE = 20;
