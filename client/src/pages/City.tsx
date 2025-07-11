@@ -50,17 +50,17 @@ const BUILDINGS = {
   ]
 };
 
-// 3D Floating Island Obstacle sistemi
+// Təbii maneələr - silmə qiyməti ilə
 const NATURAL_OBSTACLES = [
-  { type: 'water_island', sprite: '🏝️', name: 'Su Adası', removeCost: 120 },
-  { type: 'forest_island', sprite: '🌳', name: 'Meşə Adası', removeCost: 100 },
-  { type: 'desert_island', sprite: '🏜️', name: 'Səhra Adası', removeCost: 140 },
-  { type: 'volcano_island', sprite: '🌋', name: 'Vulkan Adası', removeCost: 200 },
-  { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 }
+  { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 },
+  { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 },
+  { type: 'cave', sprite: '🕳️', name: 'Mağara', removeCost: 80 },
+  { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 },
+  { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 }
 ];
 
-const GRID_SIZE = 12;
-const TILE_SIZE = 40;
+const GRID_SIZE = 25;
+const TILE_SIZE = 60;
 const VIEWPORT_WIDTH = 900;
 const VIEWPORT_HEIGHT = 700;
 
@@ -72,108 +72,8 @@ export default function City() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [showShop, setShowShop] = useState(false);
-  const [currentXP, setCurrentXP] = useState(50); // İlkel çağdan başla
+  const [currentXP, setCurrentXP] = useState(2500);
   const [removingObstacle, setRemovingObstacle] = useState(null);
-  
-  // 3D Floating Island Cluster sistemi
-  const generateNaturalObstacles = () => {
-    const obstacles = [];
-    
-    // 1. SU ADASI CLUSTER (3x3 = büyük floating water island)
-    const waterIslandStartRow = 4;
-    const waterIslandStartCol = 3;
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 3; col++) {
-        const newRow = waterIslandStartRow + row;
-        const newCol = waterIslandStartCol + col;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
-          const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'water_island', sprite: '🏝️', name: 'Su Adası', removeCost: 120 };
-        }
-      }
-    }
-    
-    // 2. MEŞƏ ADASI (2x2 - forest island)
-    const forestIslandStartRow = 7;
-    const forestIslandStartCol = 9;
-    for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 2; col++) {
-        const newRow = forestIslandStartRow + row;
-        const newCol = forestIslandStartCol + col;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
-          const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'forest_island', sprite: '🌳', name: 'Meşə Adası', removeCost: 100 };
-        }
-      }
-    }
-    
-    // 3. SƏHRA ADASI (2x2 - compact desert island)
-    const desertIslandStartRow = 2;
-    const desertIslandStartCol = 9;
-    for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 2; col++) {
-        const newRow = desertIslandStartRow + row;
-        const newCol = desertIslandStartCol + col;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
-          const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'desert_island', sprite: '🏜️', name: 'Səhra Adası', removeCost: 140 };
-        }
-      }
-    }
-    
-    // 4. VULKAN ADASI (2x2 - powerful volcano island)
-    const volcanoIslandStartRow = 9;
-    const volcanoIslandStartCol = 4;
-    for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 2; col++) {
-        const newRow = volcanoIslandStartRow + row;
-        const newCol = volcanoIslandStartCol + col;
-        if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
-          const index = newRow * GRID_SIZE + newCol;
-          obstacles[index] = { type: 'volcano_island', sprite: '🌋', name: 'Vulkan Adası', removeCost: 200 };
-        }
-      }
-    }
-    
-    // 5. KRISTAL ADASI (L shaped - 3 tiles)
-    const crystalPositions = [
-      {row: 5, col: 1}, {row: 5, col: 2}, {row: 6, col: 1}
-    ];
-    crystalPositions.forEach(pos => {
-      if (pos.row >= 0 && pos.row < GRID_SIZE && pos.col >= 0 && pos.col < GRID_SIZE) {
-        const index = pos.row * GRID_SIZE + pos.col;
-        obstacles[index] = { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 };
-      }
-    });
-    
-    // 6. RANDOM FLOATING ISLANDS (8% sahə - daha az çünki böyüklər var)
-    const totalTiles = GRID_SIZE * GRID_SIZE;
-    const randomCount = Math.floor(totalTiles * 0.08);
-    const islandTypes = [
-      { type: 'water_island', sprite: '🏝️', name: 'Su Adası', removeCost: 120 },
-      { type: 'forest_island', sprite: '🌳', name: 'Meşə Adası', removeCost: 100 },
-      { type: 'crystal_island', sprite: '💎', name: 'Kristal Adası', removeCost: 180 }
-    ];
-    
-    for (let i = 0; i < randomCount; i++) {
-      let randomIndex;
-      let attempts = 0;
-      // Boş yer tap
-      do {
-        randomIndex = Math.floor(Math.random() * totalTiles);
-        attempts++;
-      } while (obstacles[randomIndex] && attempts < 50);
-      
-      if (!obstacles[randomIndex]) {
-        const randomIsland = islandTypes[Math.floor(Math.random() * islandTypes.length)];
-        obstacles[randomIndex] = randomIsland;
-      }
-    }
-    
-    return obstacles;
-  };
-  
-  const [naturalObstacles, setNaturalObstacles] = useState(() => generateNaturalObstacles());
   
   const viewportRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
@@ -192,7 +92,38 @@ export default function City() {
   const gridData = cityResponse?.grid || [];
   const flatGrid = Array.isArray(gridData[0]) ? gridData.flat() : Array(GRID_SIZE * GRID_SIZE).fill(null);
 
+  // Random təbii maneələr yaradır - cluster şəklində
+  const generateNaturalObstacles = () => {
+    const obstacles = [];
+    const totalTiles = GRID_SIZE * GRID_SIZE;
+    const clusterCount = Math.floor(totalTiles * 0.05); // 5% cluster merkezi
+    
+    for (let i = 0; i < clusterCount; i++) {
+      const centerRow = Math.floor(Math.random() * GRID_SIZE);
+      const centerCol = Math.floor(Math.random() * GRID_SIZE);
+      const clusterType = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
+      
+      // 5-6 grid ətrafında yayılma
+      for (let offsetRow = -2; offsetRow <= 2; offsetRow++) {
+        for (let offsetCol = -2; offsetCol <= 2; offsetCol++) {
+          const newRow = centerRow + offsetRow;
+          const newCol = centerCol + offsetCol;
+          
+          if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
+            const index = newRow * GRID_SIZE + newCol;
+            // Random yayılma (70% ehtimal)
+            if (Math.random() < 0.7) {
+              obstacles[index] = clusterType;
+            }
+          }
+        }
+      }
+    }
+    
+    return obstacles;
+  };
 
+  const [naturalObstacles] = useState(() => generateNaturalObstacles());
 
   // Scroll handler - Mouse
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -206,9 +137,12 @@ export default function City() {
     const newScrollX = e.clientX - dragStart.x;
     const newScrollY = e.clientY - dragStart.y;
     
-    // Genişletilmiş sınırlar - daha geniş hareket alanı
-    setScrollX(Math.max(-800, Math.min(800, newScrollX)));
-    setScrollY(Math.max(-800, Math.min(800, newScrollY)));
+    // Sınırları hesabla
+    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
+    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
+    
+    setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
+    setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
   };
 
   const handleMouseUp = () => {
@@ -230,9 +164,11 @@ export default function City() {
     const newScrollX = touch.clientX - dragStart.x;
     const newScrollY = touch.clientY - dragStart.y;
     
-    // Genişletilmiş sınırlar - daha geniş hareket alanı  
-    setScrollX(Math.max(-800, Math.min(800, newScrollX)));
-    setScrollY(Math.max(-800, Math.min(800, newScrollY)));
+    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
+    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
+    
+    setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
+    setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
   };
 
   const handleTouchEnd = () => {
@@ -243,16 +179,18 @@ export default function City() {
   const handleTileClick = (index: number, event: React.MouseEvent) => {
     const obstacle = naturalObstacles[index];
     
-    // Əgər maneə varsa, silinmə və ya bina qurulmasını soruş
-    if (obstacle) {
-      const confirmRemove = confirm(`${obstacle.name} - silmək istəyirsiniz? (${obstacle.removeCost} XP)`);
-      if (confirmRemove) {
-        handleRemoveObstacle(index, obstacle);
-      }
+    // Əgər maneə varsa və Ctrl basılıbsa, silməyə çalış
+    if (obstacle && event.ctrlKey) {
+      handleRemoveObstacle(index, obstacle);
       return;
     }
     
-    // Boş sahəyə bina qur
+    // Təbii maneə varsa, bina qurula bilməz
+    if (obstacle) {
+      alert(`Bu yerdə ${obstacle.name} var - bina qurula bilməz! Ctrl+Click ilə silin (${obstacle.removeCost} XP)`);
+      return;
+    }
+    
     if (selectedBuilding) {
       if (currentXP >= selectedBuilding.cost) {
         console.log(`Bina yerleştirildi: ${selectedBuilding.name} at index ${index}`);
@@ -279,158 +217,18 @@ export default function City() {
     return Math.min(progress, 100);
   };
 
-  // 3D Floating Island Sprite render sistemi
+  // 2D Sprite render - sadə
   const renderSprite = (item: any) => {
     if (!item) return null;
     
-    const islandConfig = {
-      water_island: { 
-        height: '150%', 
-        shadow: 'ellipse(50px 20px at center bottom)', 
-        color: '#20B2AA',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(32,178,170,0.4) 0%, rgba(70,130,180,0.2) 70%, transparent 90%)',
-        glowColor: '#40E0D0'
-      },
-      forest_island: { 
-        height: '140%', 
-        shadow: 'ellipse(45px 18px at center bottom)', 
-        color: '#228B22',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(34,139,34,0.5) 0%, rgba(0,100,0,0.3) 70%, transparent 90%)',
-        glowColor: '#32CD32'
-      },
-      desert_island: { 
-        height: '130%', 
-        shadow: 'ellipse(40px 16px at center bottom)', 
-        color: '#DAA520',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(218,165,32,0.4) 0%, rgba(255,140,0,0.2) 70%, transparent 90%)',
-        glowColor: '#FFD700'
-      },
-      volcano_island: { 
-        height: '160%', 
-        shadow: 'ellipse(55px 22px at center bottom)', 
-        color: '#DC143C',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(220,20,60,0.6) 0%, rgba(255,69,0,0.4) 70%, transparent 90%)',
-        glowColor: '#FF4500'
-      },
-      crystal_island: { 
-        height: '145%', 
-        shadow: 'ellipse(48px 19px at center bottom)', 
-        color: '#9370DB',
-        bgGradient: 'radial-gradient(ellipse at center bottom, rgba(147,112,219,0.5) 0%, rgba(138,43,226,0.3) 70%, transparent 90%)',
-        glowColor: '#DDA0DD'
-      }
-    };
-    
-    const config = islandConfig[item.type] || islandConfig.water_island;
-    
     return (
-      <div className="relative w-full h-full transform-gpu">
-        {/* Floating shadow - uzaq kölgə */}
-        <div 
-          className="absolute bottom-0 left-1/2 transform -translate-x-1/2"
-          style={{
-            width: '120%',
-            height: '25px',
-            background: config.bgGradient,
-            clipPath: config.shadow,
-            opacity: 0.7,
-            zIndex: 0
-          }}
-        />
-        
-        {/* Deep floating shadow */}
-        <div 
-          className="absolute text-5xl"
-          style={{ 
-            color: 'rgba(0,0,0,0.3)',
-            transform: 'translate(6px, 8px) scale(1.2)',
-            filter: 'blur(3px)',
-            zIndex: 1
-          }}
-        >
-          {item.sprite}
-        </div>
-        
-        {/* Mid floating shadow */}
-        <div 
-          className="absolute text-5xl"
-          style={{ 
-            color: 'rgba(0,0,0,0.15)',
-            transform: 'translate(3px, 4px) scale(1.1)',
-            filter: 'blur(1.5px)',
-            zIndex: 2
-          }}
-        >
-          {item.sprite}
-        </div>
-        
-        {/* Əsas floating island sprite */}
-        <div 
-          className="relative text-5xl font-bold select-none"
-          style={{ 
-            height: config.height,
-            color: config.color,
-            transform: 'translateZ(15px) scale(1.3)',
-            textShadow: `
-              4px 4px 8px rgba(0,0,0,0.7),
-              -3px -3px 6px rgba(255,255,255,0.5),
-              0 0 20px ${config.glowColor}60,
-              0 0 40px ${config.glowColor}30
-            `,
-            filter: `
-              drop-shadow(0 12px 24px rgba(0,0,0,0.5))
-              drop-shadow(0 6px 12px rgba(0,0,0,0.3))
-              contrast(1.3) saturate(1.4) brightness(1.1)
-            `,
-            zIndex: 3,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          {item.sprite}
-        </div>
-        
-        {/* Magical floating glow */}
-        <div 
-          className="absolute text-5xl opacity-40 pointer-events-none"
-          style={{ 
-            color: config.glowColor,
-            transform: 'translate(-2px, -4px) scale(0.9)',
-            filter: 'blur(2px)',
-            zIndex: 4,
-            clipPath: 'ellipse(50% 70% at 40% 20%)'
-          }}
-        >
-          {item.sprite}
-        </div>
-        
-        {/* Floating island ambient energy */}
-        <div 
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: `radial-gradient(ellipse at center, ${config.glowColor}20 0%, ${config.color}10 50%, transparent 80%)`,
-            borderRadius: '50%',
-            zIndex: 5,
-            transform: 'scale(1.8)'
-          }}
-        />
-        
-        {/* Magic particles effect */}
-        <div 
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: `conic-gradient(from 0deg, transparent, ${config.glowColor}15, transparent, ${config.glowColor}10, transparent)`,
-            borderRadius: '50%',
-            zIndex: 6,
-            transform: 'scale(2)'
-          }}
-        />
+      <div className="w-full h-full flex items-center justify-center text-2xl">
+        {item.sprite}
       </div>
     );
   };
 
-  // Maneə silmə funksiyası - tək grid
+  // Maneə silmə funksiyası
   const handleRemoveObstacle = async (index: number, obstacle: any) => {
     if (currentXP < obstacle.removeCost) {
       alert(`Bu maneəni silmək üçün ${obstacle.removeCost} XP lazımdır!`);
@@ -441,10 +239,7 @@ export default function City() {
     
     // Animasiya üçün gözləyiş
     setTimeout(() => {
-      // Yalnız tək grid silinir, cluster-in qalan hissəsi qalır
-      const newObstacles = [...naturalObstacles];
-      newObstacles[index] = null;
-      setNaturalObstacles(newObstacles);
+      naturalObstacles[index] = null;
       setCurrentXP(prev => prev - obstacle.removeCost);
       setRemovingObstacle(null);
     }, 500);
@@ -517,9 +312,9 @@ export default function City() {
       </div>
 
       <div className="flex-1 flex">
-        {/* İzometrik Oyun Sahəsi */}
-        <div className="flex-1 relative overflow-hidden bg-gradient-to-br from-amber-50 to-amber-200">
-          {/* İzometrik Viewport */}
+        {/* Ana oyun sahəsi */}
+        <div className="flex-1 relative overflow-hidden">
+          {/* Scroll edilə bilən viewport */}
           <div
             ref={viewportRef}
             className="w-full h-full cursor-grab active:cursor-grabbing select-none"
@@ -530,36 +325,16 @@ export default function City() {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            onWheel={(e) => {
-              e.preventDefault();
-              const delta = e.deltaY;
-              const scrollSpeed = 30;
-              
-              if (e.shiftKey) {
-                // Horizontal scroll with Shift key
-                setScrollX(prev => Math.max(-800, Math.min(800, prev - delta * scrollSpeed / 100)));
-              } else {
-                // Vertical scroll
-                setScrollY(prev => Math.max(-800, Math.min(800, prev - delta * scrollSpeed / 100)));
-              }
-            }}
-            style={{ 
-              touchAction: 'none',
-              perspective: '1200px',
-              perspectiveOrigin: 'center center'
-            }}
+            style={{ touchAction: 'none' }}
           >
-            {/* İzometrik Grid Container */}
+            {/* Grid container */}
             <div
-              className="relative transform-gpu"
+              className="relative"
               style={{
                 width: GRID_SIZE * TILE_SIZE,
                 height: GRID_SIZE * TILE_SIZE,
-                transform: `translate(${scrollX + 300}px, ${scrollY + 200}px) rotateX(50deg) rotateY(0deg) rotateZ(35deg) scale(0.6)`,
-                transition: isDragging ? 'none' : 'transform 0.1s ease',
-                transformStyle: 'preserve-3d',
-                transformOrigin: 'center center',
-                filter: 'contrast(1.1) saturate(1.2)'
+                transform: `translate(${scrollX}px, ${scrollY}px)`,
+                transition: isDragging ? 'none' : 'transform 0.1s ease'
               }}
             >
               {/* Grid tiles */}
@@ -572,76 +347,30 @@ export default function City() {
                 return (
                   <div
                     key={index}
-                    className={`absolute border-2 cursor-pointer transition-all duration-300 transform-gpu
-                      ${obstacle ? 'border-amber-600 bg-amber-600/90 hover:bg-red-400/90 hover:border-red-500' : 'border-amber-400 bg-amber-50/95 hover:bg-amber-100/95 hover:border-amber-500'}
-                      ${selectedBuilding && !obstacle ? 'hover:ring-4 hover:ring-blue-400 hover:ring-opacity-80' : ''}
-                      ${removingObstacle === index ? 'animate-pulse bg-red-500/90 border-red-600' : ''}
+                    className={`absolute border border-white/20 cursor-pointer transition-all duration-300
+                      ${obstacle ? 'bg-amber-600/40 hover:bg-red-400/60' : 'bg-amber-100/60 hover:bg-amber-200/80'}
+                      ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400' : ''}
+                      ${removingObstacle === index ? 'animate-pulse bg-red-500/80' : ''}
                     `}
                     style={{
                       left: col * TILE_SIZE,
                       top: row * TILE_SIZE,
                       width: TILE_SIZE,
                       height: TILE_SIZE,
-                      transform: `translateZ(${obstacle || building ? '20px' : '5px'})`,
-                      boxShadow: `
-                        inset 3px 3px 10px rgba(255,255,255,0.6),
-                        inset -3px -3px 10px rgba(0,0,0,0.2),
-                        0 ${obstacle || building ? '40px' : '15px'} ${obstacle || building ? '60px' : '30px'} rgba(0,0,0,0.4),
-                        0 ${obstacle || building ? '20px' : '8px'} ${obstacle || building ? '30px' : '15px'} rgba(0,0,0,0.3),
-                        0 0 20px rgba(245,193,123,0.3)
-                      `,
-                      borderRadius: '6px',
-                      background: obstacle || building 
-                        ? `linear-gradient(145deg, 
-                            rgba(245,193,123,1) 0%, 
-                            rgba(219,154,86,0.9) 50%, 
-                            rgba(184,134,67,0.8) 100%)`
-                        : `linear-gradient(145deg, 
-                            rgba(252,231,201,1) 0%, 
-                            rgba(245,193,123,0.9) 50%, 
-                            rgba(235,183,113,0.8) 100%)`,
-                      overflow: 'visible'
+                      boxShadow: 'inset 0 0 2px rgba(0,0,0,0.3)'
                     }}
                     onClick={(e) => handleTileClick(index, e)}
                   >
                     {/* Təbii maneə */}
-                    {obstacle && (
-                      <div 
-                        className="absolute inset-0 flex items-center justify-center"
-                        style={{ 
-                          transform: 'rotateX(-50deg) rotateZ(-35deg)',
-                          transformOrigin: 'center center',
-                          transformStyle: 'preserve-3d'
-                        }}
-                      >
-                        {renderSprite(obstacle)}
-                      </div>
-                    )}
+                    {obstacle && renderSprite(obstacle)}
                     
                     {/* Bina */}
-                    {building && (
-                      <div 
-                        className="absolute inset-0 flex items-center justify-center"
-                        style={{ 
-                          transform: 'rotateX(-50deg) rotateZ(-35deg)',
-                          transformOrigin: 'center center',
-                          transformStyle: 'preserve-3d'
-                        }}
-                      >
-                        {renderSprite(building)}
-                      </div>
-                    )}
+                    {building && renderSprite(building)}
                     
                     {/* Silmə animasiyası */}
                     {removingObstacle === index && (
-                      <div 
-                        className="absolute inset-0 flex items-center justify-center z-50"
-                        style={{ 
-                          transform: 'rotateX(-50deg) rotateZ(-35deg) scale(1.5)',
-                          transformOrigin: 'center center'
-                        }}
-                      >
-                        <div className="text-5xl animate-bounce filter drop-shadow-lg">💥</div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-4xl animate-bounce">💥</div>
                       </div>
                     )}
                   </div>
@@ -710,7 +439,7 @@ export default function City() {
         <p className="text-sm text-gray-600">
           {selectedBuilding 
             ? `Seçildi: ${selectedBuilding.name} (${selectedBuilding.cost} XP)` 
-            : 'Mağazadan bina seç • Maneələrə click edərək silin'}
+            : 'Mağazadan bina seç • Ctrl+Click ilə maneələri silin'}
         </p>
       </div>
     </div>
