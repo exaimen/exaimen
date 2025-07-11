@@ -53,11 +53,10 @@ const BUILDINGS = {
 
 // Təbii maneələr - silmə qiyməti ilə
 const NATURAL_OBSTACLES = [
-  { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 },
-  { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 },
-  { type: 'cave', sprite: '⛰️', name: 'Mağara', removeCost: 80 },
-  { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 },
-  { type: 'water', sprite: '💧', name: 'Su', removeCost: 60 }
+  { type: 'tree', sprite: '🌳', name: 'Ağac', removeCost: 30 },
+  { type: 'mountain', sprite: '🏔️', name: 'Dağ', removeCost: 100 },
+  { type: 'rock', sprite: '🗿', name: 'Qaya', removeCost: 50 },
+  { type: 'water', sprite: '🌊', name: 'Göl', removeCost: 60 }
 ];
 
 const GRID_SIZE = 25;
@@ -73,7 +72,7 @@ export default function City() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [showShop, setShowShop] = useState(false);
-  const [currentXP, setCurrentXP] = useState(2500);
+  const [currentXP, setCurrentXP] = useState(50); // İlkel çağdan başla
   const [removingObstacle, setRemovingObstacle] = useState(null);
   const [placingBuilding, setPlacingBuilding] = useState(null);
   
@@ -105,25 +104,51 @@ export default function City() {
   const generateNaturalObstacles = () => {
     const obstacles = [];
     const totalTiles = GRID_SIZE * GRID_SIZE;
-    const clusterCount = Math.floor(totalTiles * 0.01); // 1% cluster merkezi (80% azaldılmış)
+    const clusterCount = Math.floor(totalTiles * 0.003); // 0.3% cluster merkezi (daha da az)
+    
+    // Mərkəz 4x4 sahəni təyin et (grid mərkəzi)
+    const centerStart = Math.floor(GRID_SIZE / 2) - 2;
+    const centerEnd = centerStart + 4;
     
     for (let i = 0; i < clusterCount; i++) {
-      const centerRow = Math.floor(Math.random() * GRID_SIZE);
-      const centerCol = Math.floor(Math.random() * GRID_SIZE);
-      const clusterType = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
+      let centerRow, centerCol;
       
-      // 5-6 grid ətrafında yayılma
-      for (let offsetRow = -2; offsetRow <= 2; offsetRow++) {
-        for (let offsetCol = -2; offsetCol <= 2; offsetCol++) {
-          const newRow = centerRow + offsetRow;
-          const newCol = centerCol + offsetCol;
-          
-          if (newRow >= 0 && newRow < GRID_SIZE && newCol >= 0 && newCol < GRID_SIZE) {
-            const index = newRow * GRID_SIZE + newCol;
-            // Random yayılma (70% ehtimal)
-            if (Math.random() < 0.7) {
-              obstacles[index] = clusterType;
-            }
+      // Mərkəz 4x4 sahədən uzaq yer seç
+      do {
+        centerRow = Math.floor(Math.random() * GRID_SIZE);
+        centerCol = Math.floor(Math.random() * GRID_SIZE);
+      } while (centerRow >= centerStart && centerRow < centerEnd && 
+               centerCol >= centerStart && centerCol < centerEnd);
+      
+      // Su elementləri üçün xüsusi cluster
+      const isWaterCluster = Math.random() < 0.3;
+      const obstacleType = isWaterCluster ? 
+        NATURAL_OBSTACLES.find(obs => obs.type === 'water') :
+        NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
+      
+      // Cluster ölçüsü 2-3 arası
+      const clusterSize = Math.floor(Math.random() * 2) + 2;
+      
+      for (let j = 0; j < clusterSize; j++) {
+        const offsetRow = Math.floor(Math.random() * 3) - 1;
+        const offsetCol = Math.floor(Math.random() * 3) - 1;
+        const row = Math.max(0, Math.min(GRID_SIZE - 1, centerRow + offsetRow));
+        const col = Math.max(0, Math.min(GRID_SIZE - 1, centerCol + offsetCol));
+        
+        // Mərkəz 4x4 sahəni yoxla
+        if (row >= centerStart && row < centerEnd && 
+            col >= centerStart && col < centerEnd) {
+          continue;
+        }
+        
+        const index = row * GRID_SIZE + col;
+        
+        if (!obstacles[index]) {
+          if (isWaterCluster) {
+            obstacles[index] = obstacleType;
+          } else {
+            const randomObstacle = NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
+            obstacles[index] = randomObstacle;
           }
         }
       }
@@ -298,35 +323,36 @@ export default function City() {
 
   return (
     <div className={`h-screen bg-gradient-to-b ${currentEra.bg} flex flex-col`}>
-      {/* Header - İlerleme çubuğu ilə */}
-      <div className="bg-white/90 backdrop-blur-sm border-b border-white/20 p-4">
-        <div className="flex justify-between items-center mb-3">
-          <Button 
-            variant="outline" 
-            onClick={() => navigate('/dashboard')}
-            className="p-2"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          
-          <div className="flex items-center gap-1">
-            <Coins className="h-4 w-4 text-yellow-600" />
-            <span className="font-semibold">{currentXP}</span>
-          </div>
-        </div>
+      {/* Header - Kiçik UI sağ üst köşədə */}
+      <div className="absolute top-4 left-4 right-4 z-10 flex justify-between items-start">
+        <Button 
+          variant="outline" 
+          onClick={() => setLocation('/')}
+          className="bg-white/80 backdrop-blur-sm"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Ana Səhifə
+        </Button>
         
-        {/* Çağ ilerleme çubuğu */}
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-gray-700">{currentEra.name}</span>
-          <div className="flex-1 bg-gray-200 rounded-full h-2">
-            <div 
-              className="bg-green-600 h-2 rounded-full transition-all duration-500"
-              style={{ width: `${getProgressPercentage()}%` }}
-            />
+        {/* Sağ üst kiçik UI */}
+        <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2 space-y-1">
+          <div className="text-xs font-bold text-white text-center">
+            {currentEra.name}
           </div>
-          <span className="text-xs text-gray-500">
-            {currentXP}/{currentEra.maxXP === Infinity ? '∞' : currentEra.maxXP}
-          </span>
+          
+          <div className="flex items-center space-x-2 text-xs">
+            <Coins className="w-3 h-3 text-yellow-400" />
+            <span className="text-white font-medium">{Math.floor(currentXP)}</span>
+            
+            <div className="w-12 bg-gray-700 rounded-full h-1">
+              <div 
+                className="bg-gradient-to-r from-yellow-400 to-yellow-600 h-1 rounded-full transition-all duration-500"
+                style={{ 
+                  width: `${Math.min(100, (currentXP - currentEra.minXP) / (currentEra.maxXP - currentEra.minXP) * 100)}%` 
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
