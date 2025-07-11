@@ -450,17 +450,16 @@ export default function City() {
                 return (
                   <div
                     key={index}
-                    className={`absolute border border-white/20 cursor-pointer transition-all duration-300
-                      ${obstacle ? 'bg-amber-600/40 hover:bg-red-400/60' : 'bg-amber-100/60 hover:bg-amber-200/80'}
+                    className={`absolute city-terrain-tile cursor-pointer
                       ${selectedBuilding && !obstacle ? 'hover:ring-2 hover:ring-blue-400' : ''}
                       ${removingObstacle === index ? 'animate-pulse bg-red-500/80' : ''}
+                      ${obstacle ? 'bg-amber-600/50' : ''}
                     `}
                     style={{
                       left: col * TILE_SIZE,
                       top: row * TILE_SIZE,
                       width: TILE_SIZE,
-                      height: TILE_SIZE,
-                      boxShadow: 'inset 0 0 2px rgba(0,0,0,0.3)'
+                      height: TILE_SIZE
                     }}
                     onClick={(e) => handleTileClick(index, e)}
                   >

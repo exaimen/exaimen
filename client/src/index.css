@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Coffee-colored Terrain Tiles */
+.city-terrain-tile {
+  background: radial-gradient(circle at 40% 40%, #8b5e3c, #6e4a2e);
+  outline: 1px solid rgba(0, 0, 0, 0.05); /* very subtle grid lines */
+  transition: background 0.3s ease;
+  box-sizing: border-box;
+}
+
+.city-terrain-tile:hover {
+  background: #a36e46;
+}
+
 /* 3D Building animations */
 @keyframes campfire-flicker {
   0%, 100% {
