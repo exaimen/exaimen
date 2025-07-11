@@ -59,10 +59,10 @@ const NATURAL_OBSTACLES = [
   { type: 'water', sprite: '💧', name: 'Göl', removeCost: 60 }
 ];
 
-const GRID_SIZE = 20;
-const TILE_SIZE = 60;
-const VIEWPORT_WIDTH = 900;
-const VIEWPORT_HEIGHT = 700;
+// Grid sistemi konfiqurasiyası
+const GRID_SIZE = 20; // 20x20 grid
+const TILE_SIZE = 60; // Hər tile 60px
+// Viewport ölçüləri dinamik olaraq hesablanacaq
 
 export default function City() {
   const [, navigate] = useLocation();
@@ -202,9 +202,11 @@ export default function City() {
     const newScrollX = e.clientX - dragStart.x;
     const newScrollY = e.clientY - dragStart.y;
     
-    // Sınırları hesabla
-    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
-    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
+    // Dynamic viewport size və düzgün scroll boundaries
+    const viewportWidth = viewportRef.current?.clientWidth || 800;
+    const viewportHeight = viewportRef.current?.clientHeight || 600;
+    const maxScrollX = Math.max(0, (GRID_SIZE * TILE_SIZE) - viewportWidth);
+    const maxScrollY = Math.max(0, (GRID_SIZE * TILE_SIZE) - viewportHeight);
     
     setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
     setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
@@ -229,8 +231,11 @@ export default function City() {
     const newScrollX = touch.clientX - dragStart.x;
     const newScrollY = touch.clientY - dragStart.y;
     
-    const maxScrollX = (GRID_SIZE * TILE_SIZE) - VIEWPORT_WIDTH;
-    const maxScrollY = (GRID_SIZE * TILE_SIZE) - VIEWPORT_HEIGHT;
+    // Dynamic viewport size və düzgün scroll boundaries  
+    const viewportWidth = viewportRef.current?.clientWidth || 800;
+    const viewportHeight = viewportRef.current?.clientHeight || 600;
+    const maxScrollX = Math.max(0, (GRID_SIZE * TILE_SIZE) - viewportWidth);
+    const maxScrollY = Math.max(0, (GRID_SIZE * TILE_SIZE) - viewportHeight);
     
     setScrollX(Math.max(-maxScrollX, Math.min(0, newScrollX)));
     setScrollY(Math.max(-maxScrollY, Math.min(0, newScrollY)));
@@ -359,20 +364,19 @@ export default function City() {
       );
     }
     
-    // Ağac elementi üçün SVG dizayn
+    // Ağac elementi üçün asset görüntüsü istifadə et
     if (item.type === 'tree') {
       return (
         <div className="absolute inset-0 flex items-center justify-center">
-          <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-md">
-            {/* Ağac gövdəsi */}
-            <rect x="22" y="32" width="4" height="12" fill="#8B4513" />
-            {/* Ağac yarpaqları - 3 qat */}
-            <circle cx="24" cy="28" r="8" fill="#228B22" />
-            <circle cx="24" cy="24" r="7" fill="#32CD32" />
-            <circle cx="24" cy="20" r="6" fill="#90EE90" />
-            {/* Kölgə */}
-            <ellipse cx="24" cy="44" rx="6" ry="2" fill="rgba(0,0,0,0.2)" />
-          </svg>
+          <img 
+            src="/attached_assets/687f4382-332e-420c-8ffd-634d8e07a786_1752253145606.png"
+            alt="Tree"
+            className="w-12 h-12 object-contain drop-shadow-md"
+            style={{
+              imageRendering: 'pixelated',
+              filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3))'
+            }}
+          />
         </div>
       );
     }
