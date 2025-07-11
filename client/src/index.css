@@ -14,7 +14,7 @@
   background: #a36e46;
 }
 
-/* 🌲 Tək ağaclar (30x30px sahə) - Sizin yeni kodunuz */
+/* 🌲 Tək Ağaclar - Sizin yeni nümunə kodunuz */
 .tree {
   position: relative;
   width: 30px;
@@ -22,7 +22,6 @@
   z-index: 3;
 }
 
-/* Yarpaq (üst hissə) */
 .tree::before {
   content: '';
   position: absolute;
@@ -30,14 +29,13 @@
   left: -5px;
   width: 40px;
   height: 30px;
-  background: radial-gradient(circle at 30% 30%, #66bb6a, #388e3c);
+  background: radial-gradient(circle at 30% 30%, #4caf50, #2e7d32);
   border-radius: 50%;
   box-shadow:
-    0 0 6px rgba(0, 0, 0, 0.2),
-    inset 0 0 4px rgba(255, 255, 255, 0.1);
+    0 0 4px rgba(0, 0, 0, 0.2),
+    inset 0 0 3px rgba(255, 255, 255, 0.1);
 }
 
-/* Gövdə (alt hissə) */
 .tree::after {
   content: '';
   position: absolute;
@@ -49,20 +47,21 @@
   border-radius: 2px;
 }
 
-/* 🌳 Meşə (120x120px sahə) - Sizin yeni realistik dizaynı */
+/* 🌳 Meşə (Forest block - 4x4 = 120px) - Sizin yeni nümunə kodunuz */
 .forest {
   position: relative;
   width: 120px;
   height: 120px;
   border-radius: 20px;
-  background: radial-gradient(circle at 25% 30%, #3e7d38, transparent 60%),
-              radial-gradient(circle at 70% 60%, #2e6c2c, transparent 50%),
-              radial-gradient(circle at 40% 80%, #4caf50, transparent 40%),
-              radial-gradient(circle at 60% 20%, #2e7d32, transparent 60%);
+  background:
+    radial-gradient(circle at 20% 30%, #388e3c 20%, transparent 60%),
+    radial-gradient(circle at 70% 60%, #2e7d32 20%, transparent 50%),
+    radial-gradient(circle at 40% 80%, #4caf50 20%, transparent 40%),
+    radial-gradient(circle at 60% 20%, #2e7d32 20%, transparent 50%);
   background-blend-mode: multiply;
   box-shadow:
-    inset 0 0 20px rgba(0, 0, 0, 0.3),
-    0 0 12px rgba(0, 100, 0, 0.3);
+    inset 0 0 12px rgba(0, 0, 0, 0.2),
+    0 0 12px rgba(34, 139, 34, 0.3);
   z-index: 2;
   filter: brightness(1.1) contrast(1.05);
 }

@@ -1,0 +1,123 @@
+🧩 index.html
+html
+Kopyala
+Düzenle
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS ilə Meşə və Ağaclar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="terrain">
+    <div class="grid">
+      <script>
+        for (let i = 0; i < 400; i++) {
+          document.write('<div class="tile"></div>');
+        }
+      </script>
+    </div>
+
+    <!-- Meşə -->
+    <div class="forest"></div>
+
+    <!-- Tək ağaclar -->
+    <div class="tree" style="top: 30px; left: 300px;"></div>
+    <div class="tree" style="top: 240px; left: 90px;"></div>
+    <div class="tree" style="top: 420px; left: 330px;"></div>
+    <div class="tree" style="top: 480px; left: 210px;"></div>
+  </div>
+</body>
+</html>
+🎨 style.css
+css
+Kopyala
+Düzenle
+body {
+  margin: 0;
+  background: #222;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.terrain {
+  position: relative;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #8b5e3c 40%, #6e4a2e);
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* Grid - texniki, amma görünməz */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(20, 30px);
+  grid-template-rows: repeat(20, 30px);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tile {
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  outline: 1px solid rgba(0, 0, 0, 0.02);
+}
+
+/* 🌲 Tək Ağaclar */
+.tree {
+  position: absolute;
+  width: 30px;
+  height: 50px;
+}
+
+.tree::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 40px;
+  height: 30px;
+  background: radial-gradient(circle at 30% 30%, #4caf50, #2e7d32);
+  border-radius: 50%;
+  box-shadow:
+    0 0 4px rgba(0, 0, 0, 0.2),
+    inset 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.tree::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  width: 6px;
+  height: 20px;
+  background: #5d4037;
+  border-radius: 2px;
+}
+
+/* 🌳 Meşə (Forest block - 4x4 = 120px) */
+.forest {
+  position: absolute;
+  top: 60px;
+  left: 60px;
+  width: 120px;
+  height: 120px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 20% 30%, #388e3c 20%, transparent 60%),
+    radial-gradient(circle at 70% 60%, #2e7d32 20%, transparent 50%),
+    radial-gradient(circle at 40% 80%, #4caf50 20%, transparent 40%),
+    radial-gradient(circle at 60% 20%, #2e7d32 20%, transparent 50%);
+  background-blend-mode: multiply;
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.2),
+    0 0 12px rgba(34, 139, 34, 0.3);
+  z-index: 2;
+  filter: brightness(1.1) contrast(1.05);
+}
