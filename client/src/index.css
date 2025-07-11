@@ -14,59 +14,102 @@
   background: #a36e46;
 }
 
-/* 🌲 Tək Ağaclar - Sizin yeni nümunə kodunuz */
+/* 🌲 Tək Ağaclar - Şəkildəki kimi yuvarlaq bulud forması */
 .tree {
   position: relative;
   width: 30px;
-  height: 50px;
+  height: 40px;
   z-index: 3;
 }
 
+/* Ana ağac tacı - yuvarlaq bulud */
 .tree::before {
   content: '';
   position: absolute;
   top: 0;
-  left: -5px;
-  width: 40px;
-  height: 30px;
-  background: radial-gradient(circle at 30% 30%, #4caf50, #2e7d32);
+  left: -8px;
+  width: 46px;
+  height: 36px;
+  background: 
+    radial-gradient(circle at 30% 30%, #7cb342, #4caf50 40%, #2e7d32 70%),
+    radial-gradient(circle at 60% 40%, #66bb6a, #388e3c 60%);
   border-radius: 50%;
+  border: 2px solid #1b5e20;
   box-shadow:
-    0 0 4px rgba(0, 0, 0, 0.2),
-    inset 0 0 3px rgba(255, 255, 255, 0.1);
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 0 8px rgba(255, 255, 255, 0.1),
+    inset 0 0 12px rgba(139, 195, 74, 0.3);
 }
 
+/* Ağac gövdəsi - daha qısa */
 .tree::after {
   content: '';
   position: absolute;
   bottom: 0;
   left: 12px;
   width: 6px;
-  height: 20px;
-  background: #5d4037;
+  height: 12px;
+  background: linear-gradient(to bottom, #5d4037, #3e2723);
   border-radius: 2px;
+  border: 1px solid #2e1a12;
 }
 
-/* 🌳 Meşə - Sizin yeni realistik dizaynı 6 layer ilə */
+/* 🌳 Böyük Orman - 4x4 sahə, çoxlu ağac bulud effekti */
 .forest {
   position: relative;
   width: 120px;
   height: 120px;
-  border-radius: 24px;
+  border-radius: 12px;
   background: 
-    radial-gradient(circle at 15% 20%, #3e7d38 10%, transparent 30%),
-    radial-gradient(circle at 30% 40%, #2e6c2c 10%, transparent 30%),
-    radial-gradient(circle at 50% 60%, #66bb6a 12%, transparent 32%),
-    radial-gradient(circle at 80% 20%, #81c784 10%, transparent 30%),
-    radial-gradient(circle at 70% 75%, #4caf50 10%, transparent 25%),
-    radial-gradient(circle at 20% 80%, #2e7d32 10%, transparent 30%);
-  background-color: #2e7d32;
-  background-blend-mode: multiply;
+    /* Arxa plan yaşıl ton */
+    linear-gradient(135deg, #2e7d32, #1b5e20),
+    /* Çoxlu ağac bulud effektləri */
+    radial-gradient(circle at 15% 15%, #7cb342 8px, transparent 16px),
+    radial-gradient(circle at 35% 20%, #66bb6a 10px, transparent 18px),
+    radial-gradient(circle at 55% 25%, #4caf50 9px, transparent 16px),
+    radial-gradient(circle at 75% 18%, #81c784 8px, transparent 15px),
+    radial-gradient(circle at 85% 35%, #7cb342 9px, transparent 17px),
+    radial-gradient(circle at 20% 40%, #66bb6a 11px, transparent 19px),
+    radial-gradient(circle at 40% 45%, #4caf50 10px, transparent 18px),
+    radial-gradient(circle at 60% 50%, #81c784 8px, transparent 16px),
+    radial-gradient(circle at 80% 55%, #7cb342 9px, transparent 17px),
+    radial-gradient(circle at 25% 65%, #66bb6a 10px, transparent 18px),
+    radial-gradient(circle at 45% 70%, #4caf50 9px, transparent 16px),
+    radial-gradient(circle at 65% 75%, #81c784 8px, transparent 15px),
+    radial-gradient(circle at 85% 80%, #7cb342 10px, transparent 18px),
+    radial-gradient(circle at 10% 85%, #66bb6a 9px, transparent 17px),
+    radial-gradient(circle at 30% 90%, #4caf50 8px, transparent 16px),
+    radial-gradient(circle at 50% 85%, #81c784 9px, transparent 17px),
+    radial-gradient(circle at 70% 90%, #7cb342 8px, transparent 15px);
+  border: 3px solid #1b5e20;
   box-shadow:
-    inset 0 0 12px rgba(0, 0, 0, 0.2),
-    0 0 18px rgba(34, 139, 34, 0.4);
-  filter: brightness(1.1) contrast(1.1);
+    0 4px 8px rgba(0, 0, 0, 0.4),
+    inset 0 0 20px rgba(0, 0, 0, 0.2),
+    inset 0 0 40px rgba(139, 195, 74, 0.2);
   z-index: 2;
+}
+
+/* Orman üçün əlavə gövdə effektləri */
+.forest::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  right: 2px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #5d4037 0px,
+    #5d4037 2px,
+    transparent 2px,
+    transparent 4px,
+    #4a2c2a 4px,
+    #4a2c2a 6px,
+    transparent 6px,
+    transparent 8px
+  );
+  border-radius: 0 0 8px 8px;
+  opacity: 0.6;
 }
 
 /* 3D Building animations */

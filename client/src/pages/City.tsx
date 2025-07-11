@@ -183,11 +183,11 @@ export default function City() {
         const nonWaterObstacles = NATURAL_OBSTACLES.filter(obs => obs.type !== 'water');
         const randomObstacle = nonWaterObstacles[Math.floor(Math.random() * nonWaterObstacles.length)];
         
-        // Meşə üçün 2x2 alan yoxla (120px = 2 tile × 60px)
+        // Meşə üçün 4x4 alan yoxla - gerçəkçi orman
         if (randomObstacle.type === 'forest') {
           let canPlaceForest = true;
-          for (let fRow = 0; fRow < 2; fRow++) {
-            for (let fCol = 0; fCol < 2; fCol++) {
+          for (let fRow = 0; fRow < 4; fRow++) {
+            for (let fCol = 0; fCol < 4; fCol++) {
               const forestRow = row + fRow;
               const forestCol = col + fCol;
               if (forestRow >= GRID_SIZE || forestCol >= GRID_SIZE || 
@@ -200,9 +200,9 @@ export default function City() {
           }
           
           if (canPlaceForest) {
-            // 2x2 meşə sahəsini yerləşdir
-            for (let fRow = 0; fRow < 2; fRow++) {
-              for (let fCol = 0; fCol < 2; fCol++) {
+            // 4x4 böyük orman sahəsini yerləşdir
+            for (let fRow = 0; fRow < 4; fRow++) {
+              for (let fCol = 0; fCol < 4; fCol++) {
                 const forestIndex = (row + fRow) * GRID_SIZE + (col + fCol);
                 obstacles[forestIndex] = { 
                   ...randomObstacle,
@@ -405,14 +405,17 @@ export default function City() {
       );
     }
     
-    // 🌳 Meşə dizaynı - 4x4 alan (120x120px) - sizin yeni kodunuzla
+    // 🌳 Böyük Orman - 4x4 sahə, şəkildəki kimi çoxlu ağac bulud
     if (item.type === 'forest') {
-      // Yalnız sol üst tile-da (0,0 position) tam meşə render et
+      // Yalnız sol üst tile-da (0,0 position) tam orman render et
       const forestPosition = item.forestPosition || { row: 0, col: 0 };
       if (forestPosition.row === 0 && forestPosition.col === 0) {
         return (
           <div className="absolute inset-0">
-            <div className="forest" />
+            <div className="forest" style={{ 
+              width: '240px', // 4 tile × 60px
+              height: '240px' // 4 tile × 60px  
+            }} />
           </div>
         );
       } else {
