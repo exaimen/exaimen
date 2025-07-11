@@ -323,6 +323,21 @@ export default function City() {
       }
     }
     
+    // Ağac elementi üçün xüsusi dizayn
+    if (item.type === 'tree') {
+      return (
+        <div 
+          className="absolute inset-0 bg-center bg-no-repeat bg-contain"
+          style={{
+            backgroundImage: `url('@assets/687f4382-332e-420c-8ffd-634d8e07a786_1752253145606.png')`,
+            backgroundSize: '50px 50px', // tile ölçüsündən böyük ağac
+            backgroundPosition: 'center bottom',
+            filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3))'
+          }}
+        />
+      );
+    }
+    
     return (
       <div className="w-full h-full flex items-center justify-center text-2xl">
         {item.sprite}

@@ -14,6 +14,23 @@
   background: #a36e46;
 }
 
+/* Tree cluster styling */
+.tree-cluster {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.single-tree {
+  position: absolute;
+  background-image: url('@assets/687f4382-332e-420c-8ffd-634d8e07a786_1752253145606.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+  z-index: 3;
+}
+
 /* 3D Building animations */
 @keyframes campfire-flicker {
   0%, 100% {
