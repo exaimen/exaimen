@@ -183,11 +183,11 @@ export default function City() {
         const nonWaterObstacles = NATURAL_OBSTACLES.filter(obs => obs.type !== 'water');
         const randomObstacle = nonWaterObstacles[Math.floor(Math.random() * nonWaterObstacles.length)];
         
-        // Meşə üçün 4x4 alan yoxla
+        // Meşə üçün 2x2 alan yoxla (120px = 2 tile × 60px)
         if (randomObstacle.type === 'forest') {
           let canPlaceForest = true;
-          for (let fRow = 0; fRow < 4; fRow++) {
-            for (let fCol = 0; fCol < 4; fCol++) {
+          for (let fRow = 0; fRow < 2; fRow++) {
+            for (let fCol = 0; fCol < 2; fCol++) {
               const forestRow = row + fRow;
               const forestCol = col + fCol;
               if (forestRow >= GRID_SIZE || forestCol >= GRID_SIZE || 
@@ -200,9 +200,9 @@ export default function City() {
           }
           
           if (canPlaceForest) {
-            // 4x4 meşə sahəsini yerləşdir
-            for (let fRow = 0; fRow < 4; fRow++) {
-              for (let fCol = 0; fCol < 4; fCol++) {
+            // 2x2 meşə sahəsini yerləşdir
+            for (let fRow = 0; fRow < 2; fRow++) {
+              for (let fCol = 0; fCol < 2; fCol++) {
                 const forestIndex = (row + fRow) * GRID_SIZE + (col + fCol);
                 obstacles[forestIndex] = { 
                   ...randomObstacle,
@@ -396,27 +396,23 @@ export default function City() {
       );
     }
     
-    // CSS Ağac dizaynı - sizin nümunəyə uyğun
+    // 🌲 Tək ağac dizaynı - sizin yeni kodunuzla
     if (item.type === 'tree') {
-      const isSmall = Math.random() > 0.5;
       return (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className={`css-tree ${isSmall ? 'small' : ''}`} />
+          <div className="tree" />
         </div>
       );
     }
     
-    // CSS Meşə/Orman dizaynı - 4x4 alan
+    // 🌳 Meşə dizaynı - 4x4 alan (120x120px) - sizin yeni kodunuzla
     if (item.type === 'forest') {
       // Yalnız sol üst tile-da (0,0 position) tam meşə render et
       const forestPosition = item.forestPosition || { row: 0, col: 0 };
       if (forestPosition.row === 0 && forestPosition.col === 0) {
         return (
           <div className="absolute inset-0">
-            <div className="css-forest" style={{ 
-              width: '240px', // 4 tile × 60px
-              height: '240px' // 4 tile × 60px  
-            }} />
+            <div className="forest" />
           </div>
         );
       } else {

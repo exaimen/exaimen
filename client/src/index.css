@@ -14,98 +14,55 @@
   background: #a36e46;
 }
 
-/* CSS Tree Design - Sizin nümunə kodunuz əsasında */
-.css-tree {
+/* 🌲 Tək ağaclar (30x30px sahə) - Sizin yeni kodunuz */
+.tree {
   position: relative;
-  width: 60px;
-  height: 80px;
+  width: 30px;
+  height: 50px;
   z-index: 3;
 }
 
-/* Yarpaq hissəsi */
-.css-tree::before {
+/* Yarpaq (üst hissə) */
+.tree::before {
   content: '';
   position: absolute;
   top: 0;
-  left: -10px;
-  width: 80px;
-  height: 60px;
-  background: radial-gradient(circle at 30% 30%, #4caf50, #2e7d32);
+  left: -5px;
+  width: 40px;
+  height: 30px;
+  background: radial-gradient(circle at 30% 30%, #66bb6a, #388e3c);
   border-radius: 50%;
   box-shadow:
-    0 0 10px rgba(0, 0, 0, 0.2),
-    inset 0 0 8px rgba(255, 255, 255, 0.1);
+    0 0 6px rgba(0, 0, 0, 0.2),
+    inset 0 0 4px rgba(255, 255, 255, 0.1);
 }
 
-/* Gövdə */
-.css-tree::after {
+/* Gövdə (alt hissə) */
+.tree::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 25px;
-  width: 10px;
-  height: 30px;
+  left: 12px;
+  width: 6px;
+  height: 20px;
   background: #5d4037;
   border-radius: 2px;
 }
 
-/* Kiçik ağaclar üçün ölçü azaldılır */
-.css-tree.small {
-  width: 40px;
-  height: 50px;
-}
-
-.css-tree.small::before {
-  width: 50px;
-  height: 40px;
-  left: -5px;
-  background: radial-gradient(circle at 30% 30%, #66bb6a, #388e3c);
-}
-
-.css-tree.small::after {
-  left: 15px;
-  width: 8px;
-  height: 20px;
-}
-
-/* 4x4 Meşə sahəsi */
-.css-forest {
+/* 🌳 Meşə (4x4 = 120x120px sahə) - Sizin yeni kodunuz */
+.forest {
   position: relative;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 40% 40%, #2e7d32, #1b5e20);
-  border-radius: 8px;
+  width: 120px;
+  height: 120px;
+  background:
+    radial-gradient(circle at 20% 30%, #388e3c, #2e7d32 60%) 0 0 / 30px 30px,
+    radial-gradient(circle at 70% 60%, #4caf50, #2e7d32 70%) 30px 30px / 30px 30px;
+  background-repeat: repeat;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 10px rgba(0, 0, 0, 0.2),
+    0 0 12px rgba(34, 139, 34, 0.3);
   z-index: 2;
-}
-
-.css-forest::before {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  right: 5px;
-  bottom: 5px;
-  background: 
-    radial-gradient(circle at 20% 20%, #4caf50 15px, transparent 15px),
-    radial-gradient(circle at 80% 30%, #66bb6a 12px, transparent 12px),
-    radial-gradient(circle at 40% 60%, #388e3c 18px, transparent 18px),
-    radial-gradient(circle at 70% 70%, #4caf50 10px, transparent 10px),
-    radial-gradient(circle at 15% 80%, #2e7d32 14px, transparent 14px),
-    radial-gradient(circle at 60% 25%, #4caf50 8px, transparent 8px),
-    radial-gradient(circle at 30% 90%, #66bb6a 11px, transparent 11px);
-  border-radius: 6px;
-}
-
-.css-forest::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 90%;
-  height: 4px;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 50%;
 }
 
 /* 3D Building animations */
