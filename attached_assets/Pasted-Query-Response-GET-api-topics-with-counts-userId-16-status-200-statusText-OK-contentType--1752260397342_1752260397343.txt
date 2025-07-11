@@ -1,0 +1,56 @@
+Query Response: GET /api/topics-with-counts?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 Query Data: GET /api/topics-with-counts?userId=16 (32) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+City.tsx:502 Uncaught ReferenceError: setLocation is not defined
+    at onClick (City.tsx:502:26)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=0c668017:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=0c668017:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=0c668017:3733:39)
+    at invokeGuardedCallbackAndCatchFirstError (chunk-RPCDYKBN.js?v=0c668017:3736:33)
+    at executeDispatch (chunk-RPCDYKBN.js?v=0c668017:7014:11)
+    at processDispatchQueueItemsInOrder (chunk-RPCDYKBN.js?v=0c668017:7034:15)
+    at processDispatchQueue (chunk-RPCDYKBN.js?v=0c668017:7043:13)
+    at dispatchEventsForPlugins (chunk-RPCDYKBN.js?v=0c668017:7051:11)
+    at chunk-RPCDYKBN.js?v=0c668017:7174:20
+onClick @ City.tsx:502
+callCallback2 @ chunk-RPCDYKBN.js?v=0c668017:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=0c668017:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=0c668017:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=0c668017:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=0c668017:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=0c668017:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=0c668017:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=0c668017:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=0c668017:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=0c668017:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=0c668017:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=0c668017:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=0c668017:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=0c668017:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=0c668017:5449Understand this error
+chunk-RPCDYKBN.js?v=0c668017:3750 Uncaught ReferenceError: setLocation is not defined
+    at onClick (City.tsx:502:26)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=0c668017:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=0c668017:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=0c668017:3733:39)
+    at invokeGuardedCallbackAndCatchFirstError (chunk-RPCDYKBN.js?v=0c668017:3736:33)
+    at executeDispatch (chunk-RPCDYKBN.js?v=0c668017:7014:11)
+    at processDispatchQueueItemsInOrder (chunk-RPCDYKBN.js?v=0c668017:7034:15)
+    at processDispatchQueue (chunk-RPCDYKBN.js?v=0c668017:7043:13)
+    at dispatchEventsForPlugins (chunk-RPCDYKBN.js?v=0c668017:7051:11)
+    at chunk-RPCDYKBN.js?v=0c668017:7174:20
+onClick @ City.tsx:502
+callCallback2 @ chunk-RPCDYKBN.js?v=0c668017:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=0c668017:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=0c668017:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=0c668017:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=0c668017:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=0c668017:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=0c668017:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=0c668017:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=0c668017:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=0c668017:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=0c668017:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=0c668017:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=0c668017:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=0c668017:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=0c668017:5449

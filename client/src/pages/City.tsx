@@ -499,7 +499,10 @@ export default function City() {
       <div className="absolute top-4 left-4 right-4 z-10 flex justify-between items-start">
         <Button 
           variant="outline" 
-          onClick={() => setLocation('/')}
+          onClick={() => {
+            console.log('🏠 ANA SƏHİFƏYƏ DÖNÜŞ - Ana səhifəyə dönülür');
+            navigate('/');
+          }}
           className="bg-white/80 backdrop-blur-sm"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
