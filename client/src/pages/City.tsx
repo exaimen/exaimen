@@ -59,7 +59,7 @@ const NATURAL_OBSTACLES = [
   { type: 'water', sprite: '🌊', name: 'Göl', removeCost: 60 }
 ];
 
-const GRID_SIZE = 25;
+const GRID_SIZE = 20;
 const TILE_SIZE = 60;
 const VIEWPORT_WIDTH = 900;
 const VIEWPORT_HEIGHT = 700;
@@ -104,7 +104,8 @@ export default function City() {
   const generateNaturalObstacles = () => {
     const obstacles = [];
     const totalTiles = GRID_SIZE * GRID_SIZE;
-    const clusterCount = Math.floor(totalTiles * 0.003); // 0.3% cluster merkezi (daha da az)
+    const targetObstacles = 40; // Tam olaraq 40 maneə
+    const clusterCount = 8; // 8 cluster, hər cluster ~5 maneə
     
     // Mərkəz 4x4 sahəni təyin et (grid mərkəzi)
     const centerStart = Math.floor(GRID_SIZE / 2) - 2;
@@ -126,8 +127,8 @@ export default function City() {
         NATURAL_OBSTACLES.find(obs => obs.type === 'water') :
         NATURAL_OBSTACLES[Math.floor(Math.random() * NATURAL_OBSTACLES.length)];
       
-      // Cluster ölçüsü 2-3 arası
-      const clusterSize = Math.floor(Math.random() * 2) + 2;
+      // Cluster ölçüsü 4-6 arası (40 maneə üçün)
+      const clusterSize = Math.floor(Math.random() * 3) + 4;
       
       for (let j = 0; j < clusterSize; j++) {
         const offsetRow = Math.floor(Math.random() * 3) - 1;
