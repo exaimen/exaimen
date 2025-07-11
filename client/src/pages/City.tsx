@@ -56,7 +56,7 @@ const NATURAL_OBSTACLES = [
   { type: 'tree', sprite: '🌳', name: 'Ağac', removeCost: 30 },
   { type: 'mountain', sprite: '🏔️', name: 'Dağ', removeCost: 100 },
   { type: 'rock', sprite: '🗿', name: 'Qaya', removeCost: 50 },
-  { type: 'water', sprite: '🟦', name: 'Göl', removeCost: 60 }
+  { type: 'water', sprite: '💧', name: 'Göl', removeCost: 60 }
 ];
 
 const GRID_SIZE = 20;
@@ -283,15 +283,13 @@ export default function City() {
     // Su elementi üçün vahid 3x4 göl görüntüsü
     if (item.type === 'water' && item.waterPosition) {
       return (
-        <div 
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url('@assets/ChatGPT Image 11 Tem 2025 19_59_38_1752249583083.png')`,
-            backgroundSize: '240px 180px', // 4x60px wide, 3x60px tall
-            backgroundPosition: `${-item.waterPosition.col * 60}px ${-item.waterPosition.row * 60}px`,
-            backgroundRepeat: 'no-repeat'
-          }}
-        />
+        <div className="absolute inset-0 bg-blue-400 border-2 border-blue-500 rounded-lg">
+          <div className="w-full h-full bg-gradient-to-br from-blue-300 to-blue-600 rounded-lg opacity-80">
+            <div className="w-full h-full flex items-center justify-center text-white text-xs font-bold">
+              💧
+            </div>
+          </div>
+        </div>
       );
     }
     
