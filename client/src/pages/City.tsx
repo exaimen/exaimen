@@ -323,17 +323,56 @@ export default function City() {
       }
     }
     
-    // Ağac elementi üçün xüsusi dizayn
+    // Dağ elementi üçün SVG dizayn
+    if (item.type === 'mountain') {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <svg width="50" height="50" viewBox="0 0 50 50" className="drop-shadow-lg">
+            {/* Dağ zirvələri */}
+            <path d="M10 40 L20 15 L30 25 L40 10 L45 40 Z" fill="#8B7355" />
+            <path d="M10 40 L18 18 L25 28 L35 12 L45 40 Z" fill="#A0846D" />
+            {/* Qar zirvələri */}
+            <path d="M18 18 L22 10 L26 18 Z" fill="#FFFFFF" />
+            <path d="M33 12 L38 5 L43 12 Z" fill="#FFFFFF" />
+            {/* Kölgə */}
+            <ellipse cx="25" cy="45" rx="8" ry="3" fill="rgba(0,0,0,0.2)" />
+          </svg>
+        </div>
+      );
+    }
+    
+    // Qaya elementi üçün SVG dizayn  
+    if (item.type === 'rock') {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <svg width="46" height="46" viewBox="0 0 46 46" className="drop-shadow-md">
+            {/* Qaya forması */}
+            <path d="M8 35 L12 20 L20 18 L28 22 L35 15 L38 25 L32 35 Z" fill="#696969" />
+            <path d="M10 33 L14 22 L22 20 L30 24 L33 18 L36 28 L30 33 Z" fill="#808080" />
+            {/* Tekstura xətləri */}
+            <line x1="15" y1="25" x2="18" y2="30" stroke="#555" strokeWidth="1" />
+            <line x1="25" y1="22" x2="28" y2="28" stroke="#555" strokeWidth="1" />
+            {/* Kölgə */}
+            <ellipse cx="23" cy="42" rx="7" ry="2" fill="rgba(0,0,0,0.3)" />
+          </svg>
+        </div>
+      );
+    }
+    
+    // Ağac elementi üçün SVG dizayn
     if (item.type === 'tree') {
       return (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div 
-            className="w-12 h-12 bg-center bg-no-repeat bg-contain"
-            style={{
-              backgroundImage: `url('/attached_assets/687f4382-332e-420c-8ffd-634d8e07a786_1752253145606.png')`,
-              filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3))'
-            }}
-          />
+          <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-md">
+            {/* Ağac gövdəsi */}
+            <rect x="22" y="32" width="4" height="12" fill="#8B4513" />
+            {/* Ağac yarpaqları - 3 qat */}
+            <circle cx="24" cy="28" r="8" fill="#228B22" />
+            <circle cx="24" cy="24" r="7" fill="#32CD32" />
+            <circle cx="24" cy="20" r="6" fill="#90EE90" />
+            {/* Kölgə */}
+            <ellipse cx="24" cy="44" rx="6" ry="2" fill="rgba(0,0,0,0.2)" />
+          </svg>
         </div>
       );
     }
