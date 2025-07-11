@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWebSocket } from '@/context/WebSocketContext';
+import { useAppContext } from '@/context/AppContext';
 import { ArrowLeft, Coins } from 'lucide-react';
 import { useLocation } from 'wouter';
 
@@ -54,9 +55,9 @@ const BUILDINGS = {
 const NATURAL_OBSTACLES = [
   { type: 'tree', sprite: '🌲', name: 'Ağac', removeCost: 30 },
   { type: 'mountain', sprite: '⛰️', name: 'Dağ', removeCost: 100 },
-  { type: 'cave', sprite: '🕳️', name: 'Mağara', removeCost: 80 },
+  { type: 'cave', sprite: '⛰️', name: 'Mağara', removeCost: 80 },
   { type: 'rock', sprite: '🪨', name: 'Qaya', removeCost: 50 },
-  { type: 'water', sprite: '🌊', name: 'Su', removeCost: 60 }
+  { type: 'water', sprite: '💧', name: 'Su', removeCost: 60 }
 ];
 
 const GRID_SIZE = 25;
@@ -79,13 +80,20 @@ export default function City() {
   const queryClient = useQueryClient();
   const { sendMessage } = useWebSocket();
 
+  // Context-dən user bilgilərini al
+  const { currentUser } = useAppContext();
+  
   // Şəhər verilərini yüklə
   const { data: cityResponse, isLoading, error } = useQuery({
-    queryKey: ['/api/city'],
+    queryKey: ['/api/city', currentUser?.id],
     queryFn: async () => {
-      const response = await fetch('/api/city');
+      const response = await fetch(`/api/city?userId=${currentUser?.id}`);
+      if (!response.ok) {
+        throw new Error('Şəhər məlumatları alınamadı');
+      }
       return response.json();
-    }
+    },
+    enabled: !!currentUser?.id
   });
 
   // Grid data işlə
