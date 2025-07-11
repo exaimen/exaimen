@@ -73,6 +73,13 @@ export default function City() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [showShop, setShowShop] = useState(false);
+  
+  // Şəhər səhifəsinə giriş logu
+  useEffect(() => {
+    console.log('🏙️ CITY PAGE ACCESSED - Şəhər səhifəsinə giriş edildi');
+    console.log('📍 Current location: /city');
+    console.log('⚡ City component mounted successfully');
+  }, []);
   const [currentXP, setCurrentXP] = useState(50); // İlkel çağdan başla
   const [removingObstacle, setRemovingObstacle] = useState(null);
   const [placingBuilding, setPlacingBuilding] = useState(null);
@@ -88,11 +95,17 @@ export default function City() {
   const { data: cityResponse, isLoading, error } = useQuery({
     queryKey: ['/api/city', currentUser?.id],
     queryFn: async () => {
+      console.log('🔄 CITY DATA FETCH - Şəhər verileri API sorğusu başladı');
+      console.log('👤 Current User ID:', currentUser?.id);
       const response = await fetch(`/api/city?userId=${currentUser?.id}`);
       if (!response.ok) {
+        console.error('❌ CITY DATA ERROR - API xətası:', response.status);
         throw new Error('Şəhər məlumatları alınamadı');
       }
-      return response.json();
+      const data = await response.json();
+      console.log('✅ CITY DATA SUCCESS - Şəhər verileri uğurla alındı');
+      console.log('📊 Grid Data:', data.grid ? 'Mövcud' : 'Yox');
+      return data;
     },
     enabled: !!currentUser?.id
   });
