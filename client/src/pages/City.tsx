@@ -396,7 +396,7 @@ export default function City() {
       );
     }
     
-    // CSS Ağac dizaynı - 1 grid tile
+    // CSS Ağac dizaynı - sizin nümunəyə uyğun
     if (item.type === 'tree') {
       const isSmall = Math.random() > 0.5;
       return (
@@ -408,11 +408,21 @@ export default function City() {
     
     // CSS Meşə/Orman dizaynı - 4x4 alan
     if (item.type === 'forest') {
-      return (
-        <div className="absolute inset-0">
-          <div className="css-forest w-full h-full" />
-        </div>
-      );
+      // Yalnız sol üst tile-da (0,0 position) tam meşə render et
+      const forestPosition = item.forestPosition || { row: 0, col: 0 };
+      if (forestPosition.row === 0 && forestPosition.col === 0) {
+        return (
+          <div className="absolute inset-0">
+            <div className="css-forest" style={{ 
+              width: '240px', // 4 tile × 60px
+              height: '240px' // 4 tile × 60px  
+            }} />
+          </div>
+        );
+      } else {
+        // Digər forest tile-ları şəffaf
+        return null;
+      }
     }
     
     return (

@@ -14,15 +14,15 @@
   background: #a36e46;
 }
 
-/* CSS Tree Design - Sizin kodunuz əsasında */
+/* CSS Tree Design - Sizin nümunə kodunuz əsasında */
 .css-tree {
-  position: absolute;
+  position: relative;
   width: 60px;
   height: 80px;
   z-index: 3;
 }
 
-/* Ağac yarpaq hissəsi */
+/* Yarpaq hissəsi */
 .css-tree::before {
   content: '';
   position: absolute;
@@ -37,7 +37,7 @@
     inset 0 0 8px rgba(255, 255, 255, 0.1);
 }
 
-/* Ağac gövdəsi */
+/* Gövdə */
 .css-tree::after {
   content: '';
   position: absolute;
@@ -49,7 +49,7 @@
   border-radius: 2px;
 }
 
-/* Kiçik ağaclar */
+/* Kiçik ağaclar üçün ölçü azaldılır */
 .css-tree.small {
   width: 40px;
   height: 50px;
@@ -68,40 +68,42 @@
   height: 20px;
 }
 
-/* 4x4 Meşə/Orman sahəsi */
+/* 4x4 Meşə sahəsi */
 .css-forest {
-  position: absolute;
-  width: 240px; /* 4 tile × 60px */
-  height: 240px;
+  position: relative;
+  width: 100%;
+  height: 100%;
   background: radial-gradient(circle at 40% 40%, #2e7d32, #1b5e20);
-  border-radius: 20px;
+  border-radius: 8px;
   z-index: 2;
 }
 
 .css-forest::before {
   content: '';
   position: absolute;
-  top: 10px;
-  left: 10px;
-  width: 220px;
-  height: 220px;
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
   background: 
-    radial-gradient(circle at 20% 20%, #4caf50 30px, transparent 30px),
-    radial-gradient(circle at 80% 30%, #66bb6a 25px, transparent 25px),
-    radial-gradient(circle at 40% 60%, #388e3c 35px, transparent 35px),
-    radial-gradient(circle at 70% 70%, #4caf50 20px, transparent 20px),
-    radial-gradient(circle at 15% 80%, #2e7d32 28px, transparent 28px);
-  border-radius: 15px;
+    radial-gradient(circle at 20% 20%, #4caf50 15px, transparent 15px),
+    radial-gradient(circle at 80% 30%, #66bb6a 12px, transparent 12px),
+    radial-gradient(circle at 40% 60%, #388e3c 18px, transparent 18px),
+    radial-gradient(circle at 70% 70%, #4caf50 10px, transparent 10px),
+    radial-gradient(circle at 15% 80%, #2e7d32 14px, transparent 14px),
+    radial-gradient(circle at 60% 25%, #4caf50 8px, transparent 8px),
+    radial-gradient(circle at 30% 90%, #66bb6a 11px, transparent 11px);
+  border-radius: 6px;
 }
 
 .css-forest::after {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 200px;
-  height: 8px;
+  width: 90%;
+  height: 4px;
   background: rgba(0, 0, 0, 0.3);
   border-radius: 50%;
 }
