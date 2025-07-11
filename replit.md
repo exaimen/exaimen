@@ -128,9 +128,10 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 11, 2025] GLOBE SCROLL GAME IMPLEMENTATION: Completely replaced 2D city building system with new infinite scroll globe game - Candy Crush style touch/mouse scroll mechanics, fixed 320px globe with rotating conic gradients, moving background stars pattern, dynamic continents that shift based on scroll position, scroll-responsive ocean waves, 3D transform effects with rotateX/rotateY, real-time scroll position tracking, preventDefault touch handling for mobile compatibility
+- [July 11, 2025] CITY BUILDING SYSTEM REMOVAL: User requested complete removal of previous 2D city building game and replacement with rotating globe concept featuring downward infinite movement (not 360 degrees)
+- [July 11, 2025] NAVIGATION BUG FIXED: Resolved critical setLocation vs navigate() hook confusion in City.tsx causing "setLocation is not defined" errors when returning to main page from city section
 - [July 11, 2025] REALISTIC FOREST DESIGN IMPLEMENTATION: Created comprehensive CSS-based forest system matching user's visual reference - 4x4 forest areas with multiple radial gradient tree canopies, individual trees with cloud-like canopy design, proper trunk rendering, detailed shadow effects, and border styling for 3D appearance
-- [July 11, 2025] CITY GRID OPTIMIZATION: Reduced grid size from 25x25 (625 tiles) to 20x20 (400 tiles) with exactly 40 natural obstacles distributed across 8 clusters for better gameplay balance
-- [July 10, 2025] CITY BUILDING SYSTEM COMPLETE REDESIGN: Implemented 2D scrollable grid, mouse/touch scroll mechanics, clustered natural obstacles, building placement restrictions on natural terrain, simplified 2D sprite-based shop system with floating bottom-right store button, progressive era system (İlkel→Antik→Orta→Sanayi→Modern→Galaktik), XP-based progress bar, obstacle removal with Ctrl+Click and animation, era-specific background colors
 - [July 08, 2025] SEARCH REAL-TIME LIKE/SAVE STATUS SİSTEMİ TAMAMEN ÇÖZÜLDÜ: useQueries ilə hər topic üçün real-time status sorguları
 - [July 08, 2025] Grid card və modal-larda like/save statusları artıq real-time senkronizasiya olunur
 - [July 08, 2025] Optimistic updates + API status birləşdirildi - instant response və real durumun eyni zamanda göstərilməsi
@@ -310,3 +311,4 @@ Layout preference: 2x2 grid system for both Explore and Profile sections
 Performance requirement: Instant response for like/save buttons - optimistic updates mandatory
 UI consistency: Red hearts for likes, white bookmarks for saves across all components
 Session continuation: "ŞİMDİLİK HERŞEYİ HATIRLA! İNŞƏALLAH YARIN DEVAM EDERİZ OLUR MU?" - Remember everything for tomorrow's continuation
+Globe game preference: Candy Crush style scroll mechanics, infinite downward movement, touch and mouse drag support, visual feedback with scroll position tracking
