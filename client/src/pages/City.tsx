@@ -9,12 +9,12 @@ import { useLocation } from 'wouter';
 
 // Era tanımlamaları - 6 çağ sistemi
 const ERAS = [
-  { id: 'primitive', name: 'İlkel', minXP: 0, maxXP: 100, bg: 'from-amber-800 to-yellow-700' },
-  { id: 'ancient', name: 'Antik', minXP: 100, maxXP: 500, bg: 'from-stone-600 to-gray-500' },
-  { id: 'medieval', name: 'Orta', minXP: 500, maxXP: 1500, bg: 'from-green-700 to-emerald-600' },
-  { id: 'industrial', name: 'Sanayi', minXP: 1500, maxXP: 4000, bg: 'from-gray-600 to-slate-700' },
-  { id: 'modern', name: 'Modern', minXP: 4000, maxXP: 10000, bg: 'from-blue-600 to-cyan-500' },
-  { id: 'galactic', name: 'Galaktik', minXP: 10000, maxXP: Infinity, bg: 'from-purple-800 to-indigo-900' }
+  { id: 'primitive', name: 'İlkel Çağ', minXP: 0, maxXP: 100, bg: 'from-amber-800 to-yellow-700' },
+  { id: 'ancient', name: 'Antik Çağ', minXP: 100, maxXP: 500, bg: 'from-stone-600 to-gray-500' },
+  { id: 'medieval', name: 'Orta Çağ', minXP: 500, maxXP: 1500, bg: 'from-green-700 to-emerald-600' },
+  { id: 'industrial', name: 'Sanayi Çağı', minXP: 1500, maxXP: 4000, bg: 'from-gray-600 to-slate-700' },
+  { id: 'modern', name: 'Modern Çağ', minXP: 4000, maxXP: 10000, bg: 'from-blue-600 to-cyan-500' },
+  { id: 'galactic', name: 'Galaktik Çağ', minXP: 10000, maxXP: Infinity, bg: 'from-purple-800 to-indigo-900' }
 ];
 
 // Bina türleri - Çağlara görə
@@ -75,6 +75,7 @@ export default function City() {
   const [showShop, setShowShop] = useState(false);
   const [currentXP, setCurrentXP] = useState(2500);
   const [removingObstacle, setRemovingObstacle] = useState(null);
+  const [placingBuilding, setPlacingBuilding] = useState(null);
   
   const viewportRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
@@ -104,7 +105,7 @@ export default function City() {
   const generateNaturalObstacles = () => {
     const obstacles = [];
     const totalTiles = GRID_SIZE * GRID_SIZE;
-    const clusterCount = Math.floor(totalTiles * 0.05); // 5% cluster merkezi
+    const clusterCount = Math.floor(totalTiles * 0.01); // 1% cluster merkezi (80% azaldılmış)
     
     for (let i = 0; i < clusterCount; i++) {
       const centerRow = Math.floor(Math.random() * GRID_SIZE);
@@ -201,9 +202,19 @@ export default function City() {
     
     if (selectedBuilding) {
       if (currentXP >= selectedBuilding.cost) {
-        console.log(`Bina yerleştirildi: ${selectedBuilding.name} at index ${index}`);
-        setCurrentXP(prev => prev - selectedBuilding.cost);
-        // TODO: API çağırısı burada olacaq
+        setPlacingBuilding(index);
+        
+        // Animasiya üçün gözləyiş
+        setTimeout(() => {
+          console.log(`Bina yerleştirildi: ${selectedBuilding.name} at index ${index}`);
+          setCurrentXP(prev => prev - selectedBuilding.cost);
+          
+          // Grid-ə bina əlavə et (flatGrid dəyişkənini dəyişdirmək lazımdır)
+          flatGrid[index] = selectedBuilding;
+          
+          setPlacingBuilding(null);
+          // TODO: API çağırısı burada olacaq
+        }, 800);
       } else {
         alert(`Bu bina üçün ${selectedBuilding.cost} XP lazımdır!`);
       }
@@ -379,6 +390,16 @@ export default function City() {
                     {removingObstacle === index && (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="text-4xl animate-bounce">💥</div>
+                      </div>
+                    )}
+                    
+                    {/* Bina yerləşdirmə animasiyası */}
+                    {placingBuilding === index && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-4xl animate-pulse">
+                          {selectedBuilding?.sprite || '🏗️'}
+                        </div>
+                        <div className="absolute inset-0 bg-green-400/50 animate-ping rounded"></div>
                       </div>
                     )}
                   </div>

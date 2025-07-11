@@ -128,7 +128,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
-- [July 10, 2025] CITY BUILDING SYSTEM COMPLETE REDESIGN: Implemented 2D scrollable grid (25x25), mouse/touch scroll mechanics, clustered natural obstacles (5-6 tiles), building placement restrictions on natural terrain, simplified 2D sprite-based shop system with floating bottom-right store button, progressive era system (İlkel→Antik→Orta→Sanayi→Modern→Galaktik), XP-based progress bar, obstacle removal with Ctrl+Click and animation, era-specific background colors
+- [July 10, 2025] CITY BUILDING SYSTEM COMPLETE REDESIGN: Implemented 2D scrollable grid (25x25), mouse/touch scroll mechanics, clustered natural obstacles (5-6 tiles), building placement restrictions on natural terrain, simplified 2D sprite-based shop system with floating bottom-right store button, progressive era system (İlkel→Antik→Orta→Sanayi→Modern→Galaktik), XP-based progress bar, obstacle removal with Ctrl+Click and animation, era-specific background colors, progressive era system (İlkel→Antik→Orta→Sanayi→Modern→Galaktik), XP-based progress bar, obstacle removal with Ctrl+Click and animation, era-specific background colors
 - [July 08, 2025] SEARCH REAL-TIME LIKE/SAVE STATUS SİSTEMİ TAMAMEN ÇÖZÜLDÜ: useQueries ilə hər topic üçün real-time status sorguları
 - [July 08, 2025] Grid card və modal-larda like/save statusları artıq real-time senkronizasiya olunur
 - [July 08, 2025] Optimistic updates + API status birləşdirildi - instant response və real durumun eyni zamanda göstərilməsi
