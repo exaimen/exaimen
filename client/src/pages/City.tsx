@@ -121,16 +121,16 @@ export default function City() {
       } while (centerRow >= centerStart && centerRow < centerEnd && 
                centerCol >= centerStart && centerCol < centerEnd);
       
-          // Su elementləri üçün xüsusi cluster - 3x4 vahid su sahəsi
+          // Su elementləri üçün xüsusi cluster - 3x4 vahid su sahəsi  
       if (i === 0) {
         // İlk cluster su olacaq - 3x4 sahə (12 grid)
-        for (let waterRow = 0; waterRow < 3; waterRow++) {
-          for (let waterCol = 0; waterCol < 4; waterCol++) {
-            const row = centerRow + waterRow;
-            const col = centerCol + waterCol;
-            
-            // Grid daxilində olduğunu yoxla
-            if (row >= 0 && row < GRID_SIZE && col >= 0 && col < GRID_SIZE) {
+        // Grid həddini yoxla ki, tam 3x4 sahə sığsın
+        if (centerRow + 3 <= GRID_SIZE && centerCol + 4 <= GRID_SIZE) {
+          for (let waterRow = 0; waterRow < 3; waterRow++) {
+            for (let waterCol = 0; waterCol < 4; waterCol++) {
+              const row = centerRow + waterRow;
+              const col = centerCol + waterCol;
+              
               // Mərkəz 4x4 sahəni yoxla
               if (!(row >= centerStart && row < centerEnd && 
                     col >= centerStart && col < centerEnd)) {
@@ -280,17 +280,31 @@ export default function City() {
   const renderSprite = (item: any) => {
     if (!item) return null;
     
-    // Su elementi üçün vahid 3x4 göl görüntüsü
+    // Su elementi üçün vahid 3x4 göl görüntüsü - CSS gradient ilə
     if (item.type === 'water' && item.waterPosition) {
-      return (
-        <div className="absolute inset-0 bg-blue-400 border-2 border-blue-500 rounded-lg">
-          <div className="w-full h-full bg-gradient-to-br from-blue-300 to-blue-600 rounded-lg opacity-80">
-            <div className="w-full h-full flex items-center justify-center text-white text-xs font-bold">
-              💧
-            </div>
-          </div>
-        </div>
-      );
+      // 3x4 göl (3 sıra, 4 sütun) - üst sol küncü (0,0) olaraq hesabla
+      const isTopLeft = item.waterPosition.row === 0 && item.waterPosition.col === 0;
+      
+      if (isTopLeft) {
+        // Yalnız üst sol küncdə tam göl göstər
+        return (
+          <div 
+            className="absolute z-10 pointer-events-none"
+            style={{
+              top: 0,
+              left: 0,
+              width: '240px', // 4 tile × 60px
+              height: '180px', // 3 tile × 60px
+              background: 'radial-gradient(circle at 30% 30%, rgba(0,160,255,0.4), rgba(0,160,255,0.6))',
+              borderRadius: '50% 40% 50% 60% / 60% 40% 60% 50%',
+              boxShadow: 'inset 0 0 10px rgba(255,255,255,0.5), 0 0 15px rgba(0,0,255,0.2)'
+            }}
+          />
+        );
+      } else {
+        // Digər su tile-ları şəffaf - göl üstündə
+        return null;
+      }
     }
     
     return (
