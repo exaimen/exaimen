@@ -364,29 +364,32 @@ export default function City() {
       );
     }
     
-    // Ağac elementi üçün gözəl SVG dizayn
+    // Ağac elementi üçün sizin meşə asset-iniz
     if (item.type === 'tree') {
+      // Asset-də müxtəlif ağac növləri var - random seçim
+      const treeVariants = [
+        { x: 350, y: 50, width: 60, height: 60 },   // Sağ üst kiçik ağac
+        { x: 350, y: 150, width: 60, height: 60 },  // Sağ orta ağac  
+        { x: 50, y: 350, width: 60, height: 60 },   // Sol alt ağac
+        { x: 200, y: 400, width: 60, height: 60 },  // Orta alt ağac
+        { x: 350, y: 350, width: 60, height: 60 }   // Sağ alt ağac
+      ];
+      
+      const randomTree = treeVariants[Math.floor(Math.random() * treeVariants.length)];
+      
       return (
         <div className="absolute inset-0 flex items-center justify-center">
-          <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-lg">
-            {/* Ağac gövdəsi */}
-            <rect x="20" y="34" width="8" height="12" fill="#8B4513" stroke="#654321" strokeWidth="1" />
-            
-            {/* Ağac yarpaq qrupları - böyük meşə görünüşü */}
-            <circle cx="24" cy="32" r="11" fill="#0F4A0F" opacity="0.8" />
-            <circle cx="24" cy="28" r="10" fill="#1B5E1B" />
-            <circle cx="24" cy="24" r="9" fill="#228B22" />
-            <circle cx="24" cy="20" r="8" fill="#32CD32" />
-            <circle cx="24" cy="17" r="6" fill="#90EE90" />
-            
-            {/* Yarpaq detalları */}
-            <circle cx="18" cy="22" r="4" fill="#228B22" opacity="0.7" />
-            <circle cx="30" cy="24" r="4" fill="#32CD32" opacity="0.7" />
-            <circle cx="24" cy="14" r="3" fill="#ADFF2F" />
-            
-            {/* Kök və kölgə */}
-            <ellipse cx="24" cy="46" rx="8" ry="2" fill="rgba(0,0,0,0.3)" />
-          </svg>
+          <div 
+            className="w-12 h-12"
+            style={{
+              backgroundImage: `url(/tree.png)`,
+              backgroundPosition: `-${randomTree.x}px -${randomTree.y}px`,
+              backgroundSize: '500px 500px',
+              backgroundRepeat: 'no-repeat',
+              filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3))',
+              imageRendering: 'pixelated'
+            }}
+          />
         </div>
       );
     }
