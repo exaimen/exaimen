@@ -266,7 +266,7 @@ export default function City() {
             {/* Feature Map Area */}
             <div className="relative w-full h-full min-h-screen p-8 pt-24">
               {/* Footprint Trail Connections */}
-              <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 5 }}>
+              <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 15 }}>
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
@@ -291,30 +291,30 @@ export default function City() {
                     
                     footprints.push(
                       <g key={`footprint-${feature.id}-${i}`}>
-                        {/* Footprint shape - oval - ÇOX BÖYÜK */}
+                        {/* Footprint shape - oval - ORTA ÖLÇÜ */}
                         <ellipse
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY}%`}
-                          rx="25"
-                          ry="35"
+                          rx="8"
+                          ry="12"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#FFD700" : "#D2691E"}
                           stroke={isPrevUnlocked && isCurrentUnlocked ? "#FFA500" : "#8B4513"}
-                          strokeWidth="4"
+                          strokeWidth="2"
                           transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
                           className={isPrevUnlocked && isCurrentUnlocked ? "animate-pulse" : ""}
                         />
-                        {/* Toe marks - ÇOX BÖYÜK */}
+                        {/* Toe marks - ORTA */}
                         <circle
                           cx={`${x + offsetX}%`}
-                          cy={`${y + offsetY - 3}%`}
-                          r="8"
+                          cy={`${y + offsetY - 1.5}%`}
+                          r="2.5"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#FFFF00" : "#CD853F"}
                         />
-                        {/* Əlavə detay - topuq izi - BÖYÜK */}
+                        {/* Əlavə detay - topuq izi - ORTA */}
                         <circle
                           cx={`${x + offsetX}%`}
-                          cy={`${y + offsetY + 8}%`}
-                          r="6"
+                          cy={`${y + offsetY + 3}%`}
+                          r="2"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#FFA500" : "#A0522D"}
                         />
                       </g>
