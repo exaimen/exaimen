@@ -485,10 +485,10 @@ export default function City() {
                       {/* Stone Texture Overlay */}
                       <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
                       
-                      {/* Lock Overlay */}
+                      {/* Lock Overlay - Transparent */}
                       {!isUnlocked && (
-                        <div className="absolute inset-0 bg-black/70 rounded-lg flex items-center justify-center">
-                          <div className="w-5 h-5 border-2 border-stone-400 rounded bg-stone-600 shadow-inner"></div>
+                        <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                          <div className="w-5 h-5 border-2 border-stone-400 rounded bg-stone-600/80 shadow-inner backdrop-blur-sm"></div>
                         </div>
                       )}
                       
