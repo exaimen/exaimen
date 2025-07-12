@@ -193,6 +193,56 @@ export default function City() {
               {/* Section-specific Background Elements */}
               {section.id === 'primitive' && (
                 <>
+                  {/* Mamut Rəsmlər - Cave Paintings */}
+                  <div className="absolute top-32 left-20">
+                    <svg width="80" height="60" viewBox="0 0 80 60" className="opacity-60">
+                      {/* Mamut silueti */}
+                      <path d="M10,45 Q5,40 8,35 Q12,30 20,32 Q25,28 35,30 Q45,28 55,32 Q65,30 70,35 Q75,40 70,45 Q65,50 60,48 Q55,52 45,50 Q35,52 25,50 Q15,52 10,45 Z" fill="#8B4513" stroke="#654321" strokeWidth="2"/>
+                      {/* Mamut başı */}
+                      <circle cx="15" cy="38" r="8" fill="#8B4513" stroke="#654321" strokeWidth="1"/>
+                      {/* Hortum */}
+                      <path d="M8,42 Q5,45 3,48 Q2,50 4,52" fill="none" stroke="#8B4513" strokeWidth="3"/>
+                      {/* Dişlər */}
+                      <path d="M10,45 L8,52" stroke="#F5DEB3" strokeWidth="2"/>
+                      <path d="M12,45 L10,52" stroke="#F5DEB3" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  
+                  {/* İnsan Əl İzləri - Hand Prints */}
+                  <div className="absolute top-40 right-32">
+                    <svg width="60" height="40" viewBox="0 0 60 40" className="opacity-50">
+                      <path d="M20,10 L25,5 L30,8 L32,15 L30,20 L25,25 L20,22 L15,20 L12,15 L15,10 Z" fill="#8B4513"/>
+                      <path d="M40,15 L45,10 L50,13 L52,20 L50,25 L45,30 L40,27 L35,25 L32,20 L35,15 Z" fill="#A0522D"/>
+                    </svg>
+                  </div>
+                  
+                  {/* Mağara Rəsmi - Av Səhnəsi */}
+                  <div className="absolute top-24 left-1/2">
+                    <svg width="100" height="50" viewBox="0 0 100 50" className="opacity-55">
+                      {/* İnsan siluetləri */}
+                      <path d="M20,35 L25,20 L30,35 M25,25 L35,30" stroke="#8B4513" strokeWidth="2" fill="none"/>
+                      <circle cx="25" cy="18" r="3" fill="#8B4513"/>
+                      {/* Nizə */}
+                      <path d="M30,25 L45,20 M40,18 L42,22" stroke="#654321" strokeWidth="2" fill="none"/>
+                      {/* Heyvan */}
+                      <ellipse cx="70" cy="32" rx="15" ry="8" fill="#8B4513"/>
+                      <circle cx="60" cy="28" r="4" fill="#8B4513"/>
+                      <path d="M55,30 L50,32" stroke="#8B4513" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  
+                  {/* Qaya Üzərində Heyvan Rəsmlər */}
+                  <div className="absolute bottom-40 left-1/4">
+                    <svg width="70" height="45" viewBox="0 0 70 45" className="opacity-50">
+                      {/* Bizon */}
+                      <path d="M15,30 Q10,25 15,20 Q25,18 35,22 Q45,20 50,25 Q55,30 50,35 Q40,38 30,36 Q20,38 15,30 Z" fill="#654321"/>
+                      <circle cx="48" cy="26" r="4" fill="#654321"/>
+                      {/* Buynuzlar */}
+                      <path d="M52,22 L55,18" stroke="#8B4513" strokeWidth="2"/>
+                      <path d="M50,22 L53,18" stroke="#8B4513" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  
                   {/* Multiple Smoking Fires */}
                   <div className="absolute bottom-16 left-16">
                     <div className="w-5 h-5 bg-orange-500 rounded-full animate-pulse"></div>
@@ -202,15 +252,18 @@ export default function City() {
                     <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
                     <div className="w-1 h-16 bg-gradient-to-t from-red-500 via-red-300 to-transparent opacity-60 ml-1.5 animate-pulse"></div>
                   </div>
-                  <div className="absolute bottom-48 left-1/2">
-                    <div className="w-3 h-3 bg-yellow-500 rounded-full animate-pulse"></div>
-                    <div className="w-1 h-12 bg-gradient-to-t from-yellow-500 via-yellow-300 to-transparent opacity-50 ml-1 animate-pulse"></div>
-                  </div>
                   
-                  {/* Cave Entrances */}
-                  <div className="absolute bottom-20 left-1/4 w-20 h-14 bg-black rounded-t-full border-2 border-stone-700 shadow-inner"></div>
+                  {/* Cave Entrances with Rock Art */}
+                  <div className="absolute bottom-20 left-1/4 w-20 h-14 bg-black rounded-t-full border-2 border-stone-700 shadow-inner relative">
+                    {/* Mağara divarında kiçik rəsm */}
+                    <div className="absolute top-2 left-2 w-4 h-3 opacity-40">
+                      <svg viewBox="0 0 16 12" className="w-full h-full">
+                        <circle cx="8" cy="6" r="5" fill="#8B4513"/>
+                        <circle cx="6" cy="4" r="1" fill="#654321"/>
+                      </svg>
+                    </div>
+                  </div>
                   <div className="absolute bottom-24 right-1/3 w-16 h-10 bg-black rounded-t-full border-2 border-stone-700 shadow-inner"></div>
-                  <div className="absolute bottom-36 left-2/3 w-12 h-8 bg-black rounded-t-full border-2 border-stone-700 shadow-inner"></div>
                   
                   {/* Primitive Tools and Animal Bones */}
                   <div className="absolute bottom-12 left-1/3">
@@ -220,22 +273,14 @@ export default function City() {
                       <div className="w-4 h-8 bg-stone-100 rounded-full"></div>
                     </div>
                   </div>
-                  <div className="absolute bottom-8 right-1/4">
-                    <div className="flex space-x-2 opacity-50">
-                      <div className="w-3 h-6 bg-stone-200 rounded transform rotate-45"></div>
-                      <div className="w-6 h-3 bg-amber-600 rounded transform -rotate-30"></div>
-                    </div>
-                  </div>
                   
-                  {/* Animal Silhouettes */}
-                  <div className="absolute bottom-28 left-1/5 w-8 h-6 bg-black/40 rounded-full transform rotate-12"></div>
-                  <div className="absolute bottom-40 right-1/5 w-6 h-4 bg-black/30 rounded-full transform -rotate-20"></div>
-                  
-                  {/* Footprint Trail on Ground */}
-                  <div className="absolute bottom-4 left-10 flex space-x-4 opacity-40">
-                    {Array.from({ length: 8 }).map((_, i) => (
-                      <div key={i} className="w-2 h-3 bg-stone-600 rounded-full transform rotate-12" style={{ marginLeft: `${i * 2}px` }}></div>
-                    ))}
+                  {/* Animal Silhouettes - Mamut shadow */}
+                  <div className="absolute bottom-28 left-1/5">
+                    <svg width="40" height="25" viewBox="0 0 40 25" className="opacity-30">
+                      <ellipse cx="20" cy="18" rx="18" ry="6" fill="black"/>
+                      <circle cx="8" cy="12" r="5" fill="black"/>
+                      <path d="M3,15 Q1,18 2,20" stroke="black" strokeWidth="2" fill="none"/>
+                    </svg>
                   </div>
                 </>
               )}
