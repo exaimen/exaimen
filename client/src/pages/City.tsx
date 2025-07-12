@@ -16,8 +16,9 @@ const MAP_SECTIONS = [
     features: [
       { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 20 }, cost: 0 },
       { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 40, y: 40 }, cost: 50 },
-      { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'Sert taşlardan keskin aletler yapma teknolojisini öğren. Bu aletler sayesinde avlanma daha kolay hale gelir. İlkel bıçak, balta ve mızrak gibi temel aletleri üretebilirsin.', position: { x: 60, y: 60 }, cost: 100 },
-      { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvanları avlama ve tuzak kurma tekniklerini öğren. Kabilenin protein ihtiyacını karşılamak için düzenli av sistemi geliştirirsin. Hayvan davranışlarını takip etme ve grup halinde avlanma stratejilerini keşfedersin.', position: { x: 80, y: 80 }, cost: 150 },
+      { id: 'fire', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 30, y: 60 }, cost: 75 },
+      { id: 'tools', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 70, y: 30 }, cost: 125 },
+      { id: 'hunt', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 25, y: 80 }, cost: 175 },
       { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'Bitki yetiştirme ve tohum ekme teknolojisini öğren. Doğal besin toplama yerine kontrollü tarım yapmaya başlarsın. Mevsimsel ekim zamanlarını ve sulama yöntemlerini keşfedersin.', position: { x: 50, y: 90 }, cost: 200 }
     ]
   },
@@ -113,8 +114,8 @@ export default function City() {
   
   // Sıralı açılma için feature sıralaması
   const FEATURE_ORDER = [
-    'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
-    'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
+    'gathering', 'cave', 'fire', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
+    'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
     'fishing', 'clothing', 'shelter', 'medicine', 'navigation', // İlkel Çağ - 3
     'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
     'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration', // İlkel Çağ - 5
