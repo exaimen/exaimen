@@ -7,8 +7,8 @@ import { useAppContext } from '@/context/AppContext';
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
   {
-    id: 'primitive',
-    title: 'İlkel Çağ',
+    id: 'primitive-1',
+    title: 'İlkel Çağ - 1',
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
@@ -17,6 +17,58 @@ const MAP_SECTIONS = [
       { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 60 } },
       { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 80 } },
       { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'İlk əkinçilik', position: { x: 50, y: 90 } }
+    ]
+  },
+  {
+    id: 'primitive-2',
+    title: 'İlkel Çağ - 2',
+    bgColor: 'from-amber-900 via-orange-800 to-red-900',
+    textColor: 'text-amber-100',
+    features: [
+      { id: 'language', name: 'Dil', icon: Flame, unlocked: false, description: 'İlk kommunikasiya', position: { x: 15, y: 25 } },
+      { id: 'music', name: 'Musiqi', icon: Mountain, unlocked: false, description: 'Səs sanatı', position: { x: 35, y: 45 } },
+      { id: 'art', name: 'Rəsm', icon: Pickaxe, unlocked: false, description: 'Mağara rəsmləri', position: { x: 55, y: 65 } },
+      { id: 'ritual', name: 'Mərasim', icon: Bone, unlocked: false, description: 'Dini ayinlər', position: { x: 75, y: 85 } },
+      { id: 'burial', name: 'Dəfn', icon: TreePine, unlocked: false, description: 'Ölü dəfn etmə', position: { x: 45, y: 95 } }
+    ]
+  },
+  {
+    id: 'primitive-3',
+    title: 'İlkel Çağ - 3',
+    bgColor: 'from-amber-900 via-orange-800 to-red-900',
+    textColor: 'text-amber-100',
+    features: [
+      { id: 'fishing', name: 'Balıqçılıq', icon: Flame, unlocked: false, description: 'Su məhsulları', position: { x: 25, y: 30 } },
+      { id: 'clothing', name: 'Geyim', icon: Mountain, unlocked: false, description: 'Dəri paltar', position: { x: 45, y: 50 } },
+      { id: 'shelter', name: 'Çadır', icon: Pickaxe, unlocked: false, description: 'Hərəkətli ev', position: { x: 65, y: 70 } },
+      { id: 'medicine', name: 'Təbabət', icon: Bone, unlocked: false, description: 'Bitki dərmanları', position: { x: 85, y: 90 } },
+      { id: 'navigation', name: 'Naviqasiya', icon: TreePine, unlocked: false, description: 'Ulduz xəritəsi', position: { x: 55, y: 10 } }
+    ]
+  },
+  {
+    id: 'primitive-4',
+    title: 'İlkel Çağ - 4',
+    bgColor: 'from-amber-900 via-orange-800 to-red-900',
+    textColor: 'text-amber-100',
+    features: [
+      { id: 'domestication', name: 'Heyvan Tərbiyəsi', icon: Flame, unlocked: false, description: 'İt və məşşati', position: { x: 20, y: 35 } },
+      { id: 'weaving', name: 'Toxuma', icon: Mountain, unlocked: false, description: 'İp və parça', position: { x: 40, y: 55 } },
+      { id: 'fermentation', name: 'Mayalanma', icon: Pickaxe, unlocked: false, description: 'Qida mühafizəsi', position: { x: 60, y: 75 } },
+      { id: 'boat', name: 'Qayıq', icon: Bone, unlocked: false, description: 'Su nəqliyyatı', position: { x: 80, y: 95 } },
+      { id: 'calendar', name: 'Təqvim', icon: TreePine, unlocked: false, description: 'Vaxt ölçülməsi', position: { x: 50, y: 15 } }
+    ]
+  },
+  {
+    id: 'primitive-5',
+    title: 'İlkel Çağ - 5',
+    bgColor: 'from-amber-900 via-orange-800 to-red-900',
+    textColor: 'text-amber-100',
+    features: [
+      { id: 'pottery_basic', name: 'Sadə Keramika', icon: Flame, unlocked: false, description: 'Gil qablar', position: { x: 30, y: 40 } },
+      { id: 'trade_basic', name: 'Mübadilə', icon: Mountain, unlocked: false, description: 'Mal dəyişməsi', position: { x: 50, y: 60 } },
+      { id: 'storytelling', name: 'Nağıl', icon: Pickaxe, unlocked: false, description: 'Şifahi ənənə', position: { x: 70, y: 80 } },
+      { id: 'leadership', name: 'Liderlik', icon: Bone, unlocked: false, description: 'Qəbilə rəhbərliyi', position: { x: 90, y: 20 } },
+      { id: 'migration', name: 'Köç', icon: TreePine, unlocked: false, description: 'Yeni torpaqlar', position: { x: 10, y: 85 } }
     ]
   },
   {
@@ -191,7 +243,7 @@ export default function City() {
               </div>
 
               {/* Section-specific Background Elements */}
-              {section.id === 'primitive' && (
+              {section.id.startsWith('primitive') && (
                 <>
                   {/* Mamut Rəsmlər - Cave Paintings */}
                   <div className="absolute top-32 left-20">
