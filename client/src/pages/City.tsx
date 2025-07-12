@@ -555,7 +555,7 @@ export default function City() {
                 </h3>
                 
                 {/* Açıklama */}
-                <p className="text-amber-100 text-xs text-center leading-relaxed">
+                <p className="text-amber-100 text-xs text-center leading-tight px-2" style={{ fontSize: '10px' }}>
                   {selectedFeature.description}
                 </p>
                 
