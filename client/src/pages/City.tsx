@@ -382,7 +382,7 @@ export default function City() {
                           stroke={isPrevUnlocked && isCurrentUnlocked ? "#E0E0E0" : "#696969"}
                           strokeWidth="2"
                           transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
-                          className={isPrevUnlocked && isCurrentUnlocked ? "animate-pulse" : ""}
+                          className="transition-all duration-1000 ease-in-out"
                         />
                         {/* Toe marks - ORTA */}
                         <circle
@@ -390,6 +390,7 @@ export default function City() {
                           cy={`${y + offsetY - 2}%`}
                           r="3"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#F0F0F0" : "#A0A0A0"}
+                          className="transition-all duration-1000 ease-in-out"
                         />
                         {/* Əlavə detay - topuq izi - ORTA */}
                         <circle
@@ -397,6 +398,7 @@ export default function City() {
                           cy={`${y + offsetY + 4}%`}
                           r="2.5"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#E8E8E8" : "#909090"}
+                          className="transition-all duration-1000 ease-in-out"
                         />
                       </g>
                     );
@@ -449,7 +451,7 @@ export default function City() {
                         ${isUnlocked 
                           ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
                           : isNextUnlockable
-                          ? 'bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 border-blue-400 shadow-lg shadow-blue-500/60 animate-pulse'
+                          ? 'bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 border-blue-400 shadow-lg shadow-blue-500/60'
                           : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                         }
                         shadow-inner
