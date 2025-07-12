@@ -363,16 +363,11 @@ export default function City() {
                       className={`
                         relative w-24 h-16 rounded-lg border-2 transition-all duration-300 transform
                         ${isUnlocked 
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-red-600 border-amber-400 shadow-lg shadow-orange-500/50' 
-                          : 'bg-gradient-to-br from-stone-800 via-stone-700 to-stone-900 border-stone-600 hover:border-stone-500'
+                          ? 'bg-amber-600 border-amber-400 shadow-lg shadow-orange-500/50' 
+                          : 'bg-stone-800 border-stone-600 hover:border-stone-500'
                         }
                         shadow-inner
                       `}
-                      style={{
-                        backgroundImage: isUnlocked 
-                          ? 'radial-gradient(ellipse at center, rgba(255,140,0,0.3) 0%, transparent 70%), linear-gradient(45deg, rgba(139,69,19,0.4) 0%, transparent 100%)'
-                          : 'radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 70%), linear-gradient(45deg, rgba(68,64,60,0.6) 0%, transparent 100%)'
-                      }}
                     >
                       {/* Stone Texture Overlay */}
                       <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
