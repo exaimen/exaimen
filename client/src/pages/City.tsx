@@ -252,7 +252,7 @@ export default function City() {
   const progressPercentage = (unlockedCount / totalFeatures) * 100;
 
   return (
-    <div className="h-screen relative overflow-hidden">
+    <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
       {/* Fixed Header with Progress - Floating Over Background */}
       <div className="absolute top-0 left-0 right-0 z-30 h-16">
         <div className="flex items-center justify-between px-2 py-2 h-full">
@@ -304,17 +304,19 @@ export default function City() {
       {/* Scrollable Map Container - Full Screen Background */}
       <div 
         ref={containerRef}
-        className="h-full overflow-y-auto"
+        className="h-full overflow-y-auto overflow-x-hidden w-full mobile-no-horizontal-scroll city-page-container"
         onScroll={handleScroll}
         style={{ 
           scrollbarWidth: 'none',
-          msOverflowStyle: 'none'
+          msOverflowStyle: 'none',
+          touchAction: 'pan-y',
+          overscrollBehavior: 'contain'
         }}
       >
         {MAP_SECTIONS.map((section, sectionIndex) => (
           <div
             key={section.id}
-            className={`relative h-screen bg-gradient-to-b ${section.bgColor} ${section.textColor}`}
+            className={`relative h-screen w-full max-w-full bg-gradient-to-b ${section.bgColor} ${section.textColor}`}
           >
             {/* Enhanced Section Background Elements */}
             <div className="absolute inset-0 overflow-hidden">
@@ -345,7 +347,7 @@ export default function City() {
             </div>
 
             {/* Feature Map Area */}
-            <div className="relative w-full h-full min-h-screen p-8 pt-24">
+            <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
               {/* Footprint Trail Connections */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
                 {section.features.map((feature, index) => {

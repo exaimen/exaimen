@@ -128,6 +128,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 12, 2025] MOBILE HORIZONTAL SCROLL FIX: Eliminated mobile horizontal scrolling issue on City page - added overflow-x: hidden, max-width: 100vw, touch-action: pan-y, overscroll-behavior: contain, multiple CSS classes for mobile optimization, prevented sideways page movement on touch devices
 - [July 12, 2025] CARD NAME UPDATE: Modified card names per user request - 3rd card "Ateş Yakmak" (Fire Making), 4th card "İlkel Aletlər" (Primitive Tools), 5th card "Avcılık" (Hunting), positions remain unchanged on map
 - [July 12, 2025] SEQUENTIAL CARD UNLOCK SYSTEM: Implemented ordered progression system - cards must be unlocked in predefined sequence (gathering→cave→tools→hunt→agriculture→etc), added visual feedback for next unlockable card (larger size, orange gradient), enhanced footprint trail animation to connect newly unlocked cards to next target, user coins set to 500 for testing, sequential validation prevents out-of-order unlocking
 - [July 12, 2025] COMPREHENSIVE DATABASE SCHEMA FIX: Added missing coins and xp fields to user schema and all storage methods (getUser, getUserByUsername, getUserByEmail, getUserByProviderId, getUserByVerificationToken), resolved NaN error in coin spending backend, fixed user data retrieval for City game functionality
