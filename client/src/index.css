@@ -354,6 +354,16 @@ body {
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
   background: #b45309;
 }
+
+/* Hide scrollbar completely for City page */
+.h-full.overflow-y-auto::-webkit-scrollbar {
+  display: none;
+}
+
+.h-full.overflow-y-auto {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
   @keyframes slideInFromRight {
     0% { 
       transform: translateX(300px) translateY(-20px) scale(0.5) rotateY(-80deg) rotateX(15deg);

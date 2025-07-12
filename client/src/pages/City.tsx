@@ -11,11 +11,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi', position: { x: 20, y: 80 } },
-      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak', position: { x: 40, y: 60 } },
-      { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 40 } },
-      { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 20 } },
-      { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'İlk əkinçilik', position: { x: 50, y: 10 } }
+      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi', position: { x: 20, y: 20 } },
+      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak', position: { x: 40, y: 40 } },
+      { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 60 } },
+      { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 80 } },
+      { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'İlk əkinçilik', position: { x: 50, y: 90 } }
     ]
   },
   {
@@ -24,11 +24,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-yellow-700 via-amber-600 to-orange-700',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'bronze_tools', name: 'Tunc Aletlər', icon: Pickaxe, unlocked: false, description: 'Metal işçiliyi', position: { x: 15, y: 85 } },
-      { id: 'pottery', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Çömlek sanatı', position: { x: 35, y: 70 } },
+      { id: 'bronze_tools', name: 'Tunc Aletlər', icon: Pickaxe, unlocked: false, description: 'Metal işçiliyi', position: { x: 15, y: 15 } },
+      { id: 'pottery', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Çömlek sanatı', position: { x: 35, y: 30 } },
       { id: 'writing', name: 'Yazı', icon: Bone, unlocked: false, description: 'İlk yazı sistemi', position: { x: 55, y: 50 } },
-      { id: 'trade', name: 'Ticarət', icon: Coins, unlocked: false, description: 'Malların mübadələsi', position: { x: 75, y: 30 } },
-      { id: 'wheel', name: 'Təkər', icon: Crown, unlocked: false, description: 'Nəqliyyat inqilabı', position: { x: 45, y: 15 } }
+      { id: 'trade', name: 'Ticarət', icon: Coins, unlocked: false, description: 'Malların mübadələsi', position: { x: 75, y: 70 } },
+      { id: 'wheel', name: 'Təkər', icon: Crown, unlocked: false, description: 'Nəqliyyat inqilabı', position: { x: 45, y: 85 } }
     ]
   },
   {
@@ -37,11 +37,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-gray-700 via-slate-600 to-zinc-700',
     textColor: 'text-gray-100',
     features: [
-      { id: 'iron_tools', name: 'Dəmir Aletlər', icon: Pickaxe, unlocked: false, description: 'Güclü metal işlər', position: { x: 25, y: 75 } },
-      { id: 'fortifications', name: 'Qala', icon: Mountain, unlocked: false, description: 'Müdafiə strukturları', position: { x: 45, y: 55 } },
-      { id: 'currency', name: 'Pul', icon: Coins, unlocked: false, description: 'Vahid dəyər sistemi', position: { x: 65, y: 35 } },
-      { id: 'roads', name: 'Yollar', icon: Footprints, unlocked: false, description: 'Nəqliyyat şəbəkəsi', position: { x: 85, y: 15 } },
-      { id: 'empire', name: 'İmperiya', icon: Crown, unlocked: false, description: 'Böyük dövlətlər', position: { x: 55, y: 5 } }
+      { id: 'iron_tools', name: 'Dəmir Aletlər', icon: Pickaxe, unlocked: false, description: 'Güclü metal işlər', position: { x: 25, y: 25 } },
+      { id: 'fortifications', name: 'Qala', icon: Mountain, unlocked: false, description: 'Müdafiə strukturları', position: { x: 45, y: 45 } },
+      { id: 'currency', name: 'Pul', icon: Coins, unlocked: false, description: 'Vahid dəyər sistemi', position: { x: 65, y: 65 } },
+      { id: 'roads', name: 'Yollar', icon: Footprints, unlocked: false, description: 'Nəqliyyat şəbəkəsi', position: { x: 85, y: 85 } },
+      { id: 'empire', name: 'İmperiya', icon: Crown, unlocked: false, description: 'Böyük dövlətlər', position: { x: 55, y: 95 } }
     ]
   }
 ];
@@ -105,8 +105,8 @@ export default function City() {
   return (
     <div className="h-screen relative overflow-hidden">
       {/* Fixed Header with Progress */}
-      <div className="absolute top-0 left-0 right-0 z-30 bg-black/80 backdrop-blur-sm border-b border-amber-800">
-        <div className="flex items-center justify-between p-4">
+      <div className="absolute top-0 left-0 right-0 z-30 bg-black/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between p-3">
           {/* Back Button */}
           <Button 
             variant="outline" 
@@ -120,21 +120,24 @@ export default function City() {
             Ana Səhifə
           </Button>
 
-          {/* Current Age Title */}
-          <h1 className="text-xl font-bold text-amber-200 font-serif">
-            🗺️ Medeniyet Xəritəsi
-          </h1>
+          {/* Empty middle space */}
+          <div></div>
 
-          {/* Progress Bar */}
-          <div className="flex items-center space-x-3">
-            <span className="text-amber-200 text-sm">
-              {unlockedCount}/{totalFeatures}
-            </span>
-            <div className="w-32 bg-stone-700 rounded-full h-3">
-              <div 
-                className="bg-gradient-to-r from-amber-500 to-orange-500 h-3 rounded-full transition-all duration-700"
-                style={{ width: `${progressPercentage}%` }}
-              ></div>
+          {/* Current Age Title and Progress */}
+          <div className="flex items-center space-x-4">
+            <h1 className="text-lg font-bold text-amber-200 font-serif">
+              İlkel Çağ
+            </h1>
+            <div className="flex items-center space-x-2">
+              <span className="text-amber-200 text-sm">
+                {unlockedCount}/{totalFeatures}
+              </span>
+              <div className="w-20 bg-stone-700/60 rounded-full h-2">
+                <div 
+                  className="bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full transition-all duration-700"
+                  style={{ width: `${progressPercentage}%` }}
+                ></div>
+              </div>
             </div>
           </div>
         </div>
@@ -143,23 +146,36 @@ export default function City() {
       {/* Scrollable Map Container */}
       <div 
         ref={containerRef}
-        className="h-full overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-amber-600"
+        className="h-full overflow-y-auto"
         onScroll={handleScroll}
-        style={{ paddingTop: '80px' }}
+        style={{ 
+          paddingTop: '70px',
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none'
+        }}
       >
         {MAP_SECTIONS.map((section, sectionIndex) => (
           <div
             key={section.id}
             className={`relative min-h-screen bg-gradient-to-b ${section.bgColor} ${section.textColor}`}
           >
-            {/* Section Background Elements */}
+            {/* Enhanced Section Background Elements */}
             <div className="absolute inset-0 overflow-hidden">
-              {/* Dynamic Mountain Silhouettes */}
-              <div className="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-black/60 via-black/30 to-transparent">
-                <svg className="absolute bottom-0 w-full h-full" viewBox="0 0 1200 300" preserveAspectRatio="none">
+              {/* Full Mountain Background */}
+              <div className="absolute inset-0 w-full h-full">
+                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1200 800" preserveAspectRatio="none">
+                  {/* Multiple Mountain Layers */}
                   <path 
-                    d={`M0,300 L${200 + sectionIndex * 50},${150 - sectionIndex * 20} L${400 + sectionIndex * 30},${200 + sectionIndex * 10} L${600 - sectionIndex * 40},${100 + sectionIndex * 15} L${800 + sectionIndex * 20},${180 - sectionIndex * 25} L${1000 - sectionIndex * 10},${120 + sectionIndex * 30} L1200,${160 + sectionIndex * 20} L1200,300 Z`}
-                    fill="rgba(0,0,0,0.6)" 
+                    d={`M0,800 L${150 + sectionIndex * 30},${400 - sectionIndex * 20} L${300 + sectionIndex * 40},${500 + sectionIndex * 15} L${450 - sectionIndex * 20},${300 + sectionIndex * 25} L${600 + sectionIndex * 35},${450 - sectionIndex * 30} L${750 - sectionIndex * 15},${250 + sectionIndex * 40} L${900 + sectionIndex * 25},${380 - sectionIndex * 25} L${1050 - sectionIndex * 30},${320 + sectionIndex * 35} L1200,${400 + sectionIndex * 20} L1200,800 Z`}
+                    fill="rgba(0,0,0,0.7)" 
+                  />
+                  <path 
+                    d={`M0,800 L${100 + sectionIndex * 40},${500 - sectionIndex * 30} L${250 + sectionIndex * 20},${600 + sectionIndex * 20} L${400 - sectionIndex * 25},${400 + sectionIndex * 30} L${550 + sectionIndex * 30},${550 - sectionIndex * 35} L${700 - sectionIndex * 20},${350 + sectionIndex * 45} L${850 + sectionIndex * 35},${480 - sectionIndex * 30} L${1000 - sectionIndex * 25},${420 + sectionIndex * 40} L1200,${500 + sectionIndex * 25} L1200,800 Z`}
+                    fill="rgba(0,0,0,0.5)" 
+                  />
+                  <path 
+                    d={`M0,800 L${80 + sectionIndex * 50},${600 - sectionIndex * 40} L${200 + sectionIndex * 30},${700 + sectionIndex * 25} L${350 - sectionIndex * 35},${500 + sectionIndex * 35} L${500 + sectionIndex * 40},${650 - sectionIndex * 40} L${650 - sectionIndex * 30},${450 + sectionIndex * 50} L${800 + sectionIndex * 45},${580 - sectionIndex * 35} L${950 - sectionIndex * 35},${520 + sectionIndex * 45} L1200,${600 + sectionIndex * 30} L1200,800 Z`}
+                    fill="rgba(0,0,0,0.3)" 
                   />
                 </svg>
               </div>
@@ -167,18 +183,50 @@ export default function City() {
               {/* Section-specific Background Elements */}
               {section.id === 'primitive' && (
                 <>
-                  {/* Smoking Fires */}
-                  <div className="absolute bottom-20 left-20">
-                    <div className="w-4 h-4 bg-orange-500 rounded-full animate-pulse"></div>
-                    <div className="w-1 h-16 bg-gradient-to-t from-orange-500 to-transparent opacity-60 ml-1.5"></div>
+                  {/* Multiple Smoking Fires */}
+                  <div className="absolute bottom-16 left-16">
+                    <div className="w-5 h-5 bg-orange-500 rounded-full animate-pulse"></div>
+                    <div className="w-1 h-20 bg-gradient-to-t from-orange-500 via-orange-300 to-transparent opacity-70 ml-2 animate-pulse"></div>
                   </div>
-                  <div className="absolute bottom-32 right-32">
-                    <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
-                    <div className="w-1 h-12 bg-gradient-to-t from-red-500 to-transparent opacity-50 ml-1"></div>
+                  <div className="absolute bottom-32 right-24">
+                    <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                    <div className="w-1 h-16 bg-gradient-to-t from-red-500 via-red-300 to-transparent opacity-60 ml-1.5 animate-pulse"></div>
                   </div>
+                  <div className="absolute bottom-48 left-1/2">
+                    <div className="w-3 h-3 bg-yellow-500 rounded-full animate-pulse"></div>
+                    <div className="w-1 h-12 bg-gradient-to-t from-yellow-500 via-yellow-300 to-transparent opacity-50 ml-1 animate-pulse"></div>
+                  </div>
+                  
                   {/* Cave Entrances */}
-                  <div className="absolute bottom-24 left-1/3 w-16 h-12 bg-black rounded-t-full border-2 border-stone-700"></div>
-                  <div className="absolute bottom-28 right-1/4 w-12 h-8 bg-black rounded-t-full border-2 border-stone-700"></div>
+                  <div className="absolute bottom-20 left-1/4 w-20 h-14 bg-black rounded-t-full border-2 border-stone-700 shadow-inner"></div>
+                  <div className="absolute bottom-24 right-1/3 w-16 h-10 bg-black rounded-t-full border-2 border-stone-700 shadow-inner"></div>
+                  <div className="absolute bottom-36 left-2/3 w-12 h-8 bg-black rounded-t-full border-2 border-stone-700 shadow-inner"></div>
+                  
+                  {/* Primitive Tools and Animal Bones */}
+                  <div className="absolute bottom-12 left-1/3">
+                    <div className="flex space-x-3 opacity-60">
+                      <div className="w-2 h-10 bg-amber-700 rounded transform rotate-15"></div>
+                      <div className="w-8 h-2 bg-stone-300 rounded transform -rotate-12"></div>
+                      <div className="w-4 h-8 bg-stone-100 rounded-full"></div>
+                    </div>
+                  </div>
+                  <div className="absolute bottom-8 right-1/4">
+                    <div className="flex space-x-2 opacity-50">
+                      <div className="w-3 h-6 bg-stone-200 rounded transform rotate-45"></div>
+                      <div className="w-6 h-3 bg-amber-600 rounded transform -rotate-30"></div>
+                    </div>
+                  </div>
+                  
+                  {/* Animal Silhouettes */}
+                  <div className="absolute bottom-28 left-1/5 w-8 h-6 bg-black/40 rounded-full transform rotate-12"></div>
+                  <div className="absolute bottom-40 right-1/5 w-6 h-4 bg-black/30 rounded-full transform -rotate-20"></div>
+                  
+                  {/* Footprint Trail on Ground */}
+                  <div className="absolute bottom-4 left-10 flex space-x-4 opacity-40">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <div key={i} className="w-2 h-3 bg-stone-600 rounded-full transform rotate-12" style={{ marginLeft: `${i * 2}px` }}></div>
+                    ))}
+                  </div>
                 </>
               )}
 
@@ -199,8 +247,8 @@ export default function City() {
               )}
             </div>
 
-            {/* Section Title */}
-            <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20">
+            {/* Section Title - Hidden for cleaner look */}
+            <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
               <h2 className="text-4xl font-bold font-serif mb-2">{section.title}</h2>
               <div className="w-32 h-1 bg-current opacity-50 mx-auto"></div>
             </div>
@@ -264,29 +312,41 @@ export default function City() {
                   >
                     <div
                       className={`
-                        relative w-20 h-20 rounded-xl border-3 transition-all duration-300 transform
+                        relative w-24 h-16 rounded-lg border-2 transition-all duration-300 transform
                         ${isUnlocked 
-                          ? 'bg-gradient-to-br from-amber-400 to-orange-500 border-yellow-300 shadow-lg shadow-amber-500/50 animate-pulse' 
-                          : 'bg-gradient-to-br from-stone-700 to-stone-800 border-stone-600 hover:border-stone-500'
+                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-red-600 border-amber-400 shadow-lg shadow-orange-500/50' 
+                          : 'bg-gradient-to-br from-stone-800 via-stone-700 to-stone-900 border-stone-600 hover:border-stone-500'
                         }
+                        shadow-inner
                       `}
+                      style={{
+                        backgroundImage: isUnlocked 
+                          ? 'radial-gradient(ellipse at center, rgba(255,140,0,0.3) 0%, transparent 70%), linear-gradient(45deg, rgba(139,69,19,0.4) 0%, transparent 100%)'
+                          : 'radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 70%), linear-gradient(45deg, rgba(68,64,60,0.6) 0%, transparent 100%)'
+                      }}
                     >
+                      {/* Stone Texture Overlay */}
+                      <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
+                      
                       {/* Lock Overlay */}
                       {!isUnlocked && (
-                        <div className="absolute inset-0 bg-black/60 rounded-xl flex items-center justify-center">
-                          <div className="w-6 h-6 border-2 border-stone-400 rounded bg-stone-600"></div>
+                        <div className="absolute inset-0 bg-black/70 rounded-lg flex items-center justify-center">
+                          <div className="w-5 h-5 border-2 border-stone-400 rounded bg-stone-600 shadow-inner"></div>
                         </div>
                       )}
                       
-                      <div className="flex flex-col items-center justify-center h-full p-2 text-center">
-                        <IconComponent className={`w-8 h-8 ${isUnlocked ? 'text-white' : 'text-stone-400'}`} />
+                      <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
+                        <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
                       </div>
 
-                      {/* Unlock Checkmark */}
+                      {/* Fire Glow Effect for Unlocked Cards */}
                       {isUnlocked && (
-                        <div className="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                          <span className="text-white text-xs font-bold">✓</span>
-                        </div>
+                        <>
+                          <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500/20 via-red-500/20 to-amber-500/20 animate-pulse"></div>
+                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-amber-200 shadow-lg">
+                            <span className="text-white text-xs font-bold">✓</span>
+                          </div>
+                        </>
                       )}
                     </div>
 
