@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
+import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -228,7 +229,7 @@ export default function City() {
                 <div 
                   className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
                   style={{
-                    backgroundImage: `url('/attached_assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg')`,
+                    backgroundImage: `url(${primitiveBackground})`,
                     opacity: 0.8
                   }}
                 />
