@@ -111,6 +111,17 @@ export default function City() {
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
+  // Sıralı açılma için feature sıralaması
+  const FEATURE_ORDER = [
+    'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
+    'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
+    'fishing', 'clothing', 'shelter', 'medicine', 'navigation', // İlkel Çağ - 3
+    'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
+    'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration', // İlkel Çağ - 5
+    'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
+    'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
+  ];
+  
   // İlkel çağ xəritə oyunu logu
   useEffect(() => {
     console.log('🗺️ PROGRESSIVE MAP GAME - Xəritə proqresiya oyunu');
@@ -124,17 +135,16 @@ export default function City() {
     setScrollPosition(element.scrollTop);
   };
 
-  // Ayak izi ilerlemesi ekleme fonksiyonu
+  // Ayak izi ilerlemesi ekleme fonksiyonu - sıralı açılma göre
   const addFootprintTrail = (featureId: string) => {
     const allFeatures = MAP_SECTIONS.flatMap(section => 
       section.features.map(feature => ({...feature, sectionId: section.id}))
     );
     
     const currentFeature = allFeatures.find(f => f.id === featureId);
-    const nextFeature = allFeatures.find(f => 
-      !unlockedFeatures.includes(f.id) && 
-      f.cost === Math.min(...allFeatures.filter(af => !unlockedFeatures.includes(af.id)).map(af => af.cost))
-    );
+    // Sıradaki feature'ı bul
+    const nextUnlockableId = getNextUnlockableFeature();
+    const nextFeature = allFeatures.find(f => f.id === nextUnlockableId);
     
     if (currentFeature && nextFeature) {
       const newTrail = {
@@ -148,11 +158,28 @@ export default function City() {
     }
   };
 
+  // Sıradaki açılabilir feature'ı bul
+  const getNextUnlockableFeature = () => {
+    return FEATURE_ORDER.find(featureId => !unlockedFeatures.includes(featureId));
+  };
+
+  // Feature açılabilir mi kontrol et
+  const canUnlockFeature = (featureId: string) => {
+    const nextUnlockable = getNextUnlockableFeature();
+    return nextUnlockable === featureId;
+  };
+
   const handleFeatureClick = (featureId: string, sectionId: string) => {
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === featureId);
     
     if (!unlockedFeatures.includes(featureId) && feature) {
+      // Sırada mı kontrol et
+      if (!canUnlockFeature(featureId)) {
+        alert('Bu özelliği açmak için önce diğer özellikleri sırayla açmalısınız!');
+        return;
+      }
+      
       // Kilitli kartın modalını aç
       setSelectedFeature(feature);
       setIsModalOpen(true);
@@ -401,23 +428,28 @@ export default function City() {
               {section.features.map((feature) => {
                 const IconComponent = feature.icon;
                 const isUnlocked = unlockedFeatures.includes(feature.id);
+                const isNextUnlockable = canUnlockFeature(feature.id);
                 
                 return (
                   <div
                     key={feature.id}
                     onClick={() => handleFeatureClick(feature.id, section.id)}
-                    className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                    className={`absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110 ${
+                      isNextUnlockable ? 'scale-125 z-20' : 'z-10'
+                    }`}
                     style={{ 
                       left: `${feature.position.x}%`, 
                       top: `${feature.position.y}%`,
-                      zIndex: 10
+                      zIndex: isNextUnlockable ? 20 : 10
                     }}
                   >
                     <div
                       className={`
-                        relative w-24 h-16 rounded-lg border-2 transition-all duration-300 transform
+                        relative ${isNextUnlockable ? 'w-28 h-20' : 'w-24 h-16'} rounded-lg border-2 transition-all duration-500 transform
                         ${isUnlocked 
                           ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
+                          : isNextUnlockable
+                          ? 'bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 border-blue-400 shadow-lg shadow-blue-500/60 animate-pulse'
                           : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                         }
                         shadow-inner
