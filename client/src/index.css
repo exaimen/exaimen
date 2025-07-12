@@ -364,6 +364,9 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Professional primitive age font */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap');
   @keyframes slideInFromRight {
     0% { 
       transform: translateX(300px) translateY(-20px) scale(0.5) rotateY(-80deg) rotateX(15deg);
