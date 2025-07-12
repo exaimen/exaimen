@@ -364,18 +364,36 @@ export default function City() {
                       {/* Stone Texture Overlay */}
                       <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
                       
-                      {/* Lock Overlay - Gerçek Kilit Tasarımı */}
+                      {/* Lock Overlay - Detaylı Kilit ve Zincir Tasarımı */}
                       {!isUnlocked && (
                         <div className="absolute inset-0 rounded-lg flex items-center justify-center">
                           <div className="relative">
-                            {/* Kilit Gövdesi */}
-                            <div className="w-8 h-6 bg-gray-600 rounded-sm border-2 border-gray-500 shadow-lg">
-                              <div className="w-full h-full bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm"></div>
+                            {/* Zincir Tasarımı - Çarpı Şekli */}
+                            <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                              {/* Dikey Zincir */}
+                              <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                              {/* Yatay Zincir */}
+                              <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                              {/* Zincir Halkaları */}
+                              <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                              <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                              <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                              <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
                             </div>
-                            {/* Kilit Halka */}
-                            <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-500 rounded-full bg-transparent"></div>
-                            {/* Kilit Deliği */}
-                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-800 rounded-full"></div>
+                            
+                            {/* Ortada Ana Kilit */}
+                            <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                              {/* Kilit Gövdesi */}
+                              <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                              </div>
+                              {/* Kilit Halka */}
+                              <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                              {/* Kilit Deliği */}
+                              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                              {/* Kilit Parlaklığı */}
+                              <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                            </div>
                           </div>
                         </div>
                       )}
@@ -440,11 +458,14 @@ export default function City() {
 
       {/* Unlock Feature Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="w-[33vw] max-w-none aspect-[9/16] bg-stone-900 border-amber-600 overflow-hidden p-0">
+        <DialogContent className="max-w-2xl w-full bg-stone-900 border-amber-600 overflow-hidden p-0">
+          <DialogHeader className="hidden">
+            <DialogTitle>{selectedFeature?.name}</DialogTitle>
+          </DialogHeader>
           {selectedFeature && (
-            <div className="h-full flex flex-col">
-              {/* Üst Kısım - 3D Gerçekçi Görsel */}
-              <div className="flex-1 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 flex items-center justify-center">
+            <div className="flex flex-row h-96">
+              {/* Sol Kısım - 3D Gerçekçi Görsel */}
+              <div className="w-1/2 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 flex items-center justify-center">
                 <div className="relative w-32 h-32 transform-gpu">
                   {/* Ana Kart 3D Görsel */}
                   <div className="relative w-full h-full bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500">
@@ -479,8 +500,8 @@ export default function City() {
                 </div>
               </div>
 
-              {/* Alt Kısım - Bilgiler */}
-              <div className="bg-stone-900 p-6 space-y-4">
+              {/* Sağ Kısım - Bilgiler */}
+              <div className="w-1/2 bg-stone-900 p-6 space-y-4 flex flex-col justify-center">
                 {/* Kart Adı */}
                 <h3 className="text-amber-200 text-2xl font-bold text-center font-serif">
                   {selectedFeature.name}
