@@ -354,6 +354,9 @@ export default function City() {
                   const isCurrentUnlocked = unlockedFeatures.includes(feature.id);
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
+                  // Ayak izi animasyonu: önceki kart açıldığında beyazlaşır
+                  const shouldShowWhiteFootprints = isPrevUnlocked;
+                  
                   // Calculate distance and create footprint trail
                   const dx = feature.position.x - prevFeature.position.x;
                   const dy = feature.position.y - prevFeature.position.y;
@@ -378,8 +381,8 @@ export default function City() {
                           cy={`${y + offsetY}%`}
                           rx="12"
                           ry="18"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "#FFFFFF" : "#808080"}
-                          stroke={isPrevUnlocked && isCurrentUnlocked ? "#E0E0E0" : "#696969"}
+                          fill={shouldShowWhiteFootprints ? "#FFFFFF" : "#808080"}
+                          stroke={shouldShowWhiteFootprints ? "#E0E0E0" : "#696969"}
                           strokeWidth="2"
                           transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
                           className="transition-all duration-1000 ease-in-out"
@@ -389,7 +392,7 @@ export default function City() {
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY - 2}%`}
                           r="3"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "#F0F0F0" : "#A0A0A0"}
+                          fill={shouldShowWhiteFootprints ? "#F0F0F0" : "#A0A0A0"}
                           className="transition-all duration-1000 ease-in-out"
                         />
                         {/* Əlavə detay - topuq izi - ORTA */}
@@ -397,7 +400,7 @@ export default function City() {
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY + 4}%`}
                           r="2.5"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "#E8E8E8" : "#909090"}
+                          fill={shouldShowWhiteFootprints ? "#E8E8E8" : "#909090"}
                           className="transition-all duration-1000 ease-in-out"
                         />
                       </g>
@@ -408,7 +411,7 @@ export default function City() {
                 })}
               </svg>
 
-              {/* Footprint Trails */}
+              {/* Footprint Trails - Zıplayan toplar kaldırıldı */}
               {footprintTrails.map((trail) => (
                 <svg key={trail.id} className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 7 }}>
                   <line
@@ -419,10 +422,7 @@ export default function City() {
                     stroke="rgba(255, 255, 255, 0.8)"
                     strokeWidth="2"
                     strokeDasharray="5,5"
-                    className="animate-ping"
                   />
-                  {/* Footprint Icons */}
-                  <circle cx={`${trail.to.x}%`} cy={`${trail.to.y}%`} r="4" fill="rgba(255, 255, 255, 0.9)" className="animate-bounce" />
                 </svg>
               ))}
 
@@ -451,7 +451,7 @@ export default function City() {
                         ${isUnlocked 
                           ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
                           : isNextUnlockable
-                          ? 'bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 border-blue-400 shadow-lg shadow-blue-500/60'
+                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60'
                           : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                         }
                         shadow-inner
@@ -495,31 +495,7 @@ export default function City() {
                       )}
                       
                       <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                        {feature.id === 'cave' ? (
-                          /* Kart Üzerinde Mağara Tasarımı */
-                          <div className="relative w-10 h-8">
-                            {/* Mağara Ağzı */}
-                            <div className={`absolute inset-0 ${isUnlocked ? 'bg-gradient-to-br from-stone-700 via-stone-800 to-black' : 'bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800'} rounded-t-full border border-stone-600 shadow-lg`}>
-                              {/* Mağara İç Kısmı */}
-                              <div className={`absolute inset-1 ${isUnlocked ? 'bg-gradient-to-b from-stone-800 to-black' : 'bg-gradient-to-b from-gray-700 to-gray-800'} rounded-t-full opacity-80`}></div>
-                              {/* Mağara Derinliği */}
-                              <div className={`absolute inset-x-2 bottom-0 h-4 ${isUnlocked ? 'bg-gradient-to-t from-black via-stone-900 to-transparent' : 'bg-gradient-to-t from-gray-800 via-gray-700 to-transparent'} rounded-b-full`}></div>
-                              {/* Stalaktitler */}
-                              <div className={`absolute top-0 left-1/4 w-0.5 h-2 ${isUnlocked ? 'bg-gradient-to-b from-stone-500 to-stone-700' : 'bg-gradient-to-b from-gray-500 to-gray-600'} rounded-b-full`}></div>
-                              <div className={`absolute top-0 right-1/4 w-0.5 h-1.5 ${isUnlocked ? 'bg-gradient-to-b from-stone-500 to-stone-700' : 'bg-gradient-to-b from-gray-500 to-gray-600'} rounded-b-full`}></div>
-                              <div className={`absolute top-0 left-1/2 transform -translate-x-1/2 w-0.5 h-2.5 ${isUnlocked ? 'bg-gradient-to-b from-stone-500 to-stone-700' : 'bg-gradient-to-b from-gray-500 to-gray-600'} rounded-b-full`}></div>
-                              {/* Mağara Girişi Işığı - Sadece Açık Olanda */}
-                              {isUnlocked && (
-                                <div className="absolute inset-x-1.5 bottom-0 h-2 bg-gradient-to-t from-amber-300/20 to-transparent rounded-t-full"></div>
-                              )}
-                            </div>
-                            {/* Mağara Etrafı Kayalar */}
-                            <div className={`absolute -inset-1 ${isUnlocked ? 'bg-gradient-to-br from-stone-500 via-stone-600 to-stone-700' : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700'} rounded-lg -z-10 opacity-40`}></div>
-                          </div>
-                        ) : (
-                          /* Diğer İkonlar */
-                          <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
-                        )}
+                        <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
                       </div>
 
                       {/* Fire Glow Effect for Unlocked Cards */}
