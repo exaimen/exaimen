@@ -355,8 +355,8 @@ export default function City() {
                       className={`
                         relative w-24 h-16 rounded-lg border-2 transition-all duration-300 transform
                         ${isUnlocked 
-                          ? 'bg-amber-600 border-amber-400 shadow-lg shadow-orange-500/50' 
-                          : 'bg-stone-800 border-stone-600 hover:border-stone-500'
+                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
+                          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                         }
                         shadow-inner
                       `}
@@ -364,10 +364,19 @@ export default function City() {
                       {/* Stone Texture Overlay */}
                       <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
                       
-                      {/* Lock Overlay - Transparent */}
+                      {/* Lock Overlay - Gerçek Kilit Tasarımı */}
                       {!isUnlocked && (
                         <div className="absolute inset-0 rounded-lg flex items-center justify-center">
-                          <div className="w-5 h-5 border-2 border-stone-400 rounded bg-stone-600/80 shadow-inner backdrop-blur-sm"></div>
+                          <div className="relative">
+                            {/* Kilit Gövdesi */}
+                            <div className="w-8 h-6 bg-gray-600 rounded-sm border-2 border-gray-500 shadow-lg">
+                              <div className="w-full h-full bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm"></div>
+                            </div>
+                            {/* Kilit Halka */}
+                            <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-500 rounded-full bg-transparent"></div>
+                            {/* Kilit Deliği */}
+                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-800 rounded-full"></div>
+                          </div>
                         </div>
                       )}
                       
@@ -431,73 +440,78 @@ export default function City() {
 
       {/* Unlock Feature Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-md bg-stone-900 border-amber-600">
-          <DialogHeader>
-            <DialogTitle className="text-amber-200 text-xl font-bold text-center">
-              {selectedFeature?.name}
-            </DialogTitle>
-          </DialogHeader>
-          
+        <DialogContent className="w-[33vw] max-w-none aspect-[9/16] bg-stone-900 border-amber-600 overflow-hidden p-0">
           {selectedFeature && (
-            <div className="space-y-6">
-              {/* 3D Pikselli Görsel */}
-              <div className="flex justify-center">
-                <div className="relative w-32 h-32 bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-2xl transform-gpu">
-                  {/* 3D Effect Layers */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-amber-300/20 to-transparent rounded-lg"></div>
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/20 rounded-lg"></div>
-                  
-                  {/* Pixel Grid Effect */}
-                  <div className="absolute inset-2 bg-gradient-to-br from-yellow-300 to-orange-700 rounded-md opacity-90"
-                       style={{
-                         backgroundImage: `
-                           linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
-                           linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
-                           linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.1) 75%),
-                           linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.1) 75%)
-                         `,
-                         backgroundSize: '8px 8px',
-                         backgroundPosition: '0 0, 0 4px, 4px -4px, -4px 0px'
-                       }}>
-                  </div>
-                  
-                  {/* Center Icon with Glow */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="relative">
-                      <selectedFeature.icon className="w-12 h-12 text-amber-100 drop-shadow-2xl filter brightness-110" />
-                      <div className="absolute inset-0 w-12 h-12 bg-yellow-300/30 rounded-full blur animate-pulse"></div>
+            <div className="h-full flex flex-col">
+              {/* Üst Kısım - 3D Gerçekçi Görsel */}
+              <div className="flex-1 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 flex items-center justify-center">
+                <div className="relative w-32 h-32 transform-gpu">
+                  {/* Ana Kart 3D Görsel */}
+                  <div className="relative w-full h-full bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500">
+                    {/* 3D Depth Layers */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-amber-300/30 to-transparent rounded-lg"></div>
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-black/30 rounded-lg"></div>
+                    
+                    {/* Stone Texture */}
+                    <div className="absolute inset-1 bg-gradient-to-br from-yellow-300 to-orange-700 rounded-md opacity-90"
+                         style={{
+                           backgroundImage: `
+                             radial-gradient(circle at 20% 20%, rgba(255,255,255,0.3) 1px, transparent 1px),
+                             radial-gradient(circle at 80% 80%, rgba(0,0,0,0.3) 1px, transparent 1px),
+                             linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
+                             linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%)
+                           `,
+                           backgroundSize: '6px 6px, 8px 8px, 4px 4px, 4px 4px'
+                         }}>
                     </div>
+                    
+                    {/* Center Icon with Ancient Look */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="relative">
+                        <selectedFeature.icon className="w-16 h-16 text-amber-100 drop-shadow-2xl filter brightness-110" />
+                        <div className="absolute inset-0 w-16 h-16 bg-yellow-300/20 rounded-full blur animate-pulse"></div>
+                      </div>
+                    </div>
+                    
+                    {/* 3D Shadow */}
+                    <div className="absolute -inset-2 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 rounded-lg -z-10 blur-md opacity-60"></div>
                   </div>
-                  
-                  {/* 3D Border Effect */}
-                  <div className="absolute -inset-1 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 rounded-lg -z-10 blur-sm opacity-75"></div>
                 </div>
               </div>
 
-              {/* Feature Description */}
-              <div className="text-center">
-                <p className="text-amber-100 text-sm mb-2">{selectedFeature.description}</p>
-                <div className="flex items-center justify-center space-x-2 text-lg font-bold">
+              {/* Alt Kısım - Bilgiler */}
+              <div className="bg-stone-900 p-6 space-y-4">
+                {/* Kart Adı */}
+                <h3 className="text-amber-200 text-2xl font-bold text-center font-serif">
+                  {selectedFeature.name}
+                </h3>
+                
+                {/* Açıklama */}
+                <p className="text-amber-100 text-sm text-center leading-relaxed">
+                  {selectedFeature.description}
+                </p>
+                
+                {/* Maliyet */}
+                <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
                   <Coins className="w-5 h-5 text-yellow-400" />
                   <span className="text-yellow-300">{selectedFeature.cost}</span>
+                  <span className="text-stone-400 text-sm">coin</span>
                 </div>
-              </div>
 
-              {/* Unlock Button */}
-              <div className="flex justify-center">
+                {/* Unlock Button */}
                 <Button 
                   onClick={handleUnlockFeature}
                   disabled={!user || user.coins < selectedFeature.cost}
-                  className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold px-8 py-3 rounded-lg shadow-lg transform transition hover:scale-105"
+                  className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105"
                 >
                   <Star className="w-4 h-4 mr-2" />
                   İlerlemeyi Al
                 </Button>
-              </div>
-              
-              {/* User Balance */}
-              <div className="text-center text-sm text-stone-400">
-                Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                
+                {/* User Balance */}
+                <div className="text-center text-xs text-stone-400">
+                  Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                </div>
               </div>
             </div>
           )}
