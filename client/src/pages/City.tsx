@@ -223,24 +223,35 @@ export default function City() {
           >
             {/* Enhanced Section Background Elements */}
             <div className="absolute inset-0 overflow-hidden">
-              {/* Full Mountain Background */}
-              <div className="absolute inset-0 w-full h-full">
-                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1200 800" preserveAspectRatio="none">
-                  {/* Multiple Mountain Layers */}
-                  <path 
-                    d={`M0,800 L${150 + sectionIndex * 30},${400 - sectionIndex * 20} L${300 + sectionIndex * 40},${500 + sectionIndex * 15} L${450 - sectionIndex * 20},${300 + sectionIndex * 25} L${600 + sectionIndex * 35},${450 - sectionIndex * 30} L${750 - sectionIndex * 15},${250 + sectionIndex * 40} L${900 + sectionIndex * 25},${380 - sectionIndex * 25} L${1050 - sectionIndex * 30},${320 + sectionIndex * 35} L1200,${400 + sectionIndex * 20} L1200,800 Z`}
-                    fill="rgba(0,0,0,0.7)" 
-                  />
-                  <path 
-                    d={`M0,800 L${100 + sectionIndex * 40},${500 - sectionIndex * 30} L${250 + sectionIndex * 20},${600 + sectionIndex * 20} L${400 - sectionIndex * 25},${400 + sectionIndex * 30} L${550 + sectionIndex * 30},${550 - sectionIndex * 35} L${700 - sectionIndex * 20},${350 + sectionIndex * 45} L${850 + sectionIndex * 35},${480 - sectionIndex * 30} L${1000 - sectionIndex * 25},${420 + sectionIndex * 40} L1200,${500 + sectionIndex * 25} L1200,800 Z`}
-                    fill="rgba(0,0,0,0.5)" 
-                  />
-                  <path 
-                    d={`M0,800 L${80 + sectionIndex * 50},${600 - sectionIndex * 40} L${200 + sectionIndex * 30},${700 + sectionIndex * 25} L${350 - sectionIndex * 35},${500 + sectionIndex * 35} L${500 + sectionIndex * 40},${650 - sectionIndex * 40} L${650 - sectionIndex * 30},${450 + sectionIndex * 50} L${800 + sectionIndex * 45},${580 - sectionIndex * 35} L${950 - sectionIndex * 35},${520 + sectionIndex * 45} L1200,${600 + sectionIndex * 30} L1200,800 Z`}
-                    fill="rgba(0,0,0,0.3)" 
-                  />
-                </svg>
-              </div>
+              {/* Background Image for First Primitive Page */}
+              {section.id === 'primitive-1' ? (
+                <div 
+                  className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                  style={{
+                    backgroundImage: `url('/attached_assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg')`,
+                    opacity: 0.8
+                  }}
+                />
+              ) : (
+                /* Full Mountain Background for other pages */
+                <div className="absolute inset-0 w-full h-full">
+                  <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1200 800" preserveAspectRatio="none">
+                    {/* Multiple Mountain Layers */}
+                    <path 
+                      d={`M0,800 L${150 + sectionIndex * 30},${400 - sectionIndex * 20} L${300 + sectionIndex * 40},${500 + sectionIndex * 15} L${450 - sectionIndex * 20},${300 + sectionIndex * 25} L${600 + sectionIndex * 35},${450 - sectionIndex * 30} L${750 - sectionIndex * 15},${250 + sectionIndex * 40} L${900 + sectionIndex * 25},${380 - sectionIndex * 25} L${1050 - sectionIndex * 30},${320 + sectionIndex * 35} L1200,${400 + sectionIndex * 20} L1200,800 Z`}
+                      fill="rgba(0,0,0,0.7)" 
+                    />
+                    <path 
+                      d={`M0,800 L${100 + sectionIndex * 40},${500 - sectionIndex * 30} L${250 + sectionIndex * 20},${600 + sectionIndex * 20} L${400 - sectionIndex * 25},${400 + sectionIndex * 30} L${550 + sectionIndex * 30},${550 - sectionIndex * 35} L${700 - sectionIndex * 20},${350 + sectionIndex * 45} L${850 + sectionIndex * 35},${480 - sectionIndex * 30} L${1000 - sectionIndex * 25},${420 + sectionIndex * 40} L1200,${500 + sectionIndex * 25} L1200,800 Z`}
+                      fill="rgba(0,0,0,0.5)" 
+                    />
+                    <path 
+                      d={`M0,800 L${80 + sectionIndex * 50},${600 - sectionIndex * 40} L${200 + sectionIndex * 30},${700 + sectionIndex * 25} L${350 - sectionIndex * 35},${500 + sectionIndex * 35} L${500 + sectionIndex * 40},${650 - sectionIndex * 40} L${650 - sectionIndex * 30},${450 + sectionIndex * 50} L${800 + sectionIndex * 45},${580 - sectionIndex * 35} L${950 - sectionIndex * 35},${520 + sectionIndex * 45} L1200,${600 + sectionIndex * 30} L1200,800 Z`}
+                      fill="rgba(0,0,0,0.3)" 
+                    />
+                  </svg>
+                </div>
+              )}
 
               {/* Section-specific Background Elements */}
               {section.id.startsWith('primitive') && (
