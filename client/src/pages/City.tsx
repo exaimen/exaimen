@@ -106,7 +106,7 @@ export default function City() {
 
   return (
     <div className="h-screen relative overflow-hidden">
-      {/* Fixed Header with Progress - No Background */}
+      {/* Fixed Header with Progress - Floating Over Background */}
       <div className="absolute top-0 left-0 right-0 z-30 h-16">
         <div className="flex items-center justify-between px-2 py-2 h-full">
           {/* Back Button - Icon Only */}
@@ -154,13 +154,12 @@ export default function City() {
         </div>
       </div>
 
-      {/* Scrollable Map Container */}
+      {/* Scrollable Map Container - Full Screen Background */}
       <div 
         ref={containerRef}
         className="h-full overflow-y-auto"
         onScroll={handleScroll}
         style={{ 
-          paddingTop: '60px',
           scrollbarWidth: 'none',
           msOverflowStyle: 'none'
         }}
@@ -168,7 +167,7 @@ export default function City() {
         {MAP_SECTIONS.map((section, sectionIndex) => (
           <div
             key={section.id}
-            className={`relative min-h-screen bg-gradient-to-b ${section.bgColor} ${section.textColor}`}
+            className={`relative h-screen bg-gradient-to-b ${section.bgColor} ${section.textColor}`}
           >
             {/* Enhanced Section Background Elements */}
             <div className="absolute inset-0 overflow-hidden">
