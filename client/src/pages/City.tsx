@@ -122,7 +122,7 @@ export default function City() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
 
-          {/* XP and Coins Display - No separate backgrounds */}
+          {/* XP and Coins Display - Pure text, no backgrounds */}
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-1">
               <span className="text-yellow-400 text-lg">⭐</span>
