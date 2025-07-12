@@ -106,8 +106,8 @@ export default function City() {
 
   return (
     <div className="h-screen relative overflow-hidden">
-      {/* Fixed Header with Progress - Full Screen Background */}
-      <div className="absolute top-0 left-0 right-0 z-30 bg-gradient-to-b from-black/80 via-black/60 to-transparent backdrop-blur-sm h-16">
+      {/* Fixed Header with Progress - No Background */}
+      <div className="absolute top-0 left-0 right-0 z-30 h-16">
         <div className="flex items-center justify-between px-2 py-2 h-full">
           {/* Back Button - Icon Only */}
           <Button 
