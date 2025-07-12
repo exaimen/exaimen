@@ -555,7 +555,7 @@ export default function City() {
                 </h3>
                 
                 {/* Açıklama */}
-                <p className="text-amber-100 text-sm text-center leading-relaxed">
+                <p className="text-amber-100 text-xs text-center leading-relaxed">
                   {selectedFeature.description}
                 </p>
                 
