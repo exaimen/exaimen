@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
@@ -14,7 +14,7 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi', position: { x: 20, y: 20 }, cost: 0 },
+      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: true, description: 'Doğal besin toplama', position: { x: 20, y: 20 }, cost: 0 },
       { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak', position: { x: 40, y: 40 }, cost: 50 },
       { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 60 }, cost: 100 },
       { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 80 }, cost: 150 },
@@ -27,11 +27,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'language', name: 'Dil', icon: Flame, unlocked: false, description: 'İlk kommunikasiya', position: { x: 15, y: 25 }, cost: 250 },
-      { id: 'music', name: 'Musiqi', icon: Mountain, unlocked: false, description: 'Səs sanatı', position: { x: 35, y: 45 }, cost: 300 },
-      { id: 'art', name: 'Rəsm', icon: Pickaxe, unlocked: false, description: 'Mağara rəsmləri', position: { x: 55, y: 65 }, cost: 350 },
-      { id: 'ritual', name: 'Mərasim', icon: Bone, unlocked: false, description: 'Dini ayinlər', position: { x: 75, y: 85 }, cost: 400 },
-      { id: 'burial', name: 'Dəfn', icon: TreePine, unlocked: false, description: 'Ölü dəfn etmə', position: { x: 45, y: 95 }, cost: 450 }
+      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi', position: { x: 15, y: 25 }, cost: 0 },
+      { id: 'language', name: 'Dil', icon: Mountain, unlocked: false, description: 'İlk kommunikasiya', position: { x: 35, y: 45 }, cost: 250 },
+      { id: 'music', name: 'Musiqi', icon: Pickaxe, unlocked: false, description: 'Səs sanatı', position: { x: 55, y: 65 }, cost: 300 },
+      { id: 'art', name: 'Rəsm', icon: Bone, unlocked: false, description: 'Mağara rəsmləri', position: { x: 75, y: 85 }, cost: 350 },
+      { id: 'ritual', name: 'Mərasim', icon: TreePine, unlocked: false, description: 'Dini ayinlər', position: { x: 45, y: 95 }, cost: 400 }
     ]
   },
   {
@@ -103,7 +103,7 @@ const MAP_SECTIONS = [
 
 export default function City() {
   const [, navigate] = useLocation();
-  const [unlockedFeatures, setUnlockedFeatures] = useState(['fire']);
+  const [unlockedFeatures, setUnlockedFeatures] = useState(['fire', 'gathering']);
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
   const containerRef = useRef<HTMLDivElement>(null);
