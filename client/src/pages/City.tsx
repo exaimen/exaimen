@@ -108,44 +108,44 @@ export default function City() {
     <div className="h-screen relative overflow-hidden">
       {/* Fixed Header with Progress */}
       <div className="absolute top-0 left-0 right-0 z-30 bg-gradient-to-b from-black/80 via-black/60 to-transparent backdrop-blur-sm">
-        <div className="flex items-center justify-between p-3">
-          {/* Back Button */}
+        <div className="flex items-center justify-between px-2 py-2">
+          {/* Back Button - Icon Only */}
           <Button 
             variant="outline" 
+            size="sm"
             onClick={() => {
               console.log('🏠 ANA SƏHİFƏYƏ DÖNÜŞ - Ana səhifəyə dönülür');
               navigate('/');
             }}
-            className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80"
+            className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
           >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Ana Səhifə
+            <ArrowLeft className="h-4 w-4" />
           </Button>
 
-          {/* XP and Coins Display */}
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2 bg-amber-900/70 backdrop-blur-sm rounded-lg px-3 py-1 border border-amber-600/50">
-              <span className="text-yellow-400 font-bold">⭐</span>
-              <span className="text-amber-100 font-bold">{user?.xp || 0}</span>
+          {/* XP and Coins Display - No separate backgrounds */}
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1">
+              <span className="text-yellow-400 text-lg">⭐</span>
+              <span className="text-amber-100 font-bold text-sm">{user?.xp || 0}</span>
             </div>
-            <div className="flex items-center space-x-2 bg-amber-900/70 backdrop-blur-sm rounded-lg px-3 py-1 border border-amber-600/50">
-              <Coins className="w-5 h-5 text-yellow-400" />
-              <span className="text-amber-100 font-bold">{user?.coins || 0}</span>
+            <div className="flex items-center space-x-1">
+              <Coins className="w-4 h-4 text-yellow-400" />
+              <span className="text-amber-100 font-bold text-sm">{user?.coins || 0}</span>
             </div>
           </div>
 
           {/* Current Age Title and Progress */}
-          <div className="flex items-center space-x-4">
-            <h1 className="text-lg font-bold text-amber-200" style={{ fontFamily: 'Palatino, Georgia, serif', letterSpacing: '0.5px' }}>
+          <div className="flex items-center space-x-2">
+            <h1 className="text-base font-bold text-amber-200" style={{ fontFamily: 'Times, "Times New Roman", serif', fontWeight: '700', letterSpacing: '1px' }}>
               İlkel Çağ
             </h1>
-            <div className="flex items-center space-x-2">
-              <span className="text-amber-200 text-sm">
+            <div className="flex items-center space-x-1">
+              <span className="text-amber-200 text-xs">
                 {unlockedCount}/{totalFeatures}
               </span>
-              <div className="w-20 bg-stone-700/60 rounded-full h-2">
+              <div className="w-16 bg-stone-700/60 rounded-full h-1.5">
                 <div 
-                  className="bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full transition-all duration-700"
+                  className="bg-gradient-to-r from-amber-500 to-orange-500 h-1.5 rounded-full transition-all duration-700"
                   style={{ width: `${progressPercentage}%` }}
                 ></div>
               </div>
@@ -160,7 +160,7 @@ export default function City() {
         className="h-full overflow-y-auto"
         onScroll={handleScroll}
         style={{ 
-          paddingTop: '80px',
+          paddingTop: '60px',
           scrollbarWidth: 'none',
           msOverflowStyle: 'none'
         }}

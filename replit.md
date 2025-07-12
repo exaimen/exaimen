@@ -128,6 +128,9 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 12, 2025] PROFESSIONAL UI OPTIMIZATION: Streamlined City page header layout for mobile compatibility - removed text from back button (icon only), eliminated separate backgrounds for XP/coin displays (unified header background), implemented responsive spacing and font sizing, upgraded "İlkel Çağ" font to professional Times serif with proper letter spacing
+- [July 12, 2025] FOOTPRINT TRAIL SYSTEM: Enhanced card connection system with detailed oval footprints, alternating left-right pattern, improved visual feedback for unlocked paths with white glowing effects, professional stone texture integration
+- [July 12, 2025] COIN & XP INTEGRATION: Connected Focus page reward system to City page display, removed reward details from City interface for cleaner design, maintained real-time user balance updates from study sessions
 - [July 12, 2025] PROFESSIONAL SCROLLABLE MAP PROGRESSION SYSTEM: Completely rebuilt City page as professional multi-age civilization game - 3 major ages (Primitive, Bronze, Iron) each with 5 features, scrollable map sections with unique themes, road connections between features, footprint trail animations for unlocks, fixed header with progress bar, position-based feature placement, section-specific background elements, future ages preview section
 - [July 11, 2025] CITY BUILDING SYSTEM REMOVAL: User requested complete removal of previous 2D city building game and replacement with rotating globe concept featuring downward infinite movement (not 360 degrees)
 - [July 11, 2025] NAVIGATION BUG FIXED: Resolved critical setLocation vs navigate() hook confusion in City.tsx causing "setLocation is not defined" errors when returning to main page from city section
