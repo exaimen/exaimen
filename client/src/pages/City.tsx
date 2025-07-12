@@ -573,7 +573,7 @@ export default function City() {
                   className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105"
                 >
                   <Star className="w-4 h-4 mr-2" />
-                  İlerlemeyi Al
+                  Kartı Aç
                 </Button>
                 
                 {/* User Balance */}
