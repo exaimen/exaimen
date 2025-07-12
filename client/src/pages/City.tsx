@@ -14,11 +14,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğal besin toplama', position: { x: 20, y: 20 }, cost: 0 },
-      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak', position: { x: 40, y: 40 }, cost: 50 },
-      { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 60 }, cost: 100 },
-      { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 80 }, cost: 150 },
-      { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'İlk əkinçilik', position: { x: 50, y: 90 }, cost: 200 }
+      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin. Ayrıca zehirli bitkilerden korunma yöntemlerini de öğrenirsin.', position: { x: 20, y: 20 }, cost: 0 },
+      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Mağara girişlerini koruma altına alarak yabanıl hayvanlardan korunma yöntemlerini keşfedersin. Bu teknoloji ile kabilenin güvenliği artırılır ve uzun süreli yerleşim mümkün olur.', position: { x: 40, y: 40 }, cost: 50 },
+      { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'Sert taşlardan keskin aletler yapma teknolojisini öğren. Bu aletler sayesinde avlanma daha kolay hale gelir. Yiyecek hazırlama işlemleri hızlanır ve kabilenin iş gücü artar. İlkel bıçak, balta ve mızrak gibi temel aletleri üretebilirsin.', position: { x: 60, y: 60 }, cost: 100 },
+      { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvanları avlama ve tuzak kurma tekniklerini öğren. Kabilenin protein ihtiyacını karşılamak için düzenli av sistemi geliştirirsin. Hayvan davranışlarını takip etme ve grup halinde avlanma stratejilerini keşfedersin. Ayrıca avlanan hayvanların derisini ve kemiklerini de değerlendirmeyi öğrenirsin.', position: { x: 80, y: 80 }, cost: 150 },
+      { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'Bitki yetiştirme ve tohum ekme teknolojisini öğren. Doğal besin toplama yerine kontrollü tarım yapmaya başlarsın. Mevsimsel ekim zamanlarını ve sulama yöntemlerini keşfedersin. Bu teknoloji ile kabilenin besin güvenliği sağlanır ve yerleşik hayata geçiş başlar.', position: { x: 50, y: 90 }, cost: 200 }
     ]
   },
   {
@@ -27,11 +27,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi', position: { x: 15, y: 25 }, cost: 0 },
-      { id: 'language', name: 'Dil', icon: Mountain, unlocked: false, description: 'İlk kommunikasiya', position: { x: 35, y: 45 }, cost: 250 },
-      { id: 'music', name: 'Musiqi', icon: Pickaxe, unlocked: false, description: 'Səs sanatı', position: { x: 55, y: 65 }, cost: 300 },
-      { id: 'art', name: 'Rəsm', icon: Bone, unlocked: false, description: 'Mağara rəsmləri', position: { x: 75, y: 85 }, cost: 350 },
-      { id: 'ritual', name: 'Mərasim', icon: TreePine, unlocked: false, description: 'Dini ayinlər', position: { x: 45, y: 95 }, cost: 400 }
+      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'Ateş yakma teknolojisini öğren ve kabilenin hayatta kalma şansını artır. Soğuk gecelerde ısınma ve yiyecek pişirme imkanı sağlar. Yabanıl hayvanları uzaklaştırmak için güvenlik aracı olarak kullanılır. Bu teknoloji ile kabilenin sosyal yaşamı da gelişir ve toplu aktiviteler mümkün olur.', position: { x: 15, y: 25 }, cost: 0 },
+      { id: 'language', name: 'Dil', icon: Mountain, unlocked: false, description: 'İlk konuşma ve iletişim sistemlerini geliştir. Kabiledeki insanlar arasında koordinasyon ve işbirliği sağlanır. Av stratejilerini ve günlük aktiviteleri organize etmek için temel dil becerilerini öğrenirsin. Bu teknoloji ile bilgi aktarımı ve kültürel gelişim başlar.', position: { x: 35, y: 45 }, cost: 250 },
+      { id: 'music', name: 'Musiqi', icon: Pickaxe, unlocked: false, description: 'Doğal sesler ve ritim kullanarak ilk müzik formlarını yaratırsın. Kabilenin sosyal bağlarını güçlendirmek için müzik ritüelleri geliştirirsin. Avlanma koordinasyonu ve dini törenler için ritimli sesler kullanmayı öğrenirsin. Bu sanat formu ile kabilenin kültürel kimliği oluşmaya başlar.', position: { x: 55, y: 65 }, cost: 300 },
+      { id: 'art', name: 'Rəsm', icon: Bone, unlocked: false, description: 'Mağara duvarlarına ilk resimsel anlatımları yapmayı öğren. Avlanma deneyimlerini ve günlük yaşamı görsel olarak kaydetmeyi keşfedersin. Doğal boyalar ve pigmentler kullanarak sanatsal ifade becerilerini geliştirirsin. Bu teknoloji ile kabilenin tarihsel kayıtları ve kültürel mirası başlar.', position: { x: 75, y: 85 }, cost: 350 },
+      { id: 'ritual', name: 'Mərasim', icon: TreePine, unlocked: false, description: 'İlk dini ve sosyal törenleri organize etmeyi öğren. Kabilenin birlik ve beraberliğini artırmak için ritüel aktiviteler geliştirirsin. Doğa güçleri ve ata ruhları ile iletişim kurmak için seremoniler düzenlersin. Bu teknoloji ile kabilenin manevi yaşamı ve sosyal düzeni gelişir.', position: { x: 45, y: 95 }, cost: 400 }
     ]
   },
   {
@@ -138,8 +138,8 @@ export default function City() {
   const handleUnlockFeature = async () => {
     if (!selectedFeature || !user) return;
     
-    // Para yeterli mi kontrol et
-    if (user.coins < selectedFeature.cost) {
+    // Para yeterli mi kontrol et (0 coin olan özellikler için özel durum)
+    if (selectedFeature.cost > 0 && user.coins < selectedFeature.cost) {
       alert('Yeterli paranız yok!');
       return;
     }
