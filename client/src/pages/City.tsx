@@ -144,17 +144,40 @@ export default function City() {
       return;
     }
     
-    // Özelliği aç
-    setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
-    
-    // Parayı güncelle (gerçek sistemde API call yapılacak)
-    // Para güncellemesi için context güncellenmeli
+    try {
+      // Sunucuya coin harcama isteği gönder
+      const response = await fetch('/api/users/spend-coins', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          userId: user.id, 
+          amount: selectedFeature.cost,
+          reason: `City feature unlock: ${selectedFeature.name}`
+        })
+      });
+      
+      if (response.ok) {
+        const updatedUser = await response.json();
+        // Context'i güncelle
+        setUser(updatedUser);
+        
+        // Özelliği aç
+        setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
+        
+        console.log(`🔓 Feature unlocked: ${selectedFeature.id} for ${selectedFeature.cost} coins`);
+      } else {
+        alert('Kart açma işlemi başarısız!');
+        return;
+      }
+    } catch (error) {
+      console.error('Error unlocking feature:', error);
+      alert('Bir hata oluştu!');
+      return;
+    }
     
     // Modal'ı kapat
     setIsModalOpen(false);
     setSelectedFeature(null);
-    
-    console.log(`🔓 Feature unlocked: ${selectedFeature.id} for ${selectedFeature.cost} coins`);
   };
 
   // Proqres hesablama
@@ -569,7 +592,7 @@ export default function City() {
                 {/* Unlock Button */}
                 <Button 
                   onClick={handleUnlockFeature}
-                  disabled={!user || user.coins < selectedFeature.cost}
+                  disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
                   className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105"
                 >
                   <Star className="w-4 h-4 mr-2" />

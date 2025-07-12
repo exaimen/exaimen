@@ -419,6 +419,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Coin harcama endpoint'i
+  app.post("/api/users/spend-coins", async (req: Request, res: Response) => {
+    try {
+      const { userId, amount, reason } = req.body;
+      
+      if (!userId || typeof amount !== 'number' || amount < 0) {
+        return res.status(400).json({ message: "Geçersiz parametreler" });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "Kullanıcı bulunamadı" });
+      }
+      
+      // Para yeterli mi kontrol et (0 coin özellikler için özel durum)
+      if (amount > 0 && user.coins < amount) {
+        return res.status(400).json({ message: "Yetersiz bakiye" });
+      }
+      
+      // Coin'i harca
+      const newCoinAmount = user.coins - amount;
+      const updatedUser = await storage.updateUser(userId, { coins: newCoinAmount });
+      
+      if (!updatedUser) {
+        return res.status(500).json({ message: "Coin güncellemesi başarısız" });
+      }
+      
+      console.log(`💰 User ${userId} spent ${amount} coins for: ${reason || 'Unknown reason'}`);
+      
+      // Şifreyi çıkar ve yanıt ver
+      const { password, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Coin harcama hatası:", error);
+      res.status(500).json({ message: "Coin harcama işlemi başarısız" });
+    }
+  });
+
   app.patch("/api/users/:id", async (req: Request, res: Response) => {
     try {
       // Oturum kontrolü yap
