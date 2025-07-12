@@ -291,38 +291,31 @@ export default function City() {
                     
                     footprints.push(
                       <g key={`footprint-${feature.id}-${i}`}>
-                        {/* Ayaqqapı forması - Boot shape */}
-                        <path
-                          d={`M${x + offsetX - 8},${y + offsetY - 5} 
-                              L${x + offsetX + 8},${y + offsetY - 5} 
-                              L${x + offsetX + 10},${y + offsetY + 5} 
-                              L${x + offsetX + 8},${y + offsetY + 15} 
-                              L${x + offsetX - 8},${y + offsetY + 15} 
-                              L${x + offsetX - 10},${y + offsetY + 5} 
-                              Z`}
+                        {/* Footprint shape - oval - ORTA BÖYÜK */}
+                        <ellipse
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY}%`}
+                          rx="12"
+                          ry="18"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#FFFFFF" : "#808080"}
                           stroke={isPrevUnlocked && isCurrentUnlocked ? "#E0E0E0" : "#696969"}
                           strokeWidth="2"
-                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)} ${x + offsetX} ${y + offsetY})`}
+                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
                           className={isPrevUnlocked && isCurrentUnlocked ? "animate-pulse" : ""}
                         />
-                        {/* Ayaqqapının altı - sole pattern */}
-                        <rect
-                          x={`${x + offsetX - 6}%`}
-                          y={`${y + offsetY + 2}%`}
-                          width="12"
-                          height="2"
+                        {/* Toe marks - ORTA */}
+                        <circle
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY - 2}%`}
+                          r="3"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#F0F0F0" : "#A0A0A0"}
-                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)} ${x + offsetX} ${y + offsetY})`}
                         />
-                        {/* Ayaqqapının topuq hissəsi - heel */}
-                        <rect
-                          x={`${x + offsetX - 4}%`}
-                          y={`${y + offsetY + 8}%`}
-                          width="8"
-                          height="3"
+                        {/* Əlavə detay - topuq izi - ORTA */}
+                        <circle
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY + 4}%`}
+                          r="2.5"
                           fill={isPrevUnlocked && isCurrentUnlocked ? "#E8E8E8" : "#909090"}
-                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)} ${x + offsetX} ${y + offsetY})`}
                         />
                       </g>
                     );
