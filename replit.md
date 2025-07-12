@@ -319,3 +319,4 @@ Performance requirement: Instant response for like/save buttons - optimistic upd
 UI consistency: Red hearts for likes, white bookmarks for saves across all components
 Session continuation: "ŞİMDİLİK HERŞEYİ HATIRLA! İNŞƏALLAH YARIN DEVAM EDERİZ OLUR MU?" - Remember everything for tomorrow's continuation
 Globe game preference: Candy Crush style scroll mechanics, infinite downward movement, touch and mouse drag support, visual feedback with scroll position tracking
+Mobile optimization: Completely prevent horizontal scrolling on City page, maintain vertical scroll only for map progression
