@@ -226,13 +226,17 @@ export default function City() {
             <div className="absolute inset-0 overflow-hidden">
               {/* Background Image for First Primitive Page */}
               {section.id === 'primitive-1' ? (
-                <div 
-                  className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
-                  style={{
-                    backgroundImage: `url(${primitiveBackground})`,
-                    opacity: 0.8
-                  }}
-                />
+                <>
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${primitiveBackground})`,
+                      opacity: 0.8
+                    }}
+                  />
+                  {/* Qırmızımtıl Ton Overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-red-900/20 via-orange-800/30 to-amber-700/25 mix-blend-multiply"></div>
+                </>
               ) : (
                 /* Full Mountain Background for other pages */
                 <div className="absolute inset-0 w-full h-full">
