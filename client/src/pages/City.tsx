@@ -107,7 +107,7 @@ export default function City() {
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { user } = useAppContext();
+  const { user, setUser } = useAppContext();
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
