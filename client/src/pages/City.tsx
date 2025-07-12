@@ -106,9 +106,9 @@ export default function City() {
 
   return (
     <div className="h-screen relative overflow-hidden">
-      {/* Fixed Header with Progress */}
-      <div className="absolute top-0 left-0 right-0 z-30 bg-gradient-to-b from-black/80 via-black/60 to-transparent backdrop-blur-sm">
-        <div className="flex items-center justify-between px-2 py-2">
+      {/* Fixed Header with Progress - Full Screen Background */}
+      <div className="absolute top-0 left-0 right-0 z-30 bg-gradient-to-b from-black/80 via-black/60 to-transparent backdrop-blur-sm h-16">
+        <div className="flex items-center justify-between px-2 py-2 h-full">
           {/* Back Button - Icon Only */}
           <Button 
             variant="outline" 
@@ -134,18 +134,18 @@ export default function City() {
             </div>
           </div>
 
-          {/* Current Age Title and Progress */}
-          <div className="flex items-center space-x-2">
+          {/* Current Age Title and Progress - Same Size */}
+          <div className="flex items-center space-x-3">
             <h1 className="text-base font-bold text-amber-200" style={{ fontFamily: 'Times, "Times New Roman", serif', fontWeight: '700', letterSpacing: '1px' }}>
               İlkel Çağ
             </h1>
-            <div className="flex items-center space-x-1">
-              <span className="text-amber-200 text-xs">
+            <div className="flex items-center space-x-2">
+              <span className="text-amber-200 text-base font-bold">
                 {unlockedCount}/{totalFeatures}
               </span>
-              <div className="w-16 bg-stone-700/60 rounded-full h-1.5">
+              <div className="w-20 bg-stone-700/60 rounded-full h-2">
                 <div 
-                  className="bg-gradient-to-r from-amber-500 to-orange-500 h-1.5 rounded-full transition-all duration-700"
+                  className="bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full transition-all duration-700"
                   style={{ width: `${progressPercentage}%` }}
                 ></div>
               </div>
