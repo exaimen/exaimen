@@ -14,7 +14,7 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: true, description: 'Doğal besin toplama', position: { x: 20, y: 20 }, cost: 0 },
+      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğal besin toplama', position: { x: 20, y: 20 }, cost: 0 },
       { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak', position: { x: 40, y: 40 }, cost: 50 },
       { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 60 }, cost: 100 },
       { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 80 }, cost: 150 },
@@ -103,7 +103,7 @@ const MAP_SECTIONS = [
 
 export default function City() {
   const [, navigate] = useLocation();
-  const [unlockedFeatures, setUnlockedFeatures] = useState(['fire', 'gathering']);
+  const [unlockedFeatures, setUnlockedFeatures] = useState(['fire']);
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
   const containerRef = useRef<HTMLDivElement>(null);
