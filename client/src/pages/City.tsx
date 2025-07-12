@@ -399,7 +399,31 @@ export default function City() {
                       )}
                       
                       <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                        <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                        {feature.id === 'cave' ? (
+                          /* Kart Üzerinde Mağara Tasarımı */
+                          <div className="relative w-10 h-8">
+                            {/* Mağara Ağzı */}
+                            <div className={`absolute inset-0 ${isUnlocked ? 'bg-gradient-to-br from-stone-700 via-stone-800 to-black' : 'bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800'} rounded-t-full border border-stone-600 shadow-lg`}>
+                              {/* Mağara İç Kısmı */}
+                              <div className={`absolute inset-1 ${isUnlocked ? 'bg-gradient-to-b from-stone-800 to-black' : 'bg-gradient-to-b from-gray-700 to-gray-800'} rounded-t-full opacity-80`}></div>
+                              {/* Mağara Derinliği */}
+                              <div className={`absolute inset-x-2 bottom-0 h-4 ${isUnlocked ? 'bg-gradient-to-t from-black via-stone-900 to-transparent' : 'bg-gradient-to-t from-gray-800 via-gray-700 to-transparent'} rounded-b-full`}></div>
+                              {/* Stalaktitler */}
+                              <div className={`absolute top-0 left-1/4 w-0.5 h-2 ${isUnlocked ? 'bg-gradient-to-b from-stone-500 to-stone-700' : 'bg-gradient-to-b from-gray-500 to-gray-600'} rounded-b-full`}></div>
+                              <div className={`absolute top-0 right-1/4 w-0.5 h-1.5 ${isUnlocked ? 'bg-gradient-to-b from-stone-500 to-stone-700' : 'bg-gradient-to-b from-gray-500 to-gray-600'} rounded-b-full`}></div>
+                              <div className={`absolute top-0 left-1/2 transform -translate-x-1/2 w-0.5 h-2.5 ${isUnlocked ? 'bg-gradient-to-b from-stone-500 to-stone-700' : 'bg-gradient-to-b from-gray-500 to-gray-600'} rounded-b-full`}></div>
+                              {/* Mağara Girişi Işığı - Sadece Açık Olanda */}
+                              {isUnlocked && (
+                                <div className="absolute inset-x-1.5 bottom-0 h-2 bg-gradient-to-t from-amber-300/20 to-transparent rounded-t-full"></div>
+                              )}
+                            </div>
+                            {/* Mağara Etrafı Kayalar */}
+                            <div className={`absolute -inset-1 ${isUnlocked ? 'bg-gradient-to-br from-stone-500 via-stone-600 to-stone-700' : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700'} rounded-lg -z-10 opacity-40`}></div>
+                          </div>
+                        ) : (
+                          /* Diğer İkonlar */
+                          <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                        )}
                       </div>
 
                       {/* Fire Glow Effect for Unlocked Cards */}
@@ -489,7 +513,30 @@ export default function City() {
                     {/* Center Icon with Ancient Look */}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="relative">
-                        <selectedFeature.icon className="w-16 h-16 text-amber-100 drop-shadow-2xl filter brightness-110" />
+                        {selectedFeature.id === 'cave' ? (
+                          /* Özel Mağara Tasarımı */
+                          <div className="relative w-20 h-16">
+                            {/* Mağara Ağzı */}
+                            <div className="absolute inset-0 bg-gradient-to-br from-stone-800 via-stone-900 to-black rounded-t-full border-2 border-stone-700 shadow-2xl">
+                              {/* Mağara İç Kısmı */}
+                              <div className="absolute inset-2 bg-gradient-to-b from-stone-900 to-black rounded-t-full opacity-80"></div>
+                              {/* Mağara Derinliği */}
+                              <div className="absolute inset-x-4 bottom-0 h-8 bg-gradient-to-t from-black via-stone-900 to-transparent rounded-b-full"></div>
+                              {/* Mağara Stalaktitleri */}
+                              <div className="absolute top-0 left-1/4 w-1 h-4 bg-gradient-to-b from-stone-600 to-stone-800 rounded-b-full"></div>
+                              <div className="absolute top-0 right-1/4 w-1 h-3 bg-gradient-to-b from-stone-600 to-stone-800 rounded-b-full"></div>
+                              <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-1 h-5 bg-gradient-to-b from-stone-600 to-stone-800 rounded-b-full"></div>
+                              {/* Mağara Girişi Işığı */}
+                              <div className="absolute inset-x-3 bottom-1 h-4 bg-gradient-to-t from-amber-300/30 to-transparent rounded-t-full"></div>
+                            </div>
+                            {/* Mağara Etrafı Kayalar */}
+                            <div className="absolute -inset-2 bg-gradient-to-br from-stone-600 via-stone-700 to-stone-800 rounded-lg -z-10 opacity-60"></div>
+                            <div className="absolute -inset-1 bg-gradient-to-br from-stone-500 via-stone-600 to-stone-700 rounded-lg -z-10 opacity-40"></div>
+                          </div>
+                        ) : (
+                          /* Diğer İkonlar */
+                          <selectedFeature.icon className="w-16 h-16 text-amber-100 drop-shadow-2xl filter brightness-110" />
+                        )}
                         <div className="absolute inset-0 w-16 h-16 bg-yellow-300/20 rounded-full blur animate-pulse"></div>
                       </div>
                     </div>
