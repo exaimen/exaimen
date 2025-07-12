@@ -128,7 +128,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
-- [July 11, 2025] GLOBE SCROLL GAME IMPLEMENTATION: Completely replaced 2D city building system with new infinite scroll globe game - Candy Crush style touch/mouse scroll mechanics, fixed 320px globe with rotating conic gradients, moving background stars pattern, dynamic continents that shift based on scroll position, scroll-responsive ocean waves, 3D transform effects with rotateX/rotateY, real-time scroll position tracking, preventDefault touch handling for mobile compatibility
+- [July 12, 2025] PRIMITIVE AGE FEATURE UNLOCK SYSTEM: Completely redesigned City page as primitive age progression game - 4-card feature grid system (Fire, Cave, Tools, Hunt), stone-carved border frames, mountain silhouettes background, smoking fires and cave entrances, amber-orange dark atmosphere, unlock progression mechanics replacing previous globe system
 - [July 11, 2025] CITY BUILDING SYSTEM REMOVAL: User requested complete removal of previous 2D city building game and replacement with rotating globe concept featuring downward infinite movement (not 360 degrees)
 - [July 11, 2025] NAVIGATION BUG FIXED: Resolved critical setLocation vs navigate() hook confusion in City.tsx causing "setLocation is not defined" errors when returning to main page from city section
 - [July 11, 2025] REALISTIC FOREST DESIGN IMPLEMENTATION: Created comprehensive CSS-based forest system matching user's visual reference - 4x4 forest areas with multiple radial gradient tree canopies, individual trees with cloud-like canopy design, proper trunk rendering, detailed shadow effects, and border styling for 3D appearance

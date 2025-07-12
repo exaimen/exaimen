@@ -1,98 +1,38 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone } from 'lucide-react';
 import { useLocation } from 'wouter';
+
+// İlkel çağ özellikleri
+const PRIMITIVE_FEATURES = [
+  { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi' },
+  { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak' },
+  { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar' },
+  { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı' }
+];
 
 export default function City() {
   const [, navigate] = useLocation();
-  const [rotation, setRotation] = useState(0);
-  const [scrollY, setScrollY] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ y: 0, scrollY: 0 });
-  const animationRef = useRef<number>();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [unlockedFeatures, setUnlockedFeatures] = useState(['fire']);
   
-  // Globe dünya oyunu logu
+  // İlkel çağ oyunu logu
   useEffect(() => {
-    console.log('🌍 SCROLLABLE GLOBE GAME - Scroll edilə bilən dünya oyunu');
+    console.log('🔥 PRIMITIVE AGE GAME - İlkel çağ özellik açma oyunu');
     console.log('📍 Current location: /city');
-    console.log('⚡ Globe component mounted successfully');
-  }, []);
-  
-  // Sonsuz döndürme animasiyonu
-  useEffect(() => {
-    const animate = () => {
-      setRotation(prev => (prev + 0.3) % 360); // Yavaş döndürme
-      animationRef.current = requestAnimationFrame(animate);
-    };
-    
-    animationRef.current = requestAnimationFrame(animate);
-    
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
+    console.log('⚡ Primitive game component mounted successfully');
   }, []);
 
-  // Mouse scroll handlers
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
-    setDragStart({
-      y: e.clientY,
-      scrollY: scrollY
-    });
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    
-    const deltaY = e.clientY - dragStart.y;
-    const newScrollY = dragStart.scrollY + deltaY;
-    setScrollY(newScrollY);
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  // Touch scroll handlers
-  const handleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    setIsDragging(true);
-    setDragStart({
-      y: touch.clientY,
-      scrollY: scrollY
-    });
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging) return;
-    e.preventDefault();
-    
-    const touch = e.touches[0];
-    const deltaY = touch.clientY - dragStart.y;
-    const newScrollY = dragStart.scrollY + deltaY;
-    setScrollY(newScrollY);
-  };
-
-  const handleTouchEnd = () => {
-    setIsDragging(false);
+  const handleFeatureClick = (featureId: string) => {
+    if (!unlockedFeatures.includes(featureId)) {
+      // Özellik kilidi açma mantığı burada olacak
+      console.log(`🔓 Feature unlock attempted: ${featureId}`);
+      // Şimdilik basit unlock
+      setUnlockedFeatures(prev => [...prev, featureId]);
+    }
   };
 
   return (
-    <div 
-      ref={containerRef}
-      className="h-screen bg-gradient-to-b from-purple-900 via-blue-900 to-black flex flex-col items-center justify-center relative overflow-hidden cursor-grab active:cursor-grabbing select-none"
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      style={{ touchAction: 'none' }}
-    >
+    <div className="h-screen relative overflow-hidden bg-gradient-to-b from-amber-900 via-orange-800 to-red-900">
       {/* Back Button */}
       <Button 
         variant="outline" 
@@ -100,143 +40,118 @@ export default function City() {
           console.log('🏠 ANA SƏHİFƏYƏ DÖNÜŞ - Ana səhifəyə dönülür');
           navigate('/');
         }}
-        className="absolute top-4 left-4 bg-white/20 backdrop-blur-sm text-white border-white/30 hover:bg-white/30 z-20"
+        className="absolute top-4 left-4 bg-amber-800/80 backdrop-blur-sm text-amber-100 border-amber-600 hover:bg-amber-700/80 z-20"
       >
         <ArrowLeft className="h-4 w-4 mr-2" />
         Ana Səhifə
       </Button>
 
-      {/* Title */}
-      <h1 className="absolute top-4 left-1/2 transform -translate-x-1/2 text-2xl font-bold text-white z-20">
-        🌍 Scroll Dünya
-      </h1>
-
-      {/* Scrollable Background Pattern */}
-      <div 
-        className="absolute inset-0 w-full h-full"
-        style={{
-          transform: `translateY(${scrollY * 0.3}px)`,
-          background: `repeating-linear-gradient(
-            0deg,
-            rgba(255,255,255,0.05) 0px,
-            transparent 50px,
-            rgba(255,255,255,0.02) 100px,
-            transparent 150px
-          )`
-        }}
-      />
-
-      {/* Moving Stars Pattern */}
-      <div 
-        className="absolute inset-0 w-full"
-        style={{
-          transform: `translateY(${(scrollY * 0.5) % 800}px)`,
-          height: '200vh'
-        }}
-      >
-        {Array.from({ length: 100 }).map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-white rounded-full animate-pulse"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${(i * 20) % 2000}px`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 2}s`
-            }}
-          />
-        ))}
+      {/* Stone Frame Border */}
+      <div className="absolute inset-0 border-8 border-amber-800 bg-gradient-to-r from-amber-900 via-transparent to-amber-900 pointer-events-none z-10">
+        <div className="absolute inset-0 border-4 border-stone-600 bg-gradient-to-b from-stone-700 via-transparent to-stone-700"></div>
       </div>
 
-      {/* Fixed Globe Container */}
-      <div className="relative z-10">
-        {/* Globe */}
-        <div 
-          className="relative w-80 h-80 rounded-full overflow-hidden shadow-2xl border-4 border-white/20"
-          style={{
-            background: `conic-gradient(from ${rotation + (scrollY * 0.1)}deg, 
-              #4ade80 0deg, #22c55e 60deg, #16a34a 120deg,
-              #15803d 180deg, #166534 240deg, #14532d 300deg, #4ade80 360deg
-            )`,
-            transform: `rotateX(10deg) rotateY(${(rotation + scrollY * 0.2) * 0.3}deg)`,
-            transformStyle: 'preserve-3d'
-          }}
-        >
-          {/* Globe Surface Pattern - Scrollla dəyişir */}
-          <div className="absolute inset-0 opacity-40">
-            {/* Continents - Scroll ilə hərəkət edir */}
-            <div 
-              className="absolute w-16 h-12 bg-green-600 rounded-full opacity-80"
-              style={{ 
-                left: '20%', 
-                top: `${30 + (scrollY * 0.05) % 40}%`,
-                transform: `translateX(${Math.sin((rotation + scrollY * 0.1) * 0.05) * 20}px)`
-              }}
-            />
-            <div 
-              className="absolute w-20 h-8 bg-green-700 rounded-full opacity-70"
-              style={{ 
-                right: '15%', 
-                top: `${50 + (scrollY * 0.03) % 30}%`,
-                transform: `translateX(${Math.cos((rotation + scrollY * 0.1) * 0.04) * 15}px)`
-              }}
-            />
-            <div 
-              className="absolute w-12 h-16 bg-green-500 rounded-full opacity-75"
-              style={{ 
-                left: '60%', 
-                bottom: `${20 + (scrollY * 0.04) % 35}%`,
-                transform: `translateX(${Math.sin((rotation + scrollY * 0.1) * 0.03) * 25}px)`
-              }}
-            />
-          </div>
-
-          {/* Oceans - Scroll ilə dalğalanır */}
-          <div className="absolute inset-0 opacity-30">
-            <div 
-              className="absolute w-full h-8 bg-blue-400"
-              style={{ 
-                top: `${25 + Math.sin(scrollY * 0.01) * 10}%`,
-                transform: `translateY(${Math.sin((rotation + scrollY * 0.1) * 0.1) * 5}px)`
-              }}
-            />
-            <div 
-              className="absolute w-full h-6 bg-blue-500"
-              style={{ 
-                top: `${60 + Math.cos(scrollY * 0.008) * 8}%`,
-                transform: `translateY(${Math.cos((rotation + scrollY * 0.1) * 0.08) * 3}px)`
-              }}
-            />
-          </div>
-
-          {/* Highlight effect */}
-          <div 
-            className="absolute inset-0 rounded-full"
-            style={{
-              background: `radial-gradient(circle at 30% 30%, 
-                rgba(255,255,255,0.4) 0%, 
-                rgba(255,255,255,0.1) 40%, 
-                rgba(0,0,0,0.3) 100%
-              )`
-            }}
-          />
+      {/* Background Mountains */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Mountain Silhouettes */}
+        <div className="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-stone-900 via-stone-800 to-transparent">
+          <svg className="absolute bottom-0 w-full h-full" viewBox="0 0 1200 300" preserveAspectRatio="none">
+            <path d="M0,300 L200,150 L400,200 L600,100 L800,180 L1000,120 L1200,160 L1200,300 Z" 
+                  fill="rgba(0,0,0,0.6)" />
+            <path d="M0,300 L150,180 L350,220 L550,130 L750,200 L950,140 L1200,180 L1200,300 Z" 
+                  fill="rgba(0,0,0,0.4)" />
+          </svg>
         </div>
 
-        {/* Shadow beneath globe */}
-        <div 
-          className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-64 h-8 bg-black/30 rounded-full blur-lg"
-          style={{
-            transform: `translateX(-50%) scaleX(${0.8 + Math.sin((rotation + scrollY * 0.05) * 0.02) * 0.1})`
-          }}
-        />
+        {/* Smoking Fires */}
+        <div className="absolute bottom-20 left-20">
+          <div className="w-4 h-4 bg-orange-500 rounded-full animate-pulse"></div>
+          <div className="w-1 h-16 bg-gray-400 opacity-50 ml-1.5 animate-pulse" style={{
+            background: 'linear-gradient(to top, transparent, rgba(128,128,128,0.5))'
+          }}></div>
+        </div>
+        <div className="absolute bottom-32 right-32">
+          <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+          <div className="w-1 h-12 bg-gray-400 opacity-40 ml-1 animate-pulse" style={{
+            background: 'linear-gradient(to top, transparent, rgba(128,128,128,0.4))'
+          }}></div>
+        </div>
+
+        {/* Cave Entrances */}
+        <div className="absolute bottom-24 left-1/3 w-16 h-12 bg-black rounded-t-full border-2 border-stone-700"></div>
+        <div className="absolute bottom-28 right-1/4 w-12 h-8 bg-black rounded-t-full border-2 border-stone-700"></div>
+
+        {/* Primitive Tools and Bones */}
+        <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2">
+          <div className="flex space-x-4 opacity-60">
+            <div className="w-2 h-8 bg-amber-700 rounded transform rotate-12"></div>
+            <div className="w-6 h-2 bg-stone-300 rounded transform -rotate-12"></div>
+            <div className="w-3 h-6 bg-stone-100 rounded-full"></div>
+          </div>
+        </div>
       </div>
 
-      {/* Info Panel */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-white/10 backdrop-blur-md rounded-lg p-4 text-white text-center border border-white/20 z-10">
-        <p className="text-sm mb-2">🌍 Scroll Dünya</p>
-        <p className="text-xs opacity-80">Scroll: {Math.floor(scrollY)}px</p>
-        <p className="text-xs opacity-60 mt-1">Rotation: {Math.floor(rotation)}°</p>
-        <p className="text-xs opacity-40 mt-1">Drag və ya touch ilə scroll edin</p>
+      {/* Main Content Area */}
+      <div className="relative z-10 h-full flex flex-col items-center justify-center p-8">
+        {/* Title */}
+        <h1 className="text-3xl font-bold text-amber-100 mb-8 text-center font-serif">
+          🔥 İlkel Çağ
+        </h1>
+
+        {/* Feature Cards Grid */}
+        <div className="grid grid-cols-2 gap-6 max-w-md w-full">
+          {PRIMITIVE_FEATURES.map((feature) => {
+            const IconComponent = feature.icon;
+            const isUnlocked = unlockedFeatures.includes(feature.id);
+            
+            return (
+              <div
+                key={feature.id}
+                onClick={() => handleFeatureClick(feature.id)}
+                className={`
+                  relative p-6 rounded-lg border-2 cursor-pointer transition-all duration-300 transform hover:scale-105
+                  ${isUnlocked 
+                    ? 'bg-amber-700/80 border-amber-500 text-amber-100 shadow-lg shadow-amber-500/20' 
+                    : 'bg-stone-800/60 border-stone-600 text-stone-400 hover:bg-stone-700/60'
+                  }
+                `}
+              >
+                {/* Lock Overlay */}
+                {!isUnlocked && (
+                  <div className="absolute inset-0 bg-black/40 rounded-lg flex items-center justify-center">
+                    <div className="w-8 h-8 border-2 border-stone-400 rounded bg-stone-600"></div>
+                  </div>
+                )}
+                
+                <div className="flex flex-col items-center text-center space-y-2">
+                  <IconComponent className={`w-8 h-8 ${isUnlocked ? 'text-orange-300' : 'text-stone-500'}`} />
+                  <h3 className="font-bold text-sm">{feature.name}</h3>
+                  <p className="text-xs opacity-80">{feature.description}</p>
+                </div>
+
+                {/* Unlock Effect */}
+                {isUnlocked && (
+                  <div className="absolute -top-1 -right-1 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                    <span className="text-white text-xs">✓</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Progress Info */}
+        <div className="mt-8 bg-stone-800/60 backdrop-blur-sm rounded-lg p-4 border border-stone-600">
+          <p className="text-amber-200 text-sm text-center">
+            Açılmış Özellikler: {unlockedFeatures.length}/{PRIMITIVE_FEATURES.length}
+          </p>
+          <div className="w-full bg-stone-700 rounded-full h-2 mt-2">
+            <div 
+              className="bg-amber-500 h-2 rounded-full transition-all duration-500"
+              style={{ width: `${(unlockedFeatures.length / PRIMITIVE_FEATURES.length) * 100}%` }}
+            ></div>
+          </div>
+        </div>
       </div>
     </div>
   );
