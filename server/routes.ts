@@ -438,8 +438,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Yetersiz bakiye" });
       }
       
-      // Coin'i harca
-      const newCoinAmount = user.coins - amount;
+      // Coin değerini kontrol et ve güvenli hesaplama yap
+      const currentCoins = user.coins || 0;
+      const newCoinAmount = currentCoins - amount;
+      
+      console.log(`💰 COIN SPENDING DEBUG: user.coins=${user.coins}, currentCoins=${currentCoins}, amount=${amount}, newCoinAmount=${newCoinAmount}`);
+      
       const updatedUser = await storage.updateUser(userId, { coins: newCoinAmount });
       
       if (!updatedUser) {
