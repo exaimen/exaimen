@@ -128,7 +128,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
-- [July 12, 2025] PRIMITIVE AGE FEATURE UNLOCK SYSTEM: Completely redesigned City page as primitive age progression game - 4-card feature grid system (Fire, Cave, Tools, Hunt), stone-carved border frames, mountain silhouettes background, smoking fires and cave entrances, amber-orange dark atmosphere, unlock progression mechanics replacing previous globe system
+- [July 12, 2025] PROFESSIONAL SCROLLABLE MAP PROGRESSION SYSTEM: Completely rebuilt City page as professional multi-age civilization game - 3 major ages (Primitive, Bronze, Iron) each with 5 features, scrollable map sections with unique themes, road connections between features, footprint trail animations for unlocks, fixed header with progress bar, position-based feature placement, section-specific background elements, future ages preview section
 - [July 11, 2025] CITY BUILDING SYSTEM REMOVAL: User requested complete removal of previous 2D city building game and replacement with rotating globe concept featuring downward infinite movement (not 360 degrees)
 - [July 11, 2025] NAVIGATION BUG FIXED: Resolved critical setLocation vs navigate() hook confusion in City.tsx causing "setLocation is not defined" errors when returning to main page from city section
 - [July 11, 2025] REALISTIC FOREST DESIGN IMPLEMENTATION: Created comprehensive CSS-based forest system matching user's visual reference - 4x4 forest areas with multiple radial gradient tree canopies, individual trees with cloud-like canopy design, proper trunk rendering, detailed shadow effects, and border styling for 3D appearance
