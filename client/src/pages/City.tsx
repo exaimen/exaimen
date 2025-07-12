@@ -227,48 +227,15 @@ export default function City() {
               {/* Background Image for First Primitive Page */}
               {section.id === 'primitive-1' ? (
                 <>
-                  {/* CSS-Based Primitive Cave Background */}
-                  <div className="absolute inset-0 w-full h-full">
-                    {/* Base gradient background */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-orange-900 via-red-800 to-amber-900"></div>
-                    
-                    {/* Textured cave walls effect */}
-                    <div 
-                      className="absolute inset-0 opacity-90"
-                      style={{
-                        background: `
-                          radial-gradient(circle at 20% 30%, rgba(252, 150, 76, 0.8) 0%, transparent 40%),
-                          radial-gradient(circle at 70% 20%, rgba(254, 152, 78, 0.7) 0%, transparent 35%),
-                          radial-gradient(circle at 40% 80%, rgba(253, 151, 77, 0.6) 0%, transparent 45%),
-                          radial-gradient(circle at 80% 70%, rgba(255, 153, 80, 0.5) 0%, transparent 30%),
-                          linear-gradient(45deg, rgba(252, 150, 76, 0.3) 0%, rgba(181, 85, 42, 0.4) 50%, rgba(139, 69, 19, 0.5) 100%)
-                        `
-                      }}
-                    ></div>
-                    
-                    {/* Cave texture overlay */}
-                    <div 
-                      className="absolute inset-0 opacity-60"
-                      style={{
-                        background: `
-                          repeating-linear-gradient(
-                            45deg,
-                            transparent,
-                            transparent 2px,
-                            rgba(139, 69, 19, 0.1) 2px,
-                            rgba(139, 69, 19, 0.1) 4px
-                          ),
-                          repeating-linear-gradient(
-                            -45deg,
-                            transparent,
-                            transparent 3px,
-                            rgba(160, 82, 45, 0.1) 3px,
-                            rgba(160, 82, 45, 0.1) 6px
-                          )
-                        `
-                      }}
-                    ></div>
-                  </div>
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${primitiveBackground})`,
+                      opacity: 0.8
+                    }}
+                  />
+                  {/* Qırmızımtıl Ton Overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-red-900/20 via-orange-800/30 to-amber-700/25 mix-blend-multiply"></div>
                 </>
               ) : (
                 /* Full Mountain Background for other pages */
