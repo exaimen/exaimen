@@ -106,7 +106,7 @@ export default function City() {
 
   return (
     <div className="h-screen relative overflow-hidden">
-      {/* Fixed Header with Progress and Rewards */}
+      {/* Fixed Header with Progress */}
       <div className="absolute top-0 left-0 right-0 z-30 bg-gradient-to-b from-black/80 via-black/60 to-transparent backdrop-blur-sm">
         <div className="flex items-center justify-between p-3">
           {/* Back Button */}
@@ -122,15 +122,21 @@ export default function City() {
             Ana Səhifə
           </Button>
 
-          {/* Current User Coins Display */}
-          <div className="flex items-center space-x-3 bg-amber-900/70 backdrop-blur-sm rounded-lg px-3 py-1 border border-amber-600/50">
-            <Coins className="w-5 h-5 text-yellow-400" />
-            <span className="text-amber-100 font-bold">{user?.coins || 0}</span>
+          {/* XP and Coins Display */}
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 bg-amber-900/70 backdrop-blur-sm rounded-lg px-3 py-1 border border-amber-600/50">
+              <span className="text-yellow-400 font-bold">⭐</span>
+              <span className="text-amber-100 font-bold">{user?.xp || 0}</span>
+            </div>
+            <div className="flex items-center space-x-2 bg-amber-900/70 backdrop-blur-sm rounded-lg px-3 py-1 border border-amber-600/50">
+              <Coins className="w-5 h-5 text-yellow-400" />
+              <span className="text-amber-100 font-bold">{user?.coins || 0}</span>
+            </div>
           </div>
 
           {/* Current Age Title and Progress */}
           <div className="flex items-center space-x-4">
-            <h1 className="text-lg font-bold text-amber-200" style={{ fontFamily: 'Cinzel, serif' }}>
+            <h1 className="text-lg font-bold text-amber-200" style={{ fontFamily: 'Palatino, Georgia, serif', letterSpacing: '0.5px' }}>
               İlkel Çağ
             </h1>
             <div className="flex items-center space-x-2">
@@ -146,32 +152,6 @@ export default function City() {
             </div>
           </div>
         </div>
-
-        {/* Rewards System Display */}
-        <div className="bg-black/40 backdrop-blur-sm border-t border-amber-800/50 px-4 py-2">
-          <div className="flex items-center justify-center space-x-6 text-xs text-amber-200">
-            <div className="flex items-center space-x-2 bg-amber-900/30 rounded px-2 py-1">
-              <span>🏆</span>
-              <span>5-30 dəq: 15</span>
-              <Coins className="w-3 h-3" />
-            </div>
-            <div className="flex items-center space-x-2 bg-amber-900/30 rounded px-2 py-1">
-              <span>🏆</span>
-              <span>30-60 dəq: 30</span>
-              <Coins className="w-3 h-3" />
-            </div>
-            <div className="flex items-center space-x-2 bg-amber-900/30 rounded px-2 py-1">
-              <span>🏆</span>
-              <span>2-3 saat: 60</span>
-              <Coins className="w-3 h-3" />
-            </div>
-            <div className="flex items-center space-x-2 bg-amber-900/30 rounded px-2 py-1">
-              <span>🏆</span>
-              <span>3+ saat: 120</span>
-              <Coins className="w-3 h-3" />
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Scrollable Map Container */}
@@ -180,7 +160,7 @@ export default function City() {
         className="h-full overflow-y-auto"
         onScroll={handleScroll}
         style={{ 
-          paddingTop: '120px',
+          paddingTop: '80px',
           scrollbarWidth: 'none',
           msOverflowStyle: 'none'
         }}
@@ -286,19 +266,19 @@ export default function City() {
 
             {/* Feature Map Area */}
             <div className="relative w-full h-full min-h-screen p-8 pt-24">
-              {/* Footprint Road Connections */}
+              {/* Footprint Trail Connections */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 5 }}>
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
-                  const isNextUnlocked = unlockedFeatures.includes(feature.id);
+                  const isCurrentUnlocked = unlockedFeatures.includes(feature.id);
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
-                  // Calculate distance and number of footprints
+                  // Calculate distance and create footprint trail
                   const dx = feature.position.x - prevFeature.position.x;
                   const dy = feature.position.y - prevFeature.position.y;
                   const distance = Math.sqrt(dx * dx + dy * dy);
-                  const numFootprints = Math.max(3, Math.floor(distance / 8));
+                  const numFootprints = Math.max(6, Math.floor(distance / 6));
                   
                   const footprints = [];
                   for (let i = 1; i < numFootprints; i++) {
@@ -306,15 +286,30 @@ export default function City() {
                     const x = prevFeature.position.x + dx * t;
                     const y = prevFeature.position.y + dy * t;
                     
+                    // Alternating left and right footprints
+                    const offsetX = (i % 2 === 0 ? -1 : 1) * 0.8;
+                    const offsetY = -0.5;
+                    
                     footprints.push(
-                      <circle
-                        key={`footprint-${feature.id}-${i}`}
-                        cx={`${x}%`}
-                        cy={`${y}%`}
-                        r="2"
-                        fill={isPrevUnlocked && isNextUnlocked ? "rgba(255, 255, 255, 0.8)" : "rgba(139, 69, 19, 0.4)"}
-                        className={isPrevUnlocked && isNextUnlocked ? "animate-pulse" : ""}
-                      />
+                      <g key={`footprint-${feature.id}-${i}`}>
+                        {/* Footprint shape - oval */}
+                        <ellipse
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY}%`}
+                          rx="1.5"
+                          ry="2.5"
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.9)" : "rgba(101, 67, 33, 0.6)"}
+                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
+                          className={isPrevUnlocked && isCurrentUnlocked ? "animate-pulse" : ""}
+                        />
+                        {/* Toe marks */}
+                        <circle
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY - 1}%`}
+                          r="0.3"
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.7)" : "rgba(101, 67, 33, 0.5)"}
+                        />
+                      </g>
                     );
                   }
                   
