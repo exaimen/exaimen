@@ -611,11 +611,7 @@ export default function City() {
 
               {/* Sağ Kısım - Bilgiler */}
               <div className="w-1/2 bg-stone-900 p-6 space-y-4 flex flex-col justify-center">
-                {/* Debug Info */}
-                <div className="text-xs text-gray-300 bg-gray-800 p-2 rounded">
-                  User: {user ? 'EXISTS' : 'NULL'} | Coins: {user?.coins} | Cost: {selectedFeature.cost} | 
-                  Button Disabled: {(!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)).toString()}
-                </div>
+
                 
                 {/* Kart Adı */}
                 <h3 className="text-amber-200 text-2xl font-bold text-center font-serif">

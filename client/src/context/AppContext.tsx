@@ -6,6 +6,8 @@ import { useWebSocket } from "./WebSocketContext";
 
 interface AppContextType {
   currentUser: User | null;
+  user: User | null; // Alias for currentUser
+  setUser: (user: User | null) => void; // Alias for setCurrentUser
   selectedTab: string;
   setSelectedTab: (tab: string) => void;
   isModalOpen: boolean;
@@ -198,6 +200,8 @@ function AppProvider({ children }: { children: ReactNode }) {
     <AppContext.Provider
       value={{
         currentUser,
+        user: currentUser, // Alias for backward compatibility
+        setUser: setCurrentUser, // Alias for backward compatibility
         selectedTab,
         setSelectedTab,
         isModalOpen,
