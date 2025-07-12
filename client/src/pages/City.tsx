@@ -136,7 +136,7 @@ export default function City() {
 
           {/* Current Age Title and Progress - Same Size */}
           <div className="flex items-center space-x-3">
-            <h1 className="text-base font-bold text-amber-200" style={{ fontFamily: 'Times, "Times New Roman", serif', fontWeight: '700', letterSpacing: '1px' }}>
+            <h1 className="text-base font-bold text-amber-200" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
               İlkel Çağ
             </h1>
             <div className="flex items-center space-x-2">
