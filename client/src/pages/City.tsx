@@ -277,7 +277,7 @@ export default function City() {
                   const dx = feature.position.x - prevFeature.position.x;
                   const dy = feature.position.y - prevFeature.position.y;
                   const distance = Math.sqrt(dx * dx + dy * dy);
-                  const numFootprints = Math.max(6, Math.floor(distance / 6));
+                  const numFootprints = Math.max(8, Math.floor(distance / 4)); // Daha çox ayaq izi
                   
                   const footprints = [];
                   for (let i = 1; i < numFootprints; i++) {
@@ -285,28 +285,37 @@ export default function City() {
                     const x = prevFeature.position.x + dx * t;
                     const y = prevFeature.position.y + dy * t;
                     
-                    // Alternating left and right footprints
-                    const offsetX = (i % 2 === 0 ? -1 : 1) * 0.8;
-                    const offsetY = -0.5;
+                    // Alternating left and right footprints - daha geniş
+                    const offsetX = (i % 2 === 0 ? -1 : 1) * 1.2;
+                    const offsetY = -0.3;
                     
                     footprints.push(
                       <g key={`footprint-${feature.id}-${i}`}>
-                        {/* Footprint shape - oval */}
+                        {/* Footprint shape - oval - daha böyük */}
                         <ellipse
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY}%`}
-                          rx="1.5"
-                          ry="2.5"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.9)" : "rgba(101, 67, 33, 0.6)"}
+                          rx="2.5"
+                          ry="3.5"
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.95)" : "rgba(101, 67, 33, 0.8)"}
+                          stroke={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.7)" : "rgba(101, 67, 33, 0.6)"}
+                          strokeWidth="0.5"
                           transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
                           className={isPrevUnlocked && isCurrentUnlocked ? "animate-pulse" : ""}
                         />
-                        {/* Toe marks */}
+                        {/* Toe marks - daha böyük */}
                         <circle
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY - 1}%`}
-                          r="0.3"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.7)" : "rgba(101, 67, 33, 0.5)"}
+                          r="0.5"
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.8)" : "rgba(101, 67, 33, 0.7)"}
+                        />
+                        {/* Əlavə detay - topuq izi */}
+                        <circle
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY + 1.2}%`}
+                          r="0.4"
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.6)" : "rgba(101, 67, 33, 0.5)"}
                         />
                       </g>
                     );
