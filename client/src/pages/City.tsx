@@ -297,9 +297,9 @@ export default function City() {
                           cy={`${y + offsetY}%`}
                           rx="25"
                           ry="35"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.95)" : "rgba(101, 67, 33, 0.8)"}
-                          stroke={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.7)" : "rgba(101, 67, 33, 0.6)"}
-                          strokeWidth="3"
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "#FFD700" : "#D2691E"}
+                          stroke={isPrevUnlocked && isCurrentUnlocked ? "#FFA500" : "#8B4513"}
+                          strokeWidth="4"
                           transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
                           className={isPrevUnlocked && isCurrentUnlocked ? "animate-pulse" : ""}
                         />
@@ -308,14 +308,14 @@ export default function City() {
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY - 3}%`}
                           r="8"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.8)" : "rgba(101, 67, 33, 0.7)"}
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "#FFFF00" : "#CD853F"}
                         />
                         {/* Əlavə detay - topuq izi - BÖYÜK */}
                         <circle
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY + 8}%`}
                           r="6"
-                          fill={isPrevUnlocked && isCurrentUnlocked ? "rgba(255, 255, 255, 0.6)" : "rgba(101, 67, 33, 0.5)"}
+                          fill={isPrevUnlocked && isCurrentUnlocked ? "#FFA500" : "#A0522D"}
                         />
                       </g>
                     );
