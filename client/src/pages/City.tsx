@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
@@ -13,11 +14,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi', position: { x: 20, y: 20 } },
-      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak', position: { x: 40, y: 40 } },
-      { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 60 } },
-      { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 80 } },
-      { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'İlk əkinçilik', position: { x: 50, y: 90 } }
+      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'İlk ateş teknolojisi', position: { x: 20, y: 20 }, cost: 0 },
+      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Güvenli barınak', position: { x: 40, y: 40 }, cost: 50 },
+      { id: 'tools', name: 'Daş Aletlər', icon: Pickaxe, unlocked: false, description: 'İlkel araçlar', position: { x: 60, y: 60 }, cost: 100 },
+      { id: 'hunt', name: 'Av Sistemi', icon: Bone, unlocked: false, description: 'Hayvan avcılığı', position: { x: 80, y: 80 }, cost: 150 },
+      { id: 'agriculture', name: 'Əkinçilik', icon: TreePine, unlocked: false, description: 'İlk əkinçilik', position: { x: 50, y: 90 }, cost: 200 }
     ]
   },
   {
@@ -26,11 +27,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'language', name: 'Dil', icon: Flame, unlocked: false, description: 'İlk kommunikasiya', position: { x: 15, y: 25 } },
-      { id: 'music', name: 'Musiqi', icon: Mountain, unlocked: false, description: 'Səs sanatı', position: { x: 35, y: 45 } },
-      { id: 'art', name: 'Rəsm', icon: Pickaxe, unlocked: false, description: 'Mağara rəsmləri', position: { x: 55, y: 65 } },
-      { id: 'ritual', name: 'Mərasim', icon: Bone, unlocked: false, description: 'Dini ayinlər', position: { x: 75, y: 85 } },
-      { id: 'burial', name: 'Dəfn', icon: TreePine, unlocked: false, description: 'Ölü dəfn etmə', position: { x: 45, y: 95 } }
+      { id: 'language', name: 'Dil', icon: Flame, unlocked: false, description: 'İlk kommunikasiya', position: { x: 15, y: 25 }, cost: 250 },
+      { id: 'music', name: 'Musiqi', icon: Mountain, unlocked: false, description: 'Səs sanatı', position: { x: 35, y: 45 }, cost: 300 },
+      { id: 'art', name: 'Rəsm', icon: Pickaxe, unlocked: false, description: 'Mağara rəsmləri', position: { x: 55, y: 65 }, cost: 350 },
+      { id: 'ritual', name: 'Mərasim', icon: Bone, unlocked: false, description: 'Dini ayinlər', position: { x: 75, y: 85 }, cost: 400 },
+      { id: 'burial', name: 'Dəfn', icon: TreePine, unlocked: false, description: 'Ölü dəfn etmə', position: { x: 45, y: 95 }, cost: 450 }
     ]
   },
   {
@@ -39,11 +40,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fishing', name: 'Balıqçılıq', icon: Flame, unlocked: false, description: 'Su məhsulları', position: { x: 25, y: 30 } },
-      { id: 'clothing', name: 'Geyim', icon: Mountain, unlocked: false, description: 'Dəri paltar', position: { x: 45, y: 50 } },
-      { id: 'shelter', name: 'Çadır', icon: Pickaxe, unlocked: false, description: 'Hərəkətli ev', position: { x: 65, y: 70 } },
-      { id: 'medicine', name: 'Təbabət', icon: Bone, unlocked: false, description: 'Bitki dərmanları', position: { x: 85, y: 90 } },
-      { id: 'navigation', name: 'Naviqasiya', icon: TreePine, unlocked: false, description: 'Ulduz xəritəsi', position: { x: 55, y: 10 } }
+      { id: 'fishing', name: 'Balıqçılıq', icon: Flame, unlocked: false, description: 'Su məhsulları', position: { x: 25, y: 30 }, cost: 500 },
+      { id: 'clothing', name: 'Geyim', icon: Mountain, unlocked: false, description: 'Dəri paltar', position: { x: 45, y: 50 }, cost: 550 },
+      { id: 'shelter', name: 'Çadır', icon: Pickaxe, unlocked: false, description: 'Hərəkətli ev', position: { x: 65, y: 70 }, cost: 600 },
+      { id: 'medicine', name: 'Təbabət', icon: Bone, unlocked: false, description: 'Bitki dərmanları', position: { x: 85, y: 90 }, cost: 650 },
+      { id: 'navigation', name: 'Naviqasiya', icon: TreePine, unlocked: false, description: 'Ulduz xəritəsi', position: { x: 55, y: 10 }, cost: 700 }
     ]
   },
   {
@@ -52,11 +53,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'domestication', name: 'Heyvan Tərbiyəsi', icon: Flame, unlocked: false, description: 'İt və məşşati', position: { x: 20, y: 35 } },
-      { id: 'weaving', name: 'Toxuma', icon: Mountain, unlocked: false, description: 'İp və parça', position: { x: 40, y: 55 } },
-      { id: 'fermentation', name: 'Mayalanma', icon: Pickaxe, unlocked: false, description: 'Qida mühafizəsi', position: { x: 60, y: 75 } },
-      { id: 'boat', name: 'Qayıq', icon: Bone, unlocked: false, description: 'Su nəqliyyatı', position: { x: 80, y: 95 } },
-      { id: 'calendar', name: 'Təqvim', icon: TreePine, unlocked: false, description: 'Vaxt ölçülməsi', position: { x: 50, y: 15 } }
+      { id: 'domestication', name: 'Heyvan Tərbiyəsi', icon: Flame, unlocked: false, description: 'İt və məşşati', position: { x: 20, y: 35 }, cost: 750 },
+      { id: 'weaving', name: 'Toxuma', icon: Mountain, unlocked: false, description: 'İp və parça', position: { x: 40, y: 55 }, cost: 800 },
+      { id: 'fermentation', name: 'Mayalanma', icon: Pickaxe, unlocked: false, description: 'Qida mühafizəsi', position: { x: 60, y: 75 }, cost: 850 },
+      { id: 'boat', name: 'Qayıq', icon: Bone, unlocked: false, description: 'Su nəqliyyatı', position: { x: 80, y: 95 }, cost: 900 },
+      { id: 'calendar', name: 'Təqvim', icon: TreePine, unlocked: false, description: 'Vaxt ölçülməsi', position: { x: 50, y: 15 }, cost: 950 }
     ]
   },
   {
@@ -65,11 +66,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'pottery_basic', name: 'Sadə Keramika', icon: Flame, unlocked: false, description: 'Gil qablar', position: { x: 30, y: 40 } },
-      { id: 'trade_basic', name: 'Mübadilə', icon: Mountain, unlocked: false, description: 'Mal dəyişməsi', position: { x: 50, y: 60 } },
-      { id: 'storytelling', name: 'Nağıl', icon: Pickaxe, unlocked: false, description: 'Şifahi ənənə', position: { x: 70, y: 80 } },
-      { id: 'leadership', name: 'Liderlik', icon: Bone, unlocked: false, description: 'Qəbilə rəhbərliyi', position: { x: 90, y: 20 } },
-      { id: 'migration', name: 'Köç', icon: TreePine, unlocked: false, description: 'Yeni torpaqlar', position: { x: 10, y: 85 } }
+      { id: 'pottery_basic', name: 'Sadə Keramika', icon: Flame, unlocked: false, description: 'Gil qablar', position: { x: 30, y: 40 }, cost: 1000 },
+      { id: 'trade_basic', name: 'Mübadilə', icon: Mountain, unlocked: false, description: 'Mal dəyişməsi', position: { x: 50, y: 60 }, cost: 1100 },
+      { id: 'storytelling', name: 'Nağıl', icon: Pickaxe, unlocked: false, description: 'Şifahi ənənə', position: { x: 70, y: 80 }, cost: 1200 },
+      { id: 'leadership', name: 'Liderlik', icon: Bone, unlocked: false, description: 'Qəbilə rəhbərliyi', position: { x: 90, y: 20 }, cost: 1300 },
+      { id: 'migration', name: 'Köç', icon: TreePine, unlocked: false, description: 'Yeni torpaqlar', position: { x: 10, y: 85 }, cost: 1400 }
     ]
   },
   {
@@ -78,11 +79,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-yellow-700 via-amber-600 to-orange-700',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'bronze_tools', name: 'Tunc Aletlər', icon: Pickaxe, unlocked: false, description: 'Metal işçiliyi', position: { x: 15, y: 15 } },
-      { id: 'pottery', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Çömlek sanatı', position: { x: 35, y: 30 } },
-      { id: 'writing', name: 'Yazı', icon: Bone, unlocked: false, description: 'İlk yazı sistemi', position: { x: 55, y: 50 } },
-      { id: 'trade', name: 'Ticarət', icon: Coins, unlocked: false, description: 'Malların mübadələsi', position: { x: 75, y: 70 } },
-      { id: 'wheel', name: 'Təkər', icon: Crown, unlocked: false, description: 'Nəqliyyat inqilabı', position: { x: 45, y: 85 } }
+      { id: 'bronze_tools', name: 'Tunc Aletlər', icon: Pickaxe, unlocked: false, description: 'Metal işçiliyi', position: { x: 15, y: 15 }, cost: 1500 },
+      { id: 'pottery', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Çömlek sanatı', position: { x: 35, y: 30 }, cost: 1600 },
+      { id: 'writing', name: 'Yazı', icon: Bone, unlocked: false, description: 'İlk yazı sistemi', position: { x: 55, y: 50 }, cost: 1700 },
+      { id: 'trade', name: 'Ticarət', icon: Coins, unlocked: false, description: 'Malların mübadələsi', position: { x: 75, y: 70 }, cost: 1800 },
+      { id: 'wheel', name: 'Təkər', icon: Crown, unlocked: false, description: 'Nəqliyyat inqilabı', position: { x: 45, y: 85 }, cost: 1900 }
     ]
   },
   {
@@ -91,11 +92,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-gray-700 via-slate-600 to-zinc-700',
     textColor: 'text-gray-100',
     features: [
-      { id: 'iron_tools', name: 'Dəmir Aletlər', icon: Pickaxe, unlocked: false, description: 'Güclü metal işlər', position: { x: 25, y: 25 } },
-      { id: 'fortifications', name: 'Qala', icon: Mountain, unlocked: false, description: 'Müdafiə strukturları', position: { x: 45, y: 45 } },
-      { id: 'currency', name: 'Pul', icon: Coins, unlocked: false, description: 'Vahid dəyər sistemi', position: { x: 65, y: 65 } },
-      { id: 'roads', name: 'Yollar', icon: Footprints, unlocked: false, description: 'Nəqliyyat şəbəkəsi', position: { x: 85, y: 85 } },
-      { id: 'empire', name: 'İmperiya', icon: Crown, unlocked: false, description: 'Böyük dövlətlər', position: { x: 55, y: 95 } }
+      { id: 'iron_tools', name: 'Dəmir Aletlər', icon: Pickaxe, unlocked: false, description: 'Güclü metal işlər', position: { x: 25, y: 25 }, cost: 2000 },
+      { id: 'fortifications', name: 'Qala', icon: Mountain, unlocked: false, description: 'Müdafiə strukturları', position: { x: 45, y: 45 }, cost: 2200 },
+      { id: 'currency', name: 'Pul', icon: Coins, unlocked: false, description: 'Vahid dəyər sistemi', position: { x: 65, y: 65 }, cost: 2400 },
+      { id: 'roads', name: 'Yollar', icon: Footprints, unlocked: false, description: 'Nəqliyyat şəbəkəsi', position: { x: 85, y: 85 }, cost: 2600 },
+      { id: 'empire', name: 'İmperiya', icon: Crown, unlocked: false, description: 'Böyük dövlətlər', position: { x: 55, y: 95 }, cost: 2800 }
     ]
   }
 ];
@@ -107,6 +108,8 @@ export default function City() {
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const { user } = useAppContext();
+  const [selectedFeature, setSelectedFeature] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   
   // İlkel çağ xəritə oyunu logu
   useEffect(() => {
@@ -125,31 +128,33 @@ export default function City() {
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === featureId);
     
-    if (!unlockedFeatures.includes(featureId)) {
-      console.log(`🔓 Feature unlock attempted: ${featureId} in ${sectionId}`);
-      
-      // Özellik açma animasyonu
-      const newFeatures = [...unlockedFeatures, featureId];
-      setUnlockedFeatures(newFeatures);
-      
-      // Ayaq izi animasyonu əlavə et
-      if (feature && section) {
-        const lastUnlockedFeature = section.features.find(f => unlockedFeatures.includes(f.id));
-        if (lastUnlockedFeature) {
-          const trailId = `${lastUnlockedFeature.id}-to-${featureId}`;
-          setFootprintTrails(prev => [...prev, {
-            id: trailId,
-            from: lastUnlockedFeature.position,
-            to: feature.position
-          }]);
-          
-          // 3 saniyə sonra ayaq izini sil
-          setTimeout(() => {
-            setFootprintTrails(prev => prev.filter(trail => trail.id !== trailId));
-          }, 3000);
-        }
-      }
+    if (!unlockedFeatures.includes(featureId) && feature) {
+      // Kilitli kartın modalını aç
+      setSelectedFeature(feature);
+      setIsModalOpen(true);
     }
+  };
+
+  const handleUnlockFeature = async () => {
+    if (!selectedFeature || !user) return;
+    
+    // Para yeterli mi kontrol et
+    if (user.coins < selectedFeature.cost) {
+      alert('Yeterli paranız yok!');
+      return;
+    }
+    
+    // Özelliği aç
+    setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
+    
+    // Parayı güncelle (gerçek sistemde API call yapılacak)
+    // Para güncellemesi için context güncellenmeli
+    
+    // Modal'ı kapat
+    setIsModalOpen(false);
+    setSelectedFeature(null);
+    
+    console.log(`🔓 Feature unlocked: ${selectedFeature.id} for ${selectedFeature.cost} coins`);
   };
 
   // Proqres hesablama
@@ -423,6 +428,81 @@ export default function City() {
           </div>
         </div>
       </div>
+
+      {/* Unlock Feature Modal */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="max-w-md bg-stone-900 border-amber-600">
+          <DialogHeader>
+            <DialogTitle className="text-amber-200 text-xl font-bold text-center">
+              {selectedFeature?.name}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedFeature && (
+            <div className="space-y-6">
+              {/* 3D Pikselli Görsel */}
+              <div className="flex justify-center">
+                <div className="relative w-32 h-32 bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-2xl transform-gpu">
+                  {/* 3D Effect Layers */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-amber-300/20 to-transparent rounded-lg"></div>
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/20 rounded-lg"></div>
+                  
+                  {/* Pixel Grid Effect */}
+                  <div className="absolute inset-2 bg-gradient-to-br from-yellow-300 to-orange-700 rounded-md opacity-90"
+                       style={{
+                         backgroundImage: `
+                           linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
+                           linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
+                           linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.1) 75%),
+                           linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.1) 75%)
+                         `,
+                         backgroundSize: '8px 8px',
+                         backgroundPosition: '0 0, 0 4px, 4px -4px, -4px 0px'
+                       }}>
+                  </div>
+                  
+                  {/* Center Icon with Glow */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="relative">
+                      <selectedFeature.icon className="w-12 h-12 text-amber-100 drop-shadow-2xl filter brightness-110" />
+                      <div className="absolute inset-0 w-12 h-12 bg-yellow-300/30 rounded-full blur animate-pulse"></div>
+                    </div>
+                  </div>
+                  
+                  {/* 3D Border Effect */}
+                  <div className="absolute -inset-1 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 rounded-lg -z-10 blur-sm opacity-75"></div>
+                </div>
+              </div>
+
+              {/* Feature Description */}
+              <div className="text-center">
+                <p className="text-amber-100 text-sm mb-2">{selectedFeature.description}</p>
+                <div className="flex items-center justify-center space-x-2 text-lg font-bold">
+                  <Coins className="w-5 h-5 text-yellow-400" />
+                  <span className="text-yellow-300">{selectedFeature.cost}</span>
+                </div>
+              </div>
+
+              {/* Unlock Button */}
+              <div className="flex justify-center">
+                <Button 
+                  onClick={handleUnlockFeature}
+                  disabled={!user || user.coins < selectedFeature.cost}
+                  className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold px-8 py-3 rounded-lg shadow-lg transform transition hover:scale-105"
+                >
+                  <Star className="w-4 h-4 mr-2" />
+                  İlerlemeyi Al
+                </Button>
+              </div>
+              
+              {/* User Balance */}
+              <div className="text-center text-sm text-stone-400">
+                Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
