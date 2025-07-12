@@ -124,6 +124,30 @@ export default function City() {
     setScrollPosition(element.scrollTop);
   };
 
+  // Ayak izi ilerlemesi ekleme fonksiyonu
+  const addFootprintTrail = (featureId: string) => {
+    const allFeatures = MAP_SECTIONS.flatMap(section => 
+      section.features.map(feature => ({...feature, sectionId: section.id}))
+    );
+    
+    const currentFeature = allFeatures.find(f => f.id === featureId);
+    const nextFeature = allFeatures.find(f => 
+      !unlockedFeatures.includes(f.id) && 
+      f.cost === Math.min(...allFeatures.filter(af => !unlockedFeatures.includes(af.id)).map(af => af.cost))
+    );
+    
+    if (currentFeature && nextFeature) {
+      const newTrail = {
+        id: `${currentFeature.id}-${nextFeature.id}`,
+        from: currentFeature.position,
+        to: nextFeature.position
+      };
+      
+      setFootprintTrails(prev => [...prev, newTrail]);
+      console.log(`👣 Footprint trail added: ${currentFeature.name} → ${nextFeature.name}`);
+    }
+  };
+
   const handleFeatureClick = (featureId: string, sectionId: string) => {
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === featureId);
@@ -163,6 +187,11 @@ export default function City() {
         
         // Özelliği aç
         setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
+        
+        // Ayak izi ilerlemesi otomatik ekle
+        setTimeout(() => {
+          addFootprintTrail(selectedFeature.id);
+        }, 1000);
         
         console.log(`🔓 Feature unlocked: ${selectedFeature.id} for ${selectedFeature.cost} coins`);
       } else {
@@ -592,8 +621,8 @@ export default function City() {
                 {/* Unlock Button */}
                 <Button 
                   onClick={handleUnlockFeature}
-                  disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                  className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105"
+                  disabled={!user || user.coins < selectedFeature.cost}
+                  className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Star className="w-4 h-4 mr-2" />
                   Kartı Aç
