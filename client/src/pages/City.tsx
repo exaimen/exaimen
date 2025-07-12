@@ -601,6 +601,11 @@ export default function City() {
 
               {/* Sağ Kısım - Bilgiler */}
               <div className="w-1/2 bg-stone-900 p-6 space-y-4 flex flex-col justify-center">
+                {/* Debug Info */}
+                <div className="text-xs text-gray-400 bg-gray-800 p-2 rounded mb-2">
+                  User Coins: {user?.coins ?? 'undefined'} | Cost: {selectedFeature.cost} | Disabled: {(!user || user.coins < selectedFeature.cost).toString()}
+                </div>
+                
                 {/* Kart Adı */}
                 <h3 className="text-amber-200 text-2xl font-bold text-center font-serif">
                   {selectedFeature.name}
@@ -621,11 +626,11 @@ export default function City() {
                 {/* Unlock Button */}
                 <Button 
                   onClick={handleUnlockFeature}
-                  disabled={!user || user.coins < selectedFeature.cost}
-                  className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={false}
+                  className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105"
                 >
                   <Star className="w-4 h-4 mr-2" />
-                  Kartı Aç
+                  Kartı Aç (TEST)
                 </Button>
                 
                 {/* User Balance */}
