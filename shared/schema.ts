@@ -90,7 +90,7 @@ export const focusSessions = pgTable("focus_sessions", {
   userId: integer("user_id").notNull(),
   duration: integer("duration").notNull(), // in minutes
   completedAt: timestamp("completed_at").notNull(),
-  flashcardIds: jsonb("flashcard_ids").notNull(), // Array of flashcard IDs used in the session
+  flashcardIds: jsonb("flashcard_ids").default([]), // Array of flashcard IDs used in the session (boş array default)
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

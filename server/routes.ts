@@ -1033,6 +1033,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId,
         duration,
         completedAt: new Date(), // ISO string deyil, Date obyekti
+        flashcardIds: [], // Boş array - odaklanma sessionları üçün flashcard yox
         sessionType
       };
       

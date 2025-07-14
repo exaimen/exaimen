@@ -83,6 +83,7 @@ export default function FocusMode() {
       await apiRequest("POST", "/api/focus-sessions", {
         userId: currentUser.id,
         duration: completedMinutes,
+        flashcardIds: [], // Boş array
         sessionType: "failed"
       });
       
