@@ -259,6 +259,24 @@ export default function City() {
     return nextUnlockable === featureId;
   };
 
+  // XP reward hesablama funksiyası
+  const getXpReward = (featureId: string) => {
+    // İlk 4 kart üçün 100 XP
+    const firstFourCards = ['gathering', 'cave', 'tools', 'hunt'];
+    if (firstFourCards.includes(featureId)) {
+      return 100;
+    }
+    
+    // Digər kartlar üçün cost/10 (minimum 5 XP)
+    const allFeatures = MAP_SECTIONS.flatMap(section => section.features);
+    const feature = allFeatures.find(f => f.id === featureId);
+    
+    if (!feature) return 5;
+    
+    const xpReward = Math.max(5, Math.floor(feature.cost / 10));
+    return xpReward;
+  };
+
   // Səhifə kilit sistemi helper funksiyalar
   const getPrimitiveSectionFeatureIds = () => {
     return FEATURE_ORDER.slice(0, 25); // İlk 25 feature İlkel Çağ (5 section × 5 feature)
@@ -671,6 +689,13 @@ export default function City() {
                       
                       <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
                         <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                        
+                        {/* XP Reward Display - Yalnız kilitli kartlar üçün */}
+                        {!isUnlocked && (
+                          <div className="absolute -bottom-1 right-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-2 py-1 rounded-full text-xs font-bold shadow-lg border border-purple-400">
+                            +{getXpReward(feature.id)} XP
+                          </div>
+                        )}
                       </div>
 
                       {/* Fire Glow Effect for Unlocked Cards */}
@@ -852,11 +877,20 @@ export default function City() {
                   {selectedFeature.description}
                 </p>
                 
-                {/* Maliyet */}
-                <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
-                  <Coins className="w-5 h-5 text-yellow-400" />
-                  <span className="text-yellow-300">{selectedFeature.cost}</span>
-                  <span className="text-stone-400 text-sm">coin</span>
+                {/* Maliyet və XP Reward */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
+                    <Coins className="w-5 h-5 text-yellow-400" />
+                    <span className="text-yellow-300">{selectedFeature.cost}</span>
+                    <span className="text-stone-400 text-sm">coin</span>
+                  </div>
+                  
+                  {/* XP Reward */}
+                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
+                    <Star className="w-5 h-5 text-purple-400" />
+                    <span className="text-purple-300">+{getXpReward(selectedFeature.id)}</span>
+                    <span className="text-stone-400 text-sm">XP</span>
+                  </div>
                 </div>
 
                 {/* Unlock Button */}
