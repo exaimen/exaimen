@@ -951,6 +951,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to create focus session" });
     }
   });
+
+  // Focus session completion with rewards
+  app.post("/api/focus-sessions/complete", async (req: Request, res: Response) => {
+    try {
+      const { userId, duration, sessionType = "focus" } = req.body;
+      
+      if (!userId || typeof duration !== 'number' || duration < 0) {
+        return res.status(400).json({ message: "Geçersiz parametreler" });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "Kullanıcı bulunamadı" });
+      }
+      
+      // Calculate rewards based on duration (same logic as frontend)
+      let coins = 0, xp = 0;
+      if (duration >= 5 && duration < 35) {
+        coins = 10; xp = 10;
+      } else if (duration >= 35 && duration < 65) {
+        coins = 20; xp = 20;
+      } else if (duration >= 65 && duration < 125) {
+        coins = 40; xp = 40;
+      } else if (duration >= 125 && duration < 155) {
+        coins = 60; xp = 60;
+      } else if (duration >= 155 && duration < 180) {
+        coins = 80; xp = 80;
+      }
+      
+      // Update user's coins and XP
+      const currentCoins = user.coins || 0;
+      const currentXp = user.xp || 0;
+      const newCoins = currentCoins + coins;
+      const newXp = currentXp + xp;
+      
+      const updatedUser = await storage.updateUser(userId, { 
+        coins: newCoins, 
+        xp: newXp 
+      });
+      
+      if (!updatedUser) {
+        return res.status(500).json({ message: "Kullanıcı güncelleme başarısız" });
+      }
+      
+      console.log(`🎯 Focus session completed: User ${userId} earned ${coins} coins and ${xp} XP for ${duration} minutes`);
+      
+      // Broadcast user update via WebSocket
+      (wss as any).broadcast({ 
+        type: 'user_updated', 
+        payload: {
+          id: updatedUser.id,
+          coins: updatedUser.coins,
+          xp: updatedUser.xp
+        }
+      });
+      
+      // Create focus session record
+      const sessionData = {
+        userId,
+        duration,
+        completedAt: new Date().toISOString(),
+        sessionType
+      };
+      
+      await storage.createFocusSession(sessionData);
+      
+      // Return success with rewards
+      const { password, ...userWithoutPassword } = updatedUser;
+      res.json({
+        success: true,
+        rewards: { coins, xp },
+        user: userWithoutPassword,
+        message: `${duration} dakika odaklanma tamamlandı! ${coins} coin ve ${xp} XP kazandınız.`
+      });
+      
+    } catch (error) {
+      console.error("Focus session completion error:", error);
+      res.status(500).json({ message: "Odaklanma oturumu tamamlama başarısız" });
+    }
+  });
   
   // Mood Entries
   app.get("/api/mood-entries", async (req: Request, res: Response) => {

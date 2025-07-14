@@ -10,6 +10,7 @@ import { FocusSession } from "@shared/schema";
 import MobileNavigation from "@/components/MobileNavigation";
 import { useLocation } from "wouter";
 import { useAppContext } from "@/context/AppContext";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function FocusMode() {
   const [isTimerActive, setIsTimerActive] = useState(false);
@@ -28,12 +29,70 @@ export default function FocusMode() {
   const { toast } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
   const [_, setLocation] = useLocation();
-  const { setSelectedTab } = useAppContext();
+  const { setSelectedTab, currentUser, updateUserData } = useAppContext();
 
   // Focus sekmesinin seçili olduğunu garanti et
   useEffect(() => {
     setSelectedTab("focus");
   }, [setSelectedTab]);
+
+  // Focus session completion handler - backend ile real-time sync
+  const handleFocusCompletion = async (durationMinutes: number, rewards: { coins: number, xp: number }) => {
+    if (!currentUser) return;
+    
+    try {
+      console.log(`🎯 Focus tamamlandı: ${durationMinutes} dakika, ${rewards.coins} coin, ${rewards.xp} XP`);
+      
+      const response = await apiRequest("POST", "/api/focus-sessions/complete", {
+        userId: currentUser.id,
+        duration: durationMinutes,
+        sessionType: "focus"
+      });
+      
+      if (response.success) {
+        // Local user data-nı güncelle (AppContext üzerinden)
+        updateUserData({
+          coins: response.user.coins,
+          xp: response.user.xp
+        });
+        
+        console.log(`💰 Kullanıcı coins güncellendi: ${response.user.coins}, XP: ${response.user.xp}`);
+        
+        toast({
+          title: "Odaklanma Tamamlandı!",
+          description: response.message,
+        });
+      }
+    } catch (error) {
+      console.error("Focus completion API error:", error);
+      toast({
+        title: "Hata",
+        description: "Ödüller kaydedilirken bir sorun oluştu",
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Focus session failure handler - sadece kayıt, penalty yox 
+  const handleFocusFailure = async (completedMinutes: number) => {
+    if (!currentUser) return;
+    
+    try {
+      console.log(`❌ Focus başarısız: ${completedMinutes} dakika tamamlandı`);
+      
+      // Failed session'ları sadece kayıt məqsədilə saxlayırıq
+      await apiRequest("POST", "/api/focus-sessions", {
+        userId: currentUser.id,
+        duration: completedMinutes,
+        completedAt: new Date().toISOString(),
+        sessionType: "failed"
+      });
+      
+      console.log("Failed focus session recorded");
+    } catch (error) {
+      console.error("Focus failure recording error:", error);
+    }
+  };
   
   // Get focus sessions history - varsayılan değer ile
   const { data: focusSessions = [], isLoading, error } = useQuery({
@@ -468,6 +527,9 @@ export default function FocusMode() {
             // Ses çalamazsa sessiz devam et
           }
 
+          // Backend-ə focus session completion göndər və real-time coins/xp güncelle
+          handleFocusCompletion(completedMinutes, rewards);
+          
           // Ödül popup'ını göster
           setCompletedSession({
             coins: rewards.coins,
@@ -550,6 +612,9 @@ export default function FocusMode() {
         } catch (e) {
           // Ses çalamazsa sessiz devam et
         }
+        
+        // Backend-ə failed session göndər (sadəcə kayıt, penalty backend-də yox)
+        handleFocusFailure(completedMinutes);
         
         // Başarısızlık popup'ı
         setCompletedSession({
