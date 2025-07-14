@@ -141,10 +141,21 @@ export default function City() {
     console.log('⚡ Map progression game mounted successfully');
   }, []);
 
-  // Loading animation effect - Instant loading (no delay)
+  // Loading animation effect
   useEffect(() => {
-    // Səhifə yüklənir yüklənməz loading'i false et
-    setIsLoading(false);
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 4000); // 4 saniyə loading
+
+    // Character evolution animation
+    const evolutionTimer = setInterval(() => {
+      setCurrentEra(prev => (prev + 1) % EVOLUTION_STAGES.length);
+    }, 1000); // Hər saniyə karakter dəyişir
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(evolutionTimer);
+    };
   }, []);
 
   // Scroll handler
@@ -243,10 +254,8 @@ export default function City() {
         // Özelliği aç
         setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
         
-        // Ayak izi ilerlemesi otomatik ekle
-        setTimeout(() => {
-          addFootprintTrail(selectedFeature.id);
-        }, 1000);
+        // Ayak izi ilerlemesi dərhal ekle
+        addFootprintTrail(selectedFeature.id);
         
         console.log(`🔓 Feature unlocked: ${selectedFeature.id} for ${selectedFeature.cost} coins`);
       } else {
