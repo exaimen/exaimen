@@ -689,13 +689,6 @@ export default function City() {
                       
                       <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
                         <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
-                        
-                        {/* XP Reward Display - Yalnız kilitli kartlar üçün */}
-                        {!isUnlocked && (
-                          <div className="absolute -bottom-1 right-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-2 py-1 rounded-full text-xs font-bold shadow-lg border border-purple-400">
-                            +{getXpReward(feature.id)} XP
-                          </div>
-                        )}
                       </div>
 
                       {/* Fire Glow Effect for Unlocked Cards */}
@@ -877,20 +870,16 @@ export default function City() {
                   {selectedFeature.description}
                 </p>
                 
-                {/* Maliyet və XP Reward */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
-                    <Coins className="w-5 h-5 text-yellow-400" />
-                    <span className="text-yellow-300">{selectedFeature.cost}</span>
-                    <span className="text-stone-400 text-sm">coin</span>
-                  </div>
-                  
-                  {/* XP Reward */}
-                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
-                    <Star className="w-5 h-5 text-purple-400" />
-                    <span className="text-purple-300">+{getXpReward(selectedFeature.id)}</span>
-                    <span className="text-stone-400 text-sm">XP</span>
-                  </div>
+                {/* Maliyet */}
+                <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
+                  <Coins className="w-5 h-5 text-yellow-400" />
+                  <span className="text-yellow-300">{selectedFeature.cost}</span>
+                  <span className="text-stone-400 text-sm">coin</span>
+                </div>
+
+                {/* XP Reward - "Kartı Aç" sözünün üstündə */}
+                <div className="text-center mb-2">
+                  <span className="text-purple-400 text-sm font-medium">+{getXpReward(selectedFeature.id)} XP qazanacaqsınız</span>
                 </div>
 
                 {/* Unlock Button */}
