@@ -422,7 +422,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Coin harcama endpoint'i
   app.post("/api/users/spend-coins", async (req: Request, res: Response) => {
     try {
-      const { userId, amount, reason } = req.body;
+      const { userId, amount, reason, giveXpReward = false } = req.body;
       
       if (!userId || typeof amount !== 'number' || amount < 0) {
         return res.status(400).json({ message: "Geçersiz parametreler" });
@@ -442,15 +442,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currentCoins = user.coins || 0;
       const newCoinAmount = currentCoins - amount;
       
-      console.log(`💰 COIN SPENDING DEBUG: user.coins=${user.coins}, currentCoins=${currentCoins}, amount=${amount}, newCoinAmount=${newCoinAmount}`);
+      // XP reward sistemi - kart açılanda XP verilir
+      let xpReward = 0;
+      let newXp = user.xp || 0;
       
-      const updatedUser = await storage.updateUser(userId, { coins: newCoinAmount });
-      
-      if (!updatedUser) {
-        return res.status(500).json({ message: "Coin güncellemesi başarısız" });
+      if (giveXpReward) {
+        xpReward = amount > 0 ? Math.floor(amount / 10) : 5; // Cost'un 10%-i və ya minimum 5 XP
+        newXp = (user.xp || 0) + xpReward;
       }
       
-      console.log(`💰 User ${userId} spent ${amount} coins for: ${reason || 'Unknown reason'}`);
+      console.log(`💰 COIN SPENDING DEBUG: user.coins=${user.coins}, currentCoins=${currentCoins}, amount=${amount}, newCoinAmount=${newCoinAmount}, xpReward=${xpReward}, newXp=${newXp}`);
+      
+      const updateData: any = { coins: newCoinAmount };
+      if (giveXpReward) {
+        updateData.xp = newXp;
+      }
+      
+      const updatedUser = await storage.updateUser(userId, updateData);
+      
+      if (!updatedUser) {
+        return res.status(500).json({ message: "Kullanıcı güncellemesi başarısız" });
+      }
+      
+      console.log(`💰 User ${userId} spent ${amount} coins${xpReward > 0 ? ` and earned ${xpReward} XP` : ''} for: ${reason || 'Unknown reason'}`);
+      
+      // WebSocket broadcast for real-time updates
+      (wss as any).broadcast({ 
+        type: 'user_updated', 
+        payload: {
+          id: updatedUser.id,
+          coins: updatedUser.coins,
+          xp: updatedUser.xp
+        }
+      });
       
       // Şifreyi çıkar ve yanıt ver
       const { password, ...userWithoutPassword } = updatedUser;
@@ -966,36 +990,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Kullanıcı bulunamadı" });
       }
       
-      // Calculate rewards based on duration (same logic as frontend)
-      let coins = 0, xp = 0;
+      // Calculate rewards based on duration - SADECE COINS, XP YOX
+      let coins = 0;
       if (duration >= 5 && duration < 35) {
-        coins = 10; xp = 10;
+        coins = 10;
       } else if (duration >= 35 && duration < 65) {
-        coins = 20; xp = 20;
+        coins = 20;
       } else if (duration >= 65 && duration < 125) {
-        coins = 40; xp = 40;
+        coins = 40;
       } else if (duration >= 125 && duration < 155) {
-        coins = 60; xp = 60;
+        coins = 60;
       } else if (duration >= 155 && duration < 180) {
-        coins = 80; xp = 80;
+        coins = 80;
       }
       
-      // Update user's coins and XP
+      // Update user's coins ONLY - XP kartlar açılanda qazanılacaq
       const currentCoins = user.coins || 0;
-      const currentXp = user.xp || 0;
       const newCoins = currentCoins + coins;
-      const newXp = currentXp + xp;
       
       const updatedUser = await storage.updateUser(userId, { 
-        coins: newCoins, 
-        xp: newXp 
+        coins: newCoins
       });
       
       if (!updatedUser) {
         return res.status(500).json({ message: "Kullanıcı güncelleme başarısız" });
       }
       
-      console.log(`🎯 Focus session completed: User ${userId} earned ${coins} coins and ${xp} XP for ${duration} minutes`);
+      console.log(`🎯 Focus session completed: User ${userId} earned ${coins} coins for ${duration} minutes`);
       
       // Broadcast user update via WebSocket
       (wss as any).broadcast({ 
@@ -1003,15 +1024,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         payload: {
           id: updatedUser.id,
           coins: updatedUser.coins,
-          xp: updatedUser.xp
+          xp: updatedUser.xp // Keep XP in broadcast even if not updated
         }
       });
       
-      // Create focus session record
+      // Create focus session record - timestamp bug düzəldi
       const sessionData = {
         userId,
         duration,
-        completedAt: new Date().toISOString(),
+        completedAt: new Date(), // ISO string deyil, Date obyekti
         sessionType
       };
       
@@ -1021,9 +1042,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password, ...userWithoutPassword } = updatedUser;
       res.json({
         success: true,
-        rewards: { coins, xp },
+        rewards: { coins },
         user: userWithoutPassword,
-        message: `${duration} dakika odaklanma tamamlandı! ${coins} coin ve ${xp} XP kazandınız.`
+        message: `${duration} dakika odaklanma tamamlandı! ${coins} coin kazandınız.`
       });
       
     } catch (error) {

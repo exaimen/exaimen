@@ -37,11 +37,11 @@ export default function FocusMode() {
   }, [setSelectedTab]);
 
   // Focus session completion handler - backend ile real-time sync
-  const handleFocusCompletion = async (durationMinutes: number, rewards: { coins: number, xp: number }) => {
+  const handleFocusCompletion = async (durationMinutes: number, rewards: { coins: number }) => {
     if (!currentUser) return;
     
     try {
-      console.log(`🎯 Focus tamamlandı: ${durationMinutes} dakika, ${rewards.coins} coin, ${rewards.xp} XP`);
+      console.log(`🎯 Focus tamamlandı: ${durationMinutes} dakika, ${rewards.coins} coin`);
       
       const response = await apiRequest("POST", "/api/focus-sessions/complete", {
         userId: currentUser.id,
@@ -50,17 +50,16 @@ export default function FocusMode() {
       });
       
       if (response.success) {
-        // Local user data-nı güncelle (AppContext üzerinden)
+        // Local user data-nı güncelle (AppContext üzerinden) - sadəcə coins
         updateUserData({
-          coins: response.user.coins,
-          xp: response.user.xp
+          coins: response.user.coins
         });
         
-        console.log(`💰 Kullanıcı coins güncellendi: ${response.user.coins}, XP: ${response.user.xp}`);
+        console.log(`💰 Kullanıcı coins güncellendi: ${response.user.coins}`);
         
         toast({
           title: "Odaklanma Tamamlandı!",
-          description: response.message,
+          description: `${durationMinutes} dakika odaklanma tamamlandı! ${rewards.coins} coin kazandınız.`,
         });
       }
     } catch (error) {
@@ -84,7 +83,6 @@ export default function FocusMode() {
       await apiRequest("POST", "/api/focus-sessions", {
         userId: currentUser.id,
         duration: completedMinutes,
-        completedAt: new Date().toISOString(),
         sessionType: "failed"
       });
       
@@ -114,20 +112,20 @@ export default function FocusMode() {
     }
   });
 
-  // Ödül hesaplama sistemi - keçid səviyyələri dəqiqləşdirilmiş
+  // Ödül hesaplama sistemi - SADƏCƏ COINS
   const calculateRewards = (durationMinutes: number) => {
     if (durationMinutes >= 5 && durationMinutes < 35) {
-      return { coins: 10, xp: 10 };
+      return { coins: 10 };
     } else if (durationMinutes >= 35 && durationMinutes < 65) {
-      return { coins: 20, xp: 20 };
+      return { coins: 20 };
     } else if (durationMinutes >= 65 && durationMinutes < 125) {
-      return { coins: 40, xp: 40 };
+      return { coins: 40 };
     } else if (durationMinutes >= 125 && durationMinutes < 155) {
-      return { coins: 60, xp: 60 };
+      return { coins: 60 };
     } else if (durationMinutes >= 155 && durationMinutes < 180) {
-      return { coins: 80, xp: 80 };
+      return { coins: 80 };
     }
-    return { coins: 0, xp: 0 };
+    return { coins: 0 };
   };
 
   // Özel süre seçimini güncelleme
@@ -530,10 +528,10 @@ export default function FocusMode() {
           // Backend-ə focus session completion göndər və real-time coins/xp güncelle
           handleFocusCompletion(completedMinutes, rewards);
           
-          // Ödül popup'ını göster
+          // Ödül popup'ını göster - sadəcə coins
           setCompletedSession({
             coins: rewards.coins,
-            xp: rewards.xp,
+            xp: 0, // XP artıq qazanılmır odaklanmada
             duration: completedMinutes
           });
           
@@ -589,7 +587,7 @@ export default function FocusMode() {
         const rewards = calculateRewards(totalMinutes);
         const penaltyRewards = {
           coins: -rewards.coins, // TAM kaybetsin
-          xp: -rewards.xp // TAM kaybetsin
+          xp: 0 // XP penalty yox artıq
         };
         
         // BAŞARISIZLIK SESİ
@@ -619,7 +617,7 @@ export default function FocusMode() {
         // Başarısızlık popup'ı
         setCompletedSession({
           coins: penaltyRewards.coins,
-          xp: penaltyRewards.xp,
+          xp: 0, // XP penalty yox
           duration: completedMinutes,
           isFailure: true
         });

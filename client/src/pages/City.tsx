@@ -107,7 +107,7 @@ export default function City() {
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { user, setUser } = useAppContext();
+  const { user, setUser, updateUserData } = useAppContext();
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
@@ -242,14 +242,21 @@ export default function City() {
         body: JSON.stringify({ 
           userId: user.id, 
           amount: selectedFeature.cost,
-          reason: `City feature unlock: ${selectedFeature.name}`
+          reason: `City feature unlock: ${selectedFeature.name}`,
+          giveXpReward: true // XP reward sistemi aktif
         })
       });
       
       if (response.ok) {
         const updatedUser = await response.json();
-        // Context'i güncelle
-        setUser(updatedUser);
+        
+        console.log(`🔓 Feature unlocked: ${selectedFeature.id} for ${selectedFeature.cost} coins - backend XP reward handled`);
+        
+        // Backend'dən gələn user data ilə güncellə
+        updateUserData({
+          coins: updatedUser.coins,
+          xp: updatedUser.xp
+        });
         
         // Özelliği aç
         setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
@@ -257,7 +264,6 @@ export default function City() {
         // Ayak izi ilerlemesi dərhal ekle
         addFootprintTrail(selectedFeature.id);
         
-        console.log(`🔓 Feature unlocked: ${selectedFeature.id} for ${selectedFeature.cost} coins`);
       } else {
         alert('Kart açma işlemi başarısız!');
         return;
