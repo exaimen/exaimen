@@ -141,21 +141,10 @@ export default function City() {
     console.log('⚡ Map progression game mounted successfully');
   }, []);
 
-  // Loading animation effect
+  // Loading animation effect - Instant loading (no delay)
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 4000); // 4 saniyə loading
-
-    // Character evolution animation
-    const evolutionTimer = setInterval(() => {
-      setCurrentEra(prev => (prev + 1) % EVOLUTION_STAGES.length);
-    }, 1000); // Hər saniyə karakter dəyişir
-
-    return () => {
-      clearTimeout(timer);
-      clearInterval(evolutionTimer);
-    };
+    // Səhifə yüklənir yüklənməz loading'i false et
+    setIsLoading(false);
   }, []);
 
   // Scroll handler
