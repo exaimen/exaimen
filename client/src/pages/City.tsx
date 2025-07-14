@@ -145,27 +145,56 @@ export default function City() {
     console.log('⚡ Map progression game mounted successfully');
   }, []);
 
-  // Focus-City real-time sync - coin qazananda dərhal güncəllə
+  // City səhifəsinə girəndə user data-nı yenidən yüklə
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  
   useEffect(() => {
-    if (lastMessage) {
+    const refreshUserData = async () => {
+      if (!user?.id) return;
+      
+      setIsRefreshing(true);
+      console.log('🏙️ City: Refreshing user data...');
+      
+      try {
+        // User data-nı server-dən yenidən al
+        const response = await fetch(`/api/users/${user.id}`);
+        if (response.ok) {
+          const freshUserData = await response.json();
+          updateUserData({
+            coins: freshUserData.coins,
+            xp: freshUserData.xp
+          });
+          console.log(`💰 City: Fresh data loaded - ${freshUserData.coins} coins, ${freshUserData.xp} XP`);
+        }
+      } catch (error) {
+        console.error('City user data refresh error:', error);
+      } finally {
+        setIsRefreshing(false);
+      }
+    };
+    
+    // City mount olanda data refresh et
+    refreshUserData();
+  }, [user?.id, updateUserData]);
+
+  // WebSocket listener (sadələşdirilmiş)
+  useEffect(() => {
+    if (lastMessage && typeof lastMessage === 'string') {
       try {
         const messageData = JSON.parse(lastMessage);
         
-        // Focus session tamamlandığında coin güncəlləməsi
         if (messageData.type === 'focus_session_completed' && messageData.userId === user?.id) {
-          console.log('🎯 City: Focus session completed WebSocket message received:', messageData);
-          
-          // User coins-ini dərhal güncəllə
+          console.log('🎯 City: Focus session completed via WebSocket');
           if (messageData.updatedUser) {
             updateUserData({
               coins: messageData.updatedUser.coins,
               xp: messageData.updatedUser.xp
             });
-            console.log(`💰 City: Coin balance updated to ${messageData.updatedUser.coins} coins`);
           }
         }
       } catch (error) {
-        console.error('WebSocket message parse error in City:', error);
+        // Quietly handle parse errors
+        console.log('City: WebSocket message not JSON format');
       }
     }
   }, [lastMessage, user?.id, updateUserData]);
@@ -382,15 +411,19 @@ export default function City() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
 
-          {/* XP and Coins Display - Pure text, no backgrounds */}
+          {/* XP and Coins Display - Loading state qeyd edilmiş */}
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-1">
               <span className="text-yellow-400 text-lg">⭐</span>
-              <span className="text-amber-100 font-bold text-sm">{user?.xp || 0}</span>
+              <span className="text-amber-100 font-bold text-sm">
+                {isRefreshing ? '...' : (user?.xp || 0)}
+              </span>
             </div>
             <div className="flex items-center space-x-1">
-              <Coins className="w-4 h-4 text-yellow-400" />
-              <span className="text-amber-100 font-bold text-sm">{user?.coins || 0}</span>
+              <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span className="text-amber-100 font-bold text-sm">
+                {isRefreshing ? '...' : (user?.coins || 0)}
+              </span>
             </div>
           </div>
 
