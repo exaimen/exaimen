@@ -877,9 +877,10 @@ export default function City() {
                   <span className="text-stone-400 text-sm">coin</span>
                 </div>
 
-                {/* XP Reward - "Kartı Aç" sözünün üstündə */}
-                <div className="text-center mb-2">
-                  <span className="text-purple-400 text-sm font-medium">+{getXpReward(selectedFeature.id)} XP qazanacaqsınız</span>
+                {/* XP Reward - Coin arxaplanı kimi eyni boyutlarda */}
+                <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
+                  <Star className="w-5 h-5 text-purple-400" />
+                  <span className="text-purple-300">+{getXpReward(selectedFeature.id)} XP</span>
                 </div>
 
                 {/* Unlock Button */}
