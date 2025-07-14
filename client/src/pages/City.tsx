@@ -400,6 +400,22 @@ export default function City() {
     return unlockedFeature ? unlockedFeature.xpReward : null;
   };
 
+  // Potansiyel XP mükafatını hesablamaq üçün (modal-da göstərmək üçün)
+  const getPotentialXpReward = (featureId: string): number => {
+    // Əgər kart artıq açıldıbsa, database-dən real XP mükafatını gətir
+    const existingReward = getXpRewardForFeature(featureId);
+    if (existingReward) return existingReward;
+    
+    // Əgər kart hələ açılmayıbsa, potansiyel XP mükafatını hesabla
+    if (featureId === 'gathering') {
+      return 10; // Yiyecek Toplama - 10 XP
+    } else if (['cave', 'tools', 'hunt', 'agriculture'].includes(featureId)) {
+      return 100; // Digər 4 kart - 100 XP
+    }
+    
+    return 50; // Digər kartlar üçün default
+  };
+
   // Loading Screen Component - Minimalist
   if (isLoading) {
     return (
@@ -904,7 +920,7 @@ export default function City() {
 
                   <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
                     <Star className="w-5 h-5 text-purple-400" />
-                    <span className="text-purple-300">+{getXpRewardForFeature(selectedFeature.id) || '?'}</span>
+                    <span className="text-purple-300">+{getPotentialXpReward(selectedFeature.id)}</span>
                     <span className="text-stone-400 text-sm">XP</span>
                   </div>
                 </div>
