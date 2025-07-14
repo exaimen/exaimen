@@ -1018,13 +1018,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`🎯 Focus session completed: User ${userId} earned ${coins} coins for ${duration} minutes`);
       
-      // Broadcast user update via WebSocket
+      // Broadcast focus session completion via WebSocket - City real-time sync
       (wss as any).broadcast({ 
-        type: 'user_updated', 
-        payload: {
+        type: 'focus_session_completed', 
+        userId: updatedUser.id,
+        duration: duration,
+        coinsEarned: coins,
+        updatedUser: {
           id: updatedUser.id,
           coins: updatedUser.coins,
-          xp: updatedUser.xp // Keep XP in broadcast even if not updated
+          xp: updatedUser.xp
         }
       });
       

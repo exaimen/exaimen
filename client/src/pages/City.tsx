@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
+import { useWebSocket } from '@/context/WebSocketContext';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
 
 // Xəritə bölümləri və özelliklər
@@ -111,6 +112,9 @@ export default function City() {
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
+  // WebSocket bağlantısı - Focus-City real-time sync
+  const { lastMessage } = useWebSocket();
+  
   // Loading animation state
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
@@ -140,6 +144,31 @@ export default function City() {
     console.log('📍 Current location: /city');
     console.log('⚡ Map progression game mounted successfully');
   }, []);
+
+  // Focus-City real-time sync - coin qazananda dərhal güncəllə
+  useEffect(() => {
+    if (lastMessage) {
+      try {
+        const messageData = JSON.parse(lastMessage);
+        
+        // Focus session tamamlandığında coin güncəlləməsi
+        if (messageData.type === 'focus_session_completed' && messageData.userId === user?.id) {
+          console.log('🎯 City: Focus session completed WebSocket message received:', messageData);
+          
+          // User coins-ini dərhal güncəllə
+          if (messageData.updatedUser) {
+            updateUserData({
+              coins: messageData.updatedUser.coins,
+              xp: messageData.updatedUser.xp
+            });
+            console.log(`💰 City: Coin balance updated to ${messageData.updatedUser.coins} coins`);
+          }
+        }
+      } catch (error) {
+        console.error('WebSocket message parse error in City:', error);
+      }
+    }
+  }, [lastMessage, user?.id, updateUserData]);
 
   // Loading animation effect
   useEffect(() => {
