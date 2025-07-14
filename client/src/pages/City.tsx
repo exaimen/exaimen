@@ -115,12 +115,12 @@ export default function City() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
   
-  // Human civilization evolution stages - era-appropriate icons
+  // Human civilization evolution stages - custom minimalist icons
   const EVOLUTION_STAGES = [
-    { icon: '🔥', color: 'from-amber-900 to-orange-800' }, // İlkel Çağ - Ateş
-    { icon: '⚔️', color: 'from-green-700 to-emerald-600' }, // Orta Çağ - Qılınc
-    { icon: '🏭', color: 'from-blue-700 to-indigo-600' }, // Müasir Çağ - Fabrik
-    { icon: '🚀', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ - Raket
+    { shape: 'primitive', color: 'from-amber-900 to-orange-800' }, // İlkel Çağ
+    { shape: 'medieval', color: 'from-green-700 to-emerald-600' }, // Orta Çağ
+    { shape: 'modern', color: 'from-blue-700 to-indigo-600' }, // Müasir Çağ
+    { shape: 'galactic', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ
   ];
   
   // Sıralı açılma için feature sıralaması
@@ -291,27 +291,54 @@ export default function City() {
               {/* Simple Road */}
               <div className="absolute bottom-0 w-full h-2 bg-white/30 rounded-full"></div>
               
-              {/* Walking Icon */}
+              {/* Walking Icon - Custom Minimalist */}
               <div 
-                className="absolute bottom-2 text-4xl text-white transition-all duration-1000 transform"
+                className="absolute bottom-2 transition-all duration-1000 transform"
                 style={{ 
                   left: `${(currentEra * 20) + 10}%`,
                   transform: 'translateX(-50%)',
                   filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.5))'
                 }}
               >
-                {EVOLUTION_STAGES[currentEra].icon}
+                {EVOLUTION_STAGES[currentEra].shape === 'primitive' && (
+                  <div className="w-6 h-6 bg-white rounded-full relative">
+                    <div className="absolute top-1 left-1 w-1 h-1 bg-gray-800 rounded-full"></div>
+                    <div className="absolute top-1 right-1 w-1 h-1 bg-gray-800 rounded-full"></div>
+                    <div className="absolute bottom-1 left-2 w-2 h-1 bg-gray-800 rounded-full"></div>
+                  </div>
+                )}
+                {EVOLUTION_STAGES[currentEra].shape === 'medieval' && (
+                  <div className="w-6 h-6 bg-white relative">
+                    <div className="absolute top-0 left-2 w-2 h-4 bg-white border-l-2 border-gray-800"></div>
+                    <div className="absolute bottom-0 left-1 w-4 h-2 bg-white border-2 border-gray-800"></div>
+                  </div>
+                )}
+                {EVOLUTION_STAGES[currentEra].shape === 'modern' && (
+                  <div className="w-6 h-6 bg-white relative">
+                    <div className="w-full h-2 bg-gray-800"></div>
+                    <div className="w-full h-2 bg-white border-x-2 border-gray-800"></div>
+                    <div className="w-full h-2 bg-gray-800"></div>
+                  </div>
+                )}
+                {EVOLUTION_STAGES[currentEra].shape === 'galactic' && (
+                  <div className="w-6 h-6 bg-white relative">
+                    <div className="absolute top-0 left-2 w-2 h-3 bg-gray-800"></div>
+                    <div className="absolute bottom-0 left-1 w-4 h-3 bg-gray-800 clip-path-triangle"></div>
+                  </div>
+                )}
               </div>
               
-              {/* Simple Progress Markers */}
+              {/* Minimalist Progress Markers */}
               {EVOLUTION_STAGES.map((stage, index) => (
                 <div
                   key={index}
-                  className={`absolute bottom-0 w-2 h-2 rounded-full transition-all duration-500 ${
-                    index <= currentEra ? 'bg-white' : 'bg-white/40'
+                  className={`absolute bottom-0 transition-all duration-500 ${
+                    index <= currentEra ? 'opacity-100' : 'opacity-40'
                   }`}
-                  style={{ left: `${(index * 20) + 10}%` }}
-                />
+                  style={{ left: `${(index * 20) + 10}%`, transform: 'translateX(-50%)' }}
+                >
+                  <div className="w-1 h-4 bg-white"></div>
+                </div>
               ))}
             </div>
           </div>
