@@ -291,9 +291,9 @@ export default function City() {
               {/* Simple Road */}
               <div className="absolute bottom-0 w-full h-2 bg-white/30 rounded-full"></div>
               
-              {/* Small Simple Emoji Icons */}
+              {/* Medium Size Emoji Icons */}
               <div 
-                className="absolute bottom-2 text-lg transition-all duration-1000 transform"
+                className="absolute bottom-2 text-2xl transition-all duration-1000 transform"
                 style={{ 
                   left: `${(currentEra * 20) + 10}%`,
                   transform: 'translateX(-50%)',
