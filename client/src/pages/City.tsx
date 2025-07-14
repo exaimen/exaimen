@@ -115,12 +115,12 @@ export default function City() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
   
-  // Human civilization evolution stages - minimalist
+  // Human civilization evolution stages - era-appropriate icons
   const EVOLUTION_STAGES = [
-    { icon: '●', color: 'from-amber-900 to-orange-800' },
-    { icon: '▲', color: 'from-green-700 to-emerald-600' },
-    { icon: '■', color: 'from-blue-700 to-indigo-600' },
-    { icon: '⬟', color: 'from-purple-700 to-violet-600' }
+    { icon: '🔥', color: 'from-amber-900 to-orange-800' }, // İlkel Çağ - Ateş
+    { icon: '⚔️', color: 'from-green-700 to-emerald-600' }, // Orta Çağ - Qılınc
+    { icon: '🏭', color: 'from-blue-700 to-indigo-600' }, // Müasir Çağ - Fabrik
+    { icon: '🚀', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ - Raket
   ];
   
   // Sıralı açılma için feature sıralaması
