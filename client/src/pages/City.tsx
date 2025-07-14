@@ -115,6 +115,9 @@ export default function City() {
   // Səhifə kilit sistemi
   const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']); // İlkel çağın 5 səhifəsi
   
+  // User unlocked features and XP rewards
+  const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
+  
   // WebSocket bağlantısı - Focus-City real-time sync
   const { lastMessage } = useWebSocket();
   
@@ -168,6 +171,14 @@ export default function City() {
             xp: freshUserData.xp
           });
           console.log(`💰 City: Fresh data loaded - ${freshUserData.coins} coins, ${freshUserData.xp} XP`);
+        }
+        
+        // User unlocked features and XP rewards məlumatını yüklə
+        const featuresResponse = await fetch(`/api/users/${user.id}/unlocked-features`);
+        if (featuresResponse.ok) {
+          const features = await featuresResponse.json();
+          setUserUnlockedFeatures(features);
+          console.log('🎯 City: Unlocked features loaded:', features);
         }
       } catch (error) {
         console.error('City user data refresh error:', error);
@@ -382,6 +393,12 @@ export default function City() {
   const totalFeatures = MAP_SECTIONS.reduce((acc, section) => acc + section.features.length, 0);
   const unlockedCount = unlockedFeatures.length;
   const progressPercentage = (unlockedCount / totalFeatures) * 100;
+
+  // XP mükafatını göstərmək üçün helper function
+  const getXpRewardForFeature = (featureId: string): number | null => {
+    const unlockedFeature = userUnlockedFeatures.find(f => f.featureId === featureId);
+    return unlockedFeature ? unlockedFeature.xpReward : null;
+  };
 
   // Loading Screen Component - Minimalist
   if (isLoading) {
@@ -698,6 +715,13 @@ export default function City() {
                           <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-amber-200 shadow-lg">
                             <span className="text-white text-xs font-bold">✓</span>
                           </div>
+                          
+                          {/* XP Reward Badge */}
+                          {getXpRewardForFeature(feature.id) && (
+                            <div className="absolute -top-2 -left-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-purple-400 shadow-lg">
+                              +{getXpRewardForFeature(feature.id)}
+                            </div>
+                          )}
                         </>
                       )}
                     </div>
@@ -880,7 +904,7 @@ export default function City() {
 
                   <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
                     <Star className="w-5 h-5 text-purple-400" />
-                    <span className="text-purple-300">+{getXpReward(selectedFeature.id)}</span>
+                    <span className="text-purple-300">+{getXpRewardForFeature(selectedFeature.id) || '?'}</span>
                     <span className="text-stone-400 text-sm">XP</span>
                   </div>
                 </div>

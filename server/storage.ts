@@ -1,6 +1,7 @@
 import { 
   users, topics, flashcards, focusSessions, moodEntries,
   countries, userCountries, notes, posts, comments, follows, interactions,
+  userUnlockedFeatures,
   type User, type InsertUser,
   type Topic, type InsertTopic,
   type Flashcard, type InsertFlashcard,
@@ -12,7 +13,8 @@ import {
   type Post, type InsertPost,
   type Comment, type InsertComment,
   type Follow, type InsertFollow,
-  type Interaction, type InsertInteraction
+  type Interaction, type InsertInteraction,
+  type UserUnlockedFeature, type InsertUserUnlockedFeature
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql, inArray } from "drizzle-orm";
@@ -109,6 +111,11 @@ export interface IStorage {
   getUserPrimaryCountry(userId: number): Promise<(UserCountry & { country: Country }) | undefined>;
   createUserCountry(userCountry: InsertUserCountry): Promise<UserCountry>;
   clearUserCountries(userId: number): Promise<boolean>;
+  
+  // User unlocked features operations
+  getUserUnlockedFeatures(userId: number): Promise<UserUnlockedFeature[]>;
+  createUserUnlockedFeature(feature: InsertUserUnlockedFeature): Promise<UserUnlockedFeature>;
+  isFeatureUnlocked(userId: number, featureId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1394,6 +1401,33 @@ export class DatabaseStorage implements IStorage {
         )
       );
     
+    return result.length > 0;
+  }
+
+  // User unlocked features operations
+  async getUserUnlockedFeatures(userId: number): Promise<UserUnlockedFeature[]> {
+    return await db.select()
+      .from(userUnlockedFeatures)
+      .where(eq(userUnlockedFeatures.userId, userId))
+      .orderBy(asc(userUnlockedFeatures.unlockedAt));
+  }
+
+  async createUserUnlockedFeature(feature: InsertUserUnlockedFeature): Promise<UserUnlockedFeature> {
+    const result = await db.insert(userUnlockedFeatures)
+      .values(feature)
+      .returning();
+    return result[0];
+  }
+
+  async isFeatureUnlocked(userId: number, featureId: string): Promise<boolean> {
+    const result = await db.select()
+      .from(userUnlockedFeatures)
+      .where(
+        and(
+          eq(userUnlockedFeatures.userId, userId),
+          eq(userUnlockedFeatures.featureId, featureId)
+        )
+      );
     return result.length > 0;
   }
 }

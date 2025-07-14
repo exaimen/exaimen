@@ -447,8 +447,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let newXp = user.xp || 0;
       
       if (giveXpReward) {
-        // İlk 4 kartın xüsusi XP mükafatları (100 coin = 100 XP)
-        if (reason && (
+        // XP mükafatlarını reason'a görə hesablayırıq
+        if (reason && reason.includes('Yiyecek Toplama')) {
+          xpReward = 10; // Yiyecek toplama kart üçün 10 XP
+          console.log(`🥕 Food gathering XP reward: ${xpReward} XP for ${reason}`);
+        } else if (reason && (
           reason.includes('Mağara Barınağı') || 
           reason.includes('Ateş Yakmak') || 
           reason.includes('İlkel Aletlər') || 
@@ -464,6 +467,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`🆓 Free feature XP reward: ${xpReward} XP for ${reason}`);
         }
         newXp = (user.xp || 0) + xpReward;
+        
+        // XP mükafatını userUnlockedFeatures cədvəlində saxlayırıq
+        try {
+          let featureId = 'unknown';
+          if (reason && reason.includes('Yiyecek Toplama')) {
+            featureId = 'gathering';
+          } else if (reason && reason.includes('Mağara Barınağı')) {
+            featureId = 'cave';
+          } else if (reason && reason.includes('Ateş Yakmak')) {
+            featureId = 'tools';
+          } else if (reason && reason.includes('İlkel Aletlər')) {
+            featureId = 'hunt';
+          } else if (reason && reason.includes('Avcılık')) {
+            featureId = 'agriculture';
+          }
+          
+          await storage.createUserUnlockedFeature({
+            userId: userId,
+            featureId: featureId,
+            xpReward: xpReward
+          });
+          
+          console.log(`💾 Saved XP reward: ${xpReward} XP for feature ${featureId} in database`);
+        } catch (dbError) {
+          console.error('Error saving XP reward to database:', dbError);
+        }
       }
       
       console.log(`💰 COIN SPENDING DEBUG: user.coins=${user.coins}, currentCoins=${currentCoins}, amount=${amount}, newCoinAmount=${newCoinAmount}, xpReward=${xpReward}, newXp=${newXp}`);
@@ -497,6 +526,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Coin harcama hatası:", error);
       res.status(500).json({ message: "Coin harcama işlemi başarısız" });
+    }
+  });
+
+  // User unlocked features endpoint
+  app.get("/api/users/:userId/unlocked-features", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+      
+      const features = await storage.getUserUnlockedFeatures(userId);
+      res.json(features);
+    } catch (error) {
+      console.error("Error fetching unlocked features:", error);
+      res.status(500).json({ message: "Failed to get unlocked features" });
     }
   });
 

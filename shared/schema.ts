@@ -72,6 +72,23 @@ export const flashcards = pgTable("flashcards", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// User unlocked features table - City game kartları üçün
+export const userUnlockedFeatures = pgTable("user_unlocked_features", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  featureId: text("feature_id").notNull(), // 'gathering', 'cave', 'tools', 'hunt', 'agriculture', etc.
+  xpReward: integer("xp_reward").notNull(), // Bu kart üçün alınan XP
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
+});
+
+// Define relations for user unlocked features
+export const userUnlockedFeaturesRelations = relations(userUnlockedFeatures, ({ one }) => ({
+  user: one(users, {
+    fields: [userUnlockedFeatures.userId],
+    references: [users.id],
+  }),
+}));
+
 // Define relations for flashcards
 export const flashcardsRelations = relations(flashcards, ({ one }) => ({
   topic: one(topics, {
@@ -142,6 +159,12 @@ export const insertFocusSessionSchema = createInsertSchema(focusSessions).pick({
   duration: true,
   completedAt: true,
   flashcardIds: true,
+});
+
+export const insertUserUnlockedFeatureSchema = createInsertSchema(userUnlockedFeatures).pick({
+  userId: true,
+  featureId: true,
+  xpReward: true,
 });
 
 // Mood tracker model
@@ -564,6 +587,9 @@ export type InsertFlashcard = z.infer<typeof insertFlashcardSchema>;
 
 export type FocusSession = typeof focusSessions.$inferSelect;
 export type InsertFocusSession = z.infer<typeof insertFocusSessionSchema>;
+
+export type UserUnlockedFeature = typeof userUnlockedFeatures.$inferSelect;
+export type InsertUserUnlockedFeature = z.infer<typeof insertUserUnlockedFeatureSchema>;
 
 export type MoodEntry = typeof moodEntries.$inferSelect;
 export type InsertMoodEntry = z.infer<typeof insertMoodEntrySchema>;
