@@ -67,8 +67,6 @@ export default function FocusMode() {
       return { coins: 60, xp: 60 };
     } else if (durationMinutes >= 150 && durationMinutes < 180) {
       return { coins: 80, xp: 80 };
-    } else if (durationMinutes >= 180) {
-      return { coins: 100, xp: 100 };
     }
     return { coins: 0, xp: 0 };
   };
@@ -1002,16 +1000,19 @@ export default function FocusMode() {
                         <h4 className="font-medium mb-2 text-sm sm:text-base">Ödüller</h4>
                         <div className="space-y-1">
                           <p className="flex items-center">
-                            🏆 5-30 dakika: 15 Coin & 15 XP
+                            🏆 5-30 dakika: 10 Coin & 10 XP
                           </p>
                           <p className="flex items-center">
-                            🏆 30-60 dakika: 30 Coin & 30 XP
+                            🏆 30-60 dakika: 20 Coin & 20 XP
                           </p>
                           <p className="flex items-center">
-                            🏆 2-3 saat: 60 Coin & 60 XP
+                            🏆 60-120 dakika: 40 Coin & 40 XP
                           </p>
                           <p className="flex items-center">
-                            🏆 3+ saat: 120 Coin & 120 XP
+                            🏆 120-150 dakika: 60 Coin & 60 XP
+                          </p>
+                          <p className="flex items-center">
+                            🏆 150-180 dakika: 80 Coin & 80 XP
                           </p>
                         </div>
                       </div>
