@@ -115,12 +115,12 @@ export default function City() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
   
-  // Character evolution stages
+  // Human evolution stages - from ape to galactic human
   const EVOLUTION_STAGES = [
-    { character: '🚶‍♂️', description: 'İlkel İnsan', color: 'from-amber-800 to-orange-700' },
-    { character: '🏃‍♂️', description: 'Orta Çağ İnsanı', color: 'from-green-700 to-emerald-600' },
-    { character: '🚴‍♂️', description: 'Modern İnsan', color: 'from-blue-600 to-indigo-500' },
-    { character: '🚀', description: 'Galaktik İnsan', color: 'from-purple-600 to-violet-500' }
+    { character: '🐒', description: 'İlkel Meymun', color: 'from-amber-900 to-orange-800' },
+    { character: '🧑‍🦲', description: 'İlkel İnsan', color: 'from-yellow-700 to-amber-600' },
+    { character: '👨‍🎓', description: 'Müasir İnsan', color: 'from-blue-700 to-indigo-600' },
+    { character: '👨‍🚀', description: 'Galaktik İnsan', color: 'from-purple-700 to-violet-600' }
   ];
   
   // Sıralı açılma için feature sıralaması
