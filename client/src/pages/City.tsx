@@ -29,7 +29,7 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Pickaxe, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 15, y: 15 }, cost: 120 },
+      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Star, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 15, y: 15 }, cost: 120 },
       { id: 'language', name: 'Toplayıcı qruplar', icon: Mountain, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halında məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 35, y: 35 }, cost: 120 },
       { id: 'music', name: 'İlkin giyim tipleri', icon: Pickaxe, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 55, y: 55 }, cost: 120 },
       { id: 'art', name: 'Dil', icon: Bone, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 75, y: 75 }, cost: 120 },
@@ -105,7 +105,7 @@ const MAP_SECTIONS = [
 
 export default function City() {
   const [, navigate] = useLocation();
-  const [unlockedFeatures, setUnlockedFeatures] = useState(['fire']);
+  const [unlockedFeatures, setUnlockedFeatures] = useState([]);
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -137,7 +137,7 @@ export default function City() {
   // Sıralı açılma için feature sıralaması
   const FEATURE_ORDER = [
     'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
-    'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
+    'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
     'fishing', 'clothing', 'shelter', 'medicine', 'navigation', // İlkel Çağ - 3
     'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
     'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration', // İlkel Çağ - 5
@@ -179,6 +179,11 @@ export default function City() {
         if (featuresResponse.ok) {
           const features = await featuresResponse.json();
           setUserUnlockedFeatures(features);
+          
+          // Açılmış kartları state-ə əlavə et
+          const unlockedFeatureIds = features.map((f: any) => f.featureId);
+          setUnlockedFeatures(unlockedFeatureIds);
+          
           console.log('🎯 City: Unlocked features loaded:', features);
         }
       } catch (error) {
