@@ -55,17 +55,17 @@ export default function FocusMode() {
     }
   });
 
-  // Ödül hesaplama sistemi
+  // Ödül hesaplama sistemi - keçid səviyyələri dəqiqləşdirilmiş
   const calculateRewards = (durationMinutes: number) => {
-    if (durationMinutes >= 5 && durationMinutes < 30) {
+    if (durationMinutes >= 5 && durationMinutes < 35) {
       return { coins: 10, xp: 10 };
-    } else if (durationMinutes >= 30 && durationMinutes < 60) {
+    } else if (durationMinutes >= 35 && durationMinutes < 65) {
       return { coins: 20, xp: 20 };
-    } else if (durationMinutes >= 60 && durationMinutes < 120) {
+    } else if (durationMinutes >= 65 && durationMinutes < 125) {
       return { coins: 40, xp: 40 };
-    } else if (durationMinutes >= 120 && durationMinutes < 150) {
+    } else if (durationMinutes >= 125 && durationMinutes < 155) {
       return { coins: 60, xp: 60 };
-    } else if (durationMinutes >= 150 && durationMinutes < 180) {
+    } else if (durationMinutes >= 155 && durationMinutes < 180) {
       return { coins: 80, xp: 80 };
     }
     return { coins: 0, xp: 0 };
@@ -1000,19 +1000,19 @@ export default function FocusMode() {
                         <h4 className="font-medium mb-2 text-sm sm:text-base">Ödüller</h4>
                         <div className="space-y-1">
                           <p className="flex items-center">
-                            🏆 5-30 dakika: 10 Coin & 10 XP
+                            🏆 5-34 dakika: 10 Coin & 10 XP
                           </p>
                           <p className="flex items-center">
-                            🏆 30-60 dakika: 20 Coin & 20 XP
+                            🏆 35-64 dakika: 20 Coin & 20 XP
                           </p>
                           <p className="flex items-center">
-                            🏆 60-120 dakika: 40 Coin & 40 XP
+                            🏆 65-124 dakika: 40 Coin & 40 XP
                           </p>
                           <p className="flex items-center">
-                            🏆 120-150 dakika: 60 Coin & 60 XP
+                            🏆 125-154 dakika: 60 Coin & 60 XP
                           </p>
                           <p className="flex items-center">
-                            🏆 150-180 dakika: 80 Coin & 80 XP
+                            🏆 155-180 dakika: 80 Coin & 80 XP
                           </p>
                         </div>
                       </div>

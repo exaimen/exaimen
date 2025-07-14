@@ -128,6 +128,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 14, 2025] FOCUS REWARD TIER REFINEMENT: Updated threshold requirements for higher tier rewards - exact minimum time now gives lower tier reward, requiring additional buffer time for next tier (e.g., 60 minutes = 20 coins, need 65+ minutes for 40 coins). System now: 5-34min (10 coins), 35-64min (20 coins), 65-124min (40 coins), 125-154min (60 coins), 155-180min (80 coins). Removed 180+ minute tier completely.
 - [July 12, 2025] MOBILE HORIZONTAL SCROLL FIX: Eliminated mobile horizontal scrolling issue on City page - added overflow-x: hidden, max-width: 100vw, touch-action: pan-y, overscroll-behavior: contain, multiple CSS classes for mobile optimization, prevented sideways page movement on touch devices
 - [July 12, 2025] CARD NAME UPDATE: Modified card names per user request - 3rd card "Ateş Yakmak" (Fire Making), 4th card "İlkel Aletlər" (Primitive Tools), 5th card "Avcılık" (Hunting), positions remain unchanged on map
 - [July 12, 2025] SEQUENTIAL CARD UNLOCK SYSTEM: Implemented ordered progression system - cards must be unlocked in predefined sequence (gathering→cave→tools→hunt→agriculture→etc), added visual feedback for next unlockable card (larger size, orange gradient), enhanced footprint trail animation to connect newly unlocked cards to next target, user coins set to 500 for testing, sequential validation prevents out-of-order unlocking
