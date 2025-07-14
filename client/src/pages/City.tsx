@@ -291,7 +291,7 @@ export default function City() {
               {/* Simple Road */}
               <div className="absolute bottom-0 w-full h-2 bg-white/30 rounded-full"></div>
               
-              {/* Walking Icon - Custom Minimalist */}
+              {/* Simple Shape Icons */}
               <div 
                 className="absolute bottom-2 transition-all duration-1000 transform"
                 style={{ 
@@ -301,30 +301,16 @@ export default function City() {
                 }}
               >
                 {EVOLUTION_STAGES[currentEra].shape === 'primitive' && (
-                  <div className="w-6 h-6 bg-white rounded-full relative">
-                    <div className="absolute top-1 left-1 w-1 h-1 bg-gray-800 rounded-full"></div>
-                    <div className="absolute top-1 right-1 w-1 h-1 bg-gray-800 rounded-full"></div>
-                    <div className="absolute bottom-1 left-2 w-2 h-1 bg-gray-800 rounded-full"></div>
-                  </div>
+                  <div className="w-4 h-4 bg-white rounded-full"></div>
                 )}
                 {EVOLUTION_STAGES[currentEra].shape === 'medieval' && (
-                  <div className="w-6 h-6 bg-white relative">
-                    <div className="absolute top-0 left-2 w-2 h-4 bg-white border-l-2 border-gray-800"></div>
-                    <div className="absolute bottom-0 left-1 w-4 h-2 bg-white border-2 border-gray-800"></div>
-                  </div>
+                  <div className="w-4 h-4 bg-white transform rotate-45"></div>
                 )}
                 {EVOLUTION_STAGES[currentEra].shape === 'modern' && (
-                  <div className="w-6 h-6 bg-white relative">
-                    <div className="w-full h-2 bg-gray-800"></div>
-                    <div className="w-full h-2 bg-white border-x-2 border-gray-800"></div>
-                    <div className="w-full h-2 bg-gray-800"></div>
-                  </div>
+                  <div className="w-4 h-4 bg-white"></div>
                 )}
                 {EVOLUTION_STAGES[currentEra].shape === 'galactic' && (
-                  <div className="w-6 h-6 bg-white relative">
-                    <div className="absolute top-0 left-2 w-2 h-3 bg-gray-800"></div>
-                    <div className="absolute bottom-0 left-1 w-4 h-3 bg-gray-800 clip-path-triangle"></div>
-                  </div>
+                  <div className="w-4 h-4 bg-white transform rotate-45" style={{clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)'}}></div>
                 )}
               </div>
               
