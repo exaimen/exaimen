@@ -870,17 +870,19 @@ export default function City() {
                   {selectedFeature.description}
                 </p>
                 
-                {/* Maliyet */}
-                <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
-                  <Coins className="w-5 h-5 text-yellow-400" />
-                  <span className="text-yellow-300">{selectedFeature.cost}</span>
-                  <span className="text-stone-400 text-sm">coin</span>
-                </div>
+                {/* Maliyet və XP Reward - Eyni boyutlarda */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
+                    <Coins className="w-5 h-5 text-yellow-400" />
+                    <span className="text-yellow-300">{selectedFeature.cost}</span>
+                    <span className="text-stone-400 text-sm">coin</span>
+                  </div>
 
-                {/* XP Reward - Coin arxaplanı kimi eyni boyutlarda */}
-                <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
-                  <Star className="w-5 h-5 text-purple-400" />
-                  <span className="text-purple-300">+{getXpReward(selectedFeature.id)} XP</span>
+                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
+                    <Star className="w-5 h-5 text-purple-400" />
+                    <span className="text-purple-300">+{getXpReward(selectedFeature.id)}</span>
+                    <span className="text-stone-400 text-sm">XP</span>
+                  </div>
                 </div>
 
                 {/* Unlock Button */}
