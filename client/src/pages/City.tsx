@@ -115,12 +115,12 @@ export default function City() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
   
-  // Human civilization evolution stages
+  // Human civilization evolution stages - minimalist
   const EVOLUTION_STAGES = [
-    { character: '🏹', description: 'İlkel Çağ', color: 'from-amber-900 to-orange-800' },
-    { character: '⚔️', description: 'Orta Çağ', color: 'from-green-700 to-emerald-600' },
-    { character: '🏭', description: 'Müasir Çağ', color: 'from-blue-700 to-indigo-600' },
-    { character: '🚀', description: 'Galaktik Çağ', color: 'from-purple-700 to-violet-600' }
+    { icon: '●', color: 'from-amber-900 to-orange-800' },
+    { icon: '▲', color: 'from-green-700 to-emerald-600' },
+    { icon: '■', color: 'from-blue-700 to-indigo-600' },
+    { icon: '⬟', color: 'from-purple-700 to-violet-600' }
   ];
   
   // Sıralı açılma için feature sıralaması
@@ -280,77 +280,58 @@ export default function City() {
   const unlockedCount = unlockedFeatures.length;
   const progressPercentage = (unlockedCount / totalFeatures) * 100;
 
-  // Loading Screen Component
+  // Loading Screen Component - Minimalist
   if (isLoading) {
     return (
       <div className={`h-screen w-full flex items-center justify-center bg-gradient-to-b ${EVOLUTION_STAGES[currentEra].color} overflow-hidden transition-all duration-1000`}>
         <div className="text-center">
-          {/* 2D Side View Road Animation */}
+          {/* Minimalist Road Animation */}
           <div className="mb-8">
-            {/* Road Path */}
-            <div className="relative w-96 h-40 mb-6">
-              {/* Road Background */}
-              <div className="absolute bottom-0 w-full h-12 bg-gradient-to-r from-stone-700 via-stone-600 to-stone-700 rounded-lg shadow-lg"></div>
-              <div className="absolute bottom-2 w-full h-2 bg-yellow-400 rounded-full"></div>
+            <div className="relative w-64 h-24 mb-6">
+              {/* Simple Road */}
+              <div className="absolute bottom-0 w-full h-2 bg-white/30 rounded-full"></div>
               
-              {/* Walking Character with Animation */}
+              {/* Walking Icon */}
               <div 
-                className="absolute bottom-12 text-6xl transition-all duration-1000 transform"
+                className="absolute bottom-2 text-4xl text-white transition-all duration-1000 transform"
                 style={{ 
-                  left: `${(currentEra * 18) + 12}%`,
-                  transform: 'translateX(-50%) scale(1.2)',
-                  filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.5))'
+                  left: `${(currentEra * 20) + 10}%`,
+                  transform: 'translateX(-50%)',
+                  filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.5))'
                 }}
               >
-                {EVOLUTION_STAGES[currentEra].character}
+                {EVOLUTION_STAGES[currentEra].icon}
               </div>
               
-              {/* Road Markers with Era Indicators */}
+              {/* Simple Progress Markers */}
               {EVOLUTION_STAGES.map((stage, index) => (
                 <div
                   key={index}
-                  className={`absolute bottom-0 w-4 h-12 transition-all duration-500 ${
-                    index <= currentEra ? 'bg-emerald-500 shadow-lg' : 'bg-stone-400'
+                  className={`absolute bottom-0 w-2 h-2 rounded-full transition-all duration-500 ${
+                    index <= currentEra ? 'bg-white' : 'bg-white/40'
                   }`}
-                  style={{ left: `${(index * 18) + 12}%` }}
-                >
-                  <div className="absolute -top-8 text-xs text-white font-bold whitespace-nowrap transform -translate-x-1/2 left-1/2">
-                    {stage.character}
-                  </div>
-                </div>
+                  style={{ left: `${(index * 20) + 10}%` }}
+                />
               ))}
-              
-              {/* Walking Trail Effect */}
-              <div className="absolute bottom-2 w-full h-1 bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
-            </div>
-            
-            {/* Character Description */}
-            <div className="text-3xl font-bold text-white mb-2 transition-all duration-500 drop-shadow-lg">
-              {EVOLUTION_STAGES[currentEra].description}
             </div>
           </div>
           
-          {/* Progress Dots */}
-          <div className="flex justify-center space-x-4 mb-6">
+          {/* Simple Progress Dots */}
+          <div className="flex justify-center space-x-3 mb-6">
             {EVOLUTION_STAGES.map((_, index) => (
               <div
                 key={index}
-                className={`w-5 h-5 rounded-full transition-all duration-500 ${
-                  index === currentEra ? 'bg-white scale-125 shadow-lg' : 'bg-white/40'
+                className={`w-3 h-3 rounded-full transition-all duration-500 ${
+                  index === currentEra ? 'bg-white' : 'bg-white/40'
                 }`}
               />
             ))}
           </div>
           
-          {/* Loading Text */}
-          <div className="text-white/90 text-xl font-medium animate-pulse drop-shadow-lg">
-            Tarixi səyahət hazırlanır...
-          </div>
-          
-          {/* Progress Bar */}
-          <div className="mt-6 w-80 bg-white/20 rounded-full h-3 mx-auto shadow-inner">
+          {/* Progress Bar Only */}
+          <div className="w-48 bg-white/20 rounded-full h-1 mx-auto">
             <div 
-              className="bg-white h-3 rounded-full transition-all duration-1000 shadow-lg"
+              className="bg-white h-1 rounded-full transition-all duration-1000"
               style={{ width: `${((currentEra + 1) / EVOLUTION_STAGES.length) * 100}%` }}
             />
           </div>
