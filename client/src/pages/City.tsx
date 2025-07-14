@@ -303,18 +303,7 @@ export default function City() {
                 {EVOLUTION_STAGES[currentEra].icon}
               </div>
               
-              {/* Minimalist Progress Markers */}
-              {EVOLUTION_STAGES.map((stage, index) => (
-                <div
-                  key={index}
-                  className={`absolute bottom-0 transition-all duration-500 ${
-                    index <= currentEra ? 'opacity-100' : 'opacity-40'
-                  }`}
-                  style={{ left: `${(index * 20) + 10}%`, transform: 'translateX(-50%)' }}
-                >
-                  <div className="w-1 h-4 bg-white"></div>
-                </div>
-              ))}
+
             </div>
           </div>
           
