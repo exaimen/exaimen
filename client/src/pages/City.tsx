@@ -111,6 +111,18 @@ export default function City() {
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
+  // Loading animation state
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentEra, setCurrentEra] = useState(0);
+  
+  // Eras for character evolution
+  const ERAS = [
+    { name: 'İlkel Çağ', character: '🏹', description: 'Daş alətlər və av', color: 'from-amber-900 to-orange-800' },
+    { name: 'Bürünc Çağı', character: '⚒️', description: 'Metal işçiliyi', color: 'from-yellow-700 to-amber-600' },
+    { name: 'Dəmir Çağı', character: '⚔️', description: 'Güclü silahlar', color: 'from-gray-700 to-slate-600' },
+    { name: 'Antik Çağ', character: '🏛️', description: 'Mədəniyyət və elm', color: 'from-purple-800 to-indigo-700' }
+  ];
+  
   // Sıralı açılma için feature sıralaması
   const FEATURE_ORDER = [
     'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
@@ -127,6 +139,23 @@ export default function City() {
     console.log('🗺️ PROGRESSIVE MAP GAME - Xəritə proqresiya oyunu');
     console.log('📍 Current location: /city');
     console.log('⚡ Map progression game mounted successfully');
+  }, []);
+
+  // Loading animation effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 4000); // 4 saniyə loading
+
+    // Era progression animation
+    const eraTimer = setInterval(() => {
+      setCurrentEra(prev => (prev + 1) % ERAS.length);
+    }, 1000); // Hər saniyə era dəyişir
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(eraTimer);
+    };
   }, []);
 
   // Scroll handler
@@ -250,6 +279,53 @@ export default function City() {
   const totalFeatures = MAP_SECTIONS.reduce((acc, section) => acc + section.features.length, 0);
   const unlockedCount = unlockedFeatures.length;
   const progressPercentage = (unlockedCount / totalFeatures) * 100;
+
+  // Loading Screen Component
+  if (isLoading) {
+    return (
+      <div className={`h-screen w-full flex items-center justify-center bg-gradient-to-b ${ERAS[currentEra].color} overflow-hidden transition-all duration-1000`}>
+        <div className="text-center">
+          {/* Character Evolution Animation */}
+          <div className="mb-8">
+            <div className="text-8xl mb-4 transform transition-all duration-1000 animate-bounce">
+              {ERAS[currentEra].character}
+            </div>
+            <div className="text-3xl font-bold text-white mb-2 transition-all duration-500">
+              {ERAS[currentEra].name}
+            </div>
+            <div className="text-xl text-white/80 transition-all duration-500">
+              {ERAS[currentEra].description}
+            </div>
+          </div>
+          
+          {/* Progress Dots */}
+          <div className="flex justify-center space-x-3 mb-6">
+            {ERAS.map((_, index) => (
+              <div
+                key={index}
+                className={`w-4 h-4 rounded-full transition-all duration-500 ${
+                  index === currentEra ? 'bg-white scale-125' : 'bg-white/40'
+                }`}
+              />
+            ))}
+          </div>
+          
+          {/* Loading Text */}
+          <div className="text-white/90 text-lg font-medium animate-pulse">
+            Tarixi səyahət hazırlanır...
+          </div>
+          
+          {/* Progress Bar */}
+          <div className="mt-4 w-64 bg-white/20 rounded-full h-2 mx-auto">
+            <div 
+              className="bg-white h-2 rounded-full transition-all duration-1000"
+              style={{ width: `${((currentEra + 1) / ERAS.length) * 100}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
