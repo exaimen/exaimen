@@ -118,7 +118,7 @@ export default function City() {
   // Human civilization evolution stages - small simple emojis
   const EVOLUTION_STAGES = [
     { icon: '🔥', color: 'from-amber-900 to-orange-800' }, // İlkel Çağ - Ateş
-    { icon: '⚔️', color: 'from-green-700 to-emerald-600' }, // Orta Çağ - Qılınc
+    { icon: '🏰', color: 'from-green-700 to-emerald-600' }, // Orta Çağ - Qala
     { icon: '🏭', color: 'from-blue-700 to-indigo-600' }, // Müasir Çağ - Fabrik
     { icon: '🚀', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ - Raket
   ];
