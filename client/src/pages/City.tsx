@@ -16,10 +16,10 @@ const MAP_SECTIONS = [
     textColor: 'text-amber-100',
     features: [
       { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 20 }, cost: 0 },
-      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 40, y: 40 }, cost: 50 },
+      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 40, y: 40 }, cost: 100 },
       { id: 'tools', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 60, y: 60 }, cost: 100 },
-      { id: 'hunt', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 80, y: 80 }, cost: 150 },
-      { id: 'agriculture', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 50, y: 90 }, cost: 200 }
+      { id: 'hunt', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 80, y: 80 }, cost: 100 },
+      { id: 'agriculture', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 50, y: 90 }, cost: 100 }
     ]
   },
   {
@@ -111,6 +111,9 @@ export default function City() {
   const { user, setUser, updateUserData } = useAppContext();
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // Səhifə kilit sistemi
+  const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']); // İlkel çağın 5 səhifəsi
   
   // WebSocket bağlantısı - Focus-City real-time sync
   const { lastMessage } = useWebSocket();
@@ -254,6 +257,26 @@ export default function City() {
   const canUnlockFeature = (featureId: string) => {
     const nextUnlockable = getNextUnlockableFeature();
     return nextUnlockable === featureId;
+  };
+
+  // Səhifə kilit sistemi helper funksiyalar
+  const getPrimitiveSectionFeatureIds = () => {
+    return FEATURE_ORDER.slice(0, 25); // İlk 25 feature İlkel Çağ (5 section × 5 feature)
+  };
+
+  const areAllPrimitiveFeaturesUnlocked = () => {
+    const primitiveFeatures = getPrimitiveSectionFeatureIds();
+    return primitiveFeatures.every(featureId => unlockedFeatures.includes(featureId));
+  };
+
+  const handleUnlockNextAge = () => {
+    if (areAllPrimitiveFeaturesUnlocked()) {
+      // Bronze ve Iron section-ları açılır
+      setUnlockedSections(prev => [...prev, 'bronze', 'iron']);
+      console.log('🎯 Next ages unlocked: Bronze and Iron Age accessible!');
+    } else {
+      alert('Əvvəlcə İlkel Çağın bütün kartlarını açmalısınız!');
+    }
   };
 
   const handleFeatureClick = (featureId: string, sectionId: string) => {
@@ -459,7 +482,11 @@ export default function City() {
           overscrollBehavior: 'contain'
         }}
       >
-        {MAP_SECTIONS.map((section, sectionIndex) => (
+        {MAP_SECTIONS.map((section, sectionIndex) => {
+          // Səhifə kilit sistemi - əgər section kilitlidirsə, göstərmə
+          if (!unlockedSections.includes(section.id)) return null;
+          
+          return (
           <div
             key={section.id}
             className={`relative h-screen w-full max-w-full bg-gradient-to-b ${section.bgColor} ${section.textColor}`}
@@ -669,7 +696,51 @@ export default function City() {
               })}
             </div>
           </div>
-        ))}
+        );
+        })}
+
+        {/* Yeni Bölüm Unlock Butonu - İlkel Çağ bittikdən sonra */}
+        {!unlockedSections.includes('bronze') && (
+          <div className="relative min-h-screen bg-gradient-to-b from-slate-900 via-stone-800 to-gray-900 text-slate-100 flex items-center justify-center">
+            <div className="text-center p-8">
+              <div className="mb-8">
+                <Lock className="w-24 h-24 mx-auto text-slate-400 mb-4 opacity-80" />
+                <h2 className="text-4xl font-bold font-serif mb-4 text-slate-200">🔒 Yeni Bölüm</h2>
+                <p className="text-lg opacity-80 mb-2">Tunc və Dəmir Çağlarını açmaq üçün</p>
+                <p className="text-base opacity-60">İlkel Çağın bütün kartlarını tamamlayın</p>
+              </div>
+
+              {/* Progress göstəricisi */}
+              <div className="mb-8 bg-slate-800 rounded-lg p-6 max-w-md mx-auto">
+                <div className="text-slate-300 mb-2">
+                  Açılan kartlar: {unlockedFeatures.filter(id => getPrimitiveSectionFeatureIds().includes(id)).length} / {getPrimitiveSectionFeatureIds().length}
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-3 mb-4">
+                  <div 
+                    className="bg-gradient-to-r from-amber-500 to-orange-500 h-3 rounded-full transition-all duration-700"
+                    style={{ width: `${(unlockedFeatures.filter(id => getPrimitiveSectionFeatureIds().includes(id)).length / getPrimitiveSectionFeatureIds().length) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Unlock Button */}
+              <Button 
+                onClick={handleUnlockNextAge}
+                disabled={!areAllPrimitiveFeaturesUnlocked()}
+                className={`
+                  px-8 py-4 text-lg font-bold rounded-lg shadow-lg transform transition-all duration-300
+                  ${areAllPrimitiveFeaturesUnlocked() 
+                    ? 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 hover:scale-105 text-white' 
+                    : 'bg-slate-700 text-slate-400 cursor-not-allowed opacity-50'
+                  }
+                `}
+              >
+                <Crown className="w-5 h-5 mr-2" />
+                {areAllPrimitiveFeaturesUnlocked() ? 'Yeni Çağları Aç' : 'Daha Çox Kart Tələb Olunur'}
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Future Ages Preview */}
         <div className="relative min-h-screen bg-gradient-to-b from-purple-900 via-indigo-900 to-blue-900 text-purple-100">

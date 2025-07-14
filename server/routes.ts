@@ -447,7 +447,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let newXp = user.xp || 0;
       
       if (giveXpReward) {
-        xpReward = amount > 0 ? Math.floor(amount / 10) : 5; // Cost'un 10%-i və ya minimum 5 XP
+        // İlk 4 kartın xüsusi XP mükafatları (100 coin = 100 XP)
+        if (reason && (
+          reason.includes('Mağara Barınağı') || 
+          reason.includes('Ateş Yakmak') || 
+          reason.includes('İlkel Aletlər') || 
+          reason.includes('Avcılık')
+        )) {
+          xpReward = 100; // Bu 4 kart üçün fix 100 XP
+          console.log(`🎯 Special XP reward for main features: ${xpReward} XP for ${reason}`);
+        } else if (amount > 0) {
+          xpReward = Math.floor(amount / 10); // Standart kart üçün cost'un 10%-i
+          console.log(`💰 Standard XP reward calculated: ${xpReward} XP for ${amount} coins spent`);
+        } else {
+          xpReward = 5; // Pulsuz kartlar üçün minimum 5 XP  
+          console.log(`🆓 Free feature XP reward: ${xpReward} XP for ${reason}`);
+        }
         newXp = (user.xp || 0) + xpReward;
       }
       
