@@ -6,6 +6,7 @@ import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
+import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -556,6 +557,18 @@ export default function City() {
                   />
                   {/* Qırmızımtıl Ton Overlay */}
                   <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-red-900/20 via-orange-800/30 to-amber-700/25 mix-blend-multiply"></div>
+                </>
+              ) : section.id === 'primitive-2' ? (
+                <>
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${primitive2Background})`,
+                      opacity: 0.85
+                    }}
+                  />
+                  {/* Çəhrayı/Narıncı Ton Overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/25 via-orange-800/35 to-red-700/30 mix-blend-multiply"></div>
                 </>
               ) : null}
 
