@@ -58,13 +58,17 @@ export default function FocusMode() {
   // Ödül hesaplama sistemi
   const calculateRewards = (durationMinutes: number) => {
     if (durationMinutes >= 5 && durationMinutes < 30) {
-      return { coins: 15, xp: 15 };
+      return { coins: 10, xp: 10 };
     } else if (durationMinutes >= 30 && durationMinutes < 60) {
-      return { coins: 30, xp: 30 };
-    } else if (durationMinutes >= 120 && durationMinutes < 180) {
+      return { coins: 20, xp: 20 };
+    } else if (durationMinutes >= 60 && durationMinutes < 120) {
+      return { coins: 40, xp: 40 };
+    } else if (durationMinutes >= 120 && durationMinutes < 150) {
       return { coins: 60, xp: 60 };
+    } else if (durationMinutes >= 150 && durationMinutes < 180) {
+      return { coins: 80, xp: 80 };
     } else if (durationMinutes >= 180) {
-      return { coins: 120, xp: 120 };
+      return { coins: 100, xp: 100 };
     }
     return { coins: 0, xp: 0 };
   };
