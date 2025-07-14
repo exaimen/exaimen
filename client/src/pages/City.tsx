@@ -33,7 +33,7 @@ const MAP_SECTIONS = [
       { id: 'language', name: 'Toplayıcı qruplar', icon: Mountain, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halında məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 35, y: 35 }, cost: 120 },
       { id: 'music', name: 'İlkin giyim tipleri', icon: Pickaxe, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 55, y: 55 }, cost: 120 },
       { id: 'art', name: 'Dil', icon: Bone, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 75, y: 75 }, cost: 120 },
-      { id: 'ritual', name: 'İlk ibtidai inancların formalaşması', icon: TreePine, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 45, y: 85 }, cost: 120 }
+      { id: 'ritual', name: 'İbtidai inanclar', icon: TreePine, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 45, y: 85 }, cost: 120 }
     ]
   },
   {
@@ -693,7 +693,7 @@ export default function City() {
                   >
                     <div
                       className={`
-                        relative ${isNextUnlockable ? 'w-28 h-20' : 'w-24 h-16'} rounded-lg border-2 transition-all duration-500 transform
+                        relative ${isNextUnlockable ? 'w-24 h-16' : 'w-20 h-14'} rounded-lg border-2 transition-all duration-500 transform
                         ${isUnlocked 
                           ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
                           : isNextUnlockable
@@ -741,7 +741,7 @@ export default function City() {
                       )}
                       
                       <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                        <IconComponent className={`w-6 h-6 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                        <IconComponent className={`w-5 h-5 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
                       </div>
 
                       {/* Fire Glow Effect for Unlocked Cards */}
@@ -782,7 +782,7 @@ export default function City() {
           <div className="relative min-h-screen bg-gradient-to-b from-slate-900 via-stone-800 to-gray-900 text-slate-100 flex items-center justify-center">
             <div className="text-center p-8">
               <div className="mb-8">
-                <Lock className="w-24 h-24 mx-auto text-slate-400 mb-4 opacity-80" />
+                <Lock className="w-20 h-20 mx-auto text-slate-400 mb-4 opacity-80" />
                 <h2 className="text-4xl font-bold font-serif mb-4 text-slate-200">🔒 Yeni Bölüm</h2>
                 <p className="text-lg opacity-80 mb-2">Tunc və Dəmir Çağlarını açmaq üçün</p>
                 <p className="text-base opacity-60">İlkel Çağın bütün kartlarını tamamlayın</p>
@@ -904,9 +904,9 @@ export default function City() {
                           </div>
                         ) : (
                           /* Diğer İkonlar */
-                          <selectedFeature.icon className="w-16 h-16 text-amber-100 drop-shadow-2xl filter brightness-110" />
+                          <selectedFeature.icon className="w-14 h-14 text-amber-100 drop-shadow-2xl filter brightness-110" />
                         )}
-                        <div className="absolute inset-0 w-16 h-16 bg-yellow-300/20 rounded-full blur animate-pulse"></div>
+                        <div className="absolute inset-0 w-14 h-14 bg-yellow-300/20 rounded-full blur animate-pulse"></div>
                       </div>
                     </div>
                     
