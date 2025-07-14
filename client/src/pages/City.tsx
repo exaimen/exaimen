@@ -115,12 +115,12 @@ export default function City() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
   
-  // Human civilization evolution stages - custom minimalist icons
+  // Human civilization evolution stages - small simple emojis
   const EVOLUTION_STAGES = [
-    { shape: 'primitive', color: 'from-amber-900 to-orange-800' }, // İlkel Çağ
-    { shape: 'medieval', color: 'from-green-700 to-emerald-600' }, // Orta Çağ
-    { shape: 'modern', color: 'from-blue-700 to-indigo-600' }, // Müasir Çağ
-    { shape: 'galactic', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ
+    { icon: '🔥', color: 'from-amber-900 to-orange-800' }, // İlkel Çağ - Ateş
+    { icon: '⚔️', color: 'from-green-700 to-emerald-600' }, // Orta Çağ - Qılınc
+    { icon: '🏭', color: 'from-blue-700 to-indigo-600' }, // Müasir Çağ - Fabrik
+    { icon: '🚀', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ - Raket
   ];
   
   // Sıralı açılma için feature sıralaması
@@ -291,27 +291,16 @@ export default function City() {
               {/* Simple Road */}
               <div className="absolute bottom-0 w-full h-2 bg-white/30 rounded-full"></div>
               
-              {/* Simple Shape Icons */}
+              {/* Small Simple Emoji Icons */}
               <div 
-                className="absolute bottom-2 transition-all duration-1000 transform"
+                className="absolute bottom-2 text-lg transition-all duration-1000 transform"
                 style={{ 
                   left: `${(currentEra * 20) + 10}%`,
                   transform: 'translateX(-50%)',
                   filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.5))'
                 }}
               >
-                {EVOLUTION_STAGES[currentEra].shape === 'primitive' && (
-                  <div className="w-4 h-4 bg-white rounded-full"></div>
-                )}
-                {EVOLUTION_STAGES[currentEra].shape === 'medieval' && (
-                  <div className="w-4 h-4 bg-white transform rotate-45"></div>
-                )}
-                {EVOLUTION_STAGES[currentEra].shape === 'modern' && (
-                  <div className="w-4 h-4 bg-white"></div>
-                )}
-                {EVOLUTION_STAGES[currentEra].shape === 'galactic' && (
-                  <div className="w-4 h-4 bg-white transform rotate-45" style={{clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)'}}></div>
-                )}
+                {EVOLUTION_STAGES[currentEra].icon}
               </div>
               
               {/* Minimalist Progress Markers */}
