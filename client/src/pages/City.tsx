@@ -29,11 +29,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Odun Tonqalı', icon: Flame, unlocked: true, description: 'Ateş yakma teknolojisini öğren ve kabilenin hayatta kalma şansını artır. Soğuk gecelerde ısınma ve yiyecek pişirme imkanı sağlar. Yabanıl hayvanları uzaklaştırmak için güvenlik aracı olarak kullanılır.', position: { x: 15, y: 15 }, cost: 0 },
-      { id: 'language', name: 'Dil', icon: Mountain, unlocked: false, description: 'İlk konuşma ve iletişim sistemlerini geliştir. Kabiledeki insanlar arasında koordinasyon ve işbirliği sağlanır. Av stratejilerini ve günlük aktiviteleri organize etmek için temel dil becerilerini öğrenirsin.', position: { x: 35, y: 35 }, cost: 250 },
-      { id: 'music', name: 'Musiqi', icon: Pickaxe, unlocked: false, description: 'Doğal sesler ve ritim kullanarak ilk müzik formlarını yaratırsın. Kabilenin sosyal bağlarını güçlendirmek için müzik ritüelleri geliştirirsin. Avlanma koordinasyonu ve dini törenler için ritimli sesler kullanmayı öğrenirsin.', position: { x: 55, y: 55 }, cost: 300 },
-      { id: 'art', name: 'Rəsm', icon: Bone, unlocked: false, description: 'Mağara duvarlarına ilk resimsel anlatımları yapmayı öğren. Avlanma deneyimlerini ve günlük yaşamı görsel olarak kaydetmeyi keşfedersin. Doğal boyalar ve pigmentler kullanarak sanatsal ifade becerilerini geliştirirsin.', position: { x: 75, y: 75 }, cost: 350 },
-      { id: 'ritual', name: 'Mərasim', icon: TreePine, unlocked: false, description: 'İlk dini ve sosyal törenleri organize etmeyi öğren. Kabilenin birlik ve beraberliğini artırmak için ritüel aktiviteler geliştirirsin. Doğa güçleri ve ata ruhları ile iletişim kurmak için seremoniler düzenlersin.', position: { x: 45, y: 85 }, cost: 400 }
+      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Flame, unlocked: true, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 15, y: 15 }, cost: 0 },
+      { id: 'language', name: 'Toplayıcı qruplar', icon: Mountain, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halında məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 35, y: 35 }, cost: 120 },
+      { id: 'music', name: 'İlkin giyim tipleri', icon: Pickaxe, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 55, y: 55 }, cost: 120 },
+      { id: 'art', name: 'Dil', icon: Bone, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 75, y: 75 }, cost: 120 },
+      { id: 'ritual', name: 'İlk ibtidai inancların formalaşması', icon: TreePine, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 45, y: 85 }, cost: 120 }
     ]
   },
   {
@@ -411,7 +411,9 @@ export default function City() {
     if (featureId === 'gathering') {
       return 10; // Yiyecek Toplama - 10 XP
     } else if (['cave', 'tools', 'hunt', 'agriculture'].includes(featureId)) {
-      return 100; // Digər 4 kart - 100 XP
+      return 100; // İlk səhifədəki digər 4 kart - 100 XP
+    } else if (['fire', 'language', 'music', 'art', 'ritual'].includes(featureId)) {
+      return 120; // İkinci səhifədəki kartlar - 120 XP
     }
     
     return 50; // Digər kartlar üçün default

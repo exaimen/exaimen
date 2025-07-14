@@ -457,8 +457,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           reason.includes('İlkel Aletlər') || 
           reason.includes('Avcılık')
         )) {
-          xpReward = 100; // Bu 4 kart üçün fix 100 XP
-          console.log(`🎯 Special XP reward for main features: ${xpReward} XP for ${reason}`);
+          xpReward = 100; // İlk səhifədəki 4 kart üçün fix 100 XP
+          console.log(`🎯 Special XP reward for first page features: ${xpReward} XP for ${reason}`);
+        } else if (reason && (
+          reason.includes('Taş alətlərin inkişafı') || 
+          reason.includes('Toplayıcı qruplar') || 
+          reason.includes('İlkin giyim tipleri') || 
+          reason.includes('Dil') || 
+          reason.includes('İlk ibtidai inancların formalaşması')
+        )) {
+          xpReward = 120; // İkinci səhifədəki kartlar üçün 120 XP
+          console.log(`🏛️ Second page XP reward: ${xpReward} XP for ${reason}`);
         } else if (amount > 0) {
           xpReward = Math.floor(amount / 10); // Standart kart üçün cost'un 10%-i
           console.log(`💰 Standard XP reward calculated: ${xpReward} XP for ${amount} coins spent`);
@@ -481,6 +490,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             featureId = 'hunt';
           } else if (reason && reason.includes('Avcılık')) {
             featureId = 'agriculture';
+          } else if (reason && reason.includes('Taş alətlərin inkişafı')) {
+            featureId = 'fire';
+          } else if (reason && reason.includes('Toplayıcı qruplar')) {
+            featureId = 'language';
+          } else if (reason && reason.includes('İlkin giyim tipleri')) {
+            featureId = 'music';
+          } else if (reason && reason.includes('Dil')) {
+            featureId = 'art';
+          } else if (reason && reason.includes('İlk ibtidai inancların formalaşması')) {
+            featureId = 'ritual';
           }
           
           await storage.createUserUnlockedFeature({
