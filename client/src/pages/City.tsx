@@ -610,19 +610,19 @@ export default function City() {
                     
                     // Sol və sağ tərəfdə kəsik xətlər - iki kartın tam ortasında
                     const midT = 0.5; // Tam ortada
-                    const dashLength = distance * 0.15; // Xət uzunluğu
+                    const dashLength = distance * 0.35; // Xət uzunluğu artırıldı
                     
                     // Orta nöqtə koordinatları
                     const midX = prevFeature.position.x + dx * midT;
                     const midY = prevFeature.position.y + dy * midT;
                     
-                    // Kəsik xətlərin sayı
-                    const numDashes = Math.max(3, Math.floor(dashLength / 2));
+                    // Kəsik xətlərin sayı artırıldı
+                    const numDashes = Math.max(5, Math.floor(dashLength / 1.5));
                     
                     for (let i = 0; i < numDashes; i++) {
                       if (i % 2 === 0) { // Kəsik xət parçaları
-                        const dashT1 = (i / numDashes - 0.5) * 0.3 + midT;
-                        const dashT2 = ((i + 0.6) / numDashes - 0.5) * 0.3 + midT;
+                        const dashT1 = (i / numDashes - 0.5) * 0.6 + midT;
+                        const dashT2 = ((i + 0.8) / numDashes - 0.5) * 0.6 + midT;
                         
                         const dashX1 = prevFeature.position.x + dx * dashT1;
                         const dashY1 = prevFeature.position.y + dy * dashT1;
