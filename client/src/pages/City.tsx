@@ -616,46 +616,9 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveOffset;
                     const controlY = midY + Math.sin(perpAngle) * curveOffset;
                     
-                    // Ortadakı böyük xət üçün kiçik daxili xətlər
-                    const centerDetails = [];
-                    const numCenterDetails = Math.max(2, Math.floor(distance / 8));
-                    for (let i = 1; i < numCenterDetails; i++) {
-                      const t = i / numCenterDetails;
-                      
-                      // Bezier əyrisində nöqtə hesablama
-                      const curveX = Math.pow(1 - t, 2) * prevFeature.position.x + 
-                                    2 * (1 - t) * t * controlX + 
-                                    Math.pow(t, 2) * feature.position.x;
-                      const curveY = Math.pow(1 - t, 2) * prevFeature.position.y + 
-                                    2 * (1 - t) * t * controlY + 
-                                    Math.pow(t, 2) * feature.position.y;
-                      
-                      // Xətt istiqamətinə perpendikülar kiçik xətlər
-                      const detailLength = 1.0;
-                      
-                      const detailX1 = curveX + Math.cos(perpAngle) * detailLength;
-                      const detailY1 = curveY + Math.sin(perpAngle) * detailLength;
-                      const detailX2 = curveX - Math.cos(perpAngle) * detailLength;
-                      const detailY2 = curveY - Math.sin(perpAngle) * detailLength;
-                      
-                      centerDetails.push(
-                        <line
-                          key={`center-detail-${feature.id}-${i}`}
-                          x1={`${detailX1}%`}
-                          y1={`${detailY1}%`}
-                          x2={`${detailX2}%`}
-                          y2={`${detailY2}%`}
-                          stroke={isPrevUnlocked ? "#FF8C00" : "#FFFFFF"}
-                          strokeWidth="1.8"
-                          className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "0.95" : "0.9"}
-                        />
-                      );
-                    }
-                    
                     return (
                       <g key={`line-${feature.id}`}>
-                        {/* Əsas böyük kavisli xət - ortada */}
+                        {/* Təmiz böyük kavisli xət - ortada */}
                         <path
                           d={`M ${prevFeature.position.x} ${prevFeature.position.y} Q ${controlX} ${controlY} ${feature.position.x} ${feature.position.y}`}
                           stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
@@ -664,8 +627,6 @@ export default function City() {
                           className="transition-all duration-1000 ease-in-out"
                           opacity={isPrevUnlocked ? "1" : "0.85"}
                         />
-                        {/* Ortadakı xəttin daxili detalları */}
-                        {centerDetails}
                       </g>
                     );
                   }
