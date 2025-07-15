@@ -591,7 +591,54 @@ export default function City() {
 
             {/* Feature Map Area */}
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
-              {/* Footprint Trail Connections - TAMAMILƏ SİLİNDİ */}
+              {/* Footprint Trail Connections - Kiçik oval ayaq izləri */}
+              <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
+                {section.features.map((feature, index) => {
+                  if (index === 0) return null;
+                  const prevFeature = section.features[index - 1];
+                  const isCurrentUnlocked = unlockedFeatures.includes(feature.id);
+                  const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
+                  
+                  // Ayak izi animasyonu: önceki kart açıldığında beyazlaşır
+                  const shouldShowWhiteFootprints = isPrevUnlocked;
+                  
+                  // Calculate distance and create footprint trail
+                  const dx = feature.position.x - prevFeature.position.x;
+                  const dy = feature.position.y - prevFeature.position.y;
+                  const distance = Math.sqrt(dx * dx + dy * dy);
+                  const numFootprints = Math.max(3, Math.floor(distance / 12)); // Daha az və kiçik ayaq izi
+                  
+                  const footprints = [];
+                  for (let i = 1; i < numFootprints; i++) {
+                    const t = i / numFootprints;
+                    const x = prevFeature.position.x + dx * t;
+                    const y = prevFeature.position.y + dy * t;
+                    
+                    // Alternating left and right footprints - çox kiçik
+                    const offsetX = (i % 2 === 0 ? -0.8 : 0.8);
+                    const offsetY = -0.2;
+                    
+                    footprints.push(
+                      <g key={`footprint-${feature.id}-${i}`}>
+                        {/* Footprint shape - oval - ÇOX KİÇİK */}
+                        <ellipse
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY}%`}
+                          rx="3"
+                          ry="4"
+                          fill={shouldShowWhiteFootprints ? "#FFFFFF" : "#999999"}
+                          stroke={shouldShowWhiteFootprints ? "#F0F0F0" : "#777777"}
+                          strokeWidth="1"
+                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -12 : 12)})`}
+                          className="transition-all duration-1000 ease-in-out opacity-70"
+                        />
+                      </g>
+                    );
+                  }
+                  
+                  return footprints;
+                })}
+              </svg>
 
               {/* Footprint Trails sistemi tamamilə silindi - sadəcə kiçik ayaq izləri qaldı */}
 
