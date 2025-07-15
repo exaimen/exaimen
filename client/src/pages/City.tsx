@@ -609,52 +609,43 @@ export default function City() {
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
               {/* Footprint Trail Connections */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
-                {/* 3-cü səhifə üçün əlavə solid line connections */}
+                {/* 3-cü səhifə üçün ardıcıl line connections */}
                 {section.id === 'primitive-3' && (
                   <>
+                    {/* İlkel Sanat -> Qəbilə strukturu (ilk bağlantı) */}
+                    <line
+                      x1="55%" y1="10%"
+                      x2="25%" y2="30%"
+                      stroke="rgba(255, 255, 255, 0.5)"
+                      strokeWidth="4"
+                      strokeDasharray="6,3"
+                      className="animate-pulse"
+                    />
                     {/* Qəbilə strukturu -> Ov tələləri */}
                     <line
                       x1="25%" y1="30%"
                       x2="45%" y2="50%"
-                      stroke="rgba(255, 255, 255, 0.4)"
-                      strokeWidth="3"
-                      strokeDasharray="8,4"
+                      stroke="rgba(255, 255, 255, 0.5)"
+                      strokeWidth="4"
+                      strokeDasharray="6,3"
                       className="animate-pulse"
                     />
                     {/* Ov tələləri -> Sığınacaqlar */}
                     <line
                       x1="45%" y1="50%"
                       x2="65%" y2="70%"
-                      stroke="rgba(255, 255, 255, 0.4)"
-                      strokeWidth="3"
-                      strokeDasharray="8,4"
+                      stroke="rgba(255, 255, 255, 0.5)"
+                      strokeWidth="4"
+                      strokeDasharray="6,3"
                       className="animate-pulse"
                     />
                     {/* Sığınacaqlar -> İlkel Müzik */}
                     <line
                       x1="65%" y1="70%"
                       x2="85%" y2="90%"
-                      stroke="rgba(255, 255, 255, 0.4)"
-                      strokeWidth="3"
-                      strokeDasharray="8,4"
-                      className="animate-pulse"
-                    />
-                    {/* İlkel Müzik -> İlkel Sanat (geri döner) */}
-                    <line
-                      x1="85%" y1="90%"
-                      x2="55%" y2="10%"
-                      stroke="rgba(255, 255, 255, 0.4)"
-                      strokeWidth="3"
-                      strokeDasharray="8,4"
-                      className="animate-pulse"
-                    />
-                    {/* İlkel Sanat -> Qəbilə strukturu (döngü tamamlanır) */}
-                    <line
-                      x1="55%" y1="10%"
-                      x2="25%" y2="30%"
-                      stroke="rgba(255, 255, 255, 0.4)"
-                      strokeWidth="3"
-                      strokeDasharray="8,4"
+                      stroke="rgba(255, 255, 255, 0.5)"
+                      strokeWidth="4"
+                      strokeDasharray="6,3"
                       className="animate-pulse"
                     />
                   </>
