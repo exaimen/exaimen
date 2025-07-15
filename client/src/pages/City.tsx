@@ -586,13 +586,13 @@ export default function City() {
                     className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
                     style={{
                       backgroundImage: `url(${primitive3Background})`,
-                      opacity: 0.9
+                      opacity: 0.4
                     }}
                   />
-                  {/* Qızılgül/Narıncı Ton Overlay */}
-                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/20 via-orange-800/25 to-red-700/20 mix-blend-multiply"></div>
-                  {/* Yuvarlaq obyektləri gizlətmək üçün əlavə overlay */}
-                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/60 via-orange-800/50 to-red-700/60 mix-blend-multiply"></div>
+                  {/* Güclü solid overlay - yuvarlaq obyektləri tamamilə gizlətmək üçün */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/80 via-orange-800/85 to-red-700/90"></div>
+                  {/* Əlavə rəng overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-800/60 via-orange-700/70 to-red-600/80 mix-blend-multiply"></div>
                 </>
               ) : null}
 
