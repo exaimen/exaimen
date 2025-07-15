@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
 import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
+import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1752597184954.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -42,11 +43,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fishing', name: 'Balıqçılıq', icon: Flame, unlocked: false, description: 'Su məhsulları', position: { x: 25, y: 30 }, cost: 500 },
-      { id: 'clothing', name: 'Geyim', icon: Mountain, unlocked: false, description: 'Dəri paltar', position: { x: 45, y: 50 }, cost: 550 },
-      { id: 'shelter', name: 'Çadır', icon: Pickaxe, unlocked: false, description: 'Hərəkətli ev', position: { x: 65, y: 70 }, cost: 600 },
-      { id: 'medicine', name: 'Təbabət', icon: Bone, unlocked: false, description: 'Bitki dərmanları', position: { x: 85, y: 90 }, cost: 650 },
-      { id: 'navigation', name: 'Naviqasiya', icon: TreePine, unlocked: false, description: 'Ulduz xəritəsi', position: { x: 55, y: 10 }, cost: 700 }
+      { id: 'navigation', name: 'İlkel Sanat', icon: Palette, unlocked: false, description: 'Mağara və kaya duvarına eklenen resimler. İlk görsel ifadə formaları və mağara rəssamlığı sanatının yaradılması. Həyat təcrübələrinin və av səhnələrinin divar üzərində təsviri.', position: { x: 20, y: 35 }, cost: 150 },
+      { id: 'fishing', name: 'Qəbilə strukturu', icon: Users, unlocked: false, description: 'Sosial sistemin ortaya çıxması və icma təşkilatının formalaşması. Liderlik, rol bölgüsü və qəbilə daxilində əməkdaşlıq prinsiplərinin yaradılması. Kollektiv həyatın təşkili.', position: { x: 75, y: 20 }, cost: 150 },
+      { id: 'clothing', name: 'Ov tələləri', icon: Target, unlocked: false, description: 'Heyvanları ovlamaq üçün nəzərdə tutulmuş xüsusi tələlər və ovçuluq strategiyalarının inkişafı. Ovun effektivliyini artırmaq üçün çuxur və tor tələlərinin qurulması.', position: { x: 45, y: 55 }, cost: 150 },
+      { id: 'shelter', name: 'Sığınacaqlar', icon: Home, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqlar. Hava şəraitindən qorunmaq üçün təbii materiallardan tikilən müvəqqəti barınaqlar və açıq havada gecələmə üçün köməkçi strukturlar.', position: { x: 15, y: 80 }, cost: 150 },
+      { id: 'medicine', name: 'İlkel Müzik', icon: Music, unlocked: false, description: 'İlk musiqi aletlərinin yaradılması və ritmin kəşfi. Qəbilə mərasimlərində istifadə edilən sadə vurma aletləri və səs çıxarma texnikalarının inkişafı. Səsin kommunikasiya vasitəsi kimi istifadəsi.', position: { x: 80, y: 70 }, cost: 150 }
     ]
   },
   {
@@ -576,6 +577,18 @@ export default function City() {
                   />
                   {/* Çəhrayı/Narıncı Ton Overlay */}
                   <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/25 via-orange-800/35 to-red-700/30 mix-blend-multiply"></div>
+                </>
+              ) : section.id === 'primitive-3' ? (
+                <>
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${primitive3Background})`,
+                      opacity: 0.8
+                    }}
+                  />
+                  {/* Günbatımı/Ateş Ton Overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-red-900/20 via-orange-900/25 to-amber-800/20 mix-blend-multiply"></div>
                 </>
               ) : null}
 
