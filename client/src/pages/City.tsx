@@ -7,6 +7,7 @@ import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
 import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
+import primitive3Background from '@assets/d0b930be-bdef-40d3-8b9d-7e8b1dd239b9_1752595039331.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -576,6 +577,18 @@ export default function City() {
                   />
                   {/* Çəhrayı/Narıncı Ton Overlay */}
                   <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/25 via-orange-800/35 to-red-700/30 mix-blend-multiply"></div>
+                </>
+              ) : section.id === 'primitive-3' ? (
+                <>
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${primitive3Background})`,
+                      opacity: 0.9
+                    }}
+                  />
+                  {/* Qızılgül/Narıncı Ton Overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/20 via-orange-800/25 to-red-700/20 mix-blend-multiply"></div>
                 </>
               ) : null}
 
