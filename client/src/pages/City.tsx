@@ -640,6 +640,7 @@ export default function City() {
                           opacity={isPrevUnlocked ? "1" : "0.8"}
                           strokeLinecap="round"
                           strokeLinejoin="round"
+                          vectorEffect="non-scaling-stroke"
                         />
                       </g>
                     );
@@ -718,6 +719,7 @@ export default function City() {
                           opacity={isPrevUnlocked ? "1" : "0.8"}
                           strokeLinecap="round"
                           strokeLinejoin="round"
+                          vectorEffect="non-scaling-stroke"
                         />
                       </g>
                     );
