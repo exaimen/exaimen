@@ -591,27 +591,66 @@ export default function City() {
 
             {/* Feature Map Area */}
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
-              {/* Stone Brick Path Connections - Taş kərpic yol sistemi */}
+              {/* Path System - Yol sistemi */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
-                  // Calculate path direction and distance
+                  // Birinci səhifə üçün xüsusi xət sistemi
+                  if (section.id === 'primitive-1') {
+                    return (
+                      <g key={`line-${feature.id}`}>
+                        {/* Əsas böyük xət - ortada */}
+                        <line
+                          x1={`${prevFeature.position.x}%`}
+                          y1={`${prevFeature.position.y}%`}
+                          x2={`${feature.position.x}%`}
+                          y2={`${feature.position.y}%`}
+                          stroke={isPrevUnlocked ? "#8B0000" : "#8B0000"}
+                          strokeWidth="4"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity={isPrevUnlocked ? "1" : "0.5"}
+                        />
+                        {/* Sol tərəfdə kiçik xət */}
+                        <line
+                          x1={`${prevFeature.position.x - 1}%`}
+                          y1={`${prevFeature.position.y}%`}
+                          x2={`${feature.position.x - 1}%`}
+                          y2={`${feature.position.y}%`}
+                          stroke={isPrevUnlocked ? "#8B0000" : "#8B0000"}
+                          strokeWidth="2"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity={isPrevUnlocked ? "0.8" : "0.4"}
+                        />
+                        {/* Sağ tərəfdə kiçik xət */}
+                        <line
+                          x1={`${prevFeature.position.x + 1}%`}
+                          y1={`${prevFeature.position.y}%`}
+                          x2={`${feature.position.x + 1}%`}
+                          y2={`${feature.position.y}%`}
+                          stroke={isPrevUnlocked ? "#8B0000" : "#8B0000"}
+                          strokeWidth="2"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity={isPrevUnlocked ? "0.8" : "0.4"}
+                        />
+                      </g>
+                    );
+                  }
+                  
+                  // Digər səhifələr üçün dikdörtgen taş sistemi
                   const dx = feature.position.x - prevFeature.position.x;
                   const dy = feature.position.y - prevFeature.position.y;
                   const distance = Math.sqrt(dx * dx + dy * dy);
-                  const numBricks = Math.max(2, Math.floor(distance / 8)); // Daha az taş, daha çox boşluq
+                  const numBricks = Math.max(2, Math.floor(distance / 8));
                   
                   const bricks = [];
-                  // Kartların yanından başlayıb, aralarında boşluq buraxaraq
-                  for (let i = 2; i < numBricks - 1; i++) { // Kartlara yaxın yerlərdə başlamaq
+                  for (let i = 2; i < numBricks - 1; i++) {
                     const t = i / numBricks;
                     const x = prevFeature.position.x + dx * t;
                     const y = prevFeature.position.y + dy * t;
                     
-                    // Alternating brick pattern - sağ sol düzgün
                     const offsetX = (i % 2 === 0 ? -0.3 : 0.3);
                     const offsetY = 0;
                     
