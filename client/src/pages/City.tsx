@@ -109,6 +109,8 @@ export default function City() {
   const [unlockedFeatures, setUnlockedFeatures] = useState([]);
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
+  
+  // footprintTrails sistemi tamamilə sıfırlandı - böyük gri dairələr silinəcək
   const containerRef = useRef<HTMLDivElement>(null);
   const { user, setUser, updateUserData } = useAppContext();
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
@@ -245,25 +247,9 @@ export default function City() {
 
   // Ayak izi ilerlemesi ekleme fonksiyonu - sıralı açılma göre
   const addFootprintTrail = (featureId: string) => {
-    const allFeatures = MAP_SECTIONS.flatMap(section => 
-      section.features.map(feature => ({...feature, sectionId: section.id}))
-    );
-    
-    const currentFeature = allFeatures.find(f => f.id === featureId);
-    // Sıradaki feature'ı bul
-    const nextUnlockableId = getNextUnlockableFeature();
-    const nextFeature = allFeatures.find(f => f.id === nextUnlockableId);
-    
-    if (currentFeature && nextFeature) {
-      const newTrail = {
-        id: `${currentFeature.id}-${nextFeature.id}`,
-        from: currentFeature.position,
-        to: nextFeature.position
-      };
-      
-      setFootprintTrails(prev => [...prev, newTrail]);
-      console.log(`👣 Footprint trail added: ${currentFeature.name} → ${nextFeature.name}`);
-    }
+    // Footprint trails tamamilə sıfırlandı - böyük gri dairələr əlavə edilməyəcək
+    // Sadəcə kiçik ayaq izləri CSS-də qalır
+    console.log(`👣 Footprint trail disabled - only small CSS footprints remain`);
   };
 
   // Sıradaki açılabilir feature'ı bul
@@ -379,7 +365,7 @@ export default function City() {
         setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
         
         // Ayak izi ilerlemesi dərhal ekle
-        addFootprintTrail(selectedFeature.id);
+        // addFootprintTrail(selectedFeature.id); // SİLİNDİ - böyük gri dairələr əlavə edilməyəcək
         
       } else {
         alert('Kart açma işlemi başarısız!');
