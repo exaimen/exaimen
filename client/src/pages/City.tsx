@@ -19,11 +19,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 20 }, cost: 0 },
-      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 40, y: 40 }, cost: 100 },
-      { id: 'tools', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 60, y: 60 }, cost: 100 },
-      { id: 'hunt', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 80, y: 80 }, cost: 100 },
-      { id: 'agriculture', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 50, y: 90 }, cost: 100 }
+      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 15, y: 25 }, cost: 0 },
+      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 45, y: 35 }, cost: 100 },
+      { id: 'tools', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 75, y: 45 }, cost: 100 },
+      { id: 'hunt', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 30, y: 65 }, cost: 100 },
+      { id: 'agriculture', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 65, y: 75 }, cost: 100 }
     ]
   },
   {
@@ -32,11 +32,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Star, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 15, y: 15 }, cost: 120 },
-      { id: 'language', name: 'Toplayıcı qruplar', icon: Mountain, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halında məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 35, y: 35 }, cost: 120 },
-      { id: 'music', name: 'İlkin giyim tipleri', icon: Pickaxe, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 55, y: 55 }, cost: 120 },
-      { id: 'art', name: 'Dil', icon: Bone, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 75, y: 75 }, cost: 120 },
-      { id: 'ritual', name: 'İbtidai inanclar', icon: TreePine, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 45, y: 85 }, cost: 120 }
+      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Star, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 15, y: 25 }, cost: 120 },
+      { id: 'language', name: 'Toplayıcı qruplar', icon: Mountain, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halında məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 45, y: 35 }, cost: 120 },
+      { id: 'music', name: 'İlkin giyim tipleri', icon: Pickaxe, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 75, y: 45 }, cost: 120 },
+      { id: 'art', name: 'Dil', icon: Bone, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 30, y: 65 }, cost: 120 },
+      { id: 'ritual', name: 'İbtidai inanclar', icon: TreePine, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 65, y: 75 }, cost: 120 }
     ]
   },
   {
@@ -71,11 +71,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'leadership', name: 'Adaptasyon', icon: Bone, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 25, y: 30 }, cost: 200 },
-      { id: 'pottery_basic', name: 'İlkel Zanaat', icon: Flame, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 55, y: 40 }, cost: 200 },
-      { id: 'trade_basic', name: 'Efsanelerin Doğuşu', icon: Mountain, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 75, y: 50 }, cost: 200 },
-      { id: 'storytelling', name: 'Koordinasyonlu Avcılık', icon: Pickaxe, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 40, y: 70 }, cost: 200 },
-      { id: 'migration', name: 'Liderlik', icon: TreePine, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 65, y: 80 }, cost: 200 }
+      { id: 'leadership', name: 'Adaptasyon', icon: Bone, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 15, y: 25 }, cost: 200 },
+      { id: 'pottery_basic', name: 'İlkel Zanaat', icon: Flame, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 45, y: 35 }, cost: 200 },
+      { id: 'trade_basic', name: 'Efsanelerin Doğuşu', icon: Mountain, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 75, y: 45 }, cost: 200 },
+      { id: 'storytelling', name: 'Koordinasyonlu Avcılık', icon: Pickaxe, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 30, y: 65 }, cost: 200 },
+      { id: 'migration', name: 'Liderlik', icon: TreePine, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 65, y: 75 }, cost: 200 }
     ]
   },
   {
