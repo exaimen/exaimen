@@ -603,80 +603,40 @@ export default function City() {
                     const dx = feature.position.x - prevFeature.position.x;
                     const dy = feature.position.y - prevFeature.position.y;
                     const distance = Math.sqrt(dx * dx + dy * dy);
-                    const numSegments = Math.max(3, Math.floor(distance / 5));
                     
-                    const dashedLines = [];
-                    const centerDetails = [];
+                    // Kavisli xət üçün nəzarət nöqtəsi
+                    const midX = (prevFeature.position.x + feature.position.x) / 2;
+                    const midY = (prevFeature.position.y + feature.position.y) / 2;
                     
-                    // Sol və sağ tərəfdə kəsik xətlər - iki kartın tam ortasında
-                    const midT = 0.5; // Tam ortada
-                    const dashLength = distance * 0.15; // Xət uzunluğu
+                    // Kavis üçün perpendikül offset (yüngül kavis)
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveOffset = distance * 0.08; // Yüngül kavis
                     
-                    // Orta nöqtə koordinatları
-                    const midX = prevFeature.position.x + dx * midT;
-                    const midY = prevFeature.position.y + dy * midT;
-                    
-                    // Kəsik xətlərin sayı
-                    const numDashes = Math.max(3, Math.floor(dashLength / 2));
-                    
-                    for (let i = 0; i < numDashes; i++) {
-                      if (i % 2 === 0) { // Kəsik xət parçaları
-                        const dashT1 = (i / numDashes - 0.5) * 0.3 + midT;
-                        const dashT2 = ((i + 0.6) / numDashes - 0.5) * 0.3 + midT;
-                        
-                        const dashX1 = prevFeature.position.x + dx * dashT1;
-                        const dashY1 = prevFeature.position.y + dy * dashT1;
-                        const dashX2 = prevFeature.position.x + dx * dashT2;
-                        const dashY2 = prevFeature.position.y + dy * dashT2;
-                        
-                        // Sol kəsik xət
-                        dashedLines.push(
-                          <line
-                            key={`left-dash-${feature.id}-${i}`}
-                            x1={`${dashX1 - 2.5}%`}
-                            y1={`${dashY1}%`}
-                            x2={`${dashX2 - 2.5}%`}
-                            y2={`${dashY2}%`}
-                            stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                            strokeWidth="2.5"
-                            className="transition-all duration-1000 ease-in-out"
-                            opacity={isPrevUnlocked ? "1" : "0.85"}
-                          />
-                        );
-                        
-                        // Sağ kəsik xət
-                        dashedLines.push(
-                          <line
-                            key={`right-dash-${feature.id}-${i}`}
-                            x1={`${dashX1 + 2.5}%`}
-                            y1={`${dashY1}%`}
-                            x2={`${dashX2 + 2.5}%`}
-                            y2={`${dashY2}%`}
-                            stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                            strokeWidth="2.5"
-                            className="transition-all duration-1000 ease-in-out"
-                            opacity={isPrevUnlocked ? "1" : "0.85"}
-                          />
-                        );
-                      }
-                    }
+                    const controlX = midX + Math.cos(perpAngle) * curveOffset;
+                    const controlY = midY + Math.sin(perpAngle) * curveOffset;
                     
                     // Ortadakı böyük xət üçün kiçik daxili xətlər
+                    const centerDetails = [];
                     const numCenterDetails = Math.max(2, Math.floor(distance / 8));
                     for (let i = 1; i < numCenterDetails; i++) {
                       const t = i / numCenterDetails;
-                      const centerX = prevFeature.position.x + dx * t;
-                      const centerY = prevFeature.position.y + dy * t;
+                      
+                      // Bezier əyrisində nöqtə hesablama
+                      const curveX = Math.pow(1 - t, 2) * prevFeature.position.x + 
+                                    2 * (1 - t) * t * controlX + 
+                                    Math.pow(t, 2) * feature.position.x;
+                      const curveY = Math.pow(1 - t, 2) * prevFeature.position.y + 
+                                    2 * (1 - t) * t * controlY + 
+                                    Math.pow(t, 2) * feature.position.y;
                       
                       // Xətt istiqamətinə perpendikülar kiçik xətlər
-                      const angle = Math.atan2(dy, dx);
-                      const perpAngle = angle + Math.PI / 2;
-                      const detailLength = 0.8;
+                      const detailLength = 1.0;
                       
-                      const detailX1 = centerX + Math.cos(perpAngle) * detailLength;
-                      const detailY1 = centerY + Math.sin(perpAngle) * detailLength;
-                      const detailX2 = centerX - Math.cos(perpAngle) * detailLength;
-                      const detailY2 = centerY - Math.sin(perpAngle) * detailLength;
+                      const detailX1 = curveX + Math.cos(perpAngle) * detailLength;
+                      const detailY1 = curveY + Math.sin(perpAngle) * detailLength;
+                      const detailX2 = curveX - Math.cos(perpAngle) * detailLength;
+                      const detailY2 = curveY - Math.sin(perpAngle) * detailLength;
                       
                       centerDetails.push(
                         <line
@@ -686,7 +646,7 @@ export default function City() {
                           x2={`${detailX2}%`}
                           y2={`${detailY2}%`}
                           stroke={isPrevUnlocked ? "#FF8C00" : "#FFFFFF"}
-                          strokeWidth="1.5"
+                          strokeWidth="1.8"
                           className="transition-all duration-1000 ease-in-out"
                           opacity={isPrevUnlocked ? "0.95" : "0.9"}
                         />
@@ -695,21 +655,17 @@ export default function City() {
                     
                     return (
                       <g key={`line-${feature.id}`}>
-                        {/* Əsas böyük xət - ortada */}
-                        <line
-                          x1={`${prevFeature.position.x}%`}
-                          y1={`${prevFeature.position.y}%`}
-                          x2={`${feature.position.x}%`}
-                          y2={`${feature.position.y}%`}
+                        {/* Əsas böyük kavisli xət - ortada */}
+                        <path
+                          d={`M ${prevFeature.position.x} ${prevFeature.position.y} Q ${controlX} ${controlY} ${feature.position.x} ${feature.position.y}`}
                           stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                          strokeWidth="4"
+                          strokeWidth="5.5"
+                          fill="none"
                           className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "1" : "0.8"}
+                          opacity={isPrevUnlocked ? "1" : "0.85"}
                         />
                         {/* Ortadakı xəttin daxili detalları */}
                         {centerDetails}
-                        {/* Sol və sağ kəsik xətlər */}
-                        {dashedLines}
                       </g>
                     );
                   }
