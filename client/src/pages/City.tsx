@@ -591,27 +591,48 @@ export default function City() {
 
             {/* Feature Map Area */}
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
-              {/* Line Connections - Sadə xətlər */}
+              {/* Stone Brick Path Connections - Taş kərpic yol sistemi */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
-                  return (
-                    <line
-                      key={`connection-${feature.id}`}
-                      x1={`${prevFeature.position.x}%`}
-                      y1={`${prevFeature.position.y}%`}
-                      x2={`${feature.position.x}%`}
-                      y2={`${feature.position.y}%`}
-                      stroke={isPrevUnlocked ? "#FFFFFF" : "#999999"}
-                      strokeWidth="3"
-                      strokeDasharray="5,5"
-                      className="transition-all duration-1000 ease-in-out"
-                      opacity="0.7"
-                    />
-                  );
+                  // Calculate path direction and distance
+                  const dx = feature.position.x - prevFeature.position.x;
+                  const dy = feature.position.y - prevFeature.position.y;
+                  const distance = Math.sqrt(dx * dx + dy * dy);
+                  const numBricks = Math.max(3, Math.floor(distance / 6)); // Taş sayısı
+                  
+                  const bricks = [];
+                  for (let i = 1; i < numBricks; i++) {
+                    const t = i / numBricks;
+                    const x = prevFeature.position.x + dx * t;
+                    const y = prevFeature.position.y + dy * t;
+                    
+                    // Alternating brick pattern - sağ sol düzgün
+                    const offsetX = (i % 2 === 0 ? -0.5 : 0.5);
+                    const offsetY = 0;
+                    
+                    bricks.push(
+                      <rect
+                        key={`brick-${feature.id}-${i}`}
+                        x={`${x + offsetX - 0.8}%`}
+                        y={`${y + offsetY - 0.4}%`}
+                        width="1.6%"
+                        height="0.8%"
+                        fill={isPrevUnlocked ? "#F5F5DC" : "#8B7D6B"}
+                        stroke={isPrevUnlocked ? "#E6D7C3" : "#6B5B47"}
+                        strokeWidth="1"
+                        rx="1"
+                        ry="1"
+                        className="transition-all duration-1000 ease-in-out"
+                        opacity="0.8"
+                      />
+                    );
+                  }
+                  
+                  return bricks;
                 })}
               </svg>
 
