@@ -8,6 +8,7 @@ import { useWebSocket } from '@/context/WebSocketContext';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
 import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
 import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1752597184954.jpg';
+import primitive4Background from '@assets/770a183e-68b2-481a-a685-db89a1d1f0a6_1752605393215.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -56,11 +57,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'domestication', name: 'Heyvan Tərbiyəsi', icon: Flame, unlocked: false, description: 'İt və məşşati', position: { x: 20, y: 35 }, cost: 750 },
-      { id: 'weaving', name: 'Toxuma', icon: Mountain, unlocked: false, description: 'İp və parça', position: { x: 40, y: 55 }, cost: 800 },
-      { id: 'fermentation', name: 'Mayalanma', icon: Pickaxe, unlocked: false, description: 'Qida mühafizəsi', position: { x: 60, y: 75 }, cost: 850 },
-      { id: 'boat', name: 'Qayıq', icon: Bone, unlocked: false, description: 'Su nəqliyyatı', position: { x: 80, y: 95 }, cost: 900 },
-      { id: 'calendar', name: 'Təqvim', icon: TreePine, unlocked: false, description: 'Vaxt ölçülməsi', position: { x: 50, y: 15 }, cost: 950 }
+      { id: 'calendar', name: 'İlkel Ticaret', icon: TreePine, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 15, y: 25 }, cost: 750 },
+      { id: 'domestication', name: 'İş bölgüsü', icon: Flame, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 45, y: 35 }, cost: 800 },
+      { id: 'weaving', name: 'İlkel evcilleştirmə', icon: Mountain, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 75, y: 45 }, cost: 850 },
+      { id: 'fermentation', name: 'Çakmaktaşlı silahlar', icon: Pickaxe, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 30, y: 65 }, cost: 900 },
+      { id: 'boat', name: 'Mülkiyyət', icon: Bone, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 65, y: 75 }, cost: 950 }
     ]
   },
   {
@@ -575,6 +576,16 @@ export default function City() {
                   />
                   {/* Günbatımı/Ateş Ton Overlay */}
                   <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-red-900/20 via-orange-900/25 to-amber-800/20 mix-blend-multiply"></div>
+                </>
+              ) : section.id === 'primitive-4' ? (
+                <>
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${primitive4Background})`,
+                      opacity: 0.85
+                    }}
+                  />
                 </>
               ) : null}
 
