@@ -598,37 +598,9 @@ export default function City() {
                   const prevFeature = section.features[index - 1];
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
-                  // Birinci səhifə üçün xüsusi xət sistemi
+                  // Birinci səhifə üçün yol yoxdur
                   if (section.id === 'primitive-1') {
-                    const dx = feature.position.x - prevFeature.position.x;
-                    const dy = feature.position.y - prevFeature.position.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    // Kavisli xət üçün nəzarət nöqtəsi
-                    const midX = (prevFeature.position.x + feature.position.x) / 2;
-                    const midY = (prevFeature.position.y + feature.position.y) / 2;
-                    
-                    // Kavis üçün perpendikül offset (yüngül kavis)
-                    const angle = Math.atan2(dy, dx);
-                    const perpAngle = angle + Math.PI / 2;
-                    const curveOffset = distance * 0.08; // Yüngül kavis
-                    
-                    const controlX = midX + Math.cos(perpAngle) * curveOffset;
-                    const controlY = midY + Math.sin(perpAngle) * curveOffset;
-                    
-                    return (
-                      <g key={`line-${feature.id}`}>
-                        {/* Təmiz böyük kavisli xət - ortada */}
-                        <path
-                          d={`M ${prevFeature.position.x} ${prevFeature.position.y} Q ${controlX} ${controlY} ${feature.position.x} ${feature.position.y}`}
-                          stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                          strokeWidth="5.5"
-                          fill="none"
-                          className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "1" : "0.85"}
-                        />
-                      </g>
-                    );
+                    return null;
                   }
                   
                   // Digər səhifələr üçün dikdörtgen taş sistemi
