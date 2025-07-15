@@ -43,11 +43,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fishing', name: 'Qəbilə strukturu', icon: Flame, unlocked: false, description: 'Sosial sistemin yaranması və icma həyatının təşkili. Qəbilə daxilində roller və məsuliyyətlərin bölünməsi. Kollektiv qərarların qəbulu və liderlik sisteminin formalaşması.', position: { x: 25, y: 30 }, cost: 150 },
-      { id: 'clothing', name: 'Ov tələləri', icon: Mountain, unlocked: false, description: 'Heyvanları tutmaq üçün müxtəlif tələ növlərinin kəşfi və hazırlanması. Strategik ov üsulları və qrup əməkdaşlığı ilə səmərəli ovçuluq texnikalarının inkişafı.', position: { x: 45, y: 50 }, cost: 150 },
-      { id: 'shelter', name: 'Sığınacaqlar', icon: Pickaxe, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqların tikintisi. Təbii materiallardan istifadə edərək hava şəraitinə qarşı qoruyucu strukturların yaradılması.', position: { x: 65, y: 70 }, cost: 150 },
-      { id: 'medicine', name: 'İlkel Müzik', icon: Bone, unlocked: false, description: 'Səs və ritm vasitəsilə ifadə üsullarının kəşfi. İcma birliyini gücləndirmək və mərasimlərdə istifadə üçün ilk musiqi alətlərinin yaradılması.', position: { x: 85, y: 90 }, cost: 150 },
-      { id: 'navigation', name: 'İlkel Sanat', icon: TreePine, unlocked: false, description: 'Mağara və kaya divarlarına rəsimlərin çəkilməsi. Ovçuluq səhnələri və günlük həyatın təsviri vasitəsilə ilk sənət formalarının yaranması.', position: { x: 55, y: 10 }, cost: 150 }
+      { id: 'navigation', name: 'İlkel Sanat', icon: TreePine, unlocked: false, description: 'Mağara və kaya divarlarına rəsimlərin çəkilməsi. Ovçuluq səhnələri və günlük həyatın təsviri vasitəsilə ilk sənət formalarının yaranması.', position: { x: 20, y: 15 }, cost: 150 },
+      { id: 'fishing', name: 'Qəbilə strukturu', icon: Flame, unlocked: false, description: 'Sosial sistemin yaranması və icma həyatının təşkili. Qəbilə daxilində roller və məsuliyyətlərin bölünməsi. Kollektiv qərarların qəbulu və liderlik sisteminin formalaşması.', position: { x: 75, y: 35 }, cost: 150 },
+      { id: 'clothing', name: 'Ov tələləri', icon: Mountain, unlocked: false, description: 'Heyvanları tutmaq üçün müxtəlif tələ növlərinin kəşfi və hazırlanması. Strategik ov üsulları və qrup əməkdaşlığı ilə səmərəli ovçuluq texnikalarının inkişafı.', position: { x: 35, y: 55 }, cost: 150 },
+      { id: 'shelter', name: 'Sığınacaqlar', icon: Pickaxe, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqların tikintisi. Təbii materiallardan istifadə edərək hava şəraitinə qarşı qoruyucu strukturların yaradılması.', position: { x: 80, y: 70 }, cost: 150 },
+      { id: 'medicine', name: 'İlkel Müzik', icon: Bone, unlocked: false, description: 'Səs və ritm vasitəsilə ifadə üsullarının kəşfi. İcma birliyini gücləndirmək və mərasimlərdə istifadə üçün ilk musiqi alətlərinin yaradılması.', position: { x: 25, y: 85 }, cost: 150 }
     ]
   },
   {
@@ -612,10 +612,10 @@ export default function City() {
                 {/* 3-cü səhifə üçün ardıcıl line connections */}
                 {section.id === 'primitive-3' && (
                   <>
-                    {/* İlkel Sanat -> Qəbilə strukturu (ilk bağlantı) */}
+                    {/* İlkel Sanat -> Qəbilə strukturu */}
                     <line
-                      x1="55%" y1="10%"
-                      x2="25%" y2="30%"
+                      x1="20%" y1="15%"
+                      x2="75%" y2="35%"
                       stroke="rgba(255, 255, 255, 0.5)"
                       strokeWidth="4"
                       strokeDasharray="6,3"
@@ -623,8 +623,8 @@ export default function City() {
                     />
                     {/* Qəbilə strukturu -> Ov tələləri */}
                     <line
-                      x1="25%" y1="30%"
-                      x2="45%" y2="50%"
+                      x1="75%" y1="35%"
+                      x2="35%" y2="55%"
                       stroke="rgba(255, 255, 255, 0.5)"
                       strokeWidth="4"
                       strokeDasharray="6,3"
@@ -632,8 +632,8 @@ export default function City() {
                     />
                     {/* Ov tələləri -> Sığınacaqlar */}
                     <line
-                      x1="45%" y1="50%"
-                      x2="65%" y2="70%"
+                      x1="35%" y1="55%"
+                      x2="80%" y2="70%"
                       stroke="rgba(255, 255, 255, 0.5)"
                       strokeWidth="4"
                       strokeDasharray="6,3"
@@ -641,8 +641,8 @@ export default function City() {
                     />
                     {/* Sığınacaqlar -> İlkel Müzik */}
                     <line
-                      x1="65%" y1="70%"
-                      x2="85%" y2="90%"
+                      x1="80%" y1="70%"
+                      x2="25%" y2="85%"
                       stroke="rgba(255, 255, 255, 0.5)"
                       strokeWidth="4"
                       strokeDasharray="6,3"
