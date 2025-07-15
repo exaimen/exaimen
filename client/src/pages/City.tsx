@@ -43,11 +43,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fishing', name: 'Balıqçılıq', icon: Flame, unlocked: false, description: 'Su məhsulları', position: { x: 25, y: 30 }, cost: 500 },
-      { id: 'clothing', name: 'Geyim', icon: Mountain, unlocked: false, description: 'Dəri paltar', position: { x: 45, y: 50 }, cost: 550 },
-      { id: 'shelter', name: 'Çadır', icon: Pickaxe, unlocked: false, description: 'Hərəkətli ev', position: { x: 65, y: 70 }, cost: 600 },
-      { id: 'medicine', name: 'Təbabət', icon: Bone, unlocked: false, description: 'Bitki dərmanları', position: { x: 85, y: 90 }, cost: 650 },
-      { id: 'navigation', name: 'Naviqasiya', icon: TreePine, unlocked: false, description: 'Ulduz xəritəsi', position: { x: 55, y: 10 }, cost: 700 }
+      { id: 'fishing', name: 'Qəbilə strukturu', icon: Flame, unlocked: false, description: 'Sosial sistemin yaranması və icma həyatının təşkili. Qəbilə daxilində roller və məsuliyyətlərin bölünməsi. Kollektiv qərarların qəbulu və liderlik sisteminin formalaşması.', position: { x: 25, y: 30 }, cost: 150 },
+      { id: 'clothing', name: 'Ov tələləri', icon: Mountain, unlocked: false, description: 'Heyvanları tutmaq üçün müxtəlif tələ növlərinin kəşfi və hazırlanması. Strategik ov üsulları və qrup əməkdaşlığı ilə səmərəli ovçuluq texnikalarının inkişafı.', position: { x: 45, y: 50 }, cost: 150 },
+      { id: 'shelter', name: 'Sığınacaqlar', icon: Pickaxe, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqların tikintisi. Təbii materiallardan istifadə edərək hava şəraitinə qarşı qoruyucu strukturların yaradılması.', position: { x: 65, y: 70 }, cost: 150 },
+      { id: 'medicine', name: 'İlkel Müzik', icon: Bone, unlocked: false, description: 'Səs və ritm vasitəsilə ifadə üsullarının kəşfi. İcma birliyini gücləndirmək və mərasimlərdə istifadə üçün ilk musiqi alətlərinin yaradılması.', position: { x: 85, y: 90 }, cost: 150 },
+      { id: 'navigation', name: 'İlkel Sanat', icon: TreePine, unlocked: false, description: 'Mağara və kaya divarlarına rəsimlərin çəkilməsi. Ovçuluq səhnələri və günlük həyatın təsviri vasitəsilə ilk sənət formalarının yaranması.', position: { x: 55, y: 10 }, cost: 150 }
     ]
   },
   {
@@ -420,6 +420,8 @@ export default function City() {
       return 100; // İlk səhifədəki digər 4 kart - 100 XP
     } else if (['fire', 'language', 'music', 'art', 'ritual'].includes(featureId)) {
       return 120; // İkinci səhifədəki kartlar - 120 XP
+    } else if (['fishing', 'clothing', 'shelter', 'medicine', 'navigation'].includes(featureId)) {
+      return 150; // Üçüncü səhifədəki kartlar - 150 XP
     }
     
     return 50; // Digər kartlar üçün default
@@ -607,6 +609,57 @@ export default function City() {
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
               {/* Footprint Trail Connections */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
+                {/* 3-cü səhifə üçün əlavə solid line connections */}
+                {section.id === 'primitive-3' && (
+                  <>
+                    {/* Qəbilə strukturu -> Ov tələləri */}
+                    <line
+                      x1="25%" y1="30%"
+                      x2="45%" y2="50%"
+                      stroke="rgba(255, 255, 255, 0.4)"
+                      strokeWidth="3"
+                      strokeDasharray="8,4"
+                      className="animate-pulse"
+                    />
+                    {/* Ov tələləri -> Sığınacaqlar */}
+                    <line
+                      x1="45%" y1="50%"
+                      x2="65%" y2="70%"
+                      stroke="rgba(255, 255, 255, 0.4)"
+                      strokeWidth="3"
+                      strokeDasharray="8,4"
+                      className="animate-pulse"
+                    />
+                    {/* Sığınacaqlar -> İlkel Müzik */}
+                    <line
+                      x1="65%" y1="70%"
+                      x2="85%" y2="90%"
+                      stroke="rgba(255, 255, 255, 0.4)"
+                      strokeWidth="3"
+                      strokeDasharray="8,4"
+                      className="animate-pulse"
+                    />
+                    {/* İlkel Müzik -> İlkel Sanat (geri döner) */}
+                    <line
+                      x1="85%" y1="90%"
+                      x2="55%" y2="10%"
+                      stroke="rgba(255, 255, 255, 0.4)"
+                      strokeWidth="3"
+                      strokeDasharray="8,4"
+                      className="animate-pulse"
+                    />
+                    {/* İlkel Sanat -> Qəbilə strukturu (döngü tamamlanır) */}
+                    <line
+                      x1="55%" y1="10%"
+                      x2="25%" y2="30%"
+                      stroke="rgba(255, 255, 255, 0.4)"
+                      strokeWidth="3"
+                      strokeDasharray="8,4"
+                      className="animate-pulse"
+                    />
+                  </>
+                )}
+                
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
