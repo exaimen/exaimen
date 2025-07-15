@@ -634,7 +634,7 @@ export default function City() {
                         <path
                           d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
                           stroke={strokeColor}
-                          strokeWidth="2.5"
+                          strokeWidth="3.5"
                           fill="none"
                           className="transition-all duration-1000 ease-in-out"
                           opacity={isPrevUnlocked ? "1" : "0.8"}
@@ -713,7 +713,7 @@ export default function City() {
                         <path
                           d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
                           stroke={strokeColor}
-                          strokeWidth="2.5"
+                          strokeWidth="3.5"
                           fill="none"
                           className="transition-all duration-1000 ease-in-out"
                           opacity={isPrevUnlocked ? "1" : "0.8"}
