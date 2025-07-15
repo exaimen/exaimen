@@ -774,7 +774,7 @@ export default function City() {
                   >
                     <div
                       className={`
-                        relative ${isNextUnlockable ? 'w-22 h-15' : 'w-20 h-14'} rounded-lg border-2 transition-all duration-500 transform
+                        relative ${isNextUnlockable ? 'w-22 h-15' : 'w-24 h-16'} rounded-lg border-2 transition-all duration-500 transform
                         ${isUnlocked 
                           ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
                           : isNextUnlockable
