@@ -764,7 +764,7 @@ export default function City() {
                     key={feature.id}
                     onClick={() => handleFeatureClick(feature.id, section.id)}
                     className={`absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110 ${
-                      isNextUnlockable ? 'scale-125 z-20' : 'z-10'
+                      isNextUnlockable ? 'scale-150 z-20' : 'z-10'
                     }`}
                     style={{ 
                       left: `${feature.position.x}%`, 
@@ -774,7 +774,7 @@ export default function City() {
                   >
                     <div
                       className={`
-                        relative ${isNextUnlockable ? 'w-22 h-15' : 'w-24 h-16'} rounded-lg border-2 transition-all duration-500 transform
+                        relative ${isNextUnlockable ? 'w-28 h-18' : 'w-24 h-16'} rounded-lg border-2 transition-all duration-500 transform
                         ${isUnlocked 
                           ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
                           : isNextUnlockable
