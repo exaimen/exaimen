@@ -606,7 +606,7 @@ export default function City() {
                   const dx = feature.position.x - prevFeature.position.x;
                   const dy = feature.position.y - prevFeature.position.y;
                   const distance = Math.sqrt(dx * dx + dy * dy);
-                  const numFootprints = Math.max(3, Math.floor(distance / 12)); // Daha az və kiçik ayaq izi
+                  const numFootprints = Math.max(4, Math.floor(distance / 8)); // Əvvəlki kiçik ayaq izi miqdarı
                   
                   const footprints = [];
                   for (let i = 1; i < numFootprints; i++) {
@@ -614,23 +614,39 @@ export default function City() {
                     const x = prevFeature.position.x + dx * t;
                     const y = prevFeature.position.y + dy * t;
                     
-                    // Alternating left and right footprints - çox kiçik
-                    const offsetX = (i % 2 === 0 ? -0.8 : 0.8);
-                    const offsetY = -0.2;
+                    // Alternating left and right footprints - əvvəlki kiçiklik
+                    const offsetX = (i % 2 === 0 ? -1 : 1) * 1.2;
+                    const offsetY = -0.3;
                     
                     footprints.push(
                       <g key={`footprint-${feature.id}-${i}`}>
-                        {/* Footprint shape - oval - ÇOX KİÇİK */}
+                        {/* Footprint shape - oval - ƏVVƏL KİMİ KİÇİK */}
                         <ellipse
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY}%`}
-                          rx="3"
-                          ry="4"
-                          fill={shouldShowWhiteFootprints ? "#FFFFFF" : "#999999"}
-                          stroke={shouldShowWhiteFootprints ? "#F0F0F0" : "#777777"}
-                          strokeWidth="1"
-                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -12 : 12)})`}
-                          className="transition-all duration-1000 ease-in-out opacity-70"
+                          rx="6"
+                          ry="9"
+                          fill={shouldShowWhiteFootprints ? "#FFFFFF" : "#808080"}
+                          stroke={shouldShowWhiteFootprints ? "#E0E0E0" : "#696969"}
+                          strokeWidth="2"
+                          transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
+                          className="transition-all duration-1000 ease-in-out"
+                        />
+                        {/* Toe marks - əvvəl kimi */}
+                        <circle
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY - 1}%`}
+                          r="1.5"
+                          fill={shouldShowWhiteFootprints ? "#F0F0F0" : "#A0A0A0"}
+                          className="transition-all duration-1000 ease-in-out"
+                        />
+                        {/* Heel marks - əvvəl kimi */}
+                        <circle
+                          cx={`${x + offsetX}%`}
+                          cy={`${y + offsetY + 2}%`}
+                          r="1.2"
+                          fill={shouldShowWhiteFootprints ? "#E8E8E8" : "#909090"}
+                          className="transition-all duration-1000 ease-in-out"
                         />
                       </g>
                     );
