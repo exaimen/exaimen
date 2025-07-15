@@ -71,11 +71,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'leadership', name: 'Adaptasyon', icon: Bone, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
-      { id: 'pottery_basic', name: 'İlkel Zanaat', icon: Flame, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
-      { id: 'trade_basic', name: 'Efsanelerin Doğuşu', icon: Mountain, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
-      { id: 'storytelling', name: 'Koordinasyonlu Avcılık', icon: Pickaxe, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
-      { id: 'migration', name: 'Liderlik', icon: TreePine, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 70, y: 75 }, cost: 200 }
+      { id: 'leadership', name: 'Adaptasyon', icon: Bone, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 25, y: 30 }, cost: 200 },
+      { id: 'pottery_basic', name: 'İlkel Zanaat', icon: Flame, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 55, y: 40 }, cost: 200 },
+      { id: 'trade_basic', name: 'Efsanelerin Doğuşu', icon: Mountain, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 75, y: 50 }, cost: 200 },
+      { id: 'storytelling', name: 'Koordinasyonlu Avcılık', icon: Pickaxe, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 40, y: 70 }, cost: 200 },
+      { id: 'migration', name: 'Liderlik', icon: TreePine, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 65, y: 80 }, cost: 200 }
     ]
   },
   {
