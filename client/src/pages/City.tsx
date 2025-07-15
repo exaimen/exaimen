@@ -592,7 +592,7 @@ export default function City() {
             {/* Feature Map Area */}
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
               {/* Path System - Yol sistemi */}
-              <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
+              <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ zIndex: 1 }}>
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
@@ -600,36 +600,42 @@ export default function City() {
                   
                   // Birinci səhifə üçün kavisli xət sistemi
                   if (section.id === 'primitive-1') {
-                    const dx = feature.position.x - prevFeature.position.x;
-                    const dy = feature.position.y - prevFeature.position.y;
+                    // Faiz koordinatları (viewBox 0 0 100 100)
+                    const x1 = prevFeature.position.x;
+                    const y1 = prevFeature.position.y;
+                    const x2 = feature.position.x;
+                    const y2 = feature.position.y;
+                    
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
                     const distance = Math.sqrt(dx * dx + dy * dy);
                     
                     // Kavisli xət üçün kontrol nöqtələri
-                    const midX = (prevFeature.position.x + feature.position.x) / 2;
-                    const midY = (prevFeature.position.y + feature.position.y) / 2;
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
                     
                     // Kavis gücü və yönü
                     const angle = Math.atan2(dy, dx);
                     const perpAngle = angle + Math.PI / 2;
-                    const curveStrength = distance * 0.2; // Daha belirgin kavis
+                    const curveStrength = distance * 0.25; // Uygun kavis
                     
-                    // Alternativ kavis yönləri (hər kart üçün müxtəlif)
+                    // Alternativ kavis yönləri
                     const curveDirection = index % 2 === 0 ? 1 : -1;
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi
+                    // Xət rəngi - kart rəngi ilə eyni
                     const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
                         <path
-                          d={`M ${prevFeature.position.x} ${prevFeature.position.y} Q ${controlX} ${controlY} ${feature.position.x} ${feature.position.y}`}
+                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
                           stroke={strokeColor}
-                          strokeWidth="3"
+                          strokeWidth="0.5"
                           fill="none"
                           className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "0.9" : "0.7"}
+                          opacity={isPrevUnlocked ? "1" : "0.8"}
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
