@@ -598,9 +598,43 @@ export default function City() {
                   const prevFeature = section.features[index - 1];
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
-                  // Birinci səhifə üçün yol yoxdur
+                  // Birinci səhifə üçün kavisli xət sistemi
                   if (section.id === 'primitive-1') {
-                    return null;
+                    const dx = feature.position.x - prevFeature.position.x;
+                    const dy = feature.position.y - prevFeature.position.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Kavisli xət üçün kontrol nöqtələri
+                    const midX = (prevFeature.position.x + feature.position.x) / 2;
+                    const midY = (prevFeature.position.y + feature.position.y) / 2;
+                    
+                    // Kavis gücü və yönü
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveStrength = distance * 0.2; // Daha belirgin kavis
+                    
+                    // Alternativ kavis yönləri (hər kart üçün müxtəlif)
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
+                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                    
+                    // Xət rəngi
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
+                    
+                    return (
+                      <g key={`curved-path-${feature.id}`}>
+                        <path
+                          d={`M ${prevFeature.position.x} ${prevFeature.position.y} Q ${controlX} ${controlY} ${feature.position.x} ${feature.position.y}`}
+                          stroke={strokeColor}
+                          strokeWidth="3"
+                          fill="none"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity={isPrevUnlocked ? "0.9" : "0.7"}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </g>
+                    );
                   }
                   
                   // Digər səhifələr üçün dikdörtgen taş sistemi
