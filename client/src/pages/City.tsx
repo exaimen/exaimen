@@ -670,20 +670,7 @@ export default function City() {
                 })}
               </svg>
 
-              {/* Footprint Trails - Zıplayan toplar kaldırıldı */}
-              {footprintTrails.map((trail) => (
-                <svg key={trail.id} className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 7 }}>
-                  <line
-                    x1={`${trail.from.x}%`}
-                    y1={`${trail.from.y}%`}
-                    x2={`${trail.to.x}%`}
-                    y2={`${trail.to.y}%`}
-                    stroke="rgba(255, 255, 255, 0.8)"
-                    strokeWidth="2"
-                    strokeDasharray="5,5"
-                  />
-                </svg>
-              ))}
+              {/* Footprint Trails sistemi tamamilə silindi - sadəcə kiçik ayaq izləri qaldı */}
 
               {/* Feature Cards */}
               {section.features.map((feature) => {
