@@ -5,9 +5,9 @@ import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown,
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
-import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
-import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
-import primitive3Background from '@assets/d0b930be-bdef-40d3-8b9d-7e8b1dd239b9_1752595039331.jpg';
+import primitiveBackground from '@assets/6daaf2e5-85d5-4233-a436-e91f29a2ff90_1752339623173.jpg';
+import primitive2Background from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
+import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1752596654958.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -586,13 +586,11 @@ export default function City() {
                     className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
                     style={{
                       backgroundImage: `url(${primitive3Background})`,
-                      opacity: 0.4
+                      opacity: 0.8
                     }}
                   />
-                  {/* Güclü solid overlay - yuvarlaq obyektləri tamamilə gizlətmək üçün */}
-                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/80 via-orange-800/85 to-red-700/90"></div>
-                  {/* Əlavə rəng overlay */}
-                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-800/60 via-orange-700/70 to-red-600/80 mix-blend-multiply"></div>
+                  {/* Qızıl/Narıncı Ton Overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/20 via-orange-800/30 to-red-700/25 mix-blend-multiply"></div>
                 </>
               ) : null}
 
@@ -611,47 +609,7 @@ export default function City() {
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
               {/* Footprint Trail Connections */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
-                {/* 3-cü səhifə üçün ardıcıl line connections */}
-                {section.id === 'primitive-3' && (
-                  <>
-                    {/* İlkel Sanat -> Qəbilə strukturu */}
-                    <line
-                      x1="20%" y1="15%"
-                      x2="75%" y2="35%"
-                      stroke="rgba(255, 255, 255, 0.5)"
-                      strokeWidth="4"
-                      strokeDasharray="6,3"
-                      className="animate-pulse"
-                    />
-                    {/* Qəbilə strukturu -> Ov tələləri */}
-                    <line
-                      x1="75%" y1="35%"
-                      x2="35%" y2="55%"
-                      stroke="rgba(255, 255, 255, 0.5)"
-                      strokeWidth="4"
-                      strokeDasharray="6,3"
-                      className="animate-pulse"
-                    />
-                    {/* Ov tələləri -> Sığınacaqlar */}
-                    <line
-                      x1="35%" y1="55%"
-                      x2="80%" y2="70%"
-                      stroke="rgba(255, 255, 255, 0.5)"
-                      strokeWidth="4"
-                      strokeDasharray="6,3"
-                      className="animate-pulse"
-                    />
-                    {/* Sığınacaqlar -> İlkel Müzik */}
-                    <line
-                      x1="80%" y1="70%"
-                      x2="25%" y2="85%"
-                      stroke="rgba(255, 255, 255, 0.5)"
-                      strokeWidth="4"
-                      strokeDasharray="6,3"
-                      className="animate-pulse"
-                    />
-                  </>
-                )}
+
                 
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
