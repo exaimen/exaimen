@@ -608,29 +608,39 @@ export default function City() {
                     const dashedLines = [];
                     const centerDetails = [];
                     
-                    // Sol və sağ tərəfdə kəsik xətlər
-                    for (let i = 0; i < numSegments; i++) {
-                      if (i % 2 === 0) { // Yalnız cüt nömrəli seqmentlər
-                        const t1 = i / numSegments;
-                        const t2 = (i + 0.7) / numSegments;
+                    // Sol və sağ tərəfdə kəsik xətlər - iki kartın tam ortasında
+                    const midT = 0.5; // Tam ortada
+                    const dashLength = distance * 0.15; // Xət uzunluğu
+                    
+                    // Orta nöqtə koordinatları
+                    const midX = prevFeature.position.x + dx * midT;
+                    const midY = prevFeature.position.y + dy * midT;
+                    
+                    // Kəsik xətlərin sayı
+                    const numDashes = Math.max(3, Math.floor(dashLength / 2));
+                    
+                    for (let i = 0; i < numDashes; i++) {
+                      if (i % 2 === 0) { // Kəsik xət parçaları
+                        const dashT1 = (i / numDashes - 0.5) * 0.3 + midT;
+                        const dashT2 = ((i + 0.6) / numDashes - 0.5) * 0.3 + midT;
                         
-                        const x1 = prevFeature.position.x + dx * t1;
-                        const y1 = prevFeature.position.y + dy * t1;
-                        const x2 = prevFeature.position.x + dx * t2;
-                        const y2 = prevFeature.position.y + dy * t2;
+                        const dashX1 = prevFeature.position.x + dx * dashT1;
+                        const dashY1 = prevFeature.position.y + dy * dashT1;
+                        const dashX2 = prevFeature.position.x + dx * dashT2;
+                        const dashY2 = prevFeature.position.y + dy * dashT2;
                         
                         // Sol kəsik xət
                         dashedLines.push(
                           <line
                             key={`left-dash-${feature.id}-${i}`}
-                            x1={`${x1 - 2.5}%`}
-                            y1={`${y1}%`}
-                            x2={`${x2 - 2.5}%`}
-                            y2={`${y2}%`}
+                            x1={`${dashX1 - 2.5}%`}
+                            y1={`${dashY1}%`}
+                            x2={`${dashX2 - 2.5}%`}
+                            y2={`${dashY2}%`}
                             stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                            strokeWidth="2"
+                            strokeWidth="2.5"
                             className="transition-all duration-1000 ease-in-out"
-                            opacity={isPrevUnlocked ? "0.9" : "0.6"}
+                            opacity={isPrevUnlocked ? "1" : "0.85"}
                           />
                         );
                         
@@ -638,14 +648,14 @@ export default function City() {
                         dashedLines.push(
                           <line
                             key={`right-dash-${feature.id}-${i}`}
-                            x1={`${x1 + 2.5}%`}
-                            y1={`${y1}%`}
-                            x2={`${x2 + 2.5}%`}
-                            y2={`${y2}%`}
+                            x1={`${dashX1 + 2.5}%`}
+                            y1={`${dashY1}%`}
+                            x2={`${dashX2 + 2.5}%`}
+                            y2={`${dashY2}%`}
                             stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                            strokeWidth="2"
+                            strokeWidth="2.5"
                             className="transition-all duration-1000 ease-in-out"
-                            opacity={isPrevUnlocked ? "0.9" : "0.6"}
+                            opacity={isPrevUnlocked ? "1" : "0.85"}
                           />
                         );
                       }
@@ -676,9 +686,9 @@ export default function City() {
                           x2={`${detailX2}%`}
                           y2={`${detailY2}%`}
                           stroke={isPrevUnlocked ? "#FF8C00" : "#FFFFFF"}
-                          strokeWidth="1"
+                          strokeWidth="1.5"
                           className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "0.8" : "0.7"}
+                          opacity={isPrevUnlocked ? "0.95" : "0.9"}
                         />
                       );
                     }
