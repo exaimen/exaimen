@@ -57,11 +57,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'calendar', name: 'İlkel Ticaret', icon: TreePine, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 15, y: 25 }, cost: 750 },
-      { id: 'domestication', name: 'İş bölgüsü', icon: Flame, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 45, y: 35 }, cost: 800 },
-      { id: 'weaving', name: 'İlkel evcilleştirmə', icon: Mountain, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 75, y: 45 }, cost: 850 },
-      { id: 'fermentation', name: 'Çakmaktaşlı silahlar', icon: Pickaxe, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 30, y: 65 }, cost: 900 },
-      { id: 'boat', name: 'Mülkiyyət', icon: Bone, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 65, y: 75 }, cost: 950 }
+      { id: 'calendar', name: 'İlkel Ticaret', icon: TreePine, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 15, y: 25 }, cost: 175 },
+      { id: 'domestication', name: 'İş bölgüsü', icon: Flame, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 45, y: 35 }, cost: 175 },
+      { id: 'weaving', name: 'İlkel evcilleştirmə', icon: Mountain, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 75, y: 45 }, cost: 175 },
+      { id: 'fermentation', name: 'Çakmaktaşlı silahlar', icon: Pickaxe, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 30, y: 65 }, cost: 175 },
+      { id: 'boat', name: 'Mülkiyyət', icon: Bone, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 65, y: 75 }, cost: 175 }
     ]
   },
   {
