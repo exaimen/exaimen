@@ -608,32 +608,32 @@ export default function City() {
                           y1={`${prevFeature.position.y}%`}
                           x2={`${feature.position.x}%`}
                           y2={`${feature.position.y}%`}
-                          stroke={isPrevUnlocked ? "#8B0000" : "#8B0000"}
+                          stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
                           strokeWidth="4"
                           className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "1" : "0.5"}
+                          opacity={isPrevUnlocked ? "1" : "0.8"}
                         />
-                        {/* Sol tərəfdə kiçik xət */}
+                        {/* Sol tərəfdə kiçik xət - daha uzaq */}
                         <line
-                          x1={`${prevFeature.position.x - 1}%`}
+                          x1={`${prevFeature.position.x - 2.5}%`}
                           y1={`${prevFeature.position.y}%`}
-                          x2={`${feature.position.x - 1}%`}
+                          x2={`${feature.position.x - 2.5}%`}
                           y2={`${feature.position.y}%`}
-                          stroke={isPrevUnlocked ? "#8B0000" : "#8B0000"}
+                          stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
                           strokeWidth="2"
                           className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "0.8" : "0.4"}
+                          opacity={isPrevUnlocked ? "0.9" : "0.6"}
                         />
-                        {/* Sağ tərəfdə kiçik xət */}
+                        {/* Sağ tərəfdə kiçik xət - daha uzaq */}
                         <line
-                          x1={`${prevFeature.position.x + 1}%`}
+                          x1={`${prevFeature.position.x + 2.5}%`}
                           y1={`${prevFeature.position.y}%`}
-                          x2={`${feature.position.x + 1}%`}
+                          x2={`${feature.position.x + 2.5}%`}
                           y2={`${feature.position.y}%`}
-                          stroke={isPrevUnlocked ? "#8B0000" : "#8B0000"}
+                          stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
                           strokeWidth="2"
                           className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "0.8" : "0.4"}
+                          opacity={isPrevUnlocked ? "0.9" : "0.6"}
                         />
                       </g>
                     );
