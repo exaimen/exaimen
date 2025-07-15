@@ -678,6 +678,51 @@ export default function City() {
                     );
                   }
                   
+                  // Bütün səhifələr üçün kavisli xət sistemi (birinci səhifə istisna, o artıq yuxarıda var)
+                  if (section.id !== 'primitive-1') {
+                    // Kartların mərkəz koordinatları
+                    const x1 = prevFeature.position.x;
+                    const y1 = prevFeature.position.y;
+                    const x2 = feature.position.x;
+                    const y2 = feature.position.y;
+                    
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Kavisli xət üçün kontrol nöqtələri
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    // Kavis gücü və yönü
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveStrength = distance * 0.3; // Daha belirgin kavis
+                    
+                    // Alternativ kavis yönləri (daha dramatik)
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
+                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                    
+                    // Xət rəngi - kart rəngi ilə eyni
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
+                    
+                    return (
+                      <g key={`curved-path-${feature.id}`}>
+                        <path
+                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                          stroke={strokeColor}
+                          strokeWidth="1.2"
+                          fill="none"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity={isPrevUnlocked ? "1" : "0.8"}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </g>
+                    );
+                  }
+                  
                   return bricks;
                 })}
               </svg>
