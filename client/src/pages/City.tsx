@@ -620,7 +620,7 @@ export default function City() {
                   const dx = feature.position.x - prevFeature.position.x;
                   const dy = feature.position.y - prevFeature.position.y;
                   const distance = Math.sqrt(dx * dx + dy * dy);
-                  const numFootprints = Math.max(8, Math.floor(distance / 4)); // Daha çox ayaq izi
+                  const numFootprints = Math.max(4, Math.floor(distance / 8)); // Daha az ayaq izi
                   
                   const footprints = [];
                   for (let i = 1; i < numFootprints; i++) {
@@ -634,31 +634,31 @@ export default function City() {
                     
                     footprints.push(
                       <g key={`footprint-${feature.id}-${i}`}>
-                        {/* Footprint shape - oval - ORTA BÖYÜK */}
+                        {/* Footprint shape - oval - KİÇİK */}
                         <ellipse
                           cx={`${x + offsetX}%`}
                           cy={`${y + offsetY}%`}
-                          rx="12"
-                          ry="18"
+                          rx="6"
+                          ry="9"
                           fill={shouldShowWhiteFootprints ? "#FFFFFF" : "#808080"}
                           stroke={shouldShowWhiteFootprints ? "#E0E0E0" : "#696969"}
                           strokeWidth="2"
                           transform={`rotate(${Math.atan2(dy, dx) * 180 / Math.PI + (i % 2 === 0 ? -15 : 15)})`}
                           className="transition-all duration-1000 ease-in-out"
                         />
-                        {/* Toe marks - ORTA */}
+                        {/* Toe marks - KİÇİK */}
                         <circle
                           cx={`${x + offsetX}%`}
-                          cy={`${y + offsetY - 2}%`}
-                          r="3"
+                          cy={`${y + offsetY - 1}%`}
+                          r="1.5"
                           fill={shouldShowWhiteFootprints ? "#F0F0F0" : "#A0A0A0"}
                           className="transition-all duration-1000 ease-in-out"
                         />
-                        {/* Əlavə detay - topuq izi - ORTA */}
+                        {/* Əlavə detay - topuq izi - KİÇİK */}
                         <circle
                           cx={`${x + offsetX}%`}
-                          cy={`${y + offsetY + 4}%`}
-                          r="2.5"
+                          cy={`${y + offsetY + 2}%`}
+                          r="1.2"
                           fill={shouldShowWhiteFootprints ? "#E8E8E8" : "#909090"}
                           className="transition-all duration-1000 ease-in-out"
                         />
