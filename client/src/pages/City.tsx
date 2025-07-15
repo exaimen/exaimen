@@ -617,13 +617,13 @@ export default function City() {
                     bricks.push(
                       <rect
                         key={`brick-${feature.id}-${i}`}
-                        x={`${x + offsetX - 0.6}%`}
-                        y={`${y + offsetY - 0.3}%`}
-                        width="1.2%"
-                        height="0.6%"
+                        x={`${x + offsetX - 2.4}%`}
+                        y={`${y + offsetY - 0.6}%`}
+                        width="4.8%"
+                        height="1.2%"
                         fill={isPrevUnlocked ? "#FFFFFF" : "none"}
                         stroke={isPrevUnlocked ? "#D0D0D0" : "#666666"}
-                        strokeWidth="1"
+                        strokeWidth="2"
                         rx="0"
                         ry="0"
                         className="transition-all duration-1000 ease-in-out"
