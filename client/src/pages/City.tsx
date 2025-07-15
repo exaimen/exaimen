@@ -600,6 +600,89 @@ export default function City() {
                   
                   // Birinci səhifə üçün xüsusi xət sistemi
                   if (section.id === 'primitive-1') {
+                    const dx = feature.position.x - prevFeature.position.x;
+                    const dy = feature.position.y - prevFeature.position.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const numSegments = Math.max(3, Math.floor(distance / 5));
+                    
+                    const dashedLines = [];
+                    const centerDetails = [];
+                    
+                    // Sol və sağ tərəfdə kəsik xətlər
+                    for (let i = 0; i < numSegments; i++) {
+                      if (i % 2 === 0) { // Yalnız cüt nömrəli seqmentlər
+                        const t1 = i / numSegments;
+                        const t2 = (i + 0.7) / numSegments;
+                        
+                        const x1 = prevFeature.position.x + dx * t1;
+                        const y1 = prevFeature.position.y + dy * t1;
+                        const x2 = prevFeature.position.x + dx * t2;
+                        const y2 = prevFeature.position.y + dy * t2;
+                        
+                        // Sol kəsik xət
+                        dashedLines.push(
+                          <line
+                            key={`left-dash-${feature.id}-${i}`}
+                            x1={`${x1 - 2.5}%`}
+                            y1={`${y1}%`}
+                            x2={`${x2 - 2.5}%`}
+                            y2={`${y2}%`}
+                            stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
+                            strokeWidth="2"
+                            className="transition-all duration-1000 ease-in-out"
+                            opacity={isPrevUnlocked ? "0.9" : "0.6"}
+                          />
+                        );
+                        
+                        // Sağ kəsik xət
+                        dashedLines.push(
+                          <line
+                            key={`right-dash-${feature.id}-${i}`}
+                            x1={`${x1 + 2.5}%`}
+                            y1={`${y1}%`}
+                            x2={`${x2 + 2.5}%`}
+                            y2={`${y2}%`}
+                            stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
+                            strokeWidth="2"
+                            className="transition-all duration-1000 ease-in-out"
+                            opacity={isPrevUnlocked ? "0.9" : "0.6"}
+                          />
+                        );
+                      }
+                    }
+                    
+                    // Ortadakı böyük xət üçün kiçik daxili xətlər
+                    const numCenterDetails = Math.max(2, Math.floor(distance / 8));
+                    for (let i = 1; i < numCenterDetails; i++) {
+                      const t = i / numCenterDetails;
+                      const centerX = prevFeature.position.x + dx * t;
+                      const centerY = prevFeature.position.y + dy * t;
+                      
+                      // Xətt istiqamətinə perpendikülar kiçik xətlər
+                      const angle = Math.atan2(dy, dx);
+                      const perpAngle = angle + Math.PI / 2;
+                      const detailLength = 0.8;
+                      
+                      const detailX1 = centerX + Math.cos(perpAngle) * detailLength;
+                      const detailY1 = centerY + Math.sin(perpAngle) * detailLength;
+                      const detailX2 = centerX - Math.cos(perpAngle) * detailLength;
+                      const detailY2 = centerY - Math.sin(perpAngle) * detailLength;
+                      
+                      centerDetails.push(
+                        <line
+                          key={`center-detail-${feature.id}-${i}`}
+                          x1={`${detailX1}%`}
+                          y1={`${detailY1}%`}
+                          x2={`${detailX2}%`}
+                          y2={`${detailY2}%`}
+                          stroke={isPrevUnlocked ? "#FF8C00" : "#FFFFFF"}
+                          strokeWidth="1"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity={isPrevUnlocked ? "0.8" : "0.7"}
+                        />
+                      );
+                    }
+                    
                     return (
                       <g key={`line-${feature.id}`}>
                         {/* Əsas böyük xət - ortada */}
@@ -613,28 +696,10 @@ export default function City() {
                           className="transition-all duration-1000 ease-in-out"
                           opacity={isPrevUnlocked ? "1" : "0.8"}
                         />
-                        {/* Sol tərəfdə kiçik xət - daha uzaq */}
-                        <line
-                          x1={`${prevFeature.position.x - 2.5}%`}
-                          y1={`${prevFeature.position.y}%`}
-                          x2={`${feature.position.x - 2.5}%`}
-                          y2={`${feature.position.y}%`}
-                          stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                          strokeWidth="2"
-                          className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "0.9" : "0.6"}
-                        />
-                        {/* Sağ tərəfdə kiçik xət - daha uzaq */}
-                        <line
-                          x1={`${prevFeature.position.x + 2.5}%`}
-                          y1={`${prevFeature.position.y}%`}
-                          x2={`${feature.position.x + 2.5}%`}
-                          y2={`${feature.position.y}%`}
-                          stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
-                          strokeWidth="2"
-                          className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "0.9" : "0.6"}
-                        />
+                        {/* Ortadakı xəttin daxili detalları */}
+                        {centerDetails}
+                        {/* Sol və sağ kəsik xətlər */}
+                        {dashedLines}
                       </g>
                     );
                   }
