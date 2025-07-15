@@ -621,13 +621,13 @@ export default function City() {
                         y={`${y + offsetY - 0.4}%`}
                         width="1.6%"
                         height="0.8%"
-                        fill={isPrevUnlocked ? "#F5F5DC" : "#8B7D6B"}
-                        stroke={isPrevUnlocked ? "#E6D7C3" : "#6B5B47"}
-                        strokeWidth="1"
-                        rx="1"
-                        ry="1"
+                        fill={isPrevUnlocked ? "#FFFFFF" : "none"}
+                        stroke={isPrevUnlocked ? "#E0E0E0" : "#8B7D6B"}
+                        strokeWidth="2"
+                        rx="2"
+                        ry="2"
                         className="transition-all duration-1000 ease-in-out"
-                        opacity="0.8"
+                        opacity="0.9"
                       />
                     );
                   }
