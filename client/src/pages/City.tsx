@@ -629,14 +629,14 @@ export default function City() {
                         const dashX2 = prevFeature.position.x + dx * dashT2;
                         const dashY2 = prevFeature.position.y + dy * dashT2;
                         
-                        // Sol kəsik xət
+                        // Sol kəsik xət - kart adından uzaq
                         dashedLines.push(
                           <line
                             key={`left-dash-${feature.id}-${i}`}
-                            x1={`${dashX1 - 2.5}%`}
-                            y1={`${dashY1}%`}
-                            x2={`${dashX2 - 2.5}%`}
-                            y2={`${dashY2}%`}
+                            x1={`${dashX1 - 3.5}%`}
+                            y1={`${dashY1 - 1.5}%`}
+                            x2={`${dashX2 - 3.5}%`}
+                            y2={`${dashY2 - 1.5}%`}
                             stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
                             strokeWidth="2.5"
                             className="transition-all duration-1000 ease-in-out"
@@ -644,14 +644,14 @@ export default function City() {
                           />
                         );
                         
-                        // Sağ kəsik xət
+                        // Sağ kəsik xət - kart adından uzaq
                         dashedLines.push(
                           <line
                             key={`right-dash-${feature.id}-${i}`}
-                            x1={`${dashX1 + 2.5}%`}
-                            y1={`${dashY1}%`}
-                            x2={`${dashX2 + 2.5}%`}
-                            y2={`${dashY2}%`}
+                            x1={`${dashX1 + 3.5}%`}
+                            y1={`${dashY1 - 1.5}%`}
+                            x2={`${dashX2 + 3.5}%`}
+                            y2={`${dashY2 - 1.5}%`}
                             stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
                             strokeWidth="2.5"
                             className="transition-all duration-1000 ease-in-out"
