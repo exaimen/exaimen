@@ -600,7 +600,9 @@ export default function City() {
                   
                   // Birinci səhifə üçün kavisli xət sistemi
                   if (section.id === 'primitive-1') {
-                    // Faiz koordinatları (viewBox 0 0 100 100)
+                    // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
+                    // Kartlar absolute position ilə -translate-x-1/2 -translate-y-1/2 istifadə edir
+                    // Bu o deməkdir ki, viewBox koordinatları artıq kart mərkəzini göstərir
                     const x1 = prevFeature.position.x;
                     const y1 = prevFeature.position.y;
                     const x2 = feature.position.x;
@@ -617,9 +619,9 @@ export default function City() {
                     // Kavis gücü və yönü
                     const angle = Math.atan2(dy, dx);
                     const perpAngle = angle + Math.PI / 2;
-                    const curveStrength = distance * 0.25; // Uygun kavis
+                    const curveStrength = distance * 0.3; // Daha belirgin kavis
                     
-                    // Alternativ kavis yönləri
+                    // Alternativ kavis yönləri (daha dramatik)
                     const curveDirection = index % 2 === 0 ? 1 : -1;
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
