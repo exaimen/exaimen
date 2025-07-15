@@ -5,9 +5,8 @@ import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown,
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
-import primitiveBackground from '@assets/6daaf2e5-85d5-4233-a436-e91f29a2ff90_1752339623173.jpg';
-import primitive2Background from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
-import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1752596654958.jpg';
+import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
+import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -43,11 +42,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'navigation', name: 'İlkel Sanat', icon: TreePine, unlocked: false, description: 'Mağara və kaya divarlarına rəsimlərin çəkilməsi. Ovçuluq səhnələri və günlük həyatın təsviri vasitəsilə ilk sənət formalarının yaranması.', position: { x: 20, y: 15 }, cost: 150 },
-      { id: 'fishing', name: 'Qəbilə strukturu', icon: Flame, unlocked: false, description: 'Sosial sistemin yaranması və icma həyatının təşkili. Qəbilə daxilində roller və məsuliyyətlərin bölünməsi. Kollektiv qərarların qəbulu və liderlik sisteminin formalaşması.', position: { x: 75, y: 35 }, cost: 150 },
-      { id: 'clothing', name: 'Ov tələləri', icon: Mountain, unlocked: false, description: 'Heyvanları tutmaq üçün müxtəlif tələ növlərinin kəşfi və hazırlanması. Strategik ov üsulları və qrup əməkdaşlığı ilə səmərəli ovçuluq texnikalarının inkişafı.', position: { x: 35, y: 55 }, cost: 150 },
-      { id: 'shelter', name: 'Sığınacaqlar', icon: Pickaxe, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqların tikintisi. Təbii materiallardan istifadə edərək hava şəraitinə qarşı qoruyucu strukturların yaradılması.', position: { x: 80, y: 70 }, cost: 150 },
-      { id: 'medicine', name: 'İlkel Müzik', icon: Bone, unlocked: false, description: 'Səs və ritm vasitəsilə ifadə üsullarının kəşfi. İcma birliyini gücləndirmək və mərasimlərdə istifadə üçün ilk musiqi alətlərinin yaradılması.', position: { x: 25, y: 85 }, cost: 150 }
+      { id: 'fishing', name: 'Balıqçılıq', icon: Flame, unlocked: false, description: 'Su məhsulları', position: { x: 25, y: 30 }, cost: 500 },
+      { id: 'clothing', name: 'Geyim', icon: Mountain, unlocked: false, description: 'Dəri paltar', position: { x: 45, y: 50 }, cost: 550 },
+      { id: 'shelter', name: 'Çadır', icon: Pickaxe, unlocked: false, description: 'Hərəkətli ev', position: { x: 65, y: 70 }, cost: 600 },
+      { id: 'medicine', name: 'Təbabət', icon: Bone, unlocked: false, description: 'Bitki dərmanları', position: { x: 85, y: 90 }, cost: 650 },
+      { id: 'navigation', name: 'Naviqasiya', icon: TreePine, unlocked: false, description: 'Ulduz xəritəsi', position: { x: 55, y: 10 }, cost: 700 }
     ]
   },
   {
@@ -420,8 +419,6 @@ export default function City() {
       return 100; // İlk səhifədəki digər 4 kart - 100 XP
     } else if (['fire', 'language', 'music', 'art', 'ritual'].includes(featureId)) {
       return 120; // İkinci səhifədəki kartlar - 120 XP
-    } else if (['fishing', 'clothing', 'shelter', 'medicine', 'navigation'].includes(featureId)) {
-      return 150; // Üçüncü səhifədəki kartlar - 150 XP
     }
     
     return 50; // Digər kartlar üçün default
@@ -580,18 +577,6 @@ export default function City() {
                   {/* Çəhrayı/Narıncı Ton Overlay */}
                   <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/25 via-orange-800/35 to-red-700/30 mix-blend-multiply"></div>
                 </>
-              ) : section.id === 'primitive-3' ? (
-                <>
-                  <div 
-                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
-                    style={{
-                      backgroundImage: `url(${primitive3Background})`,
-                      opacity: 0.8
-                    }}
-                  />
-                  {/* Qızıl/Narıncı Ton Overlay */}
-                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/20 via-orange-800/30 to-red-700/25 mix-blend-multiply"></div>
-                </>
               ) : null}
 
 
@@ -609,8 +594,6 @@ export default function City() {
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
               {/* Footprint Trail Connections */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
-
-                
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
