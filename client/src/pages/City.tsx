@@ -610,33 +610,33 @@ export default function City() {
                     
                     // Sol və sağ tərəfdə kəsik xətlər - iki kartın tam ortasında
                     const midT = 0.5; // Tam ortada
-                    const dashLength = distance * 0.35; // Xət uzunluğu artırıldı
+                    const dashLength = distance * 0.15; // Xət uzunluğu
                     
                     // Orta nöqtə koordinatları
                     const midX = prevFeature.position.x + dx * midT;
                     const midY = prevFeature.position.y + dy * midT;
                     
-                    // Kəsik xətlərin sayı artırıldı
-                    const numDashes = Math.max(5, Math.floor(dashLength / 1.5));
+                    // Kəsik xətlərin sayı
+                    const numDashes = Math.max(3, Math.floor(dashLength / 2));
                     
                     for (let i = 0; i < numDashes; i++) {
                       if (i % 2 === 0) { // Kəsik xət parçaları
-                        const dashT1 = (i / numDashes - 0.5) * 0.6 + midT;
-                        const dashT2 = ((i + 0.8) / numDashes - 0.5) * 0.6 + midT;
+                        const dashT1 = (i / numDashes - 0.5) * 0.3 + midT;
+                        const dashT2 = ((i + 0.6) / numDashes - 0.5) * 0.3 + midT;
                         
                         const dashX1 = prevFeature.position.x + dx * dashT1;
                         const dashY1 = prevFeature.position.y + dy * dashT1;
                         const dashX2 = prevFeature.position.x + dx * dashT2;
                         const dashY2 = prevFeature.position.y + dy * dashT2;
                         
-                        // Sol kəsik xət - kart adından çox uzaq
+                        // Sol kəsik xət
                         dashedLines.push(
                           <line
                             key={`left-dash-${feature.id}-${i}`}
-                            x1={`${dashX1 - 4.5}%`}
-                            y1={`${dashY1 - 3.5}%`}
-                            x2={`${dashX2 - 4.5}%`}
-                            y2={`${dashY2 - 3.5}%`}
+                            x1={`${dashX1 - 2.5}%`}
+                            y1={`${dashY1}%`}
+                            x2={`${dashX2 - 2.5}%`}
+                            y2={`${dashY2}%`}
                             stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
                             strokeWidth="2.5"
                             className="transition-all duration-1000 ease-in-out"
@@ -644,14 +644,14 @@ export default function City() {
                           />
                         );
                         
-                        // Sağ kəsik xət - kart adından çox uzaq
+                        // Sağ kəsik xət
                         dashedLines.push(
                           <line
                             key={`right-dash-${feature.id}-${i}`}
-                            x1={`${dashX1 + 4.5}%`}
-                            y1={`${dashY1 - 3.5}%`}
-                            x2={`${dashX2 + 4.5}%`}
-                            y2={`${dashY2 - 3.5}%`}
+                            x1={`${dashX1 + 2.5}%`}
+                            y1={`${dashY1}%`}
+                            x2={`${dashX2 + 2.5}%`}
+                            y2={`${dashY2}%`}
                             stroke={isPrevUnlocked ? "#FFFFFF" : "#FF8C00"}
                             strokeWidth="2.5"
                             className="transition-all duration-1000 ease-in-out"
