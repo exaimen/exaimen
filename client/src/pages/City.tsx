@@ -591,6 +591,8 @@ export default function City() {
                   />
                   {/* Qızılgül/Narıncı Ton Overlay */}
                   <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/20 via-orange-800/25 to-red-700/20 mix-blend-multiply"></div>
+                  {/* Yuvarlaq obyektləri gizlətmək üçün əlavə overlay */}
+                  <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-amber-900/60 via-orange-800/50 to-red-700/60 mix-blend-multiply"></div>
                 </>
               ) : null}
 
