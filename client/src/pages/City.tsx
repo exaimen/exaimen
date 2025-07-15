@@ -602,28 +602,29 @@ export default function City() {
                   const dx = feature.position.x - prevFeature.position.x;
                   const dy = feature.position.y - prevFeature.position.y;
                   const distance = Math.sqrt(dx * dx + dy * dy);
-                  const numBricks = Math.max(3, Math.floor(distance / 6)); // Taş sayısı
+                  const numBricks = Math.max(2, Math.floor(distance / 8)); // Daha az taş, daha çox boşluq
                   
                   const bricks = [];
-                  for (let i = 1; i < numBricks; i++) {
+                  // Kartların yanından başlayıb, aralarında boşluq buraxaraq
+                  for (let i = 2; i < numBricks - 1; i++) { // Kartlara yaxın yerlərdə başlamaq
                     const t = i / numBricks;
                     const x = prevFeature.position.x + dx * t;
                     const y = prevFeature.position.y + dy * t;
                     
                     // Alternating brick pattern - sağ sol düzgün
-                    const offsetX = (i % 2 === 0 ? -0.5 : 0.5);
+                    const offsetX = (i % 2 === 0 ? -0.3 : 0.3);
                     const offsetY = 0;
                     
                     bricks.push(
                       <rect
                         key={`brick-${feature.id}-${i}`}
-                        x={`${x + offsetX - 2.4}%`}
-                        y={`${y + offsetY - 0.6}%`}
-                        width="4.8%"
-                        height="1.2%"
+                        x={`${x + offsetX - 1.0}%`}
+                        y={`${y + offsetY - 0.4}%`}
+                        width="2.0%"
+                        height="0.8%"
                         fill={isPrevUnlocked ? "#FFFFFF" : "none"}
                         stroke={isPrevUnlocked ? "#D0D0D0" : "#666666"}
-                        strokeWidth="2"
+                        strokeWidth="1"
                         rx="0"
                         ry="0"
                         className="transition-all duration-1000 ease-in-out"
