@@ -632,7 +632,7 @@ export default function City() {
                         <path
                           d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
                           stroke={strokeColor}
-                          strokeWidth="0.5"
+                          strokeWidth="1.2"
                           fill="none"
                           className="transition-all duration-1000 ease-in-out"
                           opacity={isPrevUnlocked ? "1" : "0.8"}
