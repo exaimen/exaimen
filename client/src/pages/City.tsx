@@ -9,6 +9,7 @@ import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_17
 import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
 import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1752597184954.jpg';
 import primitive4Background from '@assets/770a183e-68b2-481a-a685-db89a1d1f0a6_1752605393215.jpg';
+import primitive5Background from '@assets/c4fb4c00-e805-4ab3-87bd-09b98212ac32_1752606889003.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -70,11 +71,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'pottery_basic', name: 'Sadə Keramika', icon: Flame, unlocked: false, description: 'Gil qablar', position: { x: 30, y: 40 }, cost: 1000 },
-      { id: 'trade_basic', name: 'Mübadilə', icon: Mountain, unlocked: false, description: 'Mal dəyişməsi', position: { x: 50, y: 60 }, cost: 1100 },
-      { id: 'storytelling', name: 'Nağıl', icon: Pickaxe, unlocked: false, description: 'Şifahi ənənə', position: { x: 70, y: 80 }, cost: 1200 },
-      { id: 'leadership', name: 'Liderlik', icon: Bone, unlocked: false, description: 'Qəbilə rəhbərliyi', position: { x: 90, y: 20 }, cost: 1300 },
-      { id: 'migration', name: 'Köç', icon: TreePine, unlocked: false, description: 'Yeni torpaqlar', position: { x: 10, y: 85 }, cost: 1400 }
+      { id: 'leadership', name: 'Adaptasyon', icon: Bone, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
+      { id: 'pottery_basic', name: 'İlkel Zanaat', icon: Flame, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
+      { id: 'trade_basic', name: 'Efsanelerin Doğuşu', icon: Mountain, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
+      { id: 'storytelling', name: 'Koordinasyonlu Avcılık', icon: Pickaxe, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
+      { id: 'migration', name: 'Liderlik', icon: TreePine, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 70, y: 75 }, cost: 200 }
     ]
   },
   {
@@ -584,6 +585,16 @@ export default function City() {
                     style={{
                       backgroundImage: `url(${primitive4Background})`,
                       opacity: 0.85
+                    }}
+                  />
+                </>
+              ) : section.id === 'primitive-5' ? (
+                <>
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${primitive5Background})`,
+                      opacity: 0.8
                     }}
                   />
                 </>
