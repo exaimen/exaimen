@@ -764,7 +764,7 @@ export default function City() {
                     key={feature.id}
                     onClick={() => handleFeatureClick(feature.id, section.id)}
                     className={`absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110 ${
-                      isNextUnlockable ? 'scale-[1.4] z-20' : 'z-10'
+                      isNextUnlockable ? 'scale-[1.35] z-20' : 'z-10'
                     }`}
                     style={{ 
                       left: `${feature.position.x}%`, 
