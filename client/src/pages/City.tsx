@@ -872,7 +872,7 @@ export default function City() {
                     <div className={`
                       absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
                       ${isUnlocked ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
-                      ${isNextUnlockable ? 'scale-75' : 'scale-100'}
+                      ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
                     `}>
                       {feature.name}
                     </div>
