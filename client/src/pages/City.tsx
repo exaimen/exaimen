@@ -413,6 +413,33 @@ export default function City() {
     return 50; // Digər kartlar üçün default
   };
 
+  // İlkel Çağ toplam XP hesablama
+  const getPrimitiveAgeMaxXp = (): number => {
+    return 3635; // İlkel Çağ toplam XP
+  };
+
+  // Açılan kartlardan toplam çağ-spesifik XP hesablama
+  const getCurrentAgeXp = (): number => {
+    let totalXp = 0;
+    
+    // İlkel Çağ kartları üçün XP hesablama
+    const primitiveFeatures = MAP_SECTIONS.filter(section => section.id.startsWith('primitive')).flatMap(section => section.features);
+    
+    primitiveFeatures.forEach(feature => {
+      if (unlockedFeatures.includes(feature.id)) {
+        const xpReward = getXpRewardForFeature(feature.id);
+        if (xpReward) {
+          totalXp += xpReward;
+        } else {
+          // Əgər database-də XP yoxdursa, potansiyel XP istifadə et
+          totalXp += getPotentialXpReward(feature.id);
+        }
+      }
+    });
+    
+    return totalXp;
+  };
+
   // Loading Screen Component - Minimalist
   if (isLoading) {
     return (
@@ -500,17 +527,17 @@ export default function City() {
 
           {/* Current Age Title and Progress - Same Size */}
           <div className="flex items-center space-x-3">
-            <h1 className="text-base font-bold text-amber-200" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
+            <h1 className="text-base font-bold text-white" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
               İlkel Çağ
             </h1>
             <div className="flex items-center space-x-2">
               <span className="text-amber-200 text-base font-bold">
-                {unlockedCount}/{totalFeatures}
+                {getCurrentAgeXp()}/{getPrimitiveAgeMaxXp()}
               </span>
               <div className="w-20 bg-stone-700/60 rounded-full h-2">
                 <div 
                   className="bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full transition-all duration-700"
-                  style={{ width: `${progressPercentage}%` }}
+                  style={{ width: `${(getCurrentAgeXp() / getPrimitiveAgeMaxXp()) * 100}%` }}
                 ></div>
               </div>
             </div>
