@@ -527,11 +527,11 @@ export default function City() {
 
           {/* Current Age Title and Progress - Same Size */}
           <div className="flex items-center space-x-3">
-            <h1 className="text-amber-100 font-bold text-xs">
+            <h1 className="text-amber-100 font-bold text-sm">
               İlkel Çağ
             </h1>
             <div className="flex items-center space-x-2">
-              <span className="text-amber-100 font-bold text-xs">
+              <span className="text-amber-100 font-bold text-sm">
                 {getCurrentAgeXp()}/{getPrimitiveAgeMaxXp()}
               </span>
               <div className="w-20 bg-stone-700/60 rounded-full h-2">
