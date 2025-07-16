@@ -124,6 +124,10 @@ export default function City() {
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
   
+  // Antik Çağ mədəniyyət seçimi sistemi
+  const [showCivilizationSelection, setShowCivilizationSelection] = useState(false);
+  const [selectedCivilization, setSelectedCivilization] = useState<string | null>(null);
+  
   // WebSocket bağlantısı - Focus-City real-time sync
   const { lastMessage } = useWebSocket();
   
@@ -156,6 +160,64 @@ export default function City() {
     console.log('📍 Current location: /city');
     console.log('⚡ Map progression game mounted successfully');
   }, []);
+
+  // İlkel Çağ tamamlanma kontrolü
+  const getPrimitiveAgeFeatureIds = () => {
+    return [
+      'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
+      'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
+      'fishing', 'clothing', 'shelter', 'medicine', 'navigation', // İlkel Çağ - 3
+      'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
+      'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration' // İlkel Çağ - 5
+    ];
+  };
+
+  // İlkel Çağ tamamamı kontrolü
+  const isPrimitiveAgeCompleted = () => {
+    const primitiveFeatures = getPrimitiveAgeFeatureIds();
+    const allPrimitiveUnlocked = primitiveFeatures.every(featureId => 
+      unlockedFeatures.includes(featureId)
+    );
+    const hasRequiredXP = (user?.xp || 0) >= 3635;
+    return allPrimitiveUnlocked && hasRequiredXP;
+  };
+
+  // Antik Çağ mədəniyyətləri
+  const ANCIENT_CIVILIZATIONS = [
+    {
+      id: 'egypt',
+      name: 'Qədim Misir',
+      description: 'Nil çayı boyunca məhşur piramidlər və faraonlar mədəniyyəti',
+      color: 'from-yellow-600 to-amber-500',
+      icon: '🏺',
+      benefits: ['Güclü memarlıq', 'Mistik güclər', 'Nil çayının bereketindən yararlanma']
+    },
+    {
+      id: 'rome',
+      name: 'Qədim Roma',
+      description: 'Güclü ordular və qanunlarla dünyaya hökmranlıq edən imperiya',
+      color: 'from-red-700 to-red-500',
+      icon: '🏛️',
+      benefits: ['Güclü hərbi sistem', 'Qanun və nizamlar', 'Mükəmməl yol şəbəkəsi']
+    },
+    {
+      id: 'china',
+      name: 'Qədim Çin',
+      description: 'Filosofiya və icadlarla zəngin olan Uzaq Şərq mədəniyyəti',
+      color: 'from-purple-700 to-purple-500',
+      icon: '🏮',
+      benefits: ['İcadlar və texnologiya', 'Filosofiya və müdriklik', 'İpək Yolu ticarəti']
+    }
+  ];
+
+  // Mədəniyyət seçimi handler
+  const handleCivilizationSelect = (civilizationId: string) => {
+    setSelectedCivilization(civilizationId);
+    setShowCivilizationSelection(false);
+    // Bu noktada seçilen mədəniyyətə göre yeni age sections açılacak
+    // Şimdilik sadəcə state-də saxlayırıq
+    console.log(`🏛️ Seçilən mədəniyyət: ${civilizationId}`);
+  };
 
   // City səhifəsinə girəndə user data-nı yenidən yüklə
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -884,48 +946,71 @@ export default function City() {
         );
         })}
 
-        {/* Yeni Bölüm Unlock Butonu - İlkel Çağ bittikdən sonra */}
-        {!unlockedSections.includes('bronze') && (
-          <div className="relative min-h-screen bg-gradient-to-b from-slate-900 via-stone-800 to-gray-900 text-slate-100 flex items-center justify-center">
-            <div className="text-center p-8">
-              <div className="mb-8">
+        {/* Antik Çağ Unlock Butonu - İlkel Çağ tamamlandıqdan sonra */}
+        <div className="relative min-h-screen bg-gradient-to-b from-slate-900 via-stone-800 to-gray-900 text-slate-100 flex items-center justify-center">
+          <div className="text-center p-8">
+            <div className="mb-8">
+              {isPrimitiveAgeCompleted() ? (
+                <Crown className="w-20 h-20 mx-auto text-amber-400 mb-4 animate-pulse" />
+              ) : (
                 <Lock className="w-20 h-20 mx-auto text-slate-400 mb-4 opacity-80" />
-                <h2 className="text-4xl font-bold font-serif mb-4 text-slate-200">🔒 Yeni Bölüm</h2>
-                <p className="text-lg opacity-80 mb-2">Tunc və Dəmir Çağlarını açmaq üçün</p>
-                <p className="text-base opacity-60">İlkel Çağın bütün kartlarını tamamlayın</p>
-              </div>
-
-              {/* Progress göstəricisi */}
-              <div className="mb-8 bg-slate-800 rounded-lg p-6 max-w-md mx-auto">
-                <div className="text-slate-300 mb-2">
-                  Açılan kartlar: {unlockedFeatures.filter(id => getPrimitiveSectionFeatureIds().includes(id)).length} / {getPrimitiveSectionFeatureIds().length}
-                </div>
-                <div className="w-full bg-slate-700 rounded-full h-3 mb-4">
-                  <div 
-                    className="bg-gradient-to-r from-amber-500 to-orange-500 h-3 rounded-full transition-all duration-700"
-                    style={{ width: `${(unlockedFeatures.filter(id => getPrimitiveSectionFeatureIds().includes(id)).length / getPrimitiveSectionFeatureIds().length) * 100}%` }}
-                  ></div>
-                </div>
-              </div>
-
-              {/* Unlock Button */}
-              <Button 
-                onClick={handleUnlockNextAge}
-                disabled={!areAllPrimitiveFeaturesUnlocked()}
-                className={`
-                  px-8 py-4 text-lg font-bold rounded-lg shadow-lg transform transition-all duration-300
-                  ${areAllPrimitiveFeaturesUnlocked() 
-                    ? 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 hover:scale-105 text-white' 
-                    : 'bg-slate-700 text-slate-400 cursor-not-allowed opacity-50'
-                  }
-                `}
-              >
-                <Crown className="w-5 h-5 mr-2" />
-                {areAllPrimitiveFeaturesUnlocked() ? 'Yeni Çağları Aç' : 'Daha Çox Kart Tələb Olunur'}
-              </Button>
+              )}
+              <h2 className="text-4xl font-bold font-serif mb-4 text-slate-200">
+                {isPrimitiveAgeCompleted() ? '🏛️ Antik Çağ' : '🔒 Antik Çağ'}
+              </h2>
+              <p className="text-lg opacity-80 mb-2">
+                {isPrimitiveAgeCompleted() 
+                  ? 'Təbriklər! İlkel Çağı tamamladınız!'
+                  : 'Antik Çağa keçmək üçün'
+                }
+              </p>
+              <p className="text-base opacity-60">
+                {isPrimitiveAgeCompleted()
+                  ? 'İndi mədəniyyətinizi seçin və Antik Çağa qədəm qoyun!'
+                  : 'İlkel Çağın bütün kartlarını açın və 3635 XP toplayın'
+                }
+              </p>
             </div>
+
+            {/* Progress göstəricisi */}
+            <div className="mb-8 bg-slate-800 rounded-lg p-6 max-w-md mx-auto">
+              <div className="text-slate-300 mb-2">
+                Açılan kartlar: {unlockedFeatures.filter(id => getPrimitiveAgeFeatureIds().includes(id)).length} / {getPrimitiveAgeFeatureIds().length}
+              </div>
+              <div className="w-full bg-slate-700 rounded-full h-3 mb-4">
+                <div 
+                  className="bg-gradient-to-r from-amber-700 to-yellow-600 h-3 rounded-full transition-all duration-700"
+                  style={{ width: `${(unlockedFeatures.filter(id => getPrimitiveAgeFeatureIds().includes(id)).length / getPrimitiveAgeFeatureIds().length) * 100}%` }}
+                ></div>
+              </div>
+              <div className="text-slate-300 mb-2">
+                XP: {user?.xp || 0} / 3635
+              </div>
+              <div className="w-full bg-slate-700 rounded-full h-3">
+                <div 
+                  className="bg-gradient-to-r from-purple-600 to-purple-400 h-3 rounded-full transition-all duration-700"
+                  style={{ width: `${Math.min(((user?.xp || 0) / 3635) * 100, 100)}%` }}
+                ></div>
+              </div>
+            </div>
+
+            {/* Unlock Button */}
+            <Button 
+              onClick={() => setShowCivilizationSelection(true)}
+              disabled={!isPrimitiveAgeCompleted()}
+              className={`
+                px-8 py-4 text-lg font-bold rounded-lg shadow-lg transform transition-all duration-300
+                ${isPrimitiveAgeCompleted() 
+                  ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 hover:scale-105 text-white' 
+                  : 'bg-slate-700 text-slate-400 cursor-not-allowed opacity-50'
+                }
+              `}
+            >
+              <Crown className="w-5 h-5 mr-2" />
+              {isPrimitiveAgeCompleted() ? 'Antik Çağa Keç' : 'Daha Çox Kart və XP Tələb Olunur'}
+            </Button>
           </div>
-        )}
+        </div>
 
         {/* Future Ages Preview */}
         <div className="relative min-h-screen bg-gradient-to-b from-purple-900 via-indigo-900 to-blue-900 text-purple-100">
@@ -1069,6 +1154,86 @@ export default function City() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Mədəniyyət Seçimi Modal */}
+      <Dialog open={showCivilizationSelection} onOpenChange={setShowCivilizationSelection}>
+        <DialogContent className="max-w-4xl w-full bg-stone-900 border-amber-600 overflow-hidden p-0">
+          <DialogHeader className="p-6 pb-0">
+            <DialogTitle className="text-3xl font-bold text-amber-100 text-center">
+              🏛️ Antik Çağ Mədəniyyətini Seçin
+            </DialogTitle>
+            <p className="text-stone-300 text-center mt-2">
+              Hər mədəniyyət fərqli inkişaf yolu və üstünlüklər təqdim edir
+            </p>
+          </DialogHeader>
+
+          <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {ANCIENT_CIVILIZATIONS.map((civilization) => (
+              <div
+                key={civilization.id}
+                onClick={() => handleCivilizationSelect(civilization.id)}
+                className={`
+                  relative cursor-pointer bg-stone-800 rounded-lg p-6 border-2 transition-all duration-300 transform hover:scale-105
+                  ${selectedCivilization === civilization.id 
+                    ? 'border-amber-400 bg-stone-700' 
+                    : 'border-stone-600 hover:border-stone-500'
+                  }
+                `}
+              >
+                {/* Kart boyutunda mədəniyyət kartı */}
+                <div className={`
+                  w-20 h-14 mx-auto mb-4 rounded-lg bg-gradient-to-br ${civilization.color} 
+                  border-2 border-amber-400 shadow-lg flex items-center justify-center text-2xl
+                `}>
+                  {civilization.icon}
+                </div>
+
+                <h3 className="text-xl font-bold text-amber-100 text-center mb-2">
+                  {civilization.name}
+                </h3>
+                
+                <p className="text-stone-300 text-sm text-center mb-4">
+                  {civilization.description}
+                </p>
+
+                <div className="space-y-2">
+                  <h4 className="text-amber-200 font-semibold text-sm">Üstünlüklər:</h4>
+                  {civilization.benefits.map((benefit, index) => (
+                    <div key={index} className="flex items-start space-x-2">
+                      <span className="text-amber-400 text-xs">•</span>
+                      <span className="text-stone-300 text-xs">{benefit}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Seçim göstəricisi */}
+                {selectedCivilization === civilization.id && (
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-amber-400 rounded-full flex items-center justify-center">
+                    <span className="text-stone-900 text-sm font-bold">✓</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="p-6 pt-0 text-center">
+            <Button
+              onClick={() => setShowCivilizationSelection(false)}
+              disabled={!selectedCivilization}
+              className={`
+                px-8 py-3 text-lg font-bold rounded-lg shadow-lg transform transition-all duration-300
+                ${selectedCivilization 
+                  ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 hover:scale-105 text-white' 
+                  : 'bg-stone-700 text-stone-400 cursor-not-allowed opacity-50'
+                }
+              `}
+            >
+              <Crown className="w-5 h-5 mr-2" />
+              {selectedCivilization ? 'Seçimi Təsdiqlə' : 'Mədəniyyət Seçin'}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
