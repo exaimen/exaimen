@@ -536,7 +536,7 @@ export default function City() {
               </span>
               <div className="w-20 bg-stone-700/60 rounded-full h-2">
                 <div 
-                  className="bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full transition-all duration-700"
+                  className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
                   style={{ width: `${(getCurrentAgeXp() / getPrimitiveAgeMaxXp()) * 100}%` }}
                 ></div>
               </div>
@@ -790,9 +790,7 @@ export default function City() {
                   <div
                     key={feature.id}
                     onClick={() => handleFeatureClick(feature.id, section.id)}
-                    className={`absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110 ${
-                      isNextUnlockable ? 'scale-[1.35] z-20' : 'z-10'
-                    }`}
+                    className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
                     style={{ 
                       left: `${feature.position.x}%`, 
                       top: `${feature.position.y}%`,
@@ -805,7 +803,7 @@ export default function City() {
                         ${isUnlocked 
                           ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
                           : isNextUnlockable
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60'
+                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
                           : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                         }
                         shadow-inner
@@ -872,8 +870,9 @@ export default function City() {
 
                     {/* Feature Name Tooltip */}
                     <div className={`
-                      absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap
+                      absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
                       ${isUnlocked ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
+                      ${isNextUnlockable ? 'scale-75' : 'scale-100'}
                     `}>
                       {feature.name}
                     </div>
