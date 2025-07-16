@@ -531,7 +531,7 @@ export default function City() {
               İlkel Çağ
             </h1>
             <div className="flex items-center space-x-2">
-              <span className="text-amber-200 text-base font-bold">
+              <span className="text-white text-base font-bold">
                 {getCurrentAgeXp()}/{getPrimitiveAgeMaxXp()}
               </span>
               <div className="w-20 bg-stone-700/60 rounded-full h-2">
