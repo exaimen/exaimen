@@ -527,11 +527,11 @@ export default function City() {
 
           {/* Current Age Title and Progress - Same Size */}
           <div className="flex items-center space-x-3">
-            <h1 className="text-base font-bold text-white" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontWeight: '700', letterSpacing: '0.5px' }}>
+            <h1 className="text-sm font-bold text-white">
               İlkel Çağ
             </h1>
             <div className="flex items-center space-x-2">
-              <span className="text-white text-base font-bold">
+              <span className="text-white text-sm font-bold">
                 {getCurrentAgeXp()}/{getPrimitiveAgeMaxXp()}
               </span>
               <div className="w-20 bg-stone-700/60 rounded-full h-2">
