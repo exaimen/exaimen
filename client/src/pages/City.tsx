@@ -756,10 +756,19 @@ export default function City() {
 
   // Açılan kartlardan toplam çağ-spesifik XP hesablama
   const getCurrentAgeXp = (): number => {
-    // Database-dən alınan userUnlockedFeatures-də real XP reward-ları var
+    // Real database XP reward-ları üçün sadəcə tanınmış feature ID-lər
     let totalXp = 0;
     
     userUnlockedFeatures.forEach(feature => {
+      // Sadəcə tanınmış feature ID-lər və onların XP reward-ları
+      if (feature.featureId !== 'unknown' && feature.xpReward) {
+        totalXp += feature.xpReward;
+      }
+    });
+    
+    // Unknown feature-lar üçün də XP əlavə et (backend problemi)
+    const unknownFeatures = userUnlockedFeatures.filter(f => f.featureId === 'unknown');
+    unknownFeatures.forEach(feature => {
       if (feature.xpReward) {
         totalXp += feature.xpReward;
       }
