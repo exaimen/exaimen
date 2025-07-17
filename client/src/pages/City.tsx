@@ -32,11 +32,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Star, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
+      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Pickaxe, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
       { id: 'language', name: 'Toplayıcı qruplar', icon: Users, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
       { id: 'music', name: 'İlkin giyim tipleri', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
       { id: 'art', name: 'Dil', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
-      { id: 'ritual', name: 'İbtidai inanclar', icon: Sparkles, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
+      { id: 'ritual', name: 'İbtidai inanclar', icon: Star, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
     ]
   },
   {
@@ -147,7 +147,7 @@ export default function City() {
   const FEATURE_ORDER = [
     'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
     'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
-    'fishing', 'clothing', 'shelter', 'medicine', 'navigation', // İlkel Çağ - 3
+    'fishing', 'navigation', 'clothing', 'shelter', 'medicine', // İlkel Çağ - 3
     'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
     'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration', // İlkel Çağ - 5
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
@@ -166,7 +166,7 @@ export default function City() {
     return [
       'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
       'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
-      'fishing', 'clothing', 'shelter', 'medicine', 'navigation', // İlkel Çağ - 3
+      'fishing', 'navigation', 'clothing', 'shelter', 'medicine', // İlkel Çağ - 3
       'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
       'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration' // İlkel Çağ - 5
     ];

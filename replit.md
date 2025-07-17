@@ -128,6 +128,7 @@ StudyShare is a comprehensive social learning platform built as a full-stack web
 - Port 5000 mapped to external port 80
 
 ## Recent Changes
+- [July 17, 2025] PAGE 3 UNLOCK SEQUENCE AND ICON OPTIMIZATION: Fixed card unlock order on 3rd primitive page - Qəbilə strukturu → İlkel Sanat → Ov tələləri → Sığınacaqlar → İlkel Müzik, replaced poor visual harmony icons: "Taş alətlərin inkişafı" (Star → Pickaxe), "İbtidai inanclar" (Sparkles → Star), corrected card positioning where "İlkel Sanat" was incorrectly above "Qəbilə strukturu", updated FEATURE_ORDER array to ensure proper sequential unlock sequence
 - [July 16, 2025] ANCIENT AGE CIVILIZATION SELECTION SYSTEM IMPLEMENTED: Added complete Antik Çağ unlock system after primitive age completion - requires all 25 primitive cards unlocked + 3635 XP, civilization selection modal with 3 choices (Qədim Misir - yellow, Qədim Roma - red, Qədim Çin - purple), real card-sized civilization cards with benefits display, user can choose development path for ancient age progression
 - [July 16, 2025] CARD SCALING OPTIMIZATION COMPLETED: Refined visual feedback system - next unlockable cards scale to 135% (1.35x), card names scale to 120% (1.2x) for better emphasis without overwhelming the UI, maintains perfect balance between visibility and aesthetics
 - [July 16, 2025] PROGRESS BAR COLOR SYNCHRONIZATION: Updated progress bar gradient to match primitive card colors (from-amber-700 to-yellow-600) for visual consistency across the entire primitive age theme, creates cohesive user experience
