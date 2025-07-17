@@ -381,14 +381,25 @@ export default function City() {
     ];
   };
 
-  // İlkel Çağ tamamamı kontrolü
+  // İlkel Çağ tamamamı kontrolü (TEST üçün şərt azaldıldı)
   const isPrimitiveAgeCompleted = () => {
     const primitiveFeatures = getPrimitiveAgeFeatureIds();
     const allPrimitiveUnlocked = primitiveFeatures.every(featureId => 
       unlockedFeatures.includes(featureId)
     );
-    const hasRequiredXP = (user?.xp || 0) >= 3635;
-    return allPrimitiveUnlocked && hasRequiredXP;
+    // TEST: Şimdilik 20+ kart açıldığında düymə görünsün
+    const hasMinimumCards = unlockedFeatures.length >= 20;
+    
+    console.log('🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK:', {
+      primitiveFeatures: primitiveFeatures.length,
+      unlockedFeatures: unlockedFeatures.length,
+      allPrimitiveUnlocked,
+      currentXP: user?.xp || 0,
+      hasMinimumCards,
+      isCompleted: hasMinimumCards  // Test üçün sadələşdirildi
+    });
+    
+    return hasMinimumCards; // Test üçün sadələşdirildi
   };
 
   // Antik Çağ mədəniyyətləri
