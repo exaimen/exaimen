@@ -112,6 +112,8 @@ const ANCIENT_CIVILIZATIONS = {
     name: 'Qədim Misir',
     color: 'from-yellow-600 via-amber-500 to-orange-600', // Sarı tonlar
     textColor: 'text-yellow-100',
+    period: 'B.C. 3100 - 30',
+    description: 'Nil çayı kənarında yaranan böyük sivilizasiya. Piramidlər, mumiyalama, hiroqlif yazısı və güçlü fironlar ilə tanınır. Mühəndislik və riyaziyyat sahəsində böyük nailiyyətlər əldə etmişdir.',
     sections: [
       {
         id: 'egypt-1',
@@ -173,7 +175,9 @@ const ANCIENT_CIVILIZATIONS = {
   rome: {
     name: 'Qədim Roma',
     color: 'from-red-600 via-rose-500 to-pink-600', // Qırmızı tonlar
-    textColor: 'text-red-100', 
+    textColor: 'text-red-100',
+    period: 'B.C. 753 - A.D. 476',
+    description: 'Yeddi təpə üzərində qurulan şəhər imperiyası. Güçlü ordu, hüquq sistemi, mühəndislik bilikləri və böyük memarlıq əsərləri ilə məşhurdur. Antik dünyanın ən böyük dövləti olmuşdur.', 
     sections: [
       {
         id: 'rome-1',
@@ -236,6 +240,8 @@ const ANCIENT_CIVILIZATIONS = {
     name: 'Qədim Çin',
     color: 'from-purple-600 via-violet-500 to-indigo-600', // Bənövşəyi tonlar
     textColor: 'text-purple-100',
+    period: 'B.C. 2070 - A.D. 1912',
+    description: 'Uzun tarixə malik böyük şərq mədəniyyəti. Çin divarı, kağıdın ixtirası, filosofiya məktəbləri və güçlü imperatorluq sistemi ilə tanınır. Konfutsius və Lao Tzu kimi böyük filosoflar yetişdirmişdir.',
     sections: [
       {
         id: 'china-1', 
@@ -788,6 +794,12 @@ export default function City() {
       
       const updatedUser = await response.json();
       console.log('✅ Mədəniyyət database-də saxlanıldı:', updatedUser.selectedCivilization);
+      
+      // User state-i yenilə
+      if (setUser) {
+        setUser(updatedUser);
+        updateUserData(updatedUser);
+      }
       
       // Modal'ı kapat
       setShowCivilizationSelection(false);
@@ -1560,13 +1572,19 @@ export default function City() {
             })}
           </div>
 
-          {/* Selected Civilization Details - Çox kiçik məlumat */}
+          {/* Selected Civilization Details - Tarixi məlumatlar */}
           {selectedCivilization && (
-            <div className="mt-4 text-center">
-              <div className="text-amber-200 text-sm mb-2">
-                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.name} mədəniyyəti
+            <div className="mt-4 text-center space-y-2">
+              <div className="text-amber-200 text-sm font-semibold">
+                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.name}
               </div>
-              <div className="text-xs text-amber-300/80">
+              <div className="text-xs text-amber-300/90 font-medium">
+                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.period}
+              </div>
+              <div className="text-xs text-amber-300/80 px-2 leading-tight">
+                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.description}
+              </div>
+              <div className="text-xs text-amber-300/70 mt-2">
                 5 yeni çağ səhifəsi açılacaq
               </div>
             </div>
@@ -1576,9 +1594,10 @@ export default function City() {
           <div className="mt-6 text-center">
             <Button
               onClick={handleCivilizationSelection}
-              className="px-6 py-2 bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border border-amber-400 rounded-lg transition-all duration-300"
+              disabled={!selectedCivilization}
+              className="px-6 py-2 bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border border-amber-400 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Seç və Başla
+              Mədəniyyəti Seç və Antik Çağa Başla
             </Button>
           </div>
         </DialogContent>
