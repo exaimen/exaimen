@@ -452,7 +452,8 @@ export default function City() {
           const unlockedFeatureIds = features.map((f: any) => f.featureId);
           setUnlockedFeatures(unlockedFeatureIds);
           
-          console.log('🎯 City: Unlocked features loaded:', features);
+          console.log('🎯 City: Unlocked features loaded:', features.length, 'features');
+          console.log('🔍 Feature IDs extracted:', unlockedFeatureIds);
         }
       } catch (error) {
         console.error('City user data refresh error:', error);
