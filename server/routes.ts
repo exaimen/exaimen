@@ -594,8 +594,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const mappedFeatures = features.map(feature => ({
         id: feature.id,
         userId: feature.userId,
-        featureId: (feature as any).feature_id, // snake_case-dən camelCase-ə 
-        xpReward: (feature as any).xp_reward,   // snake_case-dən camelCase-ə
+        featureId: feature.featureId, // Already camelCase from Drizzle
+        xpReward: feature.xpReward,   // Already camelCase from Drizzle
         unlockedAt: feature.unlockedAt
       }));
       
