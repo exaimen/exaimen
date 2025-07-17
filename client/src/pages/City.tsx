@@ -1285,24 +1285,24 @@ export default function City() {
                 );
               })}
               
-              {/* 5-ci səhifənin altında mədəniyyət açılma butonu */}
-              {section.id === 'primitive-5' && isPrimitiveAgeCompleted() && !showCivilizationAges && (
-                <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-30">
-                  <Button 
-                    onClick={() => setShowCivilizationSelection(true)}
-                    className="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white px-8 py-4 text-lg font-bold rounded-lg shadow-2xl transform hover:scale-105 transition-all duration-300 animate-pulse"
-                  >
-                    <Crown className="w-6 h-6 mr-3" />
-                    Antik Çağa Keç
-                  </Button>
-                </div>
-              )}
+
             </div>
           </div>
         );
         })}
 
-
+        {/* 5-ci səhifədən sonra düz altında mədəniyyət açılma butonu */}
+        {isPrimitiveAgeCompleted() && !showCivilizationAges && (
+          <div className="relative min-h-96 flex items-center justify-center bg-gradient-to-b from-orange-900 via-amber-800 to-yellow-800">
+            <Button 
+              onClick={() => setShowCivilizationSelection(true)}
+              className="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white px-12 py-6 text-xl font-bold rounded-lg shadow-2xl transform hover:scale-105 transition-all duration-300 animate-pulse"
+            >
+              <Crown className="w-8 h-8 mr-4" />
+              Antik Çağa Keç
+            </Button>
+          </div>
+        )}
 
         {/* Future Ages Preview */}
         <div className="relative min-h-screen bg-gradient-to-b from-purple-900 via-indigo-900 to-blue-900 text-purple-100">
