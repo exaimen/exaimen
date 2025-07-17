@@ -754,27 +754,23 @@ export default function City() {
     return 3635; // İlkel Çağ toplam XP
   };
 
-  // Açılan kartlardan toplam çağ-spesifik XP hesablama
+  // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
-    // Real database XP reward-ları üçün sadəcə tanınmış feature ID-lər
-    let totalXp = 0;
+    // Yalnız cari çağdakı kartların XP-si (yeni çağda sıfırlanacaq)
+    let ageSpecificXp = 0;
     
     userUnlockedFeatures.forEach(feature => {
-      // Sadəcə tanınmış feature ID-lər və onların XP reward-ları
-      if (feature.featureId !== 'unknown' && feature.xpReward) {
-        totalXp += feature.xpReward;
-      }
-    });
-    
-    // Unknown feature-lar üçün də XP əlavə et (backend problemi)
-    const unknownFeatures = userUnlockedFeatures.filter(f => f.featureId === 'unknown');
-    unknownFeatures.forEach(feature => {
       if (feature.xpReward) {
-        totalXp += feature.xpReward;
+        ageSpecificXp += feature.xpReward;
       }
     });
     
-    return totalXp;
+    return ageSpecificXp;
+  };
+
+  // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
+  const getTotalUserXp = (): number => {
+    return user?.xp || 0;
   };
 
   // Mədəniyyət seçimi handler funksiyası
@@ -913,14 +909,16 @@ export default function City() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
 
-          {/* XP and Coins Display - Loading state qeyd edilmiş */}
+          {/* XP and Coins Display - İkili XP Sistemi */}
           <div className="flex items-center space-x-3">
+            {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
             <div className="flex items-center space-x-1">
-              <span className="text-yellow-400 text-lg">⭐</span>
+              <span className="text-purple-400 text-lg">⭐</span>
               <span className="text-amber-100 font-bold text-sm">
-                {isRefreshing ? '...' : (user?.xp || 0)}
+                {isRefreshing ? '...' : getTotalUserXp()}
               </span>
             </div>
+            {/* Coins */}
             <div className="flex items-center space-x-1">
               <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span className="text-amber-100 font-bold text-sm">
@@ -929,7 +927,7 @@ export default function City() {
             </div>
           </div>
 
-          {/* Current Age Title and Progress - Side by Side */}
+          {/* Current Age Title and Progress - Çağ-spesifik XP (Yeni çağda sıfırlanır) */}
           <div className="flex items-center space-x-2">
             <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
               İlkel Çağ
@@ -1304,71 +1302,7 @@ export default function City() {
         );
         })}
 
-        {/* Antik Çağ Unlock Butonu - İlkel Çağ tamamlandıqdan sonra */}
-        <div className="relative min-h-screen bg-gradient-to-b from-slate-900 via-stone-800 to-gray-900 text-slate-100 flex items-center justify-center">
-          <div className="text-center p-8">
-            <div className="mb-8">
-              {isPrimitiveAgeCompleted() ? (
-                <Crown className="w-20 h-20 mx-auto text-amber-400 mb-4 animate-pulse" />
-              ) : (
-                <Lock className="w-20 h-20 mx-auto text-slate-400 mb-4 opacity-80" />
-              )}
-              <h2 className="text-4xl font-bold font-serif mb-4 text-slate-200">
-                {isPrimitiveAgeCompleted() ? '🏛️ Antik Çağ' : '🔒 Antik Çağ'}
-              </h2>
-              <p className="text-lg opacity-80 mb-2">
-                {isPrimitiveAgeCompleted() 
-                  ? 'Təbriklər! İlkel Çağı tamamladınız!'
-                  : 'Antik Çağa keçmək üçün'
-                }
-              </p>
-              <p className="text-base opacity-60">
-                {isPrimitiveAgeCompleted()
-                  ? 'İndi mədəniyyətinizi seçin və Antik Çağa qədəm qoyun!'
-                  : 'İlkel Çağın bütün kartlarını açın və 3635 XP toplayın'
-                }
-              </p>
-            </div>
 
-            {/* Progress göstəricisi */}
-            <div className="mb-8 bg-slate-800 rounded-lg p-6 max-w-md mx-auto">
-              <div className="text-slate-300 mb-2">
-                Açılan kartlar: {unlockedFeatures.filter(id => getPrimitiveAgeFeatureIds().includes(id)).length} / {getPrimitiveAgeFeatureIds().length}
-              </div>
-              <div className="w-full bg-slate-700 rounded-full h-3 mb-4">
-                <div 
-                  className="bg-gradient-to-r from-amber-700 to-yellow-600 h-3 rounded-full transition-all duration-700"
-                  style={{ width: `${(unlockedFeatures.filter(id => getPrimitiveAgeFeatureIds().includes(id)).length / getPrimitiveAgeFeatureIds().length) * 100}%` }}
-                ></div>
-              </div>
-              <div className="text-slate-300 mb-2">
-                XP: {user?.xp || 0} / 3635
-              </div>
-              <div className="w-full bg-slate-700 rounded-full h-3">
-                <div 
-                  className="bg-gradient-to-r from-purple-600 to-purple-400 h-3 rounded-full transition-all duration-700"
-                  style={{ width: `${Math.min(((user?.xp || 0) / 3635) * 100, 100)}%` }}
-                ></div>
-              </div>
-            </div>
-
-            {/* Unlock Button */}
-            <Button 
-              onClick={() => setShowCivilizationSelection(true)}
-              disabled={!isPrimitiveAgeCompleted()}
-              className={`
-                px-8 py-4 text-lg font-bold rounded-lg shadow-lg transform transition-all duration-300
-                ${isPrimitiveAgeCompleted() 
-                  ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 hover:scale-105 text-white' 
-                  : 'bg-slate-700 text-slate-400 cursor-not-allowed opacity-50'
-                }
-              `}
-            >
-              <Crown className="w-5 h-5 mr-2" />
-              {isPrimitiveAgeCompleted() ? 'Antik Çağa Keç' : 'Daha Çox Kart və XP Tələb Olunur'}
-            </Button>
-          </div>
-        </div>
 
         {/* Future Ages Preview */}
         <div className="relative min-h-screen bg-gradient-to-b from-purple-900 via-indigo-900 to-blue-900 text-purple-100">
