@@ -18,6 +18,7 @@ export const users = pgTable("users", {
   verificationTokenExpires: timestamp("verification_token_expires"), // Token geçerlilik süresi
   coins: integer("coins").default(0).notNull(), // City game coin sistemi
   xp: integer("xp").default(0).notNull(), // Experience points
+  selectedCivilization: text("selected_civilization"), // Seçilen mədəniyyət (egypt, rome, china)
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

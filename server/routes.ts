@@ -1434,6 +1434,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // City game - mədəniyyət seçimi endpoint
+  app.put("/api/users/:id/civilization", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { selectedCivilization } = req.body;
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+      
+      if (!selectedCivilization || !['egypt', 'rome', 'china'].includes(selectedCivilization)) {
+        return res.status(400).json({ message: "Valid civilization selection required" });
+      }
+      
+      // Update user's selected civilization
+      const updatedUser = await storage.updateUser(userId, { selectedCivilization });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // WebSocket bildirimi gönder
+      (wss as any).broadcast({
+        type: 'civilization_selected',
+        message: `Mədəniyyət seçildi: ${selectedCivilization}`,
+        data: {
+          userId,
+          selectedCivilization
+        }
+      });
+      
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error selecting civilization:", error);
+      res.status(500).json({ message: "Failed to select civilization" });
+    }
+  });
   
   // Initialize database
   const initializeDb = async () => {

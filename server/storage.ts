@@ -135,6 +135,7 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.id, id));
     return result.length > 0 ? result[0] : undefined;
@@ -155,6 +156,7 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.username, username));
     return result.length > 0 ? result[0] : undefined;
@@ -175,6 +177,7 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.email, email));
     return result.length > 0 ? result[0] : undefined;
@@ -195,6 +198,7 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(
       and(
@@ -244,6 +248,7 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.verificationToken, token));
     return result.length > 0 ? result[0] : undefined;

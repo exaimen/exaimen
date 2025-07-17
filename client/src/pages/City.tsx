@@ -487,6 +487,26 @@ export default function City() {
     }
   }, [lastMessage, user?.id, updateUserData]);
 
+  // User mədəniyyət statusunu yoxlayıb state inisiyalize et
+  useEffect(() => {
+    if (user?.selectedCivilization) {
+      console.log('🏛️ Mədəniyyət artıq seçilib:', user.selectedCivilization);
+      setSelectedCivilization(user.selectedCivilization);
+      setShowCivilizationAges(true);
+      setShowCivilizationSelection(false);
+      // Mədəniyyət səhifələrini unlock et
+      const newCivSections = [`${user.selectedCivilization}-1`, `${user.selectedCivilization}-2`, `${user.selectedCivilization}-3`, `${user.selectedCivilization}-4`, `${user.selectedCivilization}-5`];
+      setUnlockedSections(prev => {
+        const baseSections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5'];
+        return [...baseSections, ...newCivSections];
+      });
+    } else if (isPrimitiveAgeCompleted()) {
+      // İlkel Çağ tamamlanbsa və mədəniyyət seçimi yoxdursa
+      console.log('🎯 İlkel Çağ tamamlandı, mədəniyyət seçimi göstəriləcək');
+      setShowCivilizationSelection(true);
+    }
+  }, [user?.selectedCivilization, unlockedFeatures, user?.xp]);
+
   // Loading animation effect
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -746,16 +766,39 @@ export default function City() {
   };
 
   // Mədəniyyət seçimi handler funksiyası
-  const handleCivilizationSelection = () => {
-    console.log(`🏛️ Mədəniyyət seçildi: ${selectedCivilization}`);
-    // Modal'ı kapat
-    setShowCivilizationSelection(false);
-    // Mədəniyyət çağlarını aktivləşdir
-    setShowCivilizationAges(true);
-    // Yeni mədəniyyət səhifələrini unlock et
-    const newCivSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
-    setUnlockedSections(prev => [...prev, ...newCivSections]);
-    // Burada gələcəkdə seçilən mədəniyyəti database-ə saxlayacağıq
+  const handleCivilizationSelection = async () => {
+    if (!user || !selectedCivilization) return;
+    
+    try {
+      console.log(`🏛️ Mədəniyyət seçildi: ${selectedCivilization}`);
+      
+      // API çağırışı ilə database-də saxla
+      const response = await fetch(`/api/users/${user.id}/civilization`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ selectedCivilization }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Mədəniyyət seçimi saxlanılmadı');
+      }
+      
+      const updatedUser = await response.json();
+      console.log('✅ Mədəniyyət database-də saxlanıldı:', updatedUser.selectedCivilization);
+      
+      // Modal'ı kapat
+      setShowCivilizationSelection(false);
+      // Mədəniyyət çağlarını aktivləşdir
+      setShowCivilizationAges(true);
+      // Yeni mədəniyyət səhifələrini unlock et
+      const newCivSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
+      setUnlockedSections(prev => [...prev, ...newCivSections]);
+      
+    } catch (error) {
+      console.error('❌ Mədəniyyət seçimi xətası:', error);
+    }
   };
 
   // Dinamik MAP_SECTIONS - seçilən mədəniyyətə görə
