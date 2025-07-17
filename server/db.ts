@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/neon-serverless';
 import ws from "ws";
 import * as schema from "@shared/schema";
 
-// Configure Neon database connection with WebSocket
+// Configure WebSocket properly for Neon
 neonConfig.webSocketConstructor = ws;
 
 // Check if DATABASE_URL is available
@@ -16,9 +16,9 @@ if (!process.env.DATABASE_URL) {
 // Create connection pool with proper error handling
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
-  max: 5, // Limit connections to avoid overwhelming the server
-  idleTimeoutMillis: 30000, // Close idle connections after 30 seconds
-  connectionTimeoutMillis: 5000, // Connection timeout after 5 seconds
+  max: 1, // Single connection to avoid WebSocket issues
+  idleTimeoutMillis: 120000, // 2 minutes
+  connectionTimeoutMillis: 30000, // 30 seconds
 });
 
 // Add error handling for the pool

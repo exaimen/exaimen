@@ -34,10 +34,8 @@ async function comparePasswords(supplied: string, stored: string) {
 const PostgresSessionStore = connectPg(session);
 
 export function setupAuth(app: Express) {
-  const sessionStore = new PostgresSessionStore({ 
-    pool, 
-    createTableIfMissing: true 
-  });
+  // Use MemoryStore temporarily to avoid connection issues
+  const sessionStore = new session.MemoryStore();
 
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "exaimen-development-secret",
