@@ -433,6 +433,17 @@ export default function City() {
         // Özelliği aç
         setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
         
+        // XP reward sistemi üçün unlocked features-i yenilə
+        const xpReward = getXpReward(selectedFeature.id);
+        const newUnlockedFeature = {
+          id: Date.now(), // Temp ID
+          userId: user.id,
+          featureId: selectedFeature.id,
+          xpReward: xpReward,
+          unlockedAt: new Date().toISOString()
+        };
+        setUserUnlockedFeatures(prev => [...prev, newUnlockedFeature]);
+        
         // Ayak izi ilerlemesi dərhal ekle
         // addFootprintTrail(selectedFeature.id); // SİLİNDİ - böyük gri dairələr əlavə edilməyəcək
         
