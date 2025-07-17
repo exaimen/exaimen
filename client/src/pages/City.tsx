@@ -106,6 +106,196 @@ const MAP_SECTIONS = [
   }
 ];
 
+// Antik Çağ Mədəniyyət Kartları - Mədəniyyət seçimi sonrası açılacaq
+const ANCIENT_CIVILIZATIONS = {
+  egypt: {
+    name: 'Qədim Misir',
+    color: 'from-yellow-600 via-amber-500 to-orange-600', // Sarı tonlar
+    textColor: 'text-yellow-100',
+    sections: [
+      {
+        id: 'egypt-1',
+        title: 'Antik Misir - 1',
+        features: [
+          { id: 'pyramids', name: 'Piramid Tikintisi', icon: Mountain, description: 'Böyük piramidlərin tikilməsi və mühəndislik bilikləri', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'hieroglyphs', name: 'Hiroqlif Yazısı', icon: BookOpen, description: 'Qədim Misir yazı sisteminin inkişafı', position: { x: 50, y: 35 }, cost: 300 },
+          { id: 'nile_management', name: 'Nil Çayı İdarəetməsi', icon: Zap, description: 'Su kanalları və suvarma sistemləri', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'mummification', name: 'Mumiyalama Sənəti', icon: Heart, description: 'Ölülərin qorunması və dini rituallar', position: { x: 35, y: 65 }, cost: 300 },
+          { id: 'pharaoh_rule', name: 'Fironun Hakimiyyəti', icon: Crown, description: 'İlahi hakimiyyət konsepti və dövlət idarəçiliyi', position: { x: 70, y: 75 }, cost: 300 }
+        ]
+      },
+      {
+        id: 'egypt-2',
+        title: 'Antik Misir - 2', 
+        features: [
+          { id: 'temple_construction', name: 'Məbəd Tikintisi', icon: Home, description: 'Böyük məbədlərin tikintisi və memarlıq', position: { x: 20, y: 25 }, cost: 350 },
+          { id: 'astronomy', name: 'Astronomiya', icon: Star, description: 'Ulduz xəritələri və təqvim sistemi', position: { x: 50, y: 35 }, cost: 350 },
+          { id: 'medicine_ancient', name: 'Qədim Tibbet', icon: Heart, description: 'Cerrahiyyə və müalicə üsulları', position: { x: 80, y: 45 }, cost: 350 },
+          { id: 'trade_routes', name: 'Ticarət Yolları', icon: Coins, description: 'Afrika və Asiya ilə ticarət əlaqələri', position: { x: 35, y: 65 }, cost: 350 },
+          { id: 'arts_crafts', name: 'Sənət və Sənətkarlıq', icon: Palette, description: 'Qızıl işçiliyi və incə sənətlər', position: { x: 70, y: 75 }, cost: 350 }
+        ]
+      },
+      {
+        id: 'egypt-3',
+        title: 'Antik Misir - 3',
+        features: [
+          { id: 'military_egypt', name: 'Misir Ordusu', icon: Sword, description: 'Döyüş arabası və hərbi təşkilat', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'papyrus', name: 'Papirus İstehsalı', icon: BookOpen, description: 'Yazı materialının kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'sphinx', name: 'Sfinks İnşaası', icon: Crown, description: 'Böyük heykəltəraşlıq əsərləri', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'agriculture_nile', name: 'Nil Kənarında Kənd Təsərrüfatı', icon: Apple, description: 'Məhsuldar torpaqlardan istifadə', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'dynasty', name: 'Sülalə Sistemi', icon: Users, description: 'Hakimiyyətin ötürülməsi və dövlət strukturu', position: { x: 70, y: 75 }, cost: 400 }
+        ]
+      },
+      {
+        id: 'egypt-4',
+        title: 'Antik Misir - 4',
+        features: [
+          { id: 'alexandria', name: 'İsgəndəriyyə Şəhəri', icon: Home, description: 'Böyük limanın və şəhərin tikintisi', position: { x: 20, y: 25 }, cost: 450 },
+          { id: 'library', name: 'İsgəndəriyyə Kitabxanası', icon: BookOpen, description: 'Dünyanın ən böyük bilik mərkəzi', position: { x: 50, y: 35 }, cost: 450 },
+          { id: 'cleopatra', name: 'Kleopatra Dövrü', icon: Crown, description: 'Son firon və Roma ilə əlaqələr', position: { x: 80, y: 45 }, cost: 450 },
+          { id: 'embalming', name: 'Mükəmməl Mumiyalama', icon: Heart, description: 'Ölüm sonrası həyat inancları', position: { x: 35, y: 65 }, cost: 450 },
+          { id: 'mathematics', name: 'Misir Riyaziyyatı', icon: Star, description: 'Həndəsə və hesablama sistemləri', position: { x: 70, y: 75 }, cost: 450 }
+        ]
+      },
+      {
+        id: 'egypt-5',
+        title: 'Antik Misir - 5',
+        features: [
+          { id: 'afterlife', name: 'Ölümdən Sonra Həyat', icon: Heart, description: 'Dini inanclar və mənəvi dünya görüşü', position: { x: 20, y: 25 }, cost: 500 },
+          { id: 'golden_age', name: 'Qızıl Dövrü', icon: Crown, description: 'Misirin zirvə dönəmi və mədəni irsi', position: { x: 50, y: 35 }, cost: 500 },
+          { id: 'legacy', name: 'Misir İrsi', icon: Star, description: 'Dünya sivilizasiyasına töhfələr', position: { x: 80, y: 45 }, cost: 500 },
+          { id: 'decline', name: 'Tənəzzül Dövrü', icon: RefreshCw, description: 'Xarici işğal və daxili problemlər', position: { x: 35, y: 65 }, cost: 500 },
+          { id: 'modern_influence', name: 'Müasir Təsir', icon: Sparkles, description: 'Günümüzə qədər uzanan mədəni təsir', position: { x: 70, y: 75 }, cost: 500 }
+        ]
+      }
+    ]
+  },
+  rome: {
+    name: 'Qədim Roma',
+    color: 'from-red-600 via-rose-500 to-pink-600', // Qırmızı tonlar
+    textColor: 'text-red-100', 
+    sections: [
+      {
+        id: 'rome-1',
+        title: 'Antik Roma - 1',
+        features: [
+          { id: 'seven_hills', name: 'Yeddi Təpə', icon: Mountain, description: 'Roma şəhərinin təməlləri', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'republic', name: 'Respublika', icon: Users, description: 'Roma respublikasının qurulması', position: { x: 50, y: 35 }, cost: 300 },
+          { id: 'legions', name: 'Legionlar', icon: Sword, description: 'Professional ordu sistemi', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'roads_system', name: 'Yol Sistemi', icon: Footprints, description: 'Bütün yollar Romaya aparır', position: { x: 35, y: 65 }, cost: 300 },
+          { id: 'senate', name: 'Senat', icon: Crown, description: 'Dövlət idarəçiliyi və qanunvericilik', position: { x: 70, y: 75 }, cost: 300 }
+        ]
+      },
+      {
+        id: 'rome-2',
+        title: 'Antik Roma - 2',
+        features: [
+          { id: 'aqueducts', name: 'Su Kanalları', icon: Zap, description: 'Şəhərə su gətirmə sistemləri', position: { x: 20, y: 25 }, cost: 350 },
+          { id: 'colosseum', name: 'Kolizey', icon: Target, description: 'Gladiator döyüşləri və əyləncələr', position: { x: 50, y: 35 }, cost: 350 },
+          { id: 'forum', name: 'Forum', icon: Users, description: 'İctimai həyatın mərkəzi', position: { x: 80, y: 45 }, cost: 350 },
+          { id: 'caesar', name: 'Yuli Sezar', icon: Crown, description: 'Böyük komandan və diktator', position: { x: 35, y: 65 }, cost: 350 },
+          { id: 'expansion', name: 'Ərazi Genişlənməsi', icon: Shield, description: 'Aralıq dənizi ətrafında hökmranlıq', position: { x: 70, y: 75 }, cost: 350 }
+        ]
+      },
+      {
+        id: 'rome-3',
+        title: 'Antik Roma - 3',
+        features: [
+          { id: 'empire', name: 'İmperiya Dövrü', icon: Crown, description: 'Augustus və imperatorluq sistemi', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'pax_romana', name: 'Pax Romana', icon: Heart, description: 'Roma sülhü və daxili sabitlik', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'christianity', name: 'Xristianlıq', icon: Star, description: 'Yeni dinin yayılması', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'architecture', name: 'Roma Memarlığı', icon: Home, description: 'Gümbəz və tağ texnologiyası', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'law', name: 'Roma Hüququ', icon: BookOpen, description: 'Hüquq sisteminin əsasları', position: { x: 70, y: 75 }, cost: 400 }
+        ]
+      },
+      {
+        id: 'rome-4',
+        title: 'Antik Roma - 4',
+        features: [
+          { id: 'constantine', name: 'Konstantin Imperatoru', icon: Crown, description: 'Xristianlığı rəsmiləşdirmə', position: { x: 20, y: 25 }, cost: 450 },
+          { id: 'constantinople', name: 'Konstantinopol', icon: Home, description: 'Yeni paytaxtın qurulması', position: { x: 50, y: 35 }, cost: 450 },
+          { id: 'split_empire', name: 'İmperatorluğun Bölünməsi', icon: Shield, description: 'Şərq və Qərb Roma', position: { x: 80, y: 45 }, cost: 450 },
+          { id: 'barbarian_invasions', name: 'Barbar Hücumları', icon: Sword, description: 'Xarici təhdidlər və müdafiə', position: { x: 35, y: 65 }, cost: 450 },
+          { id: 'culture_spread', name: 'Mədəniyyətin Yayılması', icon: Palette, description: 'Roma mədəniyyətinin təsiri', position: { x: 70, y: 75 }, cost: 450 }
+        ]
+      },
+      {
+        id: 'rome-5',
+        title: 'Antik Roma - 5',
+        features: [
+          { id: 'fall_rome', name: 'Qərb Romanın Süqutu', icon: RefreshCw, description: '476-cı il və imperatorluğun sonu', position: { x: 20, y: 25 }, cost: 500 },
+          { id: 'byzantine', name: 'Bizans İmperatorluğu', icon: Crown, description: 'Şərq Romanın davamı', position: { x: 50, y: 35 }, cost: 500 },
+          { id: 'legacy_law', name: 'Hüquq İrsi', icon: BookOpen, description: 'Müasir hüquq sistemlərə təsir', position: { x: 80, y: 45 }, cost: 500 },
+          { id: 'language_influence', name: 'Dil Təsiri', icon: MessageCircle, description: 'Latın dilinin yaşaması', position: { x: 35, y: 65 }, cost: 500 },
+          { id: 'architectural_legacy', name: 'Memarlıq İrsi', icon: Home, description: 'Dünyaya yayılan Roma memarlığı', position: { x: 70, y: 75 }, cost: 500 }
+        ]
+      }
+    ]
+  },
+  china: {
+    name: 'Qədim Çin',
+    color: 'from-purple-600 via-violet-500 to-indigo-600', // Bənövşəyi tonlar
+    textColor: 'text-purple-100',
+    sections: [
+      {
+        id: 'china-1', 
+        title: 'Antik Çin - 1',
+        features: [
+          { id: 'yellow_river', name: 'Sarı Çay Sivilizasiyası', icon: Zap, description: 'Çin sivilizasiyasının başlanğıcı', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'dynasties', name: 'Sülalə Sistemi', icon: Crown, description: 'İmperator hakimiyyəti və sülalələr', position: { x: 50, y: 35 }, cost: 300 },
+          { id: 'writing_chinese', name: 'Çin Yazısı', icon: BookOpen, description: 'İdeoqrafik yazı sisteminin inkişafı', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'confucius', name: 'Konfütsiuzm', icon: Heart, description: 'Konfütsiyusun fəlsəfəsi və əxlaq', position: { x: 35, y: 65 }, cost: 300 },
+          { id: 'mandate_heaven', name: 'Səmanın Əmanəti', icon: Star, description: 'İlahi hakimiyyət konsepti', position: { x: 70, y: 75 }, cost: 300 }
+        ]
+      },
+      {
+        id: 'china-2',
+        title: 'Antik Çin - 2',
+        features: [
+          { id: 'great_wall', name: 'Çin Seddi', icon: Shield, description: 'Böyük müdafiə divarının tikintisi', position: { x: 20, y: 25 }, cost: 350 },
+          { id: 'silk_road', name: 'İpək Yolu', icon: Footprints, description: 'Şərq-Qərb ticarət marşrutu', position: { x: 50, y: 35 }, cost: 350 },
+          { id: 'paper', name: 'Kağızın İcadı', icon: BookOpen, description: 'Yazı materialında inqilab', position: { x: 80, y: 45 }, cost: 350 },
+          { id: 'gunpowder', name: 'Barıt', icon: Zap, description: 'Partlayıcı materiyal və silahlar', position: { x: 35, y: 65 }, cost: 350 },
+          { id: 'compass', name: 'Pusla', icon: Target, description: 'Naviqasiya və dənizçilik', position: { x: 70, y: 75 }, cost: 350 }
+        ]
+      },
+      {
+        id: 'china-3',
+        title: 'Antik Çin - 3',
+        features: [
+          { id: 'terracotta', name: 'Terrakota Ordusu', icon: Sword, description: 'İmperator Qin Şi Huanqın məqbərəsi', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'bureaucracy', name: 'Bürokrasiya', icon: Users, description: 'Dövlət idarəçiliyi sistemi', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'tea_culture', name: 'Çay Mədəniyyəti', icon: Heart, description: 'İçki və sosial ritual', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'martial_arts', name: 'Döyüş Sənətləri', icon: Sword, description: 'Kung fu və fəlsəfi döyüş', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'medicine_traditional', name: 'Ənənəvi Tibbet', icon: Heart, description: 'Akupunktur və bitki müalicəsi', position: { x: 70, y: 75 }, cost: 400 }
+        ]
+      },
+      {
+        id: 'china-4',
+        title: 'Antik Çin - 4',
+        features: [
+          { id: 'porcelain', name: 'Çini', icon: Mountain, description: 'İncə keramika sənəti', position: { x: 20, y: 25 }, cost: 450 },
+          { id: 'printing', name: 'Çap Texnologiyası', icon: BookOpen, description: 'Kitabların kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 450 },
+          { id: 'astronomy_chinese', name: 'Çin Astronomiyası', icon: Star, description: 'Təqvim və göy hadisələri', position: { x: 80, y: 45 }, cost: 450 },
+          { id: 'gardens', name: 'Klassik Bağlar', icon: Apple, description: 'Peyzaj memarlığı və estetika', position: { x: 35, y: 65 }, cost: 450 },
+          { id: 'philosophy', name: 'Çin Fəlsəfəsi', icon: BookOpen, description: 'Taoizm və digər məktəblər', position: { x: 70, y: 75 }, cost: 450 }
+        ]
+      },
+      {
+        id: 'china-5',
+        title: 'Antik Çin - 5',
+        features: [
+          { id: 'unity', name: 'Çinin Birləşməsi', icon: Crown, description: 'Mərkəzləşmiş imperatorluq', position: { x: 20, y: 25 }, cost: 500 },
+          { id: 'trade_influence', name: 'Ticarət Təsiri', icon: Coins, description: 'Asiya və dünyada iqtisadi güc', position: { x: 50, y: 35 }, cost: 500 },
+          { id: 'cultural_export', name: 'Mədəni İxrac', icon: Palette, description: 'Qonşu ölkələrə təsir', position: { x: 80, y: 45 }, cost: 500 },
+          { id: 'inventions', name: 'İcadlar Dövrü', icon: Wrench, description: 'Texnoloji yeniliklər və kəşflər', position: { x: 35, y: 65 }, cost: 500 },
+          { id: 'eternal_empire', name: 'Əbədi İmperatorluq', icon: Star, description: 'Çin mədəniyyətinin daimi təsiri', position: { x: 70, y: 75 }, cost: 500 }
+        ]
+      }
+    ]
+  }
+};
+
 export default function City() {
   const [, navigate] = useLocation();
   const [unlockedFeatures, setUnlockedFeatures] = useState([]);
@@ -118,8 +308,20 @@ export default function City() {
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // Səhifə kilit sistemi
-  const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']); // İlkel çağın 5 səhifəsi
+  // Səhifə kilit sistemi - dinamik olaraq mədəniyyət səhifələrini də əlavə edəcəyik
+  const getUnlockedSections = () => {
+    let sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
+    
+    // Mədəniyyət seçimi səhifələrini əlavə et
+    if (showCivilizationAges && selectedCivilization) {
+      const civSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
+      sections = [...sections, ...civSections];
+    }
+    
+    return sections;
+  };
+  
+  const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']);
   
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
@@ -127,6 +329,7 @@ export default function City() {
   // Antik Çağ mədəniyyət seçimi sistemi
   const [showCivilizationSelection, setShowCivilizationSelection] = useState(false);
   const [selectedCivilization, setSelectedCivilization] = useState<string>('egypt');
+  const [showCivilizationAges, setShowCivilizationAges] = useState(false);
   
   // WebSocket bağlantısı - Focus-City real-time sync
   const { lastMessage } = useWebSocket();
@@ -547,7 +750,37 @@ export default function City() {
     console.log(`🏛️ Mədəniyyət seçildi: ${selectedCivilization}`);
     // Modal'ı kapat
     setShowCivilizationSelection(false);
+    // Mədəniyyət çağlarını aktivləşdir
+    setShowCivilizationAges(true);
+    // Yeni mədəniyyət səhifələrini unlock et
+    const newCivSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
+    setUnlockedSections(prev => [...prev, ...newCivSections]);
     // Burada gələcəkdə seçilən mədəniyyəti database-ə saxlayacağıq
+  };
+
+  // Dinamik MAP_SECTIONS - seçilən mədəniyyətə görə
+  const getDynamicMapSections = () => {
+    if (showCivilizationAges && selectedCivilization && ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]) {
+      const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
+      return [...MAP_SECTIONS, ...civilization.sections];
+    }
+    return MAP_SECTIONS;
+  };
+
+  // Dinamik rəng sistemi - seçilən mədəniyyətə görə
+  const getDynamicSectionStyle = (sectionId: string) => {
+    if (showCivilizationAges && selectedCivilization && sectionId.startsWith(selectedCivilization)) {
+      const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
+      return {
+        bgColor: civilization.color,
+        textColor: civilization.textColor
+      };
+    }
+    // Varsayılan İlkel Çağ stilleri
+    return {
+      bgColor: 'from-amber-900 via-orange-800 to-red-900',
+      textColor: 'text-amber-100'
+    };
   };
 
   // Loading Screen Component - Minimalist
@@ -667,14 +900,17 @@ export default function City() {
           overscrollBehavior: 'contain'
         }}
       >
-        {MAP_SECTIONS.map((section, sectionIndex) => {
+        {getDynamicMapSections().map((section, sectionIndex) => {
           // Səhifə kilit sistemi - əgər section kilitlidirsə, göstərmə
-          if (!unlockedSections.includes(section.id)) return null;
+          if (!getUnlockedSections().includes(section.id)) return null;
+          
+          // Dinamik stil alın
+          const sectionStyle = getDynamicSectionStyle(section.id);
           
           return (
           <div
             key={section.id}
-            className={`relative h-screen w-full max-w-full bg-gradient-to-b ${section.bgColor} ${section.textColor}`}
+            className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
           >
             {/* Enhanced Section Background Elements */}
             <div className="absolute inset-0 overflow-hidden">
@@ -989,6 +1225,19 @@ export default function City() {
                   </div>
                 );
               })}
+              
+              {/* 5-ci səhifənin altında mədəniyyət açılma butonu */}
+              {section.id === 'primitive-5' && isPrimitiveAgeCompleted() && !showCivilizationAges && (
+                <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-30">
+                  <Button 
+                    onClick={() => setShowCivilizationSelection(true)}
+                    className="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white px-8 py-4 text-lg font-bold rounded-lg shadow-2xl transform hover:scale-105 transition-all duration-300 animate-pulse"
+                  >
+                    <Crown className="w-6 h-6 mr-3" />
+                    Antik Çağa Keç
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         );
@@ -1233,13 +1482,13 @@ export default function City() {
           
           {/* 3 Card Horizontal Layout */}
           <div className="flex items-center justify-center space-x-2">
-            {ANCIENT_CIVILIZATIONS.map((civilization) => {
-              const isSelected = selectedCivilization === civilization.id;
+            {Object.entries(ANCIENT_CIVILIZATIONS).map(([key, civilization]) => {
+              const isSelected = selectedCivilization === key;
               
               return (
                 <div
-                  key={civilization.id}
-                  onClick={() => setSelectedCivilization(civilization.id)}
+                  key={key}
+                  onClick={() => setSelectedCivilization(key)}
                   className={`
                     cursor-pointer transition-all duration-300 transform
                     ${isSelected 
@@ -1256,7 +1505,7 @@ export default function City() {
                   `}>
                     {/* Icon */}
                     <div className="flex flex-col items-center justify-center h-full p-2">
-                      <div className="text-2xl mb-1">{civilization.icon}</div>
+                      <Crown className="w-6 h-6 text-white mb-1" />
                       <div className="text-white text-xs font-semibold text-center leading-tight">
                         {civilization.name}
                       </div>
@@ -1271,10 +1520,10 @@ export default function City() {
           {selectedCivilization && (
             <div className="mt-4 text-center">
               <div className="text-amber-200 text-sm mb-2">
-                {ANCIENT_CIVILIZATIONS.find(c => c.id === selectedCivilization)?.description}
+                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.name} mədəniyyəti
               </div>
               <div className="text-xs text-amber-300/80">
-                {ANCIENT_CIVILIZATIONS.find(c => c.id === selectedCivilization)?.benefits.join(' • ')}
+                5 yeni çağ səhifəsi açılacaq
               </div>
             </div>
           )}
