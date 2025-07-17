@@ -325,22 +325,40 @@ export default function City() {
     return nextUnlockable === featureId;
   };
 
-  // XP reward hesablama funksiyası
+  // XP reward hesablama funksiyası - backend ilə eyni logic
   const getXpReward = (featureId: string) => {
-    // İlk 4 kart üçün 100 XP
-    const firstFourCards = ['gathering', 'cave', 'tools', 'hunt'];
-    if (firstFourCards.includes(featureId)) {
+    // Yiyecek Toplama - 10 XP
+    if (featureId === 'gathering') {
+      return 10;
+    }
+    
+    // İlk səhifədəki digər 4 kart - 100 XP
+    if (['cave', 'tools', 'hunt', 'agriculture'].includes(featureId)) {
       return 100;
     }
     
-    // Digər kartlar üçün cost/10 (minimum 5 XP)
-    const allFeatures = MAP_SECTIONS.flatMap(section => section.features);
-    const feature = allFeatures.find(f => f.id === featureId);
+    // İkinci səhifədəki kartlar - 120 XP
+    if (['fire', 'language', 'music', 'art', 'ritual'].includes(featureId)) {
+      return 120;
+    }
     
-    if (!feature) return 5;
+    // Üçüncü səhifədəki kartlar - 150 XP
+    if (['fishing', 'navigation', 'clothing', 'shelter', 'medicine'].includes(featureId)) {
+      return 150;
+    }
     
-    const xpReward = Math.max(5, Math.floor(feature.cost / 10));
-    return xpReward;
+    // Dördüncü səhifədəki kartlar - 175 XP
+    if (['trade_basic', 'weaving', 'domestication', 'fermentation', 'boat'].includes(featureId)) {
+      return 175;
+    }
+    
+    // Beşinci səhifədəki kartlar - 200 XP
+    if (['pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration'].includes(featureId)) {
+      return 200;
+    }
+    
+    // Default fallback
+    return 50;
   };
 
   // Səhifə kilit sistemi helper funksiyalar

@@ -589,7 +589,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const features = await storage.getUserUnlockedFeatures(userId);
-      res.json(features);
+      
+      // Database field adlarını frontend üçün camelCase-ə çevir
+      const mappedFeatures = features.map(feature => ({
+        id: feature.id,
+        userId: feature.userId,
+        featureId: (feature as any).feature_id, // snake_case-dən camelCase-ə 
+        xpReward: (feature as any).xp_reward,   // snake_case-dən camelCase-ə
+        unlockedAt: feature.unlockedAt
+      }));
+      
+      res.json(mappedFeatures);
     } catch (error) {
       console.error("Error fetching unlocked features:", error);
       res.status(500).json({ message: "Failed to get unlocked features" });
