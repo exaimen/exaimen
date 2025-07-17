@@ -486,6 +486,12 @@ export default function City() {
       return 100; // İlk səhifədəki digər 4 kart - 100 XP
     } else if (['fire', 'language', 'music', 'art', 'ritual'].includes(featureId)) {
       return 120; // İkinci səhifədəki kartlar - 120 XP
+    } else if (['fishing', 'navigation', 'clothing', 'shelter', 'medicine'].includes(featureId)) {
+      return 150; // Üçüncü səhifədəki kartlar - 150 XP
+    } else if (['trade_basic', 'weaving', 'domestication', 'fermentation', 'boat'].includes(featureId)) {
+      return 175; // Dördüncü səhifədəki kartlar - 175 XP
+    } else if (['pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration'].includes(featureId)) {
+      return 200; // Beşinci səhifədəki kartlar - 200 XP
     }
     
     return 50; // Digər kartlar üçün default
