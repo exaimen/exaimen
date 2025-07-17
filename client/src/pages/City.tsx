@@ -1214,120 +1214,70 @@ export default function City() {
         </DialogContent>
       </Dialog>
 
-      {/* Mədəniyyət Seçimi Modal */}
+      {/* Mədəniyyət Seçimi Modal - Kart boyutunda */}
       <Dialog open={showCivilizationSelection} onOpenChange={setShowCivilizationSelection}>
-        <DialogContent className="max-w-[95vw] w-full h-[95vh] bg-stone-900 border-amber-600 overflow-hidden p-0 flex flex-col">
-          <DialogHeader className="p-6 pb-0 flex-shrink-0">
-            <DialogTitle className="text-4xl font-bold text-amber-100 text-center">
-              🏛️ Antik Çağ Mədəniyyətini Seçin
+        <DialogContent className="max-w-md w-full bg-stone-900 border-amber-600 p-6">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-center text-lg font-bold text-amber-100">
+              Mədəniyyət Seçimi
             </DialogTitle>
-            <p className="text-stone-300 text-center mt-3 text-lg">
-              Sol/sağ ox düymələri ilə mədəniyyətlər arasında gəzin və seçiminizi edin
-            </p>
           </DialogHeader>
-
-          <div className="flex-1 flex items-center justify-center p-8">
-            <div className="relative w-full max-w-5xl h-96">
-              {/* Navigation Buttons */}
-              <button
-                onClick={() => {
-                  const currentIndex = ANCIENT_CIVILIZATIONS.findIndex(c => c.id === selectedCivilization);
-                  const prevIndex = currentIndex > 0 ? currentIndex - 1 : ANCIENT_CIVILIZATIONS.length - 1;
-                  setSelectedCivilization(ANCIENT_CIVILIZATIONS[prevIndex].id);
-                }}
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-200"
-              >
-                <ArrowLeft className="w-6 h-6" />
-              </button>
-
-              <button
-                onClick={() => {
-                  const currentIndex = ANCIENT_CIVILIZATIONS.findIndex(c => c.id === selectedCivilization);
-                  const nextIndex = currentIndex < ANCIENT_CIVILIZATIONS.length - 1 ? currentIndex + 1 : 0;
-                  setSelectedCivilization(ANCIENT_CIVILIZATIONS[nextIndex].id);
-                }}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 z-10 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-200"
-              >
-                <ArrowLeft className="w-6 h-6 rotate-180" />
-              </button>
-
-              {/* Civilization Cards */}
-              <div className="flex items-center justify-center h-full space-x-8">
-                {ANCIENT_CIVILIZATIONS.map((civilization, index) => {
-                  const selectedIndex = ANCIENT_CIVILIZATIONS.findIndex(c => c.id === selectedCivilization);
-                  const isCenter = civilization.id === selectedCivilization;
-                  const isLeft = index === (selectedIndex - 1 + ANCIENT_CIVILIZATIONS.length) % ANCIENT_CIVILIZATIONS.length;
-                  const isRight = index === (selectedIndex + 1) % ANCIENT_CIVILIZATIONS.length;
-                  
-                  if (!isCenter && !isLeft && !isRight) return null;
-
-                  return (
-                    <div
-                      key={civilization.id}
-                      onClick={() => setSelectedCivilization(civilization.id)}
-                      className={`
-                        relative cursor-pointer bg-stone-800 rounded-xl border-2 transition-all duration-500 transform flex flex-col
-                        ${isCenter 
-                          ? 'scale-110 border-amber-400 bg-stone-700 shadow-2xl z-20 w-80 h-96' 
-                          : 'scale-90 border-stone-600 opacity-70 hover:opacity-90 z-10 w-72 h-80'
-                        }
-                      `}
-                    >
-                      {/* Civilization Icon Card */}
-                      <div className={`
-                        ${isCenter ? 'w-24 h-16' : 'w-20 h-14'} mx-auto mt-6 mb-6 rounded-lg bg-gradient-to-br ${civilization.color} 
-                        border-2 border-amber-400 shadow-lg flex items-center justify-center text-3xl transition-all duration-500
-                      `}>
-                        {civilization.icon}
-                      </div>
-
-                      <h3 className={`font-bold text-amber-100 text-center mb-3 transition-all duration-500 ${isCenter ? 'text-2xl' : 'text-xl'}`}>
+          
+          {/* 3 Card Horizontal Layout */}
+          <div className="flex items-center justify-center space-x-2">
+            {ANCIENT_CIVILIZATIONS.map((civilization) => {
+              const isSelected = selectedCivilization === civilization.id;
+              
+              return (
+                <div
+                  key={civilization.id}
+                  onClick={() => setSelectedCivilization(civilization.id)}
+                  className={`
+                    cursor-pointer transition-all duration-300 transform
+                    ${isSelected 
+                      ? 'scale-110 z-20' 
+                      : 'scale-95 opacity-75 hover:scale-100 hover:opacity-90'
+                    }
+                  `}
+                >
+                  {/* Civilization Card - Kiçik kart boyutu */}
+                  <div className={`
+                    w-20 h-28 rounded-lg border-2 transition-all duration-300
+                    bg-gradient-to-br ${civilization.color} 
+                    ${isSelected ? 'border-amber-300 shadow-lg shadow-amber-400/50' : 'border-amber-500/50'}
+                  `}>
+                    {/* Icon */}
+                    <div className="flex flex-col items-center justify-center h-full p-2">
+                      <div className="text-2xl mb-1">{civilization.icon}</div>
+                      <div className="text-white text-xs font-semibold text-center leading-tight">
                         {civilization.name}
-                      </h3>
-                      
-                      <p className={`text-stone-300 text-center mb-4 px-4 transition-all duration-500 ${isCenter ? 'text-base' : 'text-sm'}`}>
-                        {civilization.description}
-                      </p>
-
-                      {isCenter && (
-                        <div className="space-y-3 px-6 flex-1">
-                          <h4 className="text-amber-200 font-semibold text-base">Üstünlüklər:</h4>
-                          {civilization.benefits.map((benefit, benefitIndex) => (
-                            <div key={benefitIndex} className="flex items-start space-x-3">
-                              <span className="text-amber-400 text-sm mt-1">•</span>
-                              <span className="text-stone-300 text-sm leading-relaxed">{benefit}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Selection Indicator */}
-                      {isCenter && (
-                        <div className="absolute -top-3 -right-3 w-8 h-8 bg-amber-400 rounded-full flex items-center justify-center border-2 border-stone-900">
-                          <span className="text-stone-900 text-lg font-bold">✓</span>
-                        </div>
-                      )}
+                      </div>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="p-6 pt-0 text-center flex-shrink-0">
-            <Button 
-              onClick={() => setShowCivilizationSelection(false)}
-              disabled={!selectedCivilization}
-              className={`
-                px-12 py-4 text-xl font-bold rounded-lg transition-all duration-300 transform hover:scale-105
-                ${selectedCivilization 
-                  ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white shadow-lg' 
-                  : 'bg-stone-700 text-stone-400 cursor-not-allowed opacity-50'
-                }
-              `}
+          {/* Selected Civilization Details - Çox kiçik məlumat */}
+          {selectedCivilization && (
+            <div className="mt-4 text-center">
+              <div className="text-amber-200 text-sm mb-2">
+                {ANCIENT_CIVILIZATIONS.find(c => c.id === selectedCivilization)?.description}
+              </div>
+              <div className="text-xs text-amber-300/80">
+                {ANCIENT_CIVILIZATIONS.find(c => c.id === selectedCivilization)?.benefits.join(' • ')}
+              </div>
+            </div>
+          )}
+
+          {/* Confirmation Button */}
+          <div className="mt-6 text-center">
+            <Button
+              onClick={handleCivilizationSelection}
+              className="px-6 py-2 bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border border-amber-400 rounded-lg transition-all duration-300"
             >
-              <Crown className="w-5 h-5 mr-2" />
-              {selectedCivilization ? 'Mədəniyyəti Seç və Antik Çağa Başla' : 'Mədəniyyət seçin'}
+              Seç və Başla
             </Button>
           </div>
         </DialogContent>
