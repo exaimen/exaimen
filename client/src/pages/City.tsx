@@ -32,11 +32,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Pickaxe, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
-      { id: 'language', name: 'Toplayıcı qruplar', icon: Users, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
+      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Hammer, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
+      { id: 'language', name: 'Toplayıcı qruplar', icon: Apple, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
       { id: 'music', name: 'İlkin giyim tipleri', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
       { id: 'art', name: 'Dil', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
-      { id: 'ritual', name: 'İbtidai inanclar', icon: Star, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
+      { id: 'ritual', name: 'İbtidai inanclar', icon: Crown, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
     ]
   },
   {
@@ -58,9 +58,9 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'calendar', name: 'İlkel Ticaret', icon: Coins, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 20, y: 25 }, cost: 175 },
-      { id: 'domestication', name: 'İş bölgüsü', icon: Users, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 50, y: 35 }, cost: 175 },
-      { id: 'weaving', name: 'İlkel evcilleştirmə', icon: Dog, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 80, y: 45 }, cost: 175 },
+      { id: 'trade_basic', name: 'İlkel Ticaret', icon: Coins, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 20, y: 25 }, cost: 175 },
+      { id: 'weaving', name: 'İş bölgüsü', icon: Users, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 50, y: 35 }, cost: 175 },
+      { id: 'domestication', name: 'İlkel evcilleştirmə', icon: Dog, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 80, y: 45 }, cost: 175 },
       { id: 'fermentation', name: 'Çakmaktaşlı silahlar', icon: Zap, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 35, y: 65 }, cost: 175 },
       { id: 'boat', name: 'Mülkiyyət', icon: Shield, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 70, y: 75 }, cost: 175 }
     ]
@@ -71,10 +71,10 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'leadership', name: 'Adaptasyon', icon: RefreshCw, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
-      { id: 'pottery_basic', name: 'İlkel Zanaat', icon: Hammer, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
-      { id: 'trade_basic', name: 'Efsanelerin Doğuşu', icon: BookOpen, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
-      { id: 'storytelling', name: 'Koordinasyonlu Avcılık', icon: Target, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
+      { id: 'pottery_basic', name: 'Adaptasyon', icon: RefreshCw, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
+      { id: 'calendar', name: 'İlkel Zanaat', icon: Hammer, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
+      { id: 'storytelling', name: 'Efsanelerin Doğuşu', icon: BookOpen, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
+      { id: 'leadership', name: 'Koordinasyonlu Avcılık', icon: Target, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
       { id: 'migration', name: 'Liderlik', icon: Crown, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 70, y: 75 }, cost: 200 }
     ]
   },
@@ -126,7 +126,7 @@ export default function City() {
   
   // Antik Çağ mədəniyyət seçimi sistemi
   const [showCivilizationSelection, setShowCivilizationSelection] = useState(false);
-  const [selectedCivilization, setSelectedCivilization] = useState<string | null>(null);
+  const [selectedCivilization, setSelectedCivilization] = useState<string>('egypt');
   
   // WebSocket bağlantısı - Focus-City real-time sync
   const { lastMessage } = useWebSocket();
@@ -148,8 +148,8 @@ export default function City() {
     'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
     'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
     'fishing', 'navigation', 'clothing', 'shelter', 'medicine', // İlkel Çağ - 3
-    'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
-    'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration', // İlkel Çağ - 5
+    'trade_basic', 'weaving', 'domestication', 'fermentation', 'boat', // İlkel Çağ - 4
+    'pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration', // İlkel Çağ - 5
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
   ];
@@ -167,8 +167,8 @@ export default function City() {
       'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
       'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
       'fishing', 'navigation', 'clothing', 'shelter', 'medicine', // İlkel Çağ - 3
-      'domestication', 'weaving', 'fermentation', 'boat', 'calendar', // İlkel Çağ - 4
-      'pottery_basic', 'trade_basic', 'storytelling', 'leadership', 'migration' // İlkel Çağ - 5
+      'trade_basic', 'weaving', 'domestication', 'fermentation', 'boat', // İlkel Çağ - 4
+      'pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration' // İlkel Çağ - 5
     ];
   };
 
@@ -210,12 +210,10 @@ export default function City() {
     }
   ];
 
-  // Mədəniyyət seçimi handler
+  // Mədəniyyət seçimi handler - sadəcə state güncellə, modal ox düymələri için
   const handleCivilizationSelect = (civilizationId: string) => {
     setSelectedCivilization(civilizationId);
-    setShowCivilizationSelection(false);
-    // Bu noktada seçilen mədəniyyətə göre yeni age sections açılacak
-    // Şimdilik sadəcə state-də saxlayırıq
+    // Modal ox düymələri için - kapatmıyoruz
     console.log(`🏛️ Seçilən mədəniyyət: ${civilizationId}`);
   };
 
@@ -1183,79 +1181,118 @@ export default function City() {
 
       {/* Mədəniyyət Seçimi Modal */}
       <Dialog open={showCivilizationSelection} onOpenChange={setShowCivilizationSelection}>
-        <DialogContent className="max-w-4xl w-full bg-stone-900 border-amber-600 overflow-hidden p-0">
-          <DialogHeader className="p-6 pb-0">
-            <DialogTitle className="text-3xl font-bold text-amber-100 text-center">
+        <DialogContent className="max-w-[95vw] w-full h-[95vh] bg-stone-900 border-amber-600 overflow-hidden p-0 flex flex-col">
+          <DialogHeader className="p-6 pb-0 flex-shrink-0">
+            <DialogTitle className="text-4xl font-bold text-amber-100 text-center">
               🏛️ Antik Çağ Mədəniyyətini Seçin
             </DialogTitle>
-            <p className="text-stone-300 text-center mt-2">
-              Hər mədəniyyət fərqli inkişaf yolu və üstünlüklər təqdim edir
+            <p className="text-stone-300 text-center mt-3 text-lg">
+              Sol/sağ ox düymələri ilə mədəniyyətlər arasında gəzin və seçiminizi edin
             </p>
           </DialogHeader>
 
-          <div className="p-6 flex flex-row justify-center items-stretch gap-4 max-w-6xl mx-auto">
-            {ANCIENT_CIVILIZATIONS.map((civilization) => (
-              <div
-                key={civilization.id}
-                onClick={() => handleCivilizationSelect(civilization.id)}
-                className={`
-                  relative cursor-pointer bg-stone-800 rounded-lg p-6 border-2 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:border-amber-300 flex-1 min-w-0
-                  ${selectedCivilization === civilization.id 
-                    ? 'border-amber-400 bg-stone-700 shadow-xl scale-105' 
-                    : 'border-stone-600 hover:border-stone-500'
-                  }
-                `}
+          <div className="flex-1 flex items-center justify-center p-8">
+            <div className="relative w-full max-w-5xl h-96">
+              {/* Navigation Buttons */}
+              <button
+                onClick={() => {
+                  const currentIndex = ANCIENT_CIVILIZATIONS.findIndex(c => c.id === selectedCivilization);
+                  const prevIndex = currentIndex > 0 ? currentIndex - 1 : ANCIENT_CIVILIZATIONS.length - 1;
+                  setSelectedCivilization(ANCIENT_CIVILIZATIONS[prevIndex].id);
+                }}
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-200"
               >
-                {/* Kart boyutunda mədəniyyət kartı */}
-                <div className={`
-                  w-20 h-14 mx-auto mb-4 rounded-lg bg-gradient-to-br ${civilization.color} 
-                  border-2 border-amber-400 shadow-lg flex items-center justify-center text-2xl
-                `}>
-                  {civilization.icon}
-                </div>
+                <ArrowLeft className="w-6 h-6" />
+              </button>
 
-                <h3 className="text-xl font-bold text-amber-100 text-center mb-2">
-                  {civilization.name}
-                </h3>
-                
-                <p className="text-stone-300 text-sm text-center mb-4">
-                  {civilization.description}
-                </p>
+              <button
+                onClick={() => {
+                  const currentIndex = ANCIENT_CIVILIZATIONS.findIndex(c => c.id === selectedCivilization);
+                  const nextIndex = currentIndex < ANCIENT_CIVILIZATIONS.length - 1 ? currentIndex + 1 : 0;
+                  setSelectedCivilization(ANCIENT_CIVILIZATIONS[nextIndex].id);
+                }}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 z-10 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-200"
+              >
+                <ArrowLeft className="w-6 h-6 rotate-180" />
+              </button>
 
-                <div className="space-y-2">
-                  <h4 className="text-amber-200 font-semibold text-sm">Üstünlüklər:</h4>
-                  {civilization.benefits.map((benefit, index) => (
-                    <div key={index} className="flex items-start space-x-2">
-                      <span className="text-amber-400 text-xs">•</span>
-                      <span className="text-stone-300 text-xs">{benefit}</span>
+              {/* Civilization Cards */}
+              <div className="flex items-center justify-center h-full space-x-8">
+                {ANCIENT_CIVILIZATIONS.map((civilization, index) => {
+                  const selectedIndex = ANCIENT_CIVILIZATIONS.findIndex(c => c.id === selectedCivilization);
+                  const isCenter = civilization.id === selectedCivilization;
+                  const isLeft = index === (selectedIndex - 1 + ANCIENT_CIVILIZATIONS.length) % ANCIENT_CIVILIZATIONS.length;
+                  const isRight = index === (selectedIndex + 1) % ANCIENT_CIVILIZATIONS.length;
+                  
+                  if (!isCenter && !isLeft && !isRight) return null;
+
+                  return (
+                    <div
+                      key={civilization.id}
+                      onClick={() => setSelectedCivilization(civilization.id)}
+                      className={`
+                        relative cursor-pointer bg-stone-800 rounded-xl border-2 transition-all duration-500 transform flex flex-col
+                        ${isCenter 
+                          ? 'scale-110 border-amber-400 bg-stone-700 shadow-2xl z-20 w-80 h-96' 
+                          : 'scale-90 border-stone-600 opacity-70 hover:opacity-90 z-10 w-72 h-80'
+                        }
+                      `}
+                    >
+                      {/* Civilization Icon Card */}
+                      <div className={`
+                        ${isCenter ? 'w-24 h-16' : 'w-20 h-14'} mx-auto mt-6 mb-6 rounded-lg bg-gradient-to-br ${civilization.color} 
+                        border-2 border-amber-400 shadow-lg flex items-center justify-center text-3xl transition-all duration-500
+                      `}>
+                        {civilization.icon}
+                      </div>
+
+                      <h3 className={`font-bold text-amber-100 text-center mb-3 transition-all duration-500 ${isCenter ? 'text-2xl' : 'text-xl'}`}>
+                        {civilization.name}
+                      </h3>
+                      
+                      <p className={`text-stone-300 text-center mb-4 px-4 transition-all duration-500 ${isCenter ? 'text-base' : 'text-sm'}`}>
+                        {civilization.description}
+                      </p>
+
+                      {isCenter && (
+                        <div className="space-y-3 px-6 flex-1">
+                          <h4 className="text-amber-200 font-semibold text-base">Üstünlüklər:</h4>
+                          {civilization.benefits.map((benefit, benefitIndex) => (
+                            <div key={benefitIndex} className="flex items-start space-x-3">
+                              <span className="text-amber-400 text-sm mt-1">•</span>
+                              <span className="text-stone-300 text-sm leading-relaxed">{benefit}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Selection Indicator */}
+                      {isCenter && (
+                        <div className="absolute -top-3 -right-3 w-8 h-8 bg-amber-400 rounded-full flex items-center justify-center border-2 border-stone-900">
+                          <span className="text-stone-900 text-lg font-bold">✓</span>
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-
-                {/* Seçim göstəricisi */}
-                {selectedCivilization === civilization.id && (
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-amber-400 rounded-full flex items-center justify-center">
-                    <span className="text-stone-900 text-sm font-bold">✓</span>
-                  </div>
-                )}
+                  );
+                })}
               </div>
-            ))}
+            </div>
           </div>
 
-          <div className="p-6 pt-0 text-center">
-            <Button
+          <div className="p-6 pt-0 text-center flex-shrink-0">
+            <Button 
               onClick={() => setShowCivilizationSelection(false)}
               disabled={!selectedCivilization}
               className={`
-                px-8 py-3 text-lg font-bold rounded-lg shadow-lg transform transition-all duration-300
+                px-12 py-4 text-xl font-bold rounded-lg transition-all duration-300 transform hover:scale-105
                 ${selectedCivilization 
-                  ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 hover:scale-105 text-white' 
+                  ? 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white shadow-lg' 
                   : 'bg-stone-700 text-stone-400 cursor-not-allowed opacity-50'
                 }
               `}
             >
               <Crown className="w-5 h-5 mr-2" />
-              {selectedCivilization ? 'Seçimi Təsdiqlə' : 'Mədəniyyət Seçin'}
+              {selectedCivilization ? 'Mədəniyyəti Seç və Antik Çağa Başla' : 'Mədəniyyət seçin'}
             </Button>
           </div>
         </DialogContent>
