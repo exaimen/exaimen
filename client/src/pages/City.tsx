@@ -756,20 +756,12 @@ export default function City() {
 
   // Açılan kartlardan toplam çağ-spesifik XP hesablama
   const getCurrentAgeXp = (): number => {
+    // Database-dən alınan userUnlockedFeatures-də real XP reward-ları var
     let totalXp = 0;
     
-    // İlkel Çağ kartları üçün XP hesablama
-    const primitiveFeatures = MAP_SECTIONS.filter(section => section.id.startsWith('primitive')).flatMap(section => section.features);
-    
-    primitiveFeatures.forEach(feature => {
-      if (unlockedFeatures.includes(feature.id)) {
-        const xpReward = getXpRewardForFeature(feature.id);
-        if (xpReward) {
-          totalXp += xpReward;
-        } else {
-          // Əgər database-də XP yoxdursa, potansiyel XP istifadə et
-          totalXp += getPotentialXpReward(feature.id);
-        }
+    userUnlockedFeatures.forEach(feature => {
+      if (feature.xpReward) {
+        totalXp += feature.xpReward;
       }
     });
     
