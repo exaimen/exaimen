@@ -17,8 +17,8 @@ if (!process.env.DATABASE_URL) {
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
   max: 1, // Single connection to avoid WebSocket issues
-  idleTimeoutMillis: 120000, // 2 minutes
-  connectionTimeoutMillis: 30000, // 30 seconds
+  idleTimeoutMillis: 30000, // 30 seconds - shorter timeout
+  connectionTimeoutMillis: 10000, // 10 seconds
 });
 
 // Add error handling for the pool
