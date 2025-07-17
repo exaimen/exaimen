@@ -460,6 +460,10 @@ export default function City() {
           
           console.log('🎯 City: Unlocked features loaded:', features.length, 'features');
           console.log('🔍 Feature IDs extracted:', unlockedFeatureIds);
+          
+          // localStorage cache-ni təmizlə ki, real data istifadə olunsun
+          localStorage.removeItem('city_unlocked_features');
+          console.log('🔄 City: localStorage cache cleared for real data sync');
         }
       } catch (error) {
         console.error('City user data refresh error:', error);
