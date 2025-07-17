@@ -606,6 +606,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Civilization selection endpoint
+  app.put("/api/users/:id/civilization", async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.id);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+      
+      const { selectedCivilization } = req.body;
+      
+      // Mədəniyyət seçimini doğrula
+      const validCivilizations = ['egypt', 'rome', 'china'];
+      if (!selectedCivilization || !validCivilizations.includes(selectedCivilization)) {
+        return res.status(400).json({ 
+          message: "Valid civilization selections: egypt, rome, china",
+          received: selectedCivilization 
+        });
+      }
+      
+      // İstifadəçi varlığını yoxla
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Mədəniyyət seçimini saxla
+      const updatedUser = await storage.updateUser(userId, { 
+        selectedCivilization: selectedCivilization 
+      });
+      
+      if (!updatedUser) {
+        return res.status(500).json({ message: "Failed to update civilization" });
+      }
+      
+      console.log(`🏛️ User ${userId} selected civilization: ${selectedCivilization}`);
+      
+      // WebSocket broadcast
+      (wss as any).broadcast({ 
+        type: 'civilization_selected', 
+        payload: {
+          userId: updatedUser.id,
+          selectedCivilization: selectedCivilization
+        }
+      });
+      
+      // Şifreyi çıkar ve yanıt ver
+      const { password, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Civilization selection error:", error);
+      res.status(500).json({ message: "Failed to select civilization" });
+    }
+  });
+
   app.patch("/api/users/:id", async (req: Request, res: Response) => {
     try {
       // Oturum kontrolü yap

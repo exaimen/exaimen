@@ -17,7 +17,9 @@ export const users = pgTable("users", {
   verificationToken: text("verification_token"), // E-posta doğrulama token'ı
   verificationTokenExpires: timestamp("verification_token_expires"), // Token geçerlilik süresi
   coins: integer("coins").default(0).notNull(), // City game coin sistemi
-  xp: integer("xp").default(0).notNull(), // Experience points
+  xp: integer("xp").default(0).notNull(), // Total Experience points (heç vaxt sıfırlanmır)
+  currentAgeXp: integer("current_age_xp").default(0).notNull(), // Cari çağın XP-si (yeni çağda sıfırlanır)
+  currentAge: text("current_age").default("primitive").notNull(), // Cari çağ (primitive, ancient, etc.)
   selectedCivilization: text("selected_civilization"), // Seçilen mədəniyyət (egypt, rome, china)
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

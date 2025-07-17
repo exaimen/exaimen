@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -402,38 +402,83 @@ export default function City() {
     return hasMinimumCards; // Test üçün sadələşdirildi
   };
 
-  // Antik Çağ mədəniyyətləri
-  const ANCIENT_CIVILIZATIONS = [
-    {
+  // Antik Çağ mədəniyyətləri - həm civilizations həm də sections
+  const ANCIENT_CIVILIZATIONS = {
+    egypt: {
       id: 'egypt',
       name: 'Qədim Misir',
       description: 'Nil çayı boyunca məhşur piramidlər və faraonlar mədəniyyəti',
       color: 'from-yellow-600 to-amber-500',
+      textColor: 'text-yellow-100',
       icon: '🏺',
-      benefits: ['Güclü memarlıq', 'Mistik güclər', 'Nil çayının bereketindən yararlanma']
+      benefits: ['Güclü memarlıq', 'Mistik güclər', 'Nil çayının bereketindən yararlanma'],
+      sections: [
+        {
+          id: 'egypt-1',
+          name: 'Misir 1',
+          bgColor: 'from-yellow-900 via-amber-800 to-orange-900',
+          features: [
+            { id: 'pyramid_basic', name: 'Piramid İnşaatı', icon: '🔺', cost: 300, x: 25, y: 65 },
+            { id: 'hieroglyphs', name: 'Hiroqlif Yazısı', icon: '📜', cost: 300, x: 50, y: 40 },
+            { id: 'mummification', name: 'Mumyalama', icon: '🏺', cost: 300, x: 75, y: 70 },
+            { id: 'nile_farming', name: 'Nil Çiftçiliyi', icon: '🌾', cost: 300, x: 40, y: 80 },
+            { id: 'pharaoh_rule', name: 'Faraon Hakimiyyəti', icon: '👑', cost: 300, x: 60, y: 55 }
+          ]
+        }
+        // Digər səhifələr buraya əlavə olunacaq
+      ]
     },
-    {
+    rome: {
       id: 'rome',
       name: 'Qədim Roma',
-      description: 'Güclü ordular və qanunlarla dünyaya hökmranlıq edən imperiya',
+      description: 'Güclü ordular və qanunlarla dünyaya hökmranlıq edən imperiya', 
       color: 'from-red-700 to-red-500',
+      textColor: 'text-red-100',
       icon: '🏛️',
-      benefits: ['Güclü hərbi sistem', 'Qanun və nizamlar', 'Mükəmməl yol şəbəkəsi']
+      benefits: ['Güclü hərbi sistem', 'Qanun və nizamlar', 'Mükəmməl yol şəbəkəsi'],
+      sections: [
+        {
+          id: 'rome-1',
+          name: 'Roma 1',
+          bgColor: 'from-red-900 via-red-800 to-orange-900',
+          features: [
+            { id: 'legion_army', name: 'Legyon Ordusu', icon: '⚔️', cost: 300, x: 30, y: 60 },
+            { id: 'roman_law', name: 'Roma Hüququ', icon: '⚖️', cost: 300, x: 55, y: 45 },
+            { id: 'aqueducts', name: 'Su Kanalları', icon: '🌊', cost: 300, x: 70, y: 75 },
+            { id: 'colosseum', name: 'Kolosseum', icon: '🏟️', cost: 300, x: 45, y: 35 },
+            { id: 'republic', name: 'Respublika', icon: '🏛️', cost: 300, x: 25, y: 85 }
+          ]
+        }
+      ]
     },
-    {
+    china: {
       id: 'china',
       name: 'Qədim Çin',
       description: 'Filosofiya və icadlarla zəngin olan Uzaq Şərq mədəniyyəti',
-      color: 'from-purple-700 to-purple-500',
+      color: 'from-purple-700 to-purple-500', 
+      textColor: 'text-purple-100',
       icon: '🏮',
-      benefits: ['İcadlar və texnologiya', 'Filosofiya və müdriklik', 'İpək Yolu ticarəti']
+      benefits: ['İcadlar və texnologiya', 'Filosofiya və müdriklik', 'İpək Yolu ticarəti'],
+      sections: [
+        {
+          id: 'china-1', 
+          name: 'Çin 1',
+          bgColor: 'from-purple-900 via-purple-800 to-indigo-900',
+          features: [
+            { id: 'great_wall', name: 'Böyük Divar', icon: '🧱', cost: 300, x: 35, y: 55 },
+            { id: 'paper_invention', name: 'Kağız İcadı', icon: '📄', cost: 300, x: 60, y: 40 },
+            { id: 'silk_road', name: 'İpək Yolu', icon: '🐫', cost: 300, x: 25, y: 75 },
+            { id: 'confucius', name: 'Konfutsi Fəlsəfəsi', icon: '👨‍🏫', cost: 300, x: 70, y: 65 },
+            { id: 'gunpowder', name: 'Barıt İcadı', icon: '💥', cost: 300, x: 50, y: 80 }
+          ]
+        }
+      ]
     }
-  ];
+  };
 
   // Mədəniyyət seçimi handler - sadəcə state güncellə, modal ox düymələri için
   const handleCivilizationSelect = (civilizationId: string) => {
     setSelectedCivilization(civilizationId);
-    // Modal ox düymələri için - kapatmıyoruz
     console.log(`🏛️ Seçilən mədəniyyət: ${civilizationId}`);
   };
 
@@ -767,16 +812,8 @@ export default function City() {
 
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
-    // Yalnız cari çağdakı kartların XP-si (yeni çağda sıfırlanacaq)
-    let ageSpecificXp = 0;
-    
-    userUnlockedFeatures.forEach(feature => {
-      if (feature.xpReward) {
-        ageSpecificXp += feature.xpReward;
-      }
-    });
-    
-    return ageSpecificXp;
+    // İlk başda user?.xp || 0 dönür (şimdilik basit)
+    return user?.xp || 0;
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -801,7 +838,10 @@ export default function City() {
       });
       
       if (!response.ok) {
-        throw new Error('Mədəniyyət seçimi saxlanılmadı');
+        const errorData = await response.json();
+        console.error('❌ API Error:', errorData);
+        alert(`Mədəniyyət seçimi xətası: ${errorData.message || 'Bilinməyən xəta'}`);
+        return;
       }
       
       const updatedUser = await response.json();
@@ -817,12 +857,10 @@ export default function City() {
       setShowCivilizationSelection(false);
       // Mədəniyyət çağlarını aktivləşdir
       setShowCivilizationAges(true);
-      // Yeni mədəniyyət səhifələrini unlock et
-      const newCivSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
-      setUnlockedSections(prev => [...prev, ...newCivSections]);
       
     } catch (error) {
       console.error('❌ Mədəniyyət seçimi xətası:', error);
+      alert('Mədəniyyət seçimi zamanı xəta baş verdi!');
     }
   };
 
@@ -1477,78 +1515,131 @@ export default function City() {
         </DialogContent>
       </Dialog>
 
-      {/* Mədəniyyət Seçimi Modal - Kart boyutunda */}
+      {/* Mədəniyyət Seçimi Modal - Full-screen 3D Carousel */}
       <Dialog open={showCivilizationSelection} onOpenChange={setShowCivilizationSelection}>
-        <DialogContent className="max-w-md w-full bg-stone-900 border-amber-600 p-6">
-          <DialogHeader className="mb-4">
-            <DialogTitle className="text-center text-lg font-bold text-amber-100">
-              Mədəniyyət Seçimi
+        <DialogContent className="max-w-6xl w-full h-[80vh] bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 border-amber-600 p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-0">
+            <DialogTitle className="text-center text-2xl font-bold text-amber-100">
+              Antik Çağ Mədəniyyəti Seçimi
             </DialogTitle>
+            <p className="text-center text-amber-200/80 mt-2">
+              Gələcək səyahətiniz üçün bir mədəniyyət seçin
+            </p>
           </DialogHeader>
           
-          {/* 3 Card Horizontal Layout */}
-          <div className="flex items-center justify-center space-x-2">
-            {Object.entries(ANCIENT_CIVILIZATIONS).map(([key, civilization]) => {
-              const isSelected = selectedCivilization === key;
-              
-              return (
-                <div
-                  key={key}
-                  onClick={() => setSelectedCivilization(key)}
-                  className={`
-                    cursor-pointer transition-all duration-300 transform
-                    ${isSelected 
-                      ? 'scale-110 z-20' 
-                      : 'scale-95 opacity-75 hover:scale-100 hover:opacity-90'
-                    }
-                  `}
-                >
-                  {/* Civilization Card - Kiçik kart boyutu */}
-                  <div className={`
-                    w-20 h-28 rounded-lg border-2 transition-all duration-300
-                    bg-gradient-to-br ${civilization.color} 
-                    ${isSelected ? 'border-amber-300 shadow-lg shadow-amber-400/50' : 'border-amber-500/50'}
-                  `}>
-                    {/* Icon */}
-                    <div className="flex flex-col items-center justify-center h-full p-2">
-                      <Crown className="w-6 h-6 text-white mb-1" />
-                      <div className="text-white text-xs font-semibold text-center leading-tight">
-                        {civilization.name}
+          {/* 3D Carousel Container */}
+          <div className="flex-1 flex items-center justify-center relative h-full">
+            {/* Navigation Arrows */}
+            <button
+              onClick={() => {
+                const civs = Object.keys(ANCIENT_CIVILIZATIONS);
+                const currentIndex = civs.indexOf(selectedCivilization);
+                const prevIndex = (currentIndex - 1 + civs.length) % civs.length;
+                setSelectedCivilization(civs[prevIndex]);
+              }}
+              className="absolute left-8 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+
+            <button
+              onClick={() => {
+                const civs = Object.keys(ANCIENT_CIVILIZATIONS);
+                const currentIndex = civs.indexOf(selectedCivilization);
+                const nextIndex = (currentIndex + 1) % civs.length;
+                setSelectedCivilization(civs[nextIndex]);
+              }}
+              className="absolute right-8 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+
+            {/* 3D Carousel Cards */}
+            <div className="flex items-center justify-center space-x-12">
+              {Object.entries(ANCIENT_CIVILIZATIONS).map(([key, civilization], index) => {
+                const civs = Object.keys(ANCIENT_CIVILIZATIONS);
+                const selectedIndex = civs.indexOf(selectedCivilization);
+                const isCenter = selectedIndex === index;
+                const isLeft = selectedIndex === (index + 1) % civs.length;
+                const isRight = selectedIndex === (index - 1 + civs.length) % civs.length;
+
+                return (
+                  <div
+                    key={key}
+                    onClick={() => handleCivilizationSelect(key)}
+                    className={`
+                      cursor-pointer transition-all duration-500 transform-gpu
+                      ${isCenter 
+                        ? 'scale-100 z-20 opacity-100' 
+                        : 'scale-90 z-10 opacity-60 hover:opacity-80'
+                      }
+                      ${isLeft ? 'rotate-y-12' : isRight ? '-rotate-y-12' : ''}
+                    `}
+                    style={{
+                      perspective: '1000px',
+                      transform: isCenter 
+                        ? 'scale(1) rotateY(0deg)' 
+                        : `scale(0.9) rotateY(${isLeft ? '12deg' : isRight ? '-12deg' : '0deg'})`
+                    }}
+                  >
+                    {/* Civilization Card - Tam boyutlu kart */}
+                    <div className={`
+                      w-64 h-80 rounded-2xl border-3 transition-all duration-500 relative
+                      bg-gradient-to-br ${civilization.color} 
+                      ${isCenter ? 'border-amber-300 shadow-2xl shadow-amber-400/40' : 'border-amber-500/50'}
+                      transform-style-preserve-3d
+                    `}>
+                      {/* Kart İçeriği */}
+                      <div className="relative h-full p-6 flex flex-col justify-between text-white">
+                        {/* Top Section - Icon and Title */}
+                        <div className="text-center">
+                          <div className="text-6xl mb-4">{civilization.icon}</div>
+                          <h3 className="text-2xl font-bold mb-2">{civilization.name}</h3>
+                          <p className="text-sm opacity-90">{civilization.description}</p>
+                        </div>
+
+                        {/* Middle Section - Benefits */}
+                        <div className="space-y-2">
+                          <h4 className="text-lg font-semibold text-center mb-3">Üstünlüklər:</h4>
+                          {civilization.benefits.map((benefit, idx) => (
+                            <div key={idx} className="flex items-center space-x-2 text-sm">
+                              <Star className="w-4 h-4 text-yellow-300" />
+                              <span>{benefit}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Bottom Section - Historical Period */}
+                        <div className="text-center">
+                          <p className="text-xs opacity-75">
+                            5 yeni antik çağ səhifəsi açılacaq
+                          </p>
+                        </div>
                       </div>
+
+                      {/* Card Glow Effect */}
+                      {isCenter && (
+                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-amber-400/20 via-yellow-400/20 to-amber-400/20 animate-pulse"></div>
+                      )}
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          {/* Selected Civilization Details - Tarixi məlumatlar */}
-          {selectedCivilization && (
-            <div className="mt-4 text-center space-y-2">
-              <div className="text-amber-200 text-sm font-semibold">
-                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.name}
-              </div>
-              <div className="text-xs text-amber-300/90 font-medium">
-                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.period}
-              </div>
-              <div className="text-xs text-amber-300/80 px-2 leading-tight">
-                {ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]?.description}
-              </div>
-              <div className="text-xs text-amber-300/70 mt-2">
-                5 yeni çağ səhifəsi açılacaq
-              </div>
+          {/* Bottom Section - Confirmation */}
+          <div className="p-6 pt-0">
+            <div className="text-center">
+              <Button
+                onClick={handleCivilizationSelection}
+                disabled={!selectedCivilization}
+                className="px-12 py-4 text-xl font-bold bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border-2 border-amber-400 rounded-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed shadow-2xl"
+              >
+                <Crown className="w-6 h-6 mr-3" />
+                Mədəniyyəti Seç və Antik Çağa Başla
+              </Button>
             </div>
-          )}
-
-          {/* Confirmation Button */}
-          <div className="mt-6 text-center">
-            <Button
-              onClick={handleCivilizationSelection}
-              disabled={!selectedCivilization}
-              className="px-6 py-2 bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border border-amber-400 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Mədəniyyəti Seç və Antik Çağa Başla
-            </Button>
           </div>
         </DialogContent>
       </Dialog>
