@@ -542,6 +542,14 @@ export default function City() {
     return totalXp;
   };
 
+  // Mədəniyyət seçimi handler funksiyası
+  const handleCivilizationSelection = () => {
+    console.log(`🏛️ Mədəniyyət seçildi: ${selectedCivilization}`);
+    // Modal'ı kapat
+    setShowCivilizationSelection(false);
+    // Burada gələcəkdə seçilən mədəniyyəti database-ə saxlayacağıq
+  };
+
   // Loading Screen Component - Minimalist
   if (isLoading) {
     return (
