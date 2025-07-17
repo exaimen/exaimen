@@ -369,17 +369,24 @@ export default function City() {
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === featureId);
     
-    if (!unlockedFeatures.includes(featureId) && feature) {
-      // Sırada mı kontrol et
-      if (!canUnlockFeature(featureId)) {
-        alert('Bu özelliği açmak için önce diğer özellikleri sırayla açmalısınız!');
-        return;
-      }
-      
-      // Kilitli kartın modalını aç
+    if (!feature) return;
+    
+    // Açılan kartlar - sadəcə məlumat modalı göstər
+    if (unlockedFeatures.includes(featureId)) {
       setSelectedFeature(feature);
       setIsModalOpen(true);
+      return;
     }
+    
+    // Açılmamış kartlar - sırada olub olmadığını yoxla
+    if (!canUnlockFeature(featureId)) {
+      alert('Bu özelliği açmak için önce diğer özellikleri sırayla açmalısınız!');
+      return;
+    }
+    
+    // Açıla bilən kartın modalını aç
+    setSelectedFeature(feature);
+    setIsModalOpen(true);
   };
 
   const handleUnlockFeature = async () => {
@@ -1137,20 +1144,37 @@ export default function City() {
                   </div>
                 </div>
 
-                {/* Unlock Button */}
-                <Button 
-                  onClick={handleUnlockFeature}
-                  disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                  className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Star className="w-4 h-4 mr-2" />
-                  Kartı Aç
-                </Button>
-                
-                {/* User Balance */}
-                <div className="text-center text-xs text-stone-400">
-                  Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
-                </div>
+                {/* Unlock Button - sadəcə açılmamış kartlar üçün */}
+                {!unlockedFeatures.includes(selectedFeature.id) && (
+                  <>
+                    <Button 
+                      onClick={handleUnlockFeature}
+                      disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                      className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Star className="w-4 h-4 mr-2" />
+                      Kartı Aç
+                    </Button>
+                    
+                    {/* User Balance */}
+                    <div className="text-center text-xs text-stone-400">
+                      Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                    </div>
+                  </>
+                )}
+
+                {/* Açılan kart məlumatı */}
+                {unlockedFeatures.includes(selectedFeature.id) && (
+                  <div className="text-center space-y-2">
+                    <div className="flex items-center justify-center space-x-2 text-green-400">
+                      <Star className="w-5 h-5" />
+                      <span className="font-bold">Kart Açıldı!</span>
+                    </div>
+                    <p className="text-stone-400 text-sm">
+                      Bu kartın faydalarından artıq yararlanırsınız
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           )}
