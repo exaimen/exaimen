@@ -1096,9 +1096,10 @@ export default function City() {
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
               {/* Path System - Yol sistemi */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ zIndex: 1 }}>
-                {section.features.map((feature, index) => {
+                {section.features && section.features.length > 0 && section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
+                  if (!prevFeature || !feature || !prevFeature.position || !feature.position) return null;
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
                   // Birinci səhifə üçün kavisli xət sistemi
@@ -1235,7 +1236,8 @@ export default function City() {
               {/* Footprint Trails sistemi tamamilə silindi - sadəcə kiçik ayaq izləri qaldı */}
 
               {/* Feature Cards */}
-              {section.features.map((feature) => {
+              {section.features && section.features.length > 0 && section.features.map((feature) => {
+                if (!feature || !feature.position) return null;
                 const IconComponent = feature.icon;
                 const isUnlocked = unlockedFeatures.includes(feature.id);
                 const isNextUnlockable = canUnlockFeature(feature.id);
