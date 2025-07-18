@@ -1029,10 +1029,11 @@ export default function City() {
             key={section.id}
             className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
           >
-            {/* Enhanced Section Background Elements */}
-            <div className="absolute inset-0 overflow-hidden">
-              {/* Background Image for First Primitive Page */}
-              {section.id === 'primitive-1' ? (
+            {/* Enhanced Section Background Elements - Yalnız İlkel Çağ üçün */}
+            {!showCivilizationAges && (
+              <div className="absolute inset-0 overflow-hidden">
+                {/* Background Image for First Primitive Page */}
+                {section.id === 'primitive-1' ? (
                 <>
                   <div 
                     className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
@@ -1089,11 +1090,8 @@ export default function City() {
                   />
                 </>
               ) : null}
-
-
-
-
-            </div>
+              </div>
+            )}
 
             {/* Section Title - Hidden for cleaner look */}
             <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
@@ -1259,6 +1257,38 @@ export default function City() {
                 const isUnlocked = hasXpReward; // SADƏCƏ XP reward varsa açıq - digər logics silindi
                 const isNextUnlockable = canUnlockFeature(feature.id);
                 
+                // Antik çağ kartları üçün dinamik rəng sistemi
+                const getCardColors = () => {
+                  if (showCivilizationAges && selectedCivilization) {
+                    const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
+                    if (selectedCivilization === 'egypt') {
+                      return isUnlocked 
+                        ? 'bg-gradient-to-br from-yellow-600 via-amber-600 to-orange-700 border-yellow-400 shadow-lg shadow-yellow-500/50'
+                        : isNextUnlockable
+                        ? 'bg-gradient-to-br from-yellow-600 via-amber-600 to-orange-700 border-yellow-400 shadow-lg shadow-yellow-500/60 scale-[1.35]'
+                        : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+                    } else if (selectedCivilization === 'rome') {
+                      return isUnlocked 
+                        ? 'bg-gradient-to-br from-red-600 via-red-700 to-red-800 border-red-400 shadow-lg shadow-red-500/50'
+                        : isNextUnlockable
+                        ? 'bg-gradient-to-br from-red-600 via-red-700 to-red-800 border-red-400 shadow-lg shadow-red-500/60 scale-[1.35]'
+                        : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+                    } else if (selectedCivilization === 'china') {
+                      return isUnlocked 
+                        ? 'bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 border-purple-400 shadow-lg shadow-purple-500/50'
+                        : isNextUnlockable
+                        ? 'bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 border-purple-400 shadow-lg shadow-purple-500/60 scale-[1.35]'
+                        : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+                    }
+                  }
+                  // İlkel çağ default rəngləri
+                  return isUnlocked 
+                    ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
+                    : isNextUnlockable
+                    ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
+                    : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+                };
+                
                 return (
                   <div
                     key={feature.id}
@@ -1273,12 +1303,7 @@ export default function City() {
                     <div
                       className={`
                         relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
-                        ${isUnlocked 
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
-                          : isNextUnlockable
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
-                          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
-                        }
+                        ${getCardColors()}
                         shadow-inner
                       `}
                     >
@@ -1341,14 +1366,16 @@ export default function City() {
                       )}
                     </div>
 
-                    {/* Feature Name Tooltip */}
-                    <div className={`
-                      absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
-                      ${isUnlocked ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
-                      ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
-                    `}>
-                      {feature.name}
-                    </div>
+                    {/* Feature Name Tooltip - Antik çağda adlar gizlidir */}
+                    {!showCivilizationAges && (
+                      <div className={`
+                        absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                        ${isUnlocked ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
+                        ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
+                      `}>
+                        {feature.name}
+                      </div>
+                    )}
                   </div>
                 );
               })}
