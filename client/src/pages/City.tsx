@@ -347,13 +347,13 @@ export default function City() {
     { icon: '🚀', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ - Raket
   ];
   
-  // Sıralı açılma için feature sıralaması
+  // Sıralı açılma için feature sıralaması - YENİ ID-lər istifadə edilir
   const FEATURE_ORDER = [
-    'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
-    'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
-    'fishing', 'navigation', 'clothing', 'shelter', 'medicine', // İlkel Çağ - 3
-    'trade_basic', 'weaving', 'domestication', 'fermentation', 'boat', // İlkel Çağ - 4
-    'pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration', // İlkel Çağ - 5 (Adaptasyon → İlkel Zanaat → Efsanelerin Doğuşu → Koordinasiyalı Avcılık → Liderlik)
+    'gathering', 'cave_dwelling', 'primitive_tools', 'hunting', 'agriculture', // İlkel Çağ - 1
+    'fire_making', 'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'primitive_beliefs', // İlkel Çağ - 2 (6 kart)
+    'tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music', // İlkel Çağ - 3
+    'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4
+    'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership', // İlkel Çağ - 5
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
   ];
@@ -365,14 +365,14 @@ export default function City() {
     console.log('⚡ Map progression game mounted successfully');
   }, []);
 
-  // İlkel Çağ tamamlanma kontrolü
+  // İlkel Çağ tamamlanma kontrolü - YENİ ID-lər istifadə edilir
   const getPrimitiveAgeFeatureIds = () => {
     return [
-      'gathering', 'cave', 'tools', 'hunt', 'agriculture', // İlkel Çağ - 1
-      'fire', 'language', 'music', 'art', 'ritual', // İlkel Çağ - 2
-      'fishing', 'navigation', 'clothing', 'shelter', 'medicine', // İlkel Çağ - 3
-      'trade_basic', 'weaving', 'domestication', 'fermentation', 'boat', // İlkel Çağ - 4
-      'pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration' // İlkel Çağ - 5 (Adaptasyon → İlkel Zanaat → Efsanelerin Doğuşu → Koordinasiyalı Avcılık → Liderlik)
+      'gathering', 'cave_dwelling', 'primitive_tools', 'hunting', 'agriculture', // İlkel Çağ - 1
+      'fire_making', 'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'primitive_beliefs', // İlkel Çağ - 2 (6 kart)
+      'tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music', // İlkel Çağ - 3
+      'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4
+      'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership' // İlkel Çağ - 5
     ];
   };
 
