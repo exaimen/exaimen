@@ -609,7 +609,7 @@ export default function City() {
     if (['adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership'].includes(featureId)) return 200;
     
     // Default fallback
-    return 50;
+    return 120;
   };
 
   // Kart XP ödülü alıb almadığını kontrol et - database'dən
