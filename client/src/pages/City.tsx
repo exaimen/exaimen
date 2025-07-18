@@ -21,7 +21,6 @@ const MAP_SECTIONS = [
     features: [
       { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 25 }, cost: 0 },
       { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 50, y: 35 }, cost: 100 },
-      { id: 'fire', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 80, y: 45 }, cost: 100 },
       { id: 'primitive_tools', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 35, y: 65 }, cost: 100 },
       { id: 'hunting', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 70, y: 75 }, cost: 100 }
     ]
@@ -36,7 +35,7 @@ const MAP_SECTIONS = [
       { id: 'gatherer_groups', name: 'Toplayıcı qruplar', icon: Apple, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
       { id: 'primitive_clothing', name: 'İlkin giyim tipleri', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
       { id: 'language', name: 'Dil', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
-      { id: 'fire_making', name: 'Ateş Hazırlama', icon: Flame, unlocked: false, description: 'Ateş yakmaq texnikalarının təkmilləşdirilməsi və müxtəlif üsullarla ateş əldə etmə bacarıqları. Odun saxlanması və nəzarət altında tutulması metodlarının öyrənilməsi.', position: { x: 65, y: 75 }, cost: 120 }
+      { id: 'fire_making', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateş yakmaq texnikalarının təkmilləşdirilməsi və müxtəlif üsullarla ateş əldə etmə bacarıqları. Odun saxlanması və nəzarət altında tutulması metodlarının öyrənilməsi.', position: { x: 65, y: 75 }, cost: 120 }
     ]
   },
   {
@@ -349,8 +348,8 @@ export default function City() {
   
   // Sıralı açılma için feature sıralaması - MAP_SECTIONS-dan real ID-lər istifadə edilir (25 primitive kart)
   const FEATURE_ORDER = [
-    'gathering', 'cave', 'fire', 'primitive_tools', 'hunting', // İlkel Çağ - 1 (5 kart)
-    'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', // İlkel Çağ - 2 (4 kart) 
+    'gathering', 'cave', 'primitive_tools', 'hunting', // İlkel Çağ - 1 (4 kart)
+    'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'fire_making', // İlkel Çağ - 2 (5 kart) 
     'tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music', // İlkel Çağ - 3 (5 kart)
     'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4 (5 kart)
     'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership', // İlkel Çağ - 5 (5 kart)
