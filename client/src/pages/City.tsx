@@ -1517,12 +1517,12 @@ export default function City() {
 
       {/* Mədəniyyət Seçimi Modal - Full-screen 3D Carousel */}
       <Dialog open={showCivilizationSelection} onOpenChange={setShowCivilizationSelection}>
-        <DialogContent className="max-w-4xl w-full max-h-[90vh] bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 border-amber-600 p-4 overflow-hidden">
-          <DialogHeader className="mb-2">
-            <DialogTitle className="text-center text-2xl font-bold text-amber-100">
+        <DialogContent className="max-w-3xl w-full max-h-[75vh] bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 border-amber-600 p-3 overflow-hidden">
+          <DialogHeader className="mb-1">
+            <DialogTitle className="text-center text-xl font-bold text-amber-100">
               Antik Çağ Mədəniyyəti Seçimi
             </DialogTitle>
-            <p className="text-center text-amber-200/80 mt-2">
+            <p className="text-center text-amber-200/80 mt-1 text-sm">
               Gələcək səyahətiniz üçün bir mədəniyyət seçin
             </p>
           </DialogHeader>
@@ -1582,29 +1582,29 @@ export default function City() {
                         : `scale(0.9) rotateY(${isLeft ? '12deg' : isRight ? '-12deg' : '0deg'})`
                     }}
                   >
-                    {/* Civilization Card - Tam boyutlu kart */}
+                    {/* Civilization Card - Kompakt boyutlu kart */}
                     <div className={`
-                      w-48 h-60 rounded-2xl border-3 transition-all duration-500 relative
+                      w-36 h-48 rounded-2xl border-3 transition-all duration-500 relative
                       bg-gradient-to-br ${civilization.color} 
                       ${isCenter ? 'border-amber-300 shadow-2xl shadow-amber-400/40' : 'border-amber-500/50'}
                       transform-style-preserve-3d
                     `}>
                       {/* Kart İçeriği */}
-                      <div className="relative h-full p-4 flex flex-col justify-between text-white">
+                      <div className="relative h-full p-2 flex flex-col justify-between text-white">
                         {/* Top Section - Icon and Title */}
                         <div className="text-center">
-                          <div className="text-4xl mb-2">{civilization.icon}</div>
-                          <h3 className="text-lg font-bold mb-1">{civilization.name}</h3>
-                          <p className="text-xs opacity-90">{civilization.description}</p>
+                          <div className="text-2xl mb-1">{civilization.icon}</div>
+                          <h3 className="text-sm font-bold mb-1">{civilization.name}</h3>
+                          <p className="text-xs opacity-90 text-center leading-tight">{civilization.description}</p>
                         </div>
 
                         {/* Middle Section - Benefits */}
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-semibold text-center mb-2">Üstünlüklər:</h4>
-                          {civilization.benefits.map((benefit, idx) => (
+                        <div className="space-y-1">
+                          <h4 className="text-xs font-semibold text-center mb-1">Üstünlüklər:</h4>
+                          {civilization.benefits.slice(0, 2).map((benefit, idx) => (
                             <div key={idx} className="flex items-center space-x-1 text-xs">
-                              <Star className="w-3 h-3 text-yellow-300" />
-                              <span>{benefit}</span>
+                              <Star className="w-2 h-2 text-yellow-300 flex-shrink-0" />
+                              <span className="truncate">{benefit}</span>
                             </div>
                           ))}
                         </div>
@@ -1612,7 +1612,7 @@ export default function City() {
                         {/* Bottom Section - Historical Period */}
                         <div className="text-center">
                           <p className="text-xs opacity-75">
-                            5 yeni antik çağ səhifəsi açılacaq
+                            5 yeni səhifə
                           </p>
                         </div>
                       </div>
@@ -1629,14 +1629,14 @@ export default function City() {
           </div>
 
           {/* Bottom Section - Confirmation */}
-          <div className="pt-2">
+          <div className="pt-1">
             <div className="text-center">
               <Button
                 onClick={handleCivilizationSelection}
                 disabled={!selectedCivilization}
-                className="px-8 py-3 text-lg font-bold bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border-2 border-amber-400 rounded-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed shadow-2xl"
+                className="px-6 py-2 text-base font-bold bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border-2 border-amber-400 rounded-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed shadow-2xl"
               >
-                <Crown className="w-5 h-5 mr-2" />
+                <Crown className="w-4 h-4 mr-2" />
                 Mədəniyyəti Seç və Antik Çağa Başla
               </Button>
             </div>
