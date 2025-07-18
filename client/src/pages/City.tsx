@@ -334,6 +334,11 @@ export default function City() {
   const [currentEra, setCurrentEra] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   
+  // Oyun menyusu state-ləri - Loading bitdikdən sonra menyunu göstər
+  const [showGameMenu, setShowGameMenu] = useState(false);
+  const [selectedAge, setSelectedAge] = useState<string | null>(null);
+  const [showAncientCivilizations, setShowAncientCivilizations] = useState(false);
+  
   // Human civilization evolution stages - small simple emojis
   const EVOLUTION_STAGES = [
     { icon: '🔥', color: 'from-amber-900 to-orange-800' }, // İlkel Çağ - Ateş
@@ -537,10 +542,11 @@ export default function City() {
 
   // Mədəniyyət useEffect-i silindi - antik çağda yenidən əlavə ediləcək
 
-  // Loading animation effect
+  // Loading animation effect - bitdikdən sonra oyun menyusuna keç
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);
+      setShowGameMenu(true); // Loading bitdikdən sonra oyun menyusunu göstər
     }, 4000); // 4 saniyə loading
 
     // Character evolution animation
@@ -789,6 +795,16 @@ export default function City() {
 
   // Dinamik rəng sistemi silindi - antik çağda yenidən əlavə ediləcək
 
+  // Antik Çağ açılıb açılmadığını yoxla
+  const isAncientAgeUnlocked = () => {
+    const unlockedFeatures = userUnlockedFeatures.length;
+    const totalXP = user?.xp || 0;
+    const hasMinimumCards = unlockedFeatures >= 25;
+    const hasRequiredXP = totalXP >= 3635;
+    
+    return hasMinimumCards && hasRequiredXP;
+  };
+
   // Loading Screen Component - Minimalist (həm başlangıc həm də transition üçün)
   if (isLoading || isTransitioning) {
     return (
@@ -840,23 +856,216 @@ export default function City() {
     );
   }
 
-  return (
-    <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-      {/* Fixed Header with Progress - Floating Over Background */}
-      <div className="absolute top-0 left-0 right-0 z-30 h-16">
-        <div className="flex items-center justify-between px-2 py-2 h-full">
-          {/* Back Button - Icon Only */}
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => {
-              console.log('🏠 ANA SƏHİFƏYƏ DÖNÜŞ - Ana səhifəyə dönülür');
-              navigate('/');
-            }}
-            className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
+  // Oyun Menyusu Component - Hamburger style çağ seçimi
+  if (showGameMenu && !selectedAge) {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-700">
+        <div className="w-full max-w-md mx-auto p-6">
+          {/* Oyun Başlığı */}
+          <h1 className="text-3xl font-bold text-white text-center mb-8">
+            🏛️ Mədəniyyət Oyunu
+          </h1>
+          
+          {/* Çağ Seçimi Menyusu */}
+          <div className="space-y-4">
+            {/* İlkel Çağ - Həmişə açıq */}
+            <div 
+              onClick={() => {
+                setSelectedAge('primitive');
+                setShowGameMenu(false);
+              }}
+              className="w-full bg-gradient-to-r from-amber-700 to-orange-600 hover:from-amber-600 hover:to-orange-500 
+                         text-white rounded-lg p-4 cursor-pointer transition-all duration-300 
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="text-2xl">🔥</div>
+                  <div>
+                    <h3 className="font-bold text-lg">İlkel Çağ</h3>
+                    <p className="text-sm text-amber-100">Ateş, avcılık və ilk alətlər</p>
+                  </div>
+                </div>
+                <div className="text-white">➤</div>
+              </div>
+            </div>
+            
+            {/* Antik Çağ - Şərtli açıq */}
+            <div 
+              onClick={() => {
+                if (isAncientAgeUnlocked()) {
+                  setSelectedAge('ancient');
+                  setShowAncientCivilizations(true);
+                }
+              }}
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isAncientAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-600 hover:to-blue-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="text-2xl">{isAncientAgeUnlocked() ? '🏛️' : '🔒'}</div>
+                  <div>
+                    <h3 className="font-bold text-lg">Antik Çağ</h3>
+                    <p className="text-sm opacity-75">
+                      {isAncientAgeUnlocked() 
+                        ? 'Mədəniyyətlər və imperatorluqlar' 
+                        : '25 kart və 3635 XP tələb olunur'
+                      }
+                    </p>
+                  </div>
+                </div>
+                <div className={isAncientAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isAncientAgeUnlocked() ? '➤' : '🔒'}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Geri Dönüş */}
+          <div className="mt-8 text-center">
+            <Button 
+              variant="outline" 
+              onClick={() => navigate('/')}
+              className="bg-slate-700 text-white border-slate-600 hover:bg-slate-600"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Ana Səhifə
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Antik Çağ Mədəniyyət Seçimi Modal
+  if (showAncientCivilizations && selectedAge === 'ancient') {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-700">
+        <div className="w-full max-w-2xl mx-auto p-6">
+          <h1 className="text-3xl font-bold text-white text-center mb-8">
+            🏛️ Antik Çağ Mədəniyyəti Seçin
+          </h1>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Antik Mısır */}
+            <div 
+              onClick={() => {
+                console.log('🏺 Antik Mısır seçildi');
+                // Antik Mısır sistemi hələ hazırlanmayıb
+                alert('Antik Mısır sistemi hələ hazırlanır...');
+              }}
+              className="bg-gradient-to-br from-yellow-600 to-orange-700 rounded-lg p-6 cursor-pointer 
+                         hover:from-yellow-500 hover:to-orange-600 transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              <div className="text-center text-white">
+                <div className="text-4xl mb-4">🏺</div>
+                <h3 className="font-bold text-xl mb-2">Antik Mısır</h3>
+                <p className="text-sm text-yellow-100">
+                  Firavunlar, piramidalar və mumyalar
+                </p>
+                <div className="mt-4 text-xs text-yellow-200">
+                  <div>• Nil çiftçiliyi</div>
+                  <div>• Hierogliflər</div>
+                  <div>• Büyük piramidalar</div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Antik Roma */}
+            <div 
+              onClick={() => {
+                console.log('🏛️ Antik Roma seçildi');
+                // Antik Roma sistemi hələ hazırlanmayıb
+                alert('Antik Roma sistemi hələ hazırlanır...');
+              }}
+              className="bg-gradient-to-br from-red-600 to-red-800 rounded-lg p-6 cursor-pointer 
+                         hover:from-red-500 hover:to-red-700 transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              <div className="text-center text-white">
+                <div className="text-4xl mb-4">🏛️</div>
+                <h3 className="font-bold text-xl mb-2">Antik Roma</h3>
+                <p className="text-sm text-red-100">
+                  Legionlar, qanunlar və imperatorluq
+                </p>
+                <div className="mt-4 text-xs text-red-200">
+                  <div>• Güclü ordu</div>
+                  <div>• Roma hüququ</div>
+                  <div>• Kolosseum</div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Antik Çin */}
+            <div 
+              onClick={() => {
+                console.log('🏮 Antik Çin seçildi');
+                // Antik Çin sistemi hələ hazırlanmayıb
+                alert('Antik Çin sistemi hələ hazırlanır...');
+              }}
+              className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg p-6 cursor-pointer 
+                         hover:from-purple-500 hover:to-indigo-600 transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              <div className="text-center text-white">
+                <div className="text-4xl mb-4">🏮</div>
+                <h3 className="font-bold text-xl mb-2">Antik Çin</h3>
+                <p className="text-sm text-purple-100">
+                  Filosofiya, icadlar və böyük divar
+                </p>
+                <div className="mt-4 text-xs text-purple-200">
+                  <div>• Konfutsi fəlsəfəsi</div>
+                  <div>• Kağız və barıt</div>
+                  <div>• Böyük Çin Divarı</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Geri Dönüş */}
+          <div className="mt-8 text-center">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setShowAncientCivilizations(false);
+                setSelectedAge(null);
+                setShowGameMenu(true);
+              }}
+              className="bg-slate-700 text-white border-slate-600 hover:bg-slate-600"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Geri
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // İlkel Çağ seçildiyi zaman - hazırki sistemi göstər
+  if (selectedAge === 'primitive' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Fixed Header with Progress - Floating Over Background */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Menyu */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                console.log('🏠 OYUN MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür');
+                setSelectedAge(null);
+                setShowGameMenu(true);
+              }}
+              className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
 
           {/* XP and Coins Display - İkili XP Sistemi */}
           <div className="flex items-center space-x-3">
@@ -1405,6 +1614,26 @@ export default function City() {
       {/* Modal tamamilə silindi - Antik çağ üçün yenidən əlavə ediləcək */}
 
       {/* Modal tamamilə silindi */}
+    </div>
+    );
+  }
+
+  // Fallback - heç nə seçilməyibsə menyu göstər
+  return (
+    <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-700">
+      <div className="text-center text-white">
+        <h1 className="text-3xl font-bold mb-4">⚠️ Sistem Xətası</h1>
+        <p className="mb-4">Oyun menyusuna dönmək üçün düyməni basın</p>
+        <Button 
+          onClick={() => {
+            setSelectedAge(null);
+            setShowGameMenu(true);
+          }}
+          className="bg-amber-700 hover:bg-amber-600 text-white"
+        >
+          Menyu
+        </Button>
+      </div>
     </div>
   );
 }
