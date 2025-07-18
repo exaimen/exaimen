@@ -106,8 +106,8 @@ const MAP_SECTIONS = [
   }
 ];
 
-// Antik Çağ Mədəniyyət Kartları - Mədəniyyət seçimi sonrası açılacaq
-const ANCIENT_CIVILIZATIONS = {
+// ANCIENT_CIVILIZATIONS tamamilə silindi - antik çağda yenidən əlavə ediləcək
+/*
   egypt: {
     name: 'Qədim Misir',
     color: 'from-yellow-600 via-amber-500 to-orange-600', // Sarı tonlar
@@ -300,7 +300,7 @@ const ANCIENT_CIVILIZATIONS = {
       }
     ]
   }
-};
+*/
 
 export default function City() {
   const [, navigate] = useLocation();
@@ -314,17 +314,9 @@ export default function City() {
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // Səhifə kilit sistemi - dinamik olaraq mədəniyyət səhifələrini də əlavə edəcəyik
+  // Səhifə kilit sistemi - hazırda sadəcə primitiv səhifələr
   const getUnlockedSections = () => {
-    let sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
-    
-    // Mədəniyyət seçimi səhifələrini əlavə et
-    if (showCivilizationAges && selectedCivilization) {
-      const civSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
-      sections = [...sections, ...civSections];
-    }
-    
-    return sections;
+    return ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
   };
   
   const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']);
@@ -332,10 +324,7 @@ export default function City() {
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
   
-  // Antik Çağ mədəniyyət seçimi sistemi
-  const [showCivilizationSelection, setShowCivilizationSelection] = useState(false);
-  const [selectedCivilization, setSelectedCivilization] = useState<string>('egypt');
-  const [showCivilizationAges, setShowCivilizationAges] = useState(false);
+  // Antik Çağ sistemi hazırda deaktiv
   
   // WebSocket bağlantısı - Focus-City real-time sync
   const { lastMessage } = useWebSocket();
@@ -402,8 +391,8 @@ export default function City() {
     return allPrimitiveUnlocked && (user?.xp || 0) >= 3635; // 25 kart + 3635 XP şərti
   };
 
-  // Antik Çağ mədəniyyətləri - həm civilizations həm də sections
-  const ANCIENT_CIVILIZATIONS = {
+  // Antik Çağ mədəniyyətləri tamamilə silindi
+  /*
     egypt: {
       id: 'egypt',
       name: 'Qədim Misir',
@@ -474,13 +463,9 @@ export default function City() {
         }
       ]
     }
-  };
+  */
 
-  // Mədəniyyət seçimi handler - sadəcə state güncellə, modal ox düymələri için
-  const handleCivilizationSelect = (civilizationId: string) => {
-    setSelectedCivilization(civilizationId);
-    console.log(`🏛️ Seçilən mədəniyyət: ${civilizationId}`);
-  };
+  // Mədəniyyət handler-ləri silindi - antik çağda yenidən əlavə ediləcək
 
   // City səhifəsinə girəndə user data-nı yenidən yüklə
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -550,25 +535,7 @@ export default function City() {
     }
   }, [lastMessage, user?.id, updateUserData]);
 
-  // User mədəniyyət statusunu yoxlayıb state inisiyalize et
-  useEffect(() => {
-    if (user?.selectedCivilization) {
-      console.log('🏛️ Mədəniyyət artıq seçilib:', user.selectedCivilization);
-      setSelectedCivilization(user.selectedCivilization);
-      setShowCivilizationAges(true);
-      setShowCivilizationSelection(false);
-      // Mədəniyyət səhifələrini unlock et
-      const newCivSections = [`${user.selectedCivilization}-1`, `${user.selectedCivilization}-2`, `${user.selectedCivilization}-3`, `${user.selectedCivilization}-4`, `${user.selectedCivilization}-5`];
-      setUnlockedSections(prev => {
-        const baseSections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5'];
-        return [...baseSections, ...newCivSections];
-      });
-    } else if (isPrimitiveAgeCompleted()) {
-      // İlkel Çağ tamamlanbsa və mədəniyyət seçimi yoxdursa
-      console.log('🎯 İlkel Çağ tamamlandı, mədəniyyət seçimi göstəriləcək');
-      setShowCivilizationSelection(true);
-    }
-  }, [user?.selectedCivilization, userUnlockedFeatures, user?.xp]);
+  // Mədəniyyət useEffect-i silindi - antik çağda yenidən əlavə ediləcək
 
   // Loading animation effect
   useEffect(() => {
@@ -816,87 +783,11 @@ export default function City() {
     return user?.xp || 0;
   };
 
-  // Mədəniyyət seçimi handler funksiyası - Animasiyalı keçid ilə
-  const handleCivilizationSelection = async () => {
-    if (!user || !selectedCivilization) return;
-    
-    try {
-      console.log(`🏛️ Mədəniyyət seçildi: ${selectedCivilization}`);
-      
-      // Loading animasiyasını başlat
-      setIsTransitioning(true);
-      setCurrentEra(1); // Antik çağ era-sına keç
-      
-      // API çağırışı ilə database-də saxla
-      const response = await fetch(`/api/users/${user.id}/civilization`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          selectedCivilization,
-          currentAge: 'ancient' // Çağı antik olaraq təyin et
-        }),
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('❌ API Error:', errorData);
-        alert(`Mədəniyyət seçimi xətası: ${errorData.message || 'Bilinməyən xəta'}`);
-        setIsTransitioning(false);
-        return;
-      }
-      
-      const updatedUser = await response.json();
-      console.log('✅ Mədəniyyət database-də saxlanıldı:', updatedUser.selectedCivilization);
-      
-      // 2 saniyə animasiya göstər
-      setTimeout(() => {
-        // User state-i yenilə
-        if (setUser) {
-          setUser(updatedUser);
-          updateUserData(updatedUser);
-        }
-        
-        // Modal'ı kapat və mədəniyyət çağlarını aktivləşdir
-        setShowCivilizationSelection(false);
-        setShowCivilizationAges(true);
-        setIsTransitioning(false);
-        
-        console.log('🎉 Antik Çağa keçid tamamlandı!');
-      }, 2000);
-      
-    } catch (error) {
-      console.error('❌ Mədəniyyət seçimi xətası:', error);
-      alert('Mədəniyyət seçimi zamanı xəta baş verdi!');
-      setIsTransitioning(false);
-    }
-  };
+  // Mədəniyyət handler funksiyası silindi - antik çağda yenidən əlavə ediləcək
 
-  // Dinamik MAP_SECTIONS - seçilən mədəniyyətə görə
-  const getDynamicMapSections = () => {
-    if (showCivilizationAges && selectedCivilization && ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]) {
-      const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
-      return [...MAP_SECTIONS, ...civilization.sections];
-    }
-    return MAP_SECTIONS;
-  };
+  // Dinamik map sistemi silindi - antik çağda yenidən əlavə ediləcək
 
-  // Dinamik rəng sistemi - seçilən mədəniyyətə görə
-  const getDynamicSectionStyle = (sectionId: string) => {
-    if (showCivilizationAges && selectedCivilization && sectionId.startsWith(selectedCivilization)) {
-      const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
-      return {
-        bgColor: civilization.color,
-        textColor: civilization.textColor
-      };
-    }
-    // Varsayılan İlkel Çağ stilleri
-    return {
-      bgColor: 'from-amber-900 via-orange-800 to-red-900',
-      textColor: 'text-amber-100'
-    };
-  };
+  // Dinamik rəng sistemi silindi - antik çağda yenidən əlavə ediləcək
 
   // Loading Screen Component - Minimalist (həm başlangıc həm də transition üçün)
   if (isLoading || isTransitioning) {
@@ -988,7 +879,7 @@ export default function City() {
           {/* Current Age Title and Progress - Çağ-spesifik XP (Yeni çağda sıfırlanır) */}
           <div className="flex items-center space-x-2">
             <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
-              {showCivilizationAges ? 'Antik Çağ' : 'İlkel Çağ'}
+              İlkel Çağ
             </h1>
             <div className="flex items-center space-x-1">
               <span className="text-amber-100 font-bold text-xs">
@@ -1017,12 +908,15 @@ export default function City() {
           overscrollBehavior: 'contain'
         }}
       >
-        {getDynamicMapSections().map((section, sectionIndex) => {
+        {MAP_SECTIONS.map((section, sectionIndex) => {
           // Səhifə kilit sistemi - əgər section kilitlidirsə, göstərmə
           if (!getUnlockedSections().includes(section.id)) return null;
           
-          // Dinamik stil alın
-          const sectionStyle = getDynamicSectionStyle(section.id);
+          // Statik stil - sadəcə İlkel Çağ
+          const sectionStyle = {
+            bgColor: 'from-amber-900 via-orange-800 to-red-900',
+            textColor: 'text-amber-100'
+          };
           
           return (
           <div
@@ -1356,15 +1250,15 @@ export default function City() {
 
             </div>
 
-            {/* 5-ci səhifənin sonunda "Antik Çağa Keç" butonu */}
-            {section.id === 'primitive-5' && isPrimitiveAgeCompleted() && !showCivilizationAges && (
+            {/* 5-ci səhifənin sonunda "Antik Çağa Keç" butonu - Hazırda deaktiv */}
+            {section.id === 'primitive-5' && isPrimitiveAgeCompleted() && (
               <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-30">
                 <Button 
-                  onClick={() => setShowCivilizationSelection(true)}
-                  className="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white px-8 py-4 text-lg font-bold rounded-lg shadow-2xl transform hover:scale-105 transition-all duration-300 animate-pulse"
+                  disabled={true}
+                  className="bg-gray-500 text-gray-300 px-8 py-4 text-lg font-bold rounded-lg shadow-2xl cursor-not-allowed opacity-50"
                 >
                   <Crown className="w-6 h-6 mr-3" />
-                  Antik Çağa Keç
+                  Antik Çağ (Tezliklə)
                 </Button>
               </div>
             )}
@@ -1508,109 +1402,9 @@ export default function City() {
         </DialogContent>
       </Dialog>
 
-      {/* Mədəniyyət Seçimi Modal - Full-screen 3D Carousel */}
-      <Dialog open={showCivilizationSelection} onOpenChange={setShowCivilizationSelection}>
-        <DialogContent className="max-w-2xl w-full max-h-[70vh] bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 border-amber-600 p-2 overflow-hidden">
-          <DialogHeader className="mb-1">
-            <DialogTitle className="text-center text-xl font-bold text-amber-100">
-              Antik Çağ Mədəniyyəti Seçimi
-            </DialogTitle>
-            <p className="text-center text-amber-200/80 mt-1 text-sm">
-              Gələcək səyahətiniz üçün bir mədəniyyət seçin
-            </p>
-          </DialogHeader>
-          
-          {/* 3D Carousel Container */}
-          <div className="flex-1 flex items-center justify-center relative h-full">
+      {/* Modal tamamilə silindi - Antik çağ üçün yenidən əlavə ediləcək */}
 
-            {/* 3D Carousel Cards */}
-            <div className="flex items-center justify-center space-x-4">
-              {Object.entries(ANCIENT_CIVILIZATIONS).map(([key, civilization], index) => {
-                const civs = Object.keys(ANCIENT_CIVILIZATIONS);
-                const selectedIndex = civs.indexOf(selectedCivilization);
-                const isCenter = selectedIndex === index;
-                const isLeft = selectedIndex === (index + 1) % civs.length;
-                const isRight = selectedIndex === (index - 1 + civs.length) % civs.length;
-
-                return (
-                  <div
-                    key={key}
-                    onClick={() => handleCivilizationSelect(key)}
-                    className={`
-                      cursor-pointer transition-all duration-500 transform-gpu
-                      ${isCenter 
-                        ? 'scale-100 z-20 opacity-100' 
-                        : 'scale-90 z-10 opacity-60 hover:opacity-80'
-                      }
-                      ${isLeft ? 'rotate-y-12' : isRight ? '-rotate-y-12' : ''}
-                    `}
-                    style={{
-                      perspective: '1000px',
-                      transform: isCenter 
-                        ? 'scale(1) rotateY(0deg)' 
-                        : `scale(0.9) rotateY(${isLeft ? '12deg' : isRight ? '-12deg' : '0deg'})`
-                    }}
-                  >
-                    {/* Civilization Card - Çox kiçik boyut */}
-                    <div className={`
-                      w-28 h-36 rounded-xl border-2 transition-all duration-500 relative
-                      bg-gradient-to-br ${civilization.color} 
-                      ${isCenter ? 'border-amber-300 shadow-2xl shadow-amber-400/40' : 'border-amber-500/50'}
-                      transform-style-preserve-3d
-                    `}>
-                      {/* Kart İçeriği */}
-                      <div className="relative h-full p-1.5 flex flex-col justify-between text-white">
-                        {/* Top Section - Icon and Title */}
-                        <div className="text-center">
-                          <div className="text-xl mb-1">{civilization.icon}</div>
-                          <h3 className="text-xs font-bold mb-1">{civilization.name}</h3>
-                        </div>
-
-                        {/* Middle Section - Benefits */}
-                        <div className="space-y-0.5">
-                          <h4 className="text-xs font-semibold text-center mb-1">Üstünlüklər:</h4>
-                          {civilization.benefits.slice(0, 2).map((benefit, idx) => (
-                            <div key={idx} className="flex items-center space-x-1 text-xs">
-                              <Star className="w-2 h-2 text-yellow-300 flex-shrink-0" />
-                              <span className="truncate text-xs">{benefit}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Bottom Section - Historical Period */}
-                        <div className="text-center">
-                          <p className="text-xs opacity-75">
-                            5 səhifə
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Card Glow Effect */}
-                      {isCenter && (
-                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-amber-400/20 via-yellow-400/20 to-amber-400/20 animate-pulse"></div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Bottom Section - Confirmation */}
-          <div className="pt-1">
-            <div className="text-center">
-              <Button
-                onClick={handleCivilizationSelection}
-                disabled={!selectedCivilization}
-                className="px-6 py-2 text-base font-bold bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white border-2 border-amber-400 rounded-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed shadow-2xl"
-              >
-                <Crown className="w-4 h-4 mr-2" />
-                Mədəniyyəti Seç və Antik Çağa Başla
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Modal tamamilə silindi */}
     </div>
   );
 }
