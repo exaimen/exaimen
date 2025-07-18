@@ -19,11 +19,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 25 }, cost: 0 },
-      { id: 'cave', name: 'Mağara Yaşantısı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 50, y: 35 }, cost: 100 },
-      { id: 'tools', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 80, y: 45 }, cost: 100 },
-      { id: 'hunt', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 35, y: 65 }, cost: 100 },
-      { id: 'agriculture', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 70, y: 75 }, cost: 100 }
+      { id: 'gathering', name: '', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 25 }, cost: 0 },
+      { id: 'cave', name: '', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 50, y: 35 }, cost: 100 },
+      { id: 'tools', name: '', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 80, y: 45 }, cost: 100 },
+      { id: 'hunt', name: '', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 35, y: 65 }, cost: 100 },
+      { id: 'agriculture', name: '', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 70, y: 75 }, cost: 100 }
     ]
   },
   {
@@ -32,11 +32,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Hammer, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
-      { id: 'language', name: 'Toplayıcı qruplar', icon: Apple, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
-      { id: 'music', name: 'İlk geyim', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
-      { id: 'art', name: 'İlk dil', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
-      { id: 'ritual', name: 'İbtidai inanclar', icon: Heart, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
+      { id: 'fire', name: '', icon: Hammer, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
+      { id: 'language', name: '', icon: Apple, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
+      { id: 'music', name: '', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
+      { id: 'art', name: '', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
+      { id: 'ritual', name: '', icon: Heart, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
     ]
   },
   {
@@ -45,11 +45,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fishing', name: 'Qəbilə strukturu', icon: Users, unlocked: false, description: 'Sosial sistemin ortaya çıxması və icma təşkilatının formalaşması. Liderlik, rol bölgüsü və qəbilə daxilində əməkdaşlıq prinsiplərinin yaradılması. Kollektiv həyatın təşkili.', position: { x: 20, y: 25 }, cost: 150 },
-      { id: 'navigation', name: 'İlkel Sanat', icon: Palette, unlocked: false, description: 'Mağara və kaya duvarına eklenen resimler. İlk görsel ifadə formaları və mağara rəssamlığı sanatının yaradılması. Həyat təcrübələrinin və av səhnələrinin divar üzərində təsviri.', position: { x: 50, y: 35 }, cost: 150 },
-      { id: 'clothing', name: 'Ov tələləri', icon: Target, unlocked: false, description: 'Heyvanları ovlamaq üçün nəzərdə tutulmuş xüsusi tələlər və ovçuluq strategiyalarının inkişafı. Ovun effektivliyini artırmaq üçün çuxur və tor tələlərinin qurulması.', position: { x: 80, y: 45 }, cost: 150 },
-      { id: 'shelter', name: 'Sığınacaqlar', icon: Home, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqlar. Hava şəraitindən qorunmaq üçün təbii materiallardan tikilən müvəqqəti barınaqlar və açıq havada gecələmə üçün köməkçi strukturlar.', position: { x: 35, y: 65 }, cost: 150 },
-      { id: 'medicine', name: 'İlkel Müzik', icon: Music, unlocked: false, description: 'İlk musiqi aletlərinin yaradılması və ritmin kəşfi. Qəbilə mərasimlərində istifadə edilən sadə vurma aletləri və səs çıxarma texnikalarının inkişafı. Səsin kommunikasiya vasitəsi kimi istifadəsi.', position: { x: 70, y: 75 }, cost: 150 }
+      { id: 'fishing', name: '', icon: Users, unlocked: false, description: 'Sosial sistemin ortaya çıxması və icma təşkilatının formalaşması. Liderlik, rol bölgüsü və qəbilə daxilində əməkdaşlıq prinsiplərinin yaradılması. Kollektiv həyatın təşkili.', position: { x: 20, y: 25 }, cost: 150 },
+      { id: 'navigation', name: '', icon: Palette, unlocked: false, description: 'Mağara və kaya duvarına eklenen resimler. İlk görsel ifadə formaları və mağara rəssamlığı sanatının yaradılması. Həyat təcrübələrinin və av səhnələrinin divar üzərində təsviri.', position: { x: 50, y: 35 }, cost: 150 },
+      { id: 'clothing', name: '', icon: Target, unlocked: false, description: 'Heyvanları ovlamaq üçün nəzərdə tutulmuş xüsusi tələlər və ovçuluq strategiyalarının inkişafı. Ovun effektivliyini artırmaq üçün çuxur və tor tələlərinin qurulması.', position: { x: 80, y: 45 }, cost: 150 },
+      { id: 'shelter', name: '', icon: Home, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqlar. Hava şəraitindən qorunmaq üçün təbii materiallardan tikilən müvəqqəti barınaqlar və açıq havada gecələmə üçün köməkçi strukturlar.', position: { x: 35, y: 65 }, cost: 150 },
+      { id: 'medicine', name: '', icon: Music, unlocked: false, description: 'İlk musiqi aletlərinin yaradılması və ritmin kəşfi. Qəbilə mərasimlərində istifadə edilən sadə vurma aletləri və səs çıxarma texnikalarının inkişafı. Səsin kommunikasiya vasitəsi kimi istifadəsi.', position: { x: 70, y: 75 }, cost: 150 }
     ]
   },
   {
@@ -58,11 +58,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'trade_basic', name: 'İlkel Ticaret', icon: Coins, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 20, y: 25 }, cost: 175 },
-      { id: 'weaving', name: 'İş bölgüsü', icon: Users, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 50, y: 35 }, cost: 175 },
-      { id: 'domestication', name: 'İlkel evcilleştirmə', icon: Dog, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 80, y: 45 }, cost: 175 },
-      { id: 'fermentation', name: 'Çakmaktaşlı silahlar', icon: Sword, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 35, y: 65 }, cost: 175 },
-      { id: 'boat', name: 'Mülkiyyət', icon: Shield, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 70, y: 75 }, cost: 175 }
+      { id: 'trade_basic', name: '', icon: Coins, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 20, y: 25 }, cost: 175 },
+      { id: 'weaving', name: '', icon: Users, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 50, y: 35 }, cost: 175 },
+      { id: 'domestication', name: '', icon: Dog, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 80, y: 45 }, cost: 175 },
+      { id: 'fermentation', name: '', icon: Sword, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 35, y: 65 }, cost: 175 },
+      { id: 'boat', name: '', icon: Shield, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 70, y: 75 }, cost: 175 }
     ]
   },
   {
@@ -71,11 +71,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'pottery_basic', name: 'Çevre Adaptasyonu', icon: RefreshCw, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
-      { id: 'calendar', name: 'Əl işçiliyi', icon: Wrench, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
-      { id: 'storytelling', name: 'Miflər', icon: BookOpen, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
-      { id: 'leadership', name: 'Kollektiv ovçuluq', icon: Crosshair, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
-      { id: 'migration', name: 'Liderlik', icon: Crown, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 70, y: 75 }, cost: 200 }
+      { id: 'pottery_basic', name: '', icon: RefreshCw, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
+      { id: 'calendar', name: '', icon: Wrench, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
+      { id: 'storytelling', name: '', icon: BookOpen, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
+      { id: 'leadership', name: '', icon: Crosshair, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
+      { id: 'migration', name: '', icon: Crown, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 70, y: 75 }, cost: 200 }
     ]
   },
   {
@@ -119,9 +119,9 @@ const ANCIENT_CIVILIZATIONS = {
         id: 'egypt-1',
         title: 'Antik Misir - 1',
         features: [
-          { id: 'pyramids', name: '', icon: Mountain, description: 'Böyük piramidlərin tikilməsi və mühəndislik bilikləri', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'pyramid_basic', name: '', icon: Mountain, description: 'Böyük piramidlərin tikilməsi və mühəndislik bilikləri', position: { x: 20, y: 25 }, cost: 300 },
           { id: 'hieroglyphs', name: '', icon: BookOpen, description: 'Qədim Misir yazı sisteminin inkişafı', position: { x: 50, y: 35 }, cost: 300 },
-          { id: 'nile_management', name: '', icon: Zap, description: 'Su kanalları və suvarma sistemləri', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'nile_farming', name: '', icon: Zap, description: 'Su kanalları və suvarma sistemləri', position: { x: 80, y: 45 }, cost: 300 },
           { id: 'mummification', name: '', icon: Heart, description: 'Ölülərin qorunması və dini rituallar', position: { x: 35, y: 65 }, cost: 300 },
           { id: 'pharaoh_rule', name: '', icon: Crown, description: 'İlahi hakimiyyət konsepti və dövlət idarəçiliyi', position: { x: 70, y: 75 }, cost: 300 }
         ]
@@ -898,6 +898,40 @@ export default function City() {
     };
   };
 
+  // Kart rəng sistemi - mədəniyyətə görə
+  const getDynamicCardStyle = (sectionId: string, isUnlocked: boolean, isNextUnlockable: boolean) => {
+    if (showCivilizationAges && selectedCivilization && sectionId.startsWith(selectedCivilization)) {
+      const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
+      
+      if (selectedCivilization === 'egypt') {
+        return isUnlocked 
+          ? 'bg-gradient-to-br from-yellow-500 via-amber-500 to-orange-600 border-yellow-400 shadow-lg shadow-yellow-500/50' 
+          : isNextUnlockable
+          ? 'bg-gradient-to-br from-yellow-500 via-amber-500 to-orange-600 border-yellow-400 shadow-lg shadow-yellow-500/60 scale-[1.35]'
+          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+      } else if (selectedCivilization === 'rome') {
+        return isUnlocked 
+          ? 'bg-gradient-to-br from-red-500 via-rose-500 to-pink-600 border-red-400 shadow-lg shadow-red-500/50' 
+          : isNextUnlockable
+          ? 'bg-gradient-to-br from-red-500 via-rose-500 to-pink-600 border-red-400 shadow-lg shadow-red-500/60 scale-[1.35]'
+          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+      } else if (selectedCivilization === 'china') {
+        return isUnlocked 
+          ? 'bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-600 border-purple-400 shadow-lg shadow-purple-500/50' 
+          : isNextUnlockable
+          ? 'bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-600 border-purple-400 shadow-lg shadow-purple-500/60 scale-[1.35]'
+          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+      }
+    }
+    
+    // Varsayılan İlkel Çağ kart stilleri
+    return isUnlocked 
+      ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
+      : isNextUnlockable
+      ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
+      : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+  };
+
   // Loading Screen Component - Minimalist (həm başlangıc həm də transition üçün)
   if (isLoading || isTransitioning) {
     return (
@@ -1029,11 +1063,10 @@ export default function City() {
             key={section.id}
             className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
           >
-            {/* Enhanced Section Background Elements - Yalnız İlkel Çağ üçün */}
-            {!showCivilizationAges && (
-              <div className="absolute inset-0 overflow-hidden">
-                {/* Background Image for First Primitive Page */}
-                {section.id === 'primitive-1' ? (
+            {/* Enhanced Section Background Elements */}
+            <div className="absolute inset-0 overflow-hidden">
+              {/* Background Image for First Primitive Page */}
+              {section.id === 'primitive-1' ? (
                 <>
                   <div 
                     className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
@@ -1090,8 +1123,11 @@ export default function City() {
                   />
                 </>
               ) : null}
-              </div>
-            )}
+
+              {/* Antik Çağ Səhifələrində Arxaplan Yoxdur */}
+              {/* Yalnız ilkel çağ səhifələrində arxaplan var */}
+
+            </div>
 
             {/* Section Title - Hidden for cleaner look */}
             <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
@@ -1257,38 +1293,6 @@ export default function City() {
                 const isUnlocked = hasXpReward; // SADƏCƏ XP reward varsa açıq - digər logics silindi
                 const isNextUnlockable = canUnlockFeature(feature.id);
                 
-                // Antik çağ kartları üçün dinamik rəng sistemi
-                const getCardColors = () => {
-                  if (showCivilizationAges && selectedCivilization) {
-                    const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
-                    if (selectedCivilization === 'egypt') {
-                      return isUnlocked 
-                        ? 'bg-gradient-to-br from-yellow-600 via-amber-600 to-orange-700 border-yellow-400 shadow-lg shadow-yellow-500/50'
-                        : isNextUnlockable
-                        ? 'bg-gradient-to-br from-yellow-600 via-amber-600 to-orange-700 border-yellow-400 shadow-lg shadow-yellow-500/60 scale-[1.35]'
-                        : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
-                    } else if (selectedCivilization === 'rome') {
-                      return isUnlocked 
-                        ? 'bg-gradient-to-br from-red-600 via-red-700 to-red-800 border-red-400 shadow-lg shadow-red-500/50'
-                        : isNextUnlockable
-                        ? 'bg-gradient-to-br from-red-600 via-red-700 to-red-800 border-red-400 shadow-lg shadow-red-500/60 scale-[1.35]'
-                        : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
-                    } else if (selectedCivilization === 'china') {
-                      return isUnlocked 
-                        ? 'bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 border-purple-400 shadow-lg shadow-purple-500/50'
-                        : isNextUnlockable
-                        ? 'bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 border-purple-400 shadow-lg shadow-purple-500/60 scale-[1.35]'
-                        : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
-                    }
-                  }
-                  // İlkel çağ default rəngləri
-                  return isUnlocked 
-                    ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
-                    : isNextUnlockable
-                    ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
-                    : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
-                };
-                
                 return (
                   <div
                     key={feature.id}
@@ -1303,7 +1307,7 @@ export default function City() {
                     <div
                       className={`
                         relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
-                        ${getCardColors()}
+                        ${getDynamicCardStyle(section.id, isUnlocked, isNextUnlockable)}
                         shadow-inner
                       `}
                     >
@@ -1366,16 +1370,14 @@ export default function City() {
                       )}
                     </div>
 
-                    {/* Feature Name Tooltip - Antik çağda adlar gizlidir */}
-                    {!showCivilizationAges && feature.name && (
-                      <div className={`
-                        absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
-                        ${isUnlocked ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
-                        ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
-                      `}>
-                        {feature.name}
-                      </div>
-                    )}
+                    {/* Feature Name Tooltip */}
+                    <div className={`
+                      absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                      ${isUnlocked ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
+                      ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
+                    `}>
+                      {feature.name}
+                    </div>
                   </div>
                 );
               })}
