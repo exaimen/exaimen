@@ -860,7 +860,7 @@ export default function City() {
   if (showGameMenu && !selectedAge) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-700">
-        <div className="w-full max-w-md mx-auto p-6">
+        <div className="w-full max-w-md mx-auto p-6 max-h-screen overflow-y-auto">
           {/* Oyun Başlığı */}
           <h1 className="text-3xl font-bold text-white text-center mb-8">
             🏛️ Mədəniyyət Oyunu
@@ -920,6 +920,62 @@ export default function City() {
                 <div className={isAncientAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
                   {isAncientAgeUnlocked() ? '➤' : '🔒'}
                 </div>
+              </div>
+            </div>
+            
+            {/* Orta Çağ - Hələ hazırlanır */}
+            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="text-2xl">🏰</div>
+                  <div>
+                    <h3 className="font-bold text-lg">Orta Çağ</h3>
+                    <p className="text-sm opacity-75">Cəngavərlər, qalalar və feodalizm</p>
+                  </div>
+                </div>
+                <div className="text-gray-500">🔒</div>
+              </div>
+            </div>
+            
+            {/* Rönesans - Hələ hazırlanır */}
+            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="text-2xl">🎨</div>
+                  <div>
+                    <h3 className="font-bold text-lg">Rönesans</h3>
+                    <p className="text-sm opacity-75">Sənət, elm və kəşflər</p>
+                  </div>
+                </div>
+                <div className="text-gray-500">🔒</div>
+              </div>
+            </div>
+            
+            {/* Modern Çağ - Hələ hazırlanır */}
+            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="text-2xl">⚡</div>
+                  <div>
+                    <h3 className="font-bold text-lg">Modern Çağ</h3>
+                    <p className="text-sm opacity-75">Sənaye, texnologiya və elektrik</p>
+                  </div>
+                </div>
+                <div className="text-gray-500">🔒</div>
+              </div>
+            </div>
+            
+            {/* Galaktik Çağ - Hələ hazırlanır */}
+            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="text-2xl">🚀</div>
+                  <div>
+                    <h3 className="font-bold text-lg">Galaktik Çağ</h3>
+                    <p className="text-sm opacity-75">Kosmik səyahət və uzaq planetlər</p>
+                  </div>
+                </div>
+                <div className="text-gray-500">🔒</div>
               </div>
             </div>
           </div>
