@@ -320,14 +320,19 @@ export default function City() {
     
     // Mədəniyyət seçimi səhifələrini əlavə et
     if (showCivilizationAges && selectedCivilization) {
+      console.log('🏛️ Adding civilization sections to unlocked list for:', selectedCivilization);
       const civSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
       sections = [...sections, ...civSections];
+      console.log('✅ Final unlocked sections:', sections);
     }
     
     return sections;
   };
   
-  const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']);
+  const [unlockedSections, setUnlockedSections] = useState<string[]>(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']);
+  
+  // Debug unlockedSections state
+  console.log('🔍 unlockedSections current state:', unlockedSections, 'type:', typeof unlockedSections, 'isArray:', Array.isArray(unlockedSections));
   
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
