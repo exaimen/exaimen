@@ -734,8 +734,7 @@ export default function City() {
           xp: updatedUser.xp
         });
         
-        // Özelliği aç
-        setUnlockedFeatures(prev => [...prev, selectedFeature.id]);
+        // Özellik açıldı - sadəcə database istifadə edilir
         
         // XP reward sistemi üçün unlocked features-i yenilə
         const xpReward = getXpReward(selectedFeature.id);
