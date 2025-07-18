@@ -767,7 +767,7 @@ export default function City() {
       return 200; // Beşinci səhifədəki kartlar - 200 XP
     }
     
-    return 50; // Digər kartlar üçün default
+    return 120; // Digər kartlar üçün default
   };
 
   // İlkel Çağ toplam XP hesablama
