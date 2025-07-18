@@ -35,8 +35,7 @@ const MAP_SECTIONS = [
       { id: 'stone_tools', name: 'Taş alətlərin inkişafı', icon: Hammer, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
       { id: 'gatherer_groups', name: 'Toplayıcı qruplar', icon: Apple, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
       { id: 'primitive_clothing', name: 'İlkin giyim tipleri', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
-      { id: 'language', name: 'Dil', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
-      { id: 'primitive_beliefs', name: 'İbtidai inanclar', icon: Heart, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
+      { id: 'language', name: 'Dil', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 }
     ]
   },
   {
@@ -347,13 +346,13 @@ export default function City() {
     { icon: '🚀', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ - Raket
   ];
   
-  // Sıralı açılma için feature sıralaması - YENİ ID-lər istifadə edilir
+  // Sıralı açılma için feature sıralaması - MAP_SECTIONS-dan real ID-lər istifadə edilir (25 primitive kart)
   const FEATURE_ORDER = [
-    'gathering', 'cave_dwelling', 'primitive_tools', 'hunting', 'agriculture', // İlkel Çağ - 1
-    'fire_making', 'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'primitive_beliefs', // İlkel Çağ - 2 (6 kart)
-    'tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music', // İlkel Çağ - 3
-    'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4
-    'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership', // İlkel Çağ - 5
+    'gathering', 'cave', 'fire', 'primitive_tools', 'hunting', // İlkel Çağ - 1 (5 kart)
+    'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', // İlkel Çağ - 2 (4 kart) 
+    'tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music', // İlkel Çağ - 3 (5 kart)
+    'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4 (5 kart)
+    'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership', // İlkel Çağ - 5 (5 kart)
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
   ];
@@ -365,15 +364,20 @@ export default function City() {
     console.log('⚡ Map progression game mounted successfully');
   }, []);
 
-  // İlkel Çağ tamamlanma kontrolü - YENİ ID-lər istifadə edilir
+  // İlkel Çağ tamamlanma kontrolü - MAP_SECTIONS-dan real kartları dinamik alaraq
   const getPrimitiveAgeFeatureIds = () => {
-    return [
-      'gathering', 'cave_dwelling', 'primitive_tools', 'hunting', 'agriculture', // İlkel Çağ - 1
-      'fire_making', 'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'primitive_beliefs', // İlkel Çağ - 2 (6 kart)
-      'tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music', // İlkel Çağ - 3
-      'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4
-      'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership' // İlkel Çağ - 5
-    ];
+    const primitiveFeatures = [];
+    
+    // MAP_SECTIONS-dan primitive- ilə başlayan section-ların bütün kartlarını topla
+    MAP_SECTIONS.forEach(section => {
+      if (section.id.startsWith('primitive-')) {
+        section.features.forEach(feature => {
+          primitiveFeatures.push(feature.id);
+        });
+      }
+    });
+    
+    return primitiveFeatures;
   };
 
   // İlkel Çağ tamamlanma kontrolü - XP reward database əsasında
@@ -386,10 +390,10 @@ export default function City() {
     
     console.log('🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK:', {
       primitiveFeatures: primitiveFeatures.length,
-      unlockedFeatures: userUnlockedFeatures.length,
+      actualUnlockedPrimitive: userUnlockedFeatures.filter(uf => primitiveFeatures.includes(uf.featureId)).length,
       allPrimitiveUnlocked,
       currentXP: user?.xp || 0,
-      hasMinimumCards: unlockedCount >= 20,
+      hasMinimumCards: userUnlockedFeatures.filter(uf => primitiveFeatures.includes(uf.featureId)).length >= 23,
       isCompleted: allPrimitiveUnlocked && (user?.xp || 0) >= 3635  // Gerçek şərt
     });
     
@@ -622,7 +626,7 @@ export default function City() {
 
   // Səhifə kilit sistemi helper funksiyalar
   const getPrimitiveSectionFeatureIds = () => {
-    return FEATURE_ORDER.slice(0, 25); // İlk 25 feature İlkel Çağ (5 section × 5 feature)
+    return getPrimitiveAgeFeatureIds(); // MAP_SECTIONS əsasında həqiqi primitive kartlar
   };
 
   const areAllPrimitiveFeaturesUnlocked = () => {
