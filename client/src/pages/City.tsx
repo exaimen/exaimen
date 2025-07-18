@@ -1114,6 +1114,8 @@ export default function City() {
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
                   const prevFeature = section.features[index - 1];
+                  // SAFETY CHECK: Position undefined kontrolü
+                  if (!prevFeature?.position || !feature?.position) return null;
                   const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
                   
                   // Birinci səhifə üçün kavisli xət sistemi
@@ -1251,6 +1253,12 @@ export default function City() {
 
               {/* Feature Cards */}
               {section.features.map((feature) => {
+                // SAFETY CHECK: Position undefined olduğu halda default position ver
+                if (!feature.position || typeof feature.position.x === 'undefined' || typeof feature.position.y === 'undefined') {
+                  console.warn(`⚠️ Feature ${feature.id} has missing position data - skipping render`);
+                  return null;
+                }
+                
                 const IconComponent = feature.icon;
                 // KALICI KART SİSTEMİ: Əgər XP reward database-də varsa, kart həmişə açıq qalır
                 const hasXpReward = getXpRewardForFeature(feature.id) !== null;
