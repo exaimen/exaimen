@@ -590,37 +590,23 @@ export default function City() {
     return nextUnlockable === featureId;
   };
 
-  // XP reward hesablama funksiyası - backend ilə eyni logic
+  // XP reward hesablama funksiyası - real kart ID-ləri ilə 
   const getXpReward = (featureId: string) => {
-    // Yiyecek Toplama - 10 XP
-    if (featureId === 'gathering') {
-      return 10;
-    }
+    // İLKEL ÇAĞ 1 - 5 kart (gathering=10XP, qalanları 100XP)
+    if (featureId === 'gathering') return 10;
+    if (['cave', 'fire', 'primitive_tools', 'hunting'].includes(featureId)) return 100;
     
-    // İlk səhifədəki digər 4 kart - 100 XP
-    if (['cave', 'tools', 'hunt', 'agriculture'].includes(featureId)) {
-      return 100;
-    }
+    // İLKEL ÇAĞ 2 - 5 kart (120XP hər biri)
+    if (['stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'fire_making'].includes(featureId)) return 120;
     
-    // İkinci səhifədəki kartlar - 120 XP
-    if (['fire', 'language', 'music', 'art', 'ritual'].includes(featureId)) {
-      return 120;
-    }
+    // İLKEL ÇAĞ 3 - 5 kart (150XP hər biri)
+    if (['tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music'].includes(featureId)) return 150;
     
-    // Üçüncü səhifədəki kartlar - 150 XP
-    if (['fishing', 'navigation', 'clothing', 'shelter', 'medicine'].includes(featureId)) {
-      return 150;
-    }
+    // İLKEL ÇAĞ 4 - 5 kart (175XP hər biri)
+    if (['primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property'].includes(featureId)) return 175;
     
-    // Dördüncü səhifədəki kartlar - 175 XP
-    if (['trade_basic', 'weaving', 'domestication', 'fermentation', 'boat'].includes(featureId)) {
-      return 175;
-    }
-    
-    // Beşinci səhifədəki kartlar - 200 XP
-    if (['pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration'].includes(featureId)) {
-      return 200;
-    }
+    // İLKEL ÇAĞ 5 - 5 kart (200XP hər biri)
+    if (['adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership'].includes(featureId)) return 200;
     
     // Default fallback
     return 50;
@@ -1419,9 +1405,8 @@ export default function City() {
                 }
                 
                 const IconComponent = feature.icon;
-                // XP-KART SİNXRONİZASİYA SİSTEMİ: Sadəcə XP reward database-də varsa açıq
-                const hasXpReward = getXpRewardForFeature(feature.id) !== null;
-                const isUnlocked = hasXpReward; // SADƏCƏ XP reward varsa açıq - digər logics silindi
+                // XP-KART SİNXRONİZASİYA SİSTEMİ: userUnlockedFeatures array-də varsa açıq
+                const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
                 const isNextUnlockable = canUnlockFeature(feature.id);
                 
                 return (
