@@ -906,7 +906,7 @@ export default function City() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <div className="text-2xl">{isAncientAgeUnlocked() ? '🏛️' : '🔒'}</div>
+                  <div className="text-2xl">🏛️</div>
                   <div>
                     <h3 className="font-bold text-lg">Antik Çağ</h3>
                     <p className="text-sm opacity-75">
