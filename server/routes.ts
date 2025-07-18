@@ -447,62 +447,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let newXp = user.xp || 0;
       
       if (giveXpReward) {
-        // XP mükafatlarını reason'a görə hesablayırıq
+        // YENİ SİSTEM: XP mükafatı = coin bahası 
+        // Sadəcə "Yiyecek Toplama" 10 XP, bütün digər kartlar coin bahası = XP mükafatı
         if (reason && reason.includes('Yiyecek Toplama')) {
-          xpReward = 10; // Yiyecek toplama kart üçün 10 XP
+          xpReward = 10; // Yiyecek toplama kart üçün 10 XP (xüsusi)
           console.log(`🥕 Food gathering XP reward: ${xpReward} XP for ${reason}`);
-        } else if (reason && (
-          reason.includes('Mağara Barınağı') || 
-          reason.includes('Ateş Yakmak') || 
-          reason.includes('İlkel Aletlər') || 
-          reason.includes('Avcılık') ||
-          reason.includes('Əkinçilik')
-        )) {
-          xpReward = 100; // İlk səhifədəki 5 kart üçün fix 100 XP (ilki 10 XP)
-          console.log(`🎯 Special XP reward for first page features: ${xpReward} XP for ${reason}`);
-        } else if (reason && (
-          reason.includes('Taş alətlərin inkişafı') || 
-          reason.includes('Toplayıcı qruplar') || 
-          reason.includes('İlkin giyim tipleri') || 
-          reason.includes('Dil') || 
-          reason.includes('İbtidai inanclar') ||
-          reason.includes('Ateş İstehsalı') ||
-          reason.includes('İlk Dil') ||
-          reason.includes('İlkel Müzik')
-        )) {
-          xpReward = 120; // İkinci səhifədəki kartlar üçün 120 XP
-          console.log(`🏛️ Second page XP reward: ${xpReward} XP for ${reason}`);
-        } else if (reason && (
-          reason.includes('Balıq tutma') || 
-          reason.includes('İlkin dənizçilik') || 
-          reason.includes('Qəbilə strukturu') || 
-          reason.includes('Sığınacaqlar') || 
-          reason.includes('İlkel Sanat') ||
-          reason.includes('Ov tələləri')
-        )) {
-          xpReward = 150; // Üçüncü səhifədəki kartlar üçün 150 XP
-          console.log(`🎵 Third page XP reward: ${xpReward} XP for ${reason}`);
-        } else if (reason && (
-          reason.includes('İlkel Ticaret') || 
-          reason.includes('İş bölgüsü') || 
-          reason.includes('İlkel evcilleştirmə') || 
-          reason.includes('Çakmaktaşlı silahlar') || 
-          reason.includes('Mülkiyyət')
-        )) {
-          xpReward = 175; // Dördüncü səhifədəki kartlar üçün 175 XP
-          console.log(`⚔️ Fourth page XP reward: ${xpReward} XP for ${reason}`);
-        } else if (reason && (
-          reason.includes('Adaptasyon') || 
-          reason.includes('İlkel Zanaat') || 
-          reason.includes('Efsanelerin Doğuşu') || 
-          reason.includes('Koordinasiyalı Avcılık') || 
-          reason.includes('Liderlik')
-        )) {
-          xpReward = 200; // Beşinci səhifədəki kartlar üçün 200 XP
-          console.log(`👑 Fifth page XP reward: ${xpReward} XP for ${reason}`);
         } else if (amount > 0) {
-          xpReward = Math.floor(amount / 10); // Standart kart üçün cost'un 10%-i
-          console.log(`💰 Standard XP reward calculated: ${xpReward} XP for ${amount} coins spent`);
+          xpReward = amount; // XP mükafatı = coin bahası
+          console.log(`💰 Coin-based XP reward: ${xpReward} XP for ${amount} coins spent`);
         } else {
           xpReward = 5; // Pulsuz kartlar üçün minimum 5 XP  
           console.log(`🆓 Free feature XP reward: ${xpReward} XP for ${reason}`);

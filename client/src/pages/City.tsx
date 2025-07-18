@@ -590,23 +590,16 @@ export default function City() {
     return nextUnlockable === featureId;
   };
 
-  // XP reward hesablama funksiyası - real kart ID-ləri ilə 
+  // XP reward hesablama funksiyası - coin bahası = XP mükafatı
   const getXpReward = (featureId: string) => {
-    // İLKEL ÇAĞ 1 - 5 kart (gathering=10XP, qalanları 100XP)
+    // "Yiyecek Toplama" xüsusi hal - 10 XP
     if (featureId === 'gathering') return 10;
-    if (['cave', 'fire', 'primitive_tools', 'hunting'].includes(featureId)) return 100;
     
-    // İLKEL ÇAĞ 2 - 5 kart (120XP hər biri)
-    if (['stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'fire_making'].includes(featureId)) return 120;
-    
-    // İLKEL ÇAĞ 3 - 5 kart (150XP hər biri)
-    if (['tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music'].includes(featureId)) return 150;
-    
-    // İLKEL ÇAĞ 4 - 5 kart (175XP hər biri)
-    if (['primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property'].includes(featureId)) return 175;
-    
-    // İLKEL ÇAĞ 5 - 5 kart (200XP hər biri)
-    if (['adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership'].includes(featureId)) return 200;
+    // Digər bütün kartlar üçün coin bahası = XP mükafatı
+    const feature = MAP_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (feature) {
+      return feature.cost; // XP mükafatı = coin bahası
+    }
     
     // Default fallback
     return 120;
@@ -754,17 +747,13 @@ export default function City() {
     
     // Əgər kart hələ açılmayıbsa, potansiyel XP mükafatını hesabla
     if (featureId === 'gathering') {
-      return 10; // Yiyecek Toplama - 10 XP
-    } else if (['cave', 'tools', 'hunt', 'agriculture'].includes(featureId)) {
-      return 100; // İlk səhifədəki digər 4 kart - 100 XP
-    } else if (['fire', 'language', 'music', 'art', 'ritual'].includes(featureId)) {
-      return 120; // İkinci səhifədəki kartlar - 120 XP
-    } else if (['fishing', 'navigation', 'clothing', 'shelter', 'medicine'].includes(featureId)) {
-      return 150; // Üçüncü səhifədəki kartlar - 150 XP
-    } else if (['trade_basic', 'weaving', 'domestication', 'fermentation', 'boat'].includes(featureId)) {
-      return 175; // Dördüncü səhifədəki kartlar - 175 XP
-    } else if (['pottery_basic', 'calendar', 'storytelling', 'leadership', 'migration'].includes(featureId)) {
-      return 200; // Beşinci səhifədəki kartlar - 200 XP
+      return 10; // Yiyecek Toplama - 10 XP (xüsusi)
+    }
+    
+    // Digər bütün kartlar üçün coin bahası = XP mükafatı
+    const feature = MAP_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (feature) {
+      return feature.cost; // XP mükafatı = coin bahası
     }
     
     return 120; // Digər kartlar üçün default
