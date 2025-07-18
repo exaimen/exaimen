@@ -304,7 +304,7 @@ const ANCIENT_CIVILIZATIONS = {
 
 export default function City() {
   const [, navigate] = useLocation();
-  const [unlockedFeatures, setUnlockedFeatures] = useState([]);
+  // unlockedFeatures state silindi - sadəcə database məlumatı istifadə edilir
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
   
@@ -382,25 +382,24 @@ export default function City() {
     ];
   };
 
-  // İlkel Çağ tamamamı kontrolü (TEST üçün şərt azaldıldı)
+  // İlkel Çağ tamamlanma kontrolü - XP reward database əsasında
   const isPrimitiveAgeCompleted = () => {
     const primitiveFeatures = getPrimitiveAgeFeatureIds();
+    const unlockedCount = userUnlockedFeatures.length;
     const allPrimitiveUnlocked = primitiveFeatures.every(featureId => 
-      unlockedFeatures.includes(featureId)
+      getXpRewardForFeature(featureId) !== null
     );
-    // TEST: Şimdilik 20+ kart açıldığında düymə görünsün
-    const hasMinimumCards = unlockedFeatures.length >= 20;
     
     console.log('🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK:', {
       primitiveFeatures: primitiveFeatures.length,
-      unlockedFeatures: unlockedFeatures.length,
+      unlockedFeatures: unlockedCount,
       allPrimitiveUnlocked,
       currentXP: user?.xp || 0,
-      hasMinimumCards,
-      isCompleted: hasMinimumCards  // Test üçün sadələşdirildi
+      hasMinimumCards: unlockedCount >= 20,
+      isCompleted: allPrimitiveUnlocked && (user?.xp || 0) >= 3635  // Gerçek şərt
     });
     
-    return hasMinimumCards; // Test üçün sadələşdirildi
+    return allPrimitiveUnlocked && (user?.xp || 0) >= 3635; // 25 kart + 3635 XP şərti
   };
 
   // Antik Çağ mədəniyyətləri - həm civilizations həm də sections
@@ -511,12 +510,8 @@ export default function City() {
           const features = await featuresResponse.json();
           setUserUnlockedFeatures(features);
           
-          // Açılmış kartları state-ə əlavə et
-          const unlockedFeatureIds = features.map((f: any) => f.featureId);
-          setUnlockedFeatures(unlockedFeatureIds);
-          
           console.log('🎯 City: Unlocked features loaded:', features.length, 'features');
-          console.log('🔍 Feature IDs extracted:', unlockedFeatureIds);
+          // unlockedFeatures state silindi - sadəcə database istifadə edilir
           
           // localStorage cache-ni təmizlə ki, real data istifadə olunsun
           localStorage.removeItem('city_unlocked_features');
@@ -573,7 +568,7 @@ export default function City() {
       console.log('🎯 İlkel Çağ tamamlandı, mədəniyyət seçimi göstəriləcək');
       setShowCivilizationSelection(true);
     }
-  }, [user?.selectedCivilization, unlockedFeatures, user?.xp]);
+  }, [user?.selectedCivilization, userUnlockedFeatures, user?.xp]);
 
   // Loading animation effect
   useEffect(() => {
@@ -605,9 +600,9 @@ export default function City() {
     console.log(`👣 Footprint trail disabled - only small CSS footprints remain`);
   };
 
-  // Sıradaki açılabilir feature'ı bul
+  // Sıradaki açılabilir feature'ı bul - XP reward database'ə əsasən
   const getNextUnlockableFeature = () => {
-    return FEATURE_ORDER.find(featureId => !unlockedFeatures.includes(featureId));
+    return FEATURE_ORDER.find(featureId => getXpRewardForFeature(featureId) === null);
   };
 
   // Feature açılabilir mi kontrol et
@@ -659,7 +654,7 @@ export default function City() {
 
   const areAllPrimitiveFeaturesUnlocked = () => {
     const primitiveFeatures = getPrimitiveSectionFeatureIds();
-    return primitiveFeatures.every(featureId => unlockedFeatures.includes(featureId));
+    return primitiveFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
   };
 
   const handleUnlockNextAge = () => {
@@ -1260,10 +1255,9 @@ export default function City() {
                 }
                 
                 const IconComponent = feature.icon;
-                // KALICI KART SİSTEMİ: Əgər XP reward database-də varsa, kart həmişə açıq qalır
+                // XP-KART SİNXRONİZASİYA SİSTEMİ: Sadəcə XP reward database-də varsa açıq
                 const hasXpReward = getXpRewardForFeature(feature.id) !== null;
-                const isCurrentlyUnlocked = unlockedFeatures.includes(feature.id);
-                const isUnlocked = hasXpReward || isCurrentlyUnlocked; // XP reward varsa VƏ YA hazırda açıqdırsa
+                const isUnlocked = hasXpReward; // SADƏCƏ XP reward varsa açıq - digər logics silindi
                 const isNextUnlockable = canUnlockFeature(feature.id);
                 
                 return (
@@ -1505,7 +1499,7 @@ export default function City() {
                 </div>
 
                 {/* Unlock Button - sadəcə açılmamış kartlar üçün */}
-                {!unlockedFeatures.includes(selectedFeature.id) && (
+                {getXpRewardForFeature(selectedFeature.id) === null && (
                   <>
                     <Button 
                       onClick={handleUnlockFeature}
