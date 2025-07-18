@@ -1517,7 +1517,7 @@ export default function City() {
 
       {/* Mədəniyyət Seçimi Modal - Full-screen 3D Carousel */}
       <Dialog open={showCivilizationSelection} onOpenChange={setShowCivilizationSelection}>
-        <DialogContent className="max-w-3xl w-full max-h-[75vh] bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 border-amber-600 p-3 overflow-hidden">
+        <DialogContent className="max-w-2xl w-full max-h-[70vh] bg-gradient-to-b from-stone-900 via-stone-800 to-stone-900 border-amber-600 p-2 overflow-hidden">
           <DialogHeader className="mb-1">
             <DialogTitle className="text-center text-xl font-bold text-amber-100">
               Antik Çağ Mədəniyyəti Seçimi
@@ -1537,9 +1537,9 @@ export default function City() {
                 const prevIndex = (currentIndex - 1 + civs.length) % civs.length;
                 setSelectedCivilization(civs[prevIndex]);
               }}
-              className="absolute left-8 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110"
+              className="absolute left-2 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-2 rounded-full transition-all duration-300 transform hover:scale-110"
             >
-              <ChevronLeft className="w-6 h-6" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
 
             <button
@@ -1549,13 +1549,13 @@ export default function City() {
                 const nextIndex = (currentIndex + 1) % civs.length;
                 setSelectedCivilization(civs[nextIndex]);
               }}
-              className="absolute right-8 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110"
+              className="absolute right-2 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-2 rounded-full transition-all duration-300 transform hover:scale-110"
             >
-              <ChevronRight className="w-6 h-6" />
+              <ChevronRight className="w-4 h-4" />
             </button>
 
             {/* 3D Carousel Cards */}
-            <div className="flex items-center justify-center space-x-12">
+            <div className="flex items-center justify-center space-x-4">
               {Object.entries(ANCIENT_CIVILIZATIONS).map(([key, civilization], index) => {
                 const civs = Object.keys(ANCIENT_CIVILIZATIONS);
                 const selectedIndex = civs.indexOf(selectedCivilization);
@@ -1582,29 +1582,28 @@ export default function City() {
                         : `scale(0.9) rotateY(${isLeft ? '12deg' : isRight ? '-12deg' : '0deg'})`
                     }}
                   >
-                    {/* Civilization Card - Kompakt boyutlu kart */}
+                    {/* Civilization Card - Çox kiçik boyut */}
                     <div className={`
-                      w-36 h-48 rounded-2xl border-3 transition-all duration-500 relative
+                      w-28 h-36 rounded-xl border-2 transition-all duration-500 relative
                       bg-gradient-to-br ${civilization.color} 
                       ${isCenter ? 'border-amber-300 shadow-2xl shadow-amber-400/40' : 'border-amber-500/50'}
                       transform-style-preserve-3d
                     `}>
                       {/* Kart İçeriği */}
-                      <div className="relative h-full p-2 flex flex-col justify-between text-white">
+                      <div className="relative h-full p-1.5 flex flex-col justify-between text-white">
                         {/* Top Section - Icon and Title */}
                         <div className="text-center">
-                          <div className="text-2xl mb-1">{civilization.icon}</div>
-                          <h3 className="text-sm font-bold mb-1">{civilization.name}</h3>
-                          <p className="text-xs opacity-90 text-center leading-tight">{civilization.description}</p>
+                          <div className="text-xl mb-1">{civilization.icon}</div>
+                          <h3 className="text-xs font-bold mb-1">{civilization.name}</h3>
                         </div>
 
                         {/* Middle Section - Benefits */}
-                        <div className="space-y-1">
+                        <div className="space-y-0.5">
                           <h4 className="text-xs font-semibold text-center mb-1">Üstünlüklər:</h4>
                           {civilization.benefits.slice(0, 2).map((benefit, idx) => (
                             <div key={idx} className="flex items-center space-x-1 text-xs">
                               <Star className="w-2 h-2 text-yellow-300 flex-shrink-0" />
-                              <span className="truncate">{benefit}</span>
+                              <span className="truncate text-xs">{benefit}</span>
                             </div>
                           ))}
                         </div>
@@ -1612,7 +1611,7 @@ export default function City() {
                         {/* Bottom Section - Historical Period */}
                         <div className="text-center">
                           <p className="text-xs opacity-75">
-                            5 yeni səhifə
+                            5 səhifə
                           </p>
                         </div>
                       </div>
