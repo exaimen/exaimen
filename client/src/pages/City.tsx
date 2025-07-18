@@ -1189,7 +1189,14 @@ export default function City() {
 
               {/* Feature Cards */}
               {section.features && section.features.length > 0 && section.features.map((feature) => {
-                if (!feature || !feature.position) return null;
+                if (!feature) return null;
+                
+                // Position field kontrolü - x/y formatında ola bilər
+                const posX = feature.position?.x || feature.x || 20;
+                const posY = feature.position?.y || feature.y || 20;
+                
+                console.log(`🎯 Feature ${feature.id}: position=${JSON.stringify(feature.position)}, x=${feature.x}, y=${feature.y}, final=(${posX},${posY})`);
+                
                 const IconComponent = feature.icon;
                 const isUnlocked = unlockedFeatures.includes(feature.id);
                 const isNextUnlockable = canUnlockFeature(feature.id);
@@ -1200,8 +1207,8 @@ export default function City() {
                     onClick={() => handleFeatureClick(feature.id, section.id)}
                     className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
                     style={{ 
-                      left: `${feature.position.x}%`, 
-                      top: `${feature.position.y}%`,
+                      left: `${posX}%`, 
+                      top: `${posY}%`,
                       zIndex: isNextUnlockable ? 20 : 10
                     }}
                   >
