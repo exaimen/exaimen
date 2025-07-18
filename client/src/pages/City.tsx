@@ -106,7 +106,7 @@ const MAP_SECTIONS = [
   }
 ];
 
-// Antik Çağ Mədəniyyət Kartları - Mədəniyyət seçimi sonrası açılacaq
+// Antik Çağ Mədəniyyət Kartları - BİRLEŞDİRİLMİŞ STRUKTUR
 const ANCIENT_CIVILIZATIONS = {
   egypt: {
     name: 'Qədim Misir',
@@ -402,79 +402,7 @@ export default function City() {
     return hasMinimumCards; // Test üçün sadələşdirildi
   };
 
-  // Antik Çağ mədəniyyətləri - həm civilizations həm də sections
-  const ANCIENT_CIVILIZATIONS = {
-    egypt: {
-      id: 'egypt',
-      name: 'Qədim Misir',
-      description: 'Nil çayı boyunca məhşur piramidlər və faraonlar mədəniyyəti',
-      color: 'from-yellow-600 to-amber-500',
-      textColor: 'text-yellow-100',
-      icon: '🏺',
-      benefits: ['Güclü memarlıq', 'Mistik güclər', 'Nil çayının bereketindən yararlanma'],
-      sections: [
-        {
-          id: 'egypt-1',
-          name: 'Misir 1',
-          bgColor: 'from-yellow-900 via-amber-800 to-orange-900',
-          features: [
-            { id: 'pyramid_basic', name: 'Piramid İnşaatı', icon: '🔺', cost: 300, x: 25, y: 65 },
-            { id: 'hieroglyphs', name: 'Hiroqlif Yazısı', icon: '📜', cost: 300, x: 50, y: 40 },
-            { id: 'mummification', name: 'Mumyalama', icon: '🏺', cost: 300, x: 75, y: 70 },
-            { id: 'nile_farming', name: 'Nil Çiftçiliyi', icon: '🌾', cost: 300, x: 40, y: 80 },
-            { id: 'pharaoh_rule', name: 'Faraon Hakimiyyəti', icon: '👑', cost: 300, x: 60, y: 55 }
-          ]
-        }
-        // Digər səhifələr buraya əlavə olunacaq
-      ]
-    },
-    rome: {
-      id: 'rome',
-      name: 'Qədim Roma',
-      description: 'Güclü ordular və qanunlarla dünyaya hökmranlıq edən imperiya', 
-      color: 'from-red-700 to-red-500',
-      textColor: 'text-red-100',
-      icon: '🏛️',
-      benefits: ['Güclü hərbi sistem', 'Qanun və nizamlar', 'Mükəmməl yol şəbəkəsi'],
-      sections: [
-        {
-          id: 'rome-1',
-          name: 'Roma 1',
-          bgColor: 'from-red-900 via-red-800 to-orange-900',
-          features: [
-            { id: 'legion_army', name: 'Legyon Ordusu', icon: '⚔️', cost: 300, x: 30, y: 60 },
-            { id: 'roman_law', name: 'Roma Hüququ', icon: '⚖️', cost: 300, x: 55, y: 45 },
-            { id: 'aqueducts', name: 'Su Kanalları', icon: '🌊', cost: 300, x: 70, y: 75 },
-            { id: 'colosseum', name: 'Kolosseum', icon: '🏟️', cost: 300, x: 45, y: 35 },
-            { id: 'republic', name: 'Respublika', icon: '🏛️', cost: 300, x: 25, y: 85 }
-          ]
-        }
-      ]
-    },
-    china: {
-      id: 'china',
-      name: 'Qədim Çin',
-      description: 'Filosofiya və icadlarla zəngin olan Uzaq Şərq mədəniyyəti',
-      color: 'from-purple-700 to-purple-500', 
-      textColor: 'text-purple-100',
-      icon: '🏮',
-      benefits: ['İcadlar və texnologiya', 'Filosofiya və müdriklik', 'İpək Yolu ticarəti'],
-      sections: [
-        {
-          id: 'china-1', 
-          name: 'Çin 1',
-          bgColor: 'from-purple-900 via-purple-800 to-indigo-900',
-          features: [
-            { id: 'great_wall', name: 'Böyük Divar', icon: '🧱', cost: 300, x: 35, y: 55 },
-            { id: 'paper_invention', name: 'Kağız İcadı', icon: '📄', cost: 300, x: 60, y: 40 },
-            { id: 'silk_road', name: 'İpək Yolu', icon: '🐫', cost: 300, x: 25, y: 75 },
-            { id: 'confucius', name: 'Konfutsi Fəlsəfəsi', icon: '👨‍🏫', cost: 300, x: 70, y: 65 },
-            { id: 'gunpowder', name: 'Barıt İcadı', icon: '💥', cost: 300, x: 50, y: 80 }
-          ]
-        }
-      ]
-    }
-  };
+  // Bu struktur silindi - yuxarıdakı birləşdirilmiş ANCIENT_CIVILIZATIONS istifadə olunur
 
   // Mədəniyyət seçimi handler - sadəcə state güncellə, modal ox düymələri için
   const handleCivilizationSelect = (civilizationId: string) => {
@@ -858,18 +786,42 @@ export default function City() {
       // Mədəniyyət çağlarını aktivləşdir
       setShowCivilizationAges(true);
       
+      // Mədəniyyət səhifələrini unlock et
+      const newCivSections = [`${selectedCivilization}-1`, `${selectedCivilization}-2`, `${selectedCivilization}-3`, `${selectedCivilization}-4`, `${selectedCivilization}-5`];
+      setUnlockedSections(prev => {
+        const baseSections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5'];
+        const allSections = [...baseSections, ...newCivSections];
+        console.log('🔓 Unlocking civilization sections:', allSections);
+        return allSections;
+      });
+      
     } catch (error) {
       console.error('❌ Mədəniyyət seçimi xətası:', error);
       alert('Mədəniyyət seçimi zamanı xəta baş verdi!');
     }
   };
 
-  // Dinamik MAP_SECTIONS - seçilən mədəniyyətə görə
+  // Dinamik MAP_SECTIONS - seçilən mədəniyyətə görə (debugging əlavə edildi)
   const getDynamicMapSections = () => {
+    console.log('🗺️ getDynamicMapSections called:', {
+      showCivilizationAges,
+      selectedCivilization,
+      hasAncientCivs: !!ANCIENT_CIVILIZATIONS,
+      hasCivilization: selectedCivilization && ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]
+    });
+    
     if (showCivilizationAges && selectedCivilization && ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS]) {
       const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
-      return [...MAP_SECTIONS, ...civilization.sections];
+      console.log('🏛️ Adding civilization sections:', civilization.sections?.length || 0, 'sections');
+      
+      if (civilization.sections && civilization.sections.length > 0) {
+        const combinedSections = [...MAP_SECTIONS, ...civilization.sections];
+        console.log('✅ Combined sections count:', combinedSections.length);
+        return combinedSections;
+      }
     }
+    
+    console.log('🔄 Returning only primitive MAP_SECTIONS');
     return MAP_SECTIONS;
   };
 
