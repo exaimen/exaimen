@@ -461,13 +461,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         newXp = (user.xp || 0) + xpReward;
         
-        // XP mükafatını userUnlockedFeatures cədvəlində saxlayırıq
-        try {
-          // Əgər frontend-dən featureId gəlirsə, onu istifadə et
-          let finalFeatureId = featureId || 'unknown';
-          
-          // Əgər frontend-dən featureId gəlməyibsə, reason əsasında təyin et
-          if (!finalFeatureId || finalFeatureId === 'unknown') {
+        // XP mükafatını userUnlockedFeatures cədvəlində PARALEL saxlayırıq - gecikme yoxdur
+        // Əgər frontend-dən featureId gəlirsə, onu istifadə et
+        let finalFeatureId = featureId || 'unknown';
+        
+        // Əgər frontend-dən featureId gəlməyibsə, reason əsasında təyin et
+        if (!finalFeatureId || finalFeatureId === 'unknown') {
             if (reason && reason.includes('Yiyecek Toplama')) {
               finalFeatureId = 'gathering';
             } else if (reason && reason.includes('Mağara Barınağı')) {
@@ -521,18 +520,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
             } else if (reason && reason.includes('İbtidai inanclar')) {
               finalFeatureId = 'primitive_beliefs';
             }
-          }
-          
-          await storage.createUserUnlockedFeature({
-            userId: userId,
-            featureId: finalFeatureId,
-            xpReward: xpReward
-          });
-          
-          console.log(`💾 Saved XP reward: ${xpReward} XP for feature ${finalFeatureId} in database`);
-        } catch (dbError) {
-          console.error('Error saving XP reward to database:', dbError);
         }
+        
+        // PARALEL DATABASE YAZMA - ana response'u geciktirməsin
+        storage.createUserUnlockedFeature({
+          userId: userId,
+          featureId: finalFeatureId,
+          xpReward: xpReward
+        }).then(() => {
+          console.log(`💾 Saved XP reward: ${xpReward} XP for feature ${finalFeatureId} in database`);
+        }).catch((dbError) => {
+          console.error('Error saving XP reward to database:', dbError);
+        });
       }
       
       console.log(`💰 COIN SPENDING DEBUG: user.coins=${user.coins}, currentCoins=${currentCoins}, amount=${amount}, newCoinAmount=${newCoinAmount}, xpReward=${xpReward}, newXp=${newXp}`);
