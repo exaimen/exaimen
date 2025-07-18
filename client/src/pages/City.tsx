@@ -392,7 +392,7 @@ export default function City() {
     
     console.log('🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK:', {
       primitiveFeatures: primitiveFeatures.length,
-      unlockedFeatures: unlockedCount,
+      unlockedFeatures: userUnlockedFeatures.length,
       allPrimitiveUnlocked,
       currentXP: user?.xp || 0,
       hasMinimumCards: unlockedCount >= 20,
@@ -674,7 +674,7 @@ export default function City() {
     if (!feature) return;
     
     // Açılan kartlar - sadəcə məlumat modalı göstər
-    if (unlockedFeatures.includes(featureId)) {
+    if (userUnlockedFeatures.some(uf => uf.featureId === featureId)) {
       setSelectedFeature(feature);
       setIsModalOpen(true);
       return;
@@ -767,7 +767,7 @@ export default function City() {
 
   // Proqres hesablama
   const totalFeatures = MAP_SECTIONS.reduce((acc, section) => acc + section.features.length, 0);
-  const unlockedCount = unlockedFeatures.length;
+  const unlockedCount = userUnlockedFeatures.length;
   const progressPercentage = (unlockedCount / totalFeatures) * 100;
 
   // XP mükafatını göstərmək üçün helper function
@@ -1110,7 +1110,7 @@ export default function City() {
                   const prevFeature = section.features[index - 1];
                   // SAFETY CHECK: Position undefined kontrolü
                   if (!prevFeature?.position || !feature?.position) return null;
-                  const isPrevUnlocked = unlockedFeatures.includes(prevFeature.id);
+                  const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
                   
                   // Birinci səhifə üçün kavisli xət sistemi
                   if (section.id === 'primitive-1') {
@@ -1517,7 +1517,7 @@ export default function City() {
                 )}
 
                 {/* Açılan kart məlumatı */}
-                {unlockedFeatures.includes(selectedFeature.id) && (
+                {userUnlockedFeatures.some(uf => uf.featureId === selectedFeature.id) && (
                   <div className="text-center space-y-2">
                     <div className="flex items-center justify-center space-x-2 text-green-400">
                       <Star className="w-5 h-5" />
