@@ -517,11 +517,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else if (reason && reason.includes('Mağara Barınağı')) {
             featureId = 'cave';
           } else if (reason && reason.includes('Ateş Yakmak')) {
-            featureId = 'tools';
+            featureId = 'fire';
           } else if (reason && reason.includes('İlkel Aletlər')) {
-            featureId = 'hunt';
+            featureId = 'primitive_tools';
           } else if (reason && reason.includes('Avcılık')) {
-            featureId = 'agriculture';
+            featureId = 'hunting';
           } else if (reason && reason.includes('Taş alətlərin inkişafı')) {
             featureId = 'fire';
           } else if (reason && reason.includes('Toplayıcı qruplar')) {
