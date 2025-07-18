@@ -19,11 +19,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'gathering', name: 'Yiyecek Toplama', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 25 }, cost: 0 },
-      { id: 'cave', name: 'Mağara Barınağı', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 50, y: 35 }, cost: 100 },
-      { id: 'tools', name: 'Ateş Yakmak', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 80, y: 45 }, cost: 100 },
-      { id: 'hunt', name: 'İlkel Aletlər', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 35, y: 65 }, cost: 100 },
-      { id: 'agriculture', name: 'Avcılık', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 70, y: 75 }, cost: 100 }
+      { id: 'gathering', name: '', icon: Apple, unlocked: false, description: 'Doğada bulunan meyveleri, kökleri ve tohumları toplamayı öğren. Bu temel beceri sayesinde kabilenin hayatta kalması sağlanır. Mevsimsel besinlerin hangi zamanlarda toplandığı bilgisini edinirsin.', position: { x: 20, y: 25 }, cost: 0 },
+      { id: 'cave', name: '', icon: Mountain, unlocked: false, description: 'Doğal mağaraları barınak olarak kullanma sanatını öğren. Soğuk ve yağmurdan korunmak için ideal güvenli alanlar yaratırsın. Yabanıl hayvanlardan korunma yöntemlerini keşfedersin.', position: { x: 50, y: 35 }, cost: 100 },
+      { id: 'tools', name: '', icon: Flame, unlocked: false, description: 'Ateşi kəşf et və nəzarət altına al. İstilik və işıq əldə etmək üçün oddan istifadə et. Yemək bişirmək və heyvanları qorxutmaq üçün ateş yakmayı öğren.', position: { x: 80, y: 45 }, cost: 100 },
+      { id: 'hunt', name: '', icon: Pickaxe, unlocked: false, description: 'İlk aletləri kəşf et və hazırla. Həyatı asanlaşdırmaq üçün daş və ağacdan istifadə et. Məhsuldarlığı artırmaq və yeni imkanlar əldə etmək üçün basit aletler yapma.', position: { x: 35, y: 65 }, cost: 100 },
+      { id: 'agriculture', name: '', icon: Bone, unlocked: false, description: 'Heyvanları ovlamaq üçün strategiya hazırla. Qrup halında işləmək və ov texnikalarını inkişaf etdirmək. Qidanı təmin etmək və yaşamaq üçün avlama tekniklerini öğren.', position: { x: 70, y: 75 }, cost: 100 }
     ]
   },
   {
@@ -32,11 +32,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fire', name: 'Taş alətlərin inkişafı', icon: Hammer, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
-      { id: 'language', name: 'Toplayıcı qruplar', icon: Apple, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
-      { id: 'music', name: 'İlkin giyim tipleri', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
-      { id: 'art', name: 'Dil', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
-      { id: 'ritual', name: 'İbtidai inanclar', icon: Heart, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
+      { id: 'fire', name: '', icon: Hammer, unlocked: false, description: 'Taş aletlərin hazırlanması və inkişaf etdirilməsi. Daha effektiv və dayanıqlı aletlər yapmaq üçün daş işçiliği texnikalarını öyrən. Ovçuluq və günlük həyat üçün lazım olan əsas aletləri hazırla.', position: { x: 20, y: 25 }, cost: 120 },
+      { id: 'language', name: '', icon: Apple, unlocked: false, description: 'Kiçik icmaların formalaşması və sosial strukturun yaradılması. Qrup halində məhsuldarlığı artırmaq və yaşama şansını yüksəltmək üçün təşkilati bacarıqlar. İcma həyatının əsaslarını qur.', position: { x: 50, y: 35 }, cost: 120 },
+      { id: 'music', name: '', icon: Shirt, unlocked: false, description: 'Heyvan dərilərindən və təbii materiallardan geyim hazırlama. Hava şəraitinə qarşı qorunma və bədən ısısını saxlama üçün ilkin geyim formalarını kəşf et. Təbii materialları emal etməyi öyrən.', position: { x: 80, y: 45 }, cost: 120 },
+      { id: 'art', name: '', icon: MessageCircle, unlocked: false, description: 'Əsas dil formalarının yaranması və səsli komunikasiya sisteminin inkişafı. Qrup üzvləri arasında koordinasiya və bilik ötürülməsi üçün dil strukturlarını formalaşdır. Şifahi ənənələrin başlanğıcı.', position: { x: 35, y: 65 }, cost: 120 },
+      { id: 'ritual', name: '', icon: Heart, unlocked: false, description: 'Təbii qüvvələrə və ata ruhlara inancın yaranması. İcma birliyini gücləndirmək və bilinməyənə qarşı qorxuları azaltmaq üçün ilk dini təsəvvürləri formalaşdır. Mərasim və ritualların əsasları.', position: { x: 70, y: 75 }, cost: 120 }
     ]
   },
   {
@@ -45,11 +45,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'fishing', name: 'Qəbilə strukturu', icon: Users, unlocked: false, description: 'Sosial sistemin ortaya çıxması və icma təşkilatının formalaşması. Liderlik, rol bölgüsü və qəbilə daxilində əməkdaşlıq prinsiplərinin yaradılması. Kollektiv həyatın təşkili.', position: { x: 20, y: 25 }, cost: 150 },
-      { id: 'navigation', name: 'İlkel Sanat', icon: Palette, unlocked: false, description: 'Mağara və kaya duvarına eklenen resimler. İlk görsel ifadə formaları və mağara rəssamlığı sanatının yaradılması. Həyat təcrübələrinin və av səhnələrinin divar üzərində təsviri.', position: { x: 50, y: 35 }, cost: 150 },
-      { id: 'clothing', name: 'Ov tələləri', icon: Target, unlocked: false, description: 'Heyvanları ovlamaq üçün nəzərdə tutulmuş xüsusi tələlər və ovçuluq strategiyalarının inkişafı. Ovun effektivliyini artırmaq üçün çuxur və tor tələlərinin qurulması.', position: { x: 80, y: 45 }, cost: 150 },
-      { id: 'shelter', name: 'Sığınacaqlar', icon: Home, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqlar. Hava şəraitindən qorunmaq üçün təbii materiallardan tikilən müvəqqəti barınaqlar və açıq havada gecələmə üçün köməkçi strukturlar.', position: { x: 35, y: 65 }, cost: 150 },
-      { id: 'medicine', name: 'İlkel Müzik', icon: Music, unlocked: false, description: 'İlk musiqi aletlərinin yaradılması və ritmin kəşfi. Qəbilə mərasimlərində istifadə edilən sadə vurma aletləri və səs çıxarma texnikalarının inkişafı. Səsin kommunikasiya vasitəsi kimi istifadəsi.', position: { x: 70, y: 75 }, cost: 150 }
+      { id: 'fishing', name: '', icon: Users, unlocked: false, description: 'Sosial sistemin ortaya çıxması və icma təşkilatının formalaşması. Liderlik, rol bölgüsü və qəbilə daxilində əməkdaşlıq prinsiplərinin yaradılması. Kollektiv həyatın təşkili.', position: { x: 20, y: 25 }, cost: 150 },
+      { id: 'navigation', name: '', icon: Palette, unlocked: false, description: 'Mağara və kaya duvarına eklenen resimler. İlk görsel ifadə formaları və mağara rəssamlığı sanatının yaradılması. Həyat təcrübələrinin və av səhnələrinin divar üzərində təsviri.', position: { x: 50, y: 35 }, cost: 150 },
+      { id: 'clothing', name: '', icon: Target, unlocked: false, description: 'Heyvanları ovlamaq üçün nəzərdə tutulmuş xüsusi tələlər və ovçuluq strategiyalarının inkişafı. Ovun effektivliyini artırmaq üçün çuxur və tor tələlərinin qurulması.', position: { x: 80, y: 45 }, cost: 150 },
+      { id: 'shelter', name: '', icon: Home, unlocked: false, description: 'Mağara xaricində müvəqqəti sığınacaqlar. Hava şəraitindən qorunmaq üçün təbii materiallardan tikilən müvəqqəti barınaqlar və açıq havada gecələmə üçün köməkçi strukturlar.', position: { x: 35, y: 65 }, cost: 150 },
+      { id: 'medicine', name: '', icon: Music, unlocked: false, description: 'İlk musiqi aletlərinin yaradılması və ritmin kəşfi. Qəbilə mərasimlərində istifadə edilən sadə vurma aletləri və səs çıxarma texnikalarının inkişafı. Səsin kommunikasiya vasitəsi kimi istifadəsi.', position: { x: 70, y: 75 }, cost: 150 }
     ]
   },
   {
@@ -58,11 +58,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'trade_basic', name: 'İlkel Ticaret', icon: Coins, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 20, y: 25 }, cost: 175 },
-      { id: 'weaving', name: 'İş bölgüsü', icon: Users, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 50, y: 35 }, cost: 175 },
-      { id: 'domestication', name: 'İlkel evcilleştirmə', icon: Dog, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 80, y: 45 }, cost: 175 },
-      { id: 'fermentation', name: 'Çakmaktaşlı silahlar', icon: Sword, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 35, y: 65 }, cost: 175 },
-      { id: 'boat', name: 'Mülkiyyət', icon: Shield, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 70, y: 75 }, cost: 175 }
+      { id: 'trade_basic', name: '', icon: Coins, unlocked: false, description: 'Mübadilə sistemi və əmtəə ticarətinin başlanğıcı. Qəbilələr arası mal mübadilə prinsipləri və ilk kommersiya əlaqələrinin yaradılması.', position: { x: 20, y: 25 }, cost: 175 },
+      { id: 'weaving', name: '', icon: Users, unlocked: false, description: 'Qəbilə daxilində ixtisaslaşma və vəzifələrin bölünməsi. Hər kəsin müxtəlif sahələrdə məharətlərini inkişaf etdirməsi və kollektiv məhsuldarlığın artırılması.', position: { x: 50, y: 35 }, cost: 175 },
+      { id: 'domestication', name: '', icon: Dog, unlocked: false, description: 'İlkel heyvanların evcilləşdirilməsi və insan nəzarəti altına alınması. Vəhşi heyvanları tədricən insanlarla yaşamağa öyrətmək və onlardan faydalanmaq.', position: { x: 80, y: 45 }, cost: 175 },
+      { id: 'fermentation', name: '', icon: Sword, unlocked: false, description: 'Silahlaşdırmanın artırılması və daha effektiv döyüş alətlərinin hazırlanması. Çakmaktaşından keskin bıçaq və mızraq uclarının istehsalı.', position: { x: 35, y: 65 }, cost: 175 },
+      { id: 'boat', name: '', icon: Shield, unlocked: false, description: 'Mülkiyyət anlayışı və torpaq anlaşmazlıqları. Şəxsi və qrup mülkiyyəti konsepsiyalarının yaranması və torpaq sahələri üzərində nəzarət.', position: { x: 70, y: 75 }, cost: 175 }
     ]
   },
   {
@@ -71,11 +71,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-amber-900 via-orange-800 to-red-900',
     textColor: 'text-amber-100',
     features: [
-      { id: 'pottery_basic', name: 'Adaptasyon', icon: RefreshCw, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
-      { id: 'calendar', name: 'İlkel Zanaat', icon: Wrench, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
-      { id: 'storytelling', name: 'Efsanelerin Doğuşu', icon: BookOpen, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
-      { id: 'leadership', name: 'Koordinasiyalı Avcılık', icon: Crosshair, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
-      { id: 'migration', name: 'Liderlik', icon: Crown, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 70, y: 75 }, cost: 200 }
+      { id: 'pottery_basic', name: '', icon: RefreshCw, unlocked: false, description: 'Dəyişən şəraitlərə uyğunlaşma və çevrə dəyişikliklərinə adaptasiya. Yeni şəraitlərdə yaşama bacarıqlarının inkişafı və qəbilənin davamlılığını təmin etmək.', position: { x: 20, y: 25 }, cost: 200 },
+      { id: 'calendar', name: '', icon: Wrench, unlocked: false, description: 'Əl işçiliyi və sənətkarlıq bacarıqlarının inkişafı. Təbii materiallardan faydalı əşyalar hazırlama və yaşam keyfiyyətini artıran alətlərin yaradılması.', position: { x: 50, y: 35 }, cost: 200 },
+      { id: 'storytelling', name: '', icon: BookOpen, unlocked: false, description: 'İlk miflərin və efsanələrin yaranması. Qəbilə tarixinin və kimlik formalaşmasının əsasını təşkil edən hekayələrin yaradılması və ötürülməsi.', position: { x: 80, y: 45 }, cost: 200 },
+      { id: 'leadership', name: '', icon: Crosshair, unlocked: false, description: 'Böyük qrup halında təşkil olunmuş ov strategiyaları. Kompleks planlama və əməkdaşlıq tələb edən iri heyvan ovçuluğu texnikalarının inkişafı.', position: { x: 35, y: 65 }, cost: 200 },
+      { id: 'migration', name: '', icon: Crown, unlocked: false, description: 'Qəbilə rəhbərliyi və sosial təşkilatlanma. Kollektiv qərarlar almaq və icmanı yönlendirmək üçün liderlik strukturlarının formalaşması.', position: { x: 70, y: 75 }, cost: 200 }
     ]
   },
   {
@@ -84,11 +84,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-yellow-700 via-amber-600 to-orange-700',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'bronze_tools', name: 'Tunc Aletlər', icon: Pickaxe, unlocked: false, description: 'Metal işçiliyi', position: { x: 15, y: 15 }, cost: 1500 },
-      { id: 'pottery', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Çömlek sanatı', position: { x: 35, y: 30 }, cost: 1600 },
-      { id: 'writing', name: 'Yazı', icon: Bone, unlocked: false, description: 'İlk yazı sistemi', position: { x: 55, y: 50 }, cost: 1700 },
-      { id: 'trade', name: 'Ticarət', icon: Coins, unlocked: false, description: 'Malların mübadələsi', position: { x: 75, y: 70 }, cost: 1800 },
-      { id: 'wheel', name: 'Təkər', icon: Crown, unlocked: false, description: 'Nəqliyyat inqilabı', position: { x: 45, y: 85 }, cost: 1900 }
+      { id: 'bronze_tools', name: '', icon: Pickaxe, unlocked: false, description: 'Metal işçiliyi', position: { x: 15, y: 15 }, cost: 1500 },
+      { id: 'pottery', name: '', icon: Mountain, unlocked: false, description: 'Çömlek sanatı', position: { x: 35, y: 30 }, cost: 1600 },
+      { id: 'writing', name: '', icon: Bone, unlocked: false, description: 'İlk yazı sistemi', position: { x: 55, y: 50 }, cost: 1700 },
+      { id: 'trade', name: '', icon: Coins, unlocked: false, description: 'Malların mübadələsi', position: { x: 75, y: 70 }, cost: 1800 },
+      { id: 'wheel', name: '', icon: Crown, unlocked: false, description: 'Nəqliyyat inqilabı', position: { x: 45, y: 85 }, cost: 1900 }
     ]
   },
   {
@@ -97,11 +97,11 @@ const MAP_SECTIONS = [
     bgColor: 'from-gray-700 via-slate-600 to-zinc-700',
     textColor: 'text-gray-100',
     features: [
-      { id: 'iron_tools', name: 'Dəmir Aletlər', icon: Pickaxe, unlocked: false, description: 'Güclü metal işlər', position: { x: 25, y: 25 }, cost: 2000 },
-      { id: 'fortifications', name: 'Qala', icon: Mountain, unlocked: false, description: 'Müdafiə strukturları', position: { x: 45, y: 45 }, cost: 2200 },
-      { id: 'currency', name: 'Pul', icon: Coins, unlocked: false, description: 'Vahid dəyər sistemi', position: { x: 65, y: 65 }, cost: 2400 },
-      { id: 'roads', name: 'Yollar', icon: Footprints, unlocked: false, description: 'Nəqliyyat şəbəkəsi', position: { x: 85, y: 85 }, cost: 2600 },
-      { id: 'empire', name: 'İmperiya', icon: Crown, unlocked: false, description: 'Böyük dövlətlər', position: { x: 55, y: 95 }, cost: 2800 }
+      { id: 'iron_tools', name: '', icon: Pickaxe, unlocked: false, description: 'Güclü metal işlər', position: { x: 25, y: 25 }, cost: 2000 },
+      { id: 'fortifications', name: '', icon: Mountain, unlocked: false, description: 'Müdafiə strukturları', position: { x: 45, y: 45 }, cost: 2200 },
+      { id: 'currency', name: '', icon: Coins, unlocked: false, description: 'Vahid dəyər sistemi', position: { x: 65, y: 65 }, cost: 2400 },
+      { id: 'roads', name: '', icon: Footprints, unlocked: false, description: 'Nəqliyyat şəbəkəsi', position: { x: 85, y: 85 }, cost: 2600 },
+      { id: 'empire', name: '', icon: Crown, unlocked: false, description: 'Böyük dövlətlər', position: { x: 55, y: 95 }, cost: 2800 }
     ]
   }
 ];
@@ -109,7 +109,7 @@ const MAP_SECTIONS = [
 // Antik Çağ Mədəniyyət Kartları - Mədəniyyət seçimi sonrası açılacaq
 const ANCIENT_CIVILIZATIONS = {
   egypt: {
-    name: 'Qədim Misir',
+    name: '',
     color: 'from-yellow-600 via-amber-500 to-orange-600', // Sarı tonlar
     textColor: 'text-yellow-100',
     period: 'B.C. 3100 - 30',
@@ -119,61 +119,61 @@ const ANCIENT_CIVILIZATIONS = {
         id: 'egypt-1',
         title: 'Antik Misir - 1',
         features: [
-          { id: 'pyramids', name: 'Piramid Tikintisi', icon: Mountain, description: 'Böyük piramidlərin tikilməsi və mühəndislik bilikləri', position: { x: 20, y: 25 }, cost: 300 },
-          { id: 'hieroglyphs', name: 'Hiroqlif Yazısı', icon: BookOpen, description: 'Qədim Misir yazı sisteminin inkişafı', position: { x: 50, y: 35 }, cost: 300 },
-          { id: 'nile_management', name: 'Nil Çayı İdarəetməsi', icon: Zap, description: 'Su kanalları və suvarma sistemləri', position: { x: 80, y: 45 }, cost: 300 },
-          { id: 'mummification', name: 'Mumiyalama Sənəti', icon: Heart, description: 'Ölülərin qorunması və dini rituallar', position: { x: 35, y: 65 }, cost: 300 },
-          { id: 'pharaoh_rule', name: 'Fironun Hakimiyyəti', icon: Crown, description: 'İlahi hakimiyyət konsepti və dövlət idarəçiliyi', position: { x: 70, y: 75 }, cost: 300 }
+          { id: 'pyramid_basic', name: '', icon: Mountain, description: 'Böyük piramidlərin tikilməsi və mühəndislik bilikləri', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'hieroglyphs', name: '', icon: BookOpen, description: 'Qədim Misir yazı sisteminin inkişafı', position: { x: 50, y: 35 }, cost: 300 },
+          { id: 'nile_farming', name: '', icon: Zap, description: 'Su kanalları və suvarma sistemləri', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'mummification', name: '', icon: Heart, description: 'Ölülərin qorunması və dini rituallar', position: { x: 35, y: 65 }, cost: 300 },
+          { id: 'pharaoh_rule', name: '', icon: Crown, description: 'İlahi hakimiyyət konsepti və dövlət idarəçiliyi', position: { x: 70, y: 75 }, cost: 300 }
         ]
       },
       {
         id: 'egypt-2',
         title: 'Antik Misir - 2', 
         features: [
-          { id: 'temple_construction', name: 'Məbəd Tikintisi', icon: Home, description: 'Böyük məbədlərin tikintisi və memarlıq', position: { x: 20, y: 25 }, cost: 350 },
-          { id: 'astronomy', name: 'Astronomiya', icon: Star, description: 'Ulduz xəritələri və təqvim sistemi', position: { x: 50, y: 35 }, cost: 350 },
-          { id: 'medicine_ancient', name: 'Qədim Tibbet', icon: Heart, description: 'Cerrahiyyə və müalicə üsulları', position: { x: 80, y: 45 }, cost: 350 },
-          { id: 'trade_routes', name: 'Ticarət Yolları', icon: Coins, description: 'Afrika və Asiya ilə ticarət əlaqələri', position: { x: 35, y: 65 }, cost: 350 },
-          { id: 'arts_crafts', name: 'Sənət və Sənətkarlıq', icon: Palette, description: 'Qızıl işçiliyi və incə sənətlər', position: { x: 70, y: 75 }, cost: 350 }
+          { id: 'temple_construction', name: '', icon: Home, description: 'Böyük məbədlərin tikintisi və memarlıq', position: { x: 20, y: 25 }, cost: 350 },
+          { id: 'astronomy', name: '', icon: Star, description: 'Ulduz xəritələri və təqvim sistemi', position: { x: 50, y: 35 }, cost: 350 },
+          { id: 'medicine_ancient', name: '', icon: Heart, description: 'Cerrahiyyə və müalicə üsulları', position: { x: 80, y: 45 }, cost: 350 },
+          { id: 'trade_routes', name: '', icon: Coins, description: 'Afrika və Asiya ilə ticarət əlaqələri', position: { x: 35, y: 65 }, cost: 350 },
+          { id: 'arts_crafts', name: '', icon: Palette, description: 'Qızıl işçiliyi və incə sənətlər', position: { x: 70, y: 75 }, cost: 350 }
         ]
       },
       {
         id: 'egypt-3',
         title: 'Antik Misir - 3',
         features: [
-          { id: 'military_egypt', name: 'Misir Ordusu', icon: Sword, description: 'Döyüş arabası və hərbi təşkilat', position: { x: 20, y: 25 }, cost: 400 },
-          { id: 'papyrus', name: 'Papirus İstehsalı', icon: BookOpen, description: 'Yazı materialının kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 400 },
-          { id: 'sphinx', name: 'Sfinks İnşaası', icon: Crown, description: 'Böyük heykəltəraşlıq əsərləri', position: { x: 80, y: 45 }, cost: 400 },
-          { id: 'agriculture_nile', name: 'Nil Kənarında Kənd Təsərrüfatı', icon: Apple, description: 'Məhsuldar torpaqlardan istifadə', position: { x: 35, y: 65 }, cost: 400 },
-          { id: 'dynasty', name: 'Sülalə Sistemi', icon: Users, description: 'Hakimiyyətin ötürülməsi və dövlət strukturu', position: { x: 70, y: 75 }, cost: 400 }
+          { id: 'military_egypt', name: '', icon: Sword, description: 'Döyüş arabası və hərbi təşkilat', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'papyrus', name: '', icon: BookOpen, description: 'Yazı materialının kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'sphinx', name: '', icon: Crown, description: 'Böyük heykəltəraşlıq əsərləri', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'agriculture_nile', name: '', icon: Apple, description: 'Məhsuldar torpaqlardan istifadə', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'dynasty', name: '', icon: Users, description: 'Hakimiyyətin ötürülməsi və dövlət strukturu', position: { x: 70, y: 75 }, cost: 400 }
         ]
       },
       {
         id: 'egypt-4',
         title: 'Antik Misir - 4',
         features: [
-          { id: 'alexandria', name: 'İsgəndəriyyə Şəhəri', icon: Home, description: 'Böyük limanın və şəhərin tikintisi', position: { x: 20, y: 25 }, cost: 450 },
-          { id: 'library', name: 'İsgəndəriyyə Kitabxanası', icon: BookOpen, description: 'Dünyanın ən böyük bilik mərkəzi', position: { x: 50, y: 35 }, cost: 450 },
-          { id: 'cleopatra', name: 'Kleopatra Dövrü', icon: Crown, description: 'Son firon və Roma ilə əlaqələr', position: { x: 80, y: 45 }, cost: 450 },
-          { id: 'embalming', name: 'Mükəmməl Mumiyalama', icon: Heart, description: 'Ölüm sonrası həyat inancları', position: { x: 35, y: 65 }, cost: 450 },
-          { id: 'mathematics', name: 'Misir Riyaziyyatı', icon: Star, description: 'Həndəsə və hesablama sistemləri', position: { x: 70, y: 75 }, cost: 450 }
+          { id: 'alexandria', name: '', icon: Home, description: 'Böyük limanın və şəhərin tikintisi', position: { x: 20, y: 25 }, cost: 450 },
+          { id: 'library', name: '', icon: BookOpen, description: 'Dünyanın ən böyük bilik mərkəzi', position: { x: 50, y: 35 }, cost: 450 },
+          { id: 'cleopatra', name: '', icon: Crown, description: 'Son firon və Roma ilə əlaqələr', position: { x: 80, y: 45 }, cost: 450 },
+          { id: 'embalming', name: '', icon: Heart, description: 'Ölüm sonrası həyat inancları', position: { x: 35, y: 65 }, cost: 450 },
+          { id: 'mathematics', name: '', icon: Star, description: 'Həndəsə və hesablama sistemləri', position: { x: 70, y: 75 }, cost: 450 }
         ]
       },
       {
         id: 'egypt-5',
         title: 'Antik Misir - 5',
         features: [
-          { id: 'afterlife', name: 'Ölümdən Sonra Həyat', icon: Heart, description: 'Dini inanclar və mənəvi dünya görüşü', position: { x: 20, y: 25 }, cost: 500 },
-          { id: 'golden_age', name: 'Qızıl Dövrü', icon: Crown, description: 'Misirin zirvə dönəmi və mədəni irsi', position: { x: 50, y: 35 }, cost: 500 },
-          { id: 'legacy', name: 'Misir İrsi', icon: Star, description: 'Dünya sivilizasiyasına töhfələr', position: { x: 80, y: 45 }, cost: 500 },
-          { id: 'decline', name: 'Tənəzzül Dövrü', icon: RefreshCw, description: 'Xarici işğal və daxili problemlər', position: { x: 35, y: 65 }, cost: 500 },
-          { id: 'modern_influence', name: 'Müasir Təsir', icon: Sparkles, description: 'Günümüzə qədər uzanan mədəni təsir', position: { x: 70, y: 75 }, cost: 500 }
+          { id: 'afterlife', name: '', icon: Heart, description: 'Dini inanclar və mənəvi dünya görüşü', position: { x: 20, y: 25 }, cost: 500 },
+          { id: 'golden_age', name: '', icon: Crown, description: 'Misirin zirvə dönəmi və mədəni irsi', position: { x: 50, y: 35 }, cost: 500 },
+          { id: 'legacy', name: '', icon: Star, description: 'Dünya sivilizasiyasına töhfələr', position: { x: 80, y: 45 }, cost: 500 },
+          { id: 'decline', name: '', icon: RefreshCw, description: 'Xarici işğal və daxili problemlər', position: { x: 35, y: 65 }, cost: 500 },
+          { id: 'modern_influence', name: '', icon: Sparkles, description: 'Günümüzə qədər uzanan mədəni təsir', position: { x: 70, y: 75 }, cost: 500 }
         ]
       }
     ]
   },
   rome: {
-    name: 'Qədim Roma',
+    name: '',
     color: 'from-red-600 via-rose-500 to-pink-600', // Qırmızı tonlar
     textColor: 'text-red-100',
     period: 'B.C. 753 - A.D. 476',
@@ -183,61 +183,61 @@ const ANCIENT_CIVILIZATIONS = {
         id: 'rome-1',
         title: 'Antik Roma - 1',
         features: [
-          { id: 'seven_hills', name: 'Yeddi Təpə', icon: Mountain, description: 'Roma şəhərinin təməlləri', position: { x: 20, y: 25 }, cost: 300 },
-          { id: 'republic', name: 'Respublika', icon: Users, description: 'Roma respublikasının qurulması', position: { x: 50, y: 35 }, cost: 300 },
-          { id: 'legions', name: 'Legionlar', icon: Sword, description: 'Professional ordu sistemi', position: { x: 80, y: 45 }, cost: 300 },
-          { id: 'roads_system', name: 'Yol Sistemi', icon: Footprints, description: 'Bütün yollar Romaya aparır', position: { x: 35, y: 65 }, cost: 300 },
-          { id: 'senate', name: 'Senat', icon: Crown, description: 'Dövlət idarəçiliyi və qanunvericilik', position: { x: 70, y: 75 }, cost: 300 }
+          { id: 'seven_hills', name: '', icon: Mountain, description: 'Roma şəhərinin təməlləri', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'republic', name: '', icon: Users, description: 'Roma respublikasının qurulması', position: { x: 50, y: 35 }, cost: 300 },
+          { id: 'legions', name: '', icon: Sword, description: 'Professional ordu sistemi', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'roads_system', name: '', icon: Footprints, description: 'Bütün yollar Romaya aparır', position: { x: 35, y: 65 }, cost: 300 },
+          { id: 'senate', name: '', icon: Crown, description: 'Dövlət idarəçiliyi və qanunvericilik', position: { x: 70, y: 75 }, cost: 300 }
         ]
       },
       {
         id: 'rome-2',
         title: 'Antik Roma - 2',
         features: [
-          { id: 'aqueducts', name: 'Su Kanalları', icon: Zap, description: 'Şəhərə su gətirmə sistemləri', position: { x: 20, y: 25 }, cost: 350 },
-          { id: 'colosseum', name: 'Kolizey', icon: Target, description: 'Gladiator döyüşləri və əyləncələr', position: { x: 50, y: 35 }, cost: 350 },
-          { id: 'forum', name: 'Forum', icon: Users, description: 'İctimai həyatın mərkəzi', position: { x: 80, y: 45 }, cost: 350 },
-          { id: 'caesar', name: 'Yuli Sezar', icon: Crown, description: 'Böyük komandan və diktator', position: { x: 35, y: 65 }, cost: 350 },
-          { id: 'expansion', name: 'Ərazi Genişlənməsi', icon: Shield, description: 'Aralıq dənizi ətrafında hökmranlıq', position: { x: 70, y: 75 }, cost: 350 }
+          { id: 'aqueducts', name: '', icon: Zap, description: 'Şəhərə su gətirmə sistemləri', position: { x: 20, y: 25 }, cost: 350 },
+          { id: 'colosseum', name: '', icon: Target, description: 'Gladiator döyüşləri və əyləncələr', position: { x: 50, y: 35 }, cost: 350 },
+          { id: 'forum', name: '', icon: Users, description: 'İctimai həyatın mərkəzi', position: { x: 80, y: 45 }, cost: 350 },
+          { id: 'caesar', name: '', icon: Crown, description: 'Böyük komandan və diktator', position: { x: 35, y: 65 }, cost: 350 },
+          { id: 'expansion', name: '', icon: Shield, description: 'Aralıq dənizi ətrafında hökmranlıq', position: { x: 70, y: 75 }, cost: 350 }
         ]
       },
       {
         id: 'rome-3',
         title: 'Antik Roma - 3',
         features: [
-          { id: 'empire', name: 'İmperiya Dövrü', icon: Crown, description: 'Augustus və imperatorluq sistemi', position: { x: 20, y: 25 }, cost: 400 },
-          { id: 'pax_romana', name: 'Pax Romana', icon: Heart, description: 'Roma sülhü və daxili sabitlik', position: { x: 50, y: 35 }, cost: 400 },
-          { id: 'christianity', name: 'Xristianlıq', icon: Star, description: 'Yeni dinin yayılması', position: { x: 80, y: 45 }, cost: 400 },
-          { id: 'architecture', name: 'Roma Memarlığı', icon: Home, description: 'Gümbəz və tağ texnologiyası', position: { x: 35, y: 65 }, cost: 400 },
-          { id: 'law', name: 'Roma Hüququ', icon: BookOpen, description: 'Hüquq sisteminin əsasları', position: { x: 70, y: 75 }, cost: 400 }
+          { id: 'empire', name: '', icon: Crown, description: 'Augustus və imperatorluq sistemi', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'pax_romana', name: '', icon: Heart, description: 'Roma sülhü və daxili sabitlik', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'christianity', name: '', icon: Star, description: 'Yeni dinin yayılması', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'architecture', name: '', icon: Home, description: 'Gümbəz və tağ texnologiyası', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'law', name: '', icon: BookOpen, description: 'Hüquq sisteminin əsasları', position: { x: 70, y: 75 }, cost: 400 }
         ]
       },
       {
         id: 'rome-4',
         title: 'Antik Roma - 4',
         features: [
-          { id: 'constantine', name: 'Konstantin Imperatoru', icon: Crown, description: 'Xristianlığı rəsmiləşdirmə', position: { x: 20, y: 25 }, cost: 450 },
-          { id: 'constantinople', name: 'Konstantinopol', icon: Home, description: 'Yeni paytaxtın qurulması', position: { x: 50, y: 35 }, cost: 450 },
-          { id: 'split_empire', name: 'İmperatorluğun Bölünməsi', icon: Shield, description: 'Şərq və Qərb Roma', position: { x: 80, y: 45 }, cost: 450 },
-          { id: 'barbarian_invasions', name: 'Barbar Hücumları', icon: Sword, description: 'Xarici təhdidlər və müdafiə', position: { x: 35, y: 65 }, cost: 450 },
-          { id: 'culture_spread', name: 'Mədəniyyətin Yayılması', icon: Palette, description: 'Roma mədəniyyətinin təsiri', position: { x: 70, y: 75 }, cost: 450 }
+          { id: 'constantine', name: '', icon: Crown, description: 'Xristianlığı rəsmiləşdirmə', position: { x: 20, y: 25 }, cost: 450 },
+          { id: 'constantinople', name: '', icon: Home, description: 'Yeni paytaxtın qurulması', position: { x: 50, y: 35 }, cost: 450 },
+          { id: 'split_empire', name: '', icon: Shield, description: 'Şərq və Qərb Roma', position: { x: 80, y: 45 }, cost: 450 },
+          { id: 'barbarian_invasions', name: '', icon: Sword, description: 'Xarici təhdidlər və müdafiə', position: { x: 35, y: 65 }, cost: 450 },
+          { id: 'culture_spread', name: '', icon: Palette, description: 'Roma mədəniyyətinin təsiri', position: { x: 70, y: 75 }, cost: 450 }
         ]
       },
       {
         id: 'rome-5',
         title: 'Antik Roma - 5',
         features: [
-          { id: 'fall_rome', name: 'Qərb Romanın Süqutu', icon: RefreshCw, description: '476-cı il və imperatorluğun sonu', position: { x: 20, y: 25 }, cost: 500 },
-          { id: 'byzantine', name: 'Bizans İmperatorluğu', icon: Crown, description: 'Şərq Romanın davamı', position: { x: 50, y: 35 }, cost: 500 },
-          { id: 'legacy_law', name: 'Hüquq İrsi', icon: BookOpen, description: 'Müasir hüquq sistemlərə təsir', position: { x: 80, y: 45 }, cost: 500 },
-          { id: 'language_influence', name: 'Dil Təsiri', icon: MessageCircle, description: 'Latın dilinin yaşaması', position: { x: 35, y: 65 }, cost: 500 },
-          { id: 'architectural_legacy', name: 'Memarlıq İrsi', icon: Home, description: 'Dünyaya yayılan Roma memarlığı', position: { x: 70, y: 75 }, cost: 500 }
+          { id: 'fall_rome', name: '', icon: RefreshCw, description: '476-cı il və imperatorluğun sonu', position: { x: 20, y: 25 }, cost: 500 },
+          { id: 'byzantine', name: '', icon: Crown, description: 'Şərq Romanın davamı', position: { x: 50, y: 35 }, cost: 500 },
+          { id: 'legacy_law', name: '', icon: BookOpen, description: 'Müasir hüquq sistemlərə təsir', position: { x: 80, y: 45 }, cost: 500 },
+          { id: 'language_influence', name: '', icon: MessageCircle, description: 'Latın dilinin yaşaması', position: { x: 35, y: 65 }, cost: 500 },
+          { id: 'architectural_legacy', name: '', icon: Home, description: 'Dünyaya yayılan Roma memarlığı', position: { x: 70, y: 75 }, cost: 500 }
         ]
       }
     ]
   },
   china: {
-    name: 'Qədim Çin',
+    name: '',
     color: 'from-purple-600 via-violet-500 to-indigo-600', // Bənövşəyi tonlar
     textColor: 'text-purple-100',
     period: 'B.C. 2070 - A.D. 1912',
@@ -247,55 +247,55 @@ const ANCIENT_CIVILIZATIONS = {
         id: 'china-1', 
         title: 'Antik Çin - 1',
         features: [
-          { id: 'yellow_river', name: 'Sarı Çay Sivilizasiyası', icon: Zap, description: 'Çin sivilizasiyasının başlanğıcı', position: { x: 20, y: 25 }, cost: 300 },
-          { id: 'dynasties', name: 'Sülalə Sistemi', icon: Crown, description: 'İmperator hakimiyyəti və sülalələr', position: { x: 50, y: 35 }, cost: 300 },
-          { id: 'writing_chinese', name: 'Çin Yazısı', icon: BookOpen, description: 'İdeoqrafik yazı sisteminin inkişafı', position: { x: 80, y: 45 }, cost: 300 },
-          { id: 'confucius', name: 'Konfütsiuzm', icon: Heart, description: 'Konfütsiyusun fəlsəfəsi və əxlaq', position: { x: 35, y: 65 }, cost: 300 },
-          { id: 'mandate_heaven', name: 'Səmanın Əmanəti', icon: Star, description: 'İlahi hakimiyyət konsepti', position: { x: 70, y: 75 }, cost: 300 }
+          { id: 'yellow_river', name: '', icon: Zap, description: 'Çin sivilizasiyasının başlanğıcı', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'dynasties', name: '', icon: Crown, description: 'İmperator hakimiyyəti və sülalələr', position: { x: 50, y: 35 }, cost: 300 },
+          { id: 'writing_chinese', name: '', icon: BookOpen, description: 'İdeoqrafik yazı sisteminin inkişafı', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'confucius', name: '', icon: Heart, description: 'Konfütsiyusun fəlsəfəsi və əxlaq', position: { x: 35, y: 65 }, cost: 300 },
+          { id: 'mandate_heaven', name: '', icon: Star, description: 'İlahi hakimiyyət konsepti', position: { x: 70, y: 75 }, cost: 300 }
         ]
       },
       {
         id: 'china-2',
         title: 'Antik Çin - 2',
         features: [
-          { id: 'great_wall', name: 'Çin Seddi', icon: Shield, description: 'Böyük müdafiə divarının tikintisi', position: { x: 20, y: 25 }, cost: 350 },
-          { id: 'silk_road', name: 'İpək Yolu', icon: Footprints, description: 'Şərq-Qərb ticarət marşrutu', position: { x: 50, y: 35 }, cost: 350 },
-          { id: 'paper', name: 'Kağızın İcadı', icon: BookOpen, description: 'Yazı materialında inqilab', position: { x: 80, y: 45 }, cost: 350 },
-          { id: 'gunpowder', name: 'Barıt', icon: Zap, description: 'Partlayıcı materiyal və silahlar', position: { x: 35, y: 65 }, cost: 350 },
-          { id: 'compass', name: 'Pusla', icon: Target, description: 'Naviqasiya və dənizçilik', position: { x: 70, y: 75 }, cost: 350 }
+          { id: 'great_wall', name: '', icon: Shield, description: 'Böyük müdafiə divarının tikintisi', position: { x: 20, y: 25 }, cost: 350 },
+          { id: 'silk_road', name: '', icon: Footprints, description: 'Şərq-Qərb ticarət marşrutu', position: { x: 50, y: 35 }, cost: 350 },
+          { id: 'paper', name: '', icon: BookOpen, description: 'Yazı materialında inqilab', position: { x: 80, y: 45 }, cost: 350 },
+          { id: 'gunpowder', name: '', icon: Zap, description: 'Partlayıcı materiyal və silahlar', position: { x: 35, y: 65 }, cost: 350 },
+          { id: 'compass', name: '', icon: Target, description: 'Naviqasiya və dənizçilik', position: { x: 70, y: 75 }, cost: 350 }
         ]
       },
       {
         id: 'china-3',
         title: 'Antik Çin - 3',
         features: [
-          { id: 'terracotta', name: 'Terrakota Ordusu', icon: Sword, description: 'İmperator Qin Şi Huanqın məqbərəsi', position: { x: 20, y: 25 }, cost: 400 },
-          { id: 'bureaucracy', name: 'Bürokrasiya', icon: Users, description: 'Dövlət idarəçiliyi sistemi', position: { x: 50, y: 35 }, cost: 400 },
-          { id: 'tea_culture', name: 'Çay Mədəniyyəti', icon: Heart, description: 'İçki və sosial ritual', position: { x: 80, y: 45 }, cost: 400 },
-          { id: 'martial_arts', name: 'Döyüş Sənətləri', icon: Sword, description: 'Kung fu və fəlsəfi döyüş', position: { x: 35, y: 65 }, cost: 400 },
-          { id: 'medicine_traditional', name: 'Ənənəvi Tibbet', icon: Heart, description: 'Akupunktur və bitki müalicəsi', position: { x: 70, y: 75 }, cost: 400 }
+          { id: 'terracotta', name: '', icon: Sword, description: 'İmperator Qin Şi Huanqın məqbərəsi', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'bureaucracy', name: '', icon: Users, description: 'Dövlət idarəçiliyi sistemi', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'tea_culture', name: '', icon: Heart, description: 'İçki və sosial ritual', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'martial_arts', name: '', icon: Sword, description: 'Kung fu və fəlsəfi döyüş', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'medicine_traditional', name: '', icon: Heart, description: 'Akupunktur və bitki müalicəsi', position: { x: 70, y: 75 }, cost: 400 }
         ]
       },
       {
         id: 'china-4',
         title: 'Antik Çin - 4',
         features: [
-          { id: 'porcelain', name: 'Çini', icon: Mountain, description: 'İncə keramika sənəti', position: { x: 20, y: 25 }, cost: 450 },
-          { id: 'printing', name: 'Çap Texnologiyası', icon: BookOpen, description: 'Kitabların kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 450 },
-          { id: 'astronomy_chinese', name: 'Çin Astronomiyası', icon: Star, description: 'Təqvim və göy hadisələri', position: { x: 80, y: 45 }, cost: 450 },
-          { id: 'gardens', name: 'Klassik Bağlar', icon: Apple, description: 'Peyzaj memarlığı və estetika', position: { x: 35, y: 65 }, cost: 450 },
-          { id: 'philosophy', name: 'Çin Fəlsəfəsi', icon: BookOpen, description: 'Taoizm və digər məktəblər', position: { x: 70, y: 75 }, cost: 450 }
+          { id: 'porcelain', name: '', icon: Mountain, description: 'İncə keramika sənəti', position: { x: 20, y: 25 }, cost: 450 },
+          { id: 'printing', name: '', icon: BookOpen, description: 'Kitabların kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 450 },
+          { id: 'astronomy_chinese', name: '', icon: Star, description: 'Təqvim və göy hadisələri', position: { x: 80, y: 45 }, cost: 450 },
+          { id: 'gardens', name: '', icon: Apple, description: 'Peyzaj memarlığı və estetika', position: { x: 35, y: 65 }, cost: 450 },
+          { id: 'philosophy', name: '', icon: BookOpen, description: 'Taoizm və digər məktəblər', position: { x: 70, y: 75 }, cost: 450 }
         ]
       },
       {
         id: 'china-5',
         title: 'Antik Çin - 5',
         features: [
-          { id: 'unity', name: 'Çinin Birləşməsi', icon: Crown, description: 'Mərkəzləşmiş imperatorluq', position: { x: 20, y: 25 }, cost: 500 },
-          { id: 'trade_influence', name: 'Ticarət Təsiri', icon: Coins, description: 'Asiya və dünyada iqtisadi güc', position: { x: 50, y: 35 }, cost: 500 },
-          { id: 'cultural_export', name: 'Mədəni İxrac', icon: Palette, description: 'Qonşu ölkələrə təsir', position: { x: 80, y: 45 }, cost: 500 },
-          { id: 'inventions', name: 'İcadlar Dövrü', icon: Wrench, description: 'Texnoloji yeniliklər və kəşflər', position: { x: 35, y: 65 }, cost: 500 },
-          { id: 'eternal_empire', name: 'Əbədi İmperatorluq', icon: Star, description: 'Çin mədəniyyətinin daimi təsiri', position: { x: 70, y: 75 }, cost: 500 }
+          { id: 'unity', name: '', icon: Crown, description: 'Mərkəzləşmiş imperatorluq', position: { x: 20, y: 25 }, cost: 500 },
+          { id: 'trade_influence', name: '', icon: Coins, description: 'Asiya və dünyada iqtisadi güc', position: { x: 50, y: 35 }, cost: 500 },
+          { id: 'cultural_export', name: '', icon: Palette, description: 'Qonşu ölkələrə təsir', position: { x: 80, y: 45 }, cost: 500 },
+          { id: 'inventions', name: '', icon: Wrench, description: 'Texnoloji yeniliklər və kəşflər', position: { x: 35, y: 65 }, cost: 500 },
+          { id: 'eternal_empire', name: '', icon: Star, description: 'Çin mədəniyyətinin daimi təsiri', position: { x: 70, y: 75 }, cost: 500 }
         ]
       }
     ]
@@ -406,7 +406,7 @@ export default function City() {
   const ANCIENT_CIVILIZATIONS = {
     egypt: {
       id: 'egypt',
-      name: 'Qədim Misir',
+      name: '',
       description: 'Nil çayı boyunca məhşur piramidlər və faraonlar mədəniyyəti',
       color: 'from-yellow-600 to-amber-500',
       textColor: 'text-yellow-100',
@@ -415,14 +415,14 @@ export default function City() {
       sections: [
         {
           id: 'egypt-1',
-          name: 'Misir 1',
+          name: '',
           bgColor: 'from-yellow-900 via-amber-800 to-orange-900',
           features: [
-            { id: 'pyramid_basic', name: 'Piramid İnşaatı', icon: '🔺', cost: 300, x: 25, y: 65 },
-            { id: 'hieroglyphs', name: 'Hiroqlif Yazısı', icon: '📜', cost: 300, x: 50, y: 40 },
-            { id: 'mummification', name: 'Mumyalama', icon: '🏺', cost: 300, x: 75, y: 70 },
-            { id: 'nile_farming', name: 'Nil Çiftçiliyi', icon: '🌾', cost: 300, x: 40, y: 80 },
-            { id: 'pharaoh_rule', name: 'Faraon Hakimiyyəti', icon: '👑', cost: 300, x: 60, y: 55 }
+            { id: 'pyramid_basic', name: '', icon: '🔺', cost: 300, x: 25, y: 65 },
+            { id: 'hieroglyphs', name: '', icon: '📜', cost: 300, x: 50, y: 40 },
+            { id: 'mummification', name: '', icon: '🏺', cost: 300, x: 75, y: 70 },
+            { id: 'nile_farming', name: '', icon: '🌾', cost: 300, x: 40, y: 80 },
+            { id: 'pharaoh_rule', name: '', icon: '👑', cost: 300, x: 60, y: 55 }
           ]
         }
         // Digər səhifələr buraya əlavə olunacaq
@@ -430,7 +430,7 @@ export default function City() {
     },
     rome: {
       id: 'rome',
-      name: 'Qədim Roma',
+      name: '',
       description: 'Güclü ordular və qanunlarla dünyaya hökmranlıq edən imperiya', 
       color: 'from-red-700 to-red-500',
       textColor: 'text-red-100',
@@ -439,21 +439,21 @@ export default function City() {
       sections: [
         {
           id: 'rome-1',
-          name: 'Roma 1',
+          name: '',
           bgColor: 'from-red-900 via-red-800 to-orange-900',
           features: [
-            { id: 'legion_army', name: 'Legyon Ordusu', icon: '⚔️', cost: 300, x: 30, y: 60 },
-            { id: 'roman_law', name: 'Roma Hüququ', icon: '⚖️', cost: 300, x: 55, y: 45 },
-            { id: 'aqueducts', name: 'Su Kanalları', icon: '🌊', cost: 300, x: 70, y: 75 },
-            { id: 'colosseum', name: 'Kolosseum', icon: '🏟️', cost: 300, x: 45, y: 35 },
-            { id: 'republic', name: 'Respublika', icon: '🏛️', cost: 300, x: 25, y: 85 }
+            { id: 'legion_army', name: '', icon: '⚔️', cost: 300, x: 30, y: 60 },
+            { id: 'roman_law', name: '', icon: '⚖️', cost: 300, x: 55, y: 45 },
+            { id: 'aqueducts', name: '', icon: '🌊', cost: 300, x: 70, y: 75 },
+            { id: 'colosseum', name: '', icon: '🏟️', cost: 300, x: 45, y: 35 },
+            { id: 'republic', name: '', icon: '🏛️', cost: 300, x: 25, y: 85 }
           ]
         }
       ]
     },
     china: {
       id: 'china',
-      name: 'Qədim Çin',
+      name: '',
       description: 'Filosofiya və icadlarla zəngin olan Uzaq Şərq mədəniyyəti',
       color: 'from-purple-700 to-purple-500', 
       textColor: 'text-purple-100',
@@ -462,14 +462,14 @@ export default function City() {
       sections: [
         {
           id: 'china-1', 
-          name: 'Çin 1',
+          name: '',
           bgColor: 'from-purple-900 via-purple-800 to-indigo-900',
           features: [
-            { id: 'great_wall', name: 'Böyük Divar', icon: '🧱', cost: 300, x: 35, y: 55 },
-            { id: 'paper_invention', name: 'Kağız İcadı', icon: '📄', cost: 300, x: 60, y: 40 },
-            { id: 'silk_road', name: 'İpək Yolu', icon: '🐫', cost: 300, x: 25, y: 75 },
-            { id: 'confucius', name: 'Konfutsi Fəlsəfəsi', icon: '👨‍🏫', cost: 300, x: 70, y: 65 },
-            { id: 'gunpowder', name: 'Barıt İcadı', icon: '💥', cost: 300, x: 50, y: 80 }
+            { id: 'great_wall', name: '', icon: '🧱', cost: 300, x: 35, y: 55 },
+            { id: 'paper_invention', name: '', icon: '📄', cost: 300, x: 60, y: 40 },
+            { id: 'silk_road', name: '', icon: '🐫', cost: 300, x: 25, y: 75 },
+            { id: 'confucius', name: '', icon: '👨‍🏫', cost: 300, x: 70, y: 65 },
+            { id: 'gunpowder', name: '', icon: '💥', cost: 300, x: 50, y: 80 }
           ]
         }
       ]
@@ -898,6 +898,40 @@ export default function City() {
     };
   };
 
+  // Kart rəng sistemi - mədəniyyətə görə
+  const getDynamicCardStyle = (sectionId: string, isUnlocked: boolean, isNextUnlockable: boolean) => {
+    if (showCivilizationAges && selectedCivilization && sectionId.startsWith(selectedCivilization)) {
+      const civilization = ANCIENT_CIVILIZATIONS[selectedCivilization as keyof typeof ANCIENT_CIVILIZATIONS];
+      
+      if (selectedCivilization === 'egypt') {
+        return isUnlocked 
+          ? 'bg-gradient-to-br from-yellow-500 via-amber-500 to-orange-600 border-yellow-400 shadow-lg shadow-yellow-500/50' 
+          : isNextUnlockable
+          ? 'bg-gradient-to-br from-yellow-500 via-amber-500 to-orange-600 border-yellow-400 shadow-lg shadow-yellow-500/60 scale-[1.35]'
+          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+      } else if (selectedCivilization === 'rome') {
+        return isUnlocked 
+          ? 'bg-gradient-to-br from-red-500 via-rose-500 to-pink-600 border-red-400 shadow-lg shadow-red-500/50' 
+          : isNextUnlockable
+          ? 'bg-gradient-to-br from-red-500 via-rose-500 to-pink-600 border-red-400 shadow-lg shadow-red-500/60 scale-[1.35]'
+          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+      } else if (selectedCivilization === 'china') {
+        return isUnlocked 
+          ? 'bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-600 border-purple-400 shadow-lg shadow-purple-500/50' 
+          : isNextUnlockable
+          ? 'bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-600 border-purple-400 shadow-lg shadow-purple-500/60 scale-[1.35]'
+          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+      }
+    }
+    
+    // Varsayılan İlkel Çağ kart stilleri
+    return isUnlocked 
+      ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
+      : isNextUnlockable
+      ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
+      : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400';
+  };
+
   // Loading Screen Component - Minimalist (həm başlangıc həm də transition üçün)
   if (isLoading || isTransitioning) {
     return (
@@ -1090,8 +1124,8 @@ export default function City() {
                 </>
               ) : null}
 
-
-
+              {/* Antik Çağ Səhifələrində Arxaplan Yoxdur */}
+              {/* Yalnız ilkel çağ səhifələrində arxaplan var */}
 
             </div>
 
@@ -1273,12 +1307,7 @@ export default function City() {
                     <div
                       className={`
                         relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
-                        ${isUnlocked 
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
-                          : isNextUnlockable
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
-                          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
-                        }
+                        ${getDynamicCardStyle(section.id, isUnlocked, isNextUnlockable)}
                         shadow-inner
                       `}
                     >
