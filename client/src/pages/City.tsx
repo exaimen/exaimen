@@ -343,6 +343,7 @@ export default function City() {
   // Loading animation state
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   
   // Human civilization evolution stages - small simple emojis
   const EVOLUTION_STAGES = [
@@ -821,12 +822,16 @@ export default function City() {
     return user?.xp || 0;
   };
 
-  // Mədəniyyət seçimi handler funksiyası
+  // Mədəniyyət seçimi handler funksiyası - Animasiyalı keçid ilə
   const handleCivilizationSelection = async () => {
     if (!user || !selectedCivilization) return;
     
     try {
       console.log(`🏛️ Mədəniyyət seçildi: ${selectedCivilization}`);
+      
+      // Loading animasiyasını başlat
+      setIsTransitioning(true);
+      setCurrentEra(1); // Antik çağ era-sına keç
       
       // API çağırışı ilə database-də saxla
       const response = await fetch(`/api/users/${user.id}/civilization`, {
@@ -834,33 +839,43 @@ export default function City() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ selectedCivilization }),
+        body: JSON.stringify({ 
+          selectedCivilization,
+          currentAge: 'ancient' // Çağı antik olaraq təyin et
+        }),
       });
       
       if (!response.ok) {
         const errorData = await response.json();
         console.error('❌ API Error:', errorData);
         alert(`Mədəniyyət seçimi xətası: ${errorData.message || 'Bilinməyən xəta'}`);
+        setIsTransitioning(false);
         return;
       }
       
       const updatedUser = await response.json();
       console.log('✅ Mədəniyyət database-də saxlanıldı:', updatedUser.selectedCivilization);
       
-      // User state-i yenilə
-      if (setUser) {
-        setUser(updatedUser);
-        updateUserData(updatedUser);
-      }
-      
-      // Modal'ı kapat
-      setShowCivilizationSelection(false);
-      // Mədəniyyət çağlarını aktivləşdir
-      setShowCivilizationAges(true);
+      // 2 saniyə animasiya göstər
+      setTimeout(() => {
+        // User state-i yenilə
+        if (setUser) {
+          setUser(updatedUser);
+          updateUserData(updatedUser);
+        }
+        
+        // Modal'ı kapat və mədəniyyət çağlarını aktivləşdir
+        setShowCivilizationSelection(false);
+        setShowCivilizationAges(true);
+        setIsTransitioning(false);
+        
+        console.log('🎉 Antik Çağa keçid tamamlandı!');
+      }, 2000);
       
     } catch (error) {
       console.error('❌ Mədəniyyət seçimi xətası:', error);
       alert('Mədəniyyət seçimi zamanı xəta baş verdi!');
+      setIsTransitioning(false);
     }
   };
 
@@ -889,8 +904,8 @@ export default function City() {
     };
   };
 
-  // Loading Screen Component - Minimalist
-  if (isLoading) {
+  // Loading Screen Component - Minimalist (həm başlangıc həm də transition üçün)
+  if (isLoading || isTransitioning) {
     return (
       <div className={`h-screen w-full flex items-center justify-center bg-gradient-to-b ${EVOLUTION_STAGES[currentEra].color} overflow-hidden transition-all duration-1000`}>
         <div className="text-center">
@@ -979,7 +994,7 @@ export default function City() {
           {/* Current Age Title and Progress - Çağ-spesifik XP (Yeni çağda sıfırlanır) */}
           <div className="flex items-center space-x-2">
             <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
-              İlkel Çağ
+              {showCivilizationAges ? 'Antik Çağ' : 'İlkel Çağ'}
             </h1>
             <div className="flex items-center space-x-1">
               <span className="text-amber-100 font-bold text-xs">
@@ -1237,7 +1252,10 @@ export default function City() {
               {/* Feature Cards */}
               {section.features.map((feature) => {
                 const IconComponent = feature.icon;
-                const isUnlocked = unlockedFeatures.includes(feature.id);
+                // KALICI KART SİSTEMİ: Əgər XP reward database-də varsa, kart həmişə açıq qalır
+                const hasXpReward = getXpRewardForFeature(feature.id) !== null;
+                const isCurrentlyUnlocked = unlockedFeatures.includes(feature.id);
+                const isUnlocked = hasXpReward || isCurrentlyUnlocked; // XP reward varsa VƏ YA hazırda açıqdırsa
                 const isNextUnlockable = canUnlockFeature(feature.id);
                 
                 return (
@@ -1312,8 +1330,8 @@ export default function City() {
                             <span className="text-white text-xs font-bold">✓</span>
                           </div>
                           
-                          {/* XP Reward Badge */}
-                          {getXpRewardForFeature(feature.id) && (
+                          {/* XP Reward Badge - Database-dən gələn real XP */}
+                          {hasXpReward && (
                             <div className="absolute -top-2 -left-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-purple-400 shadow-lg">
                               +{getXpRewardForFeature(feature.id)}
                             </div>

@@ -1489,11 +1489,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // City game - mədəniyyət seçimi endpoint
+  // City game - mədəniyyət seçimi endpoint (Enhanced with currentAge support)
   app.put("/api/users/:id/civilization", async (req: Request, res: Response) => {
     try {
       const userId = parseInt(req.params.id);
-      const { selectedCivilization } = req.body;
+      const { selectedCivilization, currentAge } = req.body;
       
       if (isNaN(userId)) {
         return res.status(400).json({ message: "Invalid user ID" });
@@ -1503,8 +1503,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Valid civilization selection required" });
       }
       
-      // Update user's selected civilization
-      const updatedUser = await storage.updateUser(userId, { selectedCivilization });
+      // Update data - civilization və age birlikdə
+      const updateData: any = { selectedCivilization };
+      if (currentAge) {
+        updateData.currentAge = currentAge;
+      }
+      
+      // Update user's selected civilization and age
+      const updatedUser = await storage.updateUser(userId, updateData);
       
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
@@ -1513,10 +1519,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // WebSocket bildirimi gönder
       (wss as any).broadcast({
         type: 'civilization_selected',
-        message: `Mədəniyyət seçildi: ${selectedCivilization}`,
+        message: `Mədəniyyət seçildi: ${selectedCivilization}${currentAge ? ` - Çağ: ${currentAge}` : ''}`,
         data: {
           userId,
-          selectedCivilization
+          selectedCivilization,
+          currentAge: currentAge || 'primitive'
         }
       });
       
