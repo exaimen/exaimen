@@ -682,6 +682,7 @@ export default function City() {
           userId: user.id, 
           amount: selectedFeature.cost,
           reason: `City feature unlock: ${selectedFeature.name}`,
+          featureId: selectedFeature.id, // Feature ID də göndər
           giveXpReward: true // XP reward sistemi aktif
         })
       });

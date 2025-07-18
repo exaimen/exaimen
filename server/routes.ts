@@ -422,7 +422,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Coin harcama endpoint'i
   app.post("/api/users/spend-coins", async (req: Request, res: Response) => {
     try {
-      const { userId, amount, reason, giveXpReward = false } = req.body;
+      const { userId, amount, reason, featureId, giveXpReward = false } = req.body;
       
       if (!userId || typeof amount !== 'number' || amount < 0) {
         return res.status(400).json({ message: "Geçersiz parametreler" });
@@ -463,36 +463,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // XP mükafatını userUnlockedFeatures cədvəlində saxlayırıq
         try {
-          let featureId = 'unknown';
-          if (reason && reason.includes('Yiyecek Toplama')) {
-            featureId = 'gathering';
-          } else if (reason && reason.includes('Mağara Barınağı')) {
-            featureId = 'cave';
-          } else if (reason && reason.includes('Ateş Yakmak')) {
-            featureId = 'fire';
-          } else if (reason && reason.includes('İlkel Aletlər')) {
-            featureId = 'primitive_tools';
-          } else if (reason && reason.includes('Avcılık')) {
-            featureId = 'hunting';
-          } else if (reason && reason.includes('Taş alətlərin inkişafı')) {
-            featureId = 'stone_tools';
-          } else if (reason && reason.includes('Toplayıcı qruplar')) {
-            featureId = 'gatherer_groups';
-          } else if (reason && reason.includes('İlkin giyim tipleri')) {
-            featureId = 'primitive_clothing';
-          } else if (reason && reason.includes('Dil')) {
-            featureId = 'language';
-          } else if (reason && reason.includes('İlk ibtidai inancların formalaşması')) {
-            featureId = 'ritual';
+          // Əgər frontend-dən featureId gəlirsə, onu istifadə et
+          let finalFeatureId = featureId || 'unknown';
+          
+          // Əgər frontend-dən featureId gəlməyibsə, reason əsasında təyin et
+          if (!finalFeatureId || finalFeatureId === 'unknown') {
+            if (reason && reason.includes('Yiyecek Toplama')) {
+              finalFeatureId = 'gathering';
+            } else if (reason && reason.includes('Mağara Barınağı')) {
+              finalFeatureId = 'cave';
+            } else if (reason && reason.includes('Ateş Yakmak')) {
+              finalFeatureId = 'fire';
+            } else if (reason && reason.includes('İlkel Aletlər')) {
+              finalFeatureId = 'primitive_tools';
+            } else if (reason && reason.includes('Avcılık')) {
+              finalFeatureId = 'hunting';
+            } else if (reason && reason.includes('Taş alətlərin inkişafı')) {
+              finalFeatureId = 'stone_tools';
+            } else if (reason && reason.includes('Toplayıcı qruplar')) {
+              finalFeatureId = 'gatherer_groups';
+            } else if (reason && reason.includes('İlkin giyim tipleri')) {
+              finalFeatureId = 'primitive_clothing';
+            } else if (reason && reason.includes('Dil')) {
+              finalFeatureId = 'language';
+            } else if (reason && reason.includes('Ateş İstehsalı')) {
+              finalFeatureId = 'fire_making';
+            } else if (reason && reason.includes('Qəbilə strukturu')) {
+              finalFeatureId = 'tribal_structure';
+            } else if (reason && reason.includes('İlkel Sanat')) {
+              finalFeatureId = 'primitive_art';
+            } else if (reason && reason.includes('Ov tələləri')) {
+              finalFeatureId = 'hunting_traps';
+            } else if (reason && reason.includes('Sığınacaqlar')) {
+              finalFeatureId = 'shelters';
+            } else if (reason && reason.includes('İlkel Müzik')) {
+              finalFeatureId = 'primitive_music';
+            } else if (reason && reason.includes('İlkel Ticaret')) {
+              finalFeatureId = 'primitive_trade';
+            } else if (reason && reason.includes('İş bölgüsü')) {
+              finalFeatureId = 'division_of_labor';
+            } else if (reason && reason.includes('İlkel evcilleştirmə')) {
+              finalFeatureId = 'domestication';
+            } else if (reason && reason.includes('Çakmaktaşlı silahlar')) {
+              finalFeatureId = 'flint_weapons';
+            } else if (reason && reason.includes('Mülkiyyət')) {
+              finalFeatureId = 'property';
+            } else if (reason && reason.includes('Adaptasyon')) {
+              finalFeatureId = 'adaptation';
+            } else if (reason && reason.includes('İlkel Zanaat')) {
+              finalFeatureId = 'primitive_crafts';
+            } else if (reason && reason.includes('Efsanelerin Doğuşu')) {
+              finalFeatureId = 'legends_birth';
+            } else if (reason && reason.includes('Koordinasiyalı Avcılık')) {
+              finalFeatureId = 'coordinated_hunting';
+            } else if (reason && reason.includes('Liderlik')) {
+              finalFeatureId = 'leadership';
+            } else if (reason && reason.includes('İbtidai inanclar')) {
+              finalFeatureId = 'primitive_beliefs';
+            }
           }
           
           await storage.createUserUnlockedFeature({
             userId: userId,
-            featureId: featureId,
+            featureId: finalFeatureId,
             xpReward: xpReward
           });
           
-          console.log(`💾 Saved XP reward: ${xpReward} XP for feature ${featureId} in database`);
+          console.log(`💾 Saved XP reward: ${xpReward} XP for feature ${finalFeatureId} in database`);
         } catch (dbError) {
           console.error('Error saving XP reward to database:', dbError);
         }
