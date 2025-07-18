@@ -523,13 +523,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else if (reason && reason.includes('Avcılık')) {
             featureId = 'hunting';
           } else if (reason && reason.includes('Taş alətlərin inkişafı')) {
-            featureId = 'fire';
+            featureId = 'stone_tools';
           } else if (reason && reason.includes('Toplayıcı qruplar')) {
-            featureId = 'language';
+            featureId = 'gatherer_groups';
           } else if (reason && reason.includes('İlkin giyim tipleri')) {
-            featureId = 'music';
+            featureId = 'primitive_clothing';
           } else if (reason && reason.includes('Dil')) {
-            featureId = 'art';
+            featureId = 'language';
           } else if (reason && reason.includes('İlk ibtidai inancların formalaşması')) {
             featureId = 'ritual';
           }
