@@ -612,6 +612,11 @@ export default function City() {
     return 50;
   };
 
+  // Kart XP ödülü alıb almadığını kontrol et - database'dən
+  const hasXpReward = (featureId: string): boolean => {
+    return userUnlockedFeatures.some(uf => uf.featureId === featureId);
+  };
+
   // Səhifə kilit sistemi helper funksiyalar
   const getPrimitiveSectionFeatureIds = () => {
     return getPrimitiveAgeFeatureIds(); // MAP_SECTIONS əsasında həqiqi primitive kartlar
