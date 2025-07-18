@@ -1529,30 +1529,6 @@ export default function City() {
           
           {/* 3D Carousel Container */}
           <div className="flex-1 flex items-center justify-center relative h-full">
-            {/* Navigation Arrows */}
-            <button
-              onClick={() => {
-                const civs = Object.keys(ANCIENT_CIVILIZATIONS);
-                const currentIndex = civs.indexOf(selectedCivilization);
-                const prevIndex = (currentIndex - 1 + civs.length) % civs.length;
-                setSelectedCivilization(civs[prevIndex]);
-              }}
-              className="absolute left-2 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-2 rounded-full transition-all duration-300 transform hover:scale-110"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => {
-                const civs = Object.keys(ANCIENT_CIVILIZATIONS);
-                const currentIndex = civs.indexOf(selectedCivilization);
-                const nextIndex = (currentIndex + 1) % civs.length;
-                setSelectedCivilization(civs[nextIndex]);
-              }}
-              className="absolute right-2 z-30 bg-amber-600/80 hover:bg-amber-500 text-white p-2 rounded-full transition-all duration-300 transform hover:scale-110"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
 
             {/* 3D Carousel Cards */}
             <div className="flex items-center justify-center space-x-4">
