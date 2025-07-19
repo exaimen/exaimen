@@ -478,39 +478,62 @@ export default function City() {
 
   // Mədəniyyət handler-ləri silindi - antik çağda yenidən əlavə ediləcək
 
-  // Optimized City data loading - versioned cache istifadə edilir
+  // CRITICAL FIX: Force reload features data - State update problemi həll edilir
   const [isRefreshing, setIsRefreshing] = useState(false);
   
   useEffect(() => {
     const loadCityData = async () => {
-      if (!user?.id) return;
+      if (!user?.id) {
+        console.log('❌ City: User ID yoxdur, data loading dayandırılır');
+        return;
+      }
       
       setIsRefreshing(true);
-      console.log('🏙️ City: Versioned data loading başladı...');
+      console.log('🏙️ City: FORCE FEATURES RELOAD başladı...');
       
       try {
-        // User unlocked features data-nı fresh al (həmişə server-dən)
-        const featuresResponse = await fetch(`/api/users/${user.id}/unlocked-features?t=${Date.now()}`);
+        // User unlocked features FORCE al və state update et
+        const featuresUrl = `/api/users/${user.id}/unlocked-features?forceRefresh=${Date.now()}`;
+        console.log('📡 City: Features API çağırılır:', featuresUrl);
+        
+        const featuresResponse = await fetch(featuresUrl);
         if (featuresResponse.ok) {
           const features = await featuresResponse.json();
-          setUserUnlockedFeatures(features);
           
-          console.log('🎯 FRESH FEATURES LOADED:', features.length, 'features');
-          console.log('📋 ACTIVE FEATURES:', features.map(f => f.featureId));
+          console.log('✅ FEATURES API RESPONSE:', {
+            status: featuresResponse.status,
+            featuresCount: features.length,
+            features: features
+          });
+          
+          // FORCE STATE UPDATE
+          setUserUnlockedFeatures(features);
+          console.log('🎯 FEATURES STATE FORCE UPDATE edildi:', features.length, 'features');
+          
+          // Delay sonra state check et
+          setTimeout(() => {
+            console.log('⏰ DELAYED STATE CHECK - userUnlockedFeatures.length:', userUnlockedFeatures.length);
+          }, 1000);
+          
+        } else {
+          console.error('❌ Features API ERROR:', featuresResponse.status, featuresResponse.statusText);
         }
         
-        // User data artıq AppContext versioned sistemində yüklənir
-        console.log(`💰 USER DATA FROM CONTEXT: ${user.coins} coins, ${user.xp} XP`);
+        console.log(`💰 USER CONTEXT: ${user.coins} coins, ${user.xp} XP`);
         
       } catch (error) {
-        console.error('City data loading error:', error);
+        console.error('❌ City data loading error:', error);
       } finally {
         setIsRefreshing(false);
       }
     };
     
-    // City mount olanda features al
-    loadCityData();
+    // Delay ilə features al - context yüklənsin deyə
+    const timer = setTimeout(() => {
+      loadCityData();
+    }, 500);
+    
+    return () => clearTimeout(timer);
   }, [user?.id]);
 
   // WebSocket listener (sadələşdirilmiş)
@@ -723,10 +746,22 @@ export default function City() {
   const unlockedCount = userUnlockedFeatures.length;
   const progressPercentage = (unlockedCount / totalFeatures) * 100;
 
-  // XP mükafatını göstərmək üçün helper function
+  // XP mükafatını göstərmək üçün helper function - CRITICAL DEBUG
   const getXpRewardForFeature = (featureId: string): number | null => {
     const unlockedFeature = userUnlockedFeatures.find(f => f.featureId === featureId);
-    return unlockedFeature ? unlockedFeature.xpReward : null;
+    const result = unlockedFeature ? unlockedFeature.xpReward : null;
+    
+    // Critical debug for gathering card
+    if (featureId === 'gathering') {
+      console.log(`🔍 CRITICAL DEBUG - getXpRewardForFeature(${featureId}):`, {
+        userUnlockedFeaturesLength: userUnlockedFeatures.length,
+        userUnlockedFeatures: userUnlockedFeatures,
+        unlockedFeature,
+        result
+      });
+    }
+    
+    return result;
   };
 
   // Potansiyel XP mükafatını hesablamaq üçün (modal-da göstərmək üçün)
