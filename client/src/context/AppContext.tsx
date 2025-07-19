@@ -115,29 +115,57 @@ function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [lastMessage, currentUser]);
   
-  // Diğer bileşenlerden kullanıcı verilerini güncellemek için kullanılacak fonksiyon
+  // Versioned user data update - cache problems həll edilir
   const updateUserData = useCallback((userData: Partial<User>) => {
     setCurrentUser(prevUser => {
       if (!prevUser) return null;
       
       const newUser = { ...prevUser, ...userData };
-      // localStorage'ı güncelle
-      localStorage.setItem('exaimen_user', JSON.stringify(newUser));
-      console.log("AppContext: updateUserData ile localStorage güncellendi");
+      
+      // Versioned localStorage güncellməsi
+      const versionedUserData = { ...newUser, _cacheVersion: CACHE_VERSION };
+      localStorage.setItem('exaimen_user', JSON.stringify(versionedUserData));
+      console.log("AppContext: updateUserData ile versioned localStorage güncellendi");
       
       return newUser;
     });
   }, []);
 
-  // Oturum açıldığında kullanıcı verilerini localStorage'dan almak ve güncel tutmak
+  // Cache version için constant - dəyişdikdə bütün cache sıfırlanacaq
+  const CACHE_VERSION = 'v2.0.1'; // Card açılması cache problemi həll edildi
+  
+  // Versioned localStorage idarəetməsi - cache invalidation problemi həll edilir
   useEffect(() => {
-    // Kullanıcı verilerini localStorage'dan al
+    // Cache version check - əgər köhnə versiya varsa təmizlə
+    const checkCacheVersion = () => {
+      const storedVersion = localStorage.getItem('exaimen_cache_version');
+      if (storedVersion !== CACHE_VERSION) {
+        console.log(`🔄 AppContext: Cache version outdated (${storedVersion} → ${CACHE_VERSION}), clearing all cache`);
+        
+        // Köhnə cache-ni təmizlə
+        ['exaimen_user', 'city_unlocked_features', 'exaimen_cache_version'].forEach(key => {
+          localStorage.removeItem(key);
+        });
+        
+        // Yeni versiyonu qeyd et
+        localStorage.setItem('exaimen_cache_version', CACHE_VERSION);
+        return true; // Cache təmizləndi
+      }
+      return false; // Cache hələ de aktual
+    };
+
+    const cacheCleared = checkCacheVersion();
+    
+    // Kullanıcı verilerini versioned localStorage'dan al
     const loadUserFromLocalStorage = () => {
       try {
+        if (cacheCleared) return null; // Cache təmizləndisə server data al
+        
         const userData = localStorage.getItem('exaimen_user');
         if (userData) {
-          console.log("AppContext: localStorage'dan kullanıcı verileri yüklendi");
-          return JSON.parse(userData);
+          const parsedUser = JSON.parse(userData);
+          console.log("AppContext: Versioned localStorage'dan kullanıcı verileri yüklendi");
+          return parsedUser;
         }
         return null;
       } catch (error) {
@@ -146,14 +174,14 @@ function AppProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    // Önce localStorage kontrolü
+    // Önce localStorage kontrolü (versioned)
     const localUser = loadUserFromLocalStorage();
-    if (localUser) {
-      console.log("AppContext: localStorage'dan kullanıcı verileri ayarlandı:", localUser.username || localUser.email);
+    if (localUser && !cacheCleared) {
+      console.log("AppContext: Versioned cache'dən kullanıcı verileri ayarlandı:", localUser.username || localUser.email);
       setCurrentUser(localUser);
     }
 
-    // Sunucudan en güncel kullanıcı verilerini al
+    // Sunucudan en güncel kullanıcı verilerini al (həmişə)
     const fetchCurrentUser = async () => {
       try {
         // localStorage'da kullanıcı varsa o kullanıcının ID'sini kullan
@@ -165,18 +193,17 @@ function AppProvider({ children }: { children: ReactNode }) {
         }
 
         console.log(`AppContext: Kullanıcı bilgileri için sunucuya istek gönderiliyor, ID: ${userId}`);
-        const response = await apiRequest("GET", `/api/users/${userId}`);
+        const response = await apiRequest("GET", `/api/users/${userId}?t=${Date.now()}`); // Cache bypass
         
         if (response.status === 200) {
           const userData = await response.json();
-          console.log("AppContext: Sunucudan kullanıcı verileri alındı:", userData.username || userData.email);
+          console.log("AppContext: Sunucudan fresh kullanıcı verileri alındı:", userData.username || userData.email);
           setCurrentUser(userData);
           
-          // Eğer localStorage'daki kullanıcı ile sunucudan gelen kullanıcı aynı ise, localStorage'ı güncelle
-          if (localUser?.id === userData.id) {
-            localStorage.setItem('exaimen_user', JSON.stringify(userData));
-            console.log("AppContext: localStorage kullanıcı verileri güncellendi");
-          }
+          // Fresh data-nı versioned localStorage'a kaydet
+          const versionedUserData = { ...userData, _cacheVersion: CACHE_VERSION };
+          localStorage.setItem('exaimen_user', JSON.stringify(versionedUserData));
+          console.log("AppContext: Fresh data versioned localStorage'a kaydedildi");
         } else {
           console.error(`AppContext: Kullanıcı verileri alınamadı, HTTP durum kodu: ${response.status}`);
         }
@@ -185,6 +212,7 @@ function AppProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    // Həmişə fresh data al
     fetchCurrentUser();
   }, []);
 
