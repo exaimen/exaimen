@@ -984,10 +984,10 @@ export default function City() {
             <Button 
               variant="outline" 
               onClick={() => {
-                console.log('🏠 City: Ana səhifəyə dönülür - Kartlar bölümünə');
+                console.log('🏠 HAMBURGER MENU: Ana səhifəyə dönülür - Kartlar bölümünə');
                 // AppContext tab state-ini set et və dashboard-a qaytar
                 setSelectedTab("my-flashcards");
-                navigate('/');
+                navigate('/dashboard');
               }}
               className="bg-slate-700 text-white border-slate-600 hover:bg-slate-600"
             >
