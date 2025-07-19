@@ -1422,13 +1422,14 @@ export default function City() {
                   }
                   
                   const IconComponent = feature.icon;
-                  // Antik Mısır üçün static olarak bütün kartlar açıq göstərilir
-                  const isUnlocked = false; // Antik Mısır kartları henüz işlək deyil
-                  const isNextUnlockable = false;
+                  // Antik Mısır üçün də real unlock sistemi - database-dən
+                  const isUnlocked = false; // Antik Mısır kartları henüz database-də yoxdur
+                  const isNextUnlockable = true; // İlk kart hər zaman açıla bilər
                   
                   return (
                     <div
                       key={feature.id}
+                      onClick={() => handleFeatureClick(feature.id, section.id)}
                       className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
                       style={{ 
                         left: `${feature.position.x}%`, 
@@ -1441,7 +1442,9 @@ export default function City() {
                           relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
                           ${isUnlocked 
                             ? 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg shadow-orange-500/50' 
-                            : 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg'
+                            : isNextUnlockable
+                            ? 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
+                            : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                           }
                           shadow-inner
                         `}
@@ -1449,16 +1452,63 @@ export default function City() {
                         {/* Egyptian Stone Texture Overlay */}
                         <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-amber-400/20 to-orange-800/40"></div>
                         
+                        {/* Lock Overlay for Locked Cards - İlkel Çağ sistemi kimi */}
+                        {!isUnlocked && !isNextUnlockable && (
+                          <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                            <div className="relative">
+                              {/* Zincir Tasarımı - Çarpı Şekli */}
+                              <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                {/* Dikey Zincir */}
+                                <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                {/* Yatay Zincir */}
+                                <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                {/* Zincir Halkaları */}
+                                <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                              </div>
+                              
+                              {/* Ortada Ana Kilit */}
+                              <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                {/* Kilit Gövdesi */}
+                                <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                  <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                                </div>
+                                {/* Kilit Halka */}
+                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                {/* Kilit Deliği */}
+                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                {/* Kilit Parlaklığı */}
+                                <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        
                         <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                          <IconComponent className="w-5 h-5 text-yellow-100 drop-shadow-lg" />
+                          <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
                         </div>
 
-                        {/* Egyptian Card Glow Effect */}
-                        <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-orange-500/20 to-amber-500/20 animate-pulse"></div>
+                        {/* Egyptian Card Glow Effect for Unlocked/Unlockable */}
+                        {(isUnlocked || isNextUnlockable) && (
+                          <>
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-orange-500/20 to-amber-500/20 animate-pulse"></div>
+                            {isUnlocked && (
+                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-amber-200 shadow-lg">
+                                <span className="text-white text-xs font-bold">✓</span>
+                              </div>
+                            )}
+                          </>
+                        )}
                       </div>
 
                       {/* Feature Name Tooltip */}
-                      <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-yellow-600 text-white">
+                      <div className={`
+                        absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                        ${isUnlocked || isNextUnlockable ? 'bg-yellow-600 text-white' : 'bg-stone-700 text-stone-300'}
+                        ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
+                      `}>
                         {feature.name}
                       </div>
                     </div>
@@ -1904,25 +1954,43 @@ export default function City() {
 
       </div>
 
-      {/* Unlock Feature Modal */}
+      {/* Modal System - Age Specific */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl w-full bg-stone-900 border-amber-600 overflow-hidden p-0">
+        <DialogContent className={`max-w-2xl w-full overflow-hidden p-0 ${
+          selectedAge === 'egypt' 
+            ? 'bg-amber-900 border-yellow-600' 
+            : 'bg-stone-900 border-amber-600'
+        }`}>
           <DialogHeader className="hidden">
             <DialogTitle>{selectedFeature?.name}</DialogTitle>
           </DialogHeader>
           {selectedFeature && (
             <div className="flex flex-row h-96">
-              {/* Sol Kısım - 3D Gerçekçi Görsel */}
-              <div className="w-1/2 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 flex items-center justify-center">
+              {/* Sol Kısım - Age-Specific 3D Visual */}
+              <div className={`w-1/2 flex items-center justify-center ${
+                selectedAge === 'egypt' 
+                  ? 'bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400'
+                  : 'bg-gradient-to-br from-amber-200 via-orange-300 to-red-400'
+              }`}>
                 <div className="relative w-32 h-32 transform-gpu">
-                  {/* Ana Kart 3D Görsel */}
-                  <div className="relative w-full h-full bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500">
+                  {/* Ana 3D Card Visual */}
+                  <div className={`relative w-full h-full rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 ${
+                    selectedAge === 'egypt'
+                      ? 'bg-gradient-to-br from-yellow-400 to-amber-600'
+                      : 'bg-gradient-to-br from-amber-400 to-orange-600'
+                  }`}>
                     {/* 3D Depth Layers */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-amber-300/30 to-transparent rounded-lg"></div>
+                    <div className={`absolute inset-0 bg-gradient-to-r to-transparent rounded-lg ${
+                      selectedAge === 'egypt' ? 'from-yellow-300/30' : 'from-amber-300/30'
+                    }`}></div>
                     <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-black/30 rounded-lg"></div>
                     
-                    {/* Stone Texture */}
-                    <div className="absolute inset-1 bg-gradient-to-br from-yellow-300 to-orange-700 rounded-md opacity-90"
+                    {/* Age-Specific Texture */}
+                    <div className={`absolute inset-1 rounded-md opacity-90 ${
+                      selectedAge === 'egypt'
+                        ? 'bg-gradient-to-br from-yellow-300 to-orange-700'
+                        : 'bg-gradient-to-br from-yellow-300 to-orange-700'
+                    }`}
                          style={{
                            backgroundImage: `
                              radial-gradient(circle at 20% 20%, rgba(255,255,255,0.3) 1px, transparent 1px),
@@ -1934,112 +2002,138 @@ export default function City() {
                          }}>
                     </div>
                     
-                    {/* Center Icon with Ancient Look */}
+                    {/* Center Icon */}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="relative">
-                        {selectedFeature.id === 'cave' ? (
-                          /* Özel Mağara Tasarımı */
+                        {selectedFeature.id === 'cave' && selectedAge !== 'egypt' ? (
+                          /* Özel Mağara Tasarımı - Sadece İlkel Çağ için */
                           <div className="relative w-20 h-16">
-                            {/* Mağara Ağzı */}
                             <div className="absolute inset-0 bg-gradient-to-br from-stone-800 via-stone-900 to-black rounded-t-full border-2 border-stone-700 shadow-2xl">
-                              {/* Mağara İç Kısmı */}
                               <div className="absolute inset-2 bg-gradient-to-b from-stone-900 to-black rounded-t-full opacity-80"></div>
-                              {/* Mağara Derinliği */}
                               <div className="absolute inset-x-4 bottom-0 h-8 bg-gradient-to-t from-black via-stone-900 to-transparent rounded-b-full"></div>
-                              {/* Mağara Stalaktitleri */}
                               <div className="absolute top-0 left-1/4 w-1 h-4 bg-gradient-to-b from-stone-600 to-stone-800 rounded-b-full"></div>
                               <div className="absolute top-0 right-1/4 w-1 h-3 bg-gradient-to-b from-stone-600 to-stone-800 rounded-b-full"></div>
                               <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-1 h-5 bg-gradient-to-b from-stone-600 to-stone-800 rounded-b-full"></div>
-                              {/* Mağara Girişi Işığı */}
                               <div className="absolute inset-x-3 bottom-1 h-4 bg-gradient-to-t from-amber-300/30 to-transparent rounded-t-full"></div>
                             </div>
-                            {/* Mağara Etrafı Kayalar */}
                             <div className="absolute -inset-2 bg-gradient-to-br from-stone-600 via-stone-700 to-stone-800 rounded-lg -z-10 opacity-60"></div>
                             <div className="absolute -inset-1 bg-gradient-to-br from-stone-500 via-stone-600 to-stone-700 rounded-lg -z-10 opacity-40"></div>
                           </div>
                         ) : (
-                          /* Diğer İkonlar */
-                          <selectedFeature.icon className="w-14 h-14 text-amber-100 drop-shadow-2xl filter brightness-110" />
+                          /* Normal Icons */
+                          <selectedFeature.icon className={`w-14 h-14 drop-shadow-2xl filter brightness-110 ${
+                            selectedAge === 'egypt' ? 'text-yellow-100' : 'text-amber-100'
+                          }`} />
                         )}
-                        <div className="absolute inset-0 w-14 h-14 bg-yellow-300/20 rounded-full blur animate-pulse"></div>
+                        <div className={`absolute inset-0 w-14 h-14 rounded-full blur animate-pulse ${
+                          selectedAge === 'egypt' ? 'bg-yellow-300/20' : 'bg-yellow-300/20'
+                        }`}></div>
                       </div>
                     </div>
                     
                     {/* 3D Shadow */}
-                    <div className="absolute -inset-2 bg-gradient-to-br from-amber-200 via-orange-300 to-red-400 rounded-lg -z-10 blur-md opacity-60"></div>
+                    <div className={`absolute -inset-2 rounded-lg -z-10 blur-md opacity-60 ${
+                      selectedAge === 'egypt'
+                        ? 'bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400'
+                        : 'bg-gradient-to-br from-amber-200 via-orange-300 to-red-400'
+                    }`}></div>
                   </div>
                 </div>
               </div>
 
-              {/* Sağ Kısım - Bilgiler */}
-              <div className="w-1/2 bg-stone-900 p-6 space-y-4 flex flex-col justify-center">
-
+              {/* Sağ Kısım - Age-Specific Information */}
+              <div className={`w-1/2 p-6 space-y-4 flex flex-col justify-center ${
+                selectedAge === 'egypt' ? 'bg-amber-900' : 'bg-stone-900'
+              }`}>
                 
-                {/* Kart Adı */}
-                <h3 className="text-amber-200 text-2xl font-bold text-center font-serif">
+                {/* Card Name */}
+                <h3 className={`text-2xl font-bold text-center font-serif ${
+                  selectedAge === 'egypt' ? 'text-yellow-200' : 'text-amber-200'
+                }`}>
                   {selectedFeature.name}
                 </h3>
                 
-                {/* Açıklama */}
-                <p className="text-amber-100 text-center leading-tight px-3 py-1" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                {/* Description */}
+                <p className={`text-center leading-tight px-3 py-1 ${
+                  selectedAge === 'egypt' ? 'text-yellow-100' : 'text-amber-100'
+                }`} style={{ fontSize: '9px', lineHeight: '1.2' }}>
                   {selectedFeature.description}
                 </p>
                 
-                {/* Maliyet və XP Reward - Eyni boyutlarda */}
+                {/* Cost and XP Reward */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-stone-800 rounded-lg p-3">
+                  <div className={`flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 ${
+                    selectedAge === 'egypt' ? 'bg-amber-800' : 'bg-stone-800'
+                  }`}>
                     <Coins className="w-5 h-5 text-yellow-400" />
                     <span className="text-yellow-300">{selectedFeature.cost}</span>
-                    <span className="text-stone-400 text-sm">coin</span>
+                    <span className={`text-sm ${selectedAge === 'egypt' ? 'text-amber-400' : 'text-stone-400'}`}>coin</span>
                   </div>
 
-                  <div className="flex items-center justify-center space-x-2 text-lg font-bold bg-purple-900 rounded-lg p-3">
-                    <Star className="w-5 h-5 text-purple-400" />
-                    <span className="text-purple-300">+{getPotentialXpReward(selectedFeature.id)}</span>
-                    <span className="text-stone-400 text-sm">XP</span>
+                  <div className={`flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 ${
+                    selectedAge === 'egypt' ? 'bg-orange-900' : 'bg-purple-900'
+                  }`}>
+                    <Star className={`w-5 h-5 ${selectedAge === 'egypt' ? 'text-orange-400' : 'text-purple-400'}`} />
+                    <span className={selectedAge === 'egypt' ? 'text-orange-300' : 'text-purple-300'}>
+                      +{selectedAge === 'egypt' ? selectedFeature.cost : getPotentialXpReward(selectedFeature.id)}
+                    </span>
+                    <span className={`text-sm ${selectedAge === 'egypt' ? 'text-amber-400' : 'text-stone-400'}`}>XP</span>
                   </div>
                 </div>
 
-                {/* Unlock Button - sadəcə açılmamış kartlar üçün */}
-                {getXpRewardForFeature(selectedFeature.id) === null && (
+                {/* Action Button */}
+                {selectedAge === 'egypt' ? (
                   <>
                     <Button 
-                      onClick={handleUnlockFeature}
-                      disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                      className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                      disabled={true}
+                      className="w-full bg-gray-500 text-gray-300 font-bold py-3 rounded-lg shadow-lg cursor-not-allowed opacity-50"
                     >
                       <Star className="w-4 h-4 mr-2" />
-                      Kartı Aç
+                      Tezliklə Açılacaq
                     </Button>
                     
-                    {/* User Balance */}
-                    <div className="text-center text-xs text-stone-400">
-                      Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                    <div className="text-center text-xs text-amber-400">
+                      Antik Mısır kartları tezliklə aktiv olacaq
                     </div>
                   </>
-                )}
+                ) : (
+                  /* İlkel Çağ Action Buttons */
+                  <>
+                    {getXpRewardForFeature(selectedFeature.id) === null && (
+                      <>
+                        <Button 
+                          onClick={handleUnlockFeature}
+                          disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Star className="w-4 h-4 mr-2" />
+                          Kartı Aç
+                        </Button>
+                        
+                        <div className="text-center text-xs text-stone-400">
+                          Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                        </div>
+                      </>
+                    )}
 
-                {/* Açılan kart məlumatı */}
-                {userUnlockedFeatures.some(uf => uf.featureId === selectedFeature.id) && (
-                  <div className="text-center space-y-2">
-                    <div className="flex items-center justify-center space-x-2 text-green-400">
-                      <Star className="w-5 h-5" />
-                      <span className="font-bold">Kart Açıldı!</span>
-                    </div>
-                    <p className="text-stone-400 text-sm">
-                      Bu kartın faydalarından artıq yararlanırsınız
-                    </p>
-                  </div>
+                    {userUnlockedFeatures.some(uf => uf.featureId === selectedFeature.id) && (
+                      <div className="text-center space-y-2">
+                        <div className="flex items-center justify-center space-x-2 text-green-400">
+                          <Star className="w-5 h-5" />
+                          <span className="font-bold">Kart Açıldı!</span>
+                        </div>
+                        <p className="text-stone-400 text-sm">
+                          Bu kartın faydalarından artıq yararlanırsınız
+                        </p>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
-
-      {/* Modal tamamilə silindi - Antik çağ üçün yenidən əlavə ediləcək */}
-
-      {/* Modal tamamilə silindi */}
     </div>
     );
   }
