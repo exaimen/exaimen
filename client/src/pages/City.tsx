@@ -310,7 +310,7 @@ export default function City() {
   
   // footprintTrails sistemi tamamilə sıfırlandı - böyük gri dairələr silinəcək
   const containerRef = useRef<HTMLDivElement>(null);
-  const { user, setUser, updateUserData } = useAppContext();
+  const { user, setUser, updateUserData, setSelectedTab } = useAppContext();
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
@@ -746,22 +746,10 @@ export default function City() {
   const unlockedCount = userUnlockedFeatures.length;
   const progressPercentage = (unlockedCount / totalFeatures) * 100;
 
-  // XP mükafatını göstərmək üçün helper function - CRITICAL DEBUG
+  // XP mükafatını göstərmək üçün helper function
   const getXpRewardForFeature = (featureId: string): number | null => {
     const unlockedFeature = userUnlockedFeatures.find(f => f.featureId === featureId);
-    const result = unlockedFeature ? unlockedFeature.xpReward : null;
-    
-    // Critical debug for gathering card
-    if (featureId === 'gathering') {
-      console.log(`🔍 CRITICAL DEBUG - getXpRewardForFeature(${featureId}):`, {
-        userUnlockedFeaturesLength: userUnlockedFeatures.length,
-        userUnlockedFeatures: userUnlockedFeatures,
-        unlockedFeature,
-        result
-      });
-    }
-    
-    return result;
+    return unlockedFeature ? unlockedFeature.xpReward : null;
   };
 
   // Potansiyel XP mükafatını hesablamaq üçün (modal-da göstərmək üçün)
@@ -991,11 +979,16 @@ export default function City() {
             </div>
           </div>
           
-          {/* Geri Dönüş */}
+          {/* Geri Dönüş - NAVIGATION FIX: Dashboard-a qaytar, login-ə deyil */}
           <div className="mt-8 text-center">
             <Button 
               variant="outline" 
-              onClick={() => navigate('/')}
+              onClick={() => {
+                console.log('🏠 City: Ana səhifəyə dönülür - Kartlar bölümünə');
+                // AppContext tab state-ini set et və dashboard-a qaytar
+                setSelectedTab("my-flashcards");
+                navigate('/');
+              }}
               className="bg-slate-700 text-white border-slate-600 hover:bg-slate-600"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />

@@ -12,20 +12,12 @@ export default function DesktopNavigation() {
     setLocation(path);
   };
   
-  // Flashcards sayfasına tıklandığında ana konular sayfasına gitsin
+  // Flashcards sayfasına tıklandığında ana konular sayfasına gitsin - NAVIGATION FIX
   const navigateToFlashcards = () => {
+    console.log('🏠 DesktopNavigation: Ana konular sayfasına dönülür');
     setSelectedTab("my-flashcards");
     setLocation("/");
-    
-    // Daha güçlü bir yönlendirme yaklaşımı - zaman damgası ile
-    const timestamp = new Date().getTime();
-    localStorage.setItem("navigate_to_home", timestamp.toString());
-    
-    // Kullanıcı deneyimini iyileştirmek için kısa bir gecikme sonrası sayfayı yeniden yükleyelim
-    // Bu sayfanın tamamen yeniden yüklenmesini sağlar ve context'in sıfırlanmasına yardımcı olur
-    setTimeout(() => {
-      window.location.href = "/";
-    }, 100);
+    // window.location.href silindi - login page redirect edir
   };
 
   return (
