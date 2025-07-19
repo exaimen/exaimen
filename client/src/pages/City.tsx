@@ -1265,25 +1265,196 @@ export default function City() {
               {/* Feature Map Area */}
               <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
                 
-                {/* Features - İlkel Çağ kimi yerləşim */}
-                {section.features.map((feature, index) => {
+                {/* Feature Roads/Paths System - Kavisli xətlər və taş yollar */}
+                <svg 
+                  className="absolute inset-0 w-full h-full pointer-events-none z-5" 
+                  viewBox="0 0 100 100" 
+                  preserveAspectRatio="none"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%',
+                    left: 0,
+                    top: 0
+                  }}
+                >
+                  {/* Sequential Connecting Roads */}
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null;
+                    
+                    const prevFeature = section.features[index - 1];
+                    // XP-KART SİNXRONİZASİYA: previous feature açıq olmasa road göstərmə  
+                    const isPrevUnlocked = true; // Antik Mısır üçün başlanğıcda bütün yollar göstərilir
+                    
+                    if (section.id === 'egypt-1') {
+                      // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
+                      const x1 = prevFeature.position.x;
+                      const y1 = prevFeature.position.y;
+                      const x2 = feature.position.x;
+                      const y2 = feature.position.y;
+                      
+                      const dx = x2 - x1;
+                      const dy = y2 - y1;
+                      const distance = Math.sqrt(dx * dx + dy * dy);
+                      
+                      // Kavisli xət üçün kontrol nöqtələri
+                      const midX = (x1 + x2) / 2;
+                      const midY = (y1 + y2) / 2;
+                      
+                      // Kavis gücü və yönü
+                      const angle = Math.atan2(dy, dx);
+                      const perpAngle = angle + Math.PI / 2;
+                      const curveStrength = distance * 0.3; // Daha belirgin kavis
+                      
+                      // Alternativ kavis yönləri (daha dramatik)
+                      const curveDirection = index % 2 === 0 ? 1 : -1;
+                      const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                      const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                      
+                      // Xət rəngi - sarı tonlar
+                      const strokeColor = "#FFD700"; // Qızıl sarı
+                      
+                      return (
+                        <g key={`curved-path-${feature.id}`}>
+                          <path
+                            d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                            stroke={strokeColor}
+                            strokeWidth="6"
+                            fill="none"
+                            className="transition-all duration-1000 ease-in-out"
+                            opacity="0.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </g>
+                      );
+                    }
+                    
+                    // Digər səhifələr üçün dikdörtgen taş sistemi
+                    const dx = feature.position.x - prevFeature.position.x;
+                    const dy = feature.position.y - prevFeature.position.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const numBricks = Math.max(2, Math.floor(distance / 8));
+                    
+                    const bricks = [];
+                    for (let i = 2; i < numBricks - 1; i++) {
+                      const t = i / numBricks;
+                      const x = prevFeature.position.x + dx * t;
+                      const y = prevFeature.position.y + dy * t;
+                      
+                      const offsetX = (i % 2 === 0 ? -0.3 : 0.3);
+                      const offsetY = 0;
+                      
+                      bricks.push(
+                        <rect
+                          key={`brick-${feature.id}-${i}`}
+                          x={`${x + offsetX - 1.0}%`}
+                          y={`${y + offsetY - 0.4}%`}
+                          width="2.0%"
+                          height="0.8%"
+                          fill="#FFD700"
+                          stroke="#DAA520"
+                          strokeWidth="1"
+                          rx="0"
+                          ry="0"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity="1"
+                        />
+                      );
+                    }
+                    
+                    // Bütün səhifələr üçün kavisli xət sistemi (birinci səhifə istisna)
+                    if (section.id !== 'egypt-1') {
+                      // Kartların mərkəz koordinatları
+                      const x1 = prevFeature.position.x;
+                      const y1 = prevFeature.position.y;
+                      const x2 = feature.position.x;
+                      const y2 = feature.position.y;
+                      
+                      const dx = x2 - x1;
+                      const dy = y2 - y1;
+                      const distance = Math.sqrt(dx * dx + dy * dy);
+                      
+                      // Kavisli xət üçün kontrol nöqtələri
+                      const midX = (x1 + x2) / 2;
+                      const midY = (y1 + y2) / 2;
+                      
+                      // Kavis gücü və yönü
+                      const angle = Math.atan2(dy, dx);
+                      const perpAngle = angle + Math.PI / 2;
+                      const curveStrength = distance * 0.3; // Daha belirgin kavis
+                      
+                      // Alternativ kavis yönləri (daha dramatik)
+                      const curveDirection = index % 2 === 0 ? 1 : -1;
+                      const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                      const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                      
+                      // Xət rəngi - sarı tonlar
+                      const strokeColor = "#FFD700";
+                      
+                      return (
+                        <g key={`curved-path-${feature.id}`}>
+                          <path
+                            d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                            stroke={strokeColor}
+                            strokeWidth="6"
+                            fill="none"
+                            className="transition-all duration-1000 ease-in-out"
+                            opacity="0.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </g>
+                      );
+                    }
+                    
+                    return bricks;
+                  })}
+                </svg>
+
+                {/* Feature Cards - İlkel Çağ sistemi kimi */}
+                {section.features.map((feature) => {
+                  // SAFETY CHECK: Position undefined olduğu halda default position ver
+                  if (!feature.position || typeof feature.position.x === 'undefined' || typeof feature.position.y === 'undefined') {
+                    console.warn(`⚠️ Feature ${feature.id} has missing position data - skipping render`);
+                    return null;
+                  }
+                  
                   const IconComponent = feature.icon;
+                  // Antik Mısır üçün static olarak bütün kartlar açıq göstərilir
+                  const isUnlocked = false; // Antik Mısır kartları henüz işlək deyil
+                  const isNextUnlockable = false;
                   
                   return (
                     <div
                       key={feature.id}
-                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 transition-transform duration-300 z-10"
-                      style={{
-                        left: `${feature.position.x}%`,
-                        top: `${feature.position.y}%`
+                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                      style={{ 
+                        left: `${feature.position.x}%`, 
+                        top: `${feature.position.y}%`,
+                        zIndex: isNextUnlockable ? 20 : 10
                       }}
                     >
-                      {/* Main Card */}
-                      <div className="relative w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg border-2 border-yellow-400 hover:border-yellow-300 transition-all duration-300">
+                      <div
+                        className={`
+                          relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
+                          ${isUnlocked 
+                            ? 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg shadow-orange-500/50' 
+                            : 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg'
+                          }
+                          shadow-inner
+                        `}
+                      >
+                        {/* Egyptian Stone Texture Overlay */}
+                        <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-amber-400/20 to-orange-800/40"></div>
                         
                         <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
                           <IconComponent className="w-5 h-5 text-yellow-100 drop-shadow-lg" />
                         </div>
+
+                        {/* Egyptian Card Glow Effect */}
+                        <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-orange-500/20 to-amber-500/20 animate-pulse"></div>
                       </div>
 
                       {/* Feature Name Tooltip */}
