@@ -1006,7 +1006,7 @@ export default function City() {
       <div className="h-screen w-full flex flex-col justify-center bg-gradient-to-b from-slate-900 to-slate-700 px-4 py-8">
         <div className="w-full max-w-5xl mx-auto">
           <h1 className="text-2xl md:text-3xl font-bold text-white text-center mb-6">
-            🏛️ Antik Çağ Mədəniyyəti Seçin
+            🏛️ Mədəniyyət Seçin
           </h1>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
