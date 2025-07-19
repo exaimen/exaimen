@@ -478,7 +478,7 @@ export default function City() {
 
   // Mədəniyyət handler-ləri silindi - antik çağda yenidən əlavə ediləcək
 
-  // City səhifəsinə girəndə user data-nı yenidən yüklə
+  // City səhifəsinə girəndə user data və cache-ni tamamilə təmizlə
   const [isRefreshing, setIsRefreshing] = useState(false);
   
   useEffect(() => {
@@ -486,32 +486,34 @@ export default function City() {
       if (!user?.id) return;
       
       setIsRefreshing(true);
-      console.log('🏙️ City: Refreshing user data...');
+      console.log('🏙️ City: CACHE TEMİZLEME və Data Refresh başlatılıyor...');
       
       try {
-        // User data-nı server-dən yenidən al
-        const response = await fetch(`/api/users/${user.id}`);
+        // localStorage cache-ni tamamilə təmizlə
+        localStorage.removeItem('city_unlocked_features');
+        localStorage.removeItem('exaimen_user');
+        console.log('🔄 City: CACHE CLEARED - localStorage tamamilə təmizləndi');
+        
+        // User data-nı server-dən yenidən al və FORCE UPDATE et
+        const response = await fetch(`/api/users/${user.id}?t=${Date.now()}`);
         if (response.ok) {
           const freshUserData = await response.json();
+          console.log(`💰 FRESH DATA SERVER: ${freshUserData.coins} coins, ${freshUserData.xp} XP`);
+          
+          // User data-nı FORCE UPDATE et - cache bypass
           updateUserData({
-            coins: freshUserData.coins,
-            xp: freshUserData.xp
+            ...freshUserData // Bütün məlumatları al
           });
-          console.log(`💰 City: Fresh data loaded - ${freshUserData.coins} coins, ${freshUserData.xp} XP`);
         }
         
-        // User unlocked features and XP rewards məlumatını yüklə
-        const featuresResponse = await fetch(`/api/users/${user.id}/unlocked-features`);
+        // User unlocked features and XP rewards məlumatını FORCE FRESH al
+        const featuresResponse = await fetch(`/api/users/${user.id}/unlocked-features?t=${Date.now()}`);
         if (featuresResponse.ok) {
           const features = await featuresResponse.json();
           setUserUnlockedFeatures(features);
           
-          console.log('🎯 City: Unlocked features loaded:', features.length, 'features');
-          // unlockedFeatures state silindi - sadəcə database istifadə edilir
-          
-          // localStorage cache-ni təmizlə ki, real data istifadə olunsun
-          localStorage.removeItem('city_unlocked_features');
-          console.log('🔄 City: localStorage cache cleared for real data sync');
+          console.log('🎯 FRESH DATABASE FEATURES:', features.length, 'features loaded');
+          console.log('📋 FEATURE LIST:', features.map(f => f.featureId));
         }
       } catch (error) {
         console.error('City user data refresh error:', error);
@@ -520,7 +522,7 @@ export default function City() {
       }
     };
     
-    // City mount olanda data refresh et
+    // City mount olanda cache təmizlə və fresh data al
     refreshUserData();
   }, [user?.id, updateUserData]);
 
