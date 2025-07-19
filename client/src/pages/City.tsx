@@ -1000,16 +1000,16 @@ export default function City() {
     );
   }
 
-  // Antik Çağ Mədəniyyət Seçimi Modal
+  // Antik Çağ Mədəniyyət Seçimi Modal - TAM EKRAN UYĞUN
   if (showAncientCivilizations && selectedAge === 'ancient') {
     return (
-      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-700">
-        <div className="w-full max-w-2xl mx-auto p-6">
-          <h1 className="text-3xl font-bold text-white text-center mb-8">
+      <div className="h-screen w-full flex flex-col justify-center bg-gradient-to-b from-slate-900 to-slate-700 px-4 py-8">
+        <div className="w-full max-w-5xl mx-auto">
+          <h1 className="text-2xl md:text-3xl font-bold text-white text-center mb-6">
             🏛️ Antik Çağ Mədəniyyəti Seçin
           </h1>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
             {/* Antik Mısır */}
             <div 
               onClick={() => {
@@ -1017,17 +1017,17 @@ export default function City() {
                 // Antik Mısır sistemi hələ hazırlanmayıb
                 alert('Antik Mısır sistemi hələ hazırlanır...');
               }}
-              className="bg-gradient-to-br from-yellow-600 to-orange-700 rounded-lg p-6 cursor-pointer 
+              className="bg-gradient-to-br from-yellow-600 to-orange-700 rounded-lg p-4 md:p-5 cursor-pointer 
                          hover:from-yellow-500 hover:to-orange-600 transition-all duration-300
                          transform hover:scale-105 shadow-lg hover:shadow-xl"
             >
               <div className="text-center text-white">
-                <div className="text-4xl mb-4">🏺</div>
-                <h3 className="font-bold text-xl mb-2">Antik Mısır</h3>
-                <p className="text-sm text-yellow-100">
+                <div className="text-3xl md:text-4xl mb-3">🏺</div>
+                <h3 className="font-bold text-lg md:text-xl mb-2">Antik Mısır</h3>
+                <p className="text-xs md:text-sm text-yellow-100 mb-3">
                   Firavunlar, piramidalar və mumyalar
                 </p>
-                <div className="mt-4 text-xs text-yellow-200">
+                <div className="text-xs text-yellow-200 space-y-1">
                   <div>• Nil çiftçiliyi</div>
                   <div>• Hierogliflər</div>
                   <div>• Büyük piramidalar</div>
@@ -1042,17 +1042,17 @@ export default function City() {
                 // Antik Roma sistemi hələ hazırlanmayıb
                 alert('Antik Roma sistemi hələ hazırlanır...');
               }}
-              className="bg-gradient-to-br from-red-600 to-red-800 rounded-lg p-6 cursor-pointer 
+              className="bg-gradient-to-br from-red-600 to-red-800 rounded-lg p-4 md:p-5 cursor-pointer 
                          hover:from-red-500 hover:to-red-700 transition-all duration-300
                          transform hover:scale-105 shadow-lg hover:shadow-xl"
             >
               <div className="text-center text-white">
-                <div className="text-4xl mb-4">🏛️</div>
-                <h3 className="font-bold text-xl mb-2">Antik Roma</h3>
-                <p className="text-sm text-red-100">
+                <div className="text-3xl md:text-4xl mb-3">🏛️</div>
+                <h3 className="font-bold text-lg md:text-xl mb-2">Antik Roma</h3>
+                <p className="text-xs md:text-sm text-red-100 mb-3">
                   Legionlar, qanunlar və imperatorluq
                 </p>
-                <div className="mt-4 text-xs text-red-200">
+                <div className="text-xs text-red-200 space-y-1">
                   <div>• Güclü ordu</div>
                   <div>• Roma hüququ</div>
                   <div>• Kolosseum</div>
@@ -1067,17 +1067,17 @@ export default function City() {
                 // Antik Çin sistemi hələ hazırlanmayıb
                 alert('Antik Çin sistemi hələ hazırlanır...');
               }}
-              className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg p-6 cursor-pointer 
+              className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg p-4 md:p-5 cursor-pointer 
                          hover:from-purple-500 hover:to-indigo-600 transition-all duration-300
                          transform hover:scale-105 shadow-lg hover:shadow-xl"
             >
               <div className="text-center text-white">
-                <div className="text-4xl mb-4">🏮</div>
-                <h3 className="font-bold text-xl mb-2">Antik Çin</h3>
-                <p className="text-sm text-purple-100">
+                <div className="text-3xl md:text-4xl mb-3">🏮</div>
+                <h3 className="font-bold text-lg md:text-xl mb-2">Antik Çin</h3>
+                <p className="text-xs md:text-sm text-purple-100 mb-3">
                   Filosofiya, icadlar və böyük divar
                 </p>
-                <div className="mt-4 text-xs text-purple-200">
+                <div className="text-xs text-purple-200 space-y-1">
                   <div>• Konfutsi fəlsəfəsi</div>
                   <div>• Kağız və barıt</div>
                   <div>• Böyük Çin Divarı</div>
@@ -1087,7 +1087,7 @@ export default function City() {
           </div>
           
           {/* Geri Dönüş */}
-          <div className="mt-8 text-center">
+          <div className="mt-6 text-center">
             <Button 
               variant="outline" 
               onClick={() => {
