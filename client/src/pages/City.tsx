@@ -1013,9 +1013,10 @@ export default function City() {
             {/* Antik Mısır */}
             <div 
               onClick={() => {
-                console.log('🏺 Antik Mısır seçildi');
-                // Antik Mısır sistemi hələ hazırlanmayıb
-                alert('Antik Mısır sistemi hələ hazırlanır...');
+                console.log('🏺 Antik Mısır seçildi - Antik Mısır xəritə sistemini açırıq');
+                setSelectedAge('egypt');
+                setShowAncientCivilizations(false);
+                setShowGameMenu(false);
               }}
               className="bg-gradient-to-br from-yellow-600 to-orange-700 rounded-lg p-4 md:p-5 cursor-pointer 
                          hover:from-yellow-500 hover:to-orange-600 transition-all duration-300
@@ -1100,6 +1101,329 @@ export default function City() {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Geri
             </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Antik Mısır seçildiyi zaman - sarı arxaplanlı xəritə sistemi
+  if (selectedAge === 'egypt' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Fixed Header with Progress - Floating Over Background */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Menyu */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                console.log('🏛️ ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür');
+                setSelectedAge(null);
+                setShowAncientCivilizations(true);
+                setShowGameMenu(false);
+              }}
+              className="bg-yellow-800/80 text-yellow-100 border-yellow-600 hover:bg-yellow-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+
+            {/* XP and Coins Display - Cari balanslar göstərilir */}
+            <div className="flex items-center space-x-3">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-yellow-100 font-bold text-sm">{user?.xp || 0}</span>
+              </div>
+              
+              {/* Coins */}
+              <div className="flex items-center space-x-1">
+                <span className="text-yellow-400 text-lg">🪙</span>
+                <span className="text-yellow-100 font-bold text-sm">{user?.coins || 0}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Progress Bar - Antik Mısır üçün 0-dan başlayır */}
+          <div className="px-4 pb-2">
+            <div className="text-center mb-1">
+              <span className="text-white font-bold text-xs" style={{ fontFamily: 'Times, serif', letterSpacing: '0.5px' }}>
+                Antik Mısır
+              </span>
+            </div>
+            <div className="w-full bg-gray-700/50 rounded-full h-2">
+              <div 
+                className="bg-gradient-to-r from-yellow-700 to-yellow-500 h-2 rounded-full transition-all duration-300"
+                style={{ width: '0%' }}
+              />
+            </div>
+            <div className="text-center mt-1">
+              <span className="text-yellow-200 text-xs">0 / 3635 XP</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Sarı Arxaplan */}
+        <div className="absolute inset-0 bg-gradient-to-b from-yellow-600 via-yellow-500 to-orange-400">
+          {/* Placeholder üçün sarı arxaplan - sonra şəkil əlavə ediləcək */}
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="absolute inset-0 pt-16 overflow-y-auto mobile-safe-scroll">
+          <div className="min-h-screen relative">
+            
+            {/* Səhifə 1 - Antik Mısır Başlanğıc */}
+            <div className="min-h-screen relative flex flex-col items-center justify-center">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-yellow-900 mb-2">Antik Mısır Başlanğıc</h2>
+                <p className="text-yellow-800">Nil çayı sahillərində böyük mədəniyyət</p>
+              </div>
+              
+              {/* Kartlar - İlkel Çağ koordinatları ilə eyni */}
+              <div className="relative w-full max-w-4xl">
+                {/* 1ci kart - Nil Çiftçiliyi */}
+                <div className="absolute" style={{ left: '10%', top: '20%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🌾</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Nil Çiftçiliyi</span>
+                  </div>
+                </div>
+
+                {/* 2ci kart - Hierogliflər */}
+                <div className="absolute" style={{ left: '30%', top: '40%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">📜</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Hierogliflər</span>
+                  </div>
+                </div>
+
+                {/* 3cü kart - Mumyalaşdırma */}
+                <div className="absolute" style={{ left: '60%', top: '30%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🏺</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Mumyalaşdırma</span>
+                  </div>
+                </div>
+
+                {/* 4cü kart - Piramidalar */}
+                <div className="absolute" style={{ left: '80%', top: '50%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🔺</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Piramidalar</span>
+                  </div>
+                </div>
+
+                {/* 5ci kart - Firavun */}
+                <div className="absolute" style={{ left: '50%', top: '70%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">👑</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Firavun</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Səhifə 2 - İncəsənət və Elm */}
+            <div className="min-h-screen relative flex flex-col items-center justify-center">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-yellow-900 mb-2">İncəsənət və Elm</h2>
+                <p className="text-yellow-800">Mədəniyyət və bilik inkişafı</p>
+              </div>
+              
+              <div className="relative w-full max-w-4xl">
+                {/* 6cı kart - Rəsm */}
+                <div className="absolute" style={{ left: '15%', top: '15%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🎨</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Rəsm</span>
+                  </div>
+                </div>
+
+                {/* 7ci kart - Tibb */}
+                <div className="absolute" style={{ left: '40%', top: '35%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">⚕️</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Tibb</span>
+                  </div>
+                </div>
+
+                {/* 8ci kart - Riyaziyyat */}
+                <div className="absolute" style={{ left: '65%', top: '25%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🔢</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Riyaziyyat</span>
+                  </div>
+                </div>
+
+                {/* 9cu kart - Astronomiya */}
+                <div className="absolute" style={{ left: '85%', top: '45%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">⭐</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Astronomiya</span>
+                  </div>
+                </div>
+
+                {/* 10cu kart - Musiqi */}
+                <div className="absolute" style={{ left: '55%', top: '65%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🎵</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Musiqi</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Səhifə 3 - Sənətkarlıq */}
+            <div className="min-h-screen relative flex flex-col items-center justify-center">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-yellow-900 mb-2">Sənətkarlıq</h2>
+                <p className="text-yellow-800">Maddי mədəniyyət əsərləri</p>
+              </div>
+              
+              <div className="relative w-full max-w-4xl">
+                {/* 11ci kart - Qızıl işləmə */}
+                <div className="absolute" style={{ left: '12%', top: '18%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">✨</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Qızıl İşləmə</span>
+                  </div>
+                </div>
+
+                {/* 12ci kart - Heykəltəraşlıq */}
+                <div className="absolute" style={{ left: '35%', top: '38%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🗿</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Heykəltəraşlıq</span>
+                  </div>
+                </div>
+
+                {/* 13cü kart - Tekstil */}
+                <div className="absolute" style={{ left: '62%', top: '28%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🧵</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Tekstil</span>
+                  </div>
+                </div>
+
+                {/* 14cü kart - Keramika */}
+                <div className="absolute" style={{ left: '82%', top: '48%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🏺</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Keramika</span>
+                  </div>
+                </div>
+
+                {/* 15ci kart - Mücəvhərçilik */}
+                <div className="absolute" style={{ left: '52%', top: '68%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">💎</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Mücəvhərçilik</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Səhifə 4 - Ticaret və Nəqliyyat */}
+            <div className="min-h-screen relative flex flex-col items-center justify-center">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-yellow-900 mb-2">Ticaret və Nəqliyyat</h2>
+                <p className="text-yellow-800">İqtisadi inkişaf və əlaqələr</p>
+              </div>
+              
+              <div className="relative w-full max-w-4xl">
+                {/* 16cı kart - Bazarlar */}
+                <div className="absolute" style={{ left: '14%', top: '16%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🏪</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Bazarlar</span>
+                  </div>
+                </div>
+
+                {/* 17ci kart - Gəmi Ticaret */}
+                <div className="absolute" style={{ left: '38%', top: '36%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">⛵</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Gəmi Ticaret</span>
+                  </div>
+                </div>
+
+                {/* 18ci kart - Karvanlar */}
+                <div className="absolute" style={{ left: '64%', top: '26%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🐪</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Karvanlar</span>
+                  </div>
+                </div>
+
+                {/* 19cu kart - Pul Sistemi */}
+                <div className="absolute" style={{ left: '84%', top: '46%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🪙</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Pul Sistemi</span>
+                  </div>
+                </div>
+
+                {/* 20ci kart - Nil Nəqliyyat */}
+                <div className="absolute" style={{ left: '54%', top: '66%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🚣</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Nil Nəqliyyat</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Səhifə 5 - Din və Fəlsəfə */}
+            <div className="min-h-screen relative flex flex-col items-center justify-center">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-yellow-900 mb-2">Din və Fəlsəfə</h2>
+                <p className="text-yellow-800">Ruhani həyat və düşüncə</p>
+              </div>
+              
+              <div className="relative w-full max-w-4xl">
+                {/* 21ci kart - Məbədlər */}
+                <div className="absolute" style={{ left: '16%', top: '14%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🏛️</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Məbədlər</span>
+                  </div>
+                </div>
+
+                {/* 22ci kart - Tanrılar */}
+                <div className="absolute" style={{ left: '40%', top: '34%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🙏</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Tanrılar</span>
+                  </div>
+                </div>
+
+                {/* 23cü kart - Ölüdən Sonrakı Həyat */}
+                <div className="absolute" style={{ left: '66%', top: '24%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">👻</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Ölüdən Sonra</span>
+                  </div>
+                </div>
+
+                {/* 24cü kart - Rahilik */}
+                <div className="absolute" style={{ left: '86%', top: '44%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">🧘</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Rahilik</span>
+                  </div>
+                </div>
+
+                {/* 25ci kart - Ölüm Kitabı */}
+                <div className="absolute" style={{ left: '56%', top: '64%' }}>
+                  <div className="w-20 h-14 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg shadow-lg flex flex-col items-center justify-center border-2 border-yellow-400">
+                    <span className="text-2xl">📖</span>
+                    <span className="text-xs text-yellow-100 text-center px-1">Ölüm Kitabı</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
