@@ -2087,8 +2087,8 @@ export default function City() {
             )}
 
             {/* HƏR BÖLMƏ ÜÇÜN AYRІ MODAL - İlkel Çağ */}
-            {!section.id.startsWith('egypt-') && (
-              <Dialog open={isModalOpen && selectedSection === section.id} onOpenChange={setIsModalOpen}>
+            {section.id.startsWith('primitive-') && (
+              <Dialog open={isModalOpen && selectedSection === section.id && !selectedSection?.startsWith('egypt-')} onOpenChange={setIsModalOpen}>
                 <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-stone-900 border-amber-600">
                   <DialogHeader className="hidden">
                     <DialogTitle>{selectedFeature?.name}</DialogTitle>
