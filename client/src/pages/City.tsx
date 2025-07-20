@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -116,10 +116,10 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'nile_farming', name: 'Nil Çiftçiliyi', icon: Apple, unlocked: false, description: 'Nil çayının məhsuldar sahillərində kənd təsərrüfatının inkişafı. Su kanalları və suvarma sistemləri sayəsində bol məhsul yetişdirmək. Sənayi inkişafının təməlini qoyan kənd təsərrüfatı.', position: { x: 20, y: 25 }, cost: 220 },
-      { id: 'hieroglyphs', name: 'Heroqliflər', icon: BookOpen, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin yaradılması. Məbəd divarlarında və papirus üzərində yazılan müqəddəs mətnlər. Bilik və mədəniyyətin ötürülməsi üçün yazı sistemi.', position: { x: 50, y: 35 }, cost: 220 },
-      { id: 'mummification', name: 'Mumyalaşdırma', icon: Heart, unlocked: false, description: 'Ölülərin qorunması və axirət həyatına hazırlanması üçün xüsusi texnikalar. Dini rituallara əsaslanan mumyalaşdırma prosesi və qəbiristanlıq ənənələri.', position: { x: 80, y: 45 }, cost: 220 },
-      { id: 'pyramids', name: 'Piramidalar', icon: Mountain, unlocked: false, description: 'Fironların əbədi məqbərələri və mühəndislik möcüzələri. Böyük memarların tikintisi və daş işçiliyi texnikalarının inkişafı. Antik dünyanın ən möhtəşəm tikintilərindən biri.', position: { x: 35, y: 65 }, cost: 220 },
+      { id: 'nile_farming', name: 'Nil Çiftçiliği', icon: Wheat, unlocked: false, description: 'Nil çayının məhsuldar sahillərində kənd təsərrüfatının inkişafı. Su kanalları və suvarma sistemləri sayəsində bol məhsul yetişdirmək. Sənayi inkişafının təməlini qoyan kənd təsərrüfatı.', position: { x: 20, y: 25 }, cost: 220 },
+      { id: 'irrigation_systems', name: 'Suvarma sistemləri', icon: Droplets, unlocked: false, description: 'Nil çayının sularını tarlaları sulamaq üçün istifadə edən kanallar və su sistemi. Su bölgüsü və kənd təsərrüfatının inkişafında mühüm rol oynayan mühəndislik sistemi.', position: { x: 50, y: 35 }, cost: 220 },
+      { id: 'hieroglyphs', name: 'Heroqliflər', icon: ScrollText, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin yaradılması. Məbəd divarlarında və papirus üzərində yazılan müqəddəs mətnlər. Bilik və mədəniyyətin ötürülməsi üçün yazı sistemi.', position: { x: 80, y: 45 }, cost: 220 },
+      { id: 'pyramids', name: 'Piramidalar', icon: Triangle, unlocked: false, description: 'Fironların əbədi məqbərələri və mühəndislik möcüzələri. Böyük memarların tikintisi və daş işçiliyi texnikalarının inkişafı. Antik dünyanın ən möhtəşəm tikintilərindən biri.', position: { x: 35, y: 65 }, cost: 220 },
       { id: 'pharaoh', name: 'Firavun', icon: Crown, unlocked: false, description: 'İlahi səlahiyyətlər qazanan padşah sistemı və mərkəzi dövlət idarəsi. Fironların tanrı kimi tapılması və güclü monarxiya sisteminin qurulması.', position: { x: 70, y: 75 }, cost: 220 }
     ]
   },
@@ -1689,6 +1689,18 @@ export default function City() {
                             )}
                           </>
                         )}
+
+                        {/* XP Badge for Egyptian Unlocked Features - İlkel Çağ sisteminin benzeri */}
+                        {(() => {
+                          const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                          return userFeature && userFeature.xpReward ? (
+                            <div className="absolute -bottom-1 -left-1 z-30">
+                              <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                                +{userFeature.xpReward} XP
+                              </div>
+                            </div>
+                          ) : null;
+                        })()}
                       </div>
 
                       {/* Feature Name Tooltip */}
