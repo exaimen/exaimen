@@ -1462,9 +1462,9 @@ export default function City() {
                   }
                   
                   const IconComponent = feature.icon;
-                  // Antik Mısır üçün real unlock sistemi - henüz database-də yoxdur amma structure hazır
-                  const isUnlocked = false; // Antik Mısır kartları henüz database-də yoxdur
-                  const isNextUnlockable = index === 0; // Sadəcə ilk kart açıla bilər (demo üçün)
+                  // Antik Mısır üçün demo unlock sistemi - bütün kartlar tıklanabilir
+                  const isUnlocked = false; // Demo üçün hələlik açılmamış
+                  const isNextUnlockable = true; // Bütün kartlar modal açabilir (demo üçün)
                   
                   return (
                     <div
