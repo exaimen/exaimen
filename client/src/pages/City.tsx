@@ -10,6 +10,7 @@ import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1
 import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1752597184954.jpg';
 import primitive4Background from '@assets/770a183e-68b2-481a-a685-db89a1d1f0a6_1752605393215.jpg';
 import primitive5Background from '@assets/c4fb4c00-e805-4ab3-87bd-09b98212ac32_1752606889003.jpg';
+import egyptBackground from '@assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023946764.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -1383,7 +1384,7 @@ export default function City() {
               style={{
                 // Sadəcə Egypt-1 səhifəsi üçün arxa plan şəkli
                 ...(section.id === 'egypt-1' && {
-                  backgroundImage: `url(/attached_assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023946764.jpg)`,
+                  backgroundImage: `url(${egyptBackground})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
