@@ -2223,14 +2223,18 @@ export default function City() {
         );
         })}
 
-        {/* ANTIK MISIR MODALI - Loop-dan kənarda */}
-        {console.log('🐛 ANTIK MISIR MODAL RENDER CHECK:', { 
-          isModalOpen, 
-          selectedSection, 
-          startsWithEgypt: selectedSection?.startsWith('egypt-'),
-          shouldOpen: isModalOpen && selectedSection?.startsWith('egypt-')
-        })}
-        <Dialog open={isModalOpen && selectedSection?.startsWith('egypt-')} onOpenChange={setIsModalOpen}>
+        {/* ANTIK MISIR MODALI - Sadəcə egypt bölmələrində */}
+        {sections.filter(section => section.id.startsWith('egypt-')).map(section => (
+          <div key={`egypt-modal-${section.id}`}>
+            {console.log('🐛 EGYPT MODAL CHECK:', { 
+              sectionId: section.id,
+              isModalOpen, 
+              selectedSection, 
+              match: selectedSection === section.id,
+              shouldOpen: isModalOpen && selectedSection === section.id
+            })}
+            {section.id.startsWith('egypt-') && (
+              <Dialog open={isModalOpen && selectedSection === section.id} onOpenChange={setIsModalOpen}>
           <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-amber-900 border-yellow-600">
             <DialogHeader className="hidden">
               <DialogTitle>{selectedFeature?.name}</DialogTitle>
@@ -2315,6 +2319,9 @@ export default function City() {
             )}
           </DialogContent>
         </Dialog>
+            )}
+          </div>
+        ))}
 
       </div>
 
