@@ -1,0 +1,23 @@
+AppContext: Fresh data versioned localStorage'a kaydedildi
+Console.js:61 Query Response: GET /api/topics-with-counts?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 Query Data: GET /api/topics-with-counts?userId=16 (32) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 0, allPrimitiveUnlocked: false, currentXP: 3635, …}
+Console.js:61 🗺️ PROGRESSIVE MAP GAME - Xəritə proqresiya oyunu
+Console.js:61 📍 Current location: /city
+Console.js:61 ⚡ Map progression game mounted successfully
+Console.js:61 🏙️ City: FORCE FEATURES RELOAD başladı...
+Console.js:61 📡 City: Features API çağırılır: /api/users/16/unlocked-features?forceRefresh=1753017998842
+Console.js:61 ✅ FEATURES API RESPONSE: {status: 200, featuresCount: 25, features: Array(25)}
+Console.js:61 🎯 FEATURES STATE FORCE UPDATE edildi: 25 features
+Console.js:61 💰 USER CONTEXT: 1375 coins, 3635 XP
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 ⏰ DELAYED STATE CHECK - userUnlockedFeatures.length: 0
+Console.js:61 🏺 Antik Mısır seçildi - Antik Mısır xəritə sistemini açırıq
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: false, selectedSection: '', selectedFeature: undefined}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
