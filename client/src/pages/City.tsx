@@ -417,13 +417,19 @@ export default function City() {
     { icon: '🚀', color: 'from-purple-700 to-violet-600' } // Galaktik Çağ - Raket
   ];
   
-  // Sıralı açılma için feature sıralaması - MAP_SECTIONS-dan real ID-lər istifadə edilir (25 primitive kart)
+  // Sıralı açılma için feature sıralaması - MAP_SECTIONS-dan real ID-lər istifadə edilir (25 primitive + 25 Antik Mısır kart)
   const FEATURE_ORDER = [
     'gathering', 'cave', 'fire', 'primitive_tools', 'hunting', // İlkel Çağ - 1 (5 kart)
     'stone_tools', 'gatherer_groups', 'primitive_clothing', 'language', 'fire_making', // İlkel Çağ - 2 (5 kart) 
     'tribal_structure', 'primitive_art', 'hunting_traps', 'shelters', 'primitive_music', // İlkel Çağ - 3 (5 kart)
     'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4 (5 kart)
     'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership', // İlkel Çağ - 5 (5 kart)
+    // Antik Mısır kartları
+    'nile_farming', 'hieroglyphs', 'mummification', 'pyramids', 'pharaoh', // Antik Mısır - 1 (5 kart)
+    'art', 'medicine', 'mathematics', 'astronomy', 'music', // Antik Mısır - 2 (5 kart)
+    'goldwork', 'sculpture', 'textile', 'ceramics', 'jewelry', // Antik Mısır - 3 (5 kart)
+    'markets', 'ship_trade', 'caravans', 'currency', 'nile_transport', // Antik Mısır - 4 (5 kart)
+    'temples', 'gods', 'afterlife', 'priesthood', 'book_dead', // Antik Mısır - 5 (5 kart)
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
   ];
@@ -689,10 +695,16 @@ export default function City() {
     // "Yiyecek Toplama" xüsusi hal - 10 XP
     if (featureId === 'gathering') return 10;
     
-    // Digər bütün kartlar üçün coin bahası = XP mükafatı
-    const feature = MAP_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
-    if (feature) {
-      return feature.cost; // XP mükafatı = coin bahası
+    // İlkel Çağ kartları üçün MAP_SECTIONS-dan
+    const primitiveFeature = MAP_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (primitiveFeature) {
+      return primitiveFeature.cost; // XP mükafatı = coin bahası
+    }
+    
+    // Antik Mısır kartları üçün ANCIENT_EGYPT_SECTIONS-dan
+    const egyptFeature = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (egyptFeature) {
+      return egyptFeature.cost; // XP mükafatı = coin bahası
     }
     
     // Default fallback
@@ -1521,8 +1533,8 @@ export default function City() {
                   
                   const IconComponent = feature.icon;
                   // Antik Mısır kilit sistemi - İlkel Çağ kimi
-                  const isUnlocked = isEgyptFeatureUnlocked(feature.id);
-                  const isNextUnlockable = canUnlockEgyptFeature(feature.id) && !isUnlocked;
+                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                  const isNextUnlockable = canUnlockFeature(feature.id) && !isUnlocked;
                   
                   return (
                     <div
@@ -1747,11 +1759,7 @@ export default function City() {
                   <Button 
                     disabled={false}
                     className="w-full bg-amber-600 hover:bg-amber-700 text-amber-100 font-bold py-3 rounded-lg shadow-lg transition-all duration-300"
-                    onClick={() => {
-                      console.log('🏺 Antik Mısır kartı açma tələbi:', selectedFeature?.name);
-                      // Modal bağla
-                      setIsModalOpen(false);
-                    }}
+                    onClick={handleUnlockFeature}
                   >
                     <Star className="w-4 h-4 mr-2" />
                     Kartı Aç
