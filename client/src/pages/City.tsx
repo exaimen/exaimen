@@ -2209,98 +2209,98 @@ export default function City() {
               </Dialog>
             )}
 
-            {/* HƏR BÖLMƏ ÜÇÜN AYRІ MODAL - Antik Mısır */}
-            {section.id.startsWith('egypt-') && (
-              <Dialog open={isModalOpen && selectedSection?.startsWith('egypt-')} onOpenChange={setIsModalOpen}>
-                <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-amber-900 border-yellow-600">
-                  <DialogHeader className="hidden">
-                    <DialogTitle>{selectedFeature?.name}</DialogTitle>
-                  </DialogHeader>
-                  {selectedFeature && selectedSection?.startsWith('egypt-') && (
-                    <div className="flex flex-row h-96">
-                      {/* Sol Kısım - Sarı 3D Visual */}
-                      <div className="w-1/2 flex items-center justify-center bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400">
-                        <div className="relative w-32 h-32 transform-gpu">
-                          {/* Ana 3D Card Visual */}
-                          <div className="relative w-full h-full rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 bg-gradient-to-br from-yellow-400 to-amber-600">
-                            {/* 3D Depth Layers */}
-                            <div className="absolute inset-0 bg-gradient-to-r from-yellow-300/30 to-transparent rounded-lg"></div>
-                            <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-black/30 rounded-lg"></div>
-                            
-                            {/* Sarı Texture */}
-                            <div className="absolute inset-1 rounded-md opacity-90 bg-gradient-to-br from-yellow-300 to-orange-700"
-                                 style={{
-                                   backgroundImage: `
-                                     radial-gradient(circle at 20% 20%, rgba(255,255,255,0.3) 1px, transparent 1px),
-                                     radial-gradient(circle at 80% 80%, rgba(0,0,0,0.3) 1px, transparent 1px),
-                                     linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
-                                     linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%)
-                                   `,
-                                   backgroundSize: '6px 6px, 8px 8px, 4px 4px, 4px 4px'
-                                 }}>
-                            </div>
-                            
-                            {/* Center Icon */}
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="relative">
-                                <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100" />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
 
-                      {/* Sağ Kısım - Antik Mısır Məlumatları */}
-                      <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-gradient-to-br from-amber-800 to-yellow-900">
-                        {/* Card Name */}
-                        <h3 className="text-2xl font-bold text-center font-serif text-yellow-200">
-                          {selectedFeature.name}
-                        </h3>
-                        
-                        {/* Description */}
-                        <p className="text-center leading-tight px-3 py-1 text-yellow-300/90" style={{ fontSize: '9px', lineHeight: '1.2' }}>
-                          {selectedFeature.description}
-                        </p>
 
-                        {/* Cost and XP Reward */}
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-900">
-                            <Coins className="w-5 h-5 text-yellow-400" />
-                            <span className="text-yellow-300">{selectedFeature.cost}</span>
-                            <span className="text-sm text-amber-400">coin</span>
-                          </div>
-
-                          <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-orange-900">
-                            <Star className="w-5 h-5 text-orange-400" />
-                            <span className="text-orange-300">
-                              +{selectedFeature.cost}
-                            </span>
-                            <span className="text-sm text-amber-400">XP</span>
-                          </div>
-                        </div>
-
-                        {/* Action Button - Tezliklə Açılacaq */}
-                        <Button 
-                          disabled={true}
-                          className="w-full bg-gray-500 text-gray-300 font-bold py-3 rounded-lg shadow-lg cursor-not-allowed opacity-50"
-                        >
-                          <Star className="w-4 h-4 mr-2" />
-                          Tezliklə Açılacaq
-                        </Button>
-                        
-                        <div className="text-center text-xs text-amber-400">
-                          Antik Mısır kartları tezliklə aktiv olacaq
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </DialogContent>
-              </Dialog>
-            )}
           </div>
         );
         })}
 
+        {/* ANTIK MISIR MODALI - Loop-dan kənarda */}
+        <Dialog open={isModalOpen && selectedSection?.startsWith('egypt-')} onOpenChange={setIsModalOpen}>
+          <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-amber-900 border-yellow-600">
+            <DialogHeader className="hidden">
+              <DialogTitle>{selectedFeature?.name}</DialogTitle>
+            </DialogHeader>
+            {selectedFeature && selectedSection?.startsWith('egypt-') && (
+              <div className="flex flex-row h-96">
+                {/* Sol Kısım - Sarı 3D Visual */}
+                <div className="w-1/2 flex items-center justify-center bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400">
+                  <div className="relative w-32 h-32 transform-gpu">
+                    {/* Ana 3D Card Visual */}
+                    <div className="relative w-full h-full rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 bg-gradient-to-br from-yellow-400 to-amber-600">
+                      {/* 3D Depth Layers */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-yellow-300/30 to-transparent rounded-lg"></div>
+                      <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-black/30 rounded-lg"></div>
+                      
+                      {/* Sarı Texture */}
+                      <div className="absolute inset-1 rounded-md opacity-90 bg-gradient-to-br from-yellow-300 to-orange-700"
+                           style={{
+                             backgroundImage: `
+                               radial-gradient(circle at 20% 20%, rgba(255,255,255,0.3) 1px, transparent 1px),
+                               radial-gradient(circle at 80% 80%, rgba(0,0,0,0.3) 1px, transparent 1px),
+                               linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
+                               linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%)
+                             `,
+                             backgroundSize: '6px 6px, 8px 8px, 4px 4px, 4px 4px'
+                           }}>
+                      </div>
+                      
+                      {/* Center Icon */}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="relative">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sağ Kısım - Antik Mısır Information */}
+                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-amber-900">
+                  {/* Card Name */}
+                  <h3 className="text-2xl font-bold text-center font-serif text-amber-200">
+                    {selectedFeature.name}
+                  </h3>
+                  
+                  {/* Description */}
+                  <p className="text-center leading-tight px-3 py-1 text-amber-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                    {selectedFeature.description}
+                  </p>
+
+                  {/* Cost and XP Reward */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-amber-800">
+                      <Coins className="w-5 h-5 text-amber-400" />
+                      <span className="text-amber-300">{selectedFeature.cost}</span>
+                      <span className="text-sm text-amber-400">coin</span>
+                    </div>
+
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-orange-900">
+                      <Star className="w-5 h-5 text-orange-400" />
+                      <span className="text-orange-300">
+                        +{selectedFeature.cost}
+                      </span>
+                      <span className="text-sm text-amber-400">XP</span>
+                    </div>
+                  </div>
+
+                  {/* Action Button - Tezliklə Açılacaq */}
+                  <Button 
+                    disabled={true}
+                    className="w-full bg-gray-500 text-gray-300 font-bold py-3 rounded-lg shadow-lg cursor-not-allowed opacity-50"
+                  >
+                    <Star className="w-4 h-4 mr-2" />
+                    Tezliklə Açılacaq
+                  </Button>
+                  
+                  <div className="text-center text-xs text-amber-400">
+                    Antik Mısır kartları tezliklə aktiv olacaq
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
 
       </div>
 
