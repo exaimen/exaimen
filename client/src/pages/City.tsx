@@ -1324,19 +1324,34 @@ export default function City() {
               </div>
             </div>
 
-            {/* Current Age Title and Progress - Antik Mısır progress 0-dan başlar */}
+            {/* Current Age Title and Progress - Antik Mısır progress dinamik */}
             <div className="flex items-center space-x-2">
               <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
                 Antik Mısır
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-amber-100 font-bold text-xs">
-                  0/3635
+                  {(() => {
+                    // Antik Mısır kartlarının XP-sini hesabla
+                    const egyptFeatures = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                    const egyptUnlockedFeatures = userUnlockedFeatures.filter(uf => egyptFeatures.includes(uf.featureId));
+                    const currentEgyptXp = egyptUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                    const targetXp = 5500; // Antik Mısır hedef XP
+                    return `${currentEgyptXp}/${targetXp}`;
+                  })()}
                 </span>
                 <div className="w-16 bg-stone-700/60 rounded-full h-2">
                   <div 
                     className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
-                    style={{ width: '0%' }}
+                    style={{ 
+                      width: `${(() => {
+                        const egyptFeatures = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                        const egyptUnlockedFeatures = userUnlockedFeatures.filter(uf => egyptFeatures.includes(uf.featureId));
+                        const currentEgyptXp = egyptUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                        const targetXp = 5500;
+                        return Math.min(100, (currentEgyptXp / targetXp) * 100);
+                      })()}%` 
+                    }}
                   ></div>
                 </div>
               </div>
@@ -1365,6 +1380,15 @@ export default function City() {
             <div
               key={section.id}
               className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
+              style={{
+                // Egypt-2 səhifəsi üçün arxa plan şəkli
+                ...(section.id === 'egypt-2' && {
+                  backgroundImage: `linear-gradient(rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.3)), url(/attached_assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753022784576.jpg)`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                })
+              }}
             >
               {/* Section Title - Hidden for cleaner look */}
               <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
