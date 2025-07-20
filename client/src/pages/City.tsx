@@ -925,10 +925,15 @@ export default function City() {
     'temples', 'gods', 'afterlife', 'priesthood', 'book_dead'
   ];
 
-  // Antik Mısır kartının açılıb açılmadığını yoxla (demo üçün sadəcə ilk kart açıq)
+  // Antik Mısır kartının açılıb açılmadığını yoxla 
   const isEgyptFeatureUnlocked = (featureId: string) => {
-    // Demo üçün sadəcə ilk kart açıq
-    return featureId === 'nile_farming';
+    const currentIndex = ANCIENT_EGYPT_FEATURE_ORDER.indexOf(featureId);
+    if (currentIndex === -1) return false;
+    
+    // İlk kart həmişə açıqdır (demo üçün)
+    if (currentIndex === 0) return true;
+    
+    return false; // İndi sadəcə ilk kart açıq
   };
 
   // Antik Mısır kartının sırada olub olmadığını yoxla
@@ -936,8 +941,8 @@ export default function City() {
     const currentIndex = ANCIENT_EGYPT_FEATURE_ORDER.indexOf(featureId);
     if (currentIndex === -1) return false;
     
-    // İlk kart həmişə açıla bilər
-    if (currentIndex === 0) return true;
+    // Açılmış kartlara sırada gələn kart (2-ci kart)
+    if (currentIndex === 1) return true; // hieroglyphs
     
     // Əvvəlki kartın açıq olub olmadığını yoxla
     const previousFeatureId = ANCIENT_EGYPT_FEATURE_ORDER[currentIndex - 1];
@@ -1535,7 +1540,7 @@ export default function City() {
                           ${isUnlocked 
                             ? 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg shadow-orange-500/50' 
                             : isNextUnlockable
-                            ? 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
+                            ? 'bg-gradient-to-br from-orange-500 to-red-600 border-red-400 shadow-lg shadow-red-500/60 scale-[1.35] animate-pulse ring-4 ring-orange-400/60'
                             : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                           }
                           shadow-inner
