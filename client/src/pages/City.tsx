@@ -2224,6 +2224,12 @@ export default function City() {
         })}
 
         {/* ANTIK MISIR MODALI - Loop-dan kənarda */}
+        {console.log('🐛 ANTIK MISIR MODAL RENDER CHECK:', { 
+          isModalOpen, 
+          selectedSection, 
+          startsWithEgypt: selectedSection?.startsWith('egypt-'),
+          shouldOpen: isModalOpen && selectedSection?.startsWith('egypt-')
+        })}
         <Dialog open={isModalOpen && selectedSection?.startsWith('egypt-')} onOpenChange={setIsModalOpen}>
           <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-amber-900 border-yellow-600">
             <DialogHeader className="hidden">

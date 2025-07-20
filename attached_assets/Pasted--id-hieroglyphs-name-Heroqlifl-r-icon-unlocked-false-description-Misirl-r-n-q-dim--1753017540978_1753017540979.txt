@@ -1,0 +1,153 @@
+{id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: false, selectedSection: '', selectedFeature: undefined}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏛️ ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-GBN3AWLK.js?v=0c668017:341
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0c668017:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0c668017:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0c668017:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0c668017:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0c668017:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0c668017:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0c668017:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0c668017:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0c668017:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0c668017:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0c668017:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0c668017:18627Understand this warning
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏛️ İLKEL ÇAĞ TAMAMLANMA CHECK: {primitiveFeatures: 25, primitiveFeaturesList: Array(25), actualUnlockedPrimitive: 25, allPrimitiveUnlocked: true, currentXP: 3635, …}
+Console.js:61 🏠 OYUN MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür
+Console.js:61 🏺 Antik Mısır seçildi - Antik Mısır xəritə sistemini açırıq
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: false, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🏺 Antik Mısır kart tıklama: {featureId: 'hieroglyphs', sectionId: 'egypt-1', isUnlocked: false, isNextUnlockable: true, canClick: true}
+Console.js:61 🎯 Feature clicked: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …} in section: egypt-1
+Console.js:61 🔍 FeatureId type: object value: {id: 'hieroglyphs', name: 'Heroqliflər', icon: {…}, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin ya…lik və mədəniyyətin ötürülməsi üçün yazı sistemi.', …}
+Console.js:61 🔍 Actual featureId: hieroglyphs
+Console.js:61 🏺 Antik Mısır kartı clicked: hieroglyphs
+Console.js:61 ✅ Antik Mısır feature tapıldı: Heroqliflər
+Console.js:61 🐛 Modal state BEFORE: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
+Console.js:61 🐛 Modal state AFTER: {isModalOpen: true, selectedSection: 'egypt-1', selectedFeature: 'Heroqliflər'}
