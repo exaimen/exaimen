@@ -911,6 +911,46 @@ export default function City() {
     return hasMinimumCards && hasRequiredXP;
   };
 
+  // Antik Mısır kartları üçün sıralı açılış sistemi
+  const ANCIENT_EGYPT_FEATURE_ORDER = [
+    // Egypt-1 kartları
+    'nile_farming', 'hieroglyphs', 'mummification', 'pyramids', 'pharaoh',
+    // Egypt-2 kartları 
+    'art', 'medicine', 'mathematics', 'astronomy', 'music',
+    // Egypt-3 kartları
+    'goldwork', 'sculpture', 'textile', 'ceramics', 'jewelry',
+    // Egypt-4 kartları
+    'markets', 'ship_trade', 'caravans', 'currency', 'nile_transport',
+    // Egypt-5 kartları
+    'temples', 'gods', 'afterlife', 'priesthood', 'book_dead'
+  ];
+
+  // Antik Mısır kartının açılıb açılmadığını yoxla (demo üçün sadəcə ilk kart açıq)
+  const isEgyptFeatureUnlocked = (featureId: string) => {
+    // Demo üçün sadəcə ilk kart açıq
+    return featureId === 'nile_farming';
+  };
+
+  // Antik Mısır kartının sırada olub olmadığını yoxla
+  const canUnlockEgyptFeature = (featureId: string) => {
+    const currentIndex = ANCIENT_EGYPT_FEATURE_ORDER.indexOf(featureId);
+    if (currentIndex === -1) return false;
+    
+    // İlk kart həmişə açıla bilər
+    if (currentIndex === 0) return true;
+    
+    // Əvvəlki kartın açıq olub olmadığını yoxla
+    const previousFeatureId = ANCIENT_EGYPT_FEATURE_ORDER[currentIndex - 1];
+    return isEgyptFeatureUnlocked(previousFeatureId);
+  };
+
+  // Sıradakı Antik Mısır kartını tap
+  const getNextUnlockableEgyptFeature = () => {
+    return ANCIENT_EGYPT_FEATURE_ORDER.find(featureId => 
+      !isEgyptFeatureUnlocked(featureId) && canUnlockEgyptFeature(featureId)
+    );
+  };
+
   // Loading Screen Component - Minimalist (həm başlangıc həm də transition üçün)
   if (isLoading || isTransitioning) {
     return (
@@ -1462,14 +1502,26 @@ export default function City() {
                   }
                   
                   const IconComponent = feature.icon;
-                  // Antik Mısır üçün demo unlock sistemi - bütün kartlar tıklanabilir
-                  const isUnlocked = false; // Demo üçün hələlik açılmamış
-                  const isNextUnlockable = true; // Bütün kartlar modal açabilir (demo üçün)
+                  // Antik Mısır kilit sistemi - İlkel Çağ kimi
+                  const isUnlocked = isEgyptFeatureUnlocked(feature.id);
+                  const isNextUnlockable = canUnlockEgyptFeature(feature.id) && !isUnlocked;
                   
                   return (
                     <div
                       key={feature.id}
-                      onClick={() => handleFeatureClick(feature.id, section.id)}
+                      onClick={() => {
+                        console.log('🏺 Antik Mısır kart tıklama:', {
+                          featureId: feature.id,
+                          sectionId: section.id,
+                          isUnlocked,
+                          isNextUnlockable,
+                          canClick: isUnlocked || isNextUnlockable
+                        });
+                        
+                        if (isUnlocked || isNextUnlockable) {
+                          handleFeatureClick(feature, section.id);
+                        }
+                      }}
                       className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
                       style={{ 
                         left: `${feature.position.x}%`, 
