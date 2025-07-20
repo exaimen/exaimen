@@ -1799,35 +1799,40 @@ export default function City() {
                     </div>
                   </div>
 
-                  {/* Action Button - Kartı Aç ya da Kart Açıldı! - İlkel Çağ kimi dəqiq dizayn */}
+                  {/* Action Button - Antik Mısır İlkel Çağ kimi dəqiq dizayn */}
                   {(() => {
                     const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
                     const isAlreadyUnlocked = userFeature && userFeature.xpReward;
                     
+                    if (isAlreadyUnlocked) {
+                      return (
+                        <div className="text-center space-y-2">
+                          <div className="flex items-center justify-center space-x-2 text-green-400">
+                            <Star className="w-5 h-5" />
+                            <span className="font-bold">Kart Açıldı!</span>
+                          </div>
+                          <p className="text-amber-400 text-sm">
+                            Bu kartın faydalarından artıq yararlanırsınız
+                          </p>
+                        </div>
+                      );
+                    }
+                    
                     return (
-                      <Button 
-                        disabled={isAlreadyUnlocked}
-                        className={`w-full font-bold py-3 rounded-lg shadow-lg transition-all duration-300 ${
-                          isAlreadyUnlocked 
-                            ? 'bg-green-500 hover:bg-green-500 text-green-100 cursor-default border-2 border-green-400' 
-                            : 'bg-amber-600 hover:bg-amber-700 text-amber-100'
-                        }`}
-                        onClick={isAlreadyUnlocked ? undefined : handleUnlockFeature}
-                      >
-                        {isAlreadyUnlocked ? (
-                          <>
-                            <div className="w-4 h-4 mr-2 bg-green-300 rounded-full flex items-center justify-center border border-green-200">
-                              <span className="text-green-800 text-xs font-bold">✓</span>
-                            </div>
-                            Kart Açıldı!
-                          </>
-                        ) : (
-                          <>
-                            <Star className="w-4 h-4 mr-2" />
-                            Kartı Aç
-                          </>
-                        )}
-                      </Button>
+                      <>
+                        <Button 
+                          onClick={handleUnlockFeature}
+                          disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Star className="w-4 h-4 mr-2" />
+                          Kartı Aç
+                        </Button>
+                        
+                        <div className="text-center text-xs text-amber-400">
+                          Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                        </div>
+                      </>
                     );
                   })()}
                   
