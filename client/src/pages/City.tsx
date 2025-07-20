@@ -1282,8 +1282,8 @@ export default function City() {
                     if (index === 0) return null;
                     
                     const prevFeature = section.features[index - 1];
-                    // XP-KART SİNXRONİZASİYA: previous feature açıq olmasa road göstərmə  
-                    const isPrevUnlocked = true; // Antik Mısır üçün başlanğıcda bütün yollar göstərilir
+                    // Antik Mısır unlock sistemi - demo üçün ilk kart açıq  
+                    const isPrevUnlocked = index === 1; // Demo üçün sadəcə ilk path açıq
                     
                     if (section.id === 'egypt-1') {
                       // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
@@ -1310,8 +1310,8 @@ export default function City() {
                       const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                       const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                       
-                      // Xət rəngi - sarı tonlar
-                      const strokeColor = "#FFD700"; // Qızıl sarı
+                      // Xət rəngi - unlocked olanda ağ, locked olanda sarı
+                      const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FFD700";
                       
                       return (
                         <g key={`curved-path-${feature.id}`}>
@@ -1414,7 +1414,7 @@ export default function City() {
                 </svg>
 
                 {/* Feature Cards - İlkel Çağ sistemi kimi */}
-                {section.features.map((feature) => {
+                {section.features.map((feature, index) => {
                   // SAFETY CHECK: Position undefined olduğu halda default position ver
                   if (!feature.position || typeof feature.position.x === 'undefined' || typeof feature.position.y === 'undefined') {
                     console.warn(`⚠️ Feature ${feature.id} has missing position data - skipping render`);
@@ -1422,9 +1422,9 @@ export default function City() {
                   }
                   
                   const IconComponent = feature.icon;
-                  // Antik Mısır üçün də real unlock sistemi - database-dən
+                  // Antik Mısır üçün real unlock sistemi - henüz database-də yoxdur amma structure hazır
                   const isUnlocked = false; // Antik Mısır kartları henüz database-də yoxdur
-                  const isNextUnlockable = true; // İlk kart hər zaman açıla bilər
+                  const isNextUnlockable = index === 0; // Sadəcə ilk kart açıla bilər (demo üçün)
                   
                   return (
                     <div
