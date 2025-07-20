@@ -382,12 +382,19 @@ export default function City() {
   const [selectedSection, setSelectedSection] = useState<string>('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // Səhifə kilit sistemi - hazırda sadəcə primitiv səhifələr
+  // Səhifə kilit sistemi - İlkel Çağ və Antik Mısır
   const getUnlockedSections = () => {
-    return ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
+    const sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
+    
+    // İlkel Çağ tamamlanmışsa Antik Mısır əlavə et
+    if (isPrimitiveAgeCompleted()) {
+      sections.push('egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5'); // Antik Mısır səhifələri
+    }
+    
+    return sections;
   };
   
-  const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']);
+  const [unlockedSections, setUnlockedSections] = useState(getUnlockedSections());
   
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
@@ -726,7 +733,7 @@ export default function City() {
         return;
       }
       
-      // Demo üçün - sadəcə modal aç (database sistemi yoxdur)
+      // Antik Mısır modal açılışı - İlkel Çağdakı kimi tam funksional
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
