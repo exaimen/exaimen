@@ -908,15 +908,27 @@ export default function City() {
     return 120; // Digər kartlar üçün default
   };
 
-  // İlkel Çağ toplam XP hesablama
+  // Çağ-spesifik maksimum XP hesablama
   const getPrimitiveAgeMaxXp = (): number => {
     return 3635; // İlkel Çağ toplam XP
   };
 
+  // Antik Mısır maksimum XP hesablama
+  const getAncientEgyptMaxXp = (): number => {
+    return 6500; // Antik Mısır toplam XP (220×5 + 240×5 + 260×5 + 280×5 + 300×5)
+  };
+
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
-    // İlk başda user?.xp || 0 dönür (şimdilik basit)
-    return user?.xp || 0;
+    const totalXp = user?.xp || 0;
+    
+    // İlkel Çağ (0-3635 XP)
+    if (totalXp <= 3635) {
+      return totalXp;
+    }
+    
+    // Antik Mısır (3636+ XP) - 3635'dan sonraki XP'yi göstər
+    return totalXp - 3635;
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -942,8 +954,8 @@ export default function City() {
 
   // Antik Mısır kartları üçün sıralı açılış sistemi
   const ANCIENT_EGYPT_FEATURE_ORDER = [
-    // Egypt-1 kartları
-    'nile_farming', 'hieroglyphs', 'mummification', 'pyramids', 'pharaoh',
+    // Egypt-1 kartları (sıra düzəldildi - irrigation_systems əvvəl)
+    'nile_farming', 'irrigation_systems', 'hieroglyphs', 'pyramids', 'pharaoh',
     // Egypt-2 kartları 
     'art', 'medicine', 'mathematics', 'astronomy', 'music',
     // Egypt-3 kartları
@@ -1338,7 +1350,7 @@ export default function City() {
                     const egyptFeatures = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features.map(f => f.id));
                     const egyptUnlockedFeatures = userUnlockedFeatures.filter(uf => egyptFeatures.includes(uf.featureId));
                     const currentEgyptXp = egyptUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                    const targetXp = 5500; // Antik Mısır hedef XP
+                    const targetXp = 6500; // Antik Mısır hedef XP (düzəldildi)
                     return `${currentEgyptXp}/${targetXp}`;
                   })()}
                 </span>
@@ -1350,7 +1362,7 @@ export default function City() {
                         const egyptFeatures = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features.map(f => f.id));
                         const egyptUnlockedFeatures = userUnlockedFeatures.filter(uf => egyptFeatures.includes(uf.featureId));
                         const currentEgyptXp = egyptUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                        const targetXp = 5500;
+                        const targetXp = 6500;
                         return Math.min(100, (currentEgyptXp / targetXp) * 100);
                       })()}%` 
                     }}
