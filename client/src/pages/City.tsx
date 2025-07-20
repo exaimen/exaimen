@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -120,7 +120,7 @@ const ANCIENT_EGYPT_SECTIONS = [
       { id: 'irrigation_systems', name: 'Suvarma sistemləri', icon: Droplets, unlocked: false, description: 'Nil çayının sularını tarlaları sulamaq üçün istifadə edən kanallar və su sistemi. Su bölgüsü və kənd təsərrüfatının inkişafında mühüm rol oynayan mühəndislik sistemi.', position: { x: 50, y: 35 }, cost: 220 },
       { id: 'hieroglyphs', name: 'Heroqliflər', icon: ScrollText, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin yaradılması. Məbəd divarlarında və papirus üzərində yazılan müqəddəs mətnlər. Bilik və mədəniyyətin ötürülməsi üçün yazı sistemi.', position: { x: 80, y: 45 }, cost: 220 },
       { id: 'pyramids', name: 'Piramidalar', icon: Triangle, unlocked: false, description: 'Fironların əbədi məqbərələri və mühəndislik möcüzələri. Böyük memarların tikintisi və daş işçiliyi texnikalarının inkişafı. Antik dünyanın ən möhtəşəm tikintilərindən biri.', position: { x: 35, y: 65 }, cost: 220 },
-      { id: 'pharaoh', name: 'Firavun', icon: Sparkles, unlocked: false, description: 'İlahi səlahiyyətlər qazanan padşah sistemı və mərkəzi dövlət idarəsi. Fironların tanrı kimi tapılması və güclü monarxiya sisteminin qurulması.', position: { x: 70, y: 75 }, cost: 220 }
+      { id: 'pharaoh', name: 'Firavun', icon: Award, unlocked: false, description: 'İlahi səlahiyyətlər qazanan padşah sistemı və mərkəzi dövlət idarəsi. Fironların tanrı kimi tapılması və güclü monarxiya sisteminin qurulması.', position: { x: 70, y: 75 }, cost: 220 }
     ]
   },
   {
@@ -129,11 +129,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'art', name: 'Rəsm', icon: Palette, unlocked: false, description: 'Məbəd və məqbərə divarlarında həyat səhnələri və dini rəsmlər. Rəng və forma texnikalarının inkişafı və vizual sənət formalarının yaradılması.', position: { x: 20, y: 25 }, cost: 220 },
-      { id: 'medicine', name: 'Tibb', icon: Heart, unlocked: false, description: 'Cərrahiyyə və müalicə üsullarının inkişafı. Anatomiya bilikləri və təbii dərmanların istifadəsi. Tibbi cərrahiyyə və xəstəliklərin müalicəsi.', position: { x: 50, y: 35 }, cost: 220 },
-      { id: 'mathematics', name: 'Riyaziyyat', icon: Star, unlocked: false, description: 'Həndəsə və hesablama sistemlərinin yaradılması. Piramidlərin tikintisi üçün riyazi biliklərin tətbiqi və ölçü vahidlərinin standardlaşdırılması.', position: { x: 80, y: 45 }, cost: 220 },
-      { id: 'astronomy', name: 'Astronomiya', icon: Target, unlocked: false, description: 'Ulduz xəritələri və təqvim sisteminin yaradılması. Günəş və ayın hərəkətlərinə əsaslanan zaman ölçümü və ziraat təqviminin hazırlanması.', position: { x: 35, y: 65 }, cost: 220 },
-      { id: 'music', name: 'Musiqi', icon: Music, unlocked: false, description: 'Dini mərasimlərdə istifadə olunan musiqi alətləri və ritmik kompozisiyalar. Məbəd musiqisi və bayram mərasimlərində musiqi sənətinin inkişafı.', position: { x: 70, y: 75 }, cost: 220 }
+      { id: 'art', name: 'Rəsm', icon: Palette, unlocked: false, description: 'Məbəd və məqbərə divarlarında həyat səhnələri və dini rəsmlər. Rəng və forma texnikalarının inkişafı və vizual sənət formalarının yaradılması.', position: { x: 20, y: 25 }, cost: 240 },
+      { id: 'medicine', name: 'Tibb', icon: Heart, unlocked: false, description: 'Cərrahiyyə və müalicə üsullarının inkişafı. Anatomiya bilikləri və təbii dərmanların istifadəsi. Tibbi cərrahiyyə və xəstəliklərin müalicəsi.', position: { x: 50, y: 35 }, cost: 240 },
+      { id: 'mathematics', name: 'Riyaziyyat', icon: Star, unlocked: false, description: 'Həndəsə və hesablama sistemlərinin yaradılması. Piramidlərin tikintisi üçün riyazi biliklərin tətbiqi və ölçü vahidlərinin standardlaşdırılması.', position: { x: 80, y: 45 }, cost: 240 },
+      { id: 'astronomy', name: 'Astronomiya', icon: Target, unlocked: false, description: 'Ulduz xəritələri və təqvim sisteminin yaradılması. Günəş və ayın hərəkətlərinə əsaslanan zaman ölçümü və ziraat təqviminin hazırlanması.', position: { x: 35, y: 65 }, cost: 240 },
+      { id: 'music', name: 'Musiqi', icon: Music, unlocked: false, description: 'Dini mərasimlərdə istifadə olunan musiqi alətləri və ritmik kompozisiyalar. Məbəd musiqisi və bayram mərasimlərində musiqi sənətinin inkişafı.', position: { x: 70, y: 75 }, cost: 240 }
     ]
   },
   {
@@ -142,11 +142,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'goldwork', name: 'Qızıl İşləmə', icon: Sparkles, unlocked: false, description: 'Qızıl işçiliyi və mücəvhər sənətinin ən yüksək zirvələri. Firon və zadəganlar üçün dəbdəbəli zərgərlik məmulatlarının hazırlanması.', position: { x: 20, y: 25 }, cost: 240 },
-      { id: 'sculpture', name: 'Heykəltəraşlıq', icon: Hammer, unlocked: false, description: 'Böyük sfinks və firon heykəllərinin yaradılması. Daş işçiliyi və heykəltəraşlıq sənətində mükəmməllik. Monumental sənət əsərləri.', position: { x: 50, y: 35 }, cost: 240 },
-      { id: 'textile', name: 'Tekstil', icon: Shirt, unlocked: false, description: 'İncə toxuma və rəngləmə texnikalarının inkişafı. Kətan və digər təbii liflərdən keyfiyyətli parçaların istehsalı. Geyim və ev əşyalarının hazırlanması.', position: { x: 80, y: 45 }, cost: 240 },
-      { id: 'ceramics', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Güllük və ev əşyalarının keramikadan hazırlanması. Rəngləmə və forma verməkdə meiştirlik. Gündəlik həyatda istifadə olunan keramika məmulatları.', position: { x: 35, y: 65 }, cost: 240 },
-      { id: 'jewelry', name: 'Mücəvhərçilik', icon: Sparkles, unlocked: false, description: 'Qiymətli daşlardan və metallardan zərgərlik məmulatlarının yaradılması. Firon və zadəganların dəbdəbəli bəzək əşyaları.', position: { x: 70, y: 75 }, cost: 240 }
+      { id: 'goldwork', name: 'Qızıl İşləmə', icon: Sparkles, unlocked: false, description: 'Qızıl işçiliyi və mücəvhər sənətinin ən yüksək zirvələri. Firon və zadəganlar üçün dəbdəbəli zərgərlik məmulatlarının hazırlanması.', position: { x: 20, y: 25 }, cost: 260 },
+      { id: 'sculpture', name: 'Heykəltəraşlıq', icon: Hammer, unlocked: false, description: 'Böyük sfinks və firon heykəllərinin yaradılması. Daş işçiliyi və heykəltəraşlıq sənətində mükəmməllik. Monumental sənət əsərləri.', position: { x: 50, y: 35 }, cost: 260 },
+      { id: 'textile', name: 'Tekstil', icon: Shirt, unlocked: false, description: 'İncə toxuma və rəngləmə texnikalarının inkişafı. Kətan və digər təbii liflərdən keyfiyyətli parçaların istehsalı. Geyim və ev əşyalarının hazırlanması.', position: { x: 80, y: 45 }, cost: 260 },
+      { id: 'ceramics', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Güllük və ev əşyalarının keramikadan hazırlanması. Rəngləmə və forma verməkdə meiştirlik. Gündəlik həyatda istifadə olunan keramika məmulatları.', position: { x: 35, y: 65 }, cost: 260 },
+      { id: 'jewelry', name: 'Mücəvhərçilik', icon: Sparkles, unlocked: false, description: 'Qiymətli daşlardan və metallardan zərgərlik məmulatlarının yaradılması. Firon və zadəganların dəbdəbəli bəzək əşyaları.', position: { x: 70, y: 75 }, cost: 260 }
     ]
   },
   {
@@ -155,11 +155,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'markets', name: 'Bazarlar', icon: Home, unlocked: false, description: 'Ticari mərkəzlərin qurulması və mal dövriyyəsinin artırılması. Yerli və xarici malların alqı-satqısı və iqtisadi fəaliyyətin canlanması.', position: { x: 20, y: 25 }, cost: 260 },
-      { id: 'ship_trade', name: 'Gəmi Ticarəti', icon: Footprints, unlocked: false, description: 'Nil çayı və Aralıq dənizi üzərində ticarət gəmilərinin hərəkəti. Uzaq məsafələrə mal daşıma və beynəlxalq ticarət əlaqələrinin genişlənməsi.', position: { x: 50, y: 35 }, cost: 260 },
-      { id: 'caravans', name: 'Karvanlar', icon: Dog, unlocked: false, description: 'Səhrada və quruluqda mal daşıyan ticarət karvanları. Afrika və Asiya ilə quru yolu ilə ticarət əlaqələrinin qurulması.', position: { x: 80, y: 45 }, cost: 260 },
-      { id: 'currency', name: 'Pul Sistemi', icon: Coins, unlocked: false, description: 'Dəyər mübadiləsi üçün pul vahidlərinin yaradılması. Ticarətdə standart ölçü vahidləri və əməliyyatların asanlaşdırılması.', position: { x: 35, y: 65 }, cost: 260 },
-      { id: 'nile_transport', name: 'Nil Nəqliyyatı', icon: Zap, unlocked: false, description: 'Nil çayı üzərində yük və sərnişin daşıma sistemləri. Su nəqliyyatının inkişafı və şəhərlər arası əlaqələrin gücləndirilməsi.', position: { x: 70, y: 75 }, cost: 260 }
+      { id: 'markets', name: 'Bazarlar', icon: Home, unlocked: false, description: 'Ticari mərkəzlərin qurulması və mal dövriyyəsinin artırılması. Yerli və xarici malların alqı-satqısı və iqtisadi fəaliyyətin canlanması.', position: { x: 20, y: 25 }, cost: 280 },
+      { id: 'ship_trade', name: 'Gəmi Ticarəti', icon: Footprints, unlocked: false, description: 'Nil çayı və Aralıq dənizi üzərində ticarət gəmilərinin hərəkəti. Uzaq məsafələrə mal daşıma və beynəlxalq ticarət əlaqələrinin genişlənməsi.', position: { x: 50, y: 35 }, cost: 280 },
+      { id: 'caravans', name: 'Karvanlar', icon: Dog, unlocked: false, description: 'Səhrada və quruluqda mal daşıyan ticarət karvanları. Afrika və Asiya ilə quru yolu ilə ticarət əlaqələrinin qurulması.', position: { x: 80, y: 45 }, cost: 280 },
+      { id: 'currency', name: 'Pul Sistemi', icon: Coins, unlocked: false, description: 'Dəyər mübadiləsi üçün pul vahidlərinin yaradılması. Ticarətdə standart ölçü vahidləri və əməliyyatların asanlaşdırılması.', position: { x: 35, y: 65 }, cost: 280 },
+      { id: 'nile_transport', name: 'Nil Nəqliyyatı', icon: Zap, unlocked: false, description: 'Nil çayı üzərində yük və sərnişin daşıma sistemləri. Su nəqliyyatının inkişafı və şəhərlər arası əlaqələrin gücləndirilməsi.', position: { x: 70, y: 75 }, cost: 280 }
     ]
   },
   {
@@ -168,11 +168,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'temples', name: 'Məbədlər', icon: Home, unlocked: false, description: 'Böyük dini mərkəzlərin tikintisi və tanrılara sitayiş məkanlarının yaradılması. Karnak və Luksor kimi möhtəşəm məbəd komplekslərinin tikintisi.', position: { x: 20, y: 25 }, cost: 280 },
-      { id: 'gods', name: 'Tanrılar', icon: Crown, unlocked: false, description: 'Çoxsaylı tanrılar sistemi və onlara tapınma. Ra, Osiris, Isis və digər tanrıların rol oynadığı dini sistemin formalaşması.', position: { x: 50, y: 35 }, cost: 280 },
-      { id: 'afterlife', name: 'Ölümdən Sonrakı Həyat', icon: Heart, unlocked: false, description: 'Axirət inancları və ölümdən sonrakı həyata hazırlıq. Ruhun əbədi səyahəti və yenidən dirilmə inanclarının formalaşması.', position: { x: 80, y: 45 }, cost: 280 },
-      { id: 'priesthood', name: 'Rahiblik', icon: Users, unlocked: false, description: 'Dini mərasimləri aparan rahib sinifinin yaradılması. Məbəd xidməti və dini ritualların icrasında mütəxəssis rahilərin rolu.', position: { x: 35, y: 65 }, cost: 280 },
-      { id: 'book_dead', name: 'Ölüm Kitabı', icon: BookOpen, unlocked: false, description: 'Axirət səyahəti üçün dini təlimatlar və büyülü sözlər. Ölülərə əs-dəlik edən və onlara yol göstərən müqəddəs mətnlər.', position: { x: 70, y: 75 }, cost: 280 }
+      { id: 'temples', name: 'Məbədlər', icon: Home, unlocked: false, description: 'Böyük dini mərkəzlərin tikintisi və tanrılara sitayiş məkanlarının yaradılması. Karnak və Luksor kimi möhtəşəm məbəd komplekslərinin tikintisi.', position: { x: 20, y: 25 }, cost: 300 },
+      { id: 'gods', name: 'Tanrılar', icon: Crown, unlocked: false, description: 'Çoxsaylı tanrılar sistemi və onlara tapınma. Ra, Osiris, Isis və digər tanrıların rol oynadığı dini sistemin formalaşması.', position: { x: 50, y: 35 }, cost: 300 },
+      { id: 'afterlife', name: 'Ölümdən Sonrakı Həyat', icon: Heart, unlocked: false, description: 'Axirət inancları və ölümdən sonrakı həyata hazırlıq. Ruhun əbədi səyahəti və yenidən dirilmə inanclarının formalaşması.', position: { x: 80, y: 45 }, cost: 300 },
+      { id: 'priesthood', name: 'Rahiblik', icon: Users, unlocked: false, description: 'Dini mərasimləri aparan rahib sinifinin yaradılması. Məbəd xidməti və dini ritualların icrasında mütəxəssis rahilərin rolu.', position: { x: 35, y: 65 }, cost: 300 },
+      { id: 'book_dead', name: 'Ölüm Kitabı', icon: BookOpen, unlocked: false, description: 'Axirət səyahəti üçün dini təlimatlar və büyülü sözlər. Ölülərə əs-dəlik edən və onlara yol göstərən müqəddəs mətnlər.', position: { x: 70, y: 75 }, cost: 300 }
     ]
   }
 ];
@@ -427,7 +427,7 @@ export default function City() {
     'primitive_trade', 'division_of_labor', 'domestication', 'flint_weapons', 'property', // İlkel Çağ - 4 (5 kart)
     'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership', // İlkel Çağ - 5 (5 kart)
     // Antik Mısır kartları
-    'nile_farming', 'hieroglyphs', 'mummification', 'pyramids', 'pharaoh', // Antik Mısır - 1 (5 kart)
+    'nile_farming', 'irrigation_systems', 'hieroglyphs', 'pyramids', 'pharaoh', // Antik Mısır - 1 (5 kart)
     'art', 'medicine', 'mathematics', 'astronomy', 'music', // Antik Mısır - 2 (5 kart)
     'goldwork', 'sculpture', 'textile', 'ceramics', 'jewelry', // Antik Mısır - 3 (5 kart)
     'markets', 'ship_trade', 'caravans', 'currency', 'nile_transport', // Antik Mısır - 4 (5 kart)
