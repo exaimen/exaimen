@@ -1283,7 +1283,7 @@ export default function City() {
                 setShowAncientCivilizations(true);
                 setShowGameMenu(false);
               }}
-              className="bg-yellow-800/80 text-yellow-100 border-yellow-600 hover:bg-yellow-700/80 p-2"
+              className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
@@ -1293,14 +1293,14 @@ export default function City() {
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
                 <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-yellow-100 font-bold text-sm">
+                <span className="text-amber-100 font-bold text-sm">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
               <div className="flex items-center space-x-1">
                 <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-yellow-100 font-bold text-sm">
+                <span className="text-amber-100 font-bold text-sm">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
@@ -1308,16 +1308,16 @@ export default function City() {
 
             {/* Current Age Title and Progress - Antik Mısır progress 0-dan başlar */}
             <div className="flex items-center space-x-2">
-              <h1 className="text-yellow-100 font-bold text-sm whitespace-nowrap">
+              <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
                 Antik Mısır
               </h1>
               <div className="flex items-center space-x-1">
-                <span className="text-yellow-100 font-bold text-xs">
+                <span className="text-amber-100 font-bold text-xs">
                   0/3635
                 </span>
                 <div className="w-16 bg-stone-700/60 rounded-full h-2">
                   <div 
-                    className="bg-gradient-to-r from-yellow-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
                     style={{ width: '0%' }}
                   ></div>
                 </div>
@@ -1586,6 +1586,24 @@ export default function City() {
                                 {/* Kilit Parlaklığı */}
                                 <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
                               </div>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* Sıradakı kart üçün KILIT sistemi - Heroqliflər kimi */}
+                        {!isUnlocked && isNextUnlockable && (
+                          <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                            <div className="relative z-10 bg-amber-700 p-1 rounded-lg shadow-2xl">
+                              {/* Kilit Gövdesi - Sarı tema */}
+                              <div className="w-8 h-6 bg-gradient-to-b from-yellow-500 to-amber-700 rounded-sm border-2 border-yellow-400 shadow-lg">
+                                <div className="w-full h-full bg-gradient-to-b from-yellow-600 to-amber-800 rounded-sm"></div>
+                              </div>
+                              {/* Kilit Halka */}
+                              <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-yellow-400 rounded-full bg-transparent shadow-md"></div>
+                              {/* Kilit Deliği */}
+                              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-amber-900 rounded-full"></div>
+                              {/* Kilit Parlaklığı */}
+                              <div className="absolute top-0 left-0 w-2 h-2 bg-yellow-300 rounded-full opacity-80"></div>
                             </div>
                           </div>
                         )}
