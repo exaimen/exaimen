@@ -747,10 +747,18 @@ export default function City() {
       
       console.log('✅ Antik Mısır feature tapıldı:', feature.name);
       
+      // Debug: Modal state before setting
+      console.log('🐛 Modal state BEFORE:', { isModalOpen, selectedSection, selectedFeature: selectedFeature?.name });
+      
       // Antik Mısır modal açılışı - İlkel Çağdakı kimi tam funksional
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
+      
+      // Debug: Modal state after setting
+      setTimeout(() => {
+        console.log('🐛 Modal state AFTER:', { isModalOpen: true, selectedSection: sectionId, selectedFeature: feature.name });
+      }, 100);
       return;
     }
     
