@@ -2163,45 +2163,34 @@ export default function City() {
                             selectedSection?.startsWith('egypt-') ? 'text-yellow-100' : 'text-amber-100'
                           }`} />
                         )}
-                        <div className={`absolute inset-0 w-14 h-14 rounded-full blur animate-pulse ${
-                          selectedSection?.startsWith('egypt-') ? 'bg-yellow-300/20' : 'bg-yellow-300/20'
-                        }`}></div>
                       </div>
                     </div>
-                    
-                    {/* 3D Shadow */}
-                    <div className={`absolute -inset-2 rounded-lg -z-10 blur-md opacity-60 ${
-                      selectedSection?.startsWith('egypt-')
-                        ? 'bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400'
-                        : 'bg-gradient-to-br from-amber-200 via-orange-300 to-red-400'
-                    }`}></div>
                   </div>
                 </div>
               </div>
 
-              {/* Sağ Kısım - Age-Specific Information */}
-              <div className={`w-1/2 p-6 space-y-4 flex flex-col justify-center ${
-                selectedSection?.startsWith('egypt-') ? 'bg-amber-900' : 'bg-stone-900'
+              {/* Sağ Kısım - Detaylar */}
+              <div className={`w-1/2 p-6 space-y-4 ${
+                selectedSection?.startsWith('egypt-') 
+                  ? 'bg-gradient-to-br from-amber-800 to-yellow-900' 
+                  : 'bg-gradient-to-br from-stone-800 to-amber-900'
               }`}>
-                
-                {/* Card Name */}
-                <h3 className={`text-2xl font-bold text-center font-serif ${
-                  selectedSection?.startsWith('egypt-') ? 'text-yellow-200' : 'text-amber-200'
-                }`}>
-                  {selectedFeature.name}
-                </h3>
-                
-                {/* Description */}
-                <p className={`text-center leading-tight px-3 py-1 ${
-                  selectedSection?.startsWith('egypt-') ? 'text-yellow-100' : 'text-amber-100'
-                }`} style={{ fontSize: '9px', lineHeight: '1.2' }}>
-                  {selectedFeature.description}
-                </p>
-                
-                {/* Cost and XP Reward */}
-                <div className="space-y-2">
+                <div className="text-center border-b border-stone-600 pb-4">
+                  <h2 className={`text-2xl font-bold ${
+                    selectedSection?.startsWith('egypt-') ? 'text-yellow-200' : 'text-amber-200'
+                  }`}>
+                    {selectedFeature.name}
+                  </h2>
+                  <p className={`text-sm leading-relaxed mt-3 ${
+                    selectedSection?.startsWith('egypt-') ? 'text-yellow-300/90' : 'text-stone-300/90'
+                  }`}>
+                    {selectedFeature.description}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
                   <div className={`flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 ${
-                    selectedSection?.startsWith('egypt-') ? 'bg-amber-800' : 'bg-stone-800'
+                    selectedSection?.startsWith('egypt-') ? 'bg-yellow-900' : 'bg-amber-900'
                   }`}>
                     <Coins className="w-5 h-5 text-yellow-400" />
                     <span className="text-yellow-300">{selectedFeature.cost}</span>
