@@ -1383,7 +1383,7 @@ export default function City() {
               style={{
                 // Sadəcə Egypt-1 səhifəsi üçün arxa plan şəkli
                 ...(section.id === 'egypt-1' && {
-                  backgroundImage: `linear-gradient(rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.3)), url(/attached_assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023456710.jpg)`,
+                  backgroundImage: `linear-gradient(rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.3)), url(/attached_assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023766310.jpg)`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
