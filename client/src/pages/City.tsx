@@ -943,17 +943,15 @@ export default function City() {
     return false; // İndi sadəcə ilk kart açıq
   };
 
-  // Antik Mısır kartının sırada olub olmadığını yoxla
+  // Antik Mısır kartının açıla biləcəyini yoxla (qabarıq üçün)
   const canUnlockEgyptFeature = (featureId: string) => {
     const currentIndex = ANCIENT_EGYPT_FEATURE_ORDER.indexOf(featureId);
     if (currentIndex === -1) return false;
     
-    // Açılmış kartlara sırada gələn kart (2-ci kart - hieroglyphs)
-    if (currentIndex === 1) return true; // hieroglyphs
+    // İkinci kart qabarıq olacaq (demo üçün)  
+    if (currentIndex === 1) return true;
     
-    // Əvvəlki kartın açıq olub olmadığını yoxla
-    const previousFeatureId = ANCIENT_EGYPT_FEATURE_ORDER[currentIndex - 1];
-    return isEgyptFeatureUnlocked(previousFeatureId);
+    return false; // İndi sadəcə ikinci kart qabarıq
   };
 
   // Sıradakı Antik Mısır kartını tap
@@ -1545,9 +1543,9 @@ export default function City() {
                         className={`
                           relative rounded-lg border-2 transition-all duration-500 transform
                           ${isNextUnlockable 
-                            ? 'w-24 h-16 bg-gradient-to-br from-yellow-700 to-amber-600 border-orange-400 shadow-lg shadow-orange-400/50 scale-[1.35]'
+                            ? 'w-24 h-16 bg-gradient-to-br from-yellow-600 via-amber-500 to-orange-400 border-amber-300 shadow-lg shadow-amber-400/50 scale-[1.35]'
                             : isUnlocked
-                            ? 'w-20 h-14 bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg shadow-orange-500/50'
+                            ? 'w-20 h-14 bg-gradient-to-br from-yellow-600 via-amber-500 to-orange-400 border-amber-300 shadow-lg shadow-amber-500/50'
                             : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                           }
                           shadow-inner
@@ -1644,7 +1642,7 @@ export default function City() {
                       {/* Feature Name Tooltip */}
                       <div className={`
                         absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
-                        ${isUnlocked || isNextUnlockable ? 'bg-yellow-600 text-white' : 'bg-stone-700 text-stone-300'}
+                        ${isUnlocked || isNextUnlockable ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
                         ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
                       `}>
                         {feature.name}
