@@ -1690,11 +1690,11 @@ export default function City() {
                           </>
                         )}
 
-                        {/* XP Badge for Egyptian Unlocked Features - İlkel Çağ sisteminin benzeri */}
+                        {/* XP Badge for Egyptian Unlocked Features - Sol üst köşə, İlkel Çağ kimi */}
                         {(() => {
                           const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
                           return userFeature && userFeature.xpReward ? (
-                            <div className="absolute -bottom-1 -left-1 z-30">
+                            <div className="absolute -top-1 -left-1 z-30">
                               <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
                                 +{userFeature.xpReward} XP
                               </div>
@@ -1799,15 +1799,26 @@ export default function City() {
                     </div>
                   </div>
 
-                  {/* Action Button - Kartı Aç */}
-                  <Button 
-                    disabled={false}
-                    className="w-full bg-amber-600 hover:bg-amber-700 text-amber-100 font-bold py-3 rounded-lg shadow-lg transition-all duration-300"
-                    onClick={handleUnlockFeature}
-                  >
-                    <Star className="w-4 h-4 mr-2" />
-                    Kartı Aç
-                  </Button>
+                  {/* Action Button - Kartı Aç ya da Kart Açıldı! */}
+                  {(() => {
+                    const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                    const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                    
+                    return (
+                      <Button 
+                        disabled={isAlreadyUnlocked}
+                        className={`w-full font-bold py-3 rounded-lg shadow-lg transition-all duration-300 ${
+                          isAlreadyUnlocked 
+                            ? 'bg-green-600 hover:bg-green-600 text-green-100 cursor-default' 
+                            : 'bg-amber-600 hover:bg-amber-700 text-amber-100'
+                        }`}
+                        onClick={isAlreadyUnlocked ? undefined : handleUnlockFeature}
+                      >
+                        <Star className="w-4 h-4 mr-2" />
+                        {isAlreadyUnlocked ? 'Kart Açıldı!' : 'Kartı Aç'}
+                      </Button>
+                    );
+                  })()}
                   
                   <div className="text-center text-xs text-amber-400">
                     Karta basın və Antik Mısır mədəniyyətini kəşf edin
