@@ -1799,7 +1799,7 @@ export default function City() {
                     </div>
                   </div>
 
-                  {/* Action Button - Kartı Aç ya da Kart Açıldı! */}
+                  {/* Action Button - Kartı Aç ya da Kart Açıldı! - İlkel Çağ dizaynı */}
                   {(() => {
                     const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
                     const isAlreadyUnlocked = userFeature && userFeature.xpReward;
@@ -1809,13 +1809,24 @@ export default function City() {
                         disabled={isAlreadyUnlocked}
                         className={`w-full font-bold py-3 rounded-lg shadow-lg transition-all duration-300 ${
                           isAlreadyUnlocked 
-                            ? 'bg-green-600 hover:bg-green-600 text-green-100 cursor-default' 
+                            ? 'bg-green-600 hover:bg-green-600 text-green-100 cursor-default border-2 border-green-400' 
                             : 'bg-amber-600 hover:bg-amber-700 text-amber-100'
                         }`}
                         onClick={isAlreadyUnlocked ? undefined : handleUnlockFeature}
                       >
-                        <Star className="w-4 h-4 mr-2" />
-                        {isAlreadyUnlocked ? 'Kart Açıldı!' : 'Kartı Aç'}
+                        {isAlreadyUnlocked ? (
+                          <>
+                            <div className="w-4 h-4 mr-2 bg-green-300 rounded-full flex items-center justify-center">
+                              <span className="text-green-800 text-xs font-bold">✓</span>
+                            </div>
+                            Kart Açıldı!
+                          </>
+                        ) : (
+                          <>
+                            <Star className="w-4 h-4 mr-2" />
+                            Kartı Aç
+                          </>
+                        )}
                       </Button>
                     );
                   })()}
