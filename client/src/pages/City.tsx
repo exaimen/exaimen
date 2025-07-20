@@ -382,19 +382,7 @@ export default function City() {
   const [selectedSection, setSelectedSection] = useState<string>('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // Səhifə kilit sistemi - İlkel Çağ və Antik Mısır
-  const getUnlockedSections = () => {
-    const sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
-    
-    // İlkel Çağ tamamlanmışsa Antik Mısır əlavə et
-    if (isPrimitiveAgeCompleted()) {
-      sections.push('egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5'); // Antik Mısır səhifələri
-    }
-    
-    return sections;
-  };
-  
-  const [unlockedSections, setUnlockedSections] = useState(getUnlockedSections());
+  const [unlockedSections, setUnlockedSections] = useState(['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']);
   
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
@@ -404,6 +392,13 @@ export default function City() {
   // WebSocket bağlantısı - Focus-City real-time sync
   const { lastMessage } = useWebSocket();
   
+  // UnlockedSections dinamik yenilənməsi
+  useEffect(() => {
+    if (userUnlockedFeatures && user) {
+      setUnlockedSections(getUnlockedSections());
+    }
+  }, [userUnlockedFeatures, user?.xp]);
+
   // Loading animation state
   const [isLoading, setIsLoading] = useState(true);
   const [currentEra, setCurrentEra] = useState(0);
@@ -475,6 +470,18 @@ export default function City() {
     });
     
     return allPrimitiveUnlocked && (user?.xp || 0) >= 3635; // 25 kart + 3635 XP şərti
+  };
+
+  // Səhifə kilit sistemi - İlkel Çağ və Antik Mısır
+  const getUnlockedSections = () => {
+    const sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
+    
+    // İlkel Çağ tamamlanmışsa Antik Mısır əlavə et
+    if (isPrimitiveAgeCompleted()) {
+      sections.push('egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5'); // Antik Mısır səhifələri
+    }
+    
+    return sections;
   };
 
   // Antik Çağ mədəniyyətləri tamamilə silindi
