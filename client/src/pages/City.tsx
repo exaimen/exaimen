@@ -114,11 +114,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'nile_farming', name: 'Nil Çiftçiliyi', icon: Apple, unlocked: false, description: 'Nil çayının məhsuldar sahillərində kənd təsərrüfatının inkişafı. Su kanalları və suvarma sistemləri sayəsində bol məhsul yetişdirmək. Sənayi inkişafının təməlini qoyan kənd təsərrüfatı.', position: { x: 20, y: 25 }, cost: 200 },
-      { id: 'hieroglyphs', name: 'Heroqliflər', icon: BookOpen, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin yaradılması. Məbəd divarlarında və papirus üzərində yazılan müqəddəs mətnlər. Bilik və mədəniyyətin ötürülməsi üçün yazı sistemi.', position: { x: 50, y: 35 }, cost: 200 },
-      { id: 'mummification', name: 'Mumyalaşdırma', icon: Heart, unlocked: false, description: 'Ölülərin qorunması və axirət həyatına hazırlanması üçün xüsusi texnikalar. Dini rituallara əsaslanan mumyalaşdırma prosesi və qəbiristanlıq ənənələri.', position: { x: 80, y: 45 }, cost: 200 },
-      { id: 'pyramids', name: 'Piramidalar', icon: Mountain, unlocked: false, description: 'Fironların əbədi məqbərələri və mühəndislik möcüzələri. Böyük memarların tikintisi və daş işçiliyi texnikalarının inkişafı. Antik dünyanın ən möhtəşəm tikintilərindən biri.', position: { x: 35, y: 65 }, cost: 200 },
-      { id: 'pharaoh', name: 'Firavun', icon: Crown, unlocked: false, description: 'İlahi səlahiyyətlər qazanan padşah sistemı və mərkəzi dövlət idarəsi. Fironların tanrı kimi tapılması və güclü monarxiya sisteminin qurulması.', position: { x: 70, y: 75 }, cost: 200 }
+      { id: 'nile_farming', name: 'Nil Çiftçiliyi', icon: Apple, unlocked: false, description: 'Nil çayının məhsuldar sahillərində kənd təsərrüfatının inkişafı. Su kanalları və suvarma sistemləri sayəsində bol məhsul yetişdirmək. Sənayi inkişafının təməlini qoyan kənd təsərrüfatı.', position: { x: 20, y: 25 }, cost: 220 },
+      { id: 'hieroglyphs', name: 'Heroqliflər', icon: BookOpen, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin yaradılması. Məbəd divarlarında və papirus üzərində yazılan müqəddəs mətnlər. Bilik və mədəniyyətin ötürülməsi üçün yazı sistemi.', position: { x: 50, y: 35 }, cost: 220 },
+      { id: 'mummification', name: 'Mumyalaşdırma', icon: Heart, unlocked: false, description: 'Ölülərin qorunması və axirət həyatına hazırlanması üçün xüsusi texnikalar. Dini rituallara əsaslanan mumyalaşdırma prosesi və qəbiristanlıq ənənələri.', position: { x: 80, y: 45 }, cost: 220 },
+      { id: 'pyramids', name: 'Piramidalar', icon: Mountain, unlocked: false, description: 'Fironların əbədi məqbərələri və mühəndislik möcüzələri. Böyük memarların tikintisi və daş işçiliyi texnikalarının inkişafı. Antik dünyanın ən möhtəşəm tikintilərindən biri.', position: { x: 35, y: 65 }, cost: 220 },
+      { id: 'pharaoh', name: 'Firavun', icon: Crown, unlocked: false, description: 'İlahi səlahiyyətlər qazanan padşah sistemı və mərkəzi dövlət idarəsi. Fironların tanrı kimi tapılması və güclü monarxiya sisteminin qurulması.', position: { x: 70, y: 75 }, cost: 220 }
     ]
   },
   {
@@ -1734,26 +1734,31 @@ export default function City() {
                       <span className="text-sm text-amber-400">coin</span>
                     </div>
 
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-orange-900">
-                      <Star className="w-5 h-5 text-orange-400" />
-                      <span className="text-orange-300">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
+                      <Star className="w-5 h-5 text-purple-400" />
+                      <span className="text-purple-300">
                         +{selectedFeature.cost}
                       </span>
-                      <span className="text-sm text-amber-400">XP</span>
+                      <span className="text-sm text-purple-400">XP</span>
                     </div>
                   </div>
 
-                  {/* Action Button - Tezliklə Açılacaq */}
+                  {/* Action Button - Kartı Aç */}
                   <Button 
-                    disabled={true}
-                    className="w-full bg-gray-500 text-gray-300 font-bold py-3 rounded-lg shadow-lg cursor-not-allowed opacity-50"
+                    disabled={false}
+                    className="w-full bg-amber-600 hover:bg-amber-700 text-amber-100 font-bold py-3 rounded-lg shadow-lg transition-all duration-300"
+                    onClick={() => {
+                      console.log('🏺 Antik Mısır kartı açma tələbi:', selectedFeature?.name);
+                      // Modal bağla
+                      setIsModalOpen(false);
+                    }}
                   >
                     <Star className="w-4 h-4 mr-2" />
-                    Tezliklə Açılacaq
+                    Kartı Aç
                   </Button>
                   
                   <div className="text-center text-xs text-amber-400">
-                    Antik Mısır kartları tezliklə aktiv olacaq
+                    Karta basın və Antik Mısır mədəniyyətini kəşf edin
                   </div>
                 </div>
               </div>
