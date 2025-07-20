@@ -1690,13 +1690,13 @@ export default function City() {
                           </>
                         )}
 
-                        {/* XP Badge for Egyptian Unlocked Features - Sol üst köşə, İlkel Çağ kimi, sadəcə rəqəm */}
+                        {/* XP Badge for Egyptian Unlocked Features - Sol üst köşə, İlkel Çağ kimi, + ilə */}
                         {(() => {
                           const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
                           return userFeature && userFeature.xpReward ? (
                             <div className="absolute -top-1 -left-1 z-30">
                               <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
-                                {userFeature.xpReward}
+                                +{userFeature.xpReward}
                               </div>
                             </div>
                           ) : null;
@@ -1799,7 +1799,7 @@ export default function City() {
                     </div>
                   </div>
 
-                  {/* Action Button - Kartı Aç ya da Kart Açıldı! - İlkel Çağ kimi tam eyni dizayn */}
+                  {/* Action Button - Kartı Aç ya da Kart Açıldı! - İlkel Çağ kimi dəqiq dizayn */}
                   {(() => {
                     const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
                     const isAlreadyUnlocked = userFeature && userFeature.xpReward;
@@ -1809,15 +1809,15 @@ export default function City() {
                         disabled={isAlreadyUnlocked}
                         className={`w-full font-bold py-3 rounded-lg shadow-lg transition-all duration-300 ${
                           isAlreadyUnlocked 
-                            ? 'bg-green-600 hover:bg-green-600 text-green-100 cursor-default border-2 border-green-500' 
+                            ? 'bg-green-500 hover:bg-green-500 text-green-100 cursor-default border-2 border-green-400' 
                             : 'bg-amber-600 hover:bg-amber-700 text-amber-100'
                         }`}
                         onClick={isAlreadyUnlocked ? undefined : handleUnlockFeature}
                       >
                         {isAlreadyUnlocked ? (
                           <>
-                            <div className="w-4 h-4 mr-2 bg-green-400 rounded-full flex items-center justify-center border border-green-300">
-                              <span className="text-green-900 text-xs font-bold">✓</span>
+                            <div className="w-4 h-4 mr-2 bg-green-300 rounded-full flex items-center justify-center border border-green-200">
+                              <span className="text-green-800 text-xs font-bold">✓</span>
                             </div>
                             Kart Açıldı!
                           </>
