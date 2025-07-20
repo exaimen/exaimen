@@ -1381,9 +1381,9 @@ export default function City() {
               key={section.id}
               className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
               style={{
-                // Egypt-2 səhifəsi üçün arxa plan şəkli
-                ...(section.id === 'egypt-2' && {
-                  backgroundImage: `linear-gradient(rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.3)), url(/attached_assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753022784576.jpg)`,
+                // Egypt-1 və Egypt-2 səhifələri üçün arxa plan şəkli
+                ...((section.id === 'egypt-1' || section.id === 'egypt-2') && {
+                  backgroundImage: `linear-gradient(rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.3)), url(/attached_assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023456710.jpg)`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
