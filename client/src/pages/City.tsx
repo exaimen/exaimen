@@ -379,6 +379,7 @@ export default function City() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { user, setUser, updateUserData, setSelectedTab } = useAppContext();
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
+  const [selectedSection, setSelectedSection] = useState<string>('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // Səhifə kilit sistemi - hazırda sadəcə primitiv səhifələr
@@ -710,6 +711,29 @@ export default function City() {
   };
 
   const handleFeatureClick = (featureId: string, sectionId: string) => {
+    console.log(`🎯 Feature clicked: ${featureId} in section: ${sectionId}`);
+    
+    // Antik Mısır kəşfiyyatları üçün
+    if (sectionId?.startsWith('egypt-')) {
+      console.log(`🏺 Antik Mısır kartı clicked: ${featureId}`);
+      
+      // Antik Mısır feature-ı tap
+      const section = ANCIENT_EGYPT_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === featureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Antik Mısır feature tapılmadı: ${featureId}`);
+        return;
+      }
+      
+      // Demo üçün - sadəcə modal aç (database sistemi yoxdur)
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
+    
+    // İlkel Çağ kartları üçün mövcud sistem
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === featureId);
     
@@ -718,6 +742,7 @@ export default function City() {
     // Açılan kartlar - sadəcə məlumat modalı göstər
     if (userUnlockedFeatures.some(uf => uf.featureId === featureId)) {
       setSelectedFeature(feature);
+      setSelectedSection(sectionId);
       setIsModalOpen(true);
       return;
     }
@@ -730,6 +755,7 @@ export default function City() {
     
     // Açıla bilən kartın modalını aç
     setSelectedFeature(feature);
+    setSelectedSection(sectionId);
     setIsModalOpen(true);
   };
 
@@ -1957,7 +1983,7 @@ export default function City() {
       {/* Modal System - Age Specific */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className={`max-w-2xl w-full overflow-hidden p-0 ${
-          selectedAge === 'egypt' 
+          selectedSection?.startsWith('egypt-') 
             ? 'bg-amber-900 border-yellow-600' 
             : 'bg-stone-900 border-amber-600'
         }`}>
@@ -1968,26 +1994,26 @@ export default function City() {
             <div className="flex flex-row h-96">
               {/* Sol Kısım - Age-Specific 3D Visual */}
               <div className={`w-1/2 flex items-center justify-center ${
-                selectedAge === 'egypt' 
+                selectedSection?.startsWith('egypt-') 
                   ? 'bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400'
                   : 'bg-gradient-to-br from-amber-200 via-orange-300 to-red-400'
               }`}>
                 <div className="relative w-32 h-32 transform-gpu">
                   {/* Ana 3D Card Visual */}
                   <div className={`relative w-full h-full rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 ${
-                    selectedAge === 'egypt'
+                    selectedSection?.startsWith('egypt-')
                       ? 'bg-gradient-to-br from-yellow-400 to-amber-600'
                       : 'bg-gradient-to-br from-amber-400 to-orange-600'
                   }`}>
                     {/* 3D Depth Layers */}
                     <div className={`absolute inset-0 bg-gradient-to-r to-transparent rounded-lg ${
-                      selectedAge === 'egypt' ? 'from-yellow-300/30' : 'from-amber-300/30'
+                      selectedSection?.startsWith('egypt-') ? 'from-yellow-300/30' : 'from-amber-300/30'
                     }`}></div>
                     <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-black/30 rounded-lg"></div>
                     
                     {/* Age-Specific Texture */}
                     <div className={`absolute inset-1 rounded-md opacity-90 ${
-                      selectedAge === 'egypt'
+                      selectedSection?.startsWith('egypt-')
                         ? 'bg-gradient-to-br from-yellow-300 to-orange-700'
                         : 'bg-gradient-to-br from-yellow-300 to-orange-700'
                     }`}
@@ -2005,7 +2031,7 @@ export default function City() {
                     {/* Center Icon */}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="relative">
-                        {selectedFeature.id === 'cave' && selectedAge !== 'egypt' ? (
+                        {selectedFeature.id === 'cave' && !selectedSection?.startsWith('egypt-') ? (
                           /* Özel Mağara Tasarımı - Sadece İlkel Çağ için */
                           <div className="relative w-20 h-16">
                             <div className="absolute inset-0 bg-gradient-to-br from-stone-800 via-stone-900 to-black rounded-t-full border-2 border-stone-700 shadow-2xl">
@@ -2022,18 +2048,18 @@ export default function City() {
                         ) : (
                           /* Normal Icons */
                           <selectedFeature.icon className={`w-14 h-14 drop-shadow-2xl filter brightness-110 ${
-                            selectedAge === 'egypt' ? 'text-yellow-100' : 'text-amber-100'
+                            selectedSection?.startsWith('egypt-') ? 'text-yellow-100' : 'text-amber-100'
                           }`} />
                         )}
                         <div className={`absolute inset-0 w-14 h-14 rounded-full blur animate-pulse ${
-                          selectedAge === 'egypt' ? 'bg-yellow-300/20' : 'bg-yellow-300/20'
+                          selectedSection?.startsWith('egypt-') ? 'bg-yellow-300/20' : 'bg-yellow-300/20'
                         }`}></div>
                       </div>
                     </div>
                     
                     {/* 3D Shadow */}
                     <div className={`absolute -inset-2 rounded-lg -z-10 blur-md opacity-60 ${
-                      selectedAge === 'egypt'
+                      selectedSection?.startsWith('egypt-')
                         ? 'bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400'
                         : 'bg-gradient-to-br from-amber-200 via-orange-300 to-red-400'
                     }`}></div>
@@ -2043,19 +2069,19 @@ export default function City() {
 
               {/* Sağ Kısım - Age-Specific Information */}
               <div className={`w-1/2 p-6 space-y-4 flex flex-col justify-center ${
-                selectedAge === 'egypt' ? 'bg-amber-900' : 'bg-stone-900'
+                selectedSection?.startsWith('egypt-') ? 'bg-amber-900' : 'bg-stone-900'
               }`}>
                 
                 {/* Card Name */}
                 <h3 className={`text-2xl font-bold text-center font-serif ${
-                  selectedAge === 'egypt' ? 'text-yellow-200' : 'text-amber-200'
+                  selectedSection?.startsWith('egypt-') ? 'text-yellow-200' : 'text-amber-200'
                 }`}>
                   {selectedFeature.name}
                 </h3>
                 
                 {/* Description */}
                 <p className={`text-center leading-tight px-3 py-1 ${
-                  selectedAge === 'egypt' ? 'text-yellow-100' : 'text-amber-100'
+                  selectedSection?.startsWith('egypt-') ? 'text-yellow-100' : 'text-amber-100'
                 }`} style={{ fontSize: '9px', lineHeight: '1.2' }}>
                   {selectedFeature.description}
                 </p>
@@ -2063,26 +2089,26 @@ export default function City() {
                 {/* Cost and XP Reward */}
                 <div className="space-y-2">
                   <div className={`flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 ${
-                    selectedAge === 'egypt' ? 'bg-amber-800' : 'bg-stone-800'
+                    selectedSection?.startsWith('egypt-') ? 'bg-amber-800' : 'bg-stone-800'
                   }`}>
                     <Coins className="w-5 h-5 text-yellow-400" />
                     <span className="text-yellow-300">{selectedFeature.cost}</span>
-                    <span className={`text-sm ${selectedAge === 'egypt' ? 'text-amber-400' : 'text-stone-400'}`}>coin</span>
+                    <span className={`text-sm ${selectedSection?.startsWith('egypt-') ? 'text-amber-400' : 'text-stone-400'}`}>coin</span>
                   </div>
 
                   <div className={`flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 ${
-                    selectedAge === 'egypt' ? 'bg-orange-900' : 'bg-purple-900'
+                    selectedSection?.startsWith('egypt-') ? 'bg-orange-900' : 'bg-purple-900'
                   }`}>
-                    <Star className={`w-5 h-5 ${selectedAge === 'egypt' ? 'text-orange-400' : 'text-purple-400'}`} />
-                    <span className={selectedAge === 'egypt' ? 'text-orange-300' : 'text-purple-300'}>
-                      +{selectedAge === 'egypt' ? selectedFeature.cost : getPotentialXpReward(selectedFeature.id)}
+                    <Star className={`w-5 h-5 ${selectedSection?.startsWith('egypt-') ? 'text-orange-400' : 'text-purple-400'}`} />
+                    <span className={selectedSection?.startsWith('egypt-') ? 'text-orange-300' : 'text-purple-300'}>
+                      +{selectedSection?.startsWith('egypt-') ? selectedFeature.cost : getPotentialXpReward(selectedFeature.id)}
                     </span>
-                    <span className={`text-sm ${selectedAge === 'egypt' ? 'text-amber-400' : 'text-stone-400'}`}>XP</span>
+                    <span className={`text-sm ${selectedSection?.startsWith('egypt-') ? 'text-amber-400' : 'text-stone-400'}`}>XP</span>
                   </div>
                 </div>
 
                 {/* Action Button */}
-                {selectedAge === 'egypt' ? (
+                {selectedSection?.startsWith('egypt-') ? (
                   <>
                     <Button 
                       disabled={true}
