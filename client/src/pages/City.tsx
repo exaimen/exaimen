@@ -724,21 +724,28 @@ export default function City() {
     }
   };
 
-  const handleFeatureClick = (featureId: string, sectionId: string) => {
-    console.log(`🎯 Feature clicked: ${featureId} in section: ${sectionId}`);
+  const handleFeatureClick = (featureId: any, sectionId: string) => {
+    console.log(`🎯 Feature clicked:`, featureId, `in section: ${sectionId}`);
+    console.log(`🔍 FeatureId type:`, typeof featureId, `value:`, featureId);
+    
+    // featureId string olmadığı halda obyektdən id-ni çıxar
+    const actualFeatureId = typeof featureId === 'string' ? featureId : featureId?.id;
+    console.log(`🔍 Actual featureId:`, actualFeatureId);
     
     // Antik Mısır kəşfiyyatları üçün
     if (sectionId?.startsWith('egypt-')) {
-      console.log(`🏺 Antik Mısır kartı clicked: ${featureId}`);
+      console.log(`🏺 Antik Mısır kartı clicked: ${actualFeatureId}`);
       
       // Antik Mısır feature-ı tap
       const section = ANCIENT_EGYPT_SECTIONS.find(s => s.id === sectionId);
-      const feature = section?.features.find(f => f.id === featureId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
       
       if (!feature) {
-        console.warn(`⚠️ Antik Mısır feature tapılmadı: ${featureId}`);
+        console.warn(`⚠️ Antik Mısır feature tapılmadı: ${actualFeatureId}`);
         return;
       }
+      
+      console.log('✅ Antik Mısır feature tapıldı:', feature.name);
       
       // Antik Mısır modal açılışı - İlkel Çağdakı kimi tam funksional
       setSelectedFeature(feature);
@@ -749,12 +756,12 @@ export default function City() {
     
     // İlkel Çağ kartları üçün mövcud sistem
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
-    const feature = section?.features.find(f => f.id === featureId);
+    const feature = section?.features.find(f => f.id === actualFeatureId);
     
     if (!feature) return;
     
     // Açılan kartlar - sadəcə məlumat modalı göstər
-    if (userUnlockedFeatures.some(uf => uf.featureId === featureId)) {
+    if (userUnlockedFeatures.some(uf => uf.featureId === actualFeatureId)) {
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
@@ -762,7 +769,7 @@ export default function City() {
     }
     
     // Açılmamış kartlar - sırada olub olmadığını yoxla
-    if (!canUnlockFeature(featureId)) {
+    if (!canUnlockFeature(actualFeatureId)) {
       alert('Bu özelliği açmak için önce diğer özellikleri sırayla açmalısınız!');
       return;
     }
@@ -941,7 +948,7 @@ export default function City() {
     const currentIndex = ANCIENT_EGYPT_FEATURE_ORDER.indexOf(featureId);
     if (currentIndex === -1) return false;
     
-    // Açılmış kartlara sırada gələn kart (2-ci kart)
+    // Açılmış kartlara sırada gələn kart (2-ci kart - hieroglyphs)
     if (currentIndex === 1) return true; // hieroglyphs
     
     // Əvvəlki kartın açıq olub olmadığını yoxla
@@ -1540,7 +1547,7 @@ export default function City() {
                           ${isUnlocked 
                             ? 'bg-gradient-to-br from-yellow-600 via-orange-600 to-amber-700 border-yellow-400 shadow-lg shadow-orange-500/50' 
                             : isNextUnlockable
-                            ? 'bg-gradient-to-br from-orange-500 to-red-600 border-red-400 shadow-lg shadow-red-500/60 scale-[1.35] animate-pulse ring-4 ring-orange-400/60'
+                            ? 'bg-gradient-to-br from-yellow-700 to-amber-600 border-orange-400 shadow-lg shadow-orange-400/50 scale-[1.35]'
                             : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                           }
                           shadow-inner
