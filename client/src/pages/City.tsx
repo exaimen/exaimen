@@ -1835,10 +1835,6 @@ export default function City() {
                       </>
                     );
                   })()}
-                  
-                  <div className="text-center text-xs text-amber-400">
-                    Karta basın və Antik Mısır mədəniyyətini kəşf edin
-                  </div>
                 </div>
               </div>
             )}
