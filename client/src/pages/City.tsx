@@ -1656,67 +1656,7 @@ export default function City() {
           })}
         </div>
       
-        {/* Antik Mısır Modal */}
-        {isModalOpen && selectedFeature && selectedSection.startsWith('egypt-') && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-gradient-to-b from-yellow-600 to-amber-700 rounded-xl p-8 m-4 max-w-md w-full shadow-2xl border-4 border-amber-300">
-              <div className="text-center">
-                <div className="text-4xl mb-4">
-                  {React.createElement(selectedFeature.icon, { className: "w-16 h-16 mx-auto text-yellow-100" })}
-                </div>
-                <h2 className="text-2xl font-bold text-yellow-100 mb-2">{selectedFeature.name}</h2>
-                <p className="text-yellow-200/90 text-sm mb-6">{selectedFeature.description}</p>
-                
-                <div className="flex justify-center space-x-4 mb-6">
-                  <div className="flex items-center space-x-2">
-                    <Coins className="w-5 h-5 text-yellow-300" />
-                    <span className="text-yellow-100 font-semibold">{selectedFeature.cost}</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-purple-300 text-lg">⭐</span>
-                    <span className="text-yellow-100 font-semibold">
-                      {selectedFeature.cost === 0 ? 10 : selectedFeature.cost} XP
-                    </span>
-                  </div>
-                </div>
 
-                <div className="flex space-x-3">
-                  {isEgyptFeatureUnlocked(selectedFeature.id) ? (
-                    <Button
-                      onClick={() => {
-                        setIsModalOpen(false);
-                        setSelectedFeature(null);
-                      }}
-                      className="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-semibold py-3 rounded-lg transition-all duration-300"
-                    >
-                      Bağla
-                    </Button>
-                  ) : (
-                    <>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setIsModalOpen(false);
-                          setSelectedFeature(null);
-                        }}
-                        className="flex-1 border-yellow-400 text-yellow-100 hover:bg-yellow-600/20"
-                      >
-                        İptal
-                      </Button>
-                      <Button
-                        onClick={handleUnlockFeature}
-                        className="flex-1 bg-yellow-600 hover:bg-yellow-500 text-white font-semibold"
-                        disabled={user && selectedFeature.cost > 0 && user.coins < selectedFeature.cost}
-                      >
-                        {selectedFeature.cost === 0 ? 'Aç' : 'Satın Al'}
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     );
   }
