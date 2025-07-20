@@ -2211,12 +2211,12 @@ export default function City() {
 
             {/* HƏR BÖLMƏ ÜÇÜN AYRІ MODAL - Antik Mısır */}
             {section.id.startsWith('egypt-') && (
-              <Dialog open={isModalOpen && selectedSection === section.id} onOpenChange={setIsModalOpen}>
+              <Dialog open={isModalOpen && selectedSection?.startsWith('egypt-')} onOpenChange={setIsModalOpen}>
                 <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-amber-900 border-yellow-600">
                   <DialogHeader className="hidden">
                     <DialogTitle>{selectedFeature?.name}</DialogTitle>
                   </DialogHeader>
-                  {selectedFeature && selectedSection === section.id && (
+                  {selectedFeature && selectedSection?.startsWith('egypt-') && (
                     <div className="flex flex-row h-96">
                       {/* Sol Kısım - Sarı 3D Visual */}
                       <div className="w-1/2 flex items-center justify-center bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400">
