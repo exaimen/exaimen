@@ -1597,8 +1597,8 @@ export default function City() {
                     if (index === 0) return null;
                     
                     const prevFeature = section.features[index - 1];
-                    // Antik Mısır unlock sistemi - demo üçün ilk kart açıq  
-                    const isPrevUnlocked = index === 1; // Demo üçün sadəcə ilk path açıq
+                    const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                    const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
                     
                     if (section.id === 'egypt-1') {
                       // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
@@ -2634,6 +2634,7 @@ export default function City() {
                   const prevFeature = section.features[index - 1];
                   // SAFETY CHECK: Position undefined kontrolü
                   if (!prevFeature?.position || !feature?.position) return null;
+                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
                   const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
                   
                   // Birinci səhifə üçün kavisli xət sistemi
