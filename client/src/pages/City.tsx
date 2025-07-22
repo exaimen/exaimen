@@ -15,6 +15,7 @@ import egypt2Background from '@assets/a9a0f4f9-e345-4eb4-9b7e-9bf808a215c6_17530
 import egypt3Background from '@assets/0ad2d0c5-54cd-4c81-b5ac-9fdc24eb8e35_1753039396762.jpg';
 import egypt4Background from '@assets/92ac63e0-dad0-418b-8bcc-799325da16ce_1753039865234.jpg';
 import egypt5Background from '@assets/background-the-nile-river-flows-from-the-bottom-of-th_1753188316771.jpg';
+import romeBackground from '@assets/cbb8ad17-8f2a-4112-bfef-2973333b22d2_1753195958891.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -188,11 +189,11 @@ const ANCIENT_ROME_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-pink-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'seven_hills', name: 'Yeddi Təpə', icon: Mountain, unlocked: false, description: 'Roma şəhərinin yeddi təpə üzərində qurulması və coğrafi üstünlüklərin istifadəsi. Tiber çayının kənarında strateji mövqe.', position: { x: 20, y: 25 }, cost: 320 },
-      { id: 'republic', name: 'Respublika', icon: Users, unlocked: false, description: 'Roma respublikasının qurulması və siyasi sistemin formalaşması. Senat və konsul sisteminin işləməsi.', position: { x: 50, y: 35 }, cost: 320 },
-      { id: 'legions', name: 'Legionlar', icon: Sword, unlocked: false, description: 'Professional ordu sisteminin yaradılması və hərbi təşkilatın qurulması. Disiplinli və güçlü legion ordusunun formalaşması.', position: { x: 80, y: 45 }, cost: 320 },
+      { id: 'seven_hills', name: 'Romanın qurulması', icon: Building2, unlocked: false, description: 'Roma şəhərinin yeddi təpə üzərində qurulması və coğrafi üstünlüklərin istifadəsi. Tiber çayının kənarında strateji mövqe və şəhər təməlinin qoyulması.', position: { x: 20, y: 25 }, cost: 320 },
+      { id: 'republic', name: 'Forum Romanum', icon: Home, unlocked: false, description: 'Roma şəhərinin mərkəzində Forum Romanumun tikintisi. İctimai həyatın mərkəzi olaraq ticarət, siyasət və sosial əlaqələrin inkişafı.', position: { x: 50, y: 35 }, cost: 320 },
+      { id: 'legions', name: 'Senat', icon: Users, unlocked: false, description: 'Roma Senatının qurulması və dövlət idarəçiliyi sisteminin əsaslarının formalaşması. Respublika dövründə aristokratik idarəetmə strukturu.', position: { x: 80, y: 45 }, cost: 320 },
       { id: 'roads_system', name: 'Yol Sistemi', icon: Footprints, unlocked: false, description: 'Bütün yolların Romaya aparması prinsipi ilə nəqliyyat şəbəkəsinin qurulması. İmperatorluğun idarə edilməsi üçün yol infrastrukturu.', position: { x: 35, y: 65 }, cost: 320 },
-      { id: 'senate', name: 'Senat', icon: Crown, unlocked: false, description: 'Dövlət idarəçiliyi və qanunvericilik sisteminin əsaslarının qoyulması. SPQR (Senatus Populusque Romanus) prinsipinin formalaşması.', position: { x: 70, y: 75 }, cost: 320 }
+      { id: 'senate', name: 'İlkin Hüquq sistemi', icon: Scale, unlocked: false, description: 'On İki Lövhə Qanunu və ilk yazılı hüquq normalarının yaradılması. Roma hüququnun təməlinin qoyulması və ədalət sisteminin inkişafı.', position: { x: 70, y: 75 }, cost: 320 }
     ]
   },
   {
@@ -1558,6 +1559,12 @@ export default function City() {
                 }),
                 ...(section.id === 'egypt-5' && {
                   backgroundImage: `url(${egypt5Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'rome-1' && {
+                  backgroundImage: `url(${romeBackground})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
