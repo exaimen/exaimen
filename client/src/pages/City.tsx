@@ -1476,7 +1476,7 @@ export default function City() {
             </div>
 
             {/* Current Age Title and Progress - Antik Mısır progress dinamik */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1">
               <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
                 Antik Mısır
               </h1>
@@ -2059,7 +2059,7 @@ export default function City() {
             </div>
 
             {/* Current Age Title and Progress - Antik Roma progress dinamik */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1">
               <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
                 Antik Roma
               </h1>
