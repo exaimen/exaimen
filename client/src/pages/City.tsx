@@ -145,11 +145,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'goldwork', name: 'Qızıl İşləmə', icon: Layers, unlocked: false, description: 'Qızıl və gümüş işçiliyi sənəti. Mücəvhər və dekorativ əşyaların hazırlanması. Qiymətli metallarla işləmə məharəti və sənət əsərlərinin yaradılması.', position: { x: 20, y: 25 }, cost: 260 },
-      { id: 'medical_plants', name: 'Tibbi Bitkilər', icon: Leaf, unlocked: false, description: 'Müalicəvi bitkilərin müəyyənləşdirilməsi və istifadəsi. Əczaçılığın əsasları və xəstəliklərin müalicəsi. Dərman preparatlarının hazırlanması və tətbiqi.', position: { x: 50, y: 35 }, cost: 260 },
-      { id: 'regular_army', name: 'Nizami Ordu', icon: Sword, unlocked: false, description: 'Peşəkar hərbçi qüvvələrinin təşkili. Nizamlı hərbi quruluş və taktiki təhsil. Dövlət müdafiəsi və ərazinin qorunması sistemi.', position: { x: 80, y: 45 }, cost: 260 },
-      { id: 'war_chariots', name: 'Döyüş Arabaları', icon: Car, unlocked: false, description: 'At qoşulmuş döyüş arabalarının istifadəsi. Sürətli hücum və təqib taktikası. Hərbi üstünlük və düşmənə qarşı mobil müharibə vasitələri.', position: { x: 35, y: 65 }, cost: 260 },
-      { id: 'kadesh_treaty', name: 'Kadeş Anlaşması', icon: Handshake, unlocked: false, description: 'Xetitlərlə bağlanmış ilk yazılı sülh müqaviləsi. Beynəlxalq diplomatiya və danışıqlar. Tarixdə qeydə alınmış ən qədim sülh sazişi.', position: { x: 70, y: 75 }, cost: 260 }
+      { id: 'goldwork', name: 'Xeops Pramidi', icon: Mountain, unlocked: false, description: 'Böyük Xeops Pramidinin tikintisi və Qiza kompleksinin yaradılması. Qədim dünyanın yeddi möcüzəsindən biri olan bu möhtəşəm tikintilərin inşası.', position: { x: 20, y: 25 }, cost: 260 },
+      { id: 'medical_plants', name: 'Antik krallığın çöküşü', icon: Shield, unlocked: false, description: 'Köhnə Krallığın sonu və mərkəzi hakimiyyətin zəifləməsi. Fironların gücünün azalması və bölgələr arası qarşıdurmanın başlanması.', position: { x: 50, y: 35 }, cost: 260 },
+      { id: 'regular_army', name: 'Orta Krallıq', icon: Crown, unlocked: false, description: 'Orta Krallığın qurulması və Mısırın yenidən birləşdirilməsi. Mərkəzi hakimiyyətin bərpası və dövlətin yenidən gücləndirilməsi.', position: { x: 80, y: 45 }, cost: 260 },
+      { id: 'war_chariots', name: 'Senusret dövrü', icon: RefreshCw, unlocked: false, description: 'Senusret dinastiyasının hakimiyyəti və Mısırın ən güclü dövrü. Hakimiyyət dəyişməsi və yeni idarəetmə sisteminin qurulması.', position: { x: 35, y: 65 }, cost: 260 },
+      { id: 'kadesh_treaty', name: 'Hysksos işğalı', icon: Zap, unlocked: false, description: 'Hyksosların Mısırı işğal etməsi və xarici hakimiyyətin qurulması. Mısır tarixində xarici güclər tərəfindən idarə edilən dövr.', position: { x: 70, y: 75 }, cost: 260 }
     ]
   },
   {
