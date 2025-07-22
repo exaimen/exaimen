@@ -348,33 +348,33 @@ const ANCIENT_ROME_SECTIONS = [
         id: 'rome-3',
         title: 'Antik Roma - 3',
         features: [
-          { id: 'empire', name: 'İmperiya Dövrü', icon: Crown, description: 'Augustus və imperatorluq sistemi', position: { x: 20, y: 25 }, cost: 400 },
-          { id: 'pax_romana', name: 'Pax Romana', icon: Heart, description: 'Roma sülhü və daxili sabitlik', position: { x: 50, y: 35 }, cost: 400 },
-          { id: 'christianity', name: 'Xristianlıq', icon: Star, description: 'Yeni dinin yayılması', position: { x: 80, y: 45 }, cost: 400 },
-          { id: 'architecture', name: 'Roma Memarlığı', icon: Home, description: 'Gümbəz və tağ texnologiyası', position: { x: 35, y: 65 }, cost: 400 },
-          { id: 'law', name: 'Roma Hüququ', icon: BookOpen, description: 'Hüquq sisteminin əsasları', position: { x: 70, y: 75 }, cost: 400 }
+          { id: 'empire', name: 'İmperiya Dövrü', icon: Crown, description: 'Augustus və imperatorluq sistemi', position: { x: 20, y: 25 }, cost: 360 },
+          { id: 'pax_romana', name: 'Pax Romana', icon: Heart, description: 'Roma sülhü və daxili sabitlik', position: { x: 50, y: 35 }, cost: 360 },
+          { id: 'christianity', name: 'Xristianlıq', icon: Star, description: 'Yeni dinin yayılması', position: { x: 80, y: 45 }, cost: 360 },
+          { id: 'architecture', name: 'Roma Memarlığı', icon: Home, description: 'Gümbəz və tağ texnologiyası', position: { x: 35, y: 65 }, cost: 360 },
+          { id: 'law', name: 'Roma Hüququ', icon: BookOpen, description: 'Hüquq sisteminin əsasları', position: { x: 70, y: 75 }, cost: 360 }
         ]
       },
       {
         id: 'rome-4',
         title: 'Antik Roma - 4',
         features: [
-          { id: 'constantine', name: 'Konstantin Imperatoru', icon: Crown, description: 'Xristianlığı rəsmiləşdirmə', position: { x: 20, y: 25 }, cost: 450 },
-          { id: 'constantinople', name: 'Konstantinopol', icon: Home, description: 'Yeni paytaxtın qurulması', position: { x: 50, y: 35 }, cost: 450 },
-          { id: 'split_empire', name: 'İmperatorluğun Bölünməsi', icon: Shield, description: 'Şərq və Qərb Roma', position: { x: 80, y: 45 }, cost: 450 },
-          { id: 'barbarian_invasions', name: 'Barbar Hücumları', icon: Sword, description: 'Xarici təhdidlər və müdafiə', position: { x: 35, y: 65 }, cost: 450 },
-          { id: 'culture_spread', name: 'Mədəniyyətin Yayılması', icon: Palette, description: 'Roma mədəniyyətinin təsiri', position: { x: 70, y: 75 }, cost: 450 }
+          { id: 'constantine', name: 'Konstantin Imperatoru', icon: Crown, description: 'Xristianlığı rəsmiləşdirmə', position: { x: 20, y: 25 }, cost: 380 },
+          { id: 'constantinople', name: 'Konstantinopol', icon: Home, description: 'Yeni paytaxtın qurulması', position: { x: 50, y: 35 }, cost: 380 },
+          { id: 'split_empire', name: 'İmperatorluğun Bölünməsi', icon: Shield, description: 'Şərq və Qərb Roma', position: { x: 80, y: 45 }, cost: 380 },
+          { id: 'barbarian_invasions', name: 'Barbar Hücumları', icon: Sword, description: 'Xarici təhdidlər və müdafiə', position: { x: 35, y: 65 }, cost: 380 },
+          { id: 'culture_spread', name: 'Mədəniyyətin Yayılması', icon: Palette, description: 'Roma mədəniyyətinin təsiri', position: { x: 70, y: 75 }, cost: 380 }
         ]
       },
       {
         id: 'rome-5',
         title: 'Antik Roma - 5',
         features: [
-          { id: 'fall_rome', name: 'Qərb Romanın Süqutu', icon: RefreshCw, description: '476-cı il və imperatorluğun sonu', position: { x: 20, y: 25 }, cost: 500 },
-          { id: 'byzantine', name: 'Bizans İmperatorluğu', icon: Crown, description: 'Şərq Romanın davamı', position: { x: 50, y: 35 }, cost: 500 },
-          { id: 'legacy_law', name: 'Hüquq İrsi', icon: BookOpen, description: 'Müasir hüquq sistemlərə təsir', position: { x: 80, y: 45 }, cost: 500 },
-          { id: 'language_influence', name: 'Dil Təsiri', icon: MessageCircle, description: 'Latın dilinin yaşaması', position: { x: 35, y: 65 }, cost: 500 },
-          { id: 'architectural_legacy', name: 'Memarlıq İrsi', icon: Home, description: 'Dünyaya yayılan Roma memarlığı', position: { x: 70, y: 75 }, cost: 500 }
+          { id: 'fall_rome', name: 'Qərb Romanın Süqutu', icon: RefreshCw, description: '476-cı il və imperatorluğun sonu', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'byzantine', name: 'Bizans İmperatorluğu', icon: Crown, description: 'Şərq Romanın davamı', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'legacy_law', name: 'Hüquq İrsi', icon: BookOpen, description: 'Müasir hüquq sistemlərə təsir', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'language_influence', name: 'Dil Təsiri', icon: MessageCircle, description: 'Latın dilinin yaşaması', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'architectural_legacy', name: 'Memarlıq İrsi', icon: Home, description: 'Dünyaya yayılan Roma memarlığı', position: { x: 70, y: 75 }, cost: 400 }
         ]
       }
     ]
@@ -524,8 +524,8 @@ export default function City() {
   }, []);
 
   // İlkel Çağ tamamlanma kontrolü - MAP_SECTIONS-dan real kartları dinamik alaraq
-  const getPrimitiveAgeFeatureIds = () => {
-    const primitiveFeatures = [];
+  const getPrimitiveAgeFeatureIds = (): string[] => {
+    const primitiveFeatures: string[] = [];
     
     // MAP_SECTIONS-dan primitive- ilə başlayan section-ların bütün kartlarını topla
     MAP_SECTIONS.forEach(section => {
@@ -541,7 +541,7 @@ export default function City() {
 
   // İlkel Çağ tamamlanma kontrolü - XP reward database əsasında
   const isPrimitiveAgeCompleted = () => {
-    const primitiveFeatures = getPrimitiveAgeFeatureIds();
+    const primitiveFeatures: string[] = getPrimitiveAgeFeatureIds();
     const unlockedCount = userUnlockedFeatures.length;
     const allPrimitiveUnlocked = primitiveFeatures.every(featureId => 
       getXpRewardForFeature(featureId) !== null
@@ -2070,7 +2070,7 @@ export default function City() {
                     const romeFeatures = ANCIENT_ROME_SECTIONS.flatMap(section => section.features.map(f => f.id));
                     const romeUnlockedFeatures = userUnlockedFeatures.filter(uf => romeFeatures.includes(uf.featureId));
                     const currentRomeXp = romeUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                    const targetXp = 8550; // Antik Roma hedef XP (320+340+360+380+400)*5*5.1= 8550
+                    const targetXp = 9000; // Antik Roma hedef XP (320+340+360+380+400)*5 = 9000
                     return `${currentRomeXp}/${targetXp}`;
                   })()}
                 </span>
@@ -2082,7 +2082,7 @@ export default function City() {
                         const romeFeatures = ANCIENT_ROME_SECTIONS.flatMap(section => section.features.map(f => f.id));
                         const romeUnlockedFeatures = userUnlockedFeatures.filter(uf => romeFeatures.includes(uf.featureId));
                         const currentRomeXp = romeUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                        const targetXp = 8550;
+                        const targetXp = 9000;
                         return Math.min(100, (currentRomeXp / targetXp) * 100);
                       })()}%` 
                     }}
