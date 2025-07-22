@@ -1458,7 +1458,7 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-6">
+            <div className="flex items-center space-x-1">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
                 <span className="text-purple-400 text-lg">⭐</span>
@@ -1467,7 +1467,7 @@ export default function City() {
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-1 mr-8">
                 <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span className="text-amber-100 font-bold text-sm">
                   {isRefreshing ? '...' : (user?.coins || 0)}
@@ -2041,7 +2041,7 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-6">
+            <div className="flex items-center space-x-1">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
                 <span className="text-purple-400 text-lg">⭐</span>
@@ -2050,7 +2050,7 @@ export default function City() {
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-1 mr-8">
                 <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span className="text-red-100 font-bold text-sm">
                   {isRefreshing ? '...' : (user?.coins || 0)}
