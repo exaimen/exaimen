@@ -203,10 +203,10 @@ const ANCIENT_ROME_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-pink-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'aqueducts', name: 'Su Kanalları', icon: Zap, unlocked: false, description: 'Şəhərə təmiz su gətirmə sistemlərinin tikintisi və mühəndislik nailiyyətləri. Böyük şəhər əhalisinin su ehtiyacının təmin edilməsi.', position: { x: 20, y: 25 }, cost: 340 },
-      { id: 'colosseum', name: 'Kolizey', icon: Target, unlocked: false, description: 'Gladiator döyüşləri və ictimai əyləncələr üçün böyük arena sisteminin tikintisi. Əhali arasında "çörək və tamaşa" siyasəti.', position: { x: 50, y: 35 }, cost: 340 },
-      { id: 'forum', name: 'Forum', icon: Users, unlocked: false, description: 'İctimai həyatın mərkəzi olaraq forum sisteminin qurulması. Ticarət, siyasət və sosial əlaqələrin mərkəzi.', position: { x: 80, y: 45 }, cost: 340 },
-      { id: 'caesar', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük komandan və diktator Yuli Sezarın hakimiyyəti. Respublikanın böhranı və imperatorluğa keçidin başlanğıcı.', position: { x: 35, y: 65 }, cost: 340 },
+      { id: 'aqueducts', name: 'Pater Famillias', icon: User, unlocked: false, description: 'Roma ailəsinin başında duran atanın mütləq hakimiyyəti və ailə strukturunun əsasları. Ata hakimiyyəti və ailə nizamının Roma cəmiyyətindəki rolu.', position: { x: 20, y: 25 }, cost: 340 },
+      { id: 'colosseum', name: 'Panteon', icon: Building2, unlocked: false, description: 'Bütün tanrılar üçün tikilmiş böyük məbəd və Roma memarlığının möcüzəsi. Gümbəz texnologiyasının mükəmməl nümunəsi və mühəndislik bacarığı.', position: { x: 50, y: 35 }, cost: 340 },
+      { id: 'forum', name: 'Respublika', icon: Handshake, unlocked: false, description: 'Xalqın hakimiyyəti prinsipi və demokratik idarəetmə sisteminin əsasları. Səs vermə hüququ və vətəndaşlıq məfhumunun inkişafı.', position: { x: 80, y: 45 }, cost: 340 },
+      { id: 'caesar', name: 'Kartaca müharibələri', icon: Swords, unlocked: false, description: 'Roma və Kartaca arasında Aralıq dənizinə hökmranlıq uğrunda aparılan üç böyük müharibə. Hannibalın Alplardan keçməsi və Roma imperatorluğunun genişlənməsi.', position: { x: 35, y: 65 }, cost: 340 },
       { id: 'expansion', name: 'Ərazi Genişlənməsi', icon: Shield, unlocked: false, description: 'Aralıq dənizi ətrafında hökmranlığın qurulması və imperatorluq ərazilərinin genişləndirilməsi.', position: { x: 70, y: 75 }, cost: 340 }
     ]
   },
