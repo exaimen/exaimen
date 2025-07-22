@@ -204,7 +204,7 @@ const ANCIENT_ROME_SECTIONS = [
     textColor: 'text-red-100',
     features: [
       { id: 'aqueducts', name: 'Pater Famillias', icon: User, unlocked: false, description: 'Roma ailəsinin başında duran atanın mütləq hakimiyyəti və ailə strukturunun əsasları. Ata hakimiyyəti və ailə nizamının Roma cəmiyyətindəki rolu.', position: { x: 20, y: 25 }, cost: 340 },
-      { id: 'colosseum', name: 'Panteon', icon: Building2, unlocked: false, description: 'Bütün tanrılar üçün tikilmiş böyük məbəd və Roma memarlığının möcüzəsi. Gümbəz texnologiyasının mükəmməl nümunəsi və mühəndislik bacarığı.', position: { x: 50, y: 35 }, cost: 340 },
+      { id: 'colosseum', name: 'Panteon', icon: Home, unlocked: false, description: 'Bütün tanrılar üçün tikilmiş böyük məbəd və Roma memarlığının möcüzəsi. Gümbəz texnologiyasının mükəmməl nümunəsi və mühəndislik bacarığı.', position: { x: 50, y: 35 }, cost: 340 },
       { id: 'forum', name: 'Respublika', icon: Handshake, unlocked: false, description: 'Xalqın hakimiyyəti prinsipi və demokratik idarəetmə sisteminin əsasları. Səs vermə hüququ və vətəndaşlıq məfhumunun inkişafı.', position: { x: 80, y: 45 }, cost: 340 },
       { id: 'caesar', name: 'Kartaca müharibələri', icon: Swords, unlocked: false, description: 'Roma və Kartaca arasında Aralıq dənizinə hökmranlıq uğrunda aparılan üç böyük müharibə. Hannibalın Alplardan keçməsi və Roma imperatorluğunun genişlənməsi.', position: { x: 35, y: 65 }, cost: 340 },
       { id: 'expansion', name: 'Ərazi Genişlənməsi', icon: Shield, unlocked: false, description: 'Aralıq dənizi ətrafında hökmranlığın qurulması və imperatorluq ərazilərinin genişləndirilməsi.', position: { x: 70, y: 75 }, cost: 340 }
