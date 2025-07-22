@@ -1625,8 +1625,8 @@ export default function City() {
                       const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                       const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                       
-                      // Xət rəngi - həmişə ağ
-                      const strokeColor = "#FFFFFF";
+                      // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa sarı
+                      const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FFD700";
                       
                       return (
                         <g key={`curved-path-${feature.id}`}>
@@ -1704,8 +1704,8 @@ export default function City() {
                       const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                       const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                       
-                      // Xət rəngi - həmişə ağ
-                      const strokeColor = "#FFFFFF";
+                      // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa sarı  
+                      const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FFD700";
                       
                       return (
                         <g key={`curved-path-${feature.id}`}>
@@ -2183,8 +2183,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - həmişə ağ (açıldıqda və ya bağlı olduqda)
-                    const strokeColor = "#FFFFFF";
+                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa qırmızı
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#B91C1C";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
@@ -2664,8 +2664,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - həmişə ağ
-                    const strokeColor = "#FFFFFF";
+                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa narıncı
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
@@ -2743,8 +2743,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - həmişə ağ
-                    const strokeColor = "#FFFFFF";
+                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa narıncı
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
