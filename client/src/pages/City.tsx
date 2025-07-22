@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -171,11 +171,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'temples', name: 'Məbədlər', icon: Home, unlocked: false, description: 'Böyük dini mərkəzlərin tikintisi və tanrılara sitayiş məkanlarının yaradılması. Karnak və Luksor kimi möhtəşəm məbəd komplekslərinin tikintisi.', position: { x: 20, y: 25 }, cost: 300 },
-      { id: 'gods', name: 'Tanrılar', icon: Crown, unlocked: false, description: 'Çoxsaylı tanrılar sistemi və onlara tapınma. Ra, Osiris, Isis və digər tanrıların rol oynadığı dini sistemin formalaşması.', position: { x: 50, y: 35 }, cost: 300 },
-      { id: 'afterlife', name: 'Ölümdən Sonrakı Həyat', icon: Heart, unlocked: false, description: 'Axirət inancları və ölümdən sonrakı həyata hazırlıq. Ruhun əbədi səyahəti və yenidən dirilmə inanclarının formalaşması.', position: { x: 80, y: 45 }, cost: 300 },
-      { id: 'priesthood', name: 'Rahiblik', icon: Users, unlocked: false, description: 'Dini mərasimləri aparan rahib sinifinin yaradılması. Məbəd xidməti və dini ritualların icrasında mütəxəssis rahilərin rolu.', position: { x: 35, y: 65 }, cost: 300 },
-      { id: 'book_dead', name: 'Ölüm Kitabı', icon: BookOpen, unlocked: false, description: 'Axirət səyahəti üçün dini təlimatlar və büyülü sözlər. Ölülərə əs-dəlik edən və onlara yol göstərən müqəddəs mətnlər.', position: { x: 70, y: 75 }, cost: 300 }
+      { id: 'temples', name: 'Abu Simbel', icon: Mountain, unlocked: false, description: 'II Ramsesə həsr edilmiş möhtəşəm qaya məbədlərinin tikintisi. Nubiyadakı Abu Simbel kompleksi və böyük firavun heykəllərinin yaradılması.', position: { x: 20, y: 25 }, cost: 300 },
+      { id: 'gods', name: 'Dəniz xalqları', icon: Swords, unlocked: false, description: 'Dəniz xalqlarının Mısıra hücumları və hərbi münaqişələr. Yeni döyüş texnikalarına qarşı mübarizə və Mısır müdafiəsinin təşkili.', position: { x: 50, y: 35 }, cost: 300 },
+      { id: 'afterlife', name: 'Aton inancı', icon: Sunrise, unlocked: false, description: 'IV Amenhotep (Akhenaton) tərəfindən başladılan monotist dini reforma. Tək tanrı Aton inancının daxil edilməsi və dini sistemin dəyişdirilməsi.', position: { x: 80, y: 45 }, cost: 300 },
+      { id: 'priesthood', name: 'Kleopatra', icon: Circle, unlocked: false, description: 'Sonuncu Mısır firavunu Kleopatranın hakimiyyəti. Roma ilə münasibətləri və Mısır müstəqilliyini qoruma cəhdləri.', position: { x: 35, y: 65 }, cost: 300 },
+      { id: 'book_dead', name: 'Roma İşğalı', icon: Flag, unlocked: false, description: 'Romalıların Mısırı tam olaraq işğal etməsi və qədim Mısır sivilizasiyasının sonu. Mısırın Roma İmperiyasının vilayəti halına gəlməsi.', position: { x: 70, y: 75 }, cost: 300 }
     ]
   }
 ];
