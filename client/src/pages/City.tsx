@@ -1625,8 +1625,8 @@ export default function City() {
                       const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                       const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                       
-                      // Xət rəngi - unlocked olanda ağ, locked olanda sarı
-                      const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FFD700";
+                      // Xət rəngi - həmişə ağ
+                      const strokeColor = "#FFFFFF";
                       
                       return (
                         <g key={`curved-path-${feature.id}`}>
@@ -1667,8 +1667,8 @@ export default function City() {
                           y={`${y + offsetY - 0.4}%`}
                           width="2.0%"
                           height="0.8%"
-                          fill="#FFD700"
-                          stroke="#DAA520"
+                          fill="#FFFFFF"
+                          stroke="#D0D0D0"
                           strokeWidth="1"
                           rx="0"
                           ry="0"
@@ -1704,8 +1704,8 @@ export default function City() {
                       const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                       const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                       
-                      // Xət rəngi - sarı tonlar
-                      const strokeColor = "#FFD700";
+                      // Xət rəngi - həmişə ağ
+                      const strokeColor = "#FFFFFF";
                       
                       return (
                         <g key={`curved-path-${feature.id}`}>
@@ -2183,8 +2183,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - unlocked olanda ağ, locked olanda koyu qırmızı (kart rəngi ilə uyğun)
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#B91C1C";
+                    // Xət rəngi - həmişə ağ (açıldıqda və ya bağlı olduqda)
+                    const strokeColor = "#FFFFFF";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
@@ -2664,8 +2664,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - kart rəngi ilə eyni
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
+                    // Xət rəngi - həmişə ağ
+                    const strokeColor = "#FFFFFF";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
@@ -2706,8 +2706,8 @@ export default function City() {
                         y={`${y + offsetY - 0.4}%`}
                         width="2.0%"
                         height="0.8%"
-                        fill={isPrevUnlocked ? "#FFFFFF" : "none"}
-                        stroke={isPrevUnlocked ? "#D0D0D0" : "#666666"}
+                        fill="#FFFFFF"
+                        stroke="#D0D0D0"
                         strokeWidth="1"
                         rx="0"
                         ry="0"
@@ -2743,8 +2743,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - kart rəngi ilə eyni
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
+                    // Xət rəngi - həmişə ağ
+                    const strokeColor = "#FFFFFF";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
