@@ -16,6 +16,7 @@ import egypt3Background from '@assets/0ad2d0c5-54cd-4c81-b5ac-9fdc24eb8e35_17530
 import egypt4Background from '@assets/92ac63e0-dad0-418b-8bcc-799325da16ce_1753039865234.jpg';
 import egypt5Background from '@assets/background-the-nile-river-flows-from-the-bottom-of-th_1753188316771.jpg';
 import romeBackground from '@assets/cbb8ad17-8f2a-4112-bfef-2973333b22d2_1753197211702.jpg';
+import rome2Background from '@assets/e6755da3-ba3b-4edd-bbe5-1d49dd578693_1753202876067.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -2122,8 +2123,15 @@ export default function City() {
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
                 }),
+                // Roma-2 səhifəsi üçün rome2Background əlavə et
+                ...(section.id === 'rome-2' && {
+                  backgroundImage: `url(${rome2Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
                 // Digər Roma səhifələri üçün sadəcə gradient
-                ...((section.id !== 'rome-1') && {
+                ...((section.id !== 'rome-1' && section.id !== 'rome-2') && {
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
