@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -205,9 +205,9 @@ const ANCIENT_ROME_SECTIONS = [
     features: [
       { id: 'aqueducts', name: 'Pater Famillias', icon: User, unlocked: false, description: 'Roma ailəsinin başında duran atanın mütləq hakimiyyəti və ailə strukturunun əsasları. Ata hakimiyyəti və ailə nizamının Roma cəmiyyətindəki rolu.', position: { x: 20, y: 25 }, cost: 340 },
       { id: 'colosseum', name: 'Panteon', icon: Home, unlocked: false, description: 'Bütün tanrılar üçün tikilmiş böyük məbəd və Roma memarlığının möcüzəsi. Gümbəz texnologiyasının mükəmməl nümunəsi və mühəndislik bacarığı.', position: { x: 50, y: 35 }, cost: 340 },
-      { id: 'forum', name: 'Respublika', icon: Handshake, unlocked: false, description: 'Xalqın hakimiyyəti prinsipi və demokratik idarəetmə sisteminin əsasları. Səs vermə hüququ və vətəndaşlıq məfhumunun inkişafı.', position: { x: 80, y: 45 }, cost: 340 },
+      { id: 'forum', name: 'Respublika', icon: Check, unlocked: false, description: 'Xalqın hakimiyyəti prinsipi və demokratik idarəetmə sisteminin əsasları. Səs vermə hüququ və vətəndaşlıq məfhumunun inkişafı.', position: { x: 80, y: 45 }, cost: 340 },
       { id: 'caesar', name: 'Kartaca müharibələri', icon: Swords, unlocked: false, description: 'Roma və Kartaca arasında Aralıq dənizinə hökmranlıq uğrunda aparılan üç böyük müharibə. Hannibalın Alplardan keçməsi və Roma imperatorluğunun genişlənməsi.', position: { x: 35, y: 65 }, cost: 340 },
-      { id: 'expansion', name: 'Ərazi Genişlənməsi', icon: Shield, unlocked: false, description: 'Aralıq dənizi ətrafında hökmranlığın qurulması və imperatorluq ərazilərinin genişləndirilməsi.', position: { x: 70, y: 75 }, cost: 340 }
+      { id: 'expansion', name: 'Ərazi Genişlənməsi', icon: Sword, unlocked: false, description: 'Aralıq dənizi ətrafında hökmranlığın qurulması və imperatorluq ərazilərinin genişləndirilməsi.', position: { x: 70, y: 75 }, cost: 340 }
     ]
   },
   {
