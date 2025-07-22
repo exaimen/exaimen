@@ -2123,6 +2123,71 @@ export default function City() {
               {/* Feature Map Area */}
               <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
                 
+                {/* Feature Roads/Paths System - Roma üçün Antik Mısır kimi kavisli xətlər */}
+                <svg 
+                  className="absolute inset-0 w-full h-full pointer-events-none z-5" 
+                  viewBox="0 0 100 100" 
+                  preserveAspectRatio="none"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%',
+                    left: 0,
+                    top: 0
+                  }}
+                >
+                  {/* Sequential Connecting Roads - Roma kartları arası bağlantılar */}
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null;
+                    
+                    const prevFeature = section.features[index - 1];
+                    const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                    const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
+                    
+                    // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
+                    const x1 = prevFeature.position.x;
+                    const y1 = prevFeature.position.y;
+                    const x2 = feature.position.x;
+                    const y2 = feature.position.y;
+                    
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Kavisli xət üçün kontrol nöqtələri
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    // Kavis gücü və yönü
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveStrength = distance * 0.3; // Daha belirgin kavis
+                    
+                    // Alternativ kavis yönləri (daha dramatik)
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
+                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                    
+                    // Xət rəngi - unlocked olanda ağ, locked olanda qırmızı
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#DC2626";
+                    
+                    return (
+                      <g key={`curved-path-${feature.id}`}>
+                        <path
+                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                          stroke={strokeColor}
+                          strokeWidth="6"
+                          fill="none"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity="0.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
+                
                 {/* Roma Features Map */}
                 {section.features.map((feature, featureIndex) => {
                   const IconComponent = feature.icon;
@@ -2152,7 +2217,7 @@ export default function City() {
                             : 'transform scale-90 opacity-60 hover:scale-100'
                         }`}
                       >
-                        {/* Card Container */}
+                        {/* Card Container - Antik Mısır kimi eyni ölçü */}
                         <div className="relative">
                           {/* Card Background */}
                           <div 
@@ -2173,9 +2238,9 @@ export default function City() {
                               }`} 
                             />
                             
-                            {/* Feature Name */}
+                            {/* Feature Name - Antik Mısır kimi */}
                             <span 
-                              className={`text-[7px] font-bold text-center leading-tight mt-0.5 px-1 ${
+                              className={`text-[6px] font-bold text-center leading-tight mt-0.5 px-1 ${
                                 isUnlocked ? 'text-red-100' : isNextUnlockable ? 'text-red-50' : 'text-gray-300'
                               }`}
                               style={{
