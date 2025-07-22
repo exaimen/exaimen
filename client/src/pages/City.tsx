@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -158,11 +158,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'markets', name: 'Bazarlar', icon: Home, unlocked: false, description: 'Ticari mərkəzlərin qurulması və mal dövriyyəsinin artırılması. Yerli və xarici malların alqı-satqısı və iqtisadi fəaliyyətin canlanması.', position: { x: 20, y: 25 }, cost: 280 },
-      { id: 'ship_trade', name: 'Gəmi Ticarəti', icon: Footprints, unlocked: false, description: 'Nil çayı və Aralıq dənizi üzərində ticarət gəmilərinin hərəkəti. Uzaq məsafələrə mal daşıma və beynəlxalq ticarət əlaqələrinin genişlənməsi.', position: { x: 50, y: 35 }, cost: 280 },
-      { id: 'caravans', name: 'Karvanlar', icon: Dog, unlocked: false, description: 'Səhrada və quruluqda mal daşıyan ticarət karvanları. Afrika və Asiya ilə quru yolu ilə ticarət əlaqələrinin qurulması.', position: { x: 80, y: 45 }, cost: 280 },
-      { id: 'currency', name: 'Pul Sistemi', icon: Coins, unlocked: false, description: 'Dəyər mübadiləsi üçün pul vahidlərinin yaradılması. Ticarətdə standart ölçü vahidləri və əməliyyatların asanlaşdırılması.', position: { x: 35, y: 65 }, cost: 280 },
-      { id: 'nile_transport', name: 'Nil Nəqliyyatı', icon: Zap, unlocked: false, description: 'Nil çayı üzərində yük və sərnişin daşıma sistemləri. Su nəqliyyatının inkişafı və şəhərlər arası əlaqələrin gücləndirilməsi.', position: { x: 70, y: 75 }, cost: 280 }
+      { id: 'markets', name: 'Qızıl işləmə', icon: CircleDollarSign, unlocked: false, description: 'Qızıl mədənlərinin işlənməsi və qiymətli metal sənətkarlığının inkişafı. Fironların zərgərlik və qızıl əşyalarının hazırlanması.', position: { x: 20, y: 25 }, cost: 280 },
+      { id: 'ship_trade', name: 'Tibbi bitkilər', icon: Leaf, unlocked: false, description: 'Müalicə məqsədləri üçün tibbi bitkilərin yetişdirilməsi və istifadəsi. Mısır həkimlərinin bitkisel dərmanlar hazırlaması.', position: { x: 50, y: 35 }, cost: 280 },
+      { id: 'caravans', name: 'Nizami Ordu', icon: Spade, unlocked: false, description: 'Peşəkar ordu qüvvələrinin yaradılması və nizami hərbi təşkilatın qurulması. Mısırın hərbi gücünün artırılması.', position: { x: 80, y: 45 }, cost: 280 },
+      { id: 'currency', name: 'Döyüş arabaları', icon: Car, unlocked: false, description: 'Döyüş arabalarının istehsalı və hərbi məqsədlərdə istifadəsi. Mısır ordusunun mexanikləşdirilməsi və döyüş qabiliyyətinin gücləndirilməsi.', position: { x: 35, y: 65 }, cost: 280 },
+      { id: 'nile_transport', name: 'Kadeş anlaşması', icon: Handshake, unlocked: false, description: 'Hitit İmperiyası ilə bağlanan Kadeş sülh müqaviləsi. Tarixdə ilk yazılı beynəlxalq sülh anlaşması və diplomatik münasibətlər.', position: { x: 70, y: 75 }, cost: 280 }
     ]
   },
   {
