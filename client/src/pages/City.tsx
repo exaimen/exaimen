@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Church, Gavel, Paintbrush, Ship } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -133,9 +133,9 @@ const ANCIENT_EGYPT_SECTIONS = [
     textColor: 'text-yellow-100',
     features: [
       { id: 'gods_system', name: 'Tanrılar Sistemi', icon: Sun, unlocked: false, description: 'Ra, Osiris, Isis və digər tanrıların tapınılması. Çoxsaylı tanrılar sistemi və dini hierarxiya. Mısır panteonunun formalaşması və dini inancların təşkilatlanması.', position: { x: 20, y: 25 }, cost: 240 },
-      { id: 'temple_construction', name: 'Məbəd Tikintisi', icon: Church, unlocked: false, description: 'Böyük dini məbədlərin tikintisi və memarlıq sənəti. Tanrılara həsr edilmiş müqəddəs tikintilər və dini mərasimlərin icra edildiği məkanlar.', position: { x: 50, y: 35 }, cost: 240 },
-      { id: 'egyptian_law', name: 'Mısır Hüququ və Qanunları', icon: Gavel, unlocked: false, description: 'Ədalət sistemi və hüquqi qanunların yaradılması. Firon hakimiyyəti altında məhkəmə prosedurları və sosial nizamın təmin edilməsi.', position: { x: 80, y: 45 }, cost: 240 },
-      { id: 'egyptian_art', name: 'Mısır Sənəti', icon: Paintbrush, unlocked: false, description: 'Məbəd və məqbərə divarlarında rəsm sənəti. Hieratik üslub və mükəmməl heykəltəraşlıq. Mısır sənətinin xarakterik xüsusiyyətləri və estetik prinsipləri.', position: { x: 35, y: 65 }, cost: 240 },
+      { id: 'temple_construction', name: 'Məbəd Tikintisi', icon: Building2, unlocked: false, description: 'Böyük dini məbədlərin tikintisi və memarlıq sənəti. Tanrılara həsr edilmiş müqəddəs tikintilər və dini mərasimlərin icra edildiği məkanlar.', position: { x: 50, y: 35 }, cost: 240 },
+      { id: 'egyptian_law', name: 'Mısır Hüququ', icon: Scale, unlocked: false, description: 'Ədalət sistemi və hüquqi qanunların yaradılması. Firon hakimiyyəti altında məhkəmə prosedurları və sosial nizamın təmin edilməsi.', position: { x: 80, y: 45 }, cost: 240 },
+      { id: 'egyptian_art', name: 'Mısır Sənəti', icon: Brush, unlocked: false, description: 'Məbəd və məqbərə divarlarında rəsm sənəti. Hieratik üslub və mükəmməl heykəltəraşlıq. Mısır sənətinin xarakterik xüsusiyyətləri və estetik prinsipləri.', position: { x: 35, y: 65 }, cost: 240 },
       { id: 'trade_ships', name: 'Ticarət Gəmiləri', icon: Ship, unlocked: false, description: 'Nil çayı və Aralıq dənizi üzərində ticarət gəmilərinin istifadəsi. Dəniz ticarəti və uzaq məsafələrə mal daşıma imkanları. Beynəlxalq iqtisadi əlaqələrin inkişafı.', position: { x: 70, y: 75 }, cost: 240 }
     ]
   },
