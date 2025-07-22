@@ -174,7 +174,7 @@ const ANCIENT_EGYPT_SECTIONS = [
       { id: 'temples', name: 'Abu Simbel', icon: Mountain, unlocked: false, description: 'II Ramsesə həsr edilmiş möhtəşəm qaya məbədlərinin tikintisi. Nubiyadakı Abu Simbel kompleksi və böyük firavun heykəllərinin yaradılması.', position: { x: 20, y: 25 }, cost: 300 },
       { id: 'gods', name: 'Dəniz xalqları', icon: Swords, unlocked: false, description: 'Dəniz xalqlarının Mısıra hücumları və hərbi münaqişələr. Yeni döyüş texnikalarına qarşı mübarizə və Mısır müdafiəsinin təşkili.', position: { x: 50, y: 35 }, cost: 300 },
       { id: 'afterlife', name: 'Aton inancı', icon: Sunrise, unlocked: false, description: 'IV Amenhotep (Akhenaton) tərəfindən başladılan monotist dini reforma. Tək tanrı Aton inancının daxil edilməsi və dini sistemin dəyişdirilməsi.', position: { x: 80, y: 45 }, cost: 300 },
-      { id: 'priesthood', name: 'Kleopatra', icon: Circle, unlocked: false, description: 'Sonuncu Mısır firavunu Kleopatranın hakimiyyəti. Roma ilə münasibətləri və Mısır müstəqilliyini qoruma cəhdləri.', position: { x: 35, y: 65 }, cost: 300 },
+      { id: 'priesthood', name: 'Kleopatra', icon: Crown, unlocked: false, description: 'Sonuncu Mısır firavunu Kleopatranın hakimiyyəti. Roma ilə münasibətləri və Mısır müstəqilliyini qoruma cəhdləri.', position: { x: 35, y: 65 }, cost: 300 },
       { id: 'book_dead', name: 'Roma İşğalı', icon: Flag, unlocked: false, description: 'Romalıların Mısırı tam olaraq işğal etməsi və qədim Mısır sivilizasiyasının sonu. Mısırın Roma İmperiyasının vilayəti halına gəlməsi.', position: { x: 70, y: 75 }, cost: 300 }
     ]
   }
