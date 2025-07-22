@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -147,7 +147,7 @@ const ANCIENT_EGYPT_SECTIONS = [
     features: [
       { id: 'goldwork', name: 'Xeops Pramidi', icon: Pyramid, unlocked: false, description: 'Böyük Xeops Pramidinin tikintisi və Qiza kompleksinin yaradılması. Qədim dünyanın yeddi möcüzəsindən biri olan bu möhtəşəm tikintilərin inşası.', position: { x: 20, y: 25 }, cost: 260 },
       { id: 'medical_plants', name: 'Antik krallığın çöküşü', icon: TrendingDown, unlocked: false, description: 'Köhnə Krallığın sonu və mərkəzi hakimiyyətin zəifləməsi. Fironların gücünün azalması və bölgələr arası qarşıdurmanın başlanması.', position: { x: 50, y: 35 }, cost: 260 },
-      { id: 'regular_army', name: 'Orta Krallıq', icon: Wrench, unlocked: false, description: 'Orta Krallığın qurulması və Mısırın yenidən birləşdirilməsi. Mərkəzi hakimiyyətin bərpası və dövlətin yenidən gücləndirilməsi.', position: { x: 80, y: 45 }, cost: 260 },
+      { id: 'regular_army', name: 'Orta Krallıq', icon: TrendingUp, unlocked: false, description: 'Orta Krallığın qurulması və Mısırın yenidən birləşdirilməsi. Mərkəzi hakimiyyətin bərpası və dövlətin yenidən gücləndirilməsi.', position: { x: 80, y: 45 }, cost: 260 },
       { id: 'war_chariots', name: 'Senusret dövrü', icon: RefreshCw, unlocked: false, description: 'Senusret dinastiyasının hakimiyyəti və Mısırın ən güclü dövrü. Hakimiyyət dəyişməsi və yeni idarəetmə sisteminin qurulması.', position: { x: 35, y: 65 }, cost: 260 },
       { id: 'kadesh_treaty', name: 'Hysksos işğalı', icon: Axe, unlocked: false, description: 'Hyksosların Mısırı işğal etməsi və xarici hakimiyyətin qurulması. Mısır tarixində xarici güclər tərəfindən idarə edilən dövr.', position: { x: 70, y: 75 }, cost: 260 }
     ]
