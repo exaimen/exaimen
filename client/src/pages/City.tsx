@@ -15,7 +15,7 @@ import egypt2Background from '@assets/a9a0f4f9-e345-4eb4-9b7e-9bf808a215c6_17530
 import egypt3Background from '@assets/0ad2d0c5-54cd-4c81-b5ac-9fdc24eb8e35_1753039396762.jpg';
 import egypt4Background from '@assets/92ac63e0-dad0-418b-8bcc-799325da16ce_1753039865234.jpg';
 import egypt5Background from '@assets/background-the-nile-river-flows-from-the-bottom-of-th_1753188316771.jpg';
-import romeBackground from '@assets/cbb8ad17-8f2a-4112-bfef-2973333b22d2_1753195958891.jpg';
+import romeBackground from '@assets/cbb8ad17-8f2a-4112-bfef-2973333b22d2_1753197063556.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
