@@ -1458,7 +1458,7 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-6">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
                 <span className="text-purple-400 text-lg">⭐</span>
@@ -2041,7 +2041,7 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-6">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
                 <span className="text-purple-400 text-lg">⭐</span>
