@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, FileText, Swords, Sun } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -132,11 +132,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'papyrus', name: 'Papirus', icon: FileText, unlocked: false, description: 'Yazı materialı olaraq papirus bitgisindən kağız istehsalı. Kitablar, dini mətnlər və rəsmi sənədlər üçün istifadə olunan təbii yazı materialının hazırlanması.', position: { x: 20, y: 25 }, cost: 240 },
-      { id: 'army_building', name: 'Ordu quruculuğu', icon: Swords, unlocked: false, description: 'Professional hərbi qüvvələrin təşkili və nizamlı ordu strukturunun yaradılması. Döyüş texnikalarının inkişafı və hərbi disiplin sisteminin qurulması.', position: { x: 50, y: 35 }, cost: 240 },
-      { id: 'mummification', name: 'Mumiyalaşdırma', icon: Skull, unlocked: false, description: 'Ölülərin qorunması üçün xüsusi mumiyalaşdırma texnikası. Əbədi həyat inancları və mürəkkəb dini ritual proseslərinin tətbiqi.', position: { x: 80, y: 45 }, cost: 240 },
+      { id: 'art', name: 'Rəsm', icon: Palette, unlocked: false, description: 'Məbəd və məqbərə divarlarında həyat səhnələri və dini rəsmlər. Rəng və forma texnikalarının inkişafı və vizual sənət formalarının yaradılması.', position: { x: 20, y: 25 }, cost: 240 },
+      { id: 'medicine', name: 'Tibb', icon: Heart, unlocked: false, description: 'Cərrahiyyə və müalicə üsullarının inkişafı. Anatomiya bilikləri və təbii dərmanların istifadəsi. Tibbi cərrahiyyə və xəstəliklərin müalicəsi.', position: { x: 50, y: 35 }, cost: 240 },
+      { id: 'mathematics', name: 'Riyaziyyat', icon: Star, unlocked: false, description: 'Həndəsə və hesablama sistemlərinin yaradılması. Piramidlərin tikintisi üçün riyazi biliklərin tətbiqi və ölçü vahidlərinin standardlaşdırılması.', position: { x: 80, y: 45 }, cost: 240 },
       { id: 'astronomy', name: 'Astronomiya', icon: Target, unlocked: false, description: 'Ulduz xəritələri və təqvim sisteminin yaradılması. Günəş və ayın hərəkətlərinə əsaslanan zaman ölçümü və ziraat təqviminin hazırlanması.', position: { x: 35, y: 65 }, cost: 240 },
-      { id: 'ra_cult', name: 'Tanrı Ra kultu', icon: Sun, unlocked: false, description: 'Günəş tanrısı Ra-ya tapınma və güclü dini sistemin yaradılması. Məbəd ayinləri və rahib sinifinin formalaşması, dini mərkəzlərin tikintisi.', position: { x: 70, y: 75 }, cost: 240 }
+      { id: 'music', name: 'Musiqi', icon: Music, unlocked: false, description: 'Dini mərasimlərdə istifadə olunan musiqi alətləri və ritmik kompozisiyalar. Məbəd musiqisi və bayram mərasimlərində musiqi sənətinin inkişafı.', position: { x: 70, y: 75 }, cost: 240 }
     ]
   },
   {
