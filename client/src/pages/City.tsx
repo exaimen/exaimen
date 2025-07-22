@@ -2206,58 +2206,146 @@ export default function City() {
                         zIndex: isUnlocked ? 25 : (isNextUnlockable ? 20 : 15)
                       }}
                     >
-                      {/* Feature Card */}
+                      {/* Feature Card - Antik Mısır kilid sistemi ilə */}
                       <div
-                        onClick={() => handleFeatureClick(feature, section.id)}
-                        className={`cursor-pointer transition-all duration-300 ${
-                          isUnlocked
-                            ? 'transform scale-100 hover:scale-110'
-                            : isNextUnlockable
-                            ? 'transform scale-135 hover:scale-150'
-                            : 'transform scale-90 opacity-60 hover:scale-100'
-                        }`}
+                        onClick={() => {
+                          console.log('🏛️ Roma kart tıklama:', {
+                            featureId: feature.id,
+                            sectionId: section.id,
+                            isUnlocked,
+                            isNextUnlockable,
+                            canClick: isUnlocked || isNextUnlockable
+                          });
+                          
+                          if (isUnlocked || isNextUnlockable) {
+                            handleFeatureClick(feature, section.id);
+                          }
+                        }}
+                        className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                        style={{ 
+                          left: `${feature.position.x}%`, 
+                          top: `${feature.position.y}%`,
+                          zIndex: isNextUnlockable ? 20 : 10
+                        }}
                       >
-                        {/* Card Container - Antik Mısır kimi eyni ölçü */}
-                        <div className="relative">
-                          {/* Card Background */}
-                          <div 
-                            className={`
-                              w-20 h-14 rounded-lg border-2 flex flex-col items-center justify-center relative overflow-hidden
-                              ${isUnlocked 
-                                ? 'bg-gradient-to-br from-red-700 to-red-800 border-red-500 shadow-xl shadow-red-900/50'
-                                : isNextUnlockable
-                                ? 'bg-gradient-to-br from-red-600 to-red-700 border-red-400 shadow-xl shadow-red-800/70'
-                                : 'bg-gradient-to-br from-gray-600 to-gray-700 border-gray-500 shadow-lg'
-                              }
-                            `}
-                          >
-                            {/* Icon */}
-                            <IconComponent 
-                              className={`w-5 h-5 ${
-                                isUnlocked ? 'text-red-100' : isNextUnlockable ? 'text-red-50' : 'text-gray-300'
-                              }`} 
-                            />
-                            
-                            {/* Feature Name - Antik Mısır eyni formatında */}
-                            <span 
-                              className={`text-[6px] font-bold text-center leading-tight mt-0.5 px-1 ${
-                                isUnlocked ? 'text-red-100' : isNextUnlockable ? 'text-red-50' : 'text-gray-300'
-                              }`}
-                              style={{
-                                fontSize: '6px',
-                                lineHeight: '1.1'
-                              }}
-                            >
-                              {feature.name}
-                            </span>
-                          </div>
-
-                          {/* XP Badge - Açılmış kartlar üçün */}
-                          {hasXpReward && (
-                            <div className="absolute -top-2 -right-2 bg-purple-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 shadow-lg border border-purple-400">
-                              +{hasXpReward}
+                        <div
+                          className={`
+                            relative rounded-lg border-2 transition-all duration-500 transform
+                            ${isNextUnlockable 
+                              ? 'w-24 h-16 bg-gradient-to-br from-red-600 via-red-500 to-red-700 border-red-300 shadow-lg shadow-red-400/50 scale-[1.35]'
+                              : isUnlocked
+                              ? 'w-20 h-14 bg-gradient-to-br from-red-700 to-red-800 border-red-500 shadow-lg shadow-red-500/50'
+                              : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
+                            }
+                            shadow-inner
+                          `}
+                        >
+                          {/* Roman Stone Texture Overlay */}
+                          <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-red-400/20 to-red-800/40"></div>
+                          
+                          {/* Lock Overlay for Locked Cards - Antik Mısır sistemi */}
+                          {!isUnlocked && !isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                {/* Zincir Tasarımı - Çarpı Şekli */}
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  {/* Dikey Zincir */}
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Yatay Zincir */}
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Zincir Halkaları */}
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                </div>
+                                
+                                {/* Ortada Ana Kilit */}
+                                <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                  {/* Kilit Gövdesi */}
+                                  <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                                  </div>
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                                </div>
+                              </div>
                             </div>
                           )}
+                          
+                          {/* Next Unlockable Card Lock System - Qırmızı tema */}
+                          {!isUnlocked && isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                {/* Zincir Tasarımı - Çarpı Şekli - Qırmızı tonlar */}
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  {/* Dikey Zincir - Qırmızı tonlar */}
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-red-400 to-red-600 rounded-full shadow-sm"></div>
+                                  {/* Yatay Zincir - Qırmızı tonlar */}
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-red-400 to-red-600 rounded-full shadow-sm"></div>
+                                  {/* Zincir Halkaları - Qırmızı tonlar */}
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-red-500 rounded-full bg-red-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-red-500 rounded-full bg-red-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-red-500 rounded-full bg-red-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-red-500 rounded-full bg-red-600"></div>
+                                </div>
+                                
+                                {/* Ortada Ana Kilit - Qırmızı tema */}
+                                <div className="relative z-10 bg-red-700 p-1 rounded-lg shadow-2xl">
+                                  {/* Kilit Gövdesi */}
+                                  <div className="w-8 h-6 bg-gradient-to-b from-red-500 to-red-700 rounded-sm border-2 border-red-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-red-600 to-red-800 rounded-sm"></div>
+                                  </div>
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-red-400 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-red-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-red-300 rounded-full opacity-80"></div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          
+                          <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
+                            <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-red-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                          </div>
+
+                          {/* Roman Card Glow Effect for Unlocked/Unlockable */}
+                          {(isUnlocked || isNextUnlockable) && (
+                            <>
+                              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-red-500/20 via-red-600/20 to-red-700/20 animate-pulse"></div>
+                              {isUnlocked && (
+                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-red-200 shadow-lg">
+                                  <span className="text-white text-xs font-bold">✓</span>
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                          {/* XP Badge for Roman Unlocked Features - Sol üst köşə */}
+                          {(() => {
+                            const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                            return userFeature && userFeature.xpReward ? (
+                              <div className="absolute -top-1 -left-1 z-30">
+                                <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                                  +{userFeature.xpReward}
+                                </div>
+                              </div>
+                            ) : null;
+                          })()}
+                        </div>
+
+                        {/* Feature Name Tooltip */}
+                        <div className={`
+                          absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                          ${isUnlocked || isNextUnlockable ? 'bg-red-600 text-white' : 'bg-stone-700 text-stone-300'}
+                        `}>
+                          {feature.name}
                         </div>
                       </div>
                     </div>
