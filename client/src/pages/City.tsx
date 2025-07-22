@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Church, Gavel, Paintbrush, Ship } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -132,11 +132,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'art', name: 'Rəsm', icon: Palette, unlocked: false, description: 'Məbəd və məqbərə divarlarında həyat səhnələri və dini rəsmlər. Rəng və forma texnikalarının inkişafı və vizual sənət formalarının yaradılması.', position: { x: 20, y: 25 }, cost: 240 },
-      { id: 'medicine', name: 'Tibb', icon: Heart, unlocked: false, description: 'Cərrahiyyə və müalicə üsullarının inkişafı. Anatomiya bilikləri və təbii dərmanların istifadəsi. Tibbi cərrahiyyə və xəstəliklərin müalicəsi.', position: { x: 50, y: 35 }, cost: 240 },
-      { id: 'mathematics', name: 'Riyaziyyat', icon: Star, unlocked: false, description: 'Həndəsə və hesablama sistemlərinin yaradılması. Piramidlərin tikintisi üçün riyazi biliklərin tətbiqi və ölçü vahidlərinin standardlaşdırılması.', position: { x: 80, y: 45 }, cost: 240 },
-      { id: 'astronomy', name: 'Astronomiya', icon: Target, unlocked: false, description: 'Ulduz xəritələri və təqvim sisteminin yaradılması. Günəş və ayın hərəkətlərinə əsaslanan zaman ölçümü və ziraat təqviminin hazırlanması.', position: { x: 35, y: 65 }, cost: 240 },
-      { id: 'music', name: 'Musiqi', icon: Music, unlocked: false, description: 'Dini mərasimlərdə istifadə olunan musiqi alətləri və ritmik kompozisiyalar. Məbəd musiqisi və bayram mərasimlərində musiqi sənətinin inkişafı.', position: { x: 70, y: 75 }, cost: 240 }
+      { id: 'gods_system', name: 'Tanrılar Sistemi', icon: Sun, unlocked: false, description: 'Ra, Osiris, Isis və digər tanrıların tapınılması. Çoxsaylı tanrılar sistemi və dini hierarxiya. Mısır panteonunun formalaşması və dini inancların təşkilatlanması.', position: { x: 20, y: 25 }, cost: 240 },
+      { id: 'temple_construction', name: 'Məbəd Tikintisi', icon: Church, unlocked: false, description: 'Böyük dini məbədlərin tikintisi və memarlıq sənəti. Tanrılara həsr edilmiş müqəddəs tikintilər və dini mərasimlərin icra edildiği məkanlar.', position: { x: 50, y: 35 }, cost: 240 },
+      { id: 'egyptian_law', name: 'Mısır Hüququ və Qanunları', icon: Gavel, unlocked: false, description: 'Ədalət sistemi və hüquqi qanunların yaradılması. Firon hakimiyyəti altında məhkəmə prosedurları və sosial nizamın təmin edilməsi.', position: { x: 80, y: 45 }, cost: 240 },
+      { id: 'egyptian_art', name: 'Mısır Sənəti', icon: Paintbrush, unlocked: false, description: 'Məbəd və məqbərə divarlarında rəsm sənəti. Hieratik üslub və mükəmməl heykəltəraşlıq. Mısır sənətinin xarakterik xüsusiyyətləri və estetik prinsipləri.', position: { x: 35, y: 65 }, cost: 240 },
+      { id: 'trade_ships', name: 'Ticarət Gəmiləri', icon: Ship, unlocked: false, description: 'Nil çayı və Aralıq dənizi üzərində ticarət gəmilərinin istifadəsi. Dəniz ticarəti və uzaq məsafələrə mal daşıma imkanları. Beynəlxalq iqtisadi əlaqələrin inkişafı.', position: { x: 70, y: 75 }, cost: 240 }
     ]
   },
   {
@@ -431,7 +431,7 @@ export default function City() {
     'adaptation', 'primitive_crafts', 'legends_birth', 'coordinated_hunting', 'leadership', // İlkel Çağ - 5 (5 kart)
     // Antik Mısır kartları
     'nile_farming', 'irrigation_systems', 'hieroglyphs', 'pyramids', 'pharaoh', // Antik Mısır - 1 (5 kart)
-    'art', 'medicine', 'mathematics', 'astronomy', 'music', // Antik Mısır - 2 (5 kart)
+    'gods_system', 'temple_construction', 'egyptian_law', 'egyptian_art', 'trade_ships', // Antik Mısır - 2 (5 kart)
     'goldwork', 'sculpture', 'textile', 'ceramics', 'jewelry', // Antik Mısır - 3 (5 kart)
     'markets', 'ship_trade', 'caravans', 'currency', 'nile_transport', // Antik Mısır - 4 (5 kart)
     'temples', 'gods', 'afterlife', 'priesthood', 'book_dead', // Antik Mısır - 5 (5 kart)
