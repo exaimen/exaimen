@@ -179,6 +179,76 @@ const ANCIENT_EGYPT_SECTIONS = [
     ]
   }
 ];
+
+// Antik Roma Bölümləri - Antik Mısır kimi 5 səhifə strukturu
+const ANCIENT_ROME_SECTIONS = [
+  {
+    id: 'rome-1',
+    title: 'Antik Roma - 1',
+    bgColor: 'from-red-600 via-rose-500 to-pink-600',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'seven_hills', name: 'Yeddi Təpə', icon: Mountain, unlocked: false, description: 'Roma şəhərinin yeddi təpə üzərində qurulması və coğrafi üstünlüklərin istifadəsi. Tiber çayının kənarında strateji mövqe.', position: { x: 20, y: 25 }, cost: 320 },
+      { id: 'republic', name: 'Respublika', icon: Users, unlocked: false, description: 'Roma respublikasının qurulması və siyasi sistemin formalaşması. Senat və konsul sisteminin işləməsi.', position: { x: 50, y: 35 }, cost: 320 },
+      { id: 'legions', name: 'Legionlar', icon: Sword, unlocked: false, description: 'Professional ordu sisteminin yaradılması və hərbi təşkilatın qurulması. Disiplinli və güçlü legion ordusunun formalaşması.', position: { x: 80, y: 45 }, cost: 320 },
+      { id: 'roads_system', name: 'Yol Sistemi', icon: Footprints, unlocked: false, description: 'Bütün yolların Romaya aparması prinsipi ilə nəqliyyat şəbəkəsinin qurulması. İmperatorluğun idarə edilməsi üçün yol infrastrukturu.', position: { x: 35, y: 65 }, cost: 320 },
+      { id: 'senate', name: 'Senat', icon: Crown, unlocked: false, description: 'Dövlət idarəçiliyi və qanunvericilik sisteminin əsaslarının qoyulması. SPQR (Senatus Populusque Romanus) prinsipinin formalaşması.', position: { x: 70, y: 75 }, cost: 320 }
+    ]
+  },
+  {
+    id: 'rome-2',
+    title: 'Antik Roma - 2',
+    bgColor: 'from-red-600 via-rose-500 to-pink-600',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'aqueducts', name: 'Su Kanalları', icon: Zap, unlocked: false, description: 'Şəhərə təmiz su gətirmə sistemlərinin tikintisi və mühəndislik nailiyyətləri. Böyük şəhər əhalisinin su ehtiyacının təmin edilməsi.', position: { x: 20, y: 25 }, cost: 340 },
+      { id: 'colosseum', name: 'Kolizey', icon: Target, unlocked: false, description: 'Gladiator döyüşləri və ictimai əyləncələr üçün böyük arena sisteminin tikintisi. Əhali arasında "çörək və tamaşa" siyasəti.', position: { x: 50, y: 35 }, cost: 340 },
+      { id: 'forum', name: 'Forum', icon: Users, unlocked: false, description: 'İctimai həyatın mərkəzi olaraq forum sisteminin qurulması. Ticarət, siyasət və sosial əlaqələrin mərkəzi.', position: { x: 80, y: 45 }, cost: 340 },
+      { id: 'caesar', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük komandan və diktator Yuli Sezarın hakimiyyəti. Respublikanın böhranı və imperatorluğa keçidin başlanğıcı.', position: { x: 35, y: 65 }, cost: 340 },
+      { id: 'expansion', name: 'Ərazi Genişlənməsi', icon: Shield, unlocked: false, description: 'Aralıq dənizi ətrafında hökmranlığın qurulması və imperatorluq ərazilərinin genişləndirilməsi.', position: { x: 70, y: 75 }, cost: 340 }
+    ]
+  },
+  {
+    id: 'rome-3',
+    title: 'Antik Roma - 3',
+    bgColor: 'from-red-600 via-rose-500 to-pink-600',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'empire', name: 'İmperiya Dövrü', icon: Crown, unlocked: false, description: 'Augustus imperatoru və imperatorluq sisteminin rəsmi qurulması. Prinsipatın yaradılması və icra hakimiyyətinin gücləndirilməsi.', position: { x: 20, y: 25 }, cost: 360 },
+      { id: 'pax_romana', name: 'Pax Romana', icon: Heart, unlocked: false, description: 'Roma sülhü dövrü və imperatorluq daxilində uzunmüddətli sabitliyin təmin edilməsi. İqtisadi və mədəni inkişaf.', position: { x: 50, y: 35 }, cost: 360 },
+      { id: 'christianity', name: 'Xristianlıq', icon: Star, unlocked: false, description: 'Yeni dinin imperatorluq daxilində yayılması və dini dəyişikliklərin başlanğıcı. İsa Məsihin missiyası və apostolların fəaliyyəti.', position: { x: 80, y: 45 }, cost: 360 },
+      { id: 'architecture', name: 'Roma Memarlığı', icon: Home, unlocked: false, description: 'Gümbəz və tağ texnologiyasının mükəmməlləşdirilməsi. Panteon və digər böyük tikinti layihələri.', position: { x: 35, y: 65 }, cost: 360 },
+      { id: 'law', name: 'Roma Hüququ', icon: BookOpen, unlocked: false, description: 'Hüquq sisteminin əsaslarının formalaşması və On İki Lövhə Qanunu. Müasir hüquq sistemlərinin təməli.', position: { x: 70, y: 75 }, cost: 360 }
+    ]
+  },
+  {
+    id: 'rome-4',
+    title: 'Antik Roma - 4',
+    bgColor: 'from-red-600 via-rose-500 to-pink-600',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'constantine', name: 'Konstantin Imperatoru', icon: Crown, unlocked: false, description: 'Konstantin imperatorunun hakimiyyəti və xristianlığın dövlət dini kimi rəsmiləşdirilməsi. Milano Fərmanı və dini tolerantlıq.', position: { x: 20, y: 25 }, cost: 380 },
+      { id: 'constantinople', name: 'Konstantinopol', icon: Home, unlocked: false, description: 'Yeni Roma olaraq Konstantinopolun (Bizans) qurulması və şərq paytaxtının yaradılması. Strateji mövqenin seçilməsi.', position: { x: 50, y: 35 }, cost: 380 },
+      { id: 'split_empire', name: 'İmperatorluğun Bölünməsi', icon: Shield, unlocked: false, description: 'Şərq və Qərb Roma kimi imperatorluğun iki hissəyə bölünməsi. İdarəetmə çətinliklərinin həlli cəhdi.', position: { x: 80, y: 45 }, cost: 380 },
+      { id: 'barbarian_invasions', name: 'Barbar Hücumları', icon: Sword, unlocked: false, description: 'Got, Vandal və digər xalqların hücumları. Xarici təhdidlərə qarşı müdafiə və miqrasiya prosesləri.', position: { x: 35, y: 65 }, cost: 380 },
+      { id: 'culture_spread', name: 'Mədəniyyətin Yayılması', icon: Palette, unlocked: false, description: 'Roma mədəniyyətinin imperatorluq ərazilərinə yayılması və yerli mədəniyyətlərlə qarışması. Romanizasiya prosesi.', position: { x: 70, y: 75 }, cost: 380 }
+    ]
+  },
+  {
+    id: 'rome-5',
+    title: 'Antik Roma - 5',
+    bgColor: 'from-red-600 via-rose-500 to-pink-600',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'fall_rome', name: 'Qərb Romanın Süqutu', icon: RefreshCw, unlocked: false, description: '476-cı ildə Qərb Roma İmperatorluğunun sonu və Odoakerin hakimiyyəti. Antik dövrün sonu və orta əsrlərin başlanğıcı.', position: { x: 20, y: 25 }, cost: 400 },
+      { id: 'byzantine', name: 'Bizans İmperatorluğu', icon: Crown, unlocked: false, description: 'Şərq Roma İmperatorluğunun Bizans adı altında davamı. Konstantinopol mərkəzli yeni dövlətin qurulması.', position: { x: 50, y: 35 }, cost: 400 },
+      { id: 'legacy_law', name: 'Hüquq İrsi', icon: BookOpen, unlocked: false, description: 'Roma hüququnun müasir hüquq sistemlərinə təsiri və Yustinian Kodeksinin əhəmiyyəti. Qanunvericilik ənənələri.', position: { x: 80, y: 45 }, cost: 400 },
+      { id: 'language_influence', name: 'Dil Təsiri', icon: MessageCircle, unlocked: false, description: 'Latın dilinin yaşaması və Avropa dillərinin formalaşmasında rolu. Elm və din sahəsində Latın istifadəsi.', position: { x: 35, y: 65 }, cost: 400 },
+      { id: 'architectural_legacy', name: 'Memarlıq İrsi', icon: Home, unlocked: false, description: 'Roma memarlığının dünyaya yayılması və müasir tikintilərdə təsiri. Tağ və gümbəz texnikalarının ənənəsi.', position: { x: 70, y: 75 }, cost: 400 }
+    ]
+  }
+];
+
 /*
   egypt: {
     name: 'Qədim Misir',
@@ -435,6 +505,12 @@ export default function City() {
     'goldwork', 'medical_plants', 'regular_army', 'war_chariots', 'kadesh_treaty', // Antik Mısır - 3 (5 kart)
     'markets', 'ship_trade', 'caravans', 'currency', 'nile_transport', // Antik Mısır - 4 (5 kart)
     'temples', 'gods', 'afterlife', 'priesthood', 'book_dead', // Antik Mısır - 5 (5 kart)
+    // Antik Roma kartları
+    'seven_hills', 'republic', 'legions', 'roads_system', 'senate', // Antik Roma - 1 (5 kart)
+    'aqueducts', 'colosseum', 'forum', 'caesar', 'expansion', // Antik Roma - 2 (5 kart)
+    'empire', 'pax_romana', 'christianity', 'architecture', 'law', // Antik Roma - 3 (5 kart)
+    'constantine', 'constantinople', 'split_empire', 'barbarian_invasions', 'culture_spread', // Antik Roma - 4 (5 kart)
+    'fall_rome', 'byzantine', 'legacy_law', 'language_influence', 'architectural_legacy', // Antik Roma - 5 (5 kart)
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
   ];
@@ -712,6 +788,12 @@ export default function City() {
       return egyptFeature.cost; // XP mükafatı = coin bahası
     }
     
+    // Antik Roma kartları üçün ANCIENT_ROME_SECTIONS-dan
+    const romeFeature = ANCIENT_ROME_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (romeFeature) {
+      return romeFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     // Default fallback
     return 120;
   };
@@ -776,6 +858,28 @@ export default function City() {
       setTimeout(() => {
         console.log('🐛 Modal state AFTER:', { isModalOpen: true, selectedSection: sectionId, selectedFeature: feature.name });
       }, 100);
+      return;
+    }
+    
+    // Antik Roma kəşfiyyatları üçün
+    if (sectionId?.startsWith('rome-')) {
+      console.log(`🏛️ Antik Roma kartı clicked: ${actualFeatureId}`);
+      
+      // Antik Roma feature-ı tap
+      const section = ANCIENT_ROME_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Antik Roma feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Antik Roma feature tapıldı:', feature.name);
+      
+      // Roma modal açılışı - Antik Mısır kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
       return;
     }
     
@@ -1230,17 +1334,37 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Roma */}
+            {/* Antik Roma - Kilit sistemi */}
             <div 
               onClick={() => {
-                console.log('🏛️ Antik Roma seçildi');
-                // Antik Roma sistemi hələ hazırlanmayıb
-                alert('Antik Roma sistemi hələ hazırlanır...');
+                const userXp = user?.xp || 0;
+                if (userXp >= 10135) {
+                  console.log('🏛️ Antik Roma açılır - Roma sistemini başlatırıq');
+                  setSelectedAge('rome');
+                  setShowAncientCivilizations(false);
+                  setShowGameMenu(false);
+                } else {
+                  const missingXp = 10135 - userXp;
+                  alert(`Antik Roma sistemi açılması üçün ${missingXp} daha XP lazımdır! (Cəmi: 10135 XP)`);
+                }
               }}
-              className="bg-gradient-to-br from-red-600 to-red-800 rounded-lg p-4 md:p-5 cursor-pointer 
-                         hover:from-red-500 hover:to-red-700 transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+              className={`rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden
+                         ${(user?.xp || 0) >= 10135 
+                           ? 'bg-gradient-to-br from-red-600 to-red-800 hover:from-red-500 hover:to-red-700' 
+                           : 'bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700'}`}
             >
+              {/* Kilit overlay - XP kifayət etmirsə */}
+              {(user?.xp || 0) < 10135 && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                  <div className="text-center text-white">
+                    <Lock className="w-8 h-8 mx-auto mb-2" />
+                    <div className="text-sm font-bold">10135 XP</div>
+                    <div className="text-xs">Lazımdır</div>
+                  </div>
+                </div>
+              )}
+              
               <div className="text-center text-white">
                 <div className="text-3xl md:text-4xl mb-3">🏛️</div>
                 <h3 className="font-bold text-lg md:text-xl mb-2">Antik Roma</h3>
@@ -1255,17 +1379,26 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Çin */}
+            {/* Antik Çin - Kilit sistemi (açıqlanacaq) */}
             <div 
               onClick={() => {
                 console.log('🏮 Antik Çin seçildi');
-                // Antik Çin sistemi hələ hazırlanmayıb
-                alert('Antik Çin sistemi hələ hazırlanır...');
+                // Antik Çin sistemi hələ hazırlanmayıb və açılış XP müəyyən edilməyib
+                alert('Antik Çin sistemi hələ hazırlanır... XP tələbi sonra müəyyən olunacaq.');
               }}
-              className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg p-4 md:p-5 cursor-pointer 
-                         hover:from-purple-500 hover:to-indigo-600 transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+              className="bg-gradient-to-br from-gray-600 to-gray-800 rounded-lg p-4 md:p-5 cursor-pointer 
+                         hover:from-gray-500 hover:to-gray-700 transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden"
             >
+              {/* Kilit overlay - Hələ ki açılmır */}
+              <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                <div className="text-center text-white">
+                  <Lock className="w-8 h-8 mx-auto mb-2" />
+                  <div className="text-sm font-bold">Tezliklə</div>
+                  <div className="text-xs">Açılacaq</div>
+                </div>
+              </div>
+              
               <div className="text-center text-white">
                 <div className="text-3xl md:text-4xl mb-3">🏮</div>
                 <h3 className="font-bold text-lg md:text-xl mb-2">Antik Çin</h3>
@@ -1863,6 +1996,294 @@ export default function City() {
                         </Button>
                         
                         <div className="text-center text-xs text-amber-400">
+                          Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+      </div>
+    );
+  }
+
+  // Antik Roma seçildiyi zaman - Antik Mısır kimi sistem
+  if (selectedAge === 'rome' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Fixed Header with Progress - Roma Temaları */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Antik çağ menyusuna dön */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                console.log('🏛️ ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür');
+                setSelectedAge(null);
+                setShowAncientCivilizations(true);
+                setShowGameMenu(false);
+              }}
+              className="bg-red-800/80 text-red-100 border-red-600 hover:bg-red-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+
+            {/* XP and Coins Display - İkili XP Sistemi */}
+            <div className="flex items-center space-x-3">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-red-100 font-bold text-sm">
+                  {isRefreshing ? '...' : getTotalUserXp()}
+                </span>
+              </div>
+              {/* Coins */}
+              <div className="flex items-center space-x-1">
+                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-red-100 font-bold text-sm">
+                  {isRefreshing ? '...' : (user?.coins || 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Current Age Title and Progress - Antik Roma progress dinamik */}
+            <div className="flex items-center space-x-2">
+              <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
+                Antik Roma
+              </h1>
+              <div className="flex items-center space-x-1">
+                <span className="text-red-100 font-bold text-xs">
+                  {(() => {
+                    // Antik Roma kartlarının XP-sini hesabla
+                    const romeFeatures = ANCIENT_ROME_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                    const romeUnlockedFeatures = userUnlockedFeatures.filter(uf => romeFeatures.includes(uf.featureId));
+                    const currentRomeXp = romeUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                    const targetXp = 8550; // Antik Roma hedef XP (320+340+360+380+400)*5*5.1= 8550
+                    return `${currentRomeXp}/${targetXp}`;
+                  })()}
+                </span>
+                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-red-700 to-rose-600 h-2 rounded-full transition-all duration-700"
+                    style={{ 
+                      width: `${(() => {
+                        const romeFeatures = ANCIENT_ROME_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                        const romeUnlockedFeatures = userUnlockedFeatures.filter(uf => romeFeatures.includes(uf.featureId));
+                        const currentRomeXp = romeUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                        const targetXp = 8550;
+                        return Math.min(100, (currentRomeXp / targetXp) * 100);
+                      })()}%` 
+                    }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Map Container - Roma Mapa Sistemləri */}
+        <div 
+          className="h-full overflow-y-auto overflow-x-hidden w-full mobile-no-horizontal-scroll city-page-container"
+          style={{ 
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+            touchAction: 'pan-y',
+            overscrollBehavior: 'contain'
+          }}
+        >
+          {ANCIENT_ROME_SECTIONS.map((section, sectionIndex) => {
+            // Statik stil - Antik Roma qırmızı tonlar
+            const sectionStyle = {
+              bgColor: 'from-red-600 via-rose-500 to-pink-600',
+              textColor: 'text-red-100'
+            };
+            
+            return (
+            <div
+              key={section.id}
+              className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
+              style={{
+                // Roma səhifələri üçün arxa plan şəkilləri sonra əlavə ediləcək
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat'
+              }}
+            >
+              {/* Section Title - Hidden for cleaner look */}
+              <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
+                <h2 className="text-4xl font-bold font-serif mb-2">{section.title}</h2>
+                <div className="w-32 h-1 bg-current opacity-50 mx-auto"></div>
+              </div>
+
+              {/* Feature Map Area */}
+              <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
+                
+                {/* Roma Features Map */}
+                {section.features.map((feature, featureIndex) => {
+                  const IconComponent = feature.icon;
+                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                  const hasXpReward = userUnlockedFeatures.find(uf => uf.featureId === feature.id)?.xpReward;
+                  const isNextUnlockable = getNextUnlockableFeature() === feature.id;
+                  
+                  return (
+                    <div
+                      key={feature.id}
+                      className="absolute transition-all duration-500 transform-gpu will-change-transform"
+                      style={{
+                        left: `${feature.position.x}%`,
+                        top: `${feature.position.y}%`,
+                        transform: 'translate(-50%, -50%)',
+                        zIndex: isUnlocked ? 25 : (isNextUnlockable ? 20 : 15)
+                      }}
+                    >
+                      {/* Feature Card */}
+                      <div
+                        onClick={() => handleFeatureClick(feature, section.id)}
+                        className={`cursor-pointer transition-all duration-300 ${
+                          isUnlocked
+                            ? 'transform scale-100 hover:scale-110'
+                            : isNextUnlockable
+                            ? 'transform scale-135 hover:scale-150 animate-pulse'
+                            : 'transform scale-90 opacity-60 hover:scale-100'
+                        }`}
+                      >
+                        {/* Card Container */}
+                        <div className="relative">
+                          {/* Card Background */}
+                          <div 
+                            className={`
+                              w-20 h-14 rounded-lg border-2 flex flex-col items-center justify-center relative overflow-hidden
+                              ${isUnlocked 
+                                ? 'bg-gradient-to-br from-red-600 to-rose-700 border-red-400 shadow-xl shadow-red-900/50'
+                                : isNextUnlockable
+                                ? 'bg-gradient-to-br from-red-500 to-rose-600 border-red-300 shadow-xl shadow-red-800/70'
+                                : 'bg-gradient-to-br from-gray-600 to-gray-700 border-gray-500 shadow-lg'
+                              }
+                            `}
+                          >
+                            {/* Icon */}
+                            <IconComponent 
+                              className={`w-5 h-5 ${
+                                isUnlocked ? 'text-red-100' : isNextUnlockable ? 'text-red-50' : 'text-gray-300'
+                              }`} 
+                            />
+                            
+                            {/* Feature Name */}
+                            <span 
+                              className={`text-[7px] font-bold text-center leading-tight mt-0.5 px-1 ${
+                                isUnlocked ? 'text-red-100' : isNextUnlockable ? 'text-red-50' : 'text-gray-300'
+                              }`}
+                              style={{
+                                fontSize: '6px',
+                                lineHeight: '1.1',
+                                transform: isNextUnlockable ? 'scale(1.2)' : 'scale(1)'
+                              }}
+                            >
+                              {feature.name}
+                            </span>
+                          </div>
+
+                          {/* XP Badge - Açılmış kartlar üçün */}
+                          {hasXpReward && (
+                            <div className="absolute -top-2 -right-2 bg-purple-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 shadow-lg border border-purple-400">
+                              +{hasXpReward}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            );
+          })}
+        </div>
+
+        {/* Modal - Roma Kartları üçün */}
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          <DialogContent className="p-0 max-w-2xl w-full h-[400px] bg-gradient-to-b from-red-700 to-red-900 border-red-600">
+            {selectedFeature && (
+              <div className="flex h-full">
+                {/* Sol Kısım - Visual */}
+                <div className="w-1/2 flex items-center justify-center bg-red-800 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-red-900/20"></div>
+                  <div className="relative z-10 text-center">
+                    <div className="mb-4">
+                      <div className="w-28 h-28 mx-auto bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl shadow-2xl flex items-center justify-center border-4 border-red-400">
+                        <div className="relative">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-red-100" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sağ Kısım - Roma Information */}
+                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-red-900">
+                  {/* Card Name */}
+                  <h3 className="text-2xl font-bold text-center font-serif text-red-200">
+                    {selectedFeature.name}
+                  </h3>
+                  
+                  {/* Description */}
+                  <p className="text-center leading-tight px-3 py-1 text-red-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                    {selectedFeature.description}
+                  </p>
+
+                  {/* Cost and XP Reward */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-red-800">
+                      <Coins className="w-5 h-5 text-red-400" />
+                      <span className="text-red-300">{selectedFeature.cost}</span>
+                      <span className="text-sm text-red-400">coin</span>
+                    </div>
+
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
+                      <Star className="w-5 h-5 text-purple-400" />
+                      <span className="text-purple-300">
+                        +{selectedFeature.cost}
+                      </span>
+                      <span className="text-sm text-purple-400">XP</span>
+                    </div>
+                  </div>
+
+                  {/* Action Button - Roma İlkel Çağ kimi dəqiq dizayn */}
+                  {(() => {
+                    const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                    const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                    
+                    if (isAlreadyUnlocked) {
+                      return (
+                        <div className="text-center space-y-2">
+                          <div className="flex items-center justify-center space-x-2 text-green-400">
+                            <Star className="w-5 h-5" />
+                            <span className="font-bold">Kart Açıldı!</span>
+                          </div>
+                          <p className="text-red-400 text-sm">
+                            Bu kartın faydalarından artıq yararlanırsınız
+                          </p>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <>
+                        <Button 
+                          onClick={handleUnlockFeature}
+                          disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Star className="w-4 h-4 mr-2" />
+                          Kartı Aç
+                        </Button>
+                        
+                        <div className="text-center text-xs text-red-400">
                           Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
                         </div>
                       </>
