@@ -2167,8 +2167,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - unlocked olanda ağ, locked olanda qırmızı
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#DC2626";
+                    // Xət rəngi - unlocked olanda ağ, locked olanda koyu qırmızı (kart rəngi ilə uyğun)
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#B91C1C";
                     
                     return (
                       <g key={`curved-path-${feature.id}`}>
@@ -2213,7 +2213,7 @@ export default function City() {
                           isUnlocked
                             ? 'transform scale-100 hover:scale-110'
                             : isNextUnlockable
-                            ? 'transform scale-135 hover:scale-150 animate-pulse'
+                            ? 'transform scale-135 hover:scale-150'
                             : 'transform scale-90 opacity-60 hover:scale-100'
                         }`}
                       >
@@ -2224,9 +2224,9 @@ export default function City() {
                             className={`
                               w-20 h-14 rounded-lg border-2 flex flex-col items-center justify-center relative overflow-hidden
                               ${isUnlocked 
-                                ? 'bg-gradient-to-br from-red-600 to-rose-700 border-red-400 shadow-xl shadow-red-900/50'
+                                ? 'bg-gradient-to-br from-red-700 to-red-800 border-red-500 shadow-xl shadow-red-900/50'
                                 : isNextUnlockable
-                                ? 'bg-gradient-to-br from-red-500 to-rose-600 border-red-300 shadow-xl shadow-red-800/70'
+                                ? 'bg-gradient-to-br from-red-600 to-red-700 border-red-400 shadow-xl shadow-red-800/70'
                                 : 'bg-gradient-to-br from-gray-600 to-gray-700 border-gray-500 shadow-lg'
                               }
                             `}
@@ -2238,15 +2238,14 @@ export default function City() {
                               }`} 
                             />
                             
-                            {/* Feature Name - Antik Mısır kimi */}
+                            {/* Feature Name - Antik Mısır eyni formatında */}
                             <span 
                               className={`text-[6px] font-bold text-center leading-tight mt-0.5 px-1 ${
                                 isUnlocked ? 'text-red-100' : isNextUnlockable ? 'text-red-50' : 'text-gray-300'
                               }`}
                               style={{
                                 fontSize: '6px',
-                                lineHeight: '1.1',
-                                transform: isNextUnlockable ? 'scale(1.2)' : 'scale(1)'
+                                lineHeight: '1.1'
                               }}
                             >
                               {feature.name}
