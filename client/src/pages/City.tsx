@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -145,11 +145,11 @@ const ANCIENT_EGYPT_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-400',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'goldwork', name: 'Qızıl İşləmə', icon: Sparkles, unlocked: false, description: 'Qızıl işçiliyi və mücəvhər sənətinin ən yüksək zirvələri. Firon və zadəganlar üçün dəbdəbəli zərgərlik məmulatlarının hazırlanması.', position: { x: 20, y: 25 }, cost: 260 },
-      { id: 'sculpture', name: 'Heykəltəraşlıq', icon: Hammer, unlocked: false, description: 'Böyük sfinks və firon heykəllərinin yaradılması. Daş işçiliyi və heykəltəraşlıq sənətində mükəmməllik. Monumental sənət əsərləri.', position: { x: 50, y: 35 }, cost: 260 },
-      { id: 'textile', name: 'Tekstil', icon: Shirt, unlocked: false, description: 'İncə toxuma və rəngləmə texnikalarının inkişafı. Kətan və digər təbii liflərdən keyfiyyətli parçaların istehsalı. Geyim və ev əşyalarının hazırlanması.', position: { x: 80, y: 45 }, cost: 260 },
-      { id: 'ceramics', name: 'Keramika', icon: Mountain, unlocked: false, description: 'Güllük və ev əşyalarının keramikadan hazırlanması. Rəngləmə və forma verməkdə meiştirlik. Gündəlik həyatda istifadə olunan keramika məmulatları.', position: { x: 35, y: 65 }, cost: 260 },
-      { id: 'jewelry', name: 'Mücəvhərçilik', icon: Sparkles, unlocked: false, description: 'Qiymətli daşlardan və metallardan zərgərlik məmulatlarının yaradılması. Firon və zadəganların dəbdəbəli bəzək əşyaları.', position: { x: 70, y: 75 }, cost: 260 }
+      { id: 'goldwork', name: 'Qızıl İşləmə', icon: Layers, unlocked: false, description: 'Qızıl və gümüş işçiliyi sənəti. Mücəvhər və dekorativ əşyaların hazırlanması. Qiymətli metallarla işləmə məharəti və sənət əsərlərinin yaradılması.', position: { x: 20, y: 25 }, cost: 260 },
+      { id: 'medical_plants', name: 'Tibbi Bitkilər', icon: Leaf, unlocked: false, description: 'Müalicəvi bitkilərin müəyyənləşdirilməsi və istifadəsi. Əczaçılığın əsasları və xəstəliklərin müalicəsi. Dərman preparatlarının hazırlanması və tətbiqi.', position: { x: 50, y: 35 }, cost: 260 },
+      { id: 'regular_army', name: 'Nizami Ordu', icon: Sword, unlocked: false, description: 'Peşəkar hərbçi qüvvələrinin təşkili. Nizamlı hərbi quruluş və taktiki təhsil. Dövlət müdafiəsi və ərazinin qorunması sistemi.', position: { x: 80, y: 45 }, cost: 260 },
+      { id: 'war_chariots', name: 'Döyüş Arabaları', icon: Car, unlocked: false, description: 'At qoşulmuş döyüş arabalarının istifadəsi. Sürətli hücum və təqib taktikası. Hərbi üstünlük və düşmənə qarşı mobil müharibə vasitələri.', position: { x: 35, y: 65 }, cost: 260 },
+      { id: 'kadesh_treaty', name: 'Kadeş Anlaşması', icon: Handshake, unlocked: false, description: 'Xetitlərlə bağlanmış ilk yazılı sülh müqaviləsi. Beynəlxalq diplomatiya və danışıqlar. Tarixdə qeydə alınmış ən qədim sülh sazişi.', position: { x: 70, y: 75 }, cost: 260 }
     ]
   },
   {
@@ -432,7 +432,7 @@ export default function City() {
     // Antik Mısır kartları
     'nile_farming', 'irrigation_systems', 'hieroglyphs', 'pyramids', 'pharaoh', // Antik Mısır - 1 (5 kart)
     'gods_system', 'temple_construction', 'egyptian_law', 'egyptian_art', 'trade_ships', // Antik Mısır - 2 (5 kart)
-    'goldwork', 'sculpture', 'textile', 'ceramics', 'jewelry', // Antik Mısır - 3 (5 kart)
+    'goldwork', 'medical_plants', 'regular_army', 'war_chariots', 'kadesh_treaty', // Antik Mısır - 3 (5 kart)
     'markets', 'ship_trade', 'caravans', 'currency', 'nile_transport', // Antik Mısır - 4 (5 kart)
     'temples', 'gods', 'afterlife', 'priesthood', 'book_dead', // Antik Mısır - 5 (5 kart)
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
