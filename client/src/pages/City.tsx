@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award } from 'lucide-react';
+import { Eye, ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -123,7 +123,7 @@ const ANCIENT_EGYPT_SECTIONS = [
       { id: 'irrigation_systems', name: 'Suvarma sistemləri', icon: Droplets, unlocked: false, description: 'Nil çayının sularını tarlaları sulamaq üçün istifadə edən kanallar və su sistemi. Su bölgüsü və kənd təsərrüfatının inkişafında mühüm rol oynayan mühəndislik sistemi.', position: { x: 50, y: 35 }, cost: 220 },
       { id: 'hieroglyphs', name: 'Heroqliflər', icon: ScrollText, unlocked: false, description: 'Misirlərın qədim yazı sistemi və dini mətnlərin yaradılması. Məbəd divarlarında və papirus üzərində yazılan müqəddəs mətnlər. Bilik və mədəniyyətin ötürülməsi üçün yazı sistemi.', position: { x: 80, y: 45 }, cost: 220 },
       { id: 'pyramids', name: 'Piramidalar', icon: Triangle, unlocked: false, description: 'Fironların əbədi məqbərələri və mühəndislik möcüzələri. Böyük memarların tikintisi və daş işçiliyi texnikalarının inkişafı. Antik dünyanın ən möhtəşəm tikintilərindən biri.', position: { x: 35, y: 65 }, cost: 220 },
-      { id: 'pharaoh', name: 'Firavun', icon: Award, unlocked: false, description: 'İlahi səlahiyyətlər qazanan padşah sistemı və mərkəzi dövlət idarəsi. Fironların tanrı kimi tapılması və güclü monarxiya sisteminin qurulması.', position: { x: 70, y: 75 }, cost: 220 }
+      { id: 'pharaoh', name: 'Firavun', icon: Eye, unlocked: false, description: 'İlahi səlahiyyətlər qazanan padşah sistemı və mərkəzi dövlət idarəsi. Fironların tanrı kimi tapılması və güclü monarxiya sisteminin qurulması.', position: { x: 70, y: 75 }, cost: 220 }
     ]
   },
   {
