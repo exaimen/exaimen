@@ -220,61 +220,8 @@ const ANCIENT_ROME_SECTIONS = [
       { id: 'empire', name: 'Roma Dəniz Gücü', icon: Ship, unlocked: false, description: 'Aralıq dənizində nəhəng döyüş donanmasının qurulması və dəniz ticarət yollarının nəzarəti. Roma gəmilərinin üstünlüyü.', position: { x: 20, y: 25 }, cost: 360 },
       { id: 'pax_romana', name: 'Legion Sistemi', icon: Shield, unlocked: false, description: 'Roma legionlarının təşkili və hərbi nizamın mükəmməlləşdirilməsi. Peşəkar əsgər təlimi və döyüş taktikası.', position: { x: 50, y: 35 }, cost: 360 },
       { id: 'christianity', name: 'Roma Hamamları', icon: Building2, unlocked: false, description: 'İctimai hamamların tikintisi və sosial həyatın inkişafı. Termalar şəhər həyatının mərkəzi kimi.', position: { x: 80, y: 45 }, cost: 360 },
-      { id: 'architecture', name: 'İmperiyaya Keçid', icon: ({ className }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          {/* İmperator tacının əsas strukturu */}
-          <path d="M3 17L4 14L5 11L6 9L7 7L8 6L9 5L10 4.5L11 4L12 3.5L13 4L14 4.5L15 5L16 6L17 7L18 9L19 11L20 14L21 17L20 18L19 18.5L5 18.5L4 18L3 17Z" fill="currentColor" opacity="0.9"/>
-          
-          {/* İmperator tacının zirvə dişləri */}
-          <path d="M7 7L8 3L9 7" fill="currentColor"/>
-          <path d="M10 5L11 1L12 5" fill="currentColor"/>
-          <path d="M15 5L16 1L17 5" fill="currentColor"/>
-          <path d="M18 7L19 3L20 7" fill="currentColor"/>
-          
-          {/* İmperial dəyərli daşlar */}
-          <circle cx="6.5" cy="10" r="0.7" fill="currentColor" opacity="0.9"/>
-          <circle cx="12" cy="7" r="1" fill="currentColor"/>
-          <circle cx="17.5" cy="10" r="0.7" fill="currentColor" opacity="0.9"/>
-          
-          {/* Tacın alt hissəsi və qırımlar */}
-          <rect x="4" y="17" width="16" height="1.5" rx="0.7" fill="currentColor" opacity="0.8"/>
-          
-          {/* İmperial süslər və naxışlar */}
-          <path d="M8 12L9 11L10 12M14 12L15 11L16 12" stroke="currentColor" strokeWidth="0.6" fill="none" opacity="0.8"/>
-          
-          {/* Mərkəzi imperial simvol */}
-          <path d="M10.5 10L12 9L13.5 10L12 11L10.5 10Z" fill="currentColor" opacity="0.8"/>
-          
-          {/* Yan tərəflərdə dəfnə yarpaqları */}
-          <path d="M5 13L6 12L7 13" stroke="currentColor" strokeWidth="0.5" fill="none" opacity="0.7"/>
-          <path d="M17 13L18 12L19 13" stroke="currentColor" strokeWidth="0.5" fill="none" opacity="0.7"/>
-        </svg>
-      ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma imperatorluq tacının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
-      { id: 'law', name: 'Yuli Sezar', icon: ({ className }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          {/* Tacın əsas çərçivəsi */}
-          <path d="M4 18L5 15L6 12L7 10L8 8L9 7L10 6L11 5.5L12 5L13 5.5L14 6L15 7L16 8L17 10L18 12L19 15L20 18L19 19L18 19.5L6 19.5L5 19L4 18Z" fill="currentColor" opacity="0.9"/>
-          
-          {/* Imperial tacın zirvə ucları */}
-          <path d="M8 8L9 4L10 8" fill="currentColor"/>
-          <path d="M11 6L12 2L13 6" fill="currentColor"/>
-          <path d="M14 8L15 4L16 8" fill="currentColor"/>
-          
-          {/* Dəyərli daşlar və süslər */}
-          <circle cx="7.5" cy="11" r="0.8" fill="currentColor" opacity="0.9"/>
-          <circle cx="12" cy="8" r="1" fill="currentColor"/>
-          <circle cx="16.5" cy="11" r="0.8" fill="currentColor" opacity="0.9"/>
-          
-          {/* Alt qoldlar və süslər */}
-          <rect x="5" y="18" width="14" height="1.5" rx="0.7" fill="currentColor" opacity="0.8"/>
-          
-          {/* Dəfnə yarpaqları naxışı */}
-          <path d="M6 14L7 13L8 14M16 14L17 13L18 14" stroke="currentColor" strokeWidth="0.6" fill="none" opacity="0.8"/>
-          
-          {/* Mərkəzi imperial süs */}
-          <path d="M10 11L12 10L14 11L12 12L10 11Z" fill="currentColor" opacity="0.7"/>
-        </svg>
-      ), unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
+      { id: 'architecture', name: 'İmperiyaya Keçid', icon: Crown, unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma imperatorluq tacının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
+      { id: 'law', name: 'Yuli Sezar', icon: User, unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
     ]
   },
   {
