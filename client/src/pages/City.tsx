@@ -222,11 +222,13 @@ const ANCIENT_ROME_SECTIONS = [
       { id: 'christianity', name: 'Roma Hamamları', icon: Building2, unlocked: false, description: 'İctimai hamamların tikintisi və sosial həyatın inkişafı. Termalar şəhər həyatının mərkəzi kimi.', position: { x: 80, y: 45 }, cost: 360 },
       { id: 'architecture', name: 'İmperiyaya Keçid', icon: ({ className }) => (
         <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2C10.5 2 9.5 2.5 9 3.5C8 3 7 3.5 6.5 4.5C6 4 5 4.5 4.5 5.5C4 5 3 5.5 3 7C3 8.5 4 9 5 9.5C4.5 10.5 5 11.5 6 12C5.5 13 6 14 7 14.5C6.5 15.5 7 16.5 8 17C7.5 18 8 19 9 19.5C8.5 20.5 9.5 21 11 21H13C14.5 21 15.5 20.5 15 19.5C16 19 16.5 18 16 17C17 16.5 17.5 15.5 17 14.5C18 14 18.5 13 18 12C19 11.5 19.5 10.5 19 9.5C20 9 21 8.5 21 7C21 5.5 20 5 19.5 5.5C19 4.5 18 4 17.5 4.5C17 3.5 16 3 15 3.5C14.5 2.5 13.5 2 12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="currentColor" opacity="0.7"/>
-          <path d="M12 6L10 8L12 10L14 8L12 6Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor"/>
-          <path d="M8 10L6 12L8 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <path d="M16 10L18 12L16 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <path d="M10 14L12 16L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          <path d="M12 2L10 3L8 4L6 6L5 8L4.5 10L4 12L5 14L6 15.5L8 17L10 18L12 19L14 18L16 17L18 15.5L19 14L20 12L19.5 10L19 8L18 6L16 4L14 3L12 2Z" fill="currentColor" opacity="0.8"/>
+          <path d="M12 3L11 4L9 5L7.5 6.5L7 8L6.5 9.5L7 11L8 12.5L9.5 14L11 15L12 15.5L13 15L14.5 14L16 12.5L17 11L17.5 9.5L17 8L16.5 6.5L15 5L13 4L12 3Z" stroke="currentColor" strokeWidth="1" fill="none"/>
+          <path d="M12 5L11 6L10 7L9 8.5L8.5 10L9 11.5L10 13L11 14L12 14.5L13 14L14 13L15 11.5L15.5 10L15 8.5L14 7L13 6L12 5Z" fill="currentColor" opacity="0.6"/>
+          <path d="M12 6.5L11.5 7L11 8L10.5 9L10.8 10L11.2 11L12 11.5L12.8 11L13.2 10L13.5 9L13 8L12.5 7L12 6.5Z" fill="currentColor"/>
+          <path d="M9.5 9L7 11L9.5 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          <path d="M14.5 9L17 11L14.5 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          <path d="M10.5 15L12 17L13.5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
         </svg>
       ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
       { id: 'law', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
