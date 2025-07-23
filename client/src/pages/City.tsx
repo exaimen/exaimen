@@ -222,29 +222,38 @@ const ANCIENT_ROME_SECTIONS = [
       { id: 'christianity', name: 'Roma Hamamları', icon: Building2, unlocked: false, description: 'İctimai hamamların tikintisi və sosial həyatın inkişafı. Termalar şəhər həyatının mərkəzi kimi.', position: { x: 80, y: 45 }, cost: 360 },
       { id: 'architecture', name: 'İmperiyaya Keçid', icon: ({ className }) => (
         <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          {/* Qartal başı və boynu - sağa baxır */}
-          <path d="M3 8C3 6 4 5 5.5 5C6.5 4.5 7.5 4 9 4.5C10 4 11 4.5 12 5.5L13 6.5L12.5 8L11.5 9L10 9.5L8.5 9L7 8.5L5.5 8.5L4 8.5L3 8Z" fill="currentColor" opacity="0.9"/>
+          {/* Qartal başı və boynu - sola baxır */}
+          <path d="M21 8C21 6 20 5 18.5 5C17.5 4.5 16.5 4 15 4.5C14 4 13 4.5 12 5.5L11 6.5L11.5 8L12.5 9L14 9.5L15.5 9L17 8.5L18.5 8.5L20 8.5L21 8Z" fill="currentColor" opacity="0.9"/>
           
-          {/* Qartal gövdəsi */}
-          <path d="M11 9L12 10L13 11L14 12L15 13L15.5 14L15 15L14 16L13 16.5L12 17L11 16.5L10 16L9.5 15L9 14L9.5 13L10 12L10.5 11L11 10L11 9Z" fill="currentColor" opacity="0.8"/>
+          {/* Qartal dimdikləri və gözü - sola baxır */}
+          <path d="M19.5 6L20.5 5.5L21 6L20.5 6.5L20 6.8L19.5 6.5L19.5 6Z" fill="currentColor"/>
+          <circle cx="18" cy="6.5" r="0.8" fill="currentColor"/>
           
-          {/* Sol qanad - açıq vəziyyətdə */}
-          <path d="M9 11L7 12L5 13L3 14L2 15L1.5 16L2 17L3 17.5L4 17L5 16.5L6 16L7 15L8 14L9 13L9.5 12L9 11Z" fill="currentColor" opacity="0.7"/>
+          {/* Qartal gövdəsi - mərkəzdə */}
+          <path d="M12 9L11 10L10 11L9 12L8 13L7.5 14L8 15L9 16L10 16.5L11 17L12 16.5L13 16L13.5 15L14 14L13.5 13L13 12L12.5 11L12 10L12 9Z" fill="currentColor" opacity="0.8"/>
           
-          {/* Sağ qanad - açıq vəziyyətdə */}
-          <path d="M15 11L17 12L19 13L21 14L22 15L22.5 16L22 17L21 17.5L20 17L19 16.5L18 16L17 15L16 14L15 13L14.5 12L15 11Z" fill="currentColor" opacity="0.7"/>
+          {/* Sol qanad - geniş açıq */}
+          <path d="M8 11L6 12L4 13L2 14L1 15L0.5 16L1 17L2 17.5L3 17L4 16.5L5 16L6 15L7 14L8 13L8.5 12L8 11Z" fill="currentColor" opacity="0.7"/>
+          <path d="M8 10L6 11L4 11.5L2.5 12L1.5 12.5L1 13L1.5 13.5L2.5 13.8L4 13.5L5.5 13L7 12L8 11L8 10Z" stroke="currentColor" strokeWidth="0.8" fill="none"/>
           
-          {/* Qartal başının detalları - gözü və dimdiyi */}
-          <circle cx="6" cy="6.5" r="0.8" fill="currentColor"/>
-          <path d="M4.5 6L3.5 5.5L3 6L3.5 6.5L4 6.8L4.5 6.5L4.5 6Z" fill="currentColor"/>
+          {/* Sağ qanad - geniş açıq */}
+          <path d="M16 11L18 12L20 13L22 14L23 15L23.5 16L23 17L22 17.5L21 17L20 16.5L19 16L18 15L17 14L16 13L15.5 12L16 11Z" fill="currentColor" opacity="0.7"/>
+          <path d="M16 10L18 11L20 11.5L21.5 12L22.5 12.5L23 13L22.5 13.5L21.5 13.8L20 13.5L18.5 13L17 12L16 11L16 10Z" stroke="currentColor" strokeWidth="0.8" fill="none"/>
           
-          {/* Quyruq lələkləri */}
+          {/* Quyruq lələkləri - aşağıya doğru */}
+          <path d="M10.5 16L10 17L9 18L8 19L7 18.5L7.5 17.5L8.5 16.5L9.5 16L10.5 16Z" fill="currentColor" opacity="0.6"/>
+          <path d="M12.5 16.5L12 17.5L11 18.5L10 19.5L9.5 19L10 18L11 17L12 16.5L12.5 16.5Z" fill="currentColor" opacity="0.6"/>
           <path d="M13.5 16L14 17L15 18L16 19L17 18.5L16.5 17.5L15.5 16.5L14.5 16L13.5 16Z" fill="currentColor" opacity="0.6"/>
-          <path d="M11.5 16.5L12 17.5L13 18.5L14 19.5L14.5 19L14 18L13 17L12 16.5L11.5 16.5Z" fill="currentColor" opacity="0.6"/>
           
-          {/* Pəncə və ayaqlar */}
-          <path d="M10 17L9.5 18L9 19L8.5 18.5L9 17.5L9.5 17L10 17Z" stroke="currentColor" strokeWidth="1" fill="none"/>
-          <path d="M13 17L13.5 18L14 19L14.5 18.5L14 17.5L13.5 17L13 17Z" stroke="currentColor" strokeWidth="1" fill="none"/>
+          {/* Pəncələr və ayaqlar - güclü */}
+          <path d="M10 17L9.5 18L9 19L8.5 18.5L9 17.5L9.5 17L10 17Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
+          <path d="M14 17L14.5 18L15 19L15.5 18.5L15 17.5L14.5 17L14 17Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
+          
+          {/* Qanad lələkləri detalları */}
+          <path d="M5 13.5L3.5 14L2.5 14.5" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
+          <path d="M6 14L4.5 14.5L3.5 15" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
+          <path d="M19 13.5L20.5 14L21.5 14.5" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
+          <path d="M18 14L19.5 14.5L20.5 15" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
         </svg>
       ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
       { id: 'law', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
