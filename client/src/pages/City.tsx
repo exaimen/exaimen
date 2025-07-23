@@ -220,7 +220,15 @@ const ANCIENT_ROME_SECTIONS = [
       { id: 'empire', name: 'Roma Dəniz Gücü', icon: Ship, unlocked: false, description: 'Aralıq dənizində nəhəng döyüş donanmasının qurulması və dəniz ticarət yollarının nəzarəti. Roma gəmilərinin üstünlüyü.', position: { x: 20, y: 25 }, cost: 360 },
       { id: 'pax_romana', name: 'Legion Sistemi', icon: Shield, unlocked: false, description: 'Roma legionlarının təşkili və hərbi nizamın mükəmməlləşdirilməsi. Peşəkar əsgər təlimi və döyüş taktikası.', position: { x: 50, y: 35 }, cost: 360 },
       { id: 'christianity', name: 'Roma Hamamları', icon: Building2, unlocked: false, description: 'İctimai hamamların tikintisi və sosial həyatın inkişafı. Termalar şəhər həyatının mərkəzi kimi.', position: { x: 80, y: 45 }, cost: 360 },
-      { id: 'architecture', name: 'İmperiyaya Keçid', icon: Bird, unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
+      { id: 'architecture', name: 'İmperiyaya Keçid', icon: ({ className }) => (
+        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C10.5 2 9.5 2.5 9 3.5C8 3 7 3.5 6.5 4.5C6 4 5 4.5 4.5 5.5C4 5 3 5.5 3 7C3 8.5 4 9 5 9.5C4.5 10.5 5 11.5 6 12C5.5 13 6 14 7 14.5C6.5 15.5 7 16.5 8 17C7.5 18 8 19 9 19.5C8.5 20.5 9.5 21 11 21H13C14.5 21 15.5 20.5 15 19.5C16 19 16.5 18 16 17C17 16.5 17.5 15.5 17 14.5C18 14 18.5 13 18 12C19 11.5 19.5 10.5 19 9.5C20 9 21 8.5 21 7C21 5.5 20 5 19.5 5.5C19 4.5 18 4 17.5 4.5C17 3.5 16 3 15 3.5C14.5 2.5 13.5 2 12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="currentColor" opacity="0.7"/>
+          <path d="M12 6L10 8L12 10L14 8L12 6Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor"/>
+          <path d="M8 10L6 12L8 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          <path d="M16 10L18 12L16 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          <path d="M10 14L12 16L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+        </svg>
+      ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
       { id: 'law', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
     ]
   },
