@@ -674,26 +674,23 @@ export default function City() {
         if (featuresResponse.ok) {
           const features = await featuresResponse.json();
           
+          // FORCE STATE UPDATE - Cache bypass
+          setUserUnlockedFeatures(features);
           console.log('✅ FEATURES API RESPONSE:', {
             status: featuresResponse.status,
             featuresCount: features.length,
-            features: features
+            features: features.slice(0, 5) // İlk 5-i göstər
           });
-          
-          // FORCE STATE UPDATE
-          setUserUnlockedFeatures(features);
           console.log('🎯 FEATURES STATE FORCE UPDATE edildi:', features.length, 'features');
+          console.log('💰 USER CONTEXT:', user?.coins || 0, 'coins,', user?.xp || 0, 'XP');
           
           // Delay sonra state check et
           setTimeout(() => {
             console.log('⏰ DELAYED STATE CHECK - userUnlockedFeatures.length:', userUnlockedFeatures.length);
           }, 1000);
-          
         } else {
           console.error('❌ Features API ERROR:', featuresResponse.status, featuresResponse.statusText);
         }
-        
-        console.log(`💰 USER CONTEXT: ${user.coins} coins, ${user.xp} XP`);
         
       } catch (error) {
         console.error('❌ City data loading error:', error);
