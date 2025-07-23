@@ -18,6 +18,7 @@ import egypt5Background from '@assets/background-the-nile-river-flows-from-the-b
 import romeBackground from '@assets/cbb8ad17-8f2a-4112-bfef-2973333b22d2_1753197211702.jpg';
 import rome2Background from '@assets/e6755da3-ba3b-4edd-bbe5-1d49dd578693_1753202876067.jpg';
 import rome3Background from '@assets/adbc75bc-7336-4752-b1f8-775c8b64b02e_1753286339071.jpg';
+import rome4Background from '@assets/2ce7261e-3c19-4992-8c09-6a9a8ca6d1bb_1753286804208.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -230,11 +231,11 @@ const ANCIENT_ROME_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-pink-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'constantine', name: 'Konstantin Imperatoru', icon: Crown, unlocked: false, description: 'Konstantin imperatorunun hakimiyyəti və xristianlığın dövlət dini kimi rəsmiləşdirilməsi. Milano Fərmanı və dini tolerantlıq.', position: { x: 20, y: 25 }, cost: 380 },
-      { id: 'constantinople', name: 'Konstantinopol', icon: Home, unlocked: false, description: 'Yeni Roma olaraq Konstantinopolun (Bizans) qurulması və şərq paytaxtının yaradılması. Strateji mövqenin seçilməsi.', position: { x: 50, y: 35 }, cost: 380 },
-      { id: 'split_empire', name: 'İmperatorluğun Bölünməsi', icon: Shield, unlocked: false, description: 'Şərq və Qərb Roma kimi imperatorluğun iki hissəyə bölünməsi. İdarəetmə çətinliklərinin həlli cəhdi.', position: { x: 80, y: 45 }, cost: 380 },
-      { id: 'barbarian_invasions', name: 'Barbar Hücumları', icon: Sword, unlocked: false, description: 'Got, Vandal və digər xalqların hücumları. Xarici təhdidlərə qarşı müdafiə və miqrasiya prosesləri.', position: { x: 35, y: 65 }, cost: 380 },
-      { id: 'culture_spread', name: 'Mədəniyyətin Yayılması', icon: Palette, unlocked: false, description: 'Roma mədəniyyətinin imperatorluq ərazilərinə yayılması və yerli mədəniyyətlərlə qarışması. Romanizasiya prosesi.', position: { x: 70, y: 75 }, cost: 380 }
+      { id: 'constantine', name: 'İmperator Avqust', icon: User, unlocked: false, description: 'İlk Roma imperatoru Avqustun hakimiyyəti və Pax Romana dövrünün başlanğıcı. Roma imperatorluq sisteminin təsisi və dövlətin möhkəmləndirilməsi.', position: { x: 20, y: 25 }, cost: 380 },
+      { id: 'constantinople', name: 'Pax Romana', icon: Bird, unlocked: false, description: 'Roma sülhü dövrü və imperatorluğun ən parlaq çağı. 200 il davam edən sülh dövrü və mədəniyyətin çiçəklənməsi.', position: { x: 50, y: 35 }, cost: 380 },
+      { id: 'split_empire', name: 'Roma Mühəndisliyi', icon: Hammer, unlocked: false, description: 'Roma mühəndislərinin böyük tikintiləri və texniki nailiyyətləri. Yol, körpü və kanalizasiya sistemlərinin inşası.', position: { x: 80, y: 45 }, cost: 380 },
+      { id: 'barbarian_invasions', name: 'Colosseum', icon: Building2, unlocked: false, description: 'Roma Kolosseumunun tikintisi və gladiator oyunlarının təşkili. İmperatorluğun ən böyük amfiteatrı və xalq əyləncələri.', position: { x: 35, y: 65 }, cost: 380 },
+      { id: 'culture_spread', name: 'Gladiator Döyüşləri', icon: Swords, unlocked: false, description: 'Gladiatorların arenada döyüşləri və xalq əyləncələrinin təşkili. Roma imperatorluğunda ən məşhur spectacle növü.', position: { x: 70, y: 75 }, cost: 380 }
     ]
   },
   {
@@ -2150,8 +2151,15 @@ export default function City() {
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
                 }),
+                // Roma-4 səhifəsi üçün rome4Background əlavə et
+                ...(section.id === 'rome-4' && {
+                  backgroundImage: `url(${rome4Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
                 // Digər Roma səhifələri üçün sadəcə gradient
-                ...((section.id !== 'rome-1' && section.id !== 'rome-2' && section.id !== 'rome-3') && {
+                ...((section.id !== 'rome-1' && section.id !== 'rome-2' && section.id !== 'rome-3' && section.id !== 'rome-4') && {
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
