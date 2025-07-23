@@ -256,7 +256,36 @@ const ANCIENT_ROME_SECTIONS = [
           <path d="M18 14L19.5 14.5L20.5 15" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
         </svg>
       ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
-      { id: 'law', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
+      { id: 'law', name: 'Yuli Sezar', icon: ({ className }) => (
+        <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Tacın əsas strukturu */}
+          <path d="M3 18L4 16L5 14L6 13L7 12L8 11.5L9 11L10 10.5L11 10L12 9.5L13 10L14 10.5L15 11L16 11.5L17 12L18 13L19 14L20 16L21 18L20.5 19L19.5 19.5L18.5 20L5.5 20L4.5 19.5L3.5 19L3 18Z" fill="currentColor" opacity="0.9"/>
+          
+          {/* Tac dəyərli daşları */}
+          <circle cx="7" cy="13" r="1" fill="currentColor" opacity="0.8"/>
+          <circle cx="12" cy="11" r="1.2" fill="currentColor"/>
+          <circle cx="17" cy="13" r="1" fill="currentColor" opacity="0.8"/>
+          
+          {/* Tacın alt qırımı */}
+          <rect x="5" y="19" width="14" height="2" rx="1" fill="currentColor" opacity="0.7"/>
+          
+          {/* Tacın zirvə hissələri */}
+          <path d="M8 11L9 8L10 11" fill="currentColor" opacity="0.8"/>
+          <path d="M11 10L12 6L13 10" fill="currentColor"/>
+          <path d="M14 11L15 8L16 11" fill="currentColor" opacity="0.8"/>
+          
+          {/* Tacın yan tərəfləri */}
+          <path d="M5 14L6 12L7 14" fill="currentColor" opacity="0.6"/>
+          <path d="M17 14L18 12L19 14" fill="currentColor" opacity="0.6"/>
+          
+          {/* Tacın daxili naxışları */}
+          <path d="M6 15L8 14L10 15L12 14L14 15L16 14L18 15" stroke="currentColor" strokeWidth="0.5" fill="none" opacity="0.7"/>
+          
+          {/* Müvəffəqiyyət simvolu - dəfnə yarpaqları */}
+          <path d="M4 17L5 16L6 17" stroke="currentColor" strokeWidth="0.8" fill="none"/>
+          <path d="M18 17L19 16L20 17" stroke="currentColor" strokeWidth="0.8" fill="none"/>
+        </svg>
+      ), unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
     ]
   },
   {
