@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Plus, Sparkle } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -245,7 +245,7 @@ const ANCIENT_ROME_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-pink-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'fall_rome', name: 'Xristianlığın Yayılması', icon: Plus, unlocked: false, description: 'Xristianlığın Roma İmperatorluğunda yayılması və rəsmi din kimi qəbul edilməsi. Milano Fərmanı və dini azadlıq.', position: { x: 20, y: 25 }, cost: 400 },
+      { id: 'fall_rome', name: 'Xristianlığın Yayılması', icon: Cross, unlocked: false, description: 'Xristianlığın Roma İmperatorluğunda yayılması və rəsmi din kimi qəbul edilməsi. Milano Fərmanı və dini azadlıq.', position: { x: 20, y: 25 }, cost: 400 },
       { id: 'byzantine', name: 'İmperiyanın Parçalanması', icon: Swords, unlocked: false, description: 'Roma İmperatorluğunun Şərq və Qərb olmaqla iki hissəyə bölünməsi. İdarəetmə məsələləri və siyasi parçalanma.', position: { x: 50, y: 35 }, cost: 400 },
       { id: 'legacy_law', name: 'Konstantinopol', icon: Sparkle, unlocked: false, description: 'Yeni Roma olaraq Konstantinopolun qurulması və şərq paytaxtının yaradılması. Strateji yerləşmə və şəhərin əhəmiyyəti.', position: { x: 80, y: 45 }, cost: 400 },
       { id: 'language_influence', name: 'Böyük Köç', icon: Footprints, unlocked: false, description: 'Xalqların Böyük Köçü və barbar qəbilələrinin Roma ərazilərinə hərəkəti. Miqrasiya prosesləri və etnik dəyişikliklər.', position: { x: 35, y: 65 }, cost: 400 },
