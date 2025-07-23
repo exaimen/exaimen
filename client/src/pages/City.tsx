@@ -222,13 +222,29 @@ const ANCIENT_ROME_SECTIONS = [
       { id: 'christianity', name: 'Roma Hamamları', icon: Building2, unlocked: false, description: 'İctimai hamamların tikintisi və sosial həyatın inkişafı. Termalar şəhər həyatının mərkəzi kimi.', position: { x: 80, y: 45 }, cost: 360 },
       { id: 'architecture', name: 'İmperiyaya Keçid', icon: ({ className }) => (
         <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2L10 3L8 4L6 6L5 8L4.5 10L4 12L5 14L6 15.5L8 17L10 18L12 19L14 18L16 17L18 15.5L19 14L20 12L19.5 10L19 8L18 6L16 4L14 3L12 2Z" fill="currentColor" opacity="0.8"/>
-          <path d="M12 3L11 4L9 5L7.5 6.5L7 8L6.5 9.5L7 11L8 12.5L9.5 14L11 15L12 15.5L13 15L14.5 14L16 12.5L17 11L17.5 9.5L17 8L16.5 6.5L15 5L13 4L12 3Z" stroke="currentColor" strokeWidth="1" fill="none"/>
-          <path d="M12 5L11 6L10 7L9 8.5L8.5 10L9 11.5L10 13L11 14L12 14.5L13 14L14 13L15 11.5L15.5 10L15 8.5L14 7L13 6L12 5Z" fill="currentColor" opacity="0.6"/>
-          <path d="M12 6.5L11.5 7L11 8L10.5 9L10.8 10L11.2 11L12 11.5L12.8 11L13.2 10L13.5 9L13 8L12.5 7L12 6.5Z" fill="currentColor"/>
-          <path d="M9.5 9L7 11L9.5 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <path d="M14.5 9L17 11L14.5 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          <path d="M10.5 15L12 17L13.5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          {/* Qartal başı və boynu - sağa baxır */}
+          <path d="M3 8C3 6 4 5 5.5 5C6.5 4.5 7.5 4 9 4.5C10 4 11 4.5 12 5.5L13 6.5L12.5 8L11.5 9L10 9.5L8.5 9L7 8.5L5.5 8.5L4 8.5L3 8Z" fill="currentColor" opacity="0.9"/>
+          
+          {/* Qartal gövdəsi */}
+          <path d="M11 9L12 10L13 11L14 12L15 13L15.5 14L15 15L14 16L13 16.5L12 17L11 16.5L10 16L9.5 15L9 14L9.5 13L10 12L10.5 11L11 10L11 9Z" fill="currentColor" opacity="0.8"/>
+          
+          {/* Sol qanad - açıq vəziyyətdə */}
+          <path d="M9 11L7 12L5 13L3 14L2 15L1.5 16L2 17L3 17.5L4 17L5 16.5L6 16L7 15L8 14L9 13L9.5 12L9 11Z" fill="currentColor" opacity="0.7"/>
+          
+          {/* Sağ qanad - açıq vəziyyətdə */}
+          <path d="M15 11L17 12L19 13L21 14L22 15L22.5 16L22 17L21 17.5L20 17L19 16.5L18 16L17 15L16 14L15 13L14.5 12L15 11Z" fill="currentColor" opacity="0.7"/>
+          
+          {/* Qartal başının detalları - gözü və dimdiyi */}
+          <circle cx="6" cy="6.5" r="0.8" fill="currentColor"/>
+          <path d="M4.5 6L3.5 5.5L3 6L3.5 6.5L4 6.8L4.5 6.5L4.5 6Z" fill="currentColor"/>
+          
+          {/* Quyruq lələkləri */}
+          <path d="M13.5 16L14 17L15 18L16 19L17 18.5L16.5 17.5L15.5 16.5L14.5 16L13.5 16Z" fill="currentColor" opacity="0.6"/>
+          <path d="M11.5 16.5L12 17.5L13 18.5L14 19.5L14.5 19L14 18L13 17L12 16.5L11.5 16.5Z" fill="currentColor" opacity="0.6"/>
+          
+          {/* Pəncə və ayaqlar */}
+          <path d="M10 17L9.5 18L9 19L8.5 18.5L9 17.5L9.5 17L10 17Z" stroke="currentColor" strokeWidth="1" fill="none"/>
+          <path d="M13 17L13.5 18L14 19L14.5 18.5L14 17.5L13.5 17L13 17Z" stroke="currentColor" strokeWidth="1" fill="none"/>
         </svg>
       ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
       { id: 'law', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
