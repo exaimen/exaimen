@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -17,6 +17,7 @@ import egypt4Background from '@assets/92ac63e0-dad0-418b-8bcc-799325da16ce_17530
 import egypt5Background from '@assets/background-the-nile-river-flows-from-the-bottom-of-th_1753188316771.jpg';
 import romeBackground from '@assets/cbb8ad17-8f2a-4112-bfef-2973333b22d2_1753197211702.jpg';
 import rome2Background from '@assets/e6755da3-ba3b-4edd-bbe5-1d49dd578693_1753202876067.jpg';
+import rome3Background from '@assets/adbc75bc-7336-4752-b1f8-775c8b64b02e_1753284200976.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -216,11 +217,11 @@ const ANCIENT_ROME_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-pink-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'empire', name: 'İmperiya Dövrü', icon: Crown, unlocked: false, description: 'Augustus imperatoru və imperatorluq sisteminin rəsmi qurulması. Prinsipatın yaradılması və icra hakimiyyətinin gücləndirilməsi.', position: { x: 20, y: 25 }, cost: 360 },
-      { id: 'pax_romana', name: 'Pax Romana', icon: Heart, unlocked: false, description: 'Roma sülhü dövrü və imperatorluq daxilində uzunmüddətli sabitliyin təmin edilməsi. İqtisadi və mədəni inkişaf.', position: { x: 50, y: 35 }, cost: 360 },
-      { id: 'christianity', name: 'Xristianlıq', icon: Star, unlocked: false, description: 'Yeni dinin imperatorluq daxilində yayılması və dini dəyişikliklərin başlanğıcı. İsa Məsihin missiyası və apostolların fəaliyyəti.', position: { x: 80, y: 45 }, cost: 360 },
-      { id: 'architecture', name: 'Roma Memarlığı', icon: Home, unlocked: false, description: 'Gümbəz və tağ texnologiyasının mükəmməlləşdirilməsi. Panteon və digər böyük tikinti layihələri.', position: { x: 35, y: 65 }, cost: 360 },
-      { id: 'law', name: 'Roma Hüququ', icon: BookOpen, unlocked: false, description: 'Hüquq sisteminin əsaslarının formalaşması və On İki Lövhə Qanunu. Müasir hüquq sistemlərinin təməli.', position: { x: 70, y: 75 }, cost: 360 }
+      { id: 'empire', name: 'Roma Dəniz Gücü', icon: Ship, unlocked: false, description: 'Aralıq dənizində nəhəng döyüş donanmasının qurulması və dəniz ticarət yollarının nəzarəti. Roma gəmilərinin üstünlüyü.', position: { x: 20, y: 25 }, cost: 360 },
+      { id: 'pax_romana', name: 'Legion Sistemi', icon: Shield, unlocked: false, description: 'Roma legionlarının təşkili və hərbi nizamın mükəmməlləşdirilməsi. Peşəkar əsgər təlimi və döyüş taktikası.', position: { x: 50, y: 35 }, cost: 360 },
+      { id: 'christianity', name: 'Roma Hamamları', icon: Building2, unlocked: false, description: 'İctimai hamamların tikintisi və sosial həyatın inkişafı. Termalar şəhər həyatının mərkəzi kimi.', position: { x: 80, y: 45 }, cost: 360 },
+      { id: 'architecture', name: 'İmperiyaya Keçid', icon: Bird, unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
+      { id: 'law', name: 'Yuli Sezar', icon: Crown, unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
     ]
   },
   {
@@ -1566,6 +1567,18 @@ export default function City() {
                 }),
                 ...(section.id === 'rome-1' && {
                   backgroundImage: `url(${romeBackground})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'rome-2' && {
+                  backgroundImage: `url(${rome2Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'rome-3' && {
+                  backgroundImage: `url(${rome3Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
