@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Divide } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -19,6 +19,7 @@ import romeBackground from '@assets/cbb8ad17-8f2a-4112-bfef-2973333b22d2_1753197
 import rome2Background from '@assets/e6755da3-ba3b-4edd-bbe5-1d49dd578693_1753202876067.jpg';
 import rome3Background from '@assets/adbc75bc-7336-4752-b1f8-775c8b64b02e_1753286339071.jpg';
 import rome4Background from '@assets/2ce7261e-3c19-4992-8c09-6a9a8ca6d1bb_1753286804208.jpg';
+import rome5Background from '@assets/eba561f1-3ff3-4f96-801f-2436a5c20fbd_1753288317337.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -244,11 +245,11 @@ const ANCIENT_ROME_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-pink-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'fall_rome', name: 'Qərb Romanın Süqutu', icon: RefreshCw, unlocked: false, description: '476-cı ildə Qərb Roma İmperatorluğunun sonu və Odoakerin hakimiyyəti. Antik dövrün sonu və orta əsrlərin başlanğıcı.', position: { x: 20, y: 25 }, cost: 400 },
-      { id: 'byzantine', name: 'Bizans İmperatorluğu', icon: Crown, unlocked: false, description: 'Şərq Roma İmperatorluğunun Bizans adı altında davamı. Konstantinopol mərkəzli yeni dövlətin qurulması.', position: { x: 50, y: 35 }, cost: 400 },
-      { id: 'legacy_law', name: 'Hüquq İrsi', icon: BookOpen, unlocked: false, description: 'Roma hüququnun müasir hüquq sistemlərinə təsiri və Yustinian Kodeksinin əhəmiyyəti. Qanunvericilik ənənələri.', position: { x: 80, y: 45 }, cost: 400 },
-      { id: 'language_influence', name: 'Dil Təsiri', icon: MessageCircle, unlocked: false, description: 'Latın dilinin yaşaması və Avropa dillərinin formalaşmasında rolu. Elm və din sahəsində Latın istifadəsi.', position: { x: 35, y: 65 }, cost: 400 },
-      { id: 'architectural_legacy', name: 'Memarlıq İrsi', icon: Home, unlocked: false, description: 'Roma memarlığının dünyaya yayılması və müasir tikintilərdə təsiri. Tağ və gümbəz texnikalarının ənənəsi.', position: { x: 70, y: 75 }, cost: 400 }
+      { id: 'fall_rome', name: 'Xristianlığın Yayılması', icon: Cross, unlocked: false, description: 'Xristianlığın Roma İmperatorluğunda yayılması və rəsmi din kimi qəbul edilməsi. Milano Fərmanı və dini azadlıq.', position: { x: 20, y: 25 }, cost: 400 },
+      { id: 'byzantine', name: 'İmperiyanın Parçalanması', icon: Divide, unlocked: false, description: 'Roma İmperatorluğunun Şərq və Qərb olmaqla iki hissəyə bölünməsi. İdarəetmə məsələləri və siyasi parçalanma.', position: { x: 50, y: 35 }, cost: 400 },
+      { id: 'legacy_law', name: 'Konstantinopol', icon: Star, unlocked: false, description: 'Yeni Roma olaraq Konstantinopolun qurulması və şərq paytaxtının yaradılması. Strateji yerləşmə və şəhərin əhəmiyyəti.', position: { x: 80, y: 45 }, cost: 400 },
+      { id: 'language_influence', name: 'Böyük Köç', icon: Footprints, unlocked: false, description: 'Xalqların Böyük Köçü və barbar qəbilələrinin Roma ərazilərinə hərəkəti. Miqrasiya prosesləri və etnik dəyişikliklər.', position: { x: 35, y: 65 }, cost: 400 },
+      { id: 'architectural_legacy', name: 'Qərbi Romanın Süqutu', icon: TrendingDown, unlocked: false, description: '476-cı ildə Qərb Roma İmperatorluğunun sonu və Odoakerin hakimiyyəti. Antik dövrün sonu və orta əsrlərin başlanğıcı.', position: { x: 70, y: 75 }, cost: 400 }
     ]
   }
 ];
@@ -2158,8 +2159,15 @@ export default function City() {
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
                 }),
+                // Roma-5 səhifəsi üçün rome5Background əlavə et
+                ...(section.id === 'rome-5' && {
+                  backgroundImage: `url(${rome5Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
                 // Digər Roma səhifələri üçün sadəcə gradient
-                ...((section.id !== 'rome-1' && section.id !== 'rome-2' && section.id !== 'rome-3' && section.id !== 'rome-4') && {
+                ...((section.id !== 'rome-1' && section.id !== 'rome-2' && section.id !== 'rome-3' && section.id !== 'rome-4' && section.id !== 'rome-5') && {
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
