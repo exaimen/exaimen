@@ -222,68 +222,57 @@ const ANCIENT_ROME_SECTIONS = [
       { id: 'christianity', name: 'Roma Hamamları', icon: Building2, unlocked: false, description: 'İctimai hamamların tikintisi və sosial həyatın inkişafı. Termalar şəhər həyatının mərkəzi kimi.', position: { x: 80, y: 45 }, cost: 360 },
       { id: 'architecture', name: 'İmperiyaya Keçid', icon: ({ className }) => (
         <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          {/* Qartal başı və boynu - sola baxır */}
-          <path d="M21 8C21 6 20 5 18.5 5C17.5 4.5 16.5 4 15 4.5C14 4 13 4.5 12 5.5L11 6.5L11.5 8L12.5 9L14 9.5L15.5 9L17 8.5L18.5 8.5L20 8.5L21 8Z" fill="currentColor" opacity="0.9"/>
+          {/* İmperator tacının əsas strukturu */}
+          <path d="M3 17L4 14L5 11L6 9L7 7L8 6L9 5L10 4.5L11 4L12 3.5L13 4L14 4.5L15 5L16 6L17 7L18 9L19 11L20 14L21 17L20 18L19 18.5L5 18.5L4 18L3 17Z" fill="currentColor" opacity="0.9"/>
           
-          {/* Qartal dimdikləri və gözü - sola baxır */}
-          <path d="M19.5 6L20.5 5.5L21 6L20.5 6.5L20 6.8L19.5 6.5L19.5 6Z" fill="currentColor"/>
-          <circle cx="18" cy="6.5" r="0.8" fill="currentColor"/>
+          {/* İmperator tacının zirvə dişləri */}
+          <path d="M7 7L8 3L9 7" fill="currentColor"/>
+          <path d="M10 5L11 1L12 5" fill="currentColor"/>
+          <path d="M15 5L16 1L17 5" fill="currentColor"/>
+          <path d="M18 7L19 3L20 7" fill="currentColor"/>
           
-          {/* Qartal gövdəsi - mərkəzdə */}
-          <path d="M12 9L11 10L10 11L9 12L8 13L7.5 14L8 15L9 16L10 16.5L11 17L12 16.5L13 16L13.5 15L14 14L13.5 13L13 12L12.5 11L12 10L12 9Z" fill="currentColor" opacity="0.8"/>
+          {/* İmperial dəyərli daşlar */}
+          <circle cx="6.5" cy="10" r="0.7" fill="currentColor" opacity="0.9"/>
+          <circle cx="12" cy="7" r="1" fill="currentColor"/>
+          <circle cx="17.5" cy="10" r="0.7" fill="currentColor" opacity="0.9"/>
           
-          {/* Sol qanad - geniş açıq */}
-          <path d="M8 11L6 12L4 13L2 14L1 15L0.5 16L1 17L2 17.5L3 17L4 16.5L5 16L6 15L7 14L8 13L8.5 12L8 11Z" fill="currentColor" opacity="0.7"/>
-          <path d="M8 10L6 11L4 11.5L2.5 12L1.5 12.5L1 13L1.5 13.5L2.5 13.8L4 13.5L5.5 13L7 12L8 11L8 10Z" stroke="currentColor" strokeWidth="0.8" fill="none"/>
+          {/* Tacın alt hissəsi və qırımlar */}
+          <rect x="4" y="17" width="16" height="1.5" rx="0.7" fill="currentColor" opacity="0.8"/>
           
-          {/* Sağ qanad - geniş açıq */}
-          <path d="M16 11L18 12L20 13L22 14L23 15L23.5 16L23 17L22 17.5L21 17L20 16.5L19 16L18 15L17 14L16 13L15.5 12L16 11Z" fill="currentColor" opacity="0.7"/>
-          <path d="M16 10L18 11L20 11.5L21.5 12L22.5 12.5L23 13L22.5 13.5L21.5 13.8L20 13.5L18.5 13L17 12L16 11L16 10Z" stroke="currentColor" strokeWidth="0.8" fill="none"/>
+          {/* İmperial süslər və naxışlar */}
+          <path d="M8 12L9 11L10 12M14 12L15 11L16 12" stroke="currentColor" strokeWidth="0.6" fill="none" opacity="0.8"/>
           
-          {/* Quyruq lələkləri - aşağıya doğru */}
-          <path d="M10.5 16L10 17L9 18L8 19L7 18.5L7.5 17.5L8.5 16.5L9.5 16L10.5 16Z" fill="currentColor" opacity="0.6"/>
-          <path d="M12.5 16.5L12 17.5L11 18.5L10 19.5L9.5 19L10 18L11 17L12 16.5L12.5 16.5Z" fill="currentColor" opacity="0.6"/>
-          <path d="M13.5 16L14 17L15 18L16 19L17 18.5L16.5 17.5L15.5 16.5L14.5 16L13.5 16Z" fill="currentColor" opacity="0.6"/>
+          {/* Mərkəzi imperial simvol */}
+          <path d="M10.5 10L12 9L13.5 10L12 11L10.5 10Z" fill="currentColor" opacity="0.8"/>
           
-          {/* Pəncələr və ayaqlar - güclü */}
-          <path d="M10 17L9.5 18L9 19L8.5 18.5L9 17.5L9.5 17L10 17Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-          <path d="M14 17L14.5 18L15 19L15.5 18.5L15 17.5L14.5 17L14 17Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-          
-          {/* Qanad lələkləri detalları */}
-          <path d="M5 13.5L3.5 14L2.5 14.5" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
-          <path d="M6 14L4.5 14.5L3.5 15" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
-          <path d="M19 13.5L20.5 14L21.5 14.5" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
-          <path d="M18 14L19.5 14.5L20.5 15" stroke="currentColor" strokeWidth="0.5" opacity="0.8"/>
+          {/* Yan tərəflərdə dəfnə yarpaqları */}
+          <path d="M5 13L6 12L7 13" stroke="currentColor" strokeWidth="0.5" fill="none" opacity="0.7"/>
+          <path d="M17 13L18 12L19 13" stroke="currentColor" strokeWidth="0.5" fill="none" opacity="0.7"/>
         </svg>
-      ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma qartalının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
+      ), unlocked: false, description: 'Respublikadan imperatorluğa keçid prosesi və Augustus hakimiyyətinin qurulması. Roma imperatorluq tacının simvolu.', position: { x: 35, y: 65 }, cost: 360 },
       { id: 'law', name: 'Yuli Sezar', icon: ({ className }) => (
         <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          {/* Tacın əsas strukturu */}
-          <path d="M3 18L4 16L5 14L6 13L7 12L8 11.5L9 11L10 10.5L11 10L12 9.5L13 10L14 10.5L15 11L16 11.5L17 12L18 13L19 14L20 16L21 18L20.5 19L19.5 19.5L18.5 20L5.5 20L4.5 19.5L3.5 19L3 18Z" fill="currentColor" opacity="0.9"/>
+          {/* Tacın əsas çərçivəsi */}
+          <path d="M4 18L5 15L6 12L7 10L8 8L9 7L10 6L11 5.5L12 5L13 5.5L14 6L15 7L16 8L17 10L18 12L19 15L20 18L19 19L18 19.5L6 19.5L5 19L4 18Z" fill="currentColor" opacity="0.9"/>
           
-          {/* Tac dəyərli daşları */}
-          <circle cx="7" cy="13" r="1" fill="currentColor" opacity="0.8"/>
-          <circle cx="12" cy="11" r="1.2" fill="currentColor"/>
-          <circle cx="17" cy="13" r="1" fill="currentColor" opacity="0.8"/>
+          {/* Imperial tacın zirvə ucları */}
+          <path d="M8 8L9 4L10 8" fill="currentColor"/>
+          <path d="M11 6L12 2L13 6" fill="currentColor"/>
+          <path d="M14 8L15 4L16 8" fill="currentColor"/>
           
-          {/* Tacın alt qırımı */}
-          <rect x="5" y="19" width="14" height="2" rx="1" fill="currentColor" opacity="0.7"/>
+          {/* Dəyərli daşlar və süslər */}
+          <circle cx="7.5" cy="11" r="0.8" fill="currentColor" opacity="0.9"/>
+          <circle cx="12" cy="8" r="1" fill="currentColor"/>
+          <circle cx="16.5" cy="11" r="0.8" fill="currentColor" opacity="0.9"/>
           
-          {/* Tacın zirvə hissələri */}
-          <path d="M8 11L9 8L10 11" fill="currentColor" opacity="0.8"/>
-          <path d="M11 10L12 6L13 10" fill="currentColor"/>
-          <path d="M14 11L15 8L16 11" fill="currentColor" opacity="0.8"/>
+          {/* Alt qoldlar və süslər */}
+          <rect x="5" y="18" width="14" height="1.5" rx="0.7" fill="currentColor" opacity="0.8"/>
           
-          {/* Tacın yan tərəfləri */}
-          <path d="M5 14L6 12L7 14" fill="currentColor" opacity="0.6"/>
-          <path d="M17 14L18 12L19 14" fill="currentColor" opacity="0.6"/>
+          {/* Dəfnə yarpaqları naxışı */}
+          <path d="M6 14L7 13L8 14M16 14L17 13L18 14" stroke="currentColor" strokeWidth="0.6" fill="none" opacity="0.8"/>
           
-          {/* Tacın daxili naxışları */}
-          <path d="M6 15L8 14L10 15L12 14L14 15L16 14L18 15" stroke="currentColor" strokeWidth="0.5" fill="none" opacity="0.7"/>
-          
-          {/* Müvəffəqiyyət simvolu - dəfnə yarpaqları */}
-          <path d="M4 17L5 16L6 17" stroke="currentColor" strokeWidth="0.8" fill="none"/>
-          <path d="M18 17L19 16L20 17" stroke="currentColor" strokeWidth="0.8" fill="none"/>
+          {/* Mərkəzi imperial süs */}
+          <path d="M10 11L12 10L14 11L12 12L10 11Z" fill="currentColor" opacity="0.7"/>
         </svg>
       ), unlocked: false, description: 'Böyük sərkərdə və siyasətçi Yuli Sezarın Roma tarixindəki rolu. Diktatora çevrilmə və Roma dəyişikliklərinin əsası.', position: { x: 70, y: 75 }, cost: 360 }
     ]
