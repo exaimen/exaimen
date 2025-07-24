@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Hands, Book, Merge, FileText } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -277,7 +277,7 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'daoism', name: 'Daoizm', icon: Hands, unlocked: false, description: 'Lao Tzunun fəlsəfəsi və təbii harmoniya', position: { x: 20, y: 25 }, cost: 440 },
+      { id: 'daoism', name: 'Daoizm', icon: Heart, unlocked: false, description: 'Lao Tzunun fəlsəfəsi və təbii harmoniya', position: { x: 20, y: 25 }, cost: 440 },
       { id: 'war_art', name: 'Savaş Sanatı', icon: Book, unlocked: false, description: 'Sun Tzunun hərbi strategiya kitabı və döyüş taktikası', position: { x: 50, y: 35 }, cost: 440 },
       { id: 'china_unification', name: 'Çinin Birləşməsi', icon: Merge, unlocked: false, description: 'Qin Şi Huanqı tərəfindən Çinin vahid imperatorluğa çevrilməsi', position: { x: 80, y: 45 }, cost: 440 },
       { id: 'great_wall_construction', name: 'Çin Səddinin tikilməsi', icon: Shield, unlocked: false, description: 'Böyük müdafiə divarının tikintisi və sərhəd qorunması', position: { x: 35, y: 65 }, cost: 440 },
