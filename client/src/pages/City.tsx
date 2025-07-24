@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -305,7 +305,7 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'porcelain', name: 'Çini Keramika', icon: Coffee, unlocked: false, description: 'İncə keramika sənəti və dünyaca məşhur çini istehsalı', position: { x: 20, y: 25 }, cost: 480 },
+      { id: 'porcelain', name: 'Çini Keramika', icon: Package, unlocked: false, description: 'İncə keramika sənəti və dünyaca məşhur çini istehsalı', position: { x: 20, y: 25 }, cost: 480 },
       { id: 'forbidden_city', name: 'Böyük Üsyan', icon: Flame, unlocked: false, description: 'Çin tarixinin böyük kənd üsyanı və xalq hərəkatı', position: { x: 50, y: 35 }, cost: 480 },
       { id: 'philosophy_schools', name: 'Red Cliff Döyüşü', icon: Swords, unlocked: false, description: 'Çin tarixinin məşhur döyüşü və hərbi strategiya', position: { x: 80, y: 45 }, cost: 480 },
       { id: 'grand_canal', name: 'Budist məbədləri', icon: Building2, unlocked: false, description: 'Memarlıqda Budizmin inkişafı və Pagoda tikintisi', position: { x: 35, y: 65 }, cost: 480 },
