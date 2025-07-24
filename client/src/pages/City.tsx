@@ -3430,8 +3430,8 @@ export default function City() {
                     ></div>
                   )}
                   
-                  {/* Digər china səhifələri üçün gradient */}
-                  {section.id !== 'china-1' && (
+                  {/* Digər china səhifələri üçün gradient - china-2 istisna */}
+                  {section.id !== 'china-1' && section.id !== 'china-2' && (
                     <div 
                       className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
                       style={{ 
@@ -3445,15 +3445,15 @@ export default function City() {
                     ></div>
                   )}
 
-                  {/* Section Background Patterns - sadəcə China-1 üçün arxa plan şəkli, digər səhifələr üçün yox */}
-                  {section.id !== 'china-1' && (
+                  {/* Section Background Patterns - sadəcə China-1 və China-2 istisna */}
+                  {section.id !== 'china-1' && section.id !== 'china-2' && (
                     <div className="absolute inset-0" 
                          style={{
                            backgroundImage: `
-                             radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
-                             radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.2) 1px, transparent 1px),
-                             linear-gradient(45deg, rgba(99, 102, 241, 0.05) 25%, transparent 25%),
-                             linear-gradient(-45deg, rgba(139, 69, 193, 0.05) 25%, transparent 25%)
+                             radial-gradient(circle at 25% 25%, rgba(255,255,255,0) 2px, transparent 2px),
+                             radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0) 1px, transparent 1px),
+                             linear-gradient(45deg, rgba(99, 102, 241, 0) 25%, transparent 25%),
+                             linear-gradient(-45deg, rgba(139, 69, 193, 0) 25%, transparent 25%)
                            `,
                            backgroundSize: '20px 20px, 15px 15px, 8px 8px, 8px 8px'
                          }}>
