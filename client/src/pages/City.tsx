@@ -11,6 +11,7 @@ import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1
 import primitive4Background from '@assets/770a183e-68b2-481a-a685-db89a1d1f0a6_1752605393215.jpg';
 import primitive5Background from '@assets/c4fb4c00-e805-4ab3-87bd-09b98212ac32_1752606889003.jpg';
 import egyptBackground from '@assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023946764.jpg';
+import chinaBackground from '@assets/f5749861-ddb4-4b78-bff0-405a1871d11f_1753357059421.jpg';
 import egypt2Background from '@assets/a9a0f4f9-e345-4eb4-9b7e-9bf808a215c6_1753024517285.jpg';
 import egypt3Background from '@assets/0ad2d0c5-54cd-4c81-b5ac-9fdc24eb8e35_1753039396762.jpg';
 import egypt4Background from '@assets/92ac63e0-dad0-418b-8bcc-799325da16ce_1753039865234.jpg';
@@ -3396,18 +3397,32 @@ export default function City() {
               <div key={section.id} className="relative">
                 {/* Section Background - Çin temaları */}
                 <div className="relative w-full" style={{ minHeight: '100vh' }}>
-                  {/* Çin arxa plan gradient sistemi */}
-                  <div 
-                    className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
-                    style={{ 
-                      background: `
-                        radial-gradient(circle at 20% 50%, rgba(147, 51, 234, 0.3) 0%, transparent 50%),
-                        radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
-                        radial-gradient(circle at 60% 80%, rgba(139, 69, 193, 0.3) 0%, transparent 50%),
-                        linear-gradient(135deg, rgba(147, 51, 234, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%)
-                      `
-                    }}
-                  ></div>
+                  {/* China-1 background image */}
+                  {section.id === 'china-1' && (
+                    <div 
+                      className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                      style={{ 
+                        backgroundImage: `url(${chinaBackground})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center'
+                      }}
+                    ></div>
+                  )}
+                  
+                  {/* Digər china səhifələri üçün gradient */}
+                  {section.id !== 'china-1' && (
+                    <div 
+                      className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
+                      style={{ 
+                        background: `
+                          radial-gradient(circle at 20% 50%, rgba(147, 51, 234, 0.3) 0%, transparent 50%),
+                          radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
+                          radial-gradient(circle at 60% 80%, rgba(139, 69, 193, 0.3) 0%, transparent 50%),
+                          linear-gradient(135deg, rgba(147, 51, 234, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%)
+                        `
+                      }}
+                    ></div>
+                  )}
 
                   {/* Section Background Patterns - Çin pattern */}
                   <div className="absolute inset-0" 
@@ -3434,51 +3449,48 @@ export default function City() {
                       return null;
                     }
                     
-                    // Bütün səhifələr üçün kavisli xət sistemi (birinci səhifə istisna)
-                    if (section.id !== 'china-1') {
-                      // Kartların mərkəz koordinatları
-                      const x1 = prevFeature.position.x;
-                      const y1 = prevFeature.position.y;
-                      const x2 = feature.position.x;
-                      const y2 = feature.position.y;
-                      
-                      const dx = x2 - x1;
-                      const dy = y2 - y1;
-                      const distance = Math.sqrt(dx * dx + dy * dy);
-                      
-                      // Kavisli xət üçün kontrol nöqtələri
-                      const midX = (x1 + x2) / 2;
-                      const midY = (y1 + y2) / 2;
-                      
-                      // Kavis gücü və yönü
-                      const angle = Math.atan2(dy, dx);
-                      const perpAngle = angle + Math.PI / 2;
-                      const curveStrength = distance * 0.3; // Daha belirgin kavis
-                      
-                      // Alternativ kavis yönləri (daha dramatik)
-                      const curveDirection = index % 2 === 0 ? 1 : -1;
-                      const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
-                      const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
-                      
-                      // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa bənövşəyi  
-                      const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#A855F7";
-                      
-                      return (
-                        <g key={`curved-path-${feature.id}`}>
-                          <path
-                            d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
-                            stroke={strokeColor}
-                            strokeWidth="6"
-                            fill="none"
-                            className="transition-all duration-1000 ease-in-out"
-                            opacity="0.8"
+                    // Bütün səhifələr üçün kavisli xət sistemi  
+                    const x1 = prevFeature.position.x;
+                    const y1 = prevFeature.position.y;
+                    const x2 = feature.position.x;
+                    const y2 = feature.position.y;
+                    
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Kavisli xət üçün kontrol nöqtələri
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    // Kavis gücü və yönü
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveStrength = distance * 0.3; // Daha belirgin kavis
+                    
+                    // Alternativ kavis yönləri (daha dramatik)
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
+                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                    
+                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa bənövşəyi  
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#A855F7";
+                    
+                    return (
+                      <g key={`curved-path-${feature.id}`}>
+                        <path
+                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                          stroke={strokeColor}
+                          strokeWidth="6"
+                          fill="none"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity="0.8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             vectorEffect="non-scaling-stroke"
                           />
                         </g>
                       );
-                    }
                     
                     return null;
                   })}
