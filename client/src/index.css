@@ -21,38 +21,73 @@ svg[class*="lucide"] {
   -webkit-backface-visibility: hidden;
 }
 
-/* POWERFUL ANTI-ALIASING FIX - Remove All Modal Icon Dots */
+/* HIGH QUALITY MODAL ICON RENDERING */
 .modal-content svg,
 .modal-header svg,
 .modal-body svg,
 div[class*="modal"] svg,
 [role="dialog"] svg,
 [data-state="open"] svg {
-  /* Force crisp rendering */
-  shape-rendering: crispEdges !important;
-  text-rendering: optimizeSpeed !important;
-  image-rendering: pixelated !important;
-  image-rendering: -moz-crisp-edges !important;
-  image-rendering: crisp-edges !important;
+  /* High quality smooth rendering */
+  shape-rendering: geometricPrecision !important;
+  text-rendering: geometricPrecision !important;
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: optimize-contrast !important;
   
-  /* Disable all smoothing that causes dots */
-  -webkit-font-smoothing: none !important;
-  -moz-osx-font-smoothing: unset !important;
-  font-smooth: never !important;
+  /* Enable high quality smoothing */
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  font-smooth: always !important;
   
-  /* Hardware acceleration with pixel perfect rendering */
+  /* High quality hardware acceleration */
   transform: translateZ(0) scale(1) !important;
   -webkit-transform: translateZ(0) scale(1) !important;
-  will-change: auto !important;
+  will-change: transform !important;
   backface-visibility: hidden !important;
   
-  /* Force background inheritance */
+  /* Clear background for proper rendering */
   background: transparent !important;
   mix-blend-mode: normal !important;
   
-  /* Remove any filters that cause artifacts */
-  filter: none !important;
-  -webkit-filter: none !important;
+  /* High quality filters */
+  filter: contrast(1.1) brightness(1.05) !important;
+  -webkit-filter: contrast(1.1) brightness(1.05) !important;
+}
+
+/* ULTRA HIGH QUALITY SVG ICON RENDERING - Specific for Modal Icons */
+svg[class*="lucide"] {
+  /* Vector graphics optimization */
+  vector-effect: non-scaling-stroke !important;
+  shape-rendering: geometricPrecision !important;
+  text-rendering: geometricPrecision !important;
+  
+  /* Perfect pixel alignment */
+  transform: translate3d(0, 0, 0) !important;
+  -webkit-transform: translate3d(0, 0, 0) !important;
+  
+  /* Anti-aliasing control */
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  
+  /* Prevent blurring */
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: optimize-contrast !important;
+  
+  /* Hardware acceleration */
+  will-change: transform !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+  
+  /* Perfect stroke rendering */
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  stroke-width: 2 !important;
+  
+  /* Enhanced fill quality */
+  fill-rule: evenodd !important;
+  
+  /* Edge optimization */
+  optimizeSpeed: geometricPrecision !important;
 }
 
 /* Modal container optimization */
