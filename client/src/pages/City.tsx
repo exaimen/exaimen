@@ -23,6 +23,7 @@ import rome4Background from '@assets/2ce7261e-3c19-4992-8c09-6a9a8ca6d1bb_175328
 import rome5Background from '@assets/eba561f1-3ff3-4f96-801f-2436a5c20fbd_1753288317337.jpg';
 import china2Background from '@assets/424e061b-63a1-46d9-93bf-b0495710b625_1753361749009.jpg';
 import china3Background from '@assets/a7a65197-d42e-4eef-935a-661bd025e8ce_1753367870727.jpg';
+import china4Background from '@assets/output_1753368922375.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -305,10 +306,10 @@ const ANCIENT_CHINA_SECTIONS = [
     textColor: 'text-purple-100',
     features: [
       { id: 'porcelain', name: 'Çini Keramika', icon: Circle, unlocked: false, description: 'İncə keramika sənəti və dünyaca məşhur çini istehsalı', position: { x: 20, y: 25 }, cost: 480 },
-      { id: 'forbidden_city', name: 'Qadağan Şəhər', icon: Home, unlocked: false, description: 'İmperatorun sarayı və memarlıq möcüzəsi', position: { x: 50, y: 35 }, cost: 480 },
-      { id: 'philosophy_schools', name: 'Fəlsəfə Məktəbləri', icon: BookOpen, unlocked: false, description: 'Taoizm, Legalizm və digər düşüncə cərəyanları', position: { x: 80, y: 45 }, cost: 480 },
-      { id: 'grand_canal', name: 'Böyük Kanal', icon: Zap, unlocked: false, description: 'Su nəqliyyatı və iqtisadi inkişaf', position: { x: 35, y: 65 }, cost: 480 },
-      { id: 'astronomy_chinese', name: 'Çin Astronomiyası', icon: Star, unlocked: false, description: 'Ulduz xəritələri və təqvim sistemləri', position: { x: 70, y: 75 }, cost: 480 }
+      { id: 'forbidden_city', name: 'Sarı Yaxma Üsyanı', icon: Flame, unlocked: false, description: 'Çin tarixinin böyük kənd üsyanı və xalq hərəkatı', position: { x: 50, y: 35 }, cost: 480 },
+      { id: 'philosophy_schools', name: 'Qırmızı Qayanın Döyüşü', icon: Swords, unlocked: false, description: 'Çin tarixinin məşhur döyüşü və hərbi strategiya', position: { x: 80, y: 45 }, cost: 480 },
+      { id: 'grand_canal', name: 'Budist məbədləri', icon: Building2, unlocked: false, description: 'Memarlıqda Budizmin inkişafı və Pagoda tikintisi', position: { x: 35, y: 65 }, cost: 480 },
+      { id: 'astronomy_chinese', name: 'Yenidən Birləşmə', icon: RefreshCw, unlocked: false, description: 'Jin sülaləsinin birləşdirməsi və imperatorluğun bərpası', position: { x: 70, y: 75 }, cost: 480 }
     ]
   },
   {
@@ -3446,9 +3447,25 @@ export default function City() {
                       }}
                     ></div>
                   )}
+
+                  {/* China-4 background image - Yellow Turban Rebellion scene */}
+                  {section.id === 'china-4' && (
+                    <div 
+                      className="absolute bg-cover bg-center bg-no-repeat"
+                      style={{ 
+                        backgroundImage: `url(${china4Background})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        top: '-64px', // Header hissəsinə qədər qalxsın
+                        left: '0',
+                        right: '0',
+                        bottom: '0'
+                      }}
+                    ></div>
+                  )}
                   
-                  {/* Digər china səhifələri üçün gradient - china-1, china-2, china-3 istisna */}
-                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && (
+                  {/* Digər china səhifələri üçün gradient - china-1, china-2, china-3, china-4 istisna */}
+                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && (
                     <div 
                       className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
                       style={{ 
@@ -3462,8 +3479,8 @@ export default function City() {
                     ></div>
                   )}
 
-                  {/* Section Background Patterns - sadəcə China-1 və China-2 istisna */}
-                  {section.id !== 'china-1' && section.id !== 'china-2' && (
+                  {/* Section Background Patterns - sadəcə China-1, China-2, China-3, China-4 istisna */}
+                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && (
                     <div className="absolute inset-0" 
                          style={{
                            backgroundImage: `
