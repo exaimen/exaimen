@@ -2184,7 +2184,7 @@ export default function City() {
                       {/* Center Icon */}
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="relative">
-                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100" />
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100 opacity-100" />
                         </div>
                       </div>
                     </div>
@@ -2661,7 +2661,7 @@ export default function City() {
                     <div className="mb-4">
                       <div className="w-28 h-28 mx-auto bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl shadow-2xl flex items-center justify-center border-4 border-red-400">
                         <div className="relative">
-                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-red-100" />
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-red-100 opacity-100" />
                         </div>
                       </div>
                     </div>
@@ -3219,7 +3219,7 @@ export default function City() {
                                   </div>
                                 ) : (
                                   /* Normal Icons */
-                                  <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-amber-100" />
+                                  <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-amber-100 opacity-100" />
                                 )}
                               </div>
                             </div>
@@ -3696,7 +3696,7 @@ export default function City() {
                         
                         {/* Center Icon */}
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-purple-100" />
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-purple-100 opacity-100" />
                         </div>
                       </div>
                     </div>
