@@ -14,6 +14,43 @@ svg[class*="lucide"] {
   fill: none;
   stroke: currentColor;
   vector-effect: non-scaling-stroke;
+  /* Modal Icon Anti-Aliasing Fix */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Modal Background Icon Fix - Remove Aliasing Dots */
+.modal-content svg,
+.modal-header svg,
+.modal-body svg,
+div[class*="modal"] svg,
+[role="dialog"] svg,
+[data-state="open"] svg {
+  shape-rendering: geometricPrecision !important;
+  -webkit-font-smoothing: subpixel-antialiased !important;
+  -moz-osx-font-smoothing: auto !important;
+  text-rendering: geometricPrecision !important;
+  image-rendering: -webkit-optimize-contrast !important;
+  filter: contrast(1.1) saturate(1.1);
+  will-change: transform;
+  transform: translate3d(0,0,0);
+  /* Extra anti-aliasing for modal backgrounds */
+  -webkit-transform: translateZ(0) scale(1.001);
+  transform: translateZ(0) scale(1.001);
+  outline: 1px solid transparent;
+}
+
+/* SVG Background Color Fix - Inherit Modal Colors */
+div[role="dialog"] {
+  isolation: isolate;
+}
+
+div[role="dialog"] svg,
+.modal svg {
+  mix-blend-mode: normal;
+  background: inherit;
 }
 
 /* Coffee-colored Terrain Tiles */
