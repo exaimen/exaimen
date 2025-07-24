@@ -3310,8 +3310,8 @@ export default function City() {
   if (selectedAge === 'china' && !showGameMenu) {
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-        {/* Fixed Header with Progress - Çin Temaları */}
-        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+        {/* Fixed Header with Progress - Çin Temaları - Arxaplan şəkli üzərində */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16 bg-black/20 backdrop-blur-sm border-b border-purple-700/30">
           <div className="flex items-center justify-between px-2 py-2 h-full">
             {/* Back Button - Antik çağ menyusuna dön */}
             <Button 
