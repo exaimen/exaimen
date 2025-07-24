@@ -54,60 +54,37 @@ div[class*="modal"] svg,
   -webkit-filter: contrast(1.1) brightness(1.05) !important;
 }
 
-/* RETINA DISPLAY OPTIMIZED SVG ICON RENDERING */
-svg[class*="lucide"],
-.lucide,
-.lucide-crown,
-.lucide-star,
-.lucide-coins {
-  /* High DPI display optimization */
+/* HIGH QUALITY MODAL ICON RENDERING - Restored */
+.modal-content svg,
+.modal-header svg,
+.modal-body svg,
+div[class*="modal"] svg,
+[role="dialog"] svg,
+[data-state="open"] svg {
+  /* High quality smooth rendering */
   shape-rendering: geometricPrecision !important;
   text-rendering: geometricPrecision !important;
   image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: optimize-contrast !important;
   
-  /* Retina display smoothing */
+  /* Enable high quality smoothing */
   -webkit-font-smoothing: antialiased !important;
   -moz-osx-font-smoothing: grayscale !important;
   font-smooth: always !important;
   
-  /* Sub-pixel alignment for retina */
-  transform: translateX(0.5px) translateY(0.5px) translateZ(0) !important;
-  -webkit-transform: translateX(0.5px) translateY(0.5px) translateZ(0) !important;
-  
-  /* Hardware acceleration for retina clarity */
+  /* High quality hardware acceleration */
+  transform: translateZ(0) scale(1) !important;
+  -webkit-transform: translateZ(0) scale(1) !important;
   will-change: transform !important;
   backface-visibility: hidden !important;
-  -webkit-backface-visibility: hidden !important;
   
-  /* Optimized stroke for high DPI */
-  stroke-linecap: round !important;
-  stroke-linejoin: round !important;
-  stroke-width: 1.5px !important;
-  vector-effect: non-scaling-stroke !important;
+  /* Clear background for proper rendering */
+  background: transparent !important;
+  mix-blend-mode: normal !important;
   
-  /* Retina sharpness filters */
-  filter: contrast(1.05) saturate(1.1) !important;
-  -webkit-filter: contrast(1.05) saturate(1.1) !important;
-  
-  /* Perfect opacity for retina */
-  opacity: 0.95 !important;
-  
-  /* Responsive sizing for high DPI */
-  width: 3.5rem !important;
-  height: 3.5rem !important;
-}
-
-/* High DPI Media Query Override */
-@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-  svg[class*="lucide"],
-  .lucide,
-  .lucide-crown,
-  .lucide-star,
-  .lucide-coins {
-    stroke-width: 1.25px !important;
-    transform: translateX(0.25px) translateY(0.25px) translateZ(0) !important;
-    -webkit-transform: translateX(0.25px) translateY(0.25px) translateZ(0) !important;
-  }
+  /* High quality filters */
+  filter: contrast(1.1) brightness(1.05) !important;
+  -webkit-filter: contrast(1.1) brightness(1.05) !important;
 }
 
 /* Modal container optimization */
