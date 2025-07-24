@@ -305,9 +305,9 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'porcelain', name: 'Çini Keramika', icon: Circle, unlocked: false, description: 'İncə keramika sənəti və dünyaca məşhur çini istehsalı', position: { x: 20, y: 25 }, cost: 480 },
-      { id: 'forbidden_city', name: 'Sarı Yaxma Üsyanı', icon: Flame, unlocked: false, description: 'Çin tarixinin böyük kənd üsyanı və xalq hərəkatı', position: { x: 50, y: 35 }, cost: 480 },
-      { id: 'philosophy_schools', name: 'Qırmızı Qayanın Döyüşü', icon: Swords, unlocked: false, description: 'Çin tarixinin məşhur döyüşü və hərbi strategiya', position: { x: 80, y: 45 }, cost: 480 },
+      { id: 'porcelain', name: 'Çini Keramika', icon: Coffee, unlocked: false, description: 'İncə keramika sənəti və dünyaca məşhur çini istehsalı', position: { x: 20, y: 25 }, cost: 480 },
+      { id: 'forbidden_city', name: 'Böyük Üsyan', icon: Flame, unlocked: false, description: 'Çin tarixinin böyük kənd üsyanı və xalq hərəkatı', position: { x: 50, y: 35 }, cost: 480 },
+      { id: 'philosophy_schools', name: 'Red Cliff Döyüşü', icon: Swords, unlocked: false, description: 'Çin tarixinin məşhur döyüşü və hərbi strategiya', position: { x: 80, y: 45 }, cost: 480 },
       { id: 'grand_canal', name: 'Budist məbədləri', icon: Building2, unlocked: false, description: 'Memarlıqda Budizmin inkişafı və Pagoda tikintisi', position: { x: 35, y: 65 }, cost: 480 },
       { id: 'astronomy_chinese', name: 'Yenidən Birləşmə', icon: RefreshCw, unlocked: false, description: 'Jin sülaləsinin birləşdirməsi və imperatorluğun bərpası', position: { x: 70, y: 75 }, cost: 480 }
     ]
