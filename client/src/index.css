@@ -25,27 +25,13 @@ svg[class*="lucide"] {
 
 
 
-/* Modal container optimization */
-div[role="dialog"] {
-  isolation: isolate;
-  -webkit-font-smoothing: none;
-  text-rendering: optimizeSpeed;
-}
-
-/* Force background color consistency */
-div[role="dialog"] svg,
-.modal svg {
-  background-color: inherit !important;
-  backdrop-filter: none !important;
-}
 
 
 
-/* Force solid color fill for modal icons */
+
+/* Simple modal icon styling */
 [role="dialog"] svg[class*="lucide"],
 div[data-state="open"] svg[class*="lucide"] {
-  fill: currentColor !important;
-  stroke: none !important;
   opacity: 1 !important;
 }
 
