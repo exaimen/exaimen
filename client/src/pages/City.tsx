@@ -295,7 +295,7 @@ const ANCIENT_CHINA_SECTIONS = [
     features: [
       { id: 'terracotta', name: 'Terrakota Ordusu', icon: Sword, unlocked: false, description: 'İmperator Qin Şi Huanqın məqbərəsi və heykəltəraşlıq', position: { x: 20, y: 25 }, cost: 460 },
       { id: 'bureaucracy', name: 'Han Sülaləsi', icon: Crown, unlocked: false, description: 'Çin tarixinin ən uzun və güclü sülaləsi, mərkəzi hakimiyyət sistemi', position: { x: 50, y: 35 }, cost: 460 },
-      { id: 'tea_culture', name: 'İpək Yolu', icon: DollarSign, unlocked: false, description: 'Şərq-Qərb arasında ticarət yolu və mədəni mübadilə', position: { x: 80, y: 45 }, cost: 460 },
+      { id: 'silk_road', name: 'İpək Yolu', icon: DollarSign, unlocked: false, description: 'Şərq-Qərb arasında ticarət yolu və mədəni mübadilə', position: { x: 80, y: 45 }, cost: 460 },
       { id: 'martial_arts', name: 'Tarixçi Qeydləri (Sima Qian)', icon: Scroll, unlocked: false, description: 'Çin tarixinin ilk sistematik yazılması və kronik müəlliflik', position: { x: 35, y: 65 }, cost: 460 },
       { id: 'medicine_traditional', name: 'Kağızın Kəşfi', icon: FileText, unlocked: false, description: 'Yazı və kitab çapının inkişafı üçün kağızın ixtira edilməsi', position: { x: 70, y: 75 }, cost: 460 }
     ]
@@ -307,10 +307,10 @@ const ANCIENT_CHINA_SECTIONS = [
     textColor: 'text-purple-100',
     features: [
       { id: 'porcelain', name: 'Çini Keramika', icon: Package, unlocked: false, description: 'İncə keramika sənəti və dünyaca məşhur çini istehsalı', position: { x: 20, y: 25 }, cost: 480 },
-      { id: 'forbidden_city', name: 'Böyük Üsyan', icon: Flame, unlocked: false, description: 'Çin tarixinin böyük kənd üsyanı və xalq hərəkatı', position: { x: 50, y: 35 }, cost: 480 },
-      { id: 'philosophy_schools', name: 'Red Cliff Döyüşü', icon: Swords, unlocked: false, description: 'Çin tarixinin məşhur döyüşü və hərbi strategiya', position: { x: 80, y: 45 }, cost: 480 },
-      { id: 'grand_canal', name: 'Budist məbədləri', icon: Building2, unlocked: false, description: 'Memarlıqda Budizmin inkişafı və Pagoda tikintisi', position: { x: 35, y: 65 }, cost: 480 },
-      { id: 'astronomy_chinese', name: 'Yenidən Birləşmə', icon: RefreshCw, unlocked: false, description: 'Jin sülaləsinin birləşdirməsi və imperatorluğun bərpası', position: { x: 70, y: 75 }, cost: 480 }
+      { id: 'rebellion_yellow', name: 'Böyük Üsyan', icon: Flame, unlocked: false, description: 'Çin tarixinin böyük kənd üsyanı və xalq hərəkatı', position: { x: 50, y: 35 }, cost: 480 },
+      { id: 'red_cliff', name: 'Red Cliff Döyüşü', icon: Swords, unlocked: false, description: 'Çin tarixinin məşhur döyüşü və hərbi strategiya', position: { x: 80, y: 45 }, cost: 480 },
+      { id: 'buddhist_temples', name: 'Budist məbədləri', icon: Building2, unlocked: false, description: 'Memarlıqda Budizmin inkişafı və Pagoda tikintisi', position: { x: 35, y: 65 }, cost: 480 },
+      { id: 'reunification', name: 'Yenidən Birləşmə', icon: RefreshCw, unlocked: false, description: 'Jin sülaləsinin birləşdirməsi və imperatorluğun bərpası', position: { x: 70, y: 75 }, cost: 480 }
     ]
   },
   {
@@ -596,8 +596,8 @@ export default function City() {
     // Antik Çin kartları
     'xia_dynasty', 'dynasties', 'writing_chinese', 'spring_autumn', 'confucian_ethics', // Antik Çin - 1 (5 kart)
     'daoism', 'war_art', 'china_unification', 'great_wall_construction', 'unified_writing', // Antik Çin - 2 (5 kart)
-    'terracotta', 'bureaucracy', 'martial_arts', 'medicine_traditional', 'ancient_philosophy', // Antik Çin - 3 (5 kart)
-    'porcelain', 'forbidden_city', 'philosophy_schools', 'grand_canal', 'astronomy_chinese', // Antik Çin - 4 (5 kart)
+    'terracotta', 'bureaucracy', 'silk_road', 'martial_arts', 'medicine_traditional', // Antik Çin - 3 (5 kart)
+    'porcelain', 'rebellion_yellow', 'red_cliff', 'buddhist_temples', 'reunification', // Antik Çin - 4 (5 kart)
     'iron_production', 'sixteen_kingdoms', 'north_south_dynasties', 'tea_culture', 'shan_shui_literature', // Antik Çin - 5 (5 kart)
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
