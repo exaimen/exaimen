@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -22,6 +22,7 @@ import rome3Background from '@assets/adbc75bc-7336-4752-b1f8-775c8b64b02e_175328
 import rome4Background from '@assets/2ce7261e-3c19-4992-8c09-6a9a8ca6d1bb_1753286804208.jpg';
 import rome5Background from '@assets/eba561f1-3ff3-4f96-801f-2436a5c20fbd_1753288317337.jpg';
 import china2Background from '@assets/424e061b-63a1-46d9-93bf-b0495710b625_1753361749009.jpg';
+import china3Background from '@assets/a7a65197-d42e-4eef-935a-661bd025e8ce_1753367870727.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -277,7 +278,7 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'daoism', name: 'Daoizm', icon: Heart, unlocked: false, description: 'Lao Tzunun fəlsəfəsi və təbii harmoniya', position: { x: 20, y: 25 }, cost: 440 },
+      { id: 'daoism', name: 'Daoizm', icon: Circle, unlocked: false, description: 'Lao Tzunun fəlsəfəsi və təbii harmoniya', position: { x: 20, y: 25 }, cost: 440 },
       { id: 'war_art', name: 'Savaş Sanatı', icon: Book, unlocked: false, description: 'Sun Tzunun hərbi strategiya kitabı və döyüş taktikası', position: { x: 50, y: 35 }, cost: 440 },
       { id: 'china_unification', name: 'Çinin Birləşməsi', icon: Merge, unlocked: false, description: 'Qin Şi Huanqı tərəfindən Çinin vahid imperatorluğa çevrilməsi', position: { x: 80, y: 45 }, cost: 440 },
       { id: 'great_wall_construction', name: 'Çin Səddinin tikilməsi', icon: Shield, unlocked: false, description: 'Böyük müdafiə divarının tikintisi və sərhəd qorunması', position: { x: 35, y: 65 }, cost: 440 },
@@ -290,11 +291,11 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'terracotta', name: 'Terrakota Ordusu', icon: Users, unlocked: false, description: 'İmperator Qin Şi Huanqın məqbərəsi və heykəltəraşlıq', position: { x: 20, y: 25 }, cost: 460 },
-      { id: 'bureaucracy', name: 'Bürokrasiya', icon: Building2, unlocked: false, description: 'Dövlət idarəçiliyi sistemi və rəsmi strukturlar', position: { x: 50, y: 35 }, cost: 460 },
-      { id: 'tea_culture', name: 'Çay Mədəniyyəti', icon: Heart, unlocked: false, description: 'İçki rituali və sosial mədəniyyət', position: { x: 80, y: 45 }, cost: 460 },
-      { id: 'martial_arts', name: 'Döyüş Sənətləri', icon: Swords, unlocked: false, description: 'Kung fu və fəlsəfi döyüş texnikaları', position: { x: 35, y: 65 }, cost: 460 },
-      { id: 'medicine_traditional', name: 'Ənənəvi Tibbet', icon: Leaf, unlocked: false, description: 'Akupunktur və bitki müalicəsi metodları', position: { x: 70, y: 75 }, cost: 460 }
+      { id: 'terracotta', name: 'Terrakota Ordusu', icon: Sword, unlocked: false, description: 'İmperator Qin Şi Huanqın məqbərəsi və heykəltəraşlıq', position: { x: 20, y: 25 }, cost: 460 },
+      { id: 'bureaucracy', name: 'Han Sülaləsi', icon: Crown, unlocked: false, description: 'Çin tarixinin ən uzun və güclü sülaləsi, mərkəzi hakimiyyət sistemi', position: { x: 50, y: 35 }, cost: 460 },
+      { id: 'tea_culture', name: 'İpək Yolu', icon: DollarSign, unlocked: false, description: 'Şərq-Qərb arasında ticarət yolu və mədəni mübadilə', position: { x: 80, y: 45 }, cost: 460 },
+      { id: 'martial_arts', name: 'Tarixçi Qeydləri (Sima Qian)', icon: Scroll, unlocked: false, description: 'Çin tarixinin ilk sistematik yazılması və kronik müəlliflik', position: { x: 35, y: 65 }, cost: 460 },
+      { id: 'medicine_traditional', name: 'Kağızın Kəşfi', icon: FileText, unlocked: false, description: 'Yazı və kitab çapının inkişafı üçün kağızın ixtira edilməsi', position: { x: 70, y: 75 }, cost: 460 }
     ]
   },
   {
@@ -3429,9 +3430,25 @@ export default function City() {
                       }}
                     ></div>
                   )}
+
+                  {/* China-3 background image - gözəl ay işığında karavan mənzərəsi */}
+                  {section.id === 'china-3' && (
+                    <div 
+                      className="absolute bg-cover bg-center bg-no-repeat"
+                      style={{ 
+                        backgroundImage: `url(${china3Background})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        top: '-64px', // Header hissəsinə qədər qalxsın
+                        left: '0',
+                        right: '0',
+                        bottom: '0'
+                      }}
+                    ></div>
+                  )}
                   
-                  {/* Digər china səhifələri üçün gradient - china-2 istisna */}
-                  {section.id !== 'china-1' && section.id !== 'china-2' && (
+                  {/* Digər china səhifələri üçün gradient - china-1, china-2, china-3 istisna */}
+                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && (
                     <div 
                       className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
                       style={{ 
