@@ -21,71 +21,9 @@ svg[class*="lucide"] {
   -webkit-backface-visibility: hidden;
 }
 
-/* HIGH QUALITY MODAL ICON RENDERING */
-.modal-content svg,
-.modal-header svg,
-.modal-body svg,
-div[class*="modal"] svg,
-[role="dialog"] svg,
-[data-state="open"] svg {
-  /* High quality smooth rendering */
-  shape-rendering: geometricPrecision !important;
-  text-rendering: geometricPrecision !important;
-  image-rendering: -webkit-optimize-contrast !important;
-  image-rendering: optimize-contrast !important;
-  
-  /* Enable high quality smoothing */
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-  font-smooth: always !important;
-  
-  /* High quality hardware acceleration */
-  transform: translateZ(0) scale(1) !important;
-  -webkit-transform: translateZ(0) scale(1) !important;
-  will-change: transform !important;
-  backface-visibility: hidden !important;
-  
-  /* Clear background for proper rendering */
-  background: transparent !important;
-  mix-blend-mode: normal !important;
-  
-  /* High quality filters */
-  filter: contrast(1.1) brightness(1.05) !important;
-  -webkit-filter: contrast(1.1) brightness(1.05) !important;
-}
 
-/* HIGH QUALITY MODAL ICON RENDERING - Restored */
-.modal-content svg,
-.modal-header svg,
-.modal-body svg,
-div[class*="modal"] svg,
-[role="dialog"] svg,
-[data-state="open"] svg {
-  /* High quality smooth rendering */
-  shape-rendering: geometricPrecision !important;
-  text-rendering: geometricPrecision !important;
-  image-rendering: -webkit-optimize-contrast !important;
-  image-rendering: optimize-contrast !important;
-  
-  /* Enable high quality smoothing */
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-  font-smooth: always !important;
-  
-  /* High quality hardware acceleration */
-  transform: translateZ(0) scale(1) !important;
-  -webkit-transform: translateZ(0) scale(1) !important;
-  will-change: transform !important;
-  backface-visibility: hidden !important;
-  
-  /* Clear background for proper rendering */
-  background: transparent !important;
-  mix-blend-mode: normal !important;
-  
-  /* High quality filters */
-  filter: contrast(1.1) brightness(1.05) !important;
-  -webkit-filter: contrast(1.1) brightness(1.05) !important;
-}
+
+
 
 /* Modal container optimization */
 div[role="dialog"] {
@@ -101,15 +39,7 @@ div[role="dialog"] svg,
   backdrop-filter: none !important;
 }
 
-/* ULTIMATE SVG DOTS KILLER - Direct SVG manipulation */
-svg[class*="lucide"]:not(.city-icon) {
-  /* Override for modals only */
-  shape-rendering: crispEdges !important;
-  vector-effect: none !important;
-  stroke-width: 2 !important;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-}
+
 
 /* Force solid color fill for modal icons */
 [role="dialog"] svg[class*="lucide"],
