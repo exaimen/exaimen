@@ -21,36 +21,70 @@ svg[class*="lucide"] {
   -webkit-backface-visibility: hidden;
 }
 
-/* Modal Background Icon Fix - Remove Aliasing Dots */
+/* POWERFUL ANTI-ALIASING FIX - Remove All Modal Icon Dots */
 .modal-content svg,
 .modal-header svg,
 .modal-body svg,
 div[class*="modal"] svg,
 [role="dialog"] svg,
 [data-state="open"] svg {
-  shape-rendering: geometricPrecision !important;
-  -webkit-font-smoothing: subpixel-antialiased !important;
-  -moz-osx-font-smoothing: auto !important;
-  text-rendering: geometricPrecision !important;
-  image-rendering: -webkit-optimize-contrast !important;
-  filter: contrast(1.1) saturate(1.1);
-  will-change: transform;
-  transform: translate3d(0,0,0);
-  /* Extra anti-aliasing for modal backgrounds */
-  -webkit-transform: translateZ(0) scale(1.001);
-  transform: translateZ(0) scale(1.001);
-  outline: 1px solid transparent;
+  /* Force crisp rendering */
+  shape-rendering: crispEdges !important;
+  text-rendering: optimizeSpeed !important;
+  image-rendering: pixelated !important;
+  image-rendering: -moz-crisp-edges !important;
+  image-rendering: crisp-edges !important;
+  
+  /* Disable all smoothing that causes dots */
+  -webkit-font-smoothing: none !important;
+  -moz-osx-font-smoothing: unset !important;
+  font-smooth: never !important;
+  
+  /* Hardware acceleration with pixel perfect rendering */
+  transform: translateZ(0) scale(1) !important;
+  -webkit-transform: translateZ(0) scale(1) !important;
+  will-change: auto !important;
+  backface-visibility: hidden !important;
+  
+  /* Force background inheritance */
+  background: transparent !important;
+  mix-blend-mode: normal !important;
+  
+  /* Remove any filters that cause artifacts */
+  filter: none !important;
+  -webkit-filter: none !important;
 }
 
-/* SVG Background Color Fix - Inherit Modal Colors */
+/* Modal container optimization */
 div[role="dialog"] {
   isolation: isolate;
+  -webkit-font-smoothing: none;
+  text-rendering: optimizeSpeed;
 }
 
+/* Force background color consistency */
 div[role="dialog"] svg,
 .modal svg {
-  mix-blend-mode: normal;
-  background: inherit;
+  background-color: inherit !important;
+  backdrop-filter: none !important;
+}
+
+/* ULTIMATE SVG DOTS KILLER - Direct SVG manipulation */
+svg[class*="lucide"]:not(.city-icon) {
+  /* Override for modals only */
+  shape-rendering: crispEdges !important;
+  vector-effect: none !important;
+  stroke-width: 2 !important;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+/* Force solid color fill for modal icons */
+[role="dialog"] svg[class*="lucide"],
+div[data-state="open"] svg[class*="lucide"] {
+  fill: currentColor !important;
+  stroke: none !important;
+  opacity: 1 !important;
 }
 
 /* Coffee-colored Terrain Tiles */
