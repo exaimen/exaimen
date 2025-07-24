@@ -11,7 +11,7 @@ import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1
 import primitive4Background from '@assets/770a183e-68b2-481a-a685-db89a1d1f0a6_1752605393215.jpg';
 import primitive5Background from '@assets/c4fb4c00-e805-4ab3-87bd-09b98212ac32_1752606889003.jpg';
 import egyptBackground from '@assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023946764.jpg';
-import chinaBackground from '@assets/f5749861-ddb4-4b78-bff0-405a1871d11f_1753358246923.jpg';
+
 import egypt2Background from '@assets/a9a0f4f9-e345-4eb4-9b7e-9bf808a215c6_1753024517285.jpg';
 import egypt3Background from '@assets/0ad2d0c5-54cd-4c81-b5ac-9fdc24eb8e35_1753039396762.jpg';
 import egypt4Background from '@assets/92ac63e0-dad0-418b-8bcc-799325da16ce_1753039865234.jpg';
@@ -3397,25 +3397,8 @@ export default function City() {
               <div key={section.id} className="relative">
                 {/* Section Background - Çin temaları */}
                 <div className="relative w-full" style={{ minHeight: '100vh' }}>
-                  {/* China-1 background image - header hissəsinə qədər qalxsın */}
-                  {section.id === 'china-1' && (
-                    <div 
-                      className="absolute bg-cover bg-center bg-no-repeat"
-                      style={{ 
-                        backgroundImage: `url(${chinaBackground})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        top: '-64px', // Header hissəsinə qədər qalxsın
-                        left: '0',
-                        right: '0',
-                        bottom: '0'
-                      }}
-                    ></div>
-                  )}
-                  
-                  {/* Digər china səhifələri üçün gradient */}
-                  {section.id !== 'china-1' && (
-                    <div 
+                  {/* Bütün Çin səhifələri üçün Roma kimi düz gradient */}
+                  <div 
                       className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
                       style={{ 
                         background: `
@@ -3426,22 +3409,19 @@ export default function City() {
                         `
                       }}
                     ></div>
-                  )}
 
-                  {/* Section Background Patterns - sadəcə China-1 üçün arxa plan şəkli, digər səhifələr üçün yox */}
-                  {section.id !== 'china-1' && (
-                    <div className="absolute inset-0" 
-                         style={{
-                           backgroundImage: `
-                             radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
-                             radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.2) 1px, transparent 1px),
-                             linear-gradient(45deg, rgba(99, 102, 241, 0.05) 25%, transparent 25%),
-                             linear-gradient(-45deg, rgba(139, 69, 193, 0.05) 25%, transparent 25%)
-                           `,
-                           backgroundSize: '20px 20px, 15px 15px, 8px 8px, 8px 8px'
-                         }}>
-                    </div>
-                  )}
+                  {/* Section Background Patterns - bütün səhifələr üçün eyni dizayn */}
+                  <div className="absolute inset-0" 
+                       style={{
+                         backgroundImage: `
+                           radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
+                           radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.2) 1px, transparent 1px),
+                           linear-gradient(45deg, rgba(99, 102, 241, 0.05) 25%, transparent 25%),
+                           linear-gradient(-45deg, rgba(139, 69, 193, 0.05) 25%, transparent 25%)
+                         `,
+                         backgroundSize: '20px 20px, 15px 15px, 8px 8px, 8px 8px'
+                       }}>
+                  </div>
 
                 {/* Curved Path System - Antik Mısır kimi tam sistem */}
                 <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
