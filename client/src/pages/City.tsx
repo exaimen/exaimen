@@ -2269,8 +2269,8 @@ export default function City() {
   if (selectedAge === 'rome' && !showGameMenu) {
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-        {/* Fixed Header with Progress - Roma Temaları */}
-        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+        {/* Fixed Header with Progress - Roma Temaları - Arxaplan şəkli üzərində */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16 bg-black/20 backdrop-blur-sm border-b border-red-700/30">
           <div className="flex items-center justify-between px-2 py-2 h-full">
             {/* Back Button - Antik çağ menyusuna dön */}
             <Button 
