@@ -3424,18 +3424,20 @@ export default function City() {
                     ></div>
                   )}
 
-                  {/* Section Background Patterns - Çin pattern */}
-                  <div className="absolute inset-0" 
-                       style={{
-                         backgroundImage: `
-                           radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
-                           radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.2) 1px, transparent 1px),
-                           linear-gradient(45deg, rgba(99, 102, 241, 0.05) 25%, transparent 25%),
-                           linear-gradient(-45deg, rgba(139, 69, 193, 0.05) 25%, transparent 25%)
-                         `,
-                         backgroundSize: '20px 20px, 15px 15px, 8px 8px, 8px 8px'
-                       }}>
-                  </div>
+                  {/* Section Background Patterns - sadəcə China-1 üçün arxa plan şəkli, digər səhifələr üçün yox */}
+                  {section.id !== 'china-1' && (
+                    <div className="absolute inset-0" 
+                         style={{
+                           backgroundImage: `
+                             radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
+                             radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.2) 1px, transparent 1px),
+                             linear-gradient(45deg, rgba(99, 102, 241, 0.05) 25%, transparent 25%),
+                             linear-gradient(-45deg, rgba(139, 69, 193, 0.05) 25%, transparent 25%)
+                           `,
+                           backgroundSize: '20px 20px, 15px 15px, 8px 8px, 8px 8px'
+                         }}>
+                    </div>
+                  )}
 
                 {/* Curved Path System - Antik Mısır kimi tam sistem */}
                 <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
