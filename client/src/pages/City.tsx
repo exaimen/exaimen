@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -263,11 +263,11 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'yellow_river', name: 'Sarı Çay Sivilizasiyası', icon: Zap, unlocked: false, description: 'Çin sivilizasiyasının başlanğıcı və Sarı Çay ətrafında formalaşan ilk mərkəzlər', position: { x: 20, y: 25 }, cost: 420 },
-      { id: 'dynasties', name: 'Sülalə Sistemi', icon: Crown, unlocked: false, description: 'İmperator hakimiyyəti və sülalələrin bir-birini əvəz etməsi sistemi', position: { x: 50, y: 35 }, cost: 420 },
-      { id: 'writing_chinese', name: 'Çin Yazısı', icon: BookOpen, unlocked: false, description: 'İdeoqrafik yazı sisteminin inkişafı və kalirgrafiya sənəti', position: { x: 80, y: 45 }, cost: 420 },
-      { id: 'confucius', name: 'Konfütsiuzm', icon: Heart, unlocked: false, description: 'Konfütsiyusun fəlsəfəsi və əxlaqi təlimləri', position: { x: 35, y: 65 }, cost: 420 },
-      { id: 'mandate_heaven', name: 'Səmanın Əmanəti', icon: Star, unlocked: false, description: 'İlahi hakimiyyət konsepti və imperatorluğun legitimliyi', position: { x: 70, y: 75 }, cost: 420 }
+      { id: 'xia_dynasty', name: 'Xia Sülaləsi', icon: Crown, unlocked: false, description: 'Çinin ilk mənəvi sülalə sistemi və mərkəzi hakimiyyətin əsaslarının qoyulması', position: { x: 20, y: 25 }, cost: 420 },
+      { id: 'dynasties', name: 'Sülalə Sistemi', icon: User, unlocked: false, description: 'İmperator hakimiyyəti və sülalələrin bir-birini əvəz etməsi sistemi', position: { x: 50, y: 35 }, cost: 420 },
+      { id: 'writing_chinese', name: 'Çin Yazısı', icon: PenTool, unlocked: false, description: 'İdeoqrafik yazı sisteminin inkişafı və kalirgrafiya sənəti', position: { x: 80, y: 45 }, cost: 420 },
+      { id: 'spring_autumn', name: 'Yaz və Payız dövrü', icon: RefreshCw, unlocked: false, description: 'Çin tarixindəki dəyişikliklər dövrü və çoxsaylı kiçik dövlətlərin mübarizəsi', position: { x: 35, y: 65 }, cost: 420 },
+      { id: 'confucian_ethics', name: 'Konfusiçilik', icon: Heart, unlocked: false, description: 'Konfütsiyusun əxlaq və ictimai nizamla bağlı fəlsəfi təlimatları', position: { x: 70, y: 75 }, cost: 420 }
     ]
   },
   {
@@ -587,7 +587,7 @@ export default function City() {
     'constantine', 'constantinople', 'split_empire', 'barbarian_invasions', 'culture_spread', // Antik Roma - 4 (5 kart)
     'fall_rome', 'byzantine', 'legacy_law', 'language_influence', 'architectural_legacy', // Antik Roma - 5 (5 kart)
     // Antik Çin kartları
-    'yellow_river', 'dynasties', 'writing_chinese', 'confucius', 'mandate_heaven', // Antik Çin - 1 (5 kart)
+    'xia_dynasty', 'dynasties', 'writing_chinese', 'spring_autumn', 'confucian_ethics', // Antik Çin - 1 (5 kart)
     'great_wall', 'silk_road', 'paper', 'gunpowder', 'compass', // Antik Çin - 2 (5 kart)
     'terracotta', 'bureaucracy', 'tea_culture', 'martial_arts', 'medicine_traditional', // Antik Çin - 3 (5 kart)
     'porcelain', 'forbidden_city', 'philosophy_schools', 'grand_canal', 'astronomy_chinese', // Antik Çin - 4 (5 kart)
