@@ -3400,7 +3400,7 @@ export default function City() {
             return (
               <div key={section.id} className="relative">
                 {/* Section Background - Çin temaları */}
-                <div className="relative w-full" style={{ minHeight: '100vh' }}>
+                <div className="relative w-full bg-gradient-to-b from-purple-900 via-indigo-800 to-purple-900" style={{ minHeight: '100vh' }}>
                   {/* China-1 background image - header hissəsinə qədər qalxsın */}
                   {section.id === 'china-1' && (
                     <div 
