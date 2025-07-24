@@ -11,7 +11,7 @@ import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1
 import primitive4Background from '@assets/770a183e-68b2-481a-a685-db89a1d1f0a6_1752605393215.jpg';
 import primitive5Background from '@assets/c4fb4c00-e805-4ab3-87bd-09b98212ac32_1752606889003.jpg';
 import egyptBackground from '@assets/30fe5696-ce6a-4782-bb24-5cbb386217ee_1753023946764.jpg';
-import chinaBackground from '@assets/f5749861-ddb4-4b78-bff0-405a1871d11f_1753357059421.jpg';
+import chinaBackground from '@assets/f5749861-ddb4-4b78-bff0-405a1871d11f_1753358246923.jpg';
 import egypt2Background from '@assets/a9a0f4f9-e345-4eb4-9b7e-9bf808a215c6_1753024517285.jpg';
 import egypt3Background from '@assets/0ad2d0c5-54cd-4c81-b5ac-9fdc24eb8e35_1753039396762.jpg';
 import egypt4Background from '@assets/92ac63e0-dad0-418b-8bcc-799325da16ce_1753039865234.jpg';
@@ -3310,8 +3310,8 @@ export default function City() {
   if (selectedAge === 'china' && !showGameMenu) {
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-        {/* Fixed Header with Progress - Çin Temaları - Arxaplan şəkli üzərində */}
-        <div className="absolute top-0 left-0 right-0 z-30 h-16 bg-black/20 backdrop-blur-sm border-b border-purple-700/30">
+        {/* Fixed Header with Progress - Çin Temaları - Şəffaf header */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
           <div className="flex items-center justify-between px-2 py-2 h-full">
             {/* Back Button - Antik çağ menyusuna dön */}
             <Button 
@@ -3382,7 +3382,7 @@ export default function City() {
         </div>
 
         {/* Scrollable Map Container - Çin Mapa Sistemləri */}
-        <div className="h-screen overflow-y-auto pb-4 scrollbar-hide bg-gradient-to-b from-purple-900 via-purple-800 to-indigo-900">
+        <div className="h-screen overflow-y-auto pb-4 scrollbar-hide">
           {ANCIENT_CHINA_SECTIONS.map((section, index) => {
             const unlockedSections = getUnlockedSections();
             const isSectionUnlocked = unlockedSections.includes(section.id);
