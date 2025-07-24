@@ -3393,9 +3393,9 @@ export default function City() {
             console.log(`🏮 Antik Çin Section render: ${section.id}`);
 
             return (
-              <div key={section.id} className="relative mb-6">
+              <div key={section.id} className="relative mb-20">
                 {/* Section Background - Çin temaları */}
-                <div className="relative w-full" style={{ minHeight: '500px' }}>
+                <div className="relative w-full" style={{ minHeight: '100vh' }}>
                   {/* Çin arxa plan gradient sistemi */}
                   <div 
                     className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
