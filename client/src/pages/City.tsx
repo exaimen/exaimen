@@ -2269,8 +2269,8 @@ export default function City() {
   if (selectedAge === 'rome' && !showGameMenu) {
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-        {/* Fixed Header with Progress - Roma Temaları - Arxaplan şəkli üzərində */}
-        <div className="absolute top-0 left-0 right-0 z-30 h-16 bg-black/20 backdrop-blur-sm border-b border-red-700/30">
+        {/* Fixed Header with Progress - Roma Temaları */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
           <div className="flex items-center justify-between px-2 py-2 h-full">
             {/* Back Button - Antik çağ menyusuna dön */}
             <Button 
@@ -3382,7 +3382,7 @@ export default function City() {
         </div>
 
         {/* Scrollable Map Container - Çin Mapa Sistemləri */}
-        <div className="h-screen overflow-y-auto pt-16 pb-4 scrollbar-hide bg-gradient-to-b from-purple-900 via-purple-800 to-indigo-900">
+        <div className="h-screen overflow-y-auto pb-4 scrollbar-hide bg-gradient-to-b from-purple-900 via-purple-800 to-indigo-900">
           {ANCIENT_CHINA_SECTIONS.map((section, index) => {
             const unlockedSections = getUnlockedSections();
             const isSectionUnlocked = unlockedSections.includes(section.id);
@@ -3397,14 +3397,18 @@ export default function City() {
               <div key={section.id} className="relative">
                 {/* Section Background - Çin temaları */}
                 <div className="relative w-full" style={{ minHeight: '100vh' }}>
-                  {/* China-1 background image */}
+                  {/* China-1 background image - header hissəsinə qədər qalxsın */}
                   {section.id === 'china-1' && (
                     <div 
-                      className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                      className="absolute bg-cover bg-center bg-no-repeat"
                       style={{ 
                         backgroundImage: `url(${chinaBackground})`,
                         backgroundSize: 'cover',
-                        backgroundPosition: 'center'
+                        backgroundPosition: 'center',
+                        top: '-64px', // Header hissəsinə qədər qalxsın
+                        left: '0',
+                        right: '0',
+                        bottom: '0'
                       }}
                     ></div>
                   )}
