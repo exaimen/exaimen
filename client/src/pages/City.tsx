@@ -254,6 +254,75 @@ const ANCIENT_ROME_SECTIONS = [
   }
 ];
 
+// Antik Çin Xəritə Bölümləri - Antik Mısır strukturunu kopyalayır
+const ANCIENT_CHINA_SECTIONS = [
+  {
+    id: 'china-1',
+    title: 'Antik Çin - 1',
+    bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
+    textColor: 'text-purple-100',
+    features: [
+      { id: 'yellow_river', name: 'Sarı Çay Sivilizasiyası', icon: Zap, unlocked: false, description: 'Çin sivilizasiyasının başlanğıcı və Sarı Çay ətrafında formalaşan ilk mərkəzlər', position: { x: 20, y: 25 }, cost: 420 },
+      { id: 'dynasties', name: 'Sülalə Sistemi', icon: Crown, unlocked: false, description: 'İmperator hakimiyyəti və sülalələrin bir-birini əvəz etməsi sistemi', position: { x: 50, y: 35 }, cost: 420 },
+      { id: 'writing_chinese', name: 'Çin Yazısı', icon: BookOpen, unlocked: false, description: 'İdeoqrafik yazı sisteminin inkişafı və kalirgrafiya sənəti', position: { x: 80, y: 45 }, cost: 420 },
+      { id: 'confucius', name: 'Konfütsiuzm', icon: Heart, unlocked: false, description: 'Konfütsiyusun fəlsəfəsi və əxlaqi təlimləri', position: { x: 35, y: 65 }, cost: 420 },
+      { id: 'mandate_heaven', name: 'Səmanın Əmanəti', icon: Star, unlocked: false, description: 'İlahi hakimiyyət konsepti və imperatorluğun legitimliyi', position: { x: 70, y: 75 }, cost: 420 }
+    ]
+  },
+  {
+    id: 'china-2',
+    title: 'Antik Çin - 2',
+    bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
+    textColor: 'text-purple-100',
+    features: [
+      { id: 'great_wall', name: 'Çin Seddi', icon: Shield, unlocked: false, description: 'Böyük müdafiə divarının tikintisi və sərhəd qorunması', position: { x: 20, y: 25 }, cost: 440 },
+      { id: 'silk_road', name: 'İpək Yolu', icon: Footprints, unlocked: false, description: 'Şərq-Qərb ticarət marşrutu və mədəni mübadilə', position: { x: 50, y: 35 }, cost: 440 },
+      { id: 'paper', name: 'Kağızın İcadı', icon: ScrollText, unlocked: false, description: 'Yazı materialında inqilab və bilik yayılması', position: { x: 80, y: 45 }, cost: 440 },
+      { id: 'gunpowder', name: 'Barıt', icon: Zap, unlocked: false, description: 'Partlayıcı materiyal və hərbi texnologiya', position: { x: 35, y: 65 }, cost: 440 },
+      { id: 'compass', name: 'Pusla', icon: Target, unlocked: false, description: 'Naviqasiya və dənizçilik texnologiyası', position: { x: 70, y: 75 }, cost: 440 }
+    ]
+  },
+  {
+    id: 'china-3',
+    title: 'Antik Çin - 3',
+    bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
+    textColor: 'text-purple-100',
+    features: [
+      { id: 'terracotta', name: 'Terrakota Ordusu', icon: Users, unlocked: false, description: 'İmperator Qin Şi Huanqın məqbərəsi və heykəltəraşlıq', position: { x: 20, y: 25 }, cost: 460 },
+      { id: 'bureaucracy', name: 'Bürokrasiya', icon: Building2, unlocked: false, description: 'Dövlət idarəçiliyi sistemi və rəsmi strukturlar', position: { x: 50, y: 35 }, cost: 460 },
+      { id: 'tea_culture', name: 'Çay Mədəniyyəti', icon: Heart, unlocked: false, description: 'İçki rituali və sosial mədəniyyət', position: { x: 80, y: 45 }, cost: 460 },
+      { id: 'martial_arts', name: 'Döyüş Sənətləri', icon: Swords, unlocked: false, description: 'Kung fu və fəlsəfi döyüş texnikaları', position: { x: 35, y: 65 }, cost: 460 },
+      { id: 'medicine_traditional', name: 'Ənənəvi Tibbet', icon: Leaf, unlocked: false, description: 'Akupunktur və bitki müalicəsi metodları', position: { x: 70, y: 75 }, cost: 460 }
+    ]
+  },
+  {
+    id: 'china-4',
+    title: 'Antik Çin - 4',
+    bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
+    textColor: 'text-purple-100',
+    features: [
+      { id: 'porcelain', name: 'Çini Keramika', icon: Circle, unlocked: false, description: 'İncə keramika sənəti və dünyaca məşhur çini istehsalı', position: { x: 20, y: 25 }, cost: 480 },
+      { id: 'forbidden_city', name: 'Qadağan Şəhər', icon: Home, unlocked: false, description: 'İmperatorun sarayı və memarlıq möcüzəsi', position: { x: 50, y: 35 }, cost: 480 },
+      { id: 'philosophy_schools', name: 'Fəlsəfə Məktəbləri', icon: BookOpen, unlocked: false, description: 'Taoizm, Legalizm və digər düşüncə cərəyanları', position: { x: 80, y: 45 }, cost: 480 },
+      { id: 'grand_canal', name: 'Böyük Kanal', icon: Zap, unlocked: false, description: 'Su nəqliyyatı və iqtisadi inkişaf', position: { x: 35, y: 65 }, cost: 480 },
+      { id: 'astronomy_chinese', name: 'Çin Astronomiyası', icon: Star, unlocked: false, description: 'Ulduz xəritələri və təqvim sistemləri', position: { x: 70, y: 75 }, cost: 480 }
+    ]
+  },
+  {
+    id: 'china-5',
+    title: 'Antik Çin - 5',
+    bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
+    textColor: 'text-purple-100',
+    features: [
+      { id: 'han_dynasty', name: 'Han Sülalələri', icon: Crown, unlocked: false, description: 'Çin tarixinin qızıl dövrü və mədəni zirvə', position: { x: 20, y: 25 }, cost: 500 },
+      { id: 'civil_service', name: 'Dövlət Xidməti', icon: Users, unlocked: false, description: 'İmtahan sistemi və məmurlaq', position: { x: 50, y: 35 }, cost: 500 },
+      { id: 'printing', name: 'Çap Texnologiyası', icon: ScrollText, unlocked: false, description: 'Kitab çapı və informasiya yayılması', position: { x: 80, y: 45 }, cost: 500 },
+      { id: 'jade_culture', name: 'Yeşim Mədəniyyəti', icon: Gem, unlocked: false, description: 'Qiymətli daş işçiliyi və simvolik məna', position: { x: 35, y: 65 }, cost: 500 },
+      { id: 'chinese_legacy', name: 'Çin İrsi', icon: Sparkles, unlocked: false, description: 'Dünya sivilizasiyasına töhfələr və müasir təsir', position: { x: 70, y: 75 }, cost: 500 }
+    ]
+  }
+];
+
 /*
   egypt: {
     name: 'Qədim Misir',
@@ -516,6 +585,12 @@ export default function City() {
     'empire', 'pax_romana', 'christianity', 'architecture', 'law', // Antik Roma - 3 (5 kart)
     'constantine', 'constantinople', 'split_empire', 'barbarian_invasions', 'culture_spread', // Antik Roma - 4 (5 kart)
     'fall_rome', 'byzantine', 'legacy_law', 'language_influence', 'architectural_legacy', // Antik Roma - 5 (5 kart)
+    // Antik Çin kartları
+    'yellow_river', 'dynasties', 'writing_chinese', 'confucius', 'mandate_heaven', // Antik Çin - 1 (5 kart)
+    'great_wall', 'silk_road', 'paper', 'gunpowder', 'compass', // Antik Çin - 2 (5 kart)
+    'terracotta', 'bureaucracy', 'tea_culture', 'martial_arts', 'medicine_traditional', // Antik Çin - 3 (5 kart)
+    'porcelain', 'forbidden_city', 'philosophy_schools', 'grand_canal', 'astronomy_chinese', // Antik Çin - 4 (5 kart)
+    'han_dynasty', 'civil_service', 'printing', 'jade_culture', 'chinese_legacy', // Antik Çin - 5 (5 kart)
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
   ];
@@ -564,13 +639,57 @@ export default function City() {
     return allPrimitiveUnlocked && (user?.xp || 0) >= 3635; // 25 kart + 3635 XP şərti
   };
 
-  // Səhifə kilit sistemi - İlkel Çağ və Antik Mısır
+  // Antik Mısır tamamlanma kontrolü
+  const isEgyptCompleted = () => {
+    const egyptFeatures = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const allEgyptUnlocked = egyptFeatures.every(featureId => 
+      getXpRewardForFeature(featureId) !== null
+    );
+    
+    console.log('🏺 ANTİK MISIR TAMAMLANMA CHECK:', {
+      egyptFeatures: egyptFeatures.length,
+      allEgyptUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allEgyptUnlocked && (user?.xp || 0) >= 10135  // 25 Antik Mısır kartı + 10135 XP
+    });
+    
+    return allEgyptUnlocked && (user?.xp || 0) >= 10135;
+  };
+
+  // Antik Roma tamamlanma kontrolü
+  const isRomeCompleted = () => {
+    const romeFeatures = ANCIENT_ROME_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const allRomeUnlocked = romeFeatures.every(featureId => 
+      getXpRewardForFeature(featureId) !== null
+    );
+    
+    console.log('🏛️ ANTİK ROMA TAMAMLANMA CHECK:', {
+      romeFeatures: romeFeatures.length,
+      allRomeUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allRomeUnlocked && (user?.xp || 0) >= 19135  // 50 + 25 Roma kartı + 19135 XP
+    });
+    
+    return allRomeUnlocked && (user?.xp || 0) >= 19135;
+  };
+
+  // Səhifə kilit sistemi - Progressive unlock with all civilizations
   const getUnlockedSections = () => {
     const sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
     
     // İlkel Çağ tamamlanmışsa Antik Mısır əlavə et
     if (isPrimitiveAgeCompleted()) {
       sections.push('egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5'); // Antik Mısır səhifələri
+    }
+    
+    // Antik Mısır tamamlanmışsa Antik Roma əlavə et
+    if (isEgyptCompleted()) {
+      sections.push('rome-1', 'rome-2', 'rome-3', 'rome-4', 'rome-5'); // Antik Roma səhifələri
+    }
+    
+    // Antik Roma tamamlanmışsa Antik Çin əlavə et
+    if (isRomeCompleted()) {
+      sections.push('china-1', 'china-2', 'china-3', 'china-4', 'china-5'); // Antik Çin səhifələri
     }
     
     return sections;
@@ -799,6 +918,12 @@ export default function City() {
       return romeFeature.cost; // XP mükafatı = coin bahası
     }
     
+    // Antik Çin kartları üçün ANCIENT_CHINA_SECTIONS-dan
+    const chinaFeature = ANCIENT_CHINA_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (chinaFeature) {
+      return chinaFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     // Default fallback
     return 120;
   };
@@ -882,6 +1007,28 @@ export default function City() {
       console.log('✅ Antik Roma feature tapıldı:', feature.name);
       
       // Roma modal açılışı - Antik Mısır kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
+    
+    // Antik Çin kəşfiyyatları üçün
+    if (sectionId?.startsWith('china-')) {
+      console.log(`🏯 Antik Çin kartı clicked: ${actualFeatureId}`);
+      
+      // Antik Çin feature-ı tap
+      const section = ANCIENT_CHINA_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Antik Çin feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Antik Çin feature tapıldı:', feature.name);
+      
+      // Çin modal açılışı - digər antik sivilizasiyalar kimi tam funksional
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
@@ -1030,6 +1177,16 @@ export default function City() {
     return 6500; // Antik Mısır toplam XP (220×5 + 240×5 + 260×5 + 280×5 + 300×5)
   };
 
+  // Antik Roma maksimum XP hesablama  
+  const getAncientRomeMaxXp = (): number => {
+    return 9000; // Antik Roma toplam XP (320×5 + 340×5 + 360×5 + 380×5 + 400×5)
+  };
+
+  // Antik Çin maksimum XP hesablama
+  const getAncientChinaMaxXp = (): number => {
+    return 11500; // Antik Çin toplam XP (420×5 + 440×5 + 460×5 + 480×5 + 500×5)
+  };
+
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
     const totalXp = user?.xp || 0;
@@ -1039,8 +1196,64 @@ export default function City() {
       return totalXp;
     }
     
-    // Antik Mısır (3636+ XP) - 3635'dan sonraki XP'yi göstər
-    return totalXp - 3635;
+    // Antik Mısır (3636-10135 XP) - 3635'dan sonraki XP'yi göstər
+    if (totalXp <= 10135) {
+      return totalXp - 3635;
+    }
+    
+    // Antik Roma (10136-19135 XP) - 10135'dan sonraki XP'yi göstər
+    if (totalXp <= 19135) {
+      return totalXp - 10135;
+    }
+    
+    // Antik Çin (19136+ XP) - 19135'dan sonraki XP'yi göstər
+    return totalXp - 19135;
+  };
+
+  // Cari yaş adının dinamik alınması
+  const getCurrentAgeName = (): string => {
+    const totalXp = user?.xp || 0;
+    
+    // İlkel Çağ (0-3635 XP)
+    if (totalXp <= 3635) {
+      return "İlkel Çağ";
+    }
+    
+    // Antik Mısır (3636-10135 XP)
+    if (totalXp <= 10135) {
+      return "Antik Mısır";
+    }
+    
+    // Antik Roma (10136-19135 XP)
+    if (totalXp <= 19135) {
+      return "Antik Roma";
+    }
+    
+    // Antik Çin (19136+ XP)
+    return "Antik Çin";
+  };
+
+  // Cari yaş maksimum XP-sinin dinamik alınması
+  const getCurrentAgeMaxXp = (): number => {
+    const totalXp = user?.xp || 0;
+    
+    // İlkel Çağ (0-3635 XP)
+    if (totalXp <= 3635) {
+      return getPrimitiveAgeMaxXp();
+    }
+    
+    // Antik Mısır (3636-10135 XP)
+    if (totalXp <= 10135) {
+      return getAncientEgyptMaxXp();
+    }
+    
+    // Antik Roma (10136-19135 XP)
+    if (totalXp <= 19135) {
+      return getAncientRomeMaxXp();
+    }
+    
+    // Antik Çin (19136+ XP)
+    return getAncientChinaMaxXp();
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -3072,6 +3285,349 @@ export default function City() {
 
 
     </div>
+    );
+  }
+
+  // Antik Çin seçildiyi zaman - tam Antik Roma/Mısır kimi sistem
+  if (selectedAge === 'china' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Fixed Header with Progress - Çin Temaları */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Antik çağ menyusuna dön */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                console.log('🏮 ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür');
+                setSelectedAge(null);
+                setShowAncientCivilizations(true);
+                setShowGameMenu(false);
+              }}
+              className="bg-purple-800/80 text-purple-100 border-purple-600 hover:bg-purple-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+
+            {/* XP and Coins Display - İkili XP Sistemi */}
+            <div className="flex items-center space-x-1">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-purple-100 font-bold text-sm">
+                  {isRefreshing ? '...' : getTotalUserXp()}
+                </span>
+              </div>
+              {/* Coins */}
+              <div className="flex items-center space-x-1 mr-8">
+                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-purple-100 font-bold text-sm">
+                  {isRefreshing ? '...' : (user?.coins || 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Current Age Title and Progress - Antik Çin progress dinamik */}
+            <div className="flex items-center space-x-1">
+              <h1 className="text-purple-100 font-bold text-sm whitespace-nowrap">
+                Antik Çin
+              </h1>
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-100 font-bold text-xs">
+                  {(() => {
+                    // Antik Çin kartlarının XP-sini hesabla
+                    const chinaFeatures = ANCIENT_CHINA_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                    const chinaUnlockedFeatures = userUnlockedFeatures.filter(uf => chinaFeatures.includes(uf.featureId));
+                    const currentChinaXp = chinaUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                    const targetXp = 11500; // Antik Çin hedef XP (420+440+460+480+500)*5 = 11500
+                    return `${currentChinaXp}/${targetXp}`;
+                  })()}
+                </span>
+                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-purple-700 to-purple-500 h-2 rounded-full transition-all duration-700"
+                    style={{ 
+                      width: `${(() => {
+                        const chinaFeatures = ANCIENT_CHINA_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                        const chinaUnlockedFeatures = userUnlockedFeatures.filter(uf => chinaFeatures.includes(uf.featureId));
+                        const currentChinaXp = chinaUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                        const targetXp = 11500;
+                        return Math.min(100, (currentChinaXp / targetXp) * 100);
+                      })()}%` 
+                    }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Map Container - Çin Mapa Sistemləri */}
+        <div className="h-screen overflow-y-auto pt-16 pb-4 scrollbar-hide bg-gradient-to-b from-purple-900 via-purple-800 to-indigo-900">
+          {ANCIENT_CHINA_SECTIONS.map((section, index) => {
+            const unlockedSections = getUnlockedSections();
+            const isSectionUnlocked = unlockedSections.includes(section.id);
+            
+            if (!isSectionUnlocked) {
+              return null; // Bu section hələ açılmayıb
+            }
+
+            console.log(`🏮 Antik Çin Section render: ${section.id}`);
+
+            return (
+              <div key={section.id} className="relative mb-6">
+                {/* Section Background - Çin temaları */}
+                <div className="relative w-full" style={{ minHeight: '500px' }}>
+                  {/* Çin arxa plan gradient sistemi */}
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
+                    style={{ 
+                      background: `
+                        radial-gradient(circle at 20% 50%, rgba(147, 51, 234, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 60% 80%, rgba(139, 69, 193, 0.3) 0%, transparent 50%),
+                        linear-gradient(135deg, rgba(147, 51, 234, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%)
+                      `
+                    }}
+                  ></div>
+
+                  {/* Section Background Patterns - Çin pattern */}
+                  <div className="absolute inset-0" 
+                       style={{
+                         backgroundImage: `
+                           radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
+                           radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.2) 1px, transparent 1px),
+                           linear-gradient(45deg, rgba(99, 102, 241, 0.05) 25%, transparent 25%),
+                           linear-gradient(-45deg, rgba(139, 69, 193, 0.05) 25%, transparent 25%)
+                         `,
+                         backgroundSize: '20px 20px, 15px 15px, 8px 8px, 8px 8px'
+                       }}>
+                  </div>
+
+                  {/* Feature Cards */}
+                  {section.features.map((feature) => {
+                    // SAFETY CHECK: Position undefined olduğu halda default position ver
+                    if (!feature.position || typeof feature.position.x === 'undefined' || typeof feature.position.y === 'undefined') {
+                      console.warn(`⚠️ Çin Feature ${feature.id} has missing position data - skipping render`);
+                      return null;
+                    }
+                    
+                    const IconComponent = feature.icon;
+                    // XP-KART SİNXRONİZASİYA SİSTEMİ: userUnlockedFeatures array-də varsa açıq
+                    const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                    const isNextUnlockable = canUnlockFeature(feature.id);
+                    
+                    return (
+                      <div
+                        key={feature.id}
+                        onClick={() => {
+                          console.log(`🏮 Antik Çin kartı basıldı: ${feature.id}`, {
+                            featureId: feature.id,
+                            sectionId: section.id,
+                            isUnlocked,
+                            isNextUnlockable,
+                            canClick: isUnlocked || isNextUnlockable
+                          });
+                          
+                          if (isUnlocked || isNextUnlockable) {
+                            handleFeatureClick(feature, section.id);
+                          }
+                        }}
+                        className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                        style={{ 
+                          left: `${feature.position.x}%`, 
+                          top: `${feature.position.y}%`,
+                          zIndex: isNextUnlockable ? 20 : 10
+                        }}
+                      >
+                        <div
+                          className={`
+                            relative rounded-lg border-2 transition-all duration-500 transform
+                            ${isNextUnlockable 
+                              ? 'w-24 h-16 bg-gradient-to-br from-purple-600 via-purple-500 to-purple-700 border-purple-300 shadow-lg shadow-purple-400/50 scale-[1.35]'
+                              : isUnlocked
+                              ? 'w-20 h-14 bg-gradient-to-br from-purple-700 to-purple-800 border-purple-500 shadow-lg shadow-purple-500/50'
+                              : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
+                            }
+                            shadow-inner
+                          `}
+                        >
+                          {/* Chinese Texture Overlay */}
+                          <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-purple-400/20 to-purple-800/40"></div>
+                          
+                          {/* Lock Overlay for Locked Cards */}
+                          {!isUnlocked && !isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                {/* Zincir Tasarımı - Çarpı Şekli */}
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  {/* Dikey Zincir */}
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Yatay Zincir */}
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Zincir Halkaları */}
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                </div>
+                                
+                                {/* Ortada Ana Kilit */}
+                                <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                  {/* Kilit Gövdesi */}
+                                  <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                                  </div>
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          
+                          <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
+                            <IconComponent className={`w-5 h-5 ${isUnlocked ? 'text-purple-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                          </div>
+
+                          {/* Unlock Effects for Unlocked Cards */}
+                          {isUnlocked && (
+                            <>
+                              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-purple-500/20 via-indigo-500/20 to-purple-500/20 animate-pulse"></div>
+                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-purple-200 shadow-lg">
+                                <span className="text-white text-xs font-bold">✓</span>
+                              </div>
+                              
+                              {/* XP Reward Badge - Database-dən gələn real XP */}
+                              {hasXpReward(feature.id) && (
+                                <div className="absolute -top-2 -left-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-purple-400 shadow-lg">
+                                  +{getXpRewardForFeature(feature.id)}
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
+
+                        {/* Feature Name Tooltip */}
+                        <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap bg-purple-900/90 text-purple-100 px-2 py-1 rounded text-xs font-medium border border-purple-600 shadow-lg pointer-events-none">
+                          {feature.name}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Modal Component - Antik Çin tema */}
+          {isModalOpen && selectedFeature && selectedSection?.startsWith('china-') && (
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+              <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-purple-900 to-indigo-900 border-purple-600 shadow-2xl">
+                <div className="flex h-auto">
+                  {/* Sol Kısım - Çin Card Visual */}
+                  <div className="w-1/2 bg-gradient-to-br from-purple-800 to-indigo-800 flex items-center justify-center relative border-r border-purple-600">
+                    <div className="relative w-32 h-24">
+                      {/* Card Background - Çin teması */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-purple-700 to-purple-800 rounded-lg border-2 border-purple-500 shadow-2xl">
+                        {/* Chinese Texture Pattern */}
+                        <div className="absolute inset-0 rounded-lg opacity-40"
+                             style={{
+                               backgroundImage: `
+                                 radial-gradient(circle at 20% 20%, rgba(255,255,255,0.3) 1px, transparent 1px),
+                                 radial-gradient(circle at 80% 80%, rgba(0,0,0,0.3) 1px, transparent 1px),
+                                 linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
+                                 linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%)
+                               `,
+                               backgroundSize: '6px 6px, 8px 8px, 4px 4px, 4px 4px'
+                             }}>
+                        </div>
+                        
+                        {/* Center Icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-purple-100" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sağ Kısım - Antik Çin Information */}
+                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-purple-900">
+                    {/* Card Name */}
+                    <h3 className="text-2xl font-bold text-center font-serif text-purple-200">
+                      {selectedFeature.name}
+                    </h3>
+                    
+                    {/* Description */}
+                    <p className="text-center leading-tight px-3 py-1 text-purple-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                      {selectedFeature.description}
+                    </p>
+
+                    {/* Cost and XP Reward */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-800">
+                        <Coins className="w-5 h-5 text-yellow-400" />
+                        <span className="text-purple-300">{selectedFeature.cost}</span>
+                        <span className="text-sm text-purple-400">coin</span>
+                      </div>
+
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
+                        <Star className="w-5 h-5 text-purple-400" />
+                        <span className="text-purple-300">
+                          +{selectedFeature.cost}
+                        </span>
+                        <span className="text-sm text-purple-400">XP</span>
+                      </div>
+                    </div>
+
+                    {/* Action Button - Antik Çin İlkel Çağ kimi dəqiq dizayn */}
+                    {(() => {
+                      const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                      const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                      
+                      if (isAlreadyUnlocked) {
+                        return (
+                          <div className="text-center space-y-2">
+                            <div className="flex items-center justify-center space-x-2 text-green-400">
+                              <Star className="w-5 h-5" />
+                              <span className="font-bold">Kart Açıldı!</span>
+                            </div>
+                            <p className="text-purple-400 text-sm">
+                              Bu kartın faydalarından artıq yararlanırsınız
+                            </p>
+                          </div>
+                        );
+                      }
+                      
+                      return (
+                        <>
+                          <Button 
+                            onClick={handleUnlockFeature}
+                            disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                            className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <Star className="w-4 h-4 mr-2" />
+                            Kartı Aç
+                          </Button>
+                          
+                          <div className="text-center text-xs text-purple-400">
+                            Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+
+        </div>
+      </div>
     );
   }
 
