@@ -1597,25 +1597,36 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Çin - Kilit sistemi (açıqlanacaq) */}
+            {/* Antik Çin - Kilit sistemi */}
             <div 
               onClick={() => {
-                console.log('🏮 Antik Çin seçildi');
-                // Antik Çin sistemi hələ hazırlanmayıb və açılış XP müəyyən edilməyib
-                alert('Antik Çin sistemi hələ hazırlanır... XP tələbi sonra müəyyən olunacaq.');
+                const userXp = user?.xp || 0;
+                if (userXp >= 19135) {
+                  console.log('🏮 Antik Çin açılır - Çin sistemini başlatırıq');
+                  setSelectedAge('china');
+                  setShowAncientCivilizations(false);
+                  setShowGameMenu(false);
+                } else {
+                  const missingXp = 19135 - userXp;
+                  alert(`Antik Çin sistemi açılması üçün ${missingXp} daha XP lazımdır! (Cəmi: 19135 XP)`);
+                }
               }}
-              className="bg-gradient-to-br from-gray-600 to-gray-800 rounded-lg p-4 md:p-5 cursor-pointer 
-                         hover:from-gray-500 hover:to-gray-700 transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden"
+              className={`rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden
+                         ${(user?.xp || 0) >= 19135 
+                           ? 'bg-gradient-to-br from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700' 
+                           : 'bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700'}`}
             >
-              {/* Kilit overlay - Hələ ki açılmır */}
-              <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
-                <div className="text-center text-white">
-                  <Lock className="w-8 h-8 mx-auto mb-2" />
-                  <div className="text-sm font-bold">Tezliklə</div>
-                  <div className="text-xs">Açılacaq</div>
+              {/* Kilit overlay - XP kifayət etmirsə */}
+              {(user?.xp || 0) < 19135 && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                  <div className="text-center text-white">
+                    <Lock className="w-8 h-8 mx-auto mb-2" />
+                    <div className="text-sm font-bold">19135 XP</div>
+                    <div className="text-xs">Lazımdır</div>
+                  </div>
                 </div>
-              </div>
+              )}
               
               <div className="text-center text-white">
                 <div className="text-3xl md:text-4xl mb-3">🏮</div>
@@ -1628,6 +1639,12 @@ export default function City() {
                   <div>• Kağız və barıt</div>
                   <div>• Böyük Çin Divarı</div>
                 </div>
+                {/* XP göstəricisi */}
+                {(user?.xp || 0) >= 19135 && (
+                  <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-white shadow-lg">
+                    ✓ Açıq
+                  </div>
+                )}
               </div>
             </div>
           </div>
