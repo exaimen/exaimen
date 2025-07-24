@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Lucide React Icon Optimizations - Clean & Crisp */
+svg[class*="lucide"] {
+  stroke-width: 1.5;
+  shape-rendering: geometricPrecision;
+  text-rendering: optimizeLegibility;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+}
+
 /* Coffee-colored Terrain Tiles */
 .city-terrain-tile {
   background: radial-gradient(circle at 40% 40%, #8b5e3c, #6e4a2e);
