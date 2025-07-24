@@ -3673,17 +3673,8 @@ export default function City() {
                            style={{
                              background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 30%, #5b21b6 70%, #4c1d95 100%)'
                            }}>
-                        {/* Chinese Texture Pattern - Azaldılmış opacity */}
-                        <div className="absolute inset-0 rounded-lg opacity-20"
-                             style={{
-                               backgroundImage: `
-                                 radial-gradient(circle at 20% 20%, rgba(255,255,255,0.2) 1px, transparent 1px),
-                                 radial-gradient(circle at 80% 80%, rgba(0,0,0,0.2) 1px, transparent 1px),
-                                 linear-gradient(45deg, rgba(0,0,0,0.05) 25%, transparent 25%),
-                                 linear-gradient(-45deg, rgba(0,0,0,0.05) 25%, transparent 25%)
-                               `,
-                               backgroundSize: '6px 6px, 8px 8px, 4px 4px, 4px 4px'
-                             }}>
+                        {/* Chinese Texture Pattern - Tamamilə aradan qaldırıldı */}
+                        <div className="absolute inset-0 rounded-lg opacity-0">
                         </div>
                         
                         {/* Center Icon */}
