@@ -3422,6 +3422,68 @@ export default function City() {
                        }}>
                   </div>
 
+                {/* Curved Path System - Antik Mısır kimi tam sistem */}
+                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null; // İlk kart üçün yol yoxdur
+                    
+                    const prevFeature = section.features[index - 1];
+                    const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
+                    
+                    if (!feature.position || !prevFeature.position) {
+                      return null;
+                    }
+                    
+                    // Bütün səhifələr üçün kavisli xət sistemi (birinci səhifə istisna)
+                    if (section.id !== 'china-1') {
+                      // Kartların mərkəz koordinatları
+                      const x1 = prevFeature.position.x;
+                      const y1 = prevFeature.position.y;
+                      const x2 = feature.position.x;
+                      const y2 = feature.position.y;
+                      
+                      const dx = x2 - x1;
+                      const dy = y2 - y1;
+                      const distance = Math.sqrt(dx * dx + dy * dy);
+                      
+                      // Kavisli xət üçün kontrol nöqtələri
+                      const midX = (x1 + x2) / 2;
+                      const midY = (y1 + y2) / 2;
+                      
+                      // Kavis gücü və yönü
+                      const angle = Math.atan2(dy, dx);
+                      const perpAngle = angle + Math.PI / 2;
+                      const curveStrength = distance * 0.3; // Daha belirgin kavis
+                      
+                      // Alternativ kavis yönləri (daha dramatik)
+                      const curveDirection = index % 2 === 0 ? 1 : -1;
+                      const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                      const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                      
+                      // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa bənövşəyi  
+                      const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#A855F7";
+                      
+                      return (
+                        <g key={`curved-path-${feature.id}`}>
+                          <path
+                            d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                            stroke={strokeColor}
+                            strokeWidth="6"
+                            fill="none"
+                            className="transition-all duration-1000 ease-in-out"
+                            opacity="0.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </g>
+                      );
+                    }
+                    
+                    return null;
+                  })}
+                </svg>
+
                   {/* Feature Cards */}
                   {section.features.map((feature) => {
                     // SAFETY CHECK: Position undefined olduğu halda default position ver
@@ -3507,8 +3569,42 @@ export default function City() {
                             </div>
                           )}
                           
+                          {/* Next Unlockable Card Lock System - Bənövşəyi tema */}
+                          {!isUnlocked && isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                {/* Zincir Tasarımı - Çarpı Şekli - Bənövşəyi tonlar */}
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  {/* Dikey Zincir - Bənövşəyi tonlar */}
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-purple-400 to-purple-600 rounded-full shadow-sm"></div>
+                                  {/* Yatay Zincir - Bənövşəyi tonlar */}
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full shadow-sm"></div>
+                                  {/* Zincir Halkaları - Bənövşəyi tonlar */}
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-purple-500 rounded-full bg-purple-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-purple-500 rounded-full bg-purple-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-purple-500 rounded-full bg-purple-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-purple-500 rounded-full bg-purple-600"></div>
+                                </div>
+                                
+                                {/* Ortada Ana Kilit - Bənövşəyi tema */}
+                                <div className="relative z-10 bg-purple-700 p-1 rounded-lg shadow-2xl">
+                                  {/* Kilit Gövdesi */}
+                                  <div className="w-8 h-6 bg-gradient-to-b from-purple-500 to-purple-700 rounded-sm border-2 border-purple-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-purple-600 to-purple-800 rounded-sm"></div>
+                                  </div>
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-purple-400 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-purple-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-purple-300 rounded-full opacity-80"></div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          
                           <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                            <IconComponent className={`w-5 h-5 ${isUnlocked ? 'text-purple-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                            <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-purple-100 drop-shadow-lg' : 'text-stone-400'}`} />
                           </div>
 
                           {/* Unlock Effects for Unlocked Cards */}
@@ -3520,11 +3616,16 @@ export default function City() {
                               </div>
                               
                               {/* XP Reward Badge - Database-dən gələn real XP */}
-                              {hasXpReward(feature.id) && (
-                                <div className="absolute -top-2 -left-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-purple-400 shadow-lg">
-                                  +{getXpRewardForFeature(feature.id)}
-                                </div>
-                              )}
+                              {(() => {
+                                const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                                return userFeature && userFeature.xpReward ? (
+                                  <div className="absolute -top-1 -left-1 z-30">
+                                    <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                                      +{userFeature.xpReward}
+                                    </div>
+                                  </div>
+                                ) : null;
+                              })()}
                             </>
                           )}
                         </div>
