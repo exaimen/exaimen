@@ -319,7 +319,7 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'iron_production', name: 'Dəmir İstehsalı', icon: Pickaxe, unlocked: false, description: 'Dəmir istehsalının inkişafı və metal texnologiyaları', position: { x: 20, y: 25 }, cost: 500 },
+      { id: 'iron_production', name: 'Dəmir İstehsalı', icon: Hammer, unlocked: false, description: 'Dəmir istehsalının inkişafı və metal texnologiyaları', position: { x: 20, y: 25 }, cost: 500 },
       { id: 'sixteen_kingdoms', name: '16 Krallıq Dövrü', icon: Split, unlocked: false, description: 'Çin tarixinin parçalanma və qarşıdurma dövrü', position: { x: 50, y: 35 }, cost: 500 },
       { id: 'north_south_dynasties', name: 'Şimal və Cənub Sülalələri', icon: Merge, unlocked: false, description: 'Çin tarixində iki paralel sülaləsi və bölünmə dövrü', position: { x: 80, y: 45 }, cost: 500 },
       { id: 'tea_culture', name: 'Çay Mədəniyyəti', icon: Coffee, unlocked: false, description: 'Çay içmə ənənəsi və sosial mədəniyyətin formalaşması', position: { x: 35, y: 65 }, cost: 500 },
