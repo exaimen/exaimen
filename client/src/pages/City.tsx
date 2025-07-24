@@ -3386,144 +3386,95 @@ export default function City() {
         </div>
 
         {/* Scrollable Map Container - Çin Mapa Sistemləri */}
-        <div className="h-screen overflow-y-auto pb-4 scrollbar-hide">
-          {ANCIENT_CHINA_SECTIONS.map((section, index) => {
-            const unlockedSections = getUnlockedSections();
-            const isSectionUnlocked = unlockedSections.includes(section.id);
+        <div 
+          className="h-full overflow-y-auto overflow-x-hidden w-full mobile-no-horizontal-scroll city-page-container"
+          style={{ 
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+            touchAction: 'pan-y',
+            overscrollBehavior: 'contain'
+          }}
+        >
+          {ANCIENT_CHINA_SECTIONS.map((section, sectionIndex) => {
+            // Statik stil - Antik Çin bənövşəyi tonlar
+            const sectionStyle = {
+              bgColor: 'from-purple-600 via-indigo-500 to-purple-600',
+              textColor: 'text-purple-100'
+            };
             
-            if (!isSectionUnlocked) {
-              return null; // Bu section hələ açılmayıb
-            }
-
-            console.log(`🏮 Antik Çin Section render: ${section.id}`);
-
             return (
-              <div key={section.id} className="relative">
-                {/* Section Background - Çin temaları */}
-                <div className="relative h-screen w-full max-w-full bg-gradient-to-b from-purple-900 via-indigo-800 to-purple-900">
-                  {/* China-1 background image - header hissəsinə qədər qalxsın */}
-                  {section.id === 'china-1' && (
-                    <div 
-                      className="absolute bg-cover bg-center bg-no-repeat"
-                      style={{ 
-                        backgroundImage: `url(${chinaBackground})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        top: '-64px', // Header hissəsinə qədər qalxsın
-                        left: '0',
-                        right: '0',
-                        bottom: '0'
-                      }}
-                    ></div>
-                  )}
+            <div
+              key={section.id}
+              className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
+                style={{
+                  // China-1 səhifəsi üçün chinaBackground əlavə et
+                  ...(section.id === 'china-1' && {
+                    backgroundImage: `url(${chinaBackground})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
+                  }),
+                  // China-2 səhifəsi üçün china2Background əlavə et
+                  ...(section.id === 'china-2' && {
+                    backgroundImage: `url(${china2Background})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
+                  }),
+                  // China-3 səhifəsi üçün china3Background əlavə et
+                  ...(section.id === 'china-3' && {
+                    backgroundImage: `url(${china3Background})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
+                  }),
+                  // China-4 səhifəsi üçün china4Background əlavə et
+                  ...(section.id === 'china-4' && {
+                    backgroundImage: `url(${china4Background})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
+                  }),
+                  // China-5 səhifəsi üçün china5Background əlavə et
+                  ...(section.id === 'china-5' && {
+                    backgroundImage: `url(${china5Background})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
+                  })
+                }}
+            >
 
-                  {/* China-2 background image - gözəl pagoda mənzərəsi */}
-                  {section.id === 'china-2' && (
-                    <div 
-                      className="absolute bg-cover bg-center bg-no-repeat"
-                      style={{ 
-                        backgroundImage: `url(${china2Background})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        top: '-64px', // Header hissəsinə qədər qalxsın
-                        left: '0',
-                        right: '0',
-                        bottom: '0'
-                      }}
-                    ></div>
-                  )}
+              {/* Section Title - Hidden for cleaner look */}
+              <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
+                <h2 className="text-4xl font-bold font-serif mb-2">{section.title}</h2>
+                <div className="w-32 h-1 bg-current opacity-50 mx-auto"></div>
+              </div>
 
-                  {/* China-3 background image - gözəl ay işığında karavan mənzərəsi */}
-                  {section.id === 'china-3' && (
-                    <div 
-                      className="absolute bg-cover bg-center bg-no-repeat"
-                      style={{ 
-                        backgroundImage: `url(${china3Background})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        top: '-64px', // Header hissəsinə qədər qalxsın
-                        left: '0',
-                        right: '0',
-                        bottom: '0'
-                      }}
-                    ></div>
-                  )}
-
-                  {/* China-4 background image - Yellow Turban Rebellion scene */}
-                  {section.id === 'china-4' && (
-                    <div 
-                      className="absolute bg-cover bg-center bg-no-repeat"
-                      style={{ 
-                        backgroundImage: `url(${china4Background})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        top: '-64px', // Header hissəsinə qədər qalxsın
-                        left: '0',
-                        right: '0',
-                        bottom: '0'
-                      }}
-                    ></div>
-                  )}
-
-                  {/* China-5 background image - final Chinese dynasty scene */}
-                  {section.id === 'china-5' && (
-                    <div 
-                      className="absolute bg-cover bg-center bg-no-repeat"
-                      style={{ 
-                        backgroundImage: `url(${china5Background})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        top: '-64px', // Header hissəsinə qədər qalxsın
-                        left: '0',
-                        right: '0',
-                        bottom: '0'
-                      }}
-                    ></div>
-                  )}
-                  
-                  {/* Digər china səhifələri üçün gradient - china-1, china-2, china-3, china-4, china-5 istisna */}
-                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && section.id !== 'china-5' && (
-                    <div 
-                      className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
-                      style={{ 
-                        background: `
-                          radial-gradient(circle at 20% 50%, rgba(147, 51, 234, 0.3) 0%, transparent 50%),
-                          radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
-                          radial-gradient(circle at 60% 80%, rgba(139, 69, 193, 0.3) 0%, transparent 50%),
-                          linear-gradient(135deg, rgba(147, 51, 234, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%)
-                        `
-                      }}
-                    ></div>
-                  )}
-
-                  {/* Section Background Patterns - sadəcə China-1, China-2, China-3, China-4, China-5 istisna */}
-                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && section.id !== 'china-5' && (
-                    <div className="absolute inset-0" 
-                         style={{
-                           backgroundImage: `
-                             radial-gradient(circle at 25% 25%, rgba(255,255,255,0) 2px, transparent 2px),
-                             radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0) 1px, transparent 1px),
-                             linear-gradient(45deg, rgba(99, 102, 241, 0) 25%, transparent 25%),
-                             linear-gradient(-45deg, rgba(139, 69, 193, 0) 25%, transparent 25%)
-                           `,
-                           backgroundSize: '20px 20px, 15px 15px, 8px 8px, 8px 8px'
-                         }}>
-                    </div>
-                  )}
-
-                {/* Curved Path System - Antik Mısır kimi tam sistem */}
-                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              {/* Feature Map Area */}
+              <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
+                
+                {/* Feature Roads/Paths System - Çin üçün Antik Mısır kimi kavisli xətlər */}
+                <svg 
+                  className="absolute inset-0 w-full h-full pointer-events-none z-5" 
+                  viewBox="0 0 100 100" 
+                  preserveAspectRatio="none"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%',
+                    left: 0,
+                    top: 0
+                  }}
+                >
+                  {/* Sequential Connecting Roads - Çin kartları arası bağlantılar */}
                   {section.features.map((feature, index) => {
-                    if (index === 0) return null; // İlk kart üçün yol yoxdur
+                    if (index === 0) return null;
                     
                     const prevFeature = section.features[index - 1];
+                    const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
                     const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
                     
-                    if (!feature.position || !prevFeature.position) {
-                      return null;
-                    }
-                    
-                    // Bütün səhifələr üçün kavisli xət sistemi  
+                    // Kartların mərkəz koordinatları
                     const x1 = prevFeature.position.x;
                     const y1 = prevFeature.position.y;
                     const x2 = feature.position.x;
@@ -3540,14 +3491,14 @@ export default function City() {
                     // Kavis gücü və yönü
                     const angle = Math.atan2(dy, dx);
                     const perpAngle = angle + Math.PI / 2;
-                    const curveStrength = distance * 0.3; // Daha belirgin kavis
+                    const curveStrength = distance * 0.3;
                     
-                    // Alternativ kavis yönləri (daha dramatik)
+                    // Alternativ kavis yönləri
                     const curveDirection = index % 2 === 0 ? 1 : -1;
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa bənövşəyi  
+                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa bənövşəyi
                     const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#A855F7";
                     
                     return (
@@ -3559,11 +3510,11 @@ export default function City() {
                           fill="none"
                           className="transition-all duration-1000 ease-in-out"
                           opacity="0.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            vectorEffect="non-scaling-stroke"
-                          />
-                        </g>
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </g>
                       );
                     
                     return null;
@@ -3722,14 +3673,15 @@ export default function City() {
                         </div>
                       </div>
                     );
-                  })}
-                </div>
+                })}
               </div>
+            </div>
             );
           })}
+        </div>
 
-          {/* Modal Component - Antik Çin tema */}
-          {isModalOpen && selectedFeature && selectedSection?.startsWith('china-') && (
+        {/* Modal Component - Antik Çin tema */}
+        {isModalOpen && selectedFeature && selectedSection?.startsWith('china-') && (
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
               <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-purple-900 to-indigo-900 border-purple-600 shadow-2xl">
                 <div className="flex h-auto">
@@ -3823,8 +3775,6 @@ export default function City() {
               </DialogContent>
             </Dialog>
           )}
-
-        </div>
       </div>
     );
   }
