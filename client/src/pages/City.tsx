@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -24,6 +24,7 @@ import rome5Background from '@assets/eba561f1-3ff3-4f96-801f-2436a5c20fbd_175328
 import china2Background from '@assets/424e061b-63a1-46d9-93bf-b0495710b625_1753361749009.jpg';
 import china3Background from '@assets/a7a65197-d42e-4eef-935a-661bd025e8ce_1753367870727.jpg';
 import china4Background from '@assets/output_1753368922375.jpg';
+import china5Background from '@assets/6f0fddfb-3ada-43ab-8917-68843d65cf8e_1753380248970.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -318,11 +319,11 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'han_dynasty', name: 'Han Sülalələri', icon: Crown, unlocked: false, description: 'Çin tarixinin qızıl dövrü və mədəni zirvə', position: { x: 20, y: 25 }, cost: 500 },
-      { id: 'civil_service', name: 'Dövlət Xidməti', icon: Users, unlocked: false, description: 'İmtahan sistemi və məmurlaq', position: { x: 50, y: 35 }, cost: 500 },
-      { id: 'printing', name: 'Çap Texnologiyası', icon: ScrollText, unlocked: false, description: 'Kitab çapı və informasiya yayılması', position: { x: 80, y: 45 }, cost: 500 },
-      { id: 'jade_culture', name: 'Yeşim Mədəniyyəti', icon: Gem, unlocked: false, description: 'Qiymətli daş işçiliyi və simvolik məna', position: { x: 35, y: 65 }, cost: 500 },
-      { id: 'chinese_legacy', name: 'Çin İrsi', icon: Sparkles, unlocked: false, description: 'Dünya sivilizasiyasına töhfələr və müasir təsir', position: { x: 70, y: 75 }, cost: 500 }
+      { id: 'iron_production', name: 'Dəmir İstehsalı', icon: Pickaxe, unlocked: false, description: 'Dəmir istehsalının inkişafı və metal texnologiyaları', position: { x: 20, y: 25 }, cost: 500 },
+      { id: 'sixteen_kingdoms', name: '16 Krallıq Dövrü', icon: Split, unlocked: false, description: 'Çin tarixinin parçalanma və qarşıdurma dövrü', position: { x: 50, y: 35 }, cost: 500 },
+      { id: 'north_south_dynasties', name: 'Şimal və Cənub Sülalələri', icon: Merge, unlocked: false, description: 'Çin tarixində iki paralel sülaləsi və bölünmə dövrü', position: { x: 80, y: 45 }, cost: 500 },
+      { id: 'tea_culture', name: 'Çay Mədəniyyəti', icon: Coffee, unlocked: false, description: 'Çay içmə ənənəsi və sosial mədəniyyətin formalaşması', position: { x: 35, y: 65 }, cost: 500 },
+      { id: 'shan_shui_literature', name: 'Shan Shui Ədəbiyyatı', icon: Book, unlocked: false, description: 'Dağ və su mövzulu ədəbiyyat və şeir ənənələri', position: { x: 70, y: 75 }, cost: 500 }
     ]
   }
 ];
@@ -3463,9 +3464,25 @@ export default function City() {
                       }}
                     ></div>
                   )}
+
+                  {/* China-5 background image - final Chinese dynasty scene */}
+                  {section.id === 'china-5' && (
+                    <div 
+                      className="absolute bg-cover bg-center bg-no-repeat"
+                      style={{ 
+                        backgroundImage: `url(${china5Background})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        top: '-64px', // Header hissəsinə qədər qalxsın
+                        left: '0',
+                        right: '0',
+                        bottom: '0'
+                      }}
+                    ></div>
+                  )}
                   
-                  {/* Digər china səhifələri üçün gradient - china-1, china-2, china-3, china-4 istisna */}
-                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && (
+                  {/* Digər china səhifələri üçün gradient - china-1, china-2, china-3, china-4, china-5 istisna */}
+                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && section.id !== 'china-5' && (
                     <div 
                       className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-purple-900 opacity-90"
                       style={{ 
@@ -3479,8 +3496,8 @@ export default function City() {
                     ></div>
                   )}
 
-                  {/* Section Background Patterns - sadəcə China-1, China-2, China-3, China-4 istisna */}
-                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && (
+                  {/* Section Background Patterns - sadəcə China-1, China-2, China-3, China-4, China-5 istisna */}
+                  {section.id !== 'china-1' && section.id !== 'china-2' && section.id !== 'china-3' && section.id !== 'china-4' && section.id !== 'china-5' && (
                     <div className="absolute inset-0" 
                          style={{
                            backgroundImage: `
