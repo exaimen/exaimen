@@ -116,7 +116,7 @@ svg[class*="lucide"]:not(.city-icon) {
 div[data-state="open"] svg[class*="lucide"] {
   fill: currentColor !important;
   stroke: none !important;
-  opacity: 0 !important;
+  opacity: 1 !important;
 }
 
 /* Coffee-colored Terrain Tiles */
