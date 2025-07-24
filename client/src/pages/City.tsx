@@ -541,6 +541,9 @@ export default function City() {
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
   
+  // DUPLICATE CLICK PROTECTION
+  const [isUnlocking, setIsUnlocking] = useState(false);
+  
   // Antik Çağ sistemi hazırda deaktiv
   
   // WebSocket bağlantısı - Focus-City real-time sync
@@ -1072,6 +1075,22 @@ export default function City() {
       return;
     }
     
+    // DUPLICATE CLICK PROTECTION
+    if (isUnlocking) {
+      console.log('⚠️ DUPLICATE CLICK PREVENTED - İşlem devam ediyor');
+      return;
+    }
+    
+    // Kart zaten açılmış mı kontrol et
+    const isAlreadyUnlocked = userUnlockedFeatures.some(uf => uf.featureId === selectedFeature.id);
+    if (isAlreadyUnlocked) {
+      console.log('⚠️ ALREADY UNLOCKED - Kart zaten açıq');
+      alert('Bu kart zaten açılmış!');
+      return;
+    }
+    
+    setIsUnlocking(true);
+    
     console.log('🔓 UNLOCK ATTEMPT:', {
       featureName: selectedFeature.name,
       cost: selectedFeature.cost,
@@ -1082,6 +1101,7 @@ export default function City() {
     // Para yeterli mi kontrol et (0 coin olan özellikler için özel durum)
     if (selectedFeature.cost > 0 && user.coins < selectedFeature.cost) {
       alert('Yeterli paranız yok!');
+      setIsUnlocking(false);
       return;
     }
     
@@ -1128,12 +1148,17 @@ export default function City() {
         
       } else {
         alert('Kart açma işlemi başarısız!');
+        setIsUnlocking(false);
         return;
       }
     } catch (error) {
       console.error('Error unlocking feature:', error);
       alert('Bir hata oluştu!');
+      setIsUnlocking(false);
       return;
+    } finally {
+      // Her zaman loading state-i təmizlə
+      setIsUnlocking(false);
     }
     
     // Modal'ı kapat
@@ -2246,11 +2271,20 @@ export default function City() {
                       <>
                         <Button 
                           onClick={handleUnlockFeature}
-                          disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
                           className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <Star className="w-4 h-4 mr-2" />
-                          Kartı Aç
+                          {isUnlocking ? (
+                            <>
+                              <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                              Açılıyor...
+                            </>
+                          ) : (
+                            <>
+                              <Star className="w-4 h-4 mr-2" />
+                              Kartı Aç
+                            </>
+                          )}
                         </Button>
                         
                         <div className="text-center text-xs text-amber-400">
@@ -2723,11 +2757,20 @@ export default function City() {
                       <>
                         <Button 
                           onClick={handleUnlockFeature}
-                          disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
                           className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <Star className="w-4 h-4 mr-2" />
-                          Kartı Aç
+                          {isUnlocking ? (
+                            <>
+                              <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                              Açılıyor...
+                            </>
+                          ) : (
+                            <>
+                              <Star className="w-4 h-4 mr-2" />
+                              Kartı Aç
+                            </>
+                          )}
                         </Button>
                         
                         <div className="text-center text-xs text-red-400">
@@ -3264,11 +3307,20 @@ export default function City() {
                           <>
                             <Button 
                               onClick={handleUnlockFeature}
-                              disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                              disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
                               className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                              <Star className="w-4 h-4 mr-2" />
-                              Kartı Aç
+                              {isUnlocking ? (
+                                <>
+                                  <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                  Açılıyor...
+                                </>
+                              ) : (
+                                <>
+                                  <Star className="w-4 h-4 mr-2" />
+                                  Kartı Aç
+                                </>
+                              )}
                             </Button>
                             
                             <div className="text-center text-xs text-stone-400">
@@ -3757,11 +3809,20 @@ export default function City() {
                         <>
                           <Button 
                             onClick={handleUnlockFeature}
-                            disabled={!user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                            disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
                             className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            <Star className="w-4 h-4 mr-2" />
-                            Kartı Aç
+                            {isUnlocking ? (
+                              <>
+                                <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                Açılıyor...
+                              </>
+                            ) : (
+                              <>
+                                <Star className="w-4 h-4 mr-2" />
+                                Kartı Aç
+                              </>
+                            )}
                           </Button>
                           
                           <div className="text-center text-xs text-purple-400">
