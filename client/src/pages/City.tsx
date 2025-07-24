@@ -3668,16 +3668,19 @@ export default function City() {
                   {/* Sol Kısım - Çin Card Visual */}
                   <div className="w-1/2 bg-gradient-to-br from-purple-800 to-indigo-800 flex items-center justify-center relative border-r border-purple-600">
                     <div className="relative w-32 h-24">
-                      {/* Card Background - Çin teması */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-purple-700 to-purple-800 rounded-lg border-2 border-purple-500 shadow-2xl">
-                        {/* Chinese Texture Pattern */}
-                        <div className="absolute inset-0 rounded-lg opacity-40"
+                      {/* Card Background - Çin teması - Arxaplan rəngi ilə uyğunlaşdırılıb */}
+                      <div className="absolute inset-0 rounded-lg border-2 border-purple-500 shadow-2xl"
+                           style={{
+                             background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 30%, #5b21b6 70%, #4c1d95 100%)'
+                           }}>
+                        {/* Chinese Texture Pattern - Azaldılmış opacity */}
+                        <div className="absolute inset-0 rounded-lg opacity-20"
                              style={{
                                backgroundImage: `
-                                 radial-gradient(circle at 20% 20%, rgba(255,255,255,0.3) 1px, transparent 1px),
-                                 radial-gradient(circle at 80% 80%, rgba(0,0,0,0.3) 1px, transparent 1px),
-                                 linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
-                                 linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%)
+                                 radial-gradient(circle at 20% 20%, rgba(255,255,255,0.2) 1px, transparent 1px),
+                                 radial-gradient(circle at 80% 80%, rgba(0,0,0,0.2) 1px, transparent 1px),
+                                 linear-gradient(45deg, rgba(0,0,0,0.05) 25%, transparent 25%),
+                                 linear-gradient(-45deg, rgba(0,0,0,0.05) 25%, transparent 25%)
                                `,
                                backgroundSize: '6px 6px, 8px 8px, 4px 4px, 4px 4px'
                              }}>
