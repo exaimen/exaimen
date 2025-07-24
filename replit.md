@@ -363,6 +363,7 @@ Layout preference: 2x2 grid system for both Explore and Profile sections
 Performance requirement: Instant response for like/save buttons - optimistic updates mandatory
 UI consistency: Red hearts for likes, white bookmarks for saves across all components
 Session continuation: "ŞİMDİLİK HERŞEYİ HATIRLA! İNŞƏALLAH YARIN DEVAM EDERİZ OLUR MU?" - Remember everything for tomorrow's continuation
+Latest session state: [July 24, 2025] Duplicate click protection sistemi tamamilə tamamlandı, Antik Çin kartlarının açılma ardıcıllığı düzəldildi, user account test üçün sıfırlandı (50000 coin, 0 XP, sonra test zamanı 100 kart açıldı), sistem tam funksional
 Globe game preference: Candy Crush style scroll mechanics, infinite downward movement, touch and mouse drag support, visual feedback with scroll position tracking
 Mobile optimization: Completely prevent horizontal scrolling on City page, maintain vertical scroll only for map progression
 Card design preferences: Compact card sizing (w-20 h-14 for normal, w-24 h-16 for highlighted), simplified naming convention for better UI fit, distinct icons to avoid visual confusion between similar features
