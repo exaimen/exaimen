@@ -593,9 +593,9 @@ export default function City() {
     // Antik Çin kartları
     'xia_dynasty', 'dynasties', 'writing_chinese', 'spring_autumn', 'confucian_ethics', // Antik Çin - 1 (5 kart)
     'daoism', 'war_art', 'china_unification', 'great_wall_construction', 'unified_writing', // Antik Çin - 2 (5 kart)
-    'terracotta', 'bureaucracy', 'tea_culture', 'martial_arts', 'medicine_traditional', // Antik Çin - 3 (5 kart)
+    'terracotta', 'bureaucracy', 'martial_arts', 'medicine_traditional', 'ancient_philosophy', // Antik Çin - 3 (5 kart)
     'porcelain', 'forbidden_city', 'philosophy_schools', 'grand_canal', 'astronomy_chinese', // Antik Çin - 4 (5 kart)
-    'han_dynasty', 'civil_service', 'printing', 'jade_culture', 'chinese_legacy', // Antik Çin - 5 (5 kart)
+    'iron_production', 'sixteen_kingdoms', 'north_south_dynasties', 'tea_culture', 'shan_shui_literature', // Antik Çin - 5 (5 kart)
     'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
     'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
   ];
