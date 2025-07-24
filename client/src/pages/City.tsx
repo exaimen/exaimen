@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Hands, Book, Merge, FileText } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -277,11 +277,11 @@ const ANCIENT_CHINA_SECTIONS = [
     bgColor: 'from-purple-600 via-violet-500 to-indigo-600',
     textColor: 'text-purple-100',
     features: [
-      { id: 'great_wall', name: 'Çin Seddi', icon: Shield, unlocked: false, description: 'Böyük müdafiə divarının tikintisi və sərhəd qorunması', position: { x: 20, y: 25 }, cost: 440 },
-      { id: 'silk_road', name: 'İpək Yolu', icon: Footprints, unlocked: false, description: 'Şərq-Qərb ticarət marşrutu və mədəni mübadilə', position: { x: 50, y: 35 }, cost: 440 },
-      { id: 'paper', name: 'Kağızın İcadı', icon: ScrollText, unlocked: false, description: 'Yazı materialında inqilab və bilik yayılması', position: { x: 80, y: 45 }, cost: 440 },
-      { id: 'gunpowder', name: 'Barıt', icon: Zap, unlocked: false, description: 'Partlayıcı materiyal və hərbi texnologiya', position: { x: 35, y: 65 }, cost: 440 },
-      { id: 'compass', name: 'Pusla', icon: Target, unlocked: false, description: 'Naviqasiya və dənizçilik texnologiyası', position: { x: 70, y: 75 }, cost: 440 }
+      { id: 'daoism', name: 'Daoizm', icon: Hands, unlocked: false, description: 'Lao Tzunun fəlsəfəsi və təbii harmoniya', position: { x: 20, y: 25 }, cost: 440 },
+      { id: 'war_art', name: 'Savaş Sanatı', icon: Book, unlocked: false, description: 'Sun Tzunun hərbi strategiya kitabı və döyüş taktikası', position: { x: 50, y: 35 }, cost: 440 },
+      { id: 'china_unification', name: 'Çinin Birləşməsi', icon: Merge, unlocked: false, description: 'Qin Şi Huanqı tərəfindən Çinin vahid imperatorluğa çevrilməsi', position: { x: 80, y: 45 }, cost: 440 },
+      { id: 'great_wall_construction', name: 'Çin Səddinin tikilməsi', icon: Shield, unlocked: false, description: 'Böyük müdafiə divarının tikintisi və sərhəd qorunması', position: { x: 35, y: 65 }, cost: 440 },
+      { id: 'unified_writing', name: 'Vahid Yazı sistemi', icon: FileText, unlocked: false, description: 'Bütün imperatorluqda vahid yazı sisteminin tətbiqi', position: { x: 70, y: 75 }, cost: 440 }
     ]
   },
   {
@@ -589,7 +589,7 @@ export default function City() {
     'fall_rome', 'byzantine', 'legacy_law', 'language_influence', 'architectural_legacy', // Antik Roma - 5 (5 kart)
     // Antik Çin kartları
     'xia_dynasty', 'dynasties', 'writing_chinese', 'spring_autumn', 'confucian_ethics', // Antik Çin - 1 (5 kart)
-    'great_wall', 'silk_road', 'paper', 'gunpowder', 'compass', // Antik Çin - 2 (5 kart)
+    'daoism', 'war_art', 'china_unification', 'great_wall_construction', 'unified_writing', // Antik Çin - 2 (5 kart)
     'terracotta', 'bureaucracy', 'tea_culture', 'martial_arts', 'medicine_traditional', // Antik Çin - 3 (5 kart)
     'porcelain', 'forbidden_city', 'philosophy_schools', 'grand_canal', 'astronomy_chinese', // Antik Çin - 4 (5 kart)
     'han_dynasty', 'civil_service', 'printing', 'jade_culture', 'chinese_legacy', // Antik Çin - 5 (5 kart)
