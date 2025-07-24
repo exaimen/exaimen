@@ -3468,11 +3468,12 @@ export default function City() {
                   {/* China-5 background image - final Chinese dynasty scene */}
                   {section.id === 'china-5' && (
                     <div 
-                      className="absolute bg-cover bg-center bg-no-repeat"
+                      className="absolute inset-0 z-10"
                       style={{ 
-                        backgroundImage: `url(${china5Background})`,
-                        backgroundSize: '100% 100%', // Səhifəni tam doldur (cover əvəzinə)
-                        backgroundPosition: 'center',
+                        backgroundImage: `url(${china5Background}), linear-gradient(135deg, #7c3aed 0%, #6d28d9 30%, #5b21b6 70%, #4c1d95 100%)`,
+                        backgroundSize: '100% 100%, cover', // İlk şəkil, sonra gradient
+                        backgroundPosition: 'center, center',
+                        backgroundBlendMode: 'overlay',
                         top: '-64px', // Header hissəsinə qədər qalxsın
                         left: '0',
                         right: '0',
