@@ -3468,16 +3468,16 @@ export default function City() {
                   {/* China-5 background image - final Chinese dynasty scene */}
                   {section.id === 'china-5' && (
                     <div 
-                      className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                      className="absolute bg-cover bg-center bg-no-repeat"
                       style={{ 
                         backgroundImage: `url(${china5Background})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: '100% 100%', // Səhifəni tam doldur (cover əvəzinə)
                         backgroundPosition: 'center',
                         top: '-64px', // Header hissəsinə qədər qalxsın
                         left: '0',
                         right: '0',
-                        bottom: '-200px', // Səhifənin altındakı boşluğu da örtmək üçün genişləndir
-                        minHeight: 'calc(100vh + 264px)' // Tam səhifə hündürlüyünü örtmək üçün
+                        bottom: '0',
+                        height: 'calc(100vh + 64px)' // Header yüksekliyi daxil edərək tam doldur
                       }}
                     ></div>
                   )}
