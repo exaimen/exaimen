@@ -21,6 +21,7 @@ import rome2Background from '@assets/e6755da3-ba3b-4edd-bbe5-1d49dd578693_175320
 import rome3Background from '@assets/adbc75bc-7336-4752-b1f8-775c8b64b02e_1753286339071.jpg';
 import rome4Background from '@assets/2ce7261e-3c19-4992-8c09-6a9a8ca6d1bb_1753286804208.jpg';
 import rome5Background from '@assets/eba561f1-3ff3-4f96-801f-2436a5c20fbd_1753288317337.jpg';
+import china2Background from '@assets/424e061b-63a1-46d9-93bf-b0495710b625_1753361749009.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -3403,6 +3404,22 @@ export default function City() {
                       className="absolute bg-cover bg-center bg-no-repeat"
                       style={{ 
                         backgroundImage: `url(${chinaBackground})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        top: '-64px', // Header hissəsinə qədər qalxsın
+                        left: '0',
+                        right: '0',
+                        bottom: '0'
+                      }}
+                    ></div>
+                  )}
+
+                  {/* China-2 background image - gözəl pagoda mənzərəsi */}
+                  {section.id === 'china-2' && (
+                    <div 
+                      className="absolute bg-cover bg-center bg-no-repeat"
+                      style={{ 
+                        backgroundImage: `url(${china2Background})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                         top: '-64px', // Header hissəsinə qədər qalxsın
