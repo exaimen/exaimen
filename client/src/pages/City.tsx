@@ -565,6 +565,7 @@ export default function City() {
   const [showGameMenu, setShowGameMenu] = useState(false);
   const [selectedAge, setSelectedAge] = useState<string | null>(null);
   const [showAncientCivilizations, setShowAncientCivilizations] = useState(false);
+  const [showMiddleCivilizations, setShowMiddleCivilizations] = useState(false);
   
   // Human civilization evolution stages - small simple emojis
   const EVOLUTION_STAGES = [
@@ -679,6 +680,56 @@ export default function City() {
     });
     
     return allRomeUnlocked && (user?.xp || 0) >= 19135;
+  };
+
+  // Antik Çin tamamlanması yoxlanışı
+  const isChinaCompleted = () => {
+    if (!userUnlockedFeatures || !user) return false;
+    
+    const chinaFeatures = userUnlockedFeatures.filter(feature => 
+      feature.featureId && 
+      (feature.featureId.startsWith('xia_dynasty') || 
+       feature.featureId.startsWith('dynasties') || 
+       feature.featureId.startsWith('writing_chinese') || 
+       feature.featureId.startsWith('spring_autumn') || 
+       feature.featureId.startsWith('confucian_ethics') ||
+       feature.featureId.startsWith('daoism') || 
+       feature.featureId.startsWith('war_art') || 
+       feature.featureId.startsWith('china_unification') || 
+       feature.featureId.startsWith('great_wall_construction') || 
+       feature.featureId.startsWith('unified_writing') ||
+       feature.featureId.startsWith('terracotta') || 
+       feature.featureId.startsWith('bureaucracy') || 
+       feature.featureId.startsWith('silk_road') || 
+       feature.featureId.startsWith('martial_arts') || 
+       feature.featureId.startsWith('medicine_traditional') ||
+       feature.featureId.startsWith('porcelain') || 
+       feature.featureId.startsWith('rebellion_yellow') || 
+       feature.featureId.startsWith('red_cliff') || 
+       feature.featureId.startsWith('buddhist_temples') || 
+       feature.featureId.startsWith('reunification') ||
+       feature.featureId.startsWith('iron_production') || 
+       feature.featureId.startsWith('sixteen_kingdoms') || 
+       feature.featureId.startsWith('north_south_dynasties') || 
+       feature.featureId.startsWith('tea_culture') || 
+       feature.featureId.startsWith('shan_shui_literature'))
+    );
+    
+    const allChinaUnlocked = chinaFeatures.length >= 25; // 25 Çin kartı
+    
+    console.log('🏮 ANTİK ÇİN TAMAMLANMA CHECK:', {
+      chinaFeatures: chinaFeatures.length,
+      allChinaUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allChinaUnlocked && (user?.xp || 0) >= 30635  // Bütün çağlar + 30635 XP
+    });
+    
+    return allChinaUnlocked && (user?.xp || 0) >= 30635;
+  };
+
+  // Orta Çağ açılma şərtini yoxla (İlkel + Mısır + Roma + Çin)
+  const isMiddleAgeUnlocked = () => {
+    return isPrimitiveAgeCompleted() && isEgyptCompleted() && isRomeCompleted() && isChinaCompleted();
   };
 
   // Səhifə kilit sistemi - Progressive unlock with all civilizations
@@ -1468,17 +1519,36 @@ export default function City() {
               </div>
             </div>
             
-            {/* Orta Çağ - Hələ hazırlanır */}
-            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+            {/* Orta Çağ - Şərtli açıq */}
+            <div 
+              onClick={() => {
+                if (isMiddleAgeUnlocked()) {
+                  setSelectedAge('middle');
+                  setShowMiddleCivilizations(true);
+                }
+              }}
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isMiddleAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-green-700 to-teal-600 hover:from-green-600 hover:to-teal-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🏰</div>
                   <div>
                     <h3 className="font-bold text-lg">Orta Çağ</h3>
-                    <p className="text-sm opacity-75">Cəngavərlər, qalalar və feodalizm</p>
+                    <p className="text-sm opacity-75">
+                      {isMiddleAgeUnlocked() 
+                        ? 'Şərq və Qərb mədəniyyətləri' 
+                        : 'Bütün Antik çağlar və 30635 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-gray-500">🔒</div>
+                <div className={isMiddleAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isMiddleAgeUnlocked() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
             
@@ -1685,6 +1755,91 @@ export default function City() {
               variant="outline" 
               onClick={() => {
                 setShowAncientCivilizations(false);
+                setSelectedAge(null);
+                setShowGameMenu(true);
+              }}
+              className="bg-slate-700 text-white border-slate-600 hover:bg-slate-600"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Geri
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Orta Çağ Mədəniyyət Seçimi Modal - Şərq və Qərb
+  if (showMiddleCivilizations && selectedAge === 'middle') {
+    return (
+      <div className="h-screen w-full flex flex-col justify-center bg-gradient-to-b from-slate-900 to-slate-700 px-4 py-8">
+        <div className="w-full max-w-4xl mx-auto">
+          <h1 className="text-2xl md:text-3xl font-bold text-white text-center mb-6">
+            🏰 Orta Çağ Mədəniyyəti Seçin
+          </h1>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Şərq - Sarımtıl rəng */}
+            <div 
+              onClick={() => {
+                console.log('🌅 Orta Çağ Şərq seçildi - Şərq sistemini açırıq');
+                setSelectedAge('middle-east');
+                setShowMiddleCivilizations(false);
+                setShowGameMenu(false);
+              }}
+              className="bg-gradient-to-br from-yellow-600 to-amber-700 rounded-lg p-6 cursor-pointer 
+                         hover:from-yellow-500 hover:to-amber-600 transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              <div className="text-center text-white">
+                <div className="text-4xl mb-4">🌅</div>
+                <h3 className="font-bold text-xl mb-3">Orta Çağ Şərq</h3>
+                <p className="text-sm text-yellow-100 mb-4">
+                  İslam mədəniyyəti, elmlər və fəlsəfə
+                </p>
+                <div className="text-xs text-yellow-200 space-y-1">
+                  <div>• İslam elmləri</div>
+                  <div>• Tərcümə hərəkatı</div>
+                  <div>• Şərq filosofiyası</div>
+                  <div>• Memarlıq sənəti</div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Qərb - Mavi rəng */}
+            <div 
+              onClick={() => {
+                console.log('⚔️ Orta Çağ Qərb seçildi - Qərb sistemini açırıq');
+                setSelectedAge('middle-west');
+                setShowMiddleCivilizations(false);
+                setShowGameMenu(false);
+              }}
+              className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg p-6 cursor-pointer 
+                         hover:from-blue-500 hover:to-indigo-600 transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              <div className="text-center text-white">
+                <div className="text-4xl mb-4">⚔️</div>
+                <h3 className="font-bold text-xl mb-3">Orta Çağ Qərb</h3>
+                <p className="text-sm text-blue-100 mb-4">
+                  Cəngavərlər, kilsə və feodalizm
+                </p>
+                <div className="text-xs text-blue-200 space-y-1">
+                  <div>• Cəngavər sistemi</div>
+                  <div>• Gotik memarlıq</div>
+                  <div>• Xristian kilsəsi</div>
+                  <div>• Feodal sistem</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Geri Dönüş */}
+          <div className="mt-6 text-center">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setShowMiddleCivilizations(false);
                 setSelectedAge(null);
                 setShowGameMenu(true);
               }}
