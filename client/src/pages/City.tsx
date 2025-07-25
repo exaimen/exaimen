@@ -4292,10 +4292,90 @@ export default function City() {
               key={section.id}
               className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
             >
-              {/* Səhifə məzmunu */}
-              <div className="absolute inset-0 pt-20 pb-4">
-                {/* Features Layout - Antik Roma ilə eyni */}
+              {/* Section Title - Hidden for cleaner look */}
+              <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
+                <h2 className="text-4xl font-bold font-serif mb-2">{section.title}</h2>
+                <div className="w-32 h-1 bg-current opacity-50 mx-auto"></div>
+              </div>
+
+              {/* Feature Map Area */}
+              <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
+                
+                {/* Feature Roads/Paths System - Orta Çağ Şərq üçün kavisli xətlər */}
+                <svg 
+                  className="absolute inset-0 w-full h-full pointer-events-none z-5" 
+                  viewBox="0 0 100 100" 
+                  preserveAspectRatio="none"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%',
+                    left: 0,
+                    top: 0
+                  }}
+                >
+                  {/* Sequential Connecting Roads - Orta Çağ Şərq kartları arası bağlantılar */}
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null;
+                    
+                    const prevFeature = section.features[index - 1];
+                    const isUnlocked = hasXpReward(feature.id);
+                    const isPrevUnlocked = hasXpReward(prevFeature.id);
+                    
+                    // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
+                    const x1 = prevFeature.position.x;
+                    const y1 = prevFeature.position.y;
+                    const x2 = feature.position.x;
+                    const y2 = feature.position.y;
+                    
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Kavisli xət üçün kontrol nöqtələri
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    // Kavis gücü və yönü
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveStrength = distance * 0.3; // Daha belirgin kavis
+                    
+                    // Alternativ kavis yönləri (daha dramatik)
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
+                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                    
+                    // Orta Çağ Şərq üçün sarımtıl tema xətt rəngi - Antik Çin sistemi kimi
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#F59E0B"; // Ağ və ya amber-500
+                    
+                    return (
+                      <g key={`middle-east-curved-path-${feature.id}`}>
+                        <path
+                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                          stroke={strokeColor}
+                          strokeWidth="6"
+                          fill="none"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity="0.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </g>
+                    );
+                    
+                    return null;
+                  })}
+                </svg>
+
+                {/* Feature Cards */}
                 {section.features.map((feature, featureIndex) => {
+                  // SAFETY CHECK: Position undefined olduğu halda default position ver
+                  if (!feature.position || typeof feature.position.x === 'undefined' || typeof feature.position.y === 'undefined') {
+                    console.warn(`⚠️ Orta Çağ Şərq Feature ${feature.id} has missing position data - skipping render`);
+                    return null;
+                  }
+                  
                   const IconComponent = feature.icon;
                   const isUnlocked = hasXpReward(feature.id);
                   
@@ -4322,21 +4402,34 @@ export default function City() {
                   return (
                     <div
                       key={feature.id}
-                      className="absolute transform -translate-x-1/2 -translate-y-1/2"
-                      style={{
-                        left: `${feature.position.x}%`,
-                        top: `${feature.position.y}%`
+                      onClick={() => {
+                        console.log(`🌅 Orta Çağ Şərq kartı basıldı: ${feature.id}`, {
+                          featureId: feature.id,
+                          sectionId: section.id,
+                          isUnlocked,
+                          isNextUnlockable,
+                          canClick: isUnlocked || isNextUnlockable
+                        });
+                        
+                        if (isUnlocked || isNextUnlockable) {
+                          handleFeatureClick(feature, section.id);
+                        }
                       }}
-                      onClick={() => handleFeatureClick(feature.id, section.id)}
+                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                      style={{ 
+                        left: `${feature.position.x}%`, 
+                        top: `${feature.position.y}%`,
+                        zIndex: isNextUnlockable ? 20 : 10
+                      }}
                     >
-                      {/* Feature Card - Sarımtıl tema - 135% scale əgər next unlockable */}
+                      {/* Feature Card - Orta Çağ Şərq sarımtıl tema */}
                       <div
-                        className={`relative rounded-lg border-2 transition-all duration-300 cursor-pointer hover:scale-110 ${
+                        className={`relative rounded-lg border-2 transition-all duration-500 ${
                           isNextUnlockable 
-                            ? 'w-24 h-16 scale-[1.35] bg-gradient-to-br from-yellow-500 to-amber-400 border-yellow-300 shadow-lg shadow-yellow-400/40'
+                            ? 'w-24 h-16 scale-[1.35] bg-gradient-to-br from-yellow-400 to-amber-500 border-yellow-300 shadow-2xl shadow-yellow-400/60'
                             : isUnlocked 
-                            ? 'w-20 h-14 bg-gradient-to-br from-yellow-600 to-amber-500 border-yellow-400 shadow-lg shadow-yellow-500/30' 
-                            : 'w-20 h-14 bg-gradient-to-br from-yellow-800 to-amber-700 border-yellow-600 shadow-md hover:shadow-lg'
+                            ? 'w-20 h-14 bg-gradient-to-br from-yellow-500 to-amber-600 border-yellow-400 shadow-xl shadow-yellow-500/40' 
+                            : 'w-20 h-14 bg-gradient-to-br from-yellow-700 to-amber-800 border-yellow-600 shadow-lg opacity-70'
                         }`}
                       >
                         {/* Lock Overlay for Locked Cards - Antik Çin sistemi dəqiq kopyası */}
