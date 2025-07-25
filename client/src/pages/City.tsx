@@ -814,6 +814,55 @@ export default function City() {
     return isPrimitiveAgeCompleted() && isEgyptCompleted() && isRomeCompleted() && isChinaCompleted();
   };
 
+  // Orta Çağ Şərq kartları üçün sıralı açılış sistemi
+  const MIDDLE_EAST_FEATURE_ORDER = [
+    // middle-east-1 kartları
+    'islam_rise', 'quran_revelation', 'caliphate_system', 'muhammad_prophet', 'mecca_medina',
+    // middle-east-2 kartları  
+    'islamic_architecture', 'arabic_literature', 'mathematical_advances', 'medical_knowledge', 'trade_networks',
+    // middle-east-3 kartları
+    'baghdad_house_wisdom', 'translation_movement', 'islamic_philosophy', 'scientific_method', 'astronomy_advances', 
+    // middle-east-4 kartları
+    'crusades_response', 'saladin_leadership', 'jerusalem_conquest', 'military_tactics', 'diplomatic_relations',
+    // middle-east-5 kartları
+    'ottoman_empire', 'istanbul_conquest', 'cultural_synthesis', 'architectural_legacy', 'modern_influence'
+  ];
+
+  // Orta Çağ Şərq kartının açılıb açılmadığını yoxla - Roma sistemi kimi
+  const isMiddleEastFeatureUnlocked = (featureId: string) => {
+    const userFeature = userUnlockedFeatures.find(uf => uf.featureId === featureId);
+    return userFeature && userFeature.xpReward;
+  };
+
+  // Orta Çağ Şərq kartının qarışıq (açıla biləcəyini) yoxla - Roma sistemi kimi  
+  const canUnlockMiddleEastFeature = (featureId: string) => {
+    const currentIndex = MIDDLE_EAST_FEATURE_ORDER.indexOf(featureId);
+    if (currentIndex === -1) return false;
+    
+    // İlk kart həmişə açıla bilər
+    if (currentIndex === 0) return true;
+    
+    // Əvvəlki bütün kartlar açılmalıdır
+    for (let i = 0; i < currentIndex; i++) {
+      const prevFeatureId = MIDDLE_EAST_FEATURE_ORDER[i];
+      if (!isMiddleEastFeatureUnlocked(prevFeatureId)) {
+        return false;
+      }
+    }
+    
+    return true;
+  };
+
+  // Orta Çağ Şərq üçün növbəti açıla bilən kartı tap - Roma sistemi kimi
+  const getNextUnlockableMiddleEastFeature = () => {
+    for (const featureId of MIDDLE_EAST_FEATURE_ORDER) {
+      if (!isMiddleEastFeatureUnlocked(featureId) && canUnlockMiddleEastFeature(featureId)) {
+        return featureId;
+      }
+    }
+    return null;
+  };
+
   // Səhifə kilit sistemi - Progressive unlock with all civilizations
   const getUnlockedSections = () => {
     const sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
@@ -4220,10 +4269,67 @@ export default function City() {
             >
               {/* Səhifə məzmunu */}
               <div className="absolute inset-0 pt-20 pb-4">
+                {/* Path Lines - Kartlar arasında yollar */}
+                <svg 
+                  className="absolute inset-0 w-full h-full" 
+                  style={{ zIndex: 10 }}
+                  preserveAspectRatio="none"
+                  viewBox="0 0 100 100"
+                >
+                  {/* Səhifəyə uyğun yol çəkmə */}
+                  {sectionIndex === 0 && (
+                    <>
+                      {/* middle-east-1 yolları */}
+                      <path d="M20,25 Q35,35 50,45" stroke={isMiddleEastFeatureUnlocked('islam_rise') && isMiddleEastFeatureUnlocked('quran_revelation') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,45 Q65,50 80,55" stroke={isMiddleEastFeatureUnlocked('quran_revelation') && isMiddleEastFeatureUnlocked('muhammad_prophet') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,45 Q50,60 50,75" stroke={isMiddleEastFeatureUnlocked('quran_revelation') && isMiddleEastFeatureUnlocked('caliphate_system') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,75 Q65,80 80,85" stroke={isMiddleEastFeatureUnlocked('caliphate_system') && isMiddleEastFeatureUnlocked('mecca_medina') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                    </>
+                  )}
+                  {sectionIndex === 1 && (
+                    <>
+                      {/* middle-east-2 yolları */}
+                      <path d="M20,30 Q40,35 60,40" stroke={isMiddleEastFeatureUnlocked('islamic_architecture') && isMiddleEastFeatureUnlocked('arabic_literature') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M60,40 Q70,50 80,60" stroke={isMiddleEastFeatureUnlocked('arabic_literature') && isMiddleEastFeatureUnlocked('mathematical_advances') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M80,60 Q70,70 60,80" stroke={isMiddleEastFeatureUnlocked('mathematical_advances') && isMiddleEastFeatureUnlocked('medical_knowledge') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M60,80 Q40,75 20,70" stroke={isMiddleEastFeatureUnlocked('medical_knowledge') && isMiddleEastFeatureUnlocked('trade_networks') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                    </>
+                  )}
+                  {sectionIndex === 2 && (
+                    <>
+                      {/* middle-east-3 yolları */}
+                      <path d="M50,20 Q50,35 50,50" stroke={isMiddleEastFeatureUnlocked('baghdad_house_wisdom') && isMiddleEastFeatureUnlocked('translation_movement') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,50 Q65,55 80,60" stroke={isMiddleEastFeatureUnlocked('translation_movement') && isMiddleEastFeatureUnlocked('islamic_philosophy') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,50 Q35,55 20,60" stroke={isMiddleEastFeatureUnlocked('translation_movement') && isMiddleEastFeatureUnlocked('scientific_method') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,50 Q50,65 50,80" stroke={isMiddleEastFeatureUnlocked('translation_movement') && isMiddleEastFeatureUnlocked('astronomy_advances') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                    </>
+                  )}
+                  {sectionIndex === 3 && (
+                    <>
+                      {/* middle-east-4 yolları */}
+                      <path d="M20,40 Q35,45 50,50" stroke={isMiddleEastFeatureUnlocked('crusades_response') && isMiddleEastFeatureUnlocked('saladin_leadership') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,50 Q65,45 80,40" stroke={isMiddleEastFeatureUnlocked('saladin_leadership') && isMiddleEastFeatureUnlocked('jerusalem_conquest') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,50 Q45,65 40,80" stroke={isMiddleEastFeatureUnlocked('saladin_leadership') && isMiddleEastFeatureUnlocked('military_tactics') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,50 Q55,65 60,80" stroke={isMiddleEastFeatureUnlocked('saladin_leadership') && isMiddleEastFeatureUnlocked('diplomatic_relations') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                    </>
+                  )}
+                  {sectionIndex === 4 && (
+                    <>
+                      {/* middle-east-5 yolları */}
+                      <path d="M50,25 Q50,40 50,55" stroke={isMiddleEastFeatureUnlocked('ottoman_empire') && isMiddleEastFeatureUnlocked('istanbul_conquest') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,55 Q35,65 20,75" stroke={isMiddleEastFeatureUnlocked('istanbul_conquest') && isMiddleEastFeatureUnlocked('cultural_synthesis') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,55 Q65,65 80,75" stroke={isMiddleEastFeatureUnlocked('istanbul_conquest') && isMiddleEastFeatureUnlocked('architectural_legacy') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                      <path d="M50,55 Q50,70 50,85" stroke={isMiddleEastFeatureUnlocked('istanbul_conquest') && isMiddleEastFeatureUnlocked('modern_influence') ? '#fbbf24' : '#78716c'} strokeWidth="0.8" fill="none" opacity="0.8" />
+                    </>
+                  )}
+                </svg>
+
                 {/* Features Layout - Antik Roma ilə eyni */}
                 {section.features.map((feature, featureIndex) => {
                   const IconComponent = feature.icon;
-                  const isUnlocked = hasXpReward(feature.id);
+                  const isUnlocked = isMiddleEastFeatureUnlocked(feature.id);
+                  const isNextUnlockable = canUnlockMiddleEastFeature(feature.id) && !isUnlocked;
+                  const nextUnlockableFeature = getNextUnlockableMiddleEastFeature();
                   
                   return (
                     <div
@@ -4235,16 +4341,19 @@ export default function City() {
                       }}
                       onClick={() => handleFeatureClick(feature.id, section.id)}
                     >
-                      {/* Feature Card - Sarımtıl tema */}
-                      <div
-                        className={`relative w-20 h-14 rounded-lg border-2 transition-all duration-300 cursor-pointer hover:scale-110 ${
-                          isUnlocked 
-                            ? 'bg-gradient-to-br from-yellow-600 to-amber-500 border-yellow-400 shadow-lg shadow-yellow-500/30' 
+                      {/* Feature Card - Qabarıq sistem və boyut */}
+                      <div className={`
+                        relative rounded-lg border-2 transition-all duration-300 cursor-pointer hover:scale-110
+                        ${isNextUnlockable ? 'w-24 h-16 scale-135' : 'w-20 h-14'}
+                        ${isUnlocked 
+                          ? 'bg-gradient-to-br from-yellow-600 to-amber-500 border-yellow-400 shadow-lg shadow-yellow-500/30' 
+                          : isNextUnlockable
+                            ? 'bg-gradient-to-br from-yellow-500 to-amber-400 border-yellow-300 shadow-xl shadow-yellow-400/50'
                             : 'bg-gradient-to-br from-yellow-800 to-amber-700 border-yellow-600 shadow-md hover:shadow-lg'
-                        }`}
-                      >
-                        {/* Lock Icon for Locked Cards */}
-                        {!isUnlocked && (
+                        }
+                      `}>
+                        {/* Lock Icon for firat Unlocked Cards */}
+                        {!isUnlocked && !isNextUnlockable && (
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="relative">
                               <div className="w-6 h-6 bg-gradient-to-b from-yellow-400 to-amber-500 rounded-sm border border-yellow-300 shadow-lg">
@@ -4260,34 +4369,43 @@ export default function City() {
                         )}
                         
                         <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                          <IconComponent className={`w-5 h-5 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                          <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
                         </div>
 
-                        {/* Unlock Effects for Unlocked Cards */}
-                        {isUnlocked && (
+                        {/* Qabarıq və Unlock Effects */}
+                        {(isUnlocked || isNextUnlockable) && (
                           <>
-                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-amber-500/20 to-yellow-500/20 animate-pulse"></div>
-                            <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-yellow-200 shadow-lg">
-                              <span className="text-white text-xs font-bold">✓</span>
-                            </div>
-                            
-                            {/* XP Reward Badge - Database-dən gələn real XP */}
-                            {(() => {
-                              const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
-                              return userFeature && userFeature.xpReward ? (
-                                <div className="absolute -top-1 -left-1 z-30">
-                                  <div className="bg-yellow-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-yellow-400">
-                                    +{userFeature.xpReward}
-                                  </div>
-                                </div>
-                              ) : null;
-                            })()}
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-orange-500/20 to-amber-500/20 animate-pulse"></div>
+                            {isUnlocked && (
+                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-amber-200 shadow-lg">
+                                <span className="text-white text-xs font-bold">✓</span>
+                              </div>
+                            )}
                           </>
                         )}
+
+                        {/* XP Badge for Unlocked Features - Orta Çağ tema */}
+                        {(() => {
+                          const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                          return userFeature && userFeature.xpReward ? (
+                            <div className="absolute -top-1 -left-1 z-30">
+                              <div className="bg-yellow-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-yellow-400">
+                                +{userFeature.xpReward}
+                              </div>
+                            </div>
+                          ) : null;
+                        })()}
                       </div>
 
-                      {/* Feature Name Tooltip */}
-                      <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap bg-yellow-900/90 text-yellow-100 px-2 py-1 rounded text-xs font-medium border border-yellow-600 shadow-lg pointer-events-none">
+                      {/* Feature Name Tooltip - Qabarıq sistemlə */}
+                      <div className={`
+                        absolute -bottom-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap px-2 py-1 rounded text-xs font-medium border shadow-lg pointer-events-none transition-all duration-500
+                        ${isUnlocked || isNextUnlockable 
+                          ? 'bg-yellow-600 text-white border-yellow-400' 
+                          : 'bg-yellow-900/90 text-yellow-100 border-yellow-600'
+                        }
+                        ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
+                      `}>
                         {feature.name}
                       </div>
                     </div>
