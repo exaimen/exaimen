@@ -3275,8 +3275,8 @@ export default function City() {
                   const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                   const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                   
-                  // Orta Çağ Şərq üçün sarımtıl tema xətt rəngi
-                  const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FFD700"; // Ağ və ya qızıl sarı
+                  // Orta Çağ Şərq üçün sarımtıl tema xətt rəngi - Antik Çin kimi
+                  const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#F59E0B"; // Ağ və ya amber-500
                   
                   return (
                     <g key={`middle-east-path-${feature.id}`}>
@@ -3286,7 +3286,7 @@ export default function City() {
                         strokeWidth="6"
                         fill="none"
                         className="transition-all duration-1000 ease-in-out"
-                        opacity={isPrevUnlocked ? "1" : "0.8"}
+                        opacity="0.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         vectorEffect="non-scaling-stroke"
@@ -3417,6 +3417,10 @@ export default function City() {
                             <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-yellow-200 shadow-lg">
                               <span className="text-white text-xs font-bold">✓</span>
                             </div>
+                          )}
+                          {/* Next Unlockable Glow for Scale Effect */}
+                          {isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-400/30 via-yellow-500/30 to-yellow-600/30 animate-pulse"></div>
                           )}
                         </>
                       )}
@@ -3977,6 +3981,111 @@ export default function City() {
             );
           })}
         </div>
+
+        {/* Modal Component - Orta Çağ Şərq tema */}
+        {isModalOpen && selectedFeature && selectedSection?.startsWith('middle-east-') && (
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+              <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-yellow-900 to-amber-900 border-yellow-600 shadow-2xl">
+                <div className="flex h-auto">
+                  {/* Sol Kısım - Medieval East Card Visual */}
+                  <div className="w-1/2 bg-gradient-to-br from-yellow-800 to-amber-800 flex items-center justify-center relative border-r border-yellow-600">
+                    <div className="relative w-32 h-24">
+                      {/* Card Background - Orta Çağ Şərq teması - Sarımtıl arxaplan */}
+                      <div className="absolute inset-0 rounded-lg border-2 border-yellow-500 shadow-2xl"
+                           style={{
+                             background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 30%, #b45309 70%, #92400e 100%)'
+                           }}>
+                        {/* Medieval East Texture Pattern */}
+                        <div className="absolute inset-0 rounded-lg opacity-0">
+                        </div>
+                        
+                        {/* Center Icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100 opacity-100" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sağ Kısım - Orta Çağ Şərq Information */}
+                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-yellow-900">
+                    {/* Card Name */}
+                    <h3 className="text-2xl font-bold text-center font-serif text-yellow-200">
+                      {selectedFeature.name}
+                    </h3>
+                    
+                    {/* Description */}
+                    <p className="text-center leading-tight px-3 py-1 text-yellow-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                      {selectedFeature.description}
+                    </p>
+
+                    {/* Cost and XP Reward */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-800">
+                        <Coins className="w-5 h-5 text-yellow-400" />
+                        <span className="text-yellow-300">{selectedFeature.cost}</span>
+                        <span className="text-sm text-yellow-400">coin</span>
+                      </div>
+
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-900">
+                        <Star className="w-5 h-5 text-yellow-400" />
+                        <span className="text-yellow-300">
+                          +{selectedFeature.cost}
+                        </span>
+                        <span className="text-sm text-yellow-400">XP</span>
+                      </div>
+                    </div>
+
+                    {/* Action Button - Orta Çağ Şərq İlkel Çağ kimi dəqiq dizayn */}
+                    {(() => {
+                      const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                      const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                      
+                      if (isAlreadyUnlocked) {
+                        return (
+                          <div className="text-center space-y-2">
+                            <div className="flex items-center justify-center space-x-2 text-green-400">
+                              <Star className="w-5 h-5" />
+                              <span className="font-bold">Kart Açıldı!</span>
+                            </div>
+                            <p className="text-yellow-400 text-sm">
+                              Bu kartın faydalarından artıq yararlanırsınız
+                            </p>
+                          </div>
+                        );
+                      }
+                      
+                      return (
+                        <>
+                          <Button 
+                            onClick={handleUnlockFeature}
+                            disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                            className="w-full bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-700 hover:to-amber-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {isUnlocking ? (
+                              <>
+                                <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                Açılıyor...
+                              </>
+                            ) : (
+                              <>
+                                <Star className="w-4 h-4 mr-2" />
+                                Kartı Aç
+                              </>
+                            )}
+                          </Button>
+                          
+                          <div className="text-center text-xs text-yellow-400">
+                            Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
 
         {/* Modal Component - Antik Çin tema */}
         {isModalOpen && selectedFeature && selectedSection?.startsWith('china-') && (
