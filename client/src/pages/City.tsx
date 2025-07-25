@@ -4526,12 +4526,12 @@ export default function City() {
                           </>
                         )}
 
-                        {/* XP Reward Badge - Database-dən gələn real XP - sadəcə unlocked cards üçün */}
+                        {/* XP Reward Badge - Database-dən gələn real XP - Bənövşəyi rəngdə */}
                         {isUnlocked && (() => {
                           const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
                           return userFeature && userFeature.xpReward ? (
                             <div className="absolute -top-1 -left-1 z-30">
-                              <div className="bg-yellow-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-yellow-400">
+                              <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
                                 +{userFeature.xpReward}
                               </div>
                             </div>
@@ -4596,12 +4596,12 @@ export default function City() {
                         <span className="text-sm text-yellow-400">coin</span>
                       </div>
 
-                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-900">
-                        <Star className="w-5 h-5 text-yellow-400" />
-                        <span className="text-yellow-300">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
+                        <Star className="w-5 h-5 text-purple-200" />
+                        <span className="text-white">
                           +{selectedFeature.cost}
                         </span>
-                        <span className="text-sm text-yellow-400">XP</span>
+                        <span className="text-sm text-purple-200">XP</span>
                       </div>
                     </div>
 
