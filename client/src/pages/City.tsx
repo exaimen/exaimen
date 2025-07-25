@@ -3275,11 +3275,11 @@ export default function City() {
                   const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                   const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                   
-                  // Orta Çağ Şərq üçün sarımtıl tema xətt rəngi - Antik Çin kimi
+                  // Orta Çağ Şərq üçün sarımtıl tema xətt rəngi - Antik Çin sistemi kimi
                   const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#F59E0B"; // Ağ və ya amber-500
                   
                   return (
-                    <g key={`middle-east-path-${feature.id}`}>
+                    <g key={`middle-east-curved-path-${feature.id}`}>
                       <path
                         d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
                         stroke={strokeColor}
