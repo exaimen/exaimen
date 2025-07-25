@@ -3230,144 +3230,69 @@ export default function City() {
 
             {/* Feature Map Area */}
             <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
-              {/* Path System - Yol sistemi */}
-              <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ zIndex: 1 }}>
+              
+              {/* Feature Roads/Paths System - Orta Çağ Şərq üçün Roma kimi kavisli xətlər */}
+              <svg 
+                className="absolute inset-0 w-full h-full pointer-events-none z-5" 
+                viewBox="0 0 100 100" 
+                preserveAspectRatio="none"
+                style={{ 
+                  width: '100%', 
+                  height: '100%',
+                  left: 0,
+                  top: 0
+                }}
+              >
+                {/* Sequential Connecting Roads - Orta Çağ Şərq kartları arası bağlantılar */}
                 {section.features.map((feature, index) => {
                   if (index === 0) return null;
+                  
                   const prevFeature = section.features[index - 1];
-                  // SAFETY CHECK: Position undefined kontrolü
-                  if (!prevFeature?.position || !feature?.position) return null;
                   const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
                   const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
                   
-                  // Birinci səhifə üçün kavisli xət sistemi
-                  if (section.id === 'primitive-1') {
-                    // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
-                    // Kartlar absolute position ilə -translate-x-1/2 -translate-y-1/2 istifadə edir
-                    // Bu o deməkdir ki, viewBox koordinatları artıq kart mərkəzini göstərir
-                    const x1 = prevFeature.position.x;
-                    const y1 = prevFeature.position.y;
-                    const x2 = feature.position.x;
-                    const y2 = feature.position.y;
-                    
-                    const dx = x2 - x1;
-                    const dy = y2 - y1;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    // Kavisli xət üçün kontrol nöqtələri
-                    const midX = (x1 + x2) / 2;
-                    const midY = (y1 + y2) / 2;
-                    
-                    // Kavis gücü və yönü
-                    const angle = Math.atan2(dy, dx);
-                    const perpAngle = angle + Math.PI / 2;
-                    const curveStrength = distance * 0.3; // Daha belirgin kavis
-                    
-                    // Alternativ kavis yönləri (daha dramatik)
-                    const curveDirection = index % 2 === 0 ? 1 : -1;
-                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
-                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
-                    
-                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa narıncı
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
-                    
-                    return (
-                      <g key={`curved-path-${feature.id}`}>
-                        <path
-                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
-                          stroke={strokeColor}
-                          strokeWidth="6"
-                          fill="none"
-                          className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "1" : "0.8"}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                      </g>
-                    );
-                  }
+                  // Kartların mərkəz koordinatları - transform-translate məsafəsini düzəldirəm
+                  const x1 = prevFeature.position.x;
+                  const y1 = prevFeature.position.y;
+                  const x2 = feature.position.x;
+                  const y2 = feature.position.y;
                   
-                  // Digər səhifələr üçün dikdörtgen taş sistemi
-                  const dx = feature.position.x - prevFeature.position.x;
-                  const dy = feature.position.y - prevFeature.position.y;
+                  const dx = x2 - x1;
+                  const dy = y2 - y1;
                   const distance = Math.sqrt(dx * dx + dy * dy);
-                  const numBricks = Math.max(2, Math.floor(distance / 8));
                   
-                  const bricks = [];
-                  for (let i = 2; i < numBricks - 1; i++) {
-                    const t = i / numBricks;
-                    const x = prevFeature.position.x + dx * t;
-                    const y = prevFeature.position.y + dy * t;
-                    
-                    const offsetX = (i % 2 === 0 ? -0.3 : 0.3);
-                    const offsetY = 0;
-                    
-                    bricks.push(
-                      <rect
-                        key={`brick-${feature.id}-${i}`}
-                        x={`${x + offsetX - 1.0}%`}
-                        y={`${y + offsetY - 0.4}%`}
-                        width="2.0%"
-                        height="0.8%"
-                        fill="#FFFFFF"
-                        stroke="#D0D0D0"
-                        strokeWidth="1"
-                        rx="0"
-                        ry="0"
+                  // Kavisli xət üçün kontrol nöqtələri
+                  const midX = (x1 + x2) / 2;
+                  const midY = (y1 + y2) / 2;
+                  
+                  // Kavis gücü və yönü
+                  const angle = Math.atan2(dy, dx);
+                  const perpAngle = angle + Math.PI / 2;
+                  const curveStrength = distance * 0.3; // Daha belirgin kavis
+                  
+                  // Alternativ kavis yönləri (daha dramatik)
+                  const curveDirection = index % 2 === 0 ? 1 : -1;
+                  const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                  const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                  
+                  // Orta Çağ Şərq üçün sarımtıl tema xətt rəngi
+                  const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FFD700"; // Ağ və ya qızıl sarı
+                  
+                  return (
+                    <g key={`middle-east-path-${feature.id}`}>
+                      <path
+                        d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                        stroke={strokeColor}
+                        strokeWidth="6"
+                        fill="none"
                         className="transition-all duration-1000 ease-in-out"
-                        opacity="1"
+                        opacity={isPrevUnlocked ? "1" : "0.8"}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
                       />
-                    );
-                  }
-                  
-                  // Bütün səhifələr üçün kavisli xət sistemi (birinci səhifə istisna, o artıq yuxarıda var)
-                  if (section.id !== 'primitive-1') {
-                    // Kartların mərkəz koordinatları
-                    const x1 = prevFeature.position.x;
-                    const y1 = prevFeature.position.y;
-                    const x2 = feature.position.x;
-                    const y2 = feature.position.y;
-                    
-                    const dx = x2 - x1;
-                    const dy = y2 - y1;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    // Kavisli xət üçün kontrol nöqtələri
-                    const midX = (x1 + x2) / 2;
-                    const midY = (y1 + y2) / 2;
-                    
-                    // Kavis gücü və yönü
-                    const angle = Math.atan2(dy, dx);
-                    const perpAngle = angle + Math.PI / 2;
-                    const curveStrength = distance * 0.3; // Daha belirgin kavis
-                    
-                    // Alternativ kavis yönləri (daha dramatik)
-                    const curveDirection = index % 2 === 0 ? 1 : -1;
-                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
-                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
-                    
-                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa narıncı
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#FF8C00";
-                    
-                    return (
-                      <g key={`curved-path-${feature.id}`}>
-                        <path
-                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
-                          stroke={strokeColor}
-                          strokeWidth="6"
-                          fill="none"
-                          className="transition-all duration-1000 ease-in-out"
-                          opacity={isPrevUnlocked ? "1" : "0.8"}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                      </g>
-                    );
-                  }
-                  
-                  return bricks;
+                    </g>
+                  );
                 })}
               </svg>
 
@@ -3400,11 +3325,11 @@ export default function City() {
                     <div
                       className={`
                         relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
-                        ${isUnlocked 
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/50' 
-                          : isNextUnlockable
-                          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-700 border-amber-400 shadow-lg shadow-orange-500/60 scale-[1.35]'
-                          : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
+                        ${isNextUnlockable 
+                          ? 'w-24 h-16 bg-gradient-to-br from-yellow-600 via-yellow-500 to-yellow-700 border-yellow-300 shadow-lg shadow-yellow-400/50 scale-[1.35]'
+                          : isUnlocked
+                          ? 'w-20 h-14 bg-gradient-to-br from-yellow-700 to-yellow-800 border-yellow-500 shadow-lg shadow-yellow-500/50'
+                          : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                         }
                         shadow-inner
                       `}
@@ -3412,8 +3337,8 @@ export default function City() {
                       {/* Stone Texture Overlay */}
                       <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
                       
-                      {/* Lock Overlay - Detaylı Kilit ve Zincir Tasarımı */}
-                      {!isUnlocked && (
+                      {/* Lock Overlay for Locked Cards - Antik Roma sistemi */}
+                      {!isUnlocked && !isNextUnlockable && (
                         <div className="absolute inset-0 rounded-lg flex items-center justify-center">
                           <div className="relative">
                             {/* Zincir Tasarımı - Çarpı Şekli */}
@@ -3446,33 +3371,73 @@ export default function City() {
                         </div>
                       )}
                       
+                      {/* Next Unlockable Card Lock System - Sarımtıl tema */}
+                      {!isUnlocked && isNextUnlockable && (
+                        <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                          <div className="relative">
+                            {/* Zincir Tasarımı - Çarpı Şekli - Sarımtıl tonlar */}
+                            <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                              {/* Dikey Zincir - Sarımtıl tonlar */}
+                              <div className="absolute w-1 h-12 bg-gradient-to-b from-yellow-400 to-yellow-600 rounded-full shadow-sm"></div>
+                              {/* Yatay Zincir - Sarımtıl tonlar */}
+                              <div className="absolute h-1 w-12 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-full shadow-sm"></div>
+                              {/* Zincir Halkaları - Sarımtıl tonlar */}
+                              <div className="absolute -top-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-yellow-600"></div>
+                              <div className="absolute -bottom-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-yellow-600"></div>
+                              <div className="absolute -left-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-yellow-600"></div>
+                              <div className="absolute -right-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-yellow-600"></div>
+                            </div>
+                            
+                            {/* Ortada Ana Kilit - Sarımtıl tema */}
+                            <div className="relative z-10 bg-yellow-700 p-1 rounded-lg shadow-2xl">
+                              {/* Kilit Gövdesi */}
+                              <div className="w-8 h-6 bg-gradient-to-b from-yellow-500 to-yellow-700 rounded-sm border-2 border-yellow-400 shadow-lg">
+                                <div className="w-full h-full bg-gradient-to-b from-yellow-600 to-yellow-800 rounded-sm"></div>
+                              </div>
+                              {/* Kilit Halka */}
+                              <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-yellow-400 rounded-full bg-transparent shadow-md"></div>
+                              {/* Kilit Deliği */}
+                              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-yellow-900 rounded-full"></div>
+                              {/* Kilit Parlaklığı */}
+                              <div className="absolute top-0 left-0 w-2 h-2 bg-yellow-300 rounded-full opacity-80"></div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
                       <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                        <IconComponent className={`w-5 h-5 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                        <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
                       </div>
 
-                      {/* Fire Glow Effect for Unlocked Cards */}
-                      {isUnlocked && (
+                      {/* Medieval East Card Glow Effect for Unlocked/Unlockable */}
+                      {(isUnlocked || isNextUnlockable) && (
                         <>
-                          <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-orange-500/20 via-red-500/20 to-amber-500/20 animate-pulse"></div>
-                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-amber-200 shadow-lg">
-                            <span className="text-white text-xs font-bold">✓</span>
-                          </div>
-                          
-                          {/* XP Reward Badge - Database-dən gələn real XP */}
-                          {hasXpReward(feature.id) && (
-                            <div className="absolute -top-2 -left-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-purple-400 shadow-lg">
-                              +{getXpRewardForFeature(feature.id)}
+                          <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-yellow-600/20 to-yellow-700/20 animate-pulse"></div>
+                          {isUnlocked && (
+                            <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-yellow-200 shadow-lg">
+                              <span className="text-white text-xs font-bold">✓</span>
                             </div>
                           )}
                         </>
                       )}
+
+                      {/* XP Badge for Medieval East Unlocked Features - Sol üst köşə */}
+                      {(() => {
+                        const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                        return userFeature && userFeature.xpReward ? (
+                          <div className="absolute -top-1 -left-1 z-30">
+                            <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                              +{userFeature.xpReward}
+                            </div>
+                          </div>
+                        ) : null;
+                      })()}
                     </div>
 
                     {/* Feature Name Tooltip */}
                     <div className={`
                       absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
-                      ${isUnlocked ? 'bg-amber-600 text-white' : 'bg-stone-700 text-stone-300'}
-                      ${isNextUnlockable ? 'scale-[1.2]' : 'scale-100'}
+                      ${isUnlocked || isNextUnlockable ? 'bg-yellow-600 text-white' : 'bg-stone-700 text-stone-300'}
                     `}>
                       {feature.name}
                     </div>
