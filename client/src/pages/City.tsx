@@ -4299,6 +4299,26 @@ export default function City() {
                   const IconComponent = feature.icon;
                   const isUnlocked = hasXpReward(feature.id);
                   
+                  // Orta Çağ Şərq - Növbəti açılacaq kart hesablaması
+                  const isNextUnlockable = (() => {
+                    if (isUnlocked) return false;
+                    
+                    // Orta Çağ unlock şərti: Bütün antik çağlar tamamlanmalı (30635 XP)
+                    const hasRequiredXp = getTotalUserXp() >= 30635;
+                    if (!hasRequiredXp) return false;
+                    
+                    // İlk kart (İslamın Yaranması) avtomatik açılacaq
+                    if (feature.id === 'islam_rise') return true;
+                    
+                    // Digər kartlar üçün sequential unlock
+                    const middleEastFeatures = MIDDLE_AGE_EAST_SECTIONS.flatMap(s => s.features.map(f => f.id));
+                    const currentFeatureIndex = middleEastFeatures.indexOf(feature.id);
+                    if (currentFeatureIndex === 0) return true;
+                    
+                    const previousFeatureId = middleEastFeatures[currentFeatureIndex - 1];
+                    return hasXpReward(previousFeatureId);
+                  })();
+                  
                   return (
                     <div
                       key={feature.id}
@@ -4309,59 +4329,89 @@ export default function City() {
                       }}
                       onClick={() => handleFeatureClick(feature.id, section.id)}
                     >
-                      {/* Feature Card - Sarımtıl tema */}
+                      {/* Feature Card - Sarımtıl tema - 135% scale əgər next unlockable */}
                       <div
-                        className={`relative w-20 h-14 rounded-lg border-2 transition-all duration-300 cursor-pointer hover:scale-110 ${
-                          isUnlocked 
-                            ? 'bg-gradient-to-br from-yellow-600 to-amber-500 border-yellow-400 shadow-lg shadow-yellow-500/30' 
-                            : 'bg-gradient-to-br from-yellow-800 to-amber-700 border-yellow-600 shadow-md hover:shadow-lg'
+                        className={`relative rounded-lg border-2 transition-all duration-300 cursor-pointer hover:scale-110 ${
+                          isNextUnlockable 
+                            ? 'w-24 h-16 scale-[1.35] bg-gradient-to-br from-yellow-500 to-amber-400 border-yellow-300 shadow-lg shadow-yellow-400/40'
+                            : isUnlocked 
+                            ? 'w-20 h-14 bg-gradient-to-br from-yellow-600 to-amber-500 border-yellow-400 shadow-lg shadow-yellow-500/30' 
+                            : 'w-20 h-14 bg-gradient-to-br from-yellow-800 to-amber-700 border-yellow-600 shadow-md hover:shadow-lg'
                         }`}
                       >
-                        {/* Lock Icon for Locked Cards */}
+                        {/* Lock Icon for Locked Cards - Sarımtıl və ya Gri */}
                         {!isUnlocked && (
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="relative">
-                              <div className="w-6 h-6 bg-gradient-to-b from-yellow-400 to-amber-500 rounded-sm border border-yellow-300 shadow-lg">
-                                {/* Kilit Halka */}
-                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-yellow-400 rounded-full bg-transparent shadow-md"></div>
-                                {/* Kilit Deliği */}
-                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-yellow-900 rounded-full"></div>
-                                {/* Kilit Parlaklığı */}
-                                <div className="absolute top-0 left-0 w-2 h-2 bg-yellow-300 rounded-full opacity-80"></div>
-                              </div>
+                              {isNextUnlockable ? (
+                                /* Sarımtıl Kilit - Açılacaq Kart */
+                                <div className="w-6 h-6 bg-gradient-to-b from-yellow-400 to-amber-500 rounded-sm border border-yellow-300 shadow-lg">
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-yellow-400 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-yellow-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-yellow-300 rounded-full opacity-80"></div>
+                                </div>
+                              ) : (
+                                /* Gri Kilit - Hələ Açılmayacaq */
+                                <div className="w-6 h-6 bg-gradient-to-b from-stone-600 to-stone-700 rounded-sm border border-stone-500 shadow-lg">
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-stone-500 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-stone-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-stone-400 rounded-full opacity-60"></div>
+                                </div>
+                              )}
                             </div>
                           </div>
                         )}
                         
                         <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                          <IconComponent className={`w-5 h-5 ${isUnlocked ? 'text-yellow-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                          <IconComponent className={`w-5 h-5 ${
+                            isUnlocked 
+                              ? 'text-yellow-100 drop-shadow-lg' 
+                              : isNextUnlockable 
+                              ? 'text-yellow-100 drop-shadow-lg' 
+                              : 'text-stone-400'
+                          }`} />
                         </div>
 
-                        {/* Unlock Effects for Unlocked Cards */}
-                        {isUnlocked && (
+                        {/* Medieval East Card Glow Effect for Unlocked/Unlockable */}
+                        {(isUnlocked || isNextUnlockable) && (
                           <>
-                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-amber-500/20 to-yellow-500/20 animate-pulse"></div>
-                            <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-yellow-200 shadow-lg">
-                              <span className="text-white text-xs font-bold">✓</span>
-                            </div>
-                            
-                            {/* XP Reward Badge - Database-dən gələn real XP */}
-                            {(() => {
-                              const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
-                              return userFeature && userFeature.xpReward ? (
-                                <div className="absolute -top-1 -left-1 z-30">
-                                  <div className="bg-yellow-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-yellow-400">
-                                    +{userFeature.xpReward}
-                                  </div>
-                                </div>
-                              ) : null;
-                            })()}
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-500/20 via-yellow-600/20 to-yellow-700/20 animate-pulse"></div>
+                            {isUnlocked && (
+                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-yellow-200 shadow-lg">
+                                <span className="text-white text-xs font-bold">✓</span>
+                              </div>
+                            )}
+                            {/* Next Unlockable Glow for Scale Effect */}
+                            {isNextUnlockable && (
+                              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-yellow-400/30 via-yellow-500/30 to-yellow-600/30 animate-pulse"></div>
+                            )}
                           </>
                         )}
+
+                        {/* XP Reward Badge - Database-dən gələn real XP - sadəcə unlocked cards üçün */}
+                        {isUnlocked && (() => {
+                          const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                          return userFeature && userFeature.xpReward ? (
+                            <div className="absolute -top-1 -left-1 z-30">
+                              <div className="bg-yellow-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-yellow-400">
+                                +{userFeature.xpReward}
+                              </div>
+                            </div>
+                          ) : null;
+                        })()}
                       </div>
 
-                      {/* Feature Name Tooltip */}
-                      <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap bg-yellow-900/90 text-yellow-100 px-2 py-1 rounded text-xs font-medium border border-yellow-600 shadow-lg pointer-events-none">
+                      {/* Feature Name Tooltip - Scale aware */}
+                      <div className={`
+                        absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                        ${isUnlocked || isNextUnlockable ? 'bg-yellow-600 text-white' : 'bg-stone-700 text-stone-300'}
+                      `}>
                         {feature.name}
                       </div>
                     </div>
