@@ -4339,31 +4339,70 @@ export default function City() {
                             : 'w-20 h-14 bg-gradient-to-br from-yellow-800 to-amber-700 border-yellow-600 shadow-md hover:shadow-lg'
                         }`}
                       >
-                        {/* Lock Icon for Locked Cards - Sarımtıl və ya Gri */}
-                        {!isUnlocked && (
-                          <div className="absolute inset-0 flex items-center justify-center">
+                        {/* Lock Overlay for Locked Cards - Antik Çin sistemi dəqiq kopyası */}
+                        {!isUnlocked && !isNextUnlockable && (
+                          <div className="absolute inset-0 rounded-lg flex items-center justify-center">
                             <div className="relative">
-                              {isNextUnlockable ? (
-                                /* Sarımtıl Kilit - Açılacaq Kart */
-                                <div className="w-6 h-6 bg-gradient-to-b from-yellow-400 to-amber-500 rounded-sm border border-yellow-300 shadow-lg">
-                                  {/* Kilit Halka */}
-                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-yellow-400 rounded-full bg-transparent shadow-md"></div>
-                                  {/* Kilit Deliği */}
-                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-yellow-900 rounded-full"></div>
-                                  {/* Kilit Parlaklığı */}
-                                  <div className="absolute top-0 left-0 w-2 h-2 bg-yellow-300 rounded-full opacity-80"></div>
+                              {/* Zincir Tasarımı - Çarpı Şekli */}
+                              <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                {/* Dikey Zincir */}
+                                <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                {/* Yatay Zincir */}
+                                <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                {/* Zincir Halkaları */}
+                                <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                              </div>
+                              
+                              {/* Ortada Ana Kilit */}
+                              <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                {/* Kilit Gövdesi */}
+                                <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                  <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
                                 </div>
-                              ) : (
-                                /* Gri Kilit - Hələ Açılmayacaq */
-                                <div className="w-6 h-6 bg-gradient-to-b from-stone-600 to-stone-700 rounded-sm border border-stone-500 shadow-lg">
-                                  {/* Kilit Halka */}
-                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-stone-500 rounded-full bg-transparent shadow-md"></div>
-                                  {/* Kilit Deliği */}
-                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-stone-900 rounded-full"></div>
-                                  {/* Kilit Parlaklığı */}
-                                  <div className="absolute top-0 left-0 w-2 h-2 bg-stone-400 rounded-full opacity-60"></div>
+                                {/* Kilit Halka */}
+                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                {/* Kilit Deliği */}
+                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                {/* Kilit Parlaklığı */}
+                                <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* Next Unlockable Card Lock System - Sarımtıl tema */}
+                        {!isUnlocked && isNextUnlockable && (
+                          <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                            <div className="relative">
+                              {/* Zincir Tasarımı - Çarpı Şekli - Sarımtıl tonlar */}
+                              <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                {/* Dikey Zincir - Sarımtıl tonlar */}
+                                <div className="absolute w-1 h-12 bg-gradient-to-b from-yellow-400 to-amber-600 rounded-full shadow-sm"></div>
+                                {/* Yatay Zincir - Sarımtıl tonlar */}
+                                <div className="absolute h-1 w-12 bg-gradient-to-r from-yellow-400 to-amber-600 rounded-full shadow-sm"></div>
+                                {/* Zincir Halkaları - Sarımtıl tonlar */}
+                                <div className="absolute -top-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-amber-600"></div>
+                                <div className="absolute -bottom-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-amber-600"></div>
+                                <div className="absolute -left-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-amber-600"></div>
+                                <div className="absolute -right-2 w-3 h-3 border-2 border-yellow-500 rounded-full bg-amber-600"></div>
+                              </div>
+                              
+                              {/* Ortada Ana Kilit - Sarımtıl tema */}
+                              <div className="relative z-10 bg-amber-700 p-1 rounded-lg shadow-2xl">
+                                {/* Kilit Gövdesi */}
+                                <div className="w-8 h-6 bg-gradient-to-b from-yellow-500 to-amber-700 rounded-sm border-2 border-yellow-400 shadow-lg">
+                                  <div className="w-full h-full bg-gradient-to-b from-amber-600 to-amber-800 rounded-sm"></div>
                                 </div>
-                              )}
+                                {/* Kilit Halka */}
+                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-yellow-400 rounded-full bg-transparent shadow-md"></div>
+                                {/* Kilit Deliği */}
+                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-amber-900 rounded-full"></div>
+                                {/* Kilit Parlaklığı */}
+                                <div className="absolute top-0 left-0 w-2 h-2 bg-yellow-300 rounded-full opacity-80"></div>
+                              </div>
                             </div>
                           </div>
                         )}
