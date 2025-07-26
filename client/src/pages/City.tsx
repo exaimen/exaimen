@@ -390,8 +390,8 @@ const MIDDLE_AGE_EAST_SECTIONS = [
       { id: 'seljuk_rise', name: 'Səlcuqların Yüksəlişi', icon: Sword, unlocked: false, description: 'Türk Səlcuqlarının Anadolu və Orta Şərqdə güclənməsi. Bizans İmperatorluğuna qarşı böyük zəfərlər və yeni dövlətin qurulması.', position: { x: 20, y: 25 }, cost: 580 },
       { id: 'manzikert_battle', name: 'Malazgird Döyüşü', icon: Swords, unlocked: false, description: '1071-ci ildə Sultan Alparslanın Bizans İmperatoru Diogenə qarşı qazandığı tarixi zəfər. Anadolunun Türklər tərəfindən fəthinə yol açan böyük döyüş.', position: { x: 50, y: 35 }, cost: 580 },
       { id: 'nizamiyya_madrasa', name: 'Nizamiyyə Mədrəsəsi', icon: Building2, unlocked: false, description: 'Vizir Nizamülmülkün qurduğu böyük təhsil sistemi. Bağdad, Nişapur və digər şəhərlərdə açılan məşhur mədrəsələr və təhsil islahatları.', position: { x: 80, y: 45 }, cost: 580 },
-      { id: 'first_crusade', name: 'I Xaçlı Yürüşü', icon: Shield, unlocked: false, description: '1095-1099-cu illərdə Avropalıların Qüdsü ələ keçirmək üçün təşkil etdiyi ilk böyük hərbi yürüş. Müsəlman dünyasında ciddi dəyişikliklərə səbəb oldu.', position: { x: 35, y: 65 }, cost: 580 },
-      { id: 'jerusalem_conquest', name: 'Qüdsün Ələ Keçirilməsi', icon: Building, unlocked: false, description: 'Səlibçilərin 1099-cu ildə Qüdsü ələ keçirməsi və burada Qüds Krallığının qurulması. Müsəlmanlar üçün böyük faciə və dirəniş ruhunun doğması.', position: { x: 70, y: 75 }, cost: 580 }
+      { id: 'first_crusade', name: 'I Xaçlı Yürüşü', icon: Cross, unlocked: false, description: '1095-1099-cu illərdə Avropalıların Qüdsü ələ keçirmək üçün təşkil etdiyi ilk böyük hərbi yürüş. Müsəlman dünyasında ciddi dəyişikliklərə səbəb oldu.', position: { x: 35, y: 65 }, cost: 580 },
+      { id: 'jerusalem_conquest', name: 'Qüdsün Ələ Keçirilməsi', icon: Flame, unlocked: false, description: 'Səlibçilərin 1099-cu ildə Qüdsü ələ keçirməsi və burada Qüds Krallığının qurulması. Müsəlmanlar üçün böyük faciə və dirəniş ruhunun doğması.', position: { x: 70, y: 75 }, cost: 580 }
     ]
   },
   {
