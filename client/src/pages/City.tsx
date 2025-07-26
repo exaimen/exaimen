@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School } from 'lucide-react';
+import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
+import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
 // Hilal (Crescent) SVG Icon Component - Türkiyə və Azərbaycan bayrağı kimi
 const CrescentIcon = ({ className }: { className?: string }) => (
@@ -358,10 +360,10 @@ const MIDDLE_AGE_EAST_SECTIONS = [
     textColor: 'text-yellow-100',
     features: [
       { id: 'umayyad_caliphate', name: 'Əməvi Xəlifəliyi', icon: Crown, unlocked: false, description: 'Dəməşqdə mərkəzi olan Əməvi Xəlifəliyinin qurulması və İslam dünyasının birləşdirilməsi. Böyük memarlıq əsərlərinin tikintisi.', position: { x: 20, y: 25 }, cost: 540 },
-      { id: 'abbasid_caliphate', name: 'Abbasid Xəlifəliyi', icon: Star, unlocked: false, description: 'Bağdadda mərkəzi olan Abbasid Xəlifəliyinin yaradılması. İslam dünyasında elm və mədəniyyətin çiçəkləndiyi Qızıl Əsr dövrünün başlanğıcı.', position: { x: 50, y: 35 }, cost: 540 },
+      { id: 'spain_conquest', name: 'İspaniya fəthi', icon: Swords, unlocked: false, description: 'Müsəlman orduların İber yarımadasını fəth etməsi və Əndəlus İslam dövlətinin qurulması. Avropa ilə İslam dünyası arasında mədəni körpü.', position: { x: 50, y: 35 }, cost: 540 },
       { id: 'house_wisdom', name: 'Beyt əl-Hikmə', icon: BookOpen, unlocked: false, description: 'Bağdadda qurulmuş böyük kitabxana və tərcümə mərkəzi. Yunan fəlsəfəsinin və elminin Ərəb dilinə tərcümə edilməsi və qorunması.', position: { x: 80, y: 45 }, cost: 540 },
-      { id: 'islamic_science', name: 'İslam Elmləri', icon: Sparkle, unlocked: false, description: 'Riyaziyyat, astronomiya, tibb və kimya sahələrində böyük nailiyyətlərin əldə edilməsi. Məşhur alimlər və onların dünya elminə töhfələri.', position: { x: 35, y: 65 }, cost: 540 },
-      { id: 'arabic_numerals', name: 'Ərəb Rəqəmləri', icon: Hash, unlocked: false, description: 'Hind rəqəmlərinin Ərəb dünyasına gətirilməsi və onların Avropaya ötürülməsi. Sıfır konsepsiyasının və onluq sistemin inkişafı.', position: { x: 70, y: 75 }, cost: 540 }
+      { id: 'abbasid_caliphate', name: 'Abbasi Xəlifəliyi', icon: Crown, unlocked: false, description: 'Bağdadda mərkəzi olan Abbasi Xəlifəliyinin yaradılması. İslam dünyasında elm və mədəniyyətin çiçəkləndiyi Qızıl Əsr dövrünün başlanğıcı.', position: { x: 30, y: 75 }, cost: 540 },
+      { id: 'baghdad_founding', name: 'Bağdad', icon: Building2, unlocked: false, description: 'Abbasi xəlifəsi Mənsur tərəfindən "Salam şəhəri" adı ilə qurulmuş paytaxt. Dünyanın ən böyük və ən zəngin şəhərlərindən birinə çevrildi.', position: { x: 70, y: 75 }, cost: 540 }
     ]
   },
   {
@@ -692,7 +694,7 @@ export default function City() {
     'iron_production', 'sixteen_kingdoms', 'north_south_dynasties', 'tea_culture', 'shan_shui_literature', // Antik Çin - 5 (5 kart)
     // Orta Çağ Şərq kartları
     'empire_weakness', 'islam_religion_rise', 'caliphate_system', 'rashidun_caliphate', 'islamic_conquests', // Orta Çağ Şərq - 1 (5 kart)
-    'umayyad_caliphate', 'abbasid_caliphate', 'house_wisdom', 'islamic_science', 'arabic_numerals', // Orta Çağ Şərq - 2 (5 kart)
+    'umayyad_caliphate', 'spain_conquest', 'house_wisdom', 'abbasid_caliphate', 'baghdad_founding', // Orta Çağ Şərq - 2 (5 kart)
     'thousand_nights', 'al_khwarizmi', 'ibn_sina', 'islamic_architecture', 'trade_routes', // Orta Çağ Şərq - 3 (5 kart)
     'crusades_response', 'saladin', 'madrasa_system', 'sufi_mysticism', 'paper_making', // Orta Çağ Şərq - 4 (5 kart)
     'mongol_invasion', 'mamluk_sultanate', 'ibn_khaldun', 'ottoman_rise', 'islamic_legacy' // Orta Çağ Şərq - 5 (5 kart)
@@ -4307,6 +4309,12 @@ export default function City() {
                 // Orta Çağ Şərq səhifələri üçün arxa plan şəkilləri
                 ...(section.id === 'middle-east-1' && {
                   backgroundImage: `url(${middleEast1Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-east-2' && {
+                  backgroundImage: `url(${islamicCityBackground})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
