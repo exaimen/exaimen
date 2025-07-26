@@ -35,6 +35,7 @@ import china3Background from '@assets/a7a65197-d42e-4eef-935a-661bd025e8ce_17533
 import china4Background from '@assets/output_1753368922375.jpg';
 import china5Background from '@assets/6f0fddfb-3ada-43ab-8917-68843d65cf8e_1753380248970.jpg';
 import middleEast1Background from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
+import middleEast3Background from '@assets/85204040-52b7-45bf-ab89-52e759be366a_1753511293319.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -372,11 +373,11 @@ const MIDDLE_AGE_EAST_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-600',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'thousand_nights', name: 'Min Bir Gecə', icon: Book, unlocked: false, description: 'Ərəb ədəbiyyatının ən məşhur əsəri olan "Min Bir Gecə" nağıllarının yaradılması. Şərq nağıl ənənəsinin formalaşması və dünya ədəbiyyatına təsiri.', position: { x: 20, y: 25 }, cost: 560 },
-      { id: 'al_khwarizmi', name: 'Əl-Xarəzmi', icon: Calculator, unlocked: false, description: 'Cəbir elminin banisi Məhəmməd ibn Musa əl-Xarəzminin riyaziyyat sahəsindəki böyük kəşfləri. Alqoritm anlayışının yaradılması.', position: { x: 50, y: 35 }, cost: 560 },
-      { id: 'ibn_sina', name: 'İbn Sina (Avicenna)', icon: Heart, unlocked: false, description: 'Böyük həkim və filosof İbn Sinanın tibb elmindəki nailiyyətləri. "Tibb Qanunu" əsəri və Avropada yüzillər boyu istifadə edilməsi.', position: { x: 80, y: 45 }, cost: 560 },
-      { id: 'islamic_architecture', name: 'İslam Memarlığı', icon: Building2, unlocked: false, description: 'Məscid, minara və saray memarlığının inkişafı. Həndəsi naxışlar, kaşı süsləmələr və büyük memarlıq əsərlərinin tikintisi.', position: { x: 35, y: 65 }, cost: 560 },
-      { id: 'trade_routes', name: 'Ticarət Yolları', icon: Ship, unlocked: false, description: 'İpək Yolu və başqa ticarət marşrutlarının nəzarəti. Şərq və Qərb arasında ticarət əlaqələrinin inkişafı və iqtisadi çiçəklənmə.', position: { x: 70, y: 75 }, cost: 560 }
+      { id: 'translation_movement', name: 'Tərcümə hərəkatı', icon: Book, unlocked: false, description: 'Yunan, Fars və Hind elmlərinin Ərəb dilinə tərcümə edilməsi hərəkatı. Böyük tərcümə mərkəzlərinin qurulması və elmi ədəbiyyatın yayılması.', position: { x: 20, y: 25 }, cost: 560 },
+      { id: 'agricultural_revolution', name: 'İslam İnqilabı', icon: Wheat, unlocked: false, description: 'İslam dünyasında kənd təsərrüfatının inkişafı və yeni suvarma texnologiyalarının tətbiqi. Məhsuldarlığın artırılması və kənd sisteminin modernləşdirilməsi.', position: { x: 50, y: 35 }, cost: 560 },
+      { id: 'andalusia', name: 'Endülüs', icon: Flag, unlocked: false, description: 'Endülüs Əməvilərinin qurulması. İspaniyada müstəqil İslam dövlətinin yaradılması və Qərb İslam mədəniyyətinin çiçəklənməsi.', position: { x: 80, y: 45 }, cost: 560 },
+      { id: 'fatimid_rule', name: 'Fatımi hakimiyyəti', icon: Crown, unlocked: false, description: 'Fatımilərin Misirdə Hakimiyyəti. Şiə Fatımi sülaləsinin Misir və Şimali Afrikada hakimiyyət qurması və Qahirənin böyük mərkəzə çevrilməsi.', position: { x: 35, y: 65 }, cost: 560 },
+      { id: 'trade_routes', name: 'Ticarət Yolları', icon: Footprints, unlocked: false, description: 'İpək Yolu və başqa ticarət marşrutlarının nəzarəti. Şərq və Qərb arasında ticarət əlaqələrinin inkişafı və iqtisadi çiçəklənmə.', position: { x: 70, y: 75 }, cost: 560 }
     ]
   },
   {
@@ -387,7 +388,7 @@ const MIDDLE_AGE_EAST_SECTIONS = [
     features: [
       { id: 'crusades_response', name: 'Səlib Müharibələrinə Cavab', icon: Shield, unlocked: false, description: 'Xristian Səlib Müharibələrinə qarşı müsəlmanların müdafiəsi. Salahəddin Əyyubinin liderliyi və Qüdsün geri alınması.', position: { x: 20, y: 25 }, cost: 580 },
       { id: 'saladin', name: 'Salahəddin Əyyubi', icon: User, unlocked: false, description: 'Böyük İslam lideri Salahəddin Əyyubinin Səlib Müharibələrindəki rolu. Qüdsün müsəlmanlar tərəfindən geri alınması və ədalətli idarəçiliyi.', position: { x: 50, y: 35 }, cost: 580 },
-      { id: 'madrasa_system', name: 'Mədrəsə Sistemi', icon: School, unlocked: false, description: 'İslam təhsil sisteminin təşkili və mədrəsələrin yaradılması. Din və elm təhsilinin birləşdirilməsi və alim yetişdirmə sistemi.', position: { x: 80, y: 45 }, cost: 580 },
+      { id: 'madrasa_system', name: 'Mədrəsə Sistemi', icon: BookOpen, unlocked: false, description: 'İslam təhsil sisteminin təşkili və mədrəsələrin yaradılması. Din və elm təhsilinin birləşdirilməsi və alim yetişdirmə sistemi.', position: { x: 80, y: 45 }, cost: 580 },
       { id: 'sufi_mysticism', name: 'Sufi Mistisizmi', icon: Heart, unlocked: false, description: 'İslamda mənəvi təmizlik və Allah ilə birlik axtaran sufi hərəkatının inkişafı. Mövlana və digər böyük sufi şairlərinin yaradıcılığı.', position: { x: 35, y: 65 }, cost: 580 },
       { id: 'paper_making', name: 'Kağız İstehsalı', icon: FileText, unlocked: false, description: 'Çin texnologiyasının İslam dünyasına gətirilməsi və kağız istehsalının inkişafı. Kitab surətlərinin kütləvi şəkildə çıxarılması.', position: { x: 70, y: 75 }, cost: 580 }
     ]
@@ -695,7 +696,7 @@ export default function City() {
     // Orta Çağ Şərq kartları
     'empire_weakness', 'islam_religion_rise', 'caliphate_system', 'rashidun_caliphate', 'islamic_conquests', // Orta Çağ Şərq - 1 (5 kart)
     'umayyad_caliphate', 'spain_conquest', 'house_wisdom', 'abbasid_caliphate', 'baghdad_founding', // Orta Çağ Şərq - 2 (5 kart)
-    'thousand_nights', 'al_khwarizmi', 'ibn_sina', 'islamic_architecture', 'trade_routes', // Orta Çağ Şərq - 3 (5 kart)
+    'translation_movement', 'agricultural_revolution', 'andalusia', 'fatimid_rule', 'trade_routes', // Orta Çağ Şərq - 3 (5 kart)
     'crusades_response', 'saladin', 'madrasa_system', 'sufi_mysticism', 'paper_making', // Orta Çağ Şərq - 4 (5 kart)
     'mongol_invasion', 'mamluk_sultanate', 'ibn_khaldun', 'ottoman_rise', 'islamic_legacy' // Orta Çağ Şərq - 5 (5 kart)
   ];
@@ -4315,6 +4316,12 @@ export default function City() {
                 }),
                 ...(section.id === 'middle-east-2' && {
                   backgroundImage: `url(${islamicCityBackground})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-east-3' && {
+                  backgroundImage: `url(${middleEast3Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
