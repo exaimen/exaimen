@@ -2,6 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School } from 'lucide-react';
+
+// Hilal (Crescent) SVG Icon Component
+const CrescentIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.5c-4.7 0-8.5 3.8-8.5 8.5s3.8 8.5 8.5 8.5c1.4 0 2.7-.3 3.9-.9-2.1-1.1-3.6-3.3-3.6-5.8 0-3.6 2.9-6.5 6.5-6.5 1.1 0 2.1.3 3 .8C21.7 4.8 17.2 2.5 12 2.5z"/>
+  </svg>
+);
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
@@ -25,6 +32,7 @@ import china2Background from '@assets/424e061b-63a1-46d9-93bf-b0495710b625_17533
 import china3Background from '@assets/a7a65197-d42e-4eef-935a-661bd025e8ce_1753367870727.jpg';
 import china4Background from '@assets/output_1753368922375.jpg';
 import china5Background from '@assets/6f0fddfb-3ada-43ab-8917-68843d65cf8e_1753380248970.jpg';
+import middleEast1Background from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -336,11 +344,11 @@ const MIDDLE_AGE_EAST_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-600',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'islam_rise', name: 'İslamın Yaranması', icon: Sunrise, unlocked: false, description: 'Ərəbistanda İslamın yaranması və Həzrət Məhəmmədin peyğəmbər göndərilməsi. İslam dininin təməlləri və ilk müsəlman icmasının formalaşması.', position: { x: 20, y: 25 }, cost: 520 },
-      { id: 'quran_revelation', name: 'Quranın Nazil Olması', icon: BookOpen, unlocked: false, description: 'İslam dininin müqəddəs kitabı Quranın nazil olması və yazıya alınması prosesi. Dini təlimatların sabitlənməsi və İslam hüququnun əsaslarının qoyulması.', position: { x: 50, y: 35 }, cost: 520 },
+      { id: 'empire_weakness', name: 'İmperiyaların zəifləməsi', icon: Swords, unlocked: false, description: 'Bizans və Sasani imperiyalarının 628-ci ildə uzun müharibələrdən sonra zəifləməsi. Bu vəziyyət Ərəb yürüşlərinin başlanğıcı üçün əlverişli şərait yaratmışdır.', position: { x: 20, y: 25 }, cost: 520 },
+      { id: 'islam_religion_rise', name: 'İslam Dininin yaranması', icon: Circle, unlocked: false, description: 'Ərəbistanda yeni dinin - İslamın yaranması və Həzrət Məhəmmədin peyğəmbər göndərilməsi. Monoteist din kimi İslamın təməlləri və ilk müsəlman icmasının formalaşması.', position: { x: 50, y: 35 }, cost: 520 },
       { id: 'caliphate_system', name: 'Xəlifə Sistemi', icon: Crown, unlocked: false, description: 'Peyğəmbərdən sonra İslam dövlətinin idarə edilməsi üçün xəlifəlik sisteminin qurulması. İlk dörd xəlifənin dövründə dövlət strukturunun formalaşması.', position: { x: 80, y: 45 }, cost: 520 },
-      { id: 'arab_expansion', name: 'Ərəb Fatihləri', icon: Sword, unlocked: false, description: 'İslamın yayılması ilə birlikdə Ərəb ordularının Orta Şərq, Şimali Afrika və İspaniyaya qədər genişlənməsi. Böyük coğrafi fethlər dövrü.', position: { x: 35, y: 65 }, cost: 520 },
-      { id: 'mecca_medina', name: 'Məkkə və Mədinə', icon: Building2, unlocked: false, description: 'İslamın müqəddəs şəhərləri Məkkə və Mədinənin əhəmiyyəti. Həcc ibadəti və İslam dünyasında mərkəzi rolun oynanması.', position: { x: 70, y: 75 }, cost: 520 }
+      { id: 'rashidun_caliphate', name: 'Rəşidi Xəlifələr', icon: Crown, unlocked: false, description: 'İlk dörd xəlifənin dövründə İslam dövlətinin genişlənməsi və idarə sisteminin möhkəmlənməsi. Ərəb ordularının böyük fəthlər dövrü.', position: { x: 35, y: 65 }, cost: 520 },
+      { id: 'islamic_conquests', name: 'İslam Fəthləri', icon: Flag, unlocked: false, description: 'İslam ordularının Orta Şərq, Şimali Afrika, İspaniya və Mərkəzi Asiyaya qədər böyük coğrafi fəthlər həyata keçirməsi.', position: { x: 70, y: 75 }, cost: 520 }
     ]
   },
   {
@@ -682,8 +690,12 @@ export default function City() {
     'terracotta', 'bureaucracy', 'silk_road', 'martial_arts', 'medicine_traditional', // Antik Çin - 3 (5 kart)
     'porcelain', 'rebellion_yellow', 'red_cliff', 'buddhist_temples', 'reunification', // Antik Çin - 4 (5 kart)
     'iron_production', 'sixteen_kingdoms', 'north_south_dynasties', 'tea_culture', 'shan_shui_literature', // Antik Çin - 5 (5 kart)
-    'bronze_tools', 'pottery', 'writing', 'trade', 'wheel', // Tunc Çağı
-    'iron_tools', 'fortifications', 'currency', 'roads', 'empire' // Dəmir Çağı
+    // Orta Çağ Şərq kartları
+    'empire_weakness', 'islam_religion_rise', 'caliphate_system', 'rashidun_caliphate', 'islamic_conquests', // Orta Çağ Şərq - 1 (5 kart)
+    'umayyad_caliphate', 'abbasid_caliphate', 'house_wisdom', 'islamic_science', 'arabic_numerals', // Orta Çağ Şərq - 2 (5 kart)
+    'thousand_nights', 'al_khwarizmi', 'ibn_sina', 'islamic_architecture', 'trade_routes', // Orta Çağ Şərq - 3 (5 kart)
+    'crusades_response', 'saladin', 'madrasa_system', 'sufi_mysticism', 'paper_making', // Orta Çağ Şərq - 4 (5 kart)
+    'mongol_invasion', 'mamluk_sultanate', 'ibn_khaldun', 'ottoman_rise', 'islamic_legacy' // Orta Çağ Şərq - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -4291,6 +4303,15 @@ export default function City() {
             <div
               key={section.id}
               className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
+              style={{
+                // Orta Çağ Şərq səhifələri üçün arxa plan şəkilləri
+                ...(section.id === 'middle-east-1' && {
+                  backgroundImage: `url(${middleEast1Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                })
+              }}
             >
               {/* Section Title - Hidden for cleaner look */}
               <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
