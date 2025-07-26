@@ -6,7 +6,7 @@ import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown,
 // Hilal (Crescent) SVG Icon Component - Türkiyə və Azərbaycan bayrağı kimi
 const CrescentIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 2C9.5 2 7.2 3 5.5 4.6c-2.8 2.8-3.6 7-2 10.6C5 18.8 8.2 21 12 21c2.8 0 5.4-1.2 7.2-3.2-1.6 0.5-3.3 0.2-4.6-0.8-2.2-1.7-2.6-4.8-0.9-7 0.8-1 2-1.6 3.2-1.7C16 5.4 14.1 2 12 2z"/>
+    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.8 0 3.5-0.5 5-1.3C14.2 19.5 12 16.1 12 12c0-4.1 2.2-7.5 5-8.7C15.5 2.5 13.8 2 12 2z"/>
   </svg>
 );
 import { useLocation } from 'wouter';
