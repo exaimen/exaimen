@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -37,6 +37,7 @@ import china5Background from '@assets/6f0fddfb-3ada-43ab-8917-68843d65cf8e_17533
 import middleEast1Background from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import middleEast3Background from '@assets/85204040-52b7-45bf-ab89-52e759be366a_1753511293319.jpg';
 import middleEast4Background from '@assets/8cfc10a0-86bf-4869-8cde-3d518251d6c2_1753512107009.jpg';
+import middleEast5Background from '@assets/48154bfc-ff8c-42bc-8fb2-160ae1c89df9_1753515679960.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -400,11 +401,11 @@ const MIDDLE_AGE_EAST_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-600',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'mongol_invasion', name: 'Monqol İstilası', icon: Flame, unlocked: false, description: 'Monqolların İslam dünyasına hücumu və Bağdadın işğalı. Abbasid Xəlifəliyinin sonu və böyük dəyişikliklərin başlanğıcı.', position: { x: 20, y: 25 }, cost: 600 },
-      { id: 'mamluk_sultanate', name: 'Məmluk Sultanlığı', icon: Crown, unlocked: false, description: 'Misir və Şamdakı Məmluk Sultanlığının qurulması. Monqollara və səlibçilərə qarşı mübarizə və İslam dünyasının müdafiəsi.', position: { x: 50, y: 35 }, cost: 600 },
-      { id: 'ibn_khaldun', name: 'İbn Xəldun', icon: BookOpen, unlocked: false, description: 'Böyük tarixçi və sosioloq İbn Xəldunun "Müqəddimə" əsəri. Tarix və sosial elmlərin banisi sayılan bu böyük alimin nəzəriyyələri.', position: { x: 80, y: 45 }, cost: 600 },
-      { id: 'ottoman_rise', name: 'Osmanlı Yüksəlişi', icon: Star, unlocked: false, description: 'Anadoluda Osmanlı Türklərinin güclənməsi və İslam dünyasında yeni güc mərkəzinin formalaşması. Avropaya doğru genişlənmənin başlanğıcı.', position: { x: 35, y: 65 }, cost: 600 },
-      { id: 'islamic_legacy', name: 'İslam İrsi', icon: Gem, unlocked: false, description: 'Orta əsr İslam sivilizasiyasının dünya mədəniyyətinə verdiyi töhfələr. Elm, fəlsəfə, sənət və texnologiya sahələrindəki böyük nailiyyətlər.', position: { x: 70, y: 75 }, cost: 600 }
+      { id: 'jerusalem_retaken', name: 'Qüdsün Geri Alınması', icon: RotateCcw, unlocked: false, description: 'Salahəddin Əyyubinin 1187-ci ildə Qüdsü səlibçilərdən geri alması. Müsəlmanların böyük zəfəri və Qüdsün yenidən İslam nəzarətinə keçməsi.', position: { x: 20, y: 25 }, cost: 600 },
+      { id: 'third_crusade', name: 'Üçüncü Xaçlı Səfəri', icon: Cross, unlocked: false, description: 'İngiltərə, Fransa və Almaniya krallarının Qüdsü yenidən almaq üçün təşkil etdiyi böyük səfər. Salahəddinlə döyüş və uzun mühasirə dövrü.', position: { x: 50, y: 35 }, cost: 600 },
+      { id: 'baghdad_invasion', name: 'Bağdadın İstilası', icon: Swords, unlocked: false, description: '1258-ci ildə Monqolların Bağdadı işğal etməsi və Abbasid Xəlifəliyinin sonu. İslam dünyasında böyük dağıntı və dəyişikliklərin başlanğıcı.', position: { x: 80, y: 45 }, cost: 600 },
+      { id: 'ottoman_rise', name: 'Osmanlının Yüksəlişi', icon: Star, unlocked: false, description: 'Anadoluda Osmanlı Türklərinin güclənməsi və İslam dünyasında yeni güc mərkəzinin formalaşması. Avropaya doğru genişlənmənin başlanğıcı.', position: { x: 35, y: 65 }, cost: 600 },
+      { id: 'constantinople_conquest', name: 'Konstantinopolun Fəthi', icon: Flag, unlocked: false, description: 'Sultan II Mehmed tərəfindən 1453-cü ildə Konstantinopolun fəth edilməsi. Bizans İmperatorluğunun sonu və Osmanlı İmperatorluğunun zirvəsi.', position: { x: 70, y: 75 }, cost: 600 }
     ]
   }
 ];
@@ -699,7 +700,7 @@ export default function City() {
     'umayyad_caliphate', 'spain_conquest', 'house_wisdom', 'abbasid_caliphate', 'baghdad_founding', // Orta Çağ Şərq - 2 (5 kart)
     'translation_movement', 'agricultural_revolution', 'andalusia', 'fatimid_rule', 'trade_routes', // Orta Çağ Şərq - 3 (5 kart)
     'seljuk_rise', 'manzikert_battle', 'nizamiyya_madrasa', 'first_crusade', 'jerusalem_conquest', // Orta Çağ Şərq - 4 (5 kart)
-    'mongol_invasion', 'mamluk_sultanate', 'ibn_khaldun', 'ottoman_rise', 'islamic_legacy' // Orta Çağ Şərq - 5 (5 kart)
+    'jerusalem_retaken', 'third_crusade', 'baghdad_invasion', 'ottoman_rise', 'constantinople_conquest' // Orta Çağ Şərq - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -4329,6 +4330,12 @@ export default function City() {
                 }),
                 ...(section.id === 'middle-east-4' && {
                   backgroundImage: `url(${middleEast4Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-east-5' && {
+                  backgroundImage: `url(${middleEast5Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
