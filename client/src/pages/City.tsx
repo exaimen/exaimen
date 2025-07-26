@@ -2009,10 +2009,10 @@ export default function City() {
               variant="outline" 
               size="sm"
               onClick={() => {
-                console.log('🏛️ ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür');
+                console.log('🏛️ ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür');
                 setSelectedAge(null);
-                setShowAncientCivilizations(true);
-                setShowGameMenu(false);
+                setShowAncientCivilizations(false);
+                setShowGameMenu(true);
               }}
               className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
             >
@@ -2613,10 +2613,10 @@ export default function City() {
               variant="outline" 
               size="sm"
               onClick={() => {
-                console.log('🏛️ ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür');
+                console.log('🏛️ ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür');
                 setSelectedAge(null);
-                setShowAncientCivilizations(true);
-                setShowGameMenu(false);
+                setShowAncientCivilizations(false);
+                setShowGameMenu(true);
               }}
               className="bg-red-800/80 text-red-100 border-red-600 hover:bg-red-700/80 p-2"
             >
@@ -3641,10 +3641,10 @@ export default function City() {
               variant="outline" 
               size="sm"
               onClick={() => {
-                console.log('🏮 ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür');
+                console.log('🏮 ANTIK ÇAĞ MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür');
                 setSelectedAge(null);
-                setShowAncientCivilizations(true);
-                setShowGameMenu(false);
+                setShowAncientCivilizations(false);
+                setShowGameMenu(true);
               }}
               className="bg-purple-800/80 text-purple-100 border-purple-600 hover:bg-purple-700/80 p-2"
             >
@@ -4224,10 +4224,10 @@ export default function City() {
               variant="outline" 
               size="sm"
               onClick={() => {
-                console.log('🏰 ORTA ÇAĞ MENYUSUNA DÖNÜŞ - Mədəniyyət seçiminə dönülür');
+                console.log('🏰 ORTA ÇAĞ MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür');
                 setSelectedAge(null);
-                setShowMiddleCivilizations(true);
-                setShowGameMenu(false);
+                setShowMiddleCivilizations(false);
+                setShowGameMenu(true);
               }}
               className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
             >
@@ -4709,21 +4709,21 @@ export default function City() {
     );
   }
 
-  // Fallback - heç nə seçilməyibsə menyu göstər
+  // Fallback - state düzgün deyilsə oyun menyusuna yönləndir  
+  useEffect(() => {
+    // Əgər heç nə seçilməyibsə və menyu da göstərilmirsə
+    if (!selectedAge && !showGameMenu && !showAncientCivilizations && !isLoading) {
+      console.log('🔄 STATE DÜZƏLTMƏSİ: Oyun menyusuna yönləndiriliyor');
+      setShowGameMenu(true);
+    }
+  }, [selectedAge, showGameMenu, showAncientCivilizations, isLoading]);
+
+  // Bu nöqtəyə gəlməməli - əgər gəlibsə avtomatik menyu göstər
   return (
     <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-700">
       <div className="text-center text-white">
-        <h1 className="text-3xl font-bold mb-4">⚠️ Sistem Xətası</h1>
-        <p className="mb-4">Oyun menyusuna dönmək üçün düyməni basın</p>
-        <Button 
-          onClick={() => {
-            setSelectedAge(null);
-            setShowGameMenu(true);
-          }}
-          className="bg-amber-700 hover:bg-amber-600 text-white"
-        >
-          Menyu
-        </Button>
+        <h1 className="text-2xl font-bold mb-4">🎮 Oyuna Yönləndirilir...</h1>
+        <div className="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto"></div>
       </div>
     </div>
   );
