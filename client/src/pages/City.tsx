@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -36,6 +36,7 @@ import china4Background from '@assets/output_1753368922375.jpg';
 import china5Background from '@assets/6f0fddfb-3ada-43ab-8917-68843d65cf8e_1753380248970.jpg';
 import middleEast1Background from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import middleEast3Background from '@assets/85204040-52b7-45bf-ab89-52e759be366a_1753511293319.jpg';
+import middleEast4Background from '@assets/8cfc10a0-86bf-4869-8cde-3d518251d6c2_1753512107009.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -386,11 +387,11 @@ const MIDDLE_AGE_EAST_SECTIONS = [
     bgColor: 'from-yellow-600 via-amber-500 to-orange-600',
     textColor: 'text-yellow-100',
     features: [
-      { id: 'crusades_response', name: 'Səlib Müharibələrinə Cavab', icon: Shield, unlocked: false, description: 'Xristian Səlib Müharibələrinə qarşı müsəlmanların müdafiəsi. Salahəddin Əyyubinin liderliyi və Qüdsün geri alınması.', position: { x: 20, y: 25 }, cost: 580 },
-      { id: 'saladin', name: 'Salahəddin Əyyubi', icon: User, unlocked: false, description: 'Böyük İslam lideri Salahəddin Əyyubinin Səlib Müharibələrindəki rolu. Qüdsün müsəlmanlar tərəfindən geri alınması və ədalətli idarəçiliyi.', position: { x: 50, y: 35 }, cost: 580 },
-      { id: 'madrasa_system', name: 'Mədrəsə Sistemi', icon: BookOpen, unlocked: false, description: 'İslam təhsil sisteminin təşkili və mədrəsələrin yaradılması. Din və elm təhsilinin birləşdirilməsi və alim yetişdirmə sistemi.', position: { x: 80, y: 45 }, cost: 580 },
-      { id: 'sufi_mysticism', name: 'Sufi Mistisizmi', icon: Heart, unlocked: false, description: 'İslamda mənəvi təmizlik və Allah ilə birlik axtaran sufi hərəkatının inkişafı. Mövlana və digər böyük sufi şairlərinin yaradıcılığı.', position: { x: 35, y: 65 }, cost: 580 },
-      { id: 'paper_making', name: 'Kağız İstehsalı', icon: FileText, unlocked: false, description: 'Çin texnologiyasının İslam dünyasına gətirilməsi və kağız istehsalının inkişafı. Kitab surətlərinin kütləvi şəkildə çıxarılması.', position: { x: 70, y: 75 }, cost: 580 }
+      { id: 'seljuk_rise', name: 'Səlcuqların Yüksəlişi', icon: Sword, unlocked: false, description: 'Türk Səlcuqlarının Anadolu və Orta Şərqdə güclənməsi. Bizans İmperatorluğuna qarşı böyük zəfərlər və yeni dövlətin qurulması.', position: { x: 20, y: 25 }, cost: 580 },
+      { id: 'manzikert_battle', name: 'Malazgird Döyüşü', icon: Swords, unlocked: false, description: '1071-ci ildə Sultan Alparslanın Bizans İmperatoru Diogenə qarşı qazandığı tarixi zəfər. Anadolunun Türklər tərəfindən fəthinə yol açan böyük döyüş.', position: { x: 50, y: 35 }, cost: 580 },
+      { id: 'nizamiyya_madrasa', name: 'Nizamiyyə Mədrəsəsi', icon: Building2, unlocked: false, description: 'Vizir Nizamülmülkün qurduğu böyük təhsil sistemi. Bağdad, Nişapur və digər şəhərlərdə açılan məşhur mədrəsələr və təhsil islahatları.', position: { x: 80, y: 45 }, cost: 580 },
+      { id: 'first_crusade', name: 'I Xaçlı Yürüşü', icon: Shield, unlocked: false, description: '1095-1099-cu illərdə Avropalıların Qüdsü ələ keçirmək üçün təşkil etdiyi ilk böyük hərbi yürüş. Müsəlman dünyasında ciddi dəyişikliklərə səbəb oldu.', position: { x: 35, y: 65 }, cost: 580 },
+      { id: 'jerusalem_conquest', name: 'Qüdsün Ələ Keçirilməsi', icon: Building, unlocked: false, description: 'Səlibçilərin 1099-cu ildə Qüdsü ələ keçirməsi və burada Qüds Krallığının qurulması. Müsəlmanlar üçün böyük faciə və dirəniş ruhunun doğması.', position: { x: 70, y: 75 }, cost: 580 }
     ]
   },
   {
@@ -697,7 +698,7 @@ export default function City() {
     'empire_weakness', 'islam_religion_rise', 'caliphate_system', 'rashidun_caliphate', 'islamic_conquests', // Orta Çağ Şərq - 1 (5 kart)
     'umayyad_caliphate', 'spain_conquest', 'house_wisdom', 'abbasid_caliphate', 'baghdad_founding', // Orta Çağ Şərq - 2 (5 kart)
     'translation_movement', 'agricultural_revolution', 'andalusia', 'fatimid_rule', 'trade_routes', // Orta Çağ Şərq - 3 (5 kart)
-    'crusades_response', 'saladin', 'madrasa_system', 'sufi_mysticism', 'paper_making', // Orta Çağ Şərq - 4 (5 kart)
+    'seljuk_rise', 'manzikert_battle', 'nizamiyya_madrasa', 'first_crusade', 'jerusalem_conquest', // Orta Çağ Şərq - 4 (5 kart)
     'mongol_invasion', 'mamluk_sultanate', 'ibn_khaldun', 'ottoman_rise', 'islamic_legacy' // Orta Çağ Şərq - 5 (5 kart)
   ];
   
@@ -4322,6 +4323,12 @@ export default function City() {
                 }),
                 ...(section.id === 'middle-east-3' && {
                   backgroundImage: `url(${middleEast3Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-east-4' && {
+                  backgroundImage: `url(${middleEast4Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
