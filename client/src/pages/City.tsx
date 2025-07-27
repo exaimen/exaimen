@@ -5284,91 +5284,102 @@ export default function City() {
           })}
         </div>
 
-        {/* Modal - Orta Çağ Qərb kartı detalları */}
+        {/* Modal Component - Orta Çağ Qərb tema - ORTA ÇAĞ ŞƏRQ İLƏ TAM EYNİ STRUKTUR */}
         {isModalOpen && selectedFeature && selectedSection?.startsWith('middle-west-') && (
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-              <DialogContent className="max-w-md bg-gradient-to-br from-blue-900 to-sky-900 border-blue-600 text-white">
-                <DialogHeader>
-                  <div className="flex items-center space-x-3 mb-4">
-                    <div className="p-3 bg-blue-700/50 rounded-full">
-                      <selectedFeature.icon className="w-8 h-8 text-blue-200" />
-                    </div>
-                    <div>
-                      <DialogTitle className="text-xl font-bold text-blue-100">
-                        {selectedFeature.name}
-                      </DialogTitle>
-                      <p className="text-sm text-blue-300">Orta Çağ Qərb</p>
-                    </div>
-                  </div>
-                </DialogHeader>
-
-                <div className="space-y-6">
-                  <p className="text-blue-100 leading-relaxed">
-                    {selectedFeature.description}
-                  </p>
-
-                  {/* Cost and XP Display */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-800">
-                      <Coins className="w-5 h-5 text-blue-400" />
-                      <span className="text-blue-300">{selectedFeature.cost}</span>
-                      <span className="text-sm text-blue-400">coin</span>
-                    </div>
-
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
-                      <Star className="w-5 h-5 text-purple-200" />
-                      <span className="text-white">
-                        +{selectedFeature.cost}
-                      </span>
-                      <span className="text-sm text-purple-200">XP</span>
+              <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-blue-900 to-sky-900 border-blue-600 shadow-2xl">
+                <div className="flex h-auto">
+                  {/* Sol Kısım - Orta Çağ Qərb Card Visual */}
+                  <div className="w-1/2 bg-gradient-to-br from-blue-800 to-sky-800 flex items-center justify-center relative border-r border-blue-600">
+                    <div className="relative w-32 h-24">
+                      {/* Card Background - Orta Çağ Qərb teması */}
+                      <div className="absolute inset-0 rounded-lg border-2 border-blue-500 shadow-2xl"
+                           style={{
+                             background: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 30%, #60a5fa 70%, #93c5fd 100%)'
+                           }}>
+                        {/* Center Icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-blue-100 opacity-100" />
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Action Button - Orta Çağ Qərb tema */}
-                  {(() => {
-                    const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
-                    const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                  {/* Sağ Kısım - Orta Çağ Qərb Information */}
+                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-blue-900">
+                    {/* Card Name */}
+                    <h3 className="text-2xl font-bold text-center font-serif text-blue-200">
+                      {selectedFeature.name}
+                    </h3>
                     
-                    if (isAlreadyUnlocked) {
-                      return (
-                        <div className="text-center space-y-2">
-                          <div className="flex items-center justify-center space-x-2 text-green-400">
-                            <Star className="w-5 h-5" />
-                            <span className="font-bold">Kart Açıldı!</span>
+                    {/* Description */}
+                    <p className="text-center leading-tight px-3 py-1 text-blue-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                      {selectedFeature.description}
+                    </p>
+
+                    {/* Cost and XP Reward */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-800">
+                        <Coins className="w-5 h-5 text-blue-400" />
+                        <span className="text-blue-300">{selectedFeature.cost}</span>
+                        <span className="text-sm text-blue-400">coin</span>
+                      </div>
+
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
+                        <Star className="w-5 h-5 text-purple-200" />
+                        <span className="text-white">
+                          +{selectedFeature.cost}
+                        </span>
+                        <span className="text-sm text-purple-200">XP</span>
+                      </div>
+                    </div>
+
+                    {/* Action Button - Orta Çağ Qərb tema */}
+                    {(() => {
+                      const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                      const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                      
+                      if (isAlreadyUnlocked) {
+                        return (
+                          <div className="text-center space-y-2">
+                            <div className="flex items-center justify-center space-x-2 text-green-400">
+                              <Star className="w-5 h-5" />
+                              <span className="font-bold">Kart Açıldı!</span>
+                            </div>
+                            <p className="text-blue-400 text-sm">
+                              Bu kartın faydalarından artıq yararlanırsınız
+                            </p>
                           </div>
-                          <p className="text-blue-400 text-sm">
-                            Bu kartın faydalarından artıq yararlanırsınız
-                          </p>
-                        </div>
+                        );
+                      }
+                      
+                      return (
+                        <>
+                          <Button 
+                            onClick={handleUnlockFeature}
+                            disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                            className="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {isUnlocking ? (
+                              <>
+                                <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                Açılıyor...
+                              </>
+                            ) : (
+                              <>
+                                <Star className="w-4 h-4 mr-2" />
+                                Kartı Aç
+                              </>
+                            )}
+                          </Button>
+                          
+                          <div className="text-center text-xs text-blue-400">
+                            Mevcut bakiye: <span className="text-blue-400 font-bold">{user?.coins || 0}</span> coin
+                          </div>
+                        </>
                       );
-                    }
-                    
-                    return (
-                      <>
-                        <Button 
-                          onClick={handleUnlockFeature}
-                          disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                          className="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {isUnlocking ? (
-                            <>
-                              <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                              Açılıyor...
-                            </>
-                          ) : (
-                            <>
-                              <Star className="w-4 h-4 mr-2" />
-                              Kartı Aç
-                            </>
-                          )}
-                        </Button>
-                        
-                        <div className="text-center text-xs text-blue-400">
-                          Mevcut bakiye: <span className="text-blue-400 font-bold">{user?.coins || 0}</span> coin
-                        </div>
-                      </>
-                    );
-                  })()}
+                    })()}
+                  </div>
                 </div>
               </DialogContent>
             </Dialog>
