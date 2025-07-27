@@ -736,8 +736,25 @@ export default function City() {
     const totalMiddleEastXp = unlockedMiddleEastFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
     return totalMiddleEastXp;
   };
+
+  // Orta Çağ Qərb üçün real XP hesablaması
+  const getCurrentMiddleWestXp = () => {
+    const middleWestFeatures = MIDDLE_AGE_WEST_SECTIONS.flatMap(s => s.features.map(f => f.id));
+    const unlockedMiddleWestFeatures = userUnlockedFeatures.filter(uf => 
+      middleWestFeatures.includes(uf.featureId)
+    );
+    
+    const totalMiddleWestXp = unlockedMiddleWestFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+    return totalMiddleWestXp;
+  };
   
-  // Middle Age unlock control for West removed - duplicate function
+  // Middle Age West unlock control
+  const isMiddleWestUnlocked = () => {
+    const requiredXp = 44635; // Total XP needed including Middle East completion
+    const currentTotalXp = getTotalUserXp();
+    console.log(`⚔️ Middle West unlock check: ${currentTotalXp}/${requiredXp} XP`);
+    return currentTotalXp >= requiredXp;
+  };
   
   // Human civilization evolution stages - small simple emojis
   const EVOLUTION_STAGES = [
@@ -933,11 +950,7 @@ export default function City() {
     return allMiddleEastUnlocked && (user?.xp || 0) >= 44635;
   };
 
-  // Orta Çağ Qərb açılma şərti (Bütün çağlar + Orta Çağ Şərq + 44635 XP)
-  const isMiddleWestUnlocked = () => {
-    const currentXP = user?.xp || 0;
-    return isPrimitiveAgeCompleted() && isEgyptCompleted() && isRomeCompleted() && isChinaCompleted() && isMiddleEastCompleted() && currentXP >= 44635;
-  };
+
 
   // Səhifə kilit sistemi - Progressive unlock with all civilizations
   const getUnlockedSections = () => {
