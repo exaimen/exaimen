@@ -4457,12 +4457,9 @@ export default function City() {
                   const IconComponent = feature.icon;
                   const isUnlocked = hasXpReward(feature.id);
                   
-                  // Orta Çağ Şərq - Son kart locked sistemi
+                  // Orta Çağ Şərq - Sequential unlock sistemi
                   const isNextUnlockable = (() => {
                     if (isUnlocked) return false;
-                    
-                    // Constantinople Conquest kartı test üçün locked - user tələbi
-                    if (feature.id === 'constantinople_conquest') return false;
                     
                     // Orta Çağ unlock şərti: Bütün antik çağlar tamamlanmalı (30635 XP)
                     const hasRequiredXp = getTotalUserXp() >= 30635;
