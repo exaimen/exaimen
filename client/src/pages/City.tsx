@@ -4977,49 +4977,34 @@ export default function City() {
           }}
         >
           {MIDDLE_AGE_WEST_SECTIONS.map((section, sectionIndex) => {
-            // Statik stil - Orta Çağ Qərb göy tonlar
-            const sectionStyle = {
-              bgColor: 'from-blue-600 via-sky-500 to-blue-600',
-              textColor: 'text-blue-100'
-            };
+            // Səhifə-spesifik göy tonlarda arxa plan rəngləri
+            let sectionBgClass = '';
+            let sectionTextClass = 'text-blue-100';
+
+            switch(section.id) {
+              case 'middle-west-1':
+                sectionBgClass = 'bg-gradient-to-br from-blue-900 via-blue-700 to-indigo-800';
+                break;
+              case 'middle-west-2':
+                sectionBgClass = 'bg-gradient-to-br from-sky-800 via-blue-600 to-cyan-700';
+                break;
+              case 'middle-west-3':
+                sectionBgClass = 'bg-gradient-to-br from-indigo-900 via-blue-800 to-slate-700';
+                break;
+              case 'middle-west-4':
+                sectionBgClass = 'bg-gradient-to-br from-blue-800 via-indigo-600 to-purple-700';
+                break;
+              case 'middle-west-5':
+                sectionBgClass = 'bg-gradient-to-br from-cyan-800 via-sky-700 to-blue-800';
+                break;
+              default:
+                sectionBgClass = 'bg-gradient-to-br from-blue-800 via-sky-700 to-blue-900';
+            }
             
             return (
             <div
               key={section.id}
-              className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
-              style={{
-                // Orta Çağ Qərb səhifələri üçün arxa plan şəkilləri
-                ...(section.id === 'middle-west-1' && {
-                  backgroundImage: `url('/knight-castle-background.jpg')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat'
-                }),
-                ...(section.id === 'middle-west-2' && {
-                  backgroundImage: `url('/gothic-cathedral-background.jpg')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat'
-                }),
-                ...(section.id === 'middle-west-3' && {
-                  backgroundImage: `url('/medieval-town-background.jpg')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat'
-                }),
-                ...(section.id === 'middle-west-4' && {
-                  backgroundImage: `url('/scholastic-monastery-background.jpg')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat'
-                }),
-                ...(section.id === 'middle-west-5' && {
-                  backgroundImage: `url('/renaissance-dawn-background.jpg')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat'
-                })
-              }}
+              className={`relative h-screen w-full max-w-full ${sectionBgClass} ${sectionTextClass}`}
             >
               {/* Section Title - Hidden for cleaner look */}
               <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
