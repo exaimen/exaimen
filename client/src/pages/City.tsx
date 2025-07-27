@@ -410,6 +410,75 @@ const MIDDLE_AGE_EAST_SECTIONS = [
   }
 ];
 
+// Orta Çağ Qərb Bölümləri - Orta Çağ Şərq ilə eyni struktur, amma göy rəng sistemi
+const MIDDLE_AGE_WEST_SECTIONS = [
+  {
+    id: 'middle-west-1',
+    title: 'Orta Çağ Qərb - 1',
+    bgColor: 'from-blue-600 via-sky-500 to-blue-600',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'feudal_system', name: 'Feodal sistem', icon: Crown, unlocked: false, description: 'Avropada feodalizmin yaranması və torpaq-əmək əlaqələrinin formalaşması. Lord və vassallar arasında feodal müqavilələr sistemi.', position: { x: 20, y: 25 }, cost: 520 },
+      { id: 'charlemagne_empire', name: 'Böyük Karlın İmperatorluğu', icon: Crown, unlocked: false, description: 'Frank Krallığının genişlənməsi və Avropada böyük imperator Karlın hakimiyyəti. Müqəddəs Roma İmperatorluğunun bərpa edilməsi.', position: { x: 50, y: 35 }, cost: 520 },
+      { id: 'viking_raids', name: 'Viking yürüşləri', icon: Swords, unlocked: false, description: 'Skandinaviya xalqlarının Avropa sahillərində hücumları və yayılma dövrü. Dəniz yolu ilə kəşfiyyat və işğal səfərləri.', position: { x: 80, y: 45 }, cost: 520 },
+      { id: 'medieval_agriculture', name: 'Orta çağ kənd təsərrüfatı', icon: Wheat, unlocked: false, description: 'Üç sahə sistemi və kənd təsərrüfatında yeniliklər. Avropada əhalinin artması və məhsuldarlığın yüksəlməsi.', position: { x: 35, y: 65 }, cost: 520 },
+      { id: 'monastery_system', name: 'Monastır sistemi', icon: Building2, unlocked: false, description: 'Xristian monastırlarının yayılması və təhsilin qorunması. Dini icmaların formalaşması və bilik ötürülməsi mərkəzləri.', position: { x: 70, y: 75 }, cost: 520 }
+    ]
+  },
+  {
+    id: 'middle-west-2',
+    title: 'Orta Çağ Qərb - 2',
+    bgColor: 'from-blue-600 via-sky-500 to-blue-600',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'christian_expansion', name: 'Xristianlığın yayılması', icon: Cross, unlocked: false, description: 'Avropa qitəsində Xristianlığın təbliği və paqan xalqların dinə cəlb edilməsi. Kilsənin güclənməsi və təşkilatlanması.', position: { x: 20, y: 25 }, cost: 540 },
+      { id: 'holy_roman_empire', name: 'Müqəddəs Roma İmperatorluğu', icon: Crown, unlocked: false, description: 'Alman torpaqlarında mərkəzi hakimiyyətin formalaşması və imperator səlahiyyətlərinin güclənməsi. Papa ilə imperator münasibətləri.', position: { x: 50, y: 35 }, cost: 540 },
+      { id: 'norman_conquests', name: 'Norman fəthləri', icon: Flag, unlocked: false, description: 'Normandiyalıların İngiltərə, Siciliya və başqa ərazilərə hücumları. Avropada yeni hərbi texnikaların yayılması.', position: { x: 80, y: 45 }, cost: 540 },
+      { id: 'cathedral_building', name: 'Katedral tikintisi', icon: Building2, unlocked: false, description: 'Qotik üslubda böyük katedralların tikilməsi və memarlıq sənətinin inkişafı. Dini binaların sosial mərkəz rolunu oynaması.', position: { x: 35, y: 65 }, cost: 540 },
+      { id: 'medieval_universities', name: 'Orta çağ universitetləri', icon: BookOpen, unlocked: false, description: 'Paris, Boloniya və Oksford kimi böyük təhsil mərkəzlərinin yaradılması. Orta çağda elm və filosofiyanın inkişafı.', position: { x: 70, y: 75 }, cost: 540 }
+    ]
+  },
+  {
+    id: 'middle-west-3',
+    title: 'Orta Çağ Qərb - 3',
+    bgColor: 'from-blue-600 via-sky-500 to-blue-600',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'knights_chivalry', name: 'Cəngavərlər və rübaillik', icon: Shield, unlocked: false, description: 'Cəngavər sisteminin formalaşması və şövalye kodeksinin yaranması. Hərbi soslovun sosial statusu və dəyərləri.', position: { x: 20, y: 25 }, cost: 560 },
+      { id: 'crusade_preparation', name: 'Xaçlı yürüşlərə hazırlıq', icon: Swords, unlocked: false, description: 'Avropada Müqəddəs Torpaqlara qarşı hərbi yürüşlərə hazırlıq. Dini məqsədlər və iqtisadi maraqların birləşməsi.', position: { x: 50, y: 35 }, cost: 560 },
+      { id: 'trade_guilds', name: 'Sənətkar giliyaları', icon: Hammer, unlocked: false, description: 'Şəhərlərdə sənətkarların təşkilatlanması və peşə birliklərinin yaradılması. Ticari fəaliyyətin tənzimlənməsi sistemi.', position: { x: 80, y: 45 }, cost: 560 },
+      { id: 'medieval_cities', name: 'Orta çağ şəhərləri', icon: Building, unlocked: false, description: 'Avropa şəhərlərinin inkişafı və şəhər hüququnun formalaşması. Ticarət mərkəzlərinin yaranması və şəhər mədəniyyəti.', position: { x: 35, y: 65 }, cost: 560 },
+      { id: 'manuscript_copying', name: 'Əlyazma köçürülməsi', icon: Book, unlocked: false, description: 'Monastırlarda kitabların əl ilə köçürülməsi və bilgilərin qorunması. Orta çağda kitab istehsalı və ədəbi fəaliyyət.', position: { x: 70, y: 75 }, cost: 560 }
+    ]
+  },
+  {
+    id: 'middle-west-4',
+    title: 'Orta Çağ Qərb - 4',
+    bgColor: 'from-blue-600 via-sky-500 to-blue-600',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'papal_authority', name: 'Papa hakimiyyəti', icon: Crown, unlocked: false, description: 'Katolik kilsəsinin təşkilatlanması və Papanın Avropada nüfuzunun artması. Dini və dünyəvi hakimiyyət münasibətləri.', position: { x: 20, y: 25 }, cost: 580 },
+      { id: 'investiture_controversy', name: 'İnvestitura mübahisəsi', icon: Swords, unlocked: false, description: 'Papa və imperator arasında kilsə rəhbərlərinin təyin edilməsi məsələsində mübahisə. Dini və siyasi hakimiyyət təkbaşınalığı.', position: { x: 50, y: 35 }, cost: 580 },
+      { id: 'gothic_architecture', name: 'Qotik memarlıq', icon: Building2, unlocked: false, description: 'Orta çağın sonlarında memarlıq sənətində yeni üslubun yaranması. Hündür qüllələr və böyük pəncərələrlə dizayn.', position: { x: 80, y: 45 }, cost: 580 },
+      { id: 'scholasticism', name: 'Skolastik fəlsəfə', icon: BookOpen, unlocked: false, description: 'Xristian teologiyası ilə Aristotel fəlsəfəsinin birləşdirilməsi. Tomas Akvinskinin işləri və dini elm sistemi.', position: { x: 35, y: 65 }, cost: 580 },
+      { id: 'magna_carta', name: 'Böyük Xartiya', icon: ScrollText, unlocked: false, description: '1215-ci ildə İngiltərədə kralın səlahiyyətlərinin məhdudlaşdırılması. Qanun qarşısında bərabərlik prinsiplərinin yaranması.', position: { x: 70, y: 75 }, cost: 580 }
+    ]
+  },
+  {
+    id: 'middle-west-5',
+    title: 'Orta Çağ Qərb - 5',
+    bgColor: 'from-blue-600 via-sky-500 to-blue-600',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'hundred_years_war', name: 'Yüz İllik Müharibə', icon: Swords, unlocked: false, description: 'İngiltərə və Fransa arasında uzun dövrdə davam edən hərbi münaqişə. Avropada millətçiliyin güclənməsi və döyüş üsullarının dəyişməsi.', position: { x: 20, y: 25 }, cost: 600 },
+      { id: 'black_death', name: 'Qara Ölüm', icon: Skull, unlocked: false, description: '14-cü əsrdə Avropanı bürüyən böyük vəba epidemiyası. Əhalinin üçdə birinin həlak olması və sosial dəyişikliklər.', position: { x: 50, y: 35 }, cost: 600 },
+      { id: 'renaissance_dawn', name: 'Renessansın şəfəqi', icon: Sunrise, unlocked: false, description: 'Orta çağın sonunda İtaliyada yeni mədəni hərəkatın başlanğıcı. Elmin və sənətin yenidən canlanması dövrü.', position: { x: 80, y: 45 }, cost: 600 },
+      { id: 'printing_press', name: 'Çap maşınının icadı', icon: Book, unlocked: false, description: 'Qutenbergin hərəkətli hərflərlə çap sisteminin icadı. Kitabların kütləvi istehsalı və bilginin yayılması inqilabı.', position: { x: 35, y: 65 }, cost: 600 },
+      { id: 'constantinople_fall_impact', name: 'Konstantinopolun Fəthinin təsiri', icon: Flag, unlocked: false, description: 'Bizans İmperatorluğunun yıxılmasının Avropaya təsiri. Yunan alimlərin Qərbə köçməsi və elminin inkişafı.', position: { x: 70, y: 75 }, cost: 600 }
+    ]
+  }
+];
+
 /*
   egypt: {
     name: 'Qədim Misir',
@@ -708,7 +777,13 @@ export default function City() {
     'umayyad_caliphate', 'spain_conquest', 'house_wisdom', 'abbasid_caliphate', 'baghdad_founding', // Orta Çağ Şərq - 2 (5 kart)
     'translation_movement', 'agricultural_revolution', 'andalusia', 'fatimid_rule', 'trade_routes', // Orta Çağ Şərq - 3 (5 kart)
     'seljuk_rise', 'manzikert_battle', 'nizamiyya_madrasa', 'first_crusade', 'jerusalem_conquest', // Orta Çağ Şərq - 4 (5 kart)
-    'jerusalem_retaken', 'third_crusade', 'baghdad_invasion', 'ottoman_rise', 'constantinople_conquest' // Orta Çağ Şərq - 5 (5 kart)
+    'jerusalem_retaken', 'third_crusade', 'baghdad_invasion', 'ottoman_rise', 'constantinople_conquest', // Orta Çağ Şərq - 5 (5 kart)
+    // Orta Çağ Qərb kartları
+    'feudal_system', 'charlemagne_empire', 'viking_raids', 'medieval_agriculture', 'monastery_system', // Orta Çağ Qərb - 1 (5 kart)
+    'christian_expansion', 'holy_roman_empire', 'norman_conquests', 'cathedral_building', 'medieval_universities', // Orta Çağ Qərb - 2 (5 kart)
+    'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
+    'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
+    'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact' // Orta Çağ Qərb - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -1245,6 +1320,28 @@ export default function City() {
       return;
     }
     
+    // Orta Çağ Qərb kəşfiyyatları üçün
+    if (sectionId?.startsWith('middle-west-')) {
+      console.log(`🏰 Orta Çağ Qərb kartı clicked: ${actualFeatureId}`);
+      
+      // Orta Çağ Qərb feature-ı tap
+      const section = MIDDLE_AGE_WEST_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Orta Çağ Qərb feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Orta Çağ Qərb feature tapıldı:', feature.name);
+      
+      // Orta Çağ Qərb modal açılışı - Orta Çağ Şərq kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
+    
     // İlkel Çağ kartları üçün mövcud sistem
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === actualFeatureId);
@@ -1411,6 +1508,12 @@ export default function City() {
       return middleEastFeature.cost; // XP mükafatı = coin bahası
     }
     
+    // Orta Çağ Qərb kartları üçün
+    const middleWestFeature = MIDDLE_AGE_WEST_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (middleWestFeature) {
+      return middleWestFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     return 0; // Kart tapılmadı
   };
 
@@ -1444,6 +1547,16 @@ export default function City() {
     return 11500; // Antik Çin toplam XP (420×5 + 440×5 + 460×5 + 480×5 + 500×5)
   };
 
+  // Orta Çağ Şərq maksimum XP hesablama
+  const getMiddleEastMaxXp = (): number => {
+    return 14000; // Orta Çağ Şərq toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5)
+  };
+
+  // Orta Çağ Qərb maksimum XP hesablama
+  const getMiddleWestMaxXp = (): number => {
+    return 14000; // Orta Çağ Qərb toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5)
+  };
+
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
     const totalXp = user?.xp || 0;
@@ -1463,8 +1576,18 @@ export default function City() {
       return totalXp - 10135;
     }
     
-    // Antik Çin (19136+ XP) - 19135'dan sonraki XP'yi göstər
-    return totalXp - 19135;
+    // Antik Çin (19136-30635 XP) - 19135'dan sonraki XP'yi göstər
+    if (totalXp <= 30635) {
+      return totalXp - 19135;
+    }
+    
+    // Orta Çağ Şərq (30636-44635 XP) - 30635'dan sonraki XP'yi göstər
+    if (totalXp <= 44635) {
+      return totalXp - 30635;
+    }
+    
+    // Orta Çağ Qərb (44636+ XP) - 44635'dan sonraki XP'yi göstər
+    return totalXp - 44635;
   };
 
   // Cari yaş adının dinamik alınması
@@ -1486,8 +1609,18 @@ export default function City() {
       return "Antik Roma";
     }
     
-    // Antik Çin (19136+ XP)
-    return "Antik Çin";
+    // Antik Çin (19136-30635 XP)
+    if (totalXp <= 30635) {
+      return "Antik Çin";
+    }
+    
+    // Orta Çağ Şərq (30636-44635 XP)
+    if (totalXp <= 44635) {
+      return "Orta Çağ Şərq";
+    }
+    
+    // Orta Çağ Qərb (44636+ XP)
+    return "Orta Çağ Qərb";
   };
 
   // Cari yaş maksimum XP-sinin dinamik alınması
@@ -1509,8 +1642,18 @@ export default function City() {
       return getAncientRomeMaxXp();
     }
     
-    // Antik Çin (19136+ XP)
-    return getAncientChinaMaxXp();
+    // Antik Çin (19136-30635 XP)
+    if (totalXp <= 30635) {
+      return getAncientChinaMaxXp();
+    }
+    
+    // Orta Çağ Şərq (30636-44635 XP)
+    if (totalXp <= 44635) {
+      return getMiddleEastMaxXp();
+    }
+    
+    // Orta Çağ Qərb (44636+ XP)
+    return getMiddleWestMaxXp();
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -4740,6 +4883,322 @@ export default function City() {
                       );
                     })()}
                   </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+      </div>
+    );
+  }
+
+  // Orta Çağ Qərb seçildiyi zaman - Orta Çağ Şərq ilə dəqiq eyni struktur, amma göy rəng sistemi
+  if (selectedAge === 'middle-west' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Fixed Header with Progress - Orta Çağ Şərq kimi */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Orta çağ menyusuna dön */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                console.log('🏰 ORTA ÇAĞ MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür');
+                setSelectedAge(null);
+                setShowMiddleCivilizations(false);
+                setShowGameMenu(true);
+              }}
+              className="bg-blue-800/80 text-blue-100 border-blue-600 hover:bg-blue-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+
+            {/* XP and Coins Display - İkili XP Sistemi */}
+            <div className="flex items-center space-x-1">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-blue-100 font-bold text-sm">
+                  {isRefreshing ? '...' : getTotalUserXp()}
+                </span>
+              </div>
+              {/* Coins */}
+              <div className="flex items-center space-x-1 mr-8">
+                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-blue-100 font-bold text-sm">
+                  {isRefreshing ? '...' : (user?.coins || 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Current Age Title and Progress - Orta Çağ Qərb progress dinamik */}
+            <div className="flex items-center space-x-1">
+              <h1 className="text-blue-100 font-bold text-sm whitespace-nowrap">
+                Orta Çağ Qərb
+              </h1>
+              <div className="flex items-center space-x-1">
+                <span className="text-blue-100 font-bold text-xs">
+                  {getCurrentMiddleWestXp()}/14000
+                </span>
+                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-blue-700 to-sky-600 h-2 rounded-full transition-all duration-700"
+                    style={{ 
+                      width: `${Math.min((getCurrentMiddleWestXp() / 14000) * 100, 100)}%`
+                    }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Map Container - Orta Çağ Şərq kimi */}
+        <div 
+          className="h-full overflow-y-auto overflow-x-hidden w-full mobile-no-horizontal-scroll city-page-container"
+          style={{ 
+            paddingTop: '4rem', 
+            paddingBottom: '2rem',
+            background: 'linear-gradient(180deg, #1e293b 0%, #334155 50%, #475569 100%)'
+          }}
+        >
+          {MIDDLE_AGE_WEST_SECTIONS.map((section, sectionIndex) => (
+            <div 
+              key={section.id} 
+              className="h-screen w-full max-w-full relative flex flex-col"
+              style={{
+                background: `linear-gradient(135deg, ${section.bgColor})`,
+                ...(section.id === 'middle-west-1' && {
+                  backgroundImage: `url('/knight-castle-background.jpg')`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-2' && {
+                  backgroundImage: `url('/gothic-cathedral-background.jpg')`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-3' && {
+                  backgroundImage: `url('/medieval-town-background.jpg')`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-4' && {
+                  backgroundImage: `url('/scholastic-monastery-background.jpg')`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-5' && {
+                  backgroundImage: `url('/renaissance-dawn-background.jpg')`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                })
+              }}
+            >
+              {/* Background Overlay - Şəffaf qatman */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-900/40 to-slate-900/60"></div>
+
+              {/* İçerik - Kartlar və yollar */}
+              <div className="relative z-10 w-full h-full">
+                {/* SVG Yollar - Antik Çin kimi */}
+                <svg className="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null; // İlk kart üçün yol yoxdur
+                    
+                    const prevFeature = section.features[index - 1];
+                    const isUnlocked = getXpRewardForFeature(feature.id) !== null;
+                    const isPrevUnlocked = getXpRewardForFeature(prevFeature.id) !== null;
+                    
+                    // Curved path between previous and current feature
+                    const path = `M ${prevFeature.position.x} ${prevFeature.position.y} 
+                                  Q ${(prevFeature.position.x + feature.position.x) / 2} ${(prevFeature.position.y + feature.position.y) / 2 - 8} 
+                                  ${feature.position.x} ${feature.position.y}`;
+                    
+                    return (
+                      <g key={`middle-west-curved-path-${feature.id}`}>
+                        <path
+                          d={path}
+                          stroke={isPrevUnlocked ? "#e2e8f0" : "#64748b"}
+                          strokeWidth="0.4"
+                          fill="none"
+                          strokeDasharray={isPrevUnlocked ? "0" : "1 1"}
+                          className="transition-all duration-500"
+                          style={{
+                            filter: isPrevUnlocked ? 'drop-shadow(0 0 2px rgba(226, 232, 240, 0.8))' : 'none'
+                          }}
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                {/* Feature Cards */}
+                {section.features.map((feature, index) => {
+                  const isUnlocked = getXpRewardForFeature(feature.id) !== null;
+                  const canUnlock = index === 0 || getXpRewardForFeature(section.features[index - 1]?.id) !== null;
+                  const isNext = canUnlock && !isUnlocked;
+                  
+                  return (
+                    <div
+                      key={feature.id}
+                      className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 z-20
+                        ${isNext ? 'hover:scale-110' : 'hover:scale-105'}
+                        ${isUnlocked ? 'scale-100' : isNext ? 'scale-110' : 'scale-95'}
+                        ${!canUnlock ? 'opacity-60' : 'opacity-100'}
+                        cursor-pointer`}
+                      style={{
+                        left: `${feature.position.x}%`,
+                        top: `${feature.position.y}%`
+                      }}
+                      onClick={() => handleFeatureClick(feature, section.id)}
+                    >
+                      {/* Card Container */}
+                      <div className={`relative p-3 rounded-lg shadow-lg border-2 transition-all duration-300
+                        ${isUnlocked 
+                          ? 'bg-gradient-to-br from-blue-600/90 to-sky-600/90 border-blue-400 shadow-blue-400/50' 
+                          : isNext 
+                            ? 'bg-gradient-to-br from-blue-700/80 to-sky-700/80 border-blue-300 shadow-blue-300/40' 
+                            : 'bg-gradient-to-br from-gray-700/80 to-gray-800/80 border-gray-500 shadow-gray-500/30'
+                        }
+                        ${isNext ? 'animate-pulse' : ''}
+                        backdrop-blur-sm`}
+                        style={{ minWidth: '80px', minHeight: '56px' }}
+                      >
+                        {/* Feature Icon */}
+                        <div className="flex flex-col items-center space-y-1">
+                          <feature.icon 
+                            className={`w-5 h-5 ${
+                              isUnlocked ? 'text-blue-100' : 
+                              isNext ? 'text-blue-200' : 'text-gray-400'
+                            }`} 
+                          />
+                          <span className={`text-xs font-bold text-center leading-tight ${
+                            isUnlocked ? 'text-blue-100' : 
+                            isNext ? 'text-blue-200' : 'text-gray-400'
+                          }`}>
+                            {feature.name}
+                          </span>
+                        </div>
+
+                        {/* XP Badge for unlocked features */}
+                        {isUnlocked && getXpRewardForFeature(feature.id) && (
+                          <div className="absolute -top-2 -right-2 bg-purple-600 text-white text-xs px-2 py-1 rounded-full font-bold shadow-lg">
+                            +{getXpRewardForFeature(feature.id)}
+                          </div>
+                        )}
+
+                        {/* Lock icon for locked features */}
+                        {!canUnlock && (
+                          <div className="absolute -top-1 -right-1">
+                            <Lock className="w-3 h-3 text-gray-400" />
+                          </div>
+                        )}
+
+                        {/* Cost display for unlockable features */}
+                        {isNext && (
+                          <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-blue-700 text-blue-100 text-xs px-2 py-1 rounded-full font-bold shadow-lg">
+                            {feature.cost}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Modal - Orta Çağ Qərb kartı detalları */}
+        {isModalOpen && selectedFeature && selectedSection?.startsWith('middle-west-') && (
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+              <DialogContent className="max-w-md bg-gradient-to-br from-blue-900 to-sky-900 border-blue-600 text-white">
+                <DialogHeader>
+                  <div className="flex items-center space-x-3 mb-4">
+                    <div className="p-3 bg-blue-700/50 rounded-full">
+                      <selectedFeature.icon className="w-8 h-8 text-blue-200" />
+                    </div>
+                    <div>
+                      <DialogTitle className="text-xl font-bold text-blue-100">
+                        {selectedFeature.name}
+                      </DialogTitle>
+                      <p className="text-sm text-blue-300">Orta Çağ Qərb</p>
+                    </div>
+                  </div>
+                </DialogHeader>
+
+                <div className="space-y-6">
+                  <p className="text-blue-100 leading-relaxed">
+                    {selectedFeature.description}
+                  </p>
+
+                  {/* Cost and XP Display */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-800">
+                      <Coins className="w-5 h-5 text-blue-400" />
+                      <span className="text-blue-300">{selectedFeature.cost}</span>
+                      <span className="text-sm text-blue-400">coin</span>
+                    </div>
+
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
+                      <Star className="w-5 h-5 text-purple-200" />
+                      <span className="text-white">
+                        +{selectedFeature.cost}
+                      </span>
+                      <span className="text-sm text-purple-200">XP</span>
+                    </div>
+                  </div>
+
+                  {/* Action Button - Orta Çağ Qərb tema */}
+                  {(() => {
+                    const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                    const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                    
+                    if (isAlreadyUnlocked) {
+                      return (
+                        <div className="text-center space-y-2">
+                          <div className="flex items-center justify-center space-x-2 text-green-400">
+                            <Star className="w-5 h-5" />
+                            <span className="font-bold">Kart Açıldı!</span>
+                          </div>
+                          <p className="text-blue-400 text-sm">
+                            Bu kartın faydalarından artıq yararlanırsınız
+                          </p>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <>
+                        <Button 
+                          onClick={handleUnlockFeature}
+                          disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          className="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isUnlocking ? (
+                            <>
+                              <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                              Açılıyor...
+                            </>
+                          ) : (
+                            <>
+                              <Star className="w-4 h-4 mr-2" />
+                              Kartı Aç
+                            </>
+                          )}
+                        </Button>
+                        
+                        <div className="text-center text-xs text-blue-400">
+                          Mevcut bakiye: <span className="text-blue-400 font-bold">{user?.coins || 0}</span> coin
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </DialogContent>
             </Dialog>
