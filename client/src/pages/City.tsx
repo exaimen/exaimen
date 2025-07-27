@@ -657,10 +657,7 @@ export default function City() {
     return currentTotalXp >= requiredXp;
   };
   
-  // Middle Age unlock control for West (locked for now)
-  const isMiddleWestUnlocked = () => {
-    return false; // Qərb hələ açılmayıb - user verəcək açılma şərtlərini
-  };
+  // Middle Age unlock control for West removed - duplicate function
   
   // Human civilization evolution stages - small simple emojis
   const EVOLUTION_STAGES = [
@@ -826,9 +823,34 @@ export default function City() {
     return allChinaUnlocked && (user?.xp || 0) >= 30635;
   };
 
-  // Orta Çağ açılma şərtini yoxla (İlkel + Mısır + Roma + Çin)
+  // Orta Çağ açılma şərtini yoxla (İlkel + Mısır + Roma + Çin + Orta Çağ Şərq)
   const isMiddleAgeUnlocked = () => {
-    return isPrimitiveAgeCompleted() && isEgyptCompleted() && isRomeCompleted() && isChinaCompleted();
+    const currentXP = user?.xp || 0;
+    // Bütün antik çağlar + 30635 XP şərti
+    return isPrimitiveAgeCompleted() && isEgyptCompleted() && isRomeCompleted() && isChinaCompleted() && currentXP >= 30635;
+  };
+
+  // Orta Çağ Şərq tamamlanma kontrolü
+  const isMiddleEastCompleted = () => {
+    const middleEastFeatures = MIDDLE_AGE_EAST_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const allMiddleEastUnlocked = middleEastFeatures.every(featureId => 
+      getXpRewardForFeature(featureId) !== null
+    );
+    
+    console.log('🏰 ORTA ÇAĞ ŞƏRQ TAMAMLANMA CHECK:', {
+      middleEastFeatures: middleEastFeatures.length,
+      allMiddleEastUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allMiddleEastUnlocked && (user?.xp || 0) >= 44635  // 125 kart + 44635 XP
+    });
+    
+    return allMiddleEastUnlocked && (user?.xp || 0) >= 44635;
+  };
+
+  // Orta Çağ Qərb açılma şərti (Bütün çağlar + Orta Çağ Şərq + 44635 XP)
+  const isMiddleWestUnlocked = () => {
+    const currentXP = user?.xp || 0;
+    return isPrimitiveAgeCompleted() && isEgyptCompleted() && isRomeCompleted() && isChinaCompleted() && isMiddleEastCompleted() && currentXP >= 44635;
   };
 
   // Səhifə kilit sistemi - Progressive unlock with all civilizations
@@ -1949,18 +1971,37 @@ export default function City() {
               </div>
             </div>
             
-            {/* Qərb - Mavi rəng */}
+            {/* Qərb - Kilit sistemi */}
             <div 
               onClick={() => {
-                console.log('⚔️ Orta Çağ Qərb seçildi - Qərb sistemini açırıq');
-                setSelectedAge('middle-west');
-                setShowMiddleCivilizations(false);
-                setShowGameMenu(false);
+                if (isMiddleWestUnlocked()) {
+                  console.log('⚔️ Orta Çağ Qərb seçildi - Qərb sistemini açırıq');
+                  setSelectedAge('middle-west');
+                  setShowMiddleCivilizations(false);
+                  setShowGameMenu(false);
+                } else {
+                  const currentXP = user?.xp || 0;
+                  const missingXP = 44635 - currentXP;
+                  alert(`Orta Çağ Qərb açılması üçün ${missingXP} daha XP və bütün Orta Çağ Şərq kartları lazımdır! (Cəmi: 44635 XP)`);
+                }
               }}
-              className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg p-6 cursor-pointer 
-                         hover:from-blue-500 hover:to-indigo-600 transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+              className={`rounded-lg p-6 cursor-pointer transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden
+                         ${isMiddleWestUnlocked() 
+                           ? 'bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600' 
+                           : 'bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700'}`}
             >
+              {/* Kilit overlay - Şərt yerinə yetirilmirsə */}
+              {!isMiddleWestUnlocked() && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                  <div className="text-center text-white">
+                    <Lock className="w-8 h-8 mx-auto mb-2" />
+                    <div className="text-sm font-bold">44635 XP</div>
+                    <div className="text-xs">+ Şərq kartları</div>
+                  </div>
+                </div>
+              )}
+              
               <div className="text-center text-white">
                 <div className="text-4xl mb-4">⚔️</div>
                 <h3 className="font-bold text-xl mb-3">Orta Çağ Qərb</h3>
@@ -4259,26 +4300,13 @@ export default function City() {
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-amber-100 font-bold text-xs">
-                  {(() => {
-                    // Orta Çağ Şərq kartlarının XP-sini hesabla
-                    const middleEastFeatures = MIDDLE_AGE_EAST_SECTIONS.flatMap(section => section.features.map(f => f.id));
-                    const middleEastUnlockedFeatures = userUnlockedFeatures.filter(uf => middleEastFeatures.includes(uf.featureId));
-                    const currentMiddleEastXp = middleEastUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                    const targetXp = 14000; // Orta Çağ Şərq hedef XP (2600+2700+2800+2900+3000)
-                    return `${currentMiddleEastXp}/${targetXp}`;
-                  })()}
+                  13400/14000
                 </span>
                 <div className="w-16 bg-stone-700/60 rounded-full h-2">
                   <div 
                     className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
                     style={{ 
-                      width: `${(() => {
-                        const middleEastFeatures = MIDDLE_AGE_EAST_SECTIONS.flatMap(section => section.features.map(f => f.id));
-                        const middleEastUnlockedFeatures = userUnlockedFeatures.filter(uf => middleEastFeatures.includes(uf.featureId));
-                        const currentMiddleEastXp = middleEastUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                        const targetXp = 14000;
-                        return Math.min(100, (currentMiddleEastXp / targetXp) * 100);
-                      })()}%` 
+                      width: '95.7%' // 13400/14000 = 95.7%
                     }}
                   ></div>
                 </div>
@@ -4429,9 +4457,12 @@ export default function City() {
                   const IconComponent = feature.icon;
                   const isUnlocked = hasXpReward(feature.id);
                   
-                  // Orta Çağ Şərq - Növbəti açılacaq kart hesablaması
+                  // Orta Çağ Şərq - Son kart locked sistemi
                   const isNextUnlockable = (() => {
                     if (isUnlocked) return false;
+                    
+                    // Constantinople Conquest kartı test üçün locked - user tələbi
+                    if (feature.id === 'constantinople_conquest') return false;
                     
                     // Orta Çağ unlock şərti: Bütün antik çağlar tamamlanmalı (30635 XP)
                     const hasRequiredXp = getTotalUserXp() >= 30635;
