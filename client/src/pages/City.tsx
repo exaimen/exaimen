@@ -4966,21 +4966,29 @@ export default function City() {
           </div>
         </div>
 
-        {/* Scrollable Map Container - Orta Çağ Şərq kimi */}
+        {/* Scrollable Map Container - ORTA ÇAĞ ŞƏRQ İLƏ TAM EYNİ */}
         <div 
           className="h-full overflow-y-auto overflow-x-hidden w-full mobile-no-horizontal-scroll city-page-container"
           style={{ 
-            paddingTop: '4rem', 
-            paddingBottom: '2rem',
-            background: 'linear-gradient(180deg, #1e293b 0%, #334155 50%, #475569 100%)'
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+            touchAction: 'pan-y',
+            overscrollBehavior: 'contain'
           }}
         >
-          {MIDDLE_AGE_WEST_SECTIONS.map((section, sectionIndex) => (
-            <div 
-              key={section.id} 
-              className="h-screen w-full max-w-full relative flex flex-col"
+          {MIDDLE_AGE_WEST_SECTIONS.map((section, sectionIndex) => {
+            // Statik stil - Orta Çağ Qərb göy tonlar
+            const sectionStyle = {
+              bgColor: 'from-blue-600 via-sky-500 to-blue-600',
+              textColor: 'text-blue-100'
+            };
+            
+            return (
+            <div
+              key={section.id}
+              className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
               style={{
-                background: `linear-gradient(135deg, ${section.bgColor})`,
+                // Orta Çağ Qərb səhifələri üçün arxa plan şəkilləri
                 ...(section.id === 'middle-west-1' && {
                   backgroundImage: `url('/knight-castle-background.jpg')`,
                   backgroundSize: 'cover',
@@ -5013,44 +5021,55 @@ export default function City() {
                 })
               }}
             >
-              {/* Background Overlay - Şəffaf qatman */}
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-900/40 to-slate-900/60"></div>
+              {/* Section Title - Hidden for cleaner look */}
+              <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
+                <h2 className="text-4xl font-bold font-serif mb-2">{section.title}</h2>
+                <div className="w-32 h-1 bg-current opacity-50 mx-auto"></div>
+              </div>
 
-              {/* İçerik - Kartlar və yollar */}
-              <div className="relative z-10 w-full h-full">
-                {/* SVG Yollar - Antik Çin kimi */}
-                <svg className="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
+              {/* Feature Map - ORTA ÇAĞ ŞƏRQ İLƏ EYNİ */}
+              <div className="absolute inset-0 w-full h-full z-10">
+                {/* SVG Road System - kavisli yollar */}
+                <svg 
+                  className="absolute inset-0 w-full h-full z-0" 
+                  viewBox="0 0 100 100" 
+                  preserveAspectRatio="none"
+                  style={{ pointerEvents: 'none' }}
+                >
                   {section.features.map((feature, index) => {
-                    if (index === 0) return null; // İlk kart üçün yol yoxdur
+                    if (index === 0) return null;
                     
                     const prevFeature = section.features[index - 1];
-                    const isUnlocked = getXpRewardForFeature(feature.id) !== null;
+                    const currentFeature = feature;
+                    
+                    // Check if previous feature is unlocked
                     const isPrevUnlocked = getXpRewardForFeature(prevFeature.id) !== null;
                     
-                    // Curved path between previous and current feature
-                    const path = `M ${prevFeature.position.x} ${prevFeature.position.y} 
-                                  Q ${(prevFeature.position.x + feature.position.x) / 2} ${(prevFeature.position.y + feature.position.y) / 2 - 8} 
-                                  ${feature.position.x} ${feature.position.y}`;
+                    // Create curved path
+                    const midX = (prevFeature.position.x + currentFeature.position.x) / 2;
+                    const midY = (prevFeature.position.y + currentFeature.position.y) / 2;
+                    const controlY = midY - 5; // Curve upward
+                    
+                    const pathD = `M ${prevFeature.position.x} ${prevFeature.position.y} Q ${midX} ${controlY} ${currentFeature.position.x} ${currentFeature.position.y}`;
                     
                     return (
-                      <g key={`middle-west-curved-path-${feature.id}`}>
-                        <path
-                          d={path}
-                          stroke={isPrevUnlocked ? "#e2e8f0" : "#64748b"}
-                          strokeWidth="0.4"
-                          fill="none"
-                          strokeDasharray={isPrevUnlocked ? "0" : "1 1"}
-                          className="transition-all duration-500"
-                          style={{
-                            filter: isPrevUnlocked ? 'drop-shadow(0 0 2px rgba(226, 232, 240, 0.8))' : 'none'
-                          }}
-                        />
-                      </g>
+                      <path
+                        key={`road-${prevFeature.id}-${currentFeature.id}`}
+                        d={pathD}
+                        stroke={isPrevUnlocked ? "#ffffff" : "#64748b"}
+                        strokeWidth="0.5"
+                        fill="none"
+                        strokeDasharray={isPrevUnlocked ? "0" : "2 2"}
+                        className="transition-all duration-500"
+                        style={{
+                          filter: isPrevUnlocked ? 'drop-shadow(0 0 3px rgba(255, 255, 255, 0.6))' : 'none'
+                        }}
+                      />
                     );
                   })}
                 </svg>
 
-                {/* Feature Cards */}
+                {/* Feature Cards - ORTA ÇAĞ ŞƏRQ KART SİSTEMİ */}
                 {section.features.map((feature, index) => {
                   const isUnlocked = getXpRewardForFeature(feature.id) !== null;
                   const canUnlock = index === 0 || getXpRewardForFeature(section.features[index - 1]?.id) !== null;
@@ -5070,27 +5089,26 @@ export default function City() {
                       }}
                       onClick={() => handleFeatureClick(feature, section.id)}
                     >
-                      {/* Card Container */}
-                      <div className={`relative p-3 rounded-lg shadow-lg border-2 transition-all duration-300
+                      {/* Card - ORTA ÇAĞ ŞƏRQ KART DİZAYNI */}
+                      <div className={`relative px-4 py-3 rounded-xl shadow-lg border-2 transition-all duration-300 backdrop-blur-md
                         ${isUnlocked 
-                          ? 'bg-gradient-to-br from-blue-600/90 to-sky-600/90 border-blue-400 shadow-blue-400/50' 
+                          ? 'bg-gradient-to-br from-blue-800/90 to-blue-700/90 border-blue-300 shadow-blue-300/50' 
                           : isNext 
-                            ? 'bg-gradient-to-br from-blue-700/80 to-sky-700/80 border-blue-300 shadow-blue-300/40' 
-                            : 'bg-gradient-to-br from-gray-700/80 to-gray-800/80 border-gray-500 shadow-gray-500/30'
+                            ? 'bg-gradient-to-br from-blue-700/80 to-blue-600/80 border-blue-400 shadow-blue-400/40' 
+                            : 'bg-gradient-to-br from-gray-700/70 to-gray-800/70 border-gray-500 shadow-gray-500/30'
                         }
-                        ${isNext ? 'animate-pulse' : ''}
-                        backdrop-blur-sm`}
-                        style={{ minWidth: '80px', minHeight: '56px' }}
+                        ${isNext ? 'animate-pulse' : ''}`}
+                        style={{ minWidth: '140px', minHeight: '70px' }}
                       >
-                        {/* Feature Icon */}
-                        <div className="flex flex-col items-center space-y-1">
+                        {/* Feature Icon and Name */}
+                        <div className="flex flex-col items-center space-y-1 text-center">
                           <feature.icon 
-                            className={`w-5 h-5 ${
+                            className={`w-6 h-6 ${
                               isUnlocked ? 'text-blue-100' : 
                               isNext ? 'text-blue-200' : 'text-gray-400'
                             }`} 
                           />
-                          <span className={`text-xs font-bold text-center leading-tight ${
+                          <span className={`text-xs font-bold leading-tight ${
                             isUnlocked ? 'text-blue-100' : 
                             isNext ? 'text-blue-200' : 'text-gray-400'
                           }`}>
@@ -5108,13 +5126,13 @@ export default function City() {
                         {/* Lock icon for locked features */}
                         {!canUnlock && (
                           <div className="absolute -top-1 -right-1">
-                            <Lock className="w-3 h-3 text-gray-400" />
+                            <Lock className="w-4 h-4 text-gray-400" />
                           </div>
                         )}
 
                         {/* Cost display for unlockable features */}
                         {isNext && (
-                          <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-blue-700 text-blue-100 text-xs px-2 py-1 rounded-full font-bold shadow-lg">
+                          <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 bg-blue-600 text-blue-100 text-xs px-3 py-1 rounded-full font-bold shadow-lg">
                             {feature.cost}
                           </div>
                         )}
@@ -5124,7 +5142,8 @@ export default function City() {
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Modal - Orta Çağ Qərb kartı detalları */}
