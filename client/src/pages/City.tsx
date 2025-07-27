@@ -656,6 +656,17 @@ export default function City() {
     console.log(`🏰 Middle East unlock check: ${currentTotalXp}/${requiredXp} XP`);
     return currentTotalXp >= requiredXp;
   };
+
+  // Orta Çağ Şərq üçün real XP hesablaması
+  const getCurrentMiddleEastXp = () => {
+    const middleEastFeatures = MIDDLE_AGE_EAST_SECTIONS.flatMap(s => s.features.map(f => f.id));
+    const unlockedMiddleEastFeatures = userUnlockedFeatures.filter(uf => 
+      middleEastFeatures.includes(uf.featureId)
+    );
+    
+    const totalMiddleEastXp = unlockedMiddleEastFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+    return totalMiddleEastXp;
+  };
   
   // Middle Age unlock control for West removed - duplicate function
   
@@ -4300,13 +4311,13 @@ export default function City() {
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-amber-100 font-bold text-xs">
-                  13400/14000
+                  {getCurrentMiddleEastXp()}/14000
                 </span>
                 <div className="w-16 bg-stone-700/60 rounded-full h-2">
                   <div 
                     className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
                     style={{ 
-                      width: '95.7%' // 13400/14000 = 95.7%
+                      width: `${Math.min((getCurrentMiddleEastXp() / 14000) * 100, 100)}%`
                     }}
                   ></div>
                 </div>
