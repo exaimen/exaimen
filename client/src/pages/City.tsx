@@ -5725,8 +5725,6 @@ export default function City() {
                         />
                       </g>
                     );
-                    
-                    return null;
                   })}
                 </svg>
 
@@ -5918,6 +5916,7 @@ export default function City() {
         </div>
       </div>
     );
+  }
 
   // Renaissance Map Section - Tam Orta Çağ Şərq kodu kopyalandı
   if (selectedSection?.startsWith('renaissance-')) {
