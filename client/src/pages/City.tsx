@@ -926,11 +926,9 @@ export default function City() {
     return allChinaUnlocked && (user?.xp || 0) >= 30635;
   };
 
-  // Orta Çağ açılma şərtini yoxla (İlkel + Mısır + Roma + Çin + Orta Çağ Şərq)
+  // TESTİNG MODE: Orta Çağ həmişə açıq
   const isMiddleAgeUnlocked = () => {
-    const currentXP = user?.xp || 0;
-    // Bütün antik çağlar + 30635 XP şərti
-    return isPrimitiveAgeCompleted() && isEgyptCompleted() && isRomeCompleted() && isChinaCompleted() && currentXP >= 30635;
+    return true; // TEST üçün həmişə açıq
   };
 
   // Orta Çağ Şərq tamamlanma kontrolü
