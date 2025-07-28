@@ -2399,180 +2399,108 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Çağ - Şərtli açıq */}
+            {/* Antik Çağ - Hamı üçün açıq */}
             <div 
               onClick={() => {
-                if (isAncientAgeUnlocked()) {
-                  setSelectedAge('ancient');
-                  setShowAncientCivilizations(true);
-                }
+                setSelectedAge('ancient');
+                setShowAncientCivilizations(true);
               }}
-              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         ${isAncientAgeUnlocked() 
-                           ? 'bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-600 hover:to-blue-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
-                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                         }`}
+              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-600 hover:to-blue-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🏛️</div>
                   <div>
                     <h3 className="font-bold text-lg">Antik Çağ</h3>
-                    <p className="text-sm opacity-75">
-                      {isAncientAgeUnlocked() 
-                        ? 'Mədəniyyətlər və imperatorluqlar' 
-                        : '25 kart və 3635 XP tələb olunur'
-                      }
-                    </p>
+                    <p className="text-sm opacity-75">Mədəniyyətlər və imperatorluqlar</p>
                   </div>
                 </div>
-                <div className={isAncientAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
-                  {isAncientAgeUnlocked() ? '➤' : '🔒'}
-                </div>
+                <div className="text-white">➤</div>
               </div>
             </div>
             
-            {/* Orta Çağ - Şərtli açıq */}
+            {/* Orta Çağ - Hamı üçün açıq */}
             <div 
               onClick={() => {
-                if (isMiddleAgeUnlocked()) {
-                  setSelectedAge('middle');
-                  setShowMiddleCivilizations(true);
-                }
+                setSelectedAge('middle');
+                setShowMiddleCivilizations(true);
               }}
-              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         ${isMiddleAgeUnlocked() 
-                           ? 'bg-gradient-to-r from-green-700 to-teal-600 hover:from-green-600 hover:to-teal-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
-                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                         }`}
+              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         bg-gradient-to-r from-green-700 to-teal-600 hover:from-green-600 hover:to-teal-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🏰</div>
                   <div>
                     <h3 className="font-bold text-lg">Orta Çağ</h3>
-                    <p className="text-sm opacity-75">
-                      {isMiddleAgeUnlocked() 
-                        ? 'Şərq və Qərb mədəniyyətləri' 
-                        : 'Bütün Antik çağlar və 30635 XP tələb olunur'
-                      }
-                    </p>
+                    <p className="text-sm opacity-75">Şərq və Qərb mədəniyyətləri</p>
                   </div>
                 </div>
-                <div className={isMiddleAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
-                  {isMiddleAgeUnlocked() ? '➤' : '🔒'}
-                </div>
+                <div className="text-white">➤</div>
               </div>
             </div>
             
-            {/* Rönesans - Şərtli açıq */}
+            {/* Rönesans - Hamı üçün açıq */}
             <div 
               onClick={() => {
-                if (isMiddleWestCompleted()) {
-                  setSelectedAge('renaissance');
-                  setShowGameMenu(false);
-                } else {
-                  const currentXP = user?.xp || 0;
-                  const missingXP = 58635 - currentXP;
-                  alert(`Rönesans açılması üçün ${missingXP} daha XP və bütün Orta Çağ kartları lazımdır! (Cəmi: 58635 XP)`);
-                }
+                setSelectedAge('renaissance');
+                setShowGameMenu(false);
               }}
-              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         ${isMiddleWestCompleted() 
-                           ? 'bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
-                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                         }`}
+              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🎨</div>
                   <div>
                     <h3 className="font-bold text-lg">Rönesans</h3>
-                    <p className="text-sm opacity-75">
-                      {isMiddleWestCompleted() 
-                        ? 'Florence sənət və elm dövrü' 
-                        : 'Bütün Orta Çağ kartları və 58635 XP tələb olunur'
-                      }
-                    </p>
+                    <p className="text-sm opacity-75">Florence sənət və elm dövrü</p>
                   </div>
                 </div>
-                <div className={isMiddleWestCompleted() ? 'text-white' : 'text-gray-500'}>
-                  {isMiddleWestCompleted() ? '➤' : '🔒'}
-                </div>
+                <div className="text-white">➤</div>
               </div>
             </div>
             
-            {/* Modern Çağ - Rönesans tamamlandıqdan sonra açıq */}
+            {/* Modern Çağ - Hamı üçün açıq */}
             <div 
               onClick={() => {
-                if (isModernAgeUnlocked()) {
-                  setSelectedAge('modern');
-                  setShowModernCivilizations(true);
-                } else {
-                  const currentXP = user?.xp || 0;
-                  const missingXP = 71135 - currentXP;
-                  alert(`Modern Çağ açılması üçün ${missingXP} daha XP və bütün Rönesans kartları lazımdır! (Cəmi: 71135 XP)`);
-                }
+                setSelectedAge('modern');
+                setShowModernCivilizations(true);
               }}
-              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         ${isModernAgeUnlocked() 
-                           ? 'bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
-                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                         }`}
+              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">⚡</div>
                   <div>
                     <h3 className="font-bold text-lg">Modern Çağ</h3>
-                    <p className="text-sm opacity-75">
-                      {isModernAgeUnlocked() 
-                        ? 'Sənaye, texnologiya və elektrik' 
-                        : 'Bütün Rönesans kartları və 71135 XP tələb olunur'
-                      }
-                    </p>
+                    <p className="text-sm opacity-75">Sənaye, texnologiya və elektrik</p>
                   </div>
                 </div>
-                <div className={isModernAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
-                  {isModernAgeUnlocked() ? '➤' : '🔒'}
-                </div>
+                <div className="text-white">➤</div>
               </div>
             </div>
             
-            {/* Galaktik Çağ - Modern Çağ tamamlandıqdan sonra açıq */}
+            {/* Galaktik Çağ - Hamı üçün açıq */}
             <div 
               onClick={() => {
-                if (isGalacticAgeUnlocked()) {
-                  setSelectedAge('galactic');
-                  setShowGameMenu(false);
-                } else {
-                  const currentXP = user?.xp || 0;
-                  const missingXP = 115635 - currentXP;
-                  alert(`Galaktik Çağ açılması üçün ${missingXP} daha XP və bütün Modern Çağ kartları lazımdır! (Cəmi: 115635 XP)`);
-                }
+                setSelectedAge('galactic');
+                setShowGameMenu(false);
               }}
-              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         ${isGalacticAgeUnlocked() 
-                           ? 'bg-gradient-to-r from-gray-700 to-gray-500 hover:from-gray-600 hover:to-gray-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
-                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                         }`}
+              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         bg-gradient-to-r from-gray-700 to-gray-500 hover:from-gray-600 hover:to-gray-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🚀</div>
                   <div>
                     <h3 className="font-bold text-lg">Galaktik Çağ</h3>
-                    <p className="text-sm opacity-75">
-                      {isGalacticAgeUnlocked() 
-                        ? 'Kosmik səyahət və uzaq planetlər' 
-                        : 'Bütün Modern Çağ kartları və 115635 XP tələb olunur'
-                      }
-                    </p>
+                    <p className="text-sm opacity-75">Kosmik səyahət və uzaq planetlər</p>
                   </div>
                 </div>
-                <div className={isGalacticAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
-                  {isGalacticAgeUnlocked() ? '➤' : '🔒'}
-                </div>
+                <div className="text-white">➤</div>
               </div>
             </div>
           </div>
@@ -2634,37 +2562,18 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Roma - Kilit sistemi */}
+            {/* Antik Roma - Hamı üçün açıq */}
             <div 
               onClick={() => {
-                const userXp = user?.xp || 0;
-                if (userXp >= 10135) {
-                  console.log('🏛️ Antik Roma açılır - Roma sistemini başlatırıq');
-                  setSelectedAge('rome');
-                  setShowAncientCivilizations(false);
-                  setShowGameMenu(false);
-                } else {
-                  const missingXp = 10135 - userXp;
-                  alert(`Antik Roma sistemi açılması üçün ${missingXp} daha XP lazımdır! (Cəmi: 10135 XP)`);
-                }
+                console.log('🏛️ Antik Roma açılır - Roma sistemini başlatırıq');
+                setSelectedAge('rome');
+                setShowAncientCivilizations(false);
+                setShowGameMenu(false);
               }}
-              className={`rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden
-                         ${(user?.xp || 0) >= 10135 
-                           ? 'bg-gradient-to-br from-red-600 to-red-800 hover:from-red-500 hover:to-red-700' 
-                           : 'bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700'}`}
+              className="rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl
+                         bg-gradient-to-br from-red-600 to-red-800 hover:from-red-500 hover:to-red-700"
             >
-              {/* Kilit overlay - XP kifayət etmirsə */}
-              {(user?.xp || 0) < 10135 && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
-                  <div className="text-center text-white">
-                    <Lock className="w-8 h-8 mx-auto mb-2" />
-                    <div className="text-sm font-bold">10135 XP</div>
-                    <div className="text-xs">Lazımdır</div>
-                  </div>
-                </div>
-              )}
-              
               <div className="text-center text-white">
                 <div className="text-3xl md:text-4xl mb-3">🏛️</div>
                 <h3 className="font-bold text-lg md:text-xl mb-2">Antik Roma</h3>
@@ -2679,37 +2588,18 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Çin - Kilit sistemi */}
+            {/* Antik Çin - Hamı üçün açıq */}
             <div 
               onClick={() => {
-                const userXp = user?.xp || 0;
-                if (userXp >= 19135) {
-                  console.log('🏮 Antik Çin açılır - Çin sistemini başlatırıq');
-                  setSelectedAge('china');
-                  setShowAncientCivilizations(false);
-                  setShowGameMenu(false);
-                } else {
-                  const missingXp = 19135 - userXp;
-                  alert(`Antik Çin sistemi açılması üçün ${missingXp} daha XP lazımdır! (Cəmi: 19135 XP)`);
-                }
+                console.log('🏮 Antik Çin açılır - Çin sistemini başlatırıq');
+                setSelectedAge('china');
+                setShowAncientCivilizations(false);
+                setShowGameMenu(false);
               }}
-              className={`rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden
-                         ${(user?.xp || 0) >= 19135 
-                           ? 'bg-gradient-to-br from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700' 
-                           : 'bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700'}`}
+              className="rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl
+                         bg-gradient-to-br from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700"
             >
-              {/* Kilit overlay - XP kifayət etmirsə */}
-              {(user?.xp || 0) < 19135 && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
-                  <div className="text-center text-white">
-                    <Lock className="w-8 h-8 mx-auto mb-2" />
-                    <div className="text-sm font-bold">19135 XP</div>
-                    <div className="text-xs">Lazımdır</div>
-                  </div>
-                </div>
-              )}
-              
               <div className="text-center text-white">
                 <div className="text-3xl md:text-4xl mb-3">🏮</div>
                 <h3 className="font-bold text-lg md:text-xl mb-2">Antik Çin</h3>
@@ -2721,12 +2611,6 @@ export default function City() {
                   <div>• Kağız və barıt</div>
                   <div>• Böyük Çin Divarı</div>
                 </div>
-                {/* XP göstəricisi */}
-                {(user?.xp || 0) >= 19135 && (
-                  <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-white shadow-lg">
-                    ✓ Açıq
-                  </div>
-                )}
               </div>
             </div>
           </div>
