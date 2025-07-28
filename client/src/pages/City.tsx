@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Factory, Train, Radio, Camera, Monitor, Atom, Plane, Film, Tv, Rocket, Globe, Smartphone, Dna, Brain } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -337,6 +337,75 @@ const ANCIENT_CHINA_SECTIONS = [
       { id: 'north_south_dynasties', name: 'Şimal və Cənub Sülalələri', icon: Merge, unlocked: false, description: 'Çin tarixində iki paralel sülaləsi və bölünmə dövrü', position: { x: 80, y: 45 }, cost: 500 },
       { id: 'tea_culture', name: 'Çay Mədəniyyəti', icon: Coffee, unlocked: false, description: 'Çay içmə ənənəsi və sosial mədəniyyətin formalaşması', position: { x: 35, y: 65 }, cost: 500 },
       { id: 'shan_shui_literature', name: 'Shan Shui Ədəbiyyatı', icon: Book, unlocked: false, description: 'Dağ və su mövzulu ədəbiyyat və şeir ənənələri', position: { x: 70, y: 75 }, cost: 500 }
+    ]
+  }
+];
+
+// Modern Çağ Bölümləri - Antik Roma strukturunu tam kopyalayır
+const MODERN_AGE_SECTIONS = [
+  {
+    id: 'modern-1',
+    title: 'Modern Çağ - 1',
+    bgColor: 'from-blue-600 via-indigo-500 to-blue-700',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'industrial_revolution', name: 'Sənaye İnqilabı', icon: Factory, unlocked: false, description: 'XVIII əsrdə Böyük Britaniyada başlanan sənaye inqilabı və əl əməyindən maşın istehsalına keçid. Kənd təsərrüfatından sənaye cəmiyyətinə transformasiya.', position: { x: 20, y: 25 }, cost: 820 },
+      { id: 'steam_engine', name: 'Buxar Mühərriki', icon: Zap, unlocked: false, description: 'James Watt tərəfindən təkmilləşdirilən buxar mühərrikinin ixtirası və sənaye istehsalında tətbiqi. Enerji inqilabının əsası.', position: { x: 50, y: 35 }, cost: 820 },
+      { id: 'factory_system', name: 'Fabrik Sistemi', icon: Building2, unlocked: false, description: 'Kütləvi istehsal üçün fabriklərin qurulması və işçi sinifinin formalaşması. İstehsal metodlarında əsaslı dəyişikliklər.', position: { x: 80, y: 45 }, cost: 820 },
+      { id: 'railway_transport', name: 'Dəmir Yolu Nəqliyyatı', icon: Train, unlocked: false, description: 'İlk dəmir yollarının tikintisi və buxar qatarlarının istifadəsi. Nəqliyyat inqilabı və iqtisadi inkişaf.', position: { x: 35, y: 65 }, cost: 820 },
+      { id: 'coal_energy', name: 'Kömür Enerjisi', icon: Flame, unlocked: false, description: 'Kömürün əsas enerji mənbəyi kimi kütləvi istifadəsi. Sənaye inkişafının enerji təminatı və çevre təsirləri.', position: { x: 70, y: 75 }, cost: 820 }
+    ]
+  },
+  {
+    id: 'modern-2',
+    title: 'Modern Çağ - 2',
+    bgColor: 'from-blue-600 via-indigo-500 to-blue-700',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'electricity_discovery', name: 'Elektrik Kəşfi', icon: Zap, unlocked: false, description: 'Elektrik enerjisinin kəşfi və praktik istifadəsi. Edison və Tesla-nın ixtiraları ilə müasir həyatın əsasının qoyulması.', position: { x: 20, y: 25 }, cost: 840 },
+      { id: 'telegraph_communication', name: 'Teleqraf Rabitəsi', icon: Radio, unlocked: false, description: 'Samuel Morse tərəfindən teleqrafın ixtirası və uzaq məsafəli rabitə inqilabı. İnformasiya mübadiləsinin sürətlənməsi.', position: { x: 50, y: 35 }, cost: 840 },
+      { id: 'photography_invention', name: 'Fotoqrafiya İxtirası', icon: Camera, unlocked: false, description: 'Fotoqrafiya texnologiyasının inkişafı və vizual sənətin yeni forması. Həqiqətin qeydə alınması və sənət sahəsində inqilab.', position: { x: 80, y: 45 }, cost: 840 },
+      { id: 'modern_medicine', name: 'Müasir Tibb', icon: Heart, unlocked: false, description: 'Mikrob nəzəriyyəsinin kəşfi, antiseptik metodlar və müasir cərrahlığın inkişafı. İnsan ömrünün uzadılması.', position: { x: 35, y: 65 }, cost: 840 },
+      { id: 'public_education', name: 'İctimai Təhsil', icon: BookOpen, unlocked: false, description: 'Kütləvi təhsil sistemlərinin qurulması və savadlılığın artırılması. Demokratik cəmiyyətin formalaşması üçün təhsil islahatları.', position: { x: 70, y: 75 }, cost: 840 }
+    ]
+  },
+  {
+    id: 'modern-3',
+    title: 'Modern Çağ - 3',
+    bgColor: 'from-blue-600 via-indigo-500 to-blue-700',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'automobile_industry', name: 'Avtomobil Sənayesi', icon: Car, unlocked: false, description: 'Henry Ford və kütləvi avtomobil istehsalı. Konveyer sistemi və nəqliyyat inqilabının davamlılığı.', position: { x: 20, y: 25 }, cost: 860 },
+      { id: 'aviation_beginning', name: 'Aviasiya Başlanğıcı', icon: Plane, unlocked: false, description: 'Wright qardaşlarının ilk uçuşu və aviasiya texnologiyasının inkişafı. İnsanlığın həmişəki uçma arzusunun həyata keçməsi.', position: { x: 50, y: 35 }, cost: 860 },
+      { id: 'radio_technology', name: 'Radio Texnologiyası', icon: Radio, unlocked: false, description: 'Marconi tərəfindən radio dalğalarının praktik istifadəsi. Kütləvi informasiya və əyləncə vasitəsinin yaradılması.', position: { x: 80, y: 45 }, cost: 860 },
+      { id: 'cinema_birth', name: 'Kinonun Doğuşu', icon: Film, unlocked: false, description: 'Lumière qardaşları və ilk kinematograf. Vizual hekayə danışıqlarının yeni forması və kütləvi əyləncə sənayesi.', position: { x: 35, y: 65 }, cost: 860 },
+      { id: 'modern_cities', name: 'Müasir Şəhərlər', icon: Building, unlocked: false, description: 'Göydələnlərin tikintisi və müasir şəhər planlaşdırması. Urbanizasiya prosesi və şəhər mədəniyyətinin inkişafı.', position: { x: 70, y: 75 }, cost: 860 }
+    ]
+  },
+  {
+    id: 'modern-4',
+    title: 'Modern Çağ - 4',
+    bgColor: 'from-blue-600 via-indigo-500 to-blue-700',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'world_war_impact', name: 'Dünya Müharibələrinin Təsiri', icon: Shield, unlocked: false, description: 'İki Dünya Müharibəsinin texnoloji inkişafa təsiri və beynəlxalq münasibətlərin formalaşması. Qlobal siyasi dəyişikliklər.', position: { x: 20, y: 25 }, cost: 880 },
+      { id: 'nuclear_energy', name: 'Nüvə Enerjisi', icon: Atom, unlocked: false, description: 'Atom enerjisinin kəşfi və nüvə texnologiyasının inkişafı. Enerji sektorunda inqilab və yeni çağın başlanğıcı.', position: { x: 50, y: 35 }, cost: 880 },
+      { id: 'computer_technology', name: 'Kompüter Texnologiyası', icon: Monitor, unlocked: false, description: 'İlk elektronik hesablama maşınlarının yaradılması və informasiya inqilabının əsaslarının qoyulması.', position: { x: 80, y: 45 }, cost: 880 },
+      { id: 'space_exploration', name: 'Kosmos Tədqiqatı', icon: Rocket, unlocked: false, description: 'İlk peyk və insanlı kosmos uçuşları. İnsanlığın Yer planetindən kənara çıxma səyləri və elmi kəşflər.', position: { x: 35, y: 65 }, cost: 880 },
+      { id: 'television_broadcasting', name: 'Televiziya Yayımı', icon: Tv, unlocked: false, description: 'Televiziya texnologiyasının inkişafı və kütləvi yayım sistemlərinin qurulması. Mədəni və sosial həyatda dəyişikliklər.', position: { x: 70, y: 75 }, cost: 880 }
+    ]
+  },
+  {
+    id: 'modern-5',
+    title: 'Modern Çağ - 5',
+    bgColor: 'from-blue-600 via-indigo-500 to-blue-700',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'internet_revolution', name: 'İnternet İnqilabı', icon: Globe, unlocked: false, description: 'Dünya şəbəkəsinin yaradılması və informasiya cəmiyyətinin formalaşması. Qlobal rabitə və bilgi mübadiləsi inqilabı.', position: { x: 20, y: 25 }, cost: 900 },
+      { id: 'mobile_technology', name: 'Mobil Texnologiya', icon: Smartphone, unlocked: false, description: 'Mobil telefonların inkişafı və smartfonların yaradılması. Şəxsi kommunikasiya vasitələrinin inqilabı.', position: { x: 50, y: 35 }, cost: 900 },
+      { id: 'renewable_energy', name: 'Bərpa Olunan Enerji', icon: Sun, unlocked: false, description: 'Günəş, külək və digər bərpa olunan enerji mənbələrinin inkişafı. Ekoloji problemlərə həll yolları axtarışı.', position: { x: 80, y: 45 }, cost: 900 },
+      { id: 'genetic_engineering', name: 'Gen Mühəndisliyi', icon: Dna, unlocked: false, description: 'DNA strukturunun kəşfi və genetik mühəndislik texnologiyalarının inkişafı. Biotexnologiya sahəsində inqilab.', position: { x: 35, y: 65 }, cost: 900 },
+      { id: 'artificial_intelligence', name: 'Süni İntellekt', icon: Brain, unlocked: false, description: 'Süni intellektin inkişafı və maşın öyrənməsi texnologiyaları. İnsanlığın gələcək inkişaf istiqamətlərindən biri.', position: { x: 70, y: 75 }, cost: 900 }
     ]
   }
 ];
@@ -875,7 +944,13 @@ export default function City() {
     'leonardo_genius', 'michelangelo_sculptures', 'printing_revolution', 'scientific_method', 'banking_system', // Rönesans - 2 (5 kart)
     'northern_renaissance', 'reformation_start', 'explorers_age', 'shakespeare_literature', 'music_polyphony', // Rönesans - 3 (5 kart)
     'diplomatic_revolution', 'machiavelli_politics', 'anatomical_studies', 'architectural_innovation', 'venetian_commerce', // Rönesans - 4 (5 kart)
-    'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state' // Rönesans - 5 (5 kart)
+    'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state', // Rönesans - 5 (5 kart)
+    // Modern Çağ kartları
+    'industrial_revolution', 'steam_engine', 'factory_system', 'railway_transport', 'coal_energy', // Modern Çağ - 1 (5 kart)
+    'electricity_discovery', 'telegraph_communication', 'photography_invention', 'modern_medicine', 'public_education', // Modern Çağ - 2 (5 kart)
+    'automobile_industry', 'aviation_beginning', 'radio_technology', 'cinema_birth', 'modern_cities', // Modern Çağ - 3 (5 kart)
+    'world_war_impact', 'nuclear_energy', 'computer_technology', 'space_exploration', 'television_broadcasting', // Modern Çağ - 4 (5 kart)
+    'internet_revolution', 'mobile_technology', 'renewable_energy', 'genetic_engineering', 'artificial_intelligence' // Modern Çağ - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -1072,21 +1147,13 @@ export default function City() {
     return allMiddleWestUnlocked && (user?.xp || 0) >= 58635;
   };
 
-  // Rönesans tamamlanma kontrolü
+  // Rönesans tamamlanma kontrolü  
   const isRenaissanceCompleted = () => {
     const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(section => section.features.map(f => f.id));
     const allRenaissanceUnlocked = renaissanceFeatures.every(featureId => 
-      getXpRewardForFeature(featureId) !== null
+      userUnlockedFeatures?.find(uf => uf.featureId === featureId && uf.xpReward)
     );
-    
-    console.log('🎨 RÖNESANS TAMAMLANMA CHECK:', {
-      renaissanceFeatures: renaissanceFeatures.length,
-      allRenaissanceUnlocked,
-      currentXP: user?.xp || 0,
-      isCompleted: allRenaissanceUnlocked && (user?.xp || 0) >= 75385  // 175 kart + 75385 XP
-    });
-    
-    return allRenaissanceUnlocked && (user?.xp || 0) >= 75385;
+    return allRenaissanceUnlocked;
   };
 
 
@@ -1355,6 +1422,11 @@ export default function City() {
       return RENAISSANCE_SECTIONS.find(s => s.id === sectionId);
     }
     
+    // Modern Çağ səhifələri
+    if (sectionId.startsWith('modern-')) {
+      return MODERN_AGE_SECTIONS.find(s => s.id === sectionId);
+    }
+    
     return null;
   };
 
@@ -1520,6 +1592,28 @@ export default function City() {
       console.log('✅ Rönesans feature tapıldı:', feature.name);
       
       // Rönesans modal açılışı - Orta Çağ sistemləri kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
+    
+    // Modern Çağ üçün
+    if (sectionId?.startsWith('modern-')) {
+      console.log(`⚡ Modern Çağ kartı clicked: ${actualFeatureId}`);
+      
+      // Modern Çağ feature-ı tap
+      const section = MODERN_AGE_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Modern Çağ feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Modern Çağ feature tapıldı:', feature.name);
+      
+      // Modern Çağ modal açılışı - Rönesans sistemləri kimi tam funksional
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
@@ -1704,6 +1798,12 @@ export default function City() {
       return renaissanceFeature.cost + 100; // XP mükafatı = coin bahası + 100 XP bonus
     }
     
+    // Modern Çağ kartları üçün
+    const modernFeature = MODERN_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (modernFeature) {
+      return modernFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     return 0; // Kart tapılmadı
   };
 
@@ -1718,6 +1818,12 @@ export default function City() {
     const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (renaissanceFeature) {
       return renaissanceFeature.cost; // Modal-da sadəcə cost göstər, backend bonus verəcək
+    }
+    
+    // Modern Çağ kartları üçün modal göstərim
+    const modernFeature = MODERN_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (modernFeature) {
+      return modernFeature.cost; // Modal-da cost = XP göstər
     }
     
     // Digər çağlar üçün normal getXpReward istifadə et
@@ -1759,6 +1865,11 @@ export default function City() {
     return 19000; // Rönesans toplam XP (720×5 + 740×5 + 760×5 + 780×5 + 800×5)
   };
 
+  // Modern Çağ maksimum XP hesablama
+  const getModernAgeMaxXp = (): number => {
+    return 21500; // Modern Çağ toplam XP (820×5 + 840×5 + 860×5 + 880×5 + 900×5)
+  };
+
   // Rönesans açılma kontrolü
   const isRenaissanceUnlocked = () => {
     const requiredXp = 61135; // Total XP needed including Middle West completion (44635 + 16500)
@@ -1772,30 +1883,20 @@ export default function City() {
     const requiredXp = 80135; // Total XP needed including Renaissance completion (61135 + 19000)
     const currentTotalXp = getTotalUserXp();
     
-    // Bütün əvvəlki çağların kartları açılmış olmalıdır
-    const primitiveFeatures = getPrimitiveAgeFeatureIds();
-    const egyptFeatures = getAncientEgyptFeatureIds();
-    const romeFeatures = getAncientRomeFeatureIds();
-    const chinaFeatures = getAncientChinaFeatureIds();
-    const middleEastFeatures = getMiddleEastFeatureIds();
-    const middleWestFeatures = getMiddleWestFeatureIds();
-    const renaissanceFeatures = getRenaissanceFeatureIds();
-    
-    const allPrimitiveUnlocked = primitiveFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
-    const allEgyptUnlocked = egyptFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
-    const allRomeUnlocked = romeFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
-    const allChinaUnlocked = chinaFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
-    const allMiddleEastUnlocked = middleEastFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
-    const allMiddleWestUnlocked = middleWestFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
-    const allRenaissanceUnlocked = renaissanceFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
-    
-    const allPreviousAgesCompleted = allPrimitiveUnlocked && allEgyptUnlocked && allRomeUnlocked && 
-                                   allChinaUnlocked && allMiddleEastUnlocked && allMiddleWestUnlocked && 
-                                   allRenaissanceUnlocked;
+    // Bütün əvvəlki çağların tamamlanma şərti
+    const allPreviousAgesCompleted = isPrimitiveCompleted() && 
+                                   isAncientEgyptCompleted() && 
+                                   isAncientRomeCompleted() && 
+                                   isAncientChinaCompleted() && 
+                                   isMiddleEastCompleted() && 
+                                   isMiddleWestCompleted() && 
+                                   isRenaissanceCompleted();
     
     console.log(`⚡ Modern Age unlock check: ${currentTotalXp}/${requiredXp} XP, All previous ages: ${allPreviousAgesCompleted}`);
     return currentTotalXp >= requiredXp && allPreviousAgesCompleted;
   };
+
+
 
   // Rönesans üçün real XP hesablaması
   const getCurrentRenaissanceXp = () => {
