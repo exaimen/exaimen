@@ -418,11 +418,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'feudal_system', name: 'Feodal sistem', icon: Crown, unlocked: false, description: 'Avropada feodalizmin yaranması və torpaq-əmək əlaqələrinin formalaşması. Lord və vassallar arasında feodal müqavilələr sistemi.', position: { x: 20, y: 25 }, cost: 520 },
-      { id: 'charlemagne_empire', name: 'Böyük Karlın İmperatorluğu', icon: Crown, unlocked: false, description: 'Frank Krallığının genişlənməsi və Avropada böyük imperator Karlın hakimiyyəti. Müqəddəs Roma İmperatorluğunun bərpa edilməsi.', position: { x: 50, y: 35 }, cost: 520 },
-      { id: 'viking_raids', name: 'Viking yürüşləri', icon: Swords, unlocked: false, description: 'Skandinaviya xalqlarının Avropa sahillərində hücumları və yayılma dövrü. Dəniz yolu ilə kəşfiyyat və işğal səfərləri.', position: { x: 80, y: 45 }, cost: 520 },
-      { id: 'medieval_agriculture', name: 'Orta çağ kənd təsərrüfatı', icon: Wheat, unlocked: false, description: 'Üç sahə sistemi və kənd təsərrüfatında yeniliklər. Avropada əhalinin artması və məhsuldarlığın yüksəlməsi.', position: { x: 35, y: 65 }, cost: 520 },
-      { id: 'monastery_system', name: 'Monastır sistemi', icon: Building2, unlocked: false, description: 'Xristian monastırlarının yayılması və təhsilin qorunması. Dini icmaların formalaşması və bilik ötürülməsi mərkəzləri.', position: { x: 70, y: 75 }, cost: 520 }
+      { id: 'feudal_system', name: 'Feodal sistem', icon: Crown, unlocked: false, description: 'Avropada feodalizmin yaranması və torpaq-əmək əlaqələrinin formalaşması. Lord və vassallar arasında feodal müqavilələr sistemi.', position: { x: 20, y: 25 }, cost: 620 },
+      { id: 'charlemagne_empire', name: 'Böyük Karlın İmperatorluğu', icon: Crown, unlocked: false, description: 'Frank Krallığının genişlənməsi və Avropada böyük imperator Karlın hakimiyyəti. Müqəddəs Roma İmperatorluğunun bərpa edilməsi.', position: { x: 50, y: 35 }, cost: 620 },
+      { id: 'viking_raids', name: 'Viking yürüşləri', icon: Swords, unlocked: false, description: 'Skandinaviya xalqlarının Avropa sahillərində hücumları və yayılma dövrü. Dəniz yolu ilə kəşfiyyat və işğal səfərləri.', position: { x: 80, y: 45 }, cost: 620 },
+      { id: 'medieval_agriculture', name: 'Orta çağ kənd təsərrüfatı', icon: Wheat, unlocked: false, description: 'Üç sahə sistemi və kənd təsərrüfatında yeniliklər. Avropada əhalinin artması və məhsuldarlığın yüksəlməsi.', position: { x: 35, y: 65 }, cost: 620 },
+      { id: 'monastery_system', name: 'Monastır sistemi', icon: Building2, unlocked: false, description: 'Xristian monastırlarının yayılması və təhsilin qorunması. Dini icmaların formalaşması və bilik ötürülməsi mərkəzləri.', position: { x: 70, y: 75 }, cost: 620 }
     ]
   },
   {
@@ -431,11 +431,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'christian_expansion', name: 'Xristianlığın yayılması', icon: Cross, unlocked: false, description: 'Avropa qitəsində Xristianlığın təbliği və paqan xalqların dinə cəlb edilməsi. Kilsənin güclənməsi və təşkilatlanması.', position: { x: 20, y: 25 }, cost: 540 },
-      { id: 'holy_roman_empire', name: 'Müqəddəs Roma İmperatorluğu', icon: Crown, unlocked: false, description: 'Alman torpaqlarında mərkəzi hakimiyyətin formalaşması və imperator səlahiyyətlərinin güclənməsi. Papa ilə imperator münasibətləri.', position: { x: 50, y: 35 }, cost: 540 },
-      { id: 'norman_conquests', name: 'Norman fəthləri', icon: Flag, unlocked: false, description: 'Normandiyalıların İngiltərə, Siciliya və başqa ərazilərə hücumları. Avropada yeni hərbi texnikaların yayılması.', position: { x: 80, y: 45 }, cost: 540 },
-      { id: 'cathedral_building', name: 'Katedral tikintisi', icon: Building2, unlocked: false, description: 'Qotik üslubda böyük katedralların tikilməsi və memarlıq sənətinin inkişafı. Dini binaların sosial mərkəz rolunu oynaması.', position: { x: 35, y: 65 }, cost: 540 },
-      { id: 'medieval_universities', name: 'Orta çağ universitetləri', icon: BookOpen, unlocked: false, description: 'Paris, Boloniya və Oksford kimi böyük təhsil mərkəzlərinin yaradılması. Orta çağda elm və filosofiyanın inkişafı.', position: { x: 70, y: 75 }, cost: 540 }
+      { id: 'christian_expansion', name: 'Xristianlığın yayılması', icon: Cross, unlocked: false, description: 'Avropa qitəsində Xristianlığın təbliği və paqan xalqların dinə cəlb edilməsi. Kilsənin güclənməsi və təşkilatlanması.', position: { x: 20, y: 25 }, cost: 640 },
+      { id: 'holy_roman_empire', name: 'Müqəddəs Roma İmperatorluğu', icon: Crown, unlocked: false, description: 'Alman torpaqlarında mərkəzi hakimiyyətin formalaşması və imperator səlahiyyətlərinin güclənməsi. Papa ilə imperator münasibətləri.', position: { x: 50, y: 35 }, cost: 640 },
+      { id: 'norman_conquests', name: 'Norman fəthləri', icon: Flag, unlocked: false, description: 'Normandiyalıların İngiltərə, Siciliya və başqa ərazilərə hücumları. Avropada yeni hərbi texnikaların yayılması.', position: { x: 80, y: 45 }, cost: 640 },
+      { id: 'cathedral_building', name: 'Katedral tikintisi', icon: Building2, unlocked: false, description: 'Qotik üslubda böyük katedralların tikilməsi və memarlıq sənətinin inkişafı. Dini binaların sosial mərkəz rolunu oynaması.', position: { x: 35, y: 65 }, cost: 640 },
+      { id: 'medieval_universities', name: 'Orta çağ universitetləri', icon: BookOpen, unlocked: false, description: 'Paris, Boloniya və Oksford kimi böyük təhsil mərkəzlərinin yaradılması. Orta çağda elm və filosofiyanın inkişafı.', position: { x: 70, y: 75 }, cost: 640 }
     ]
   },
   {
@@ -444,11 +444,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'knights_chivalry', name: 'Cəngavərlər və rübaillik', icon: Shield, unlocked: false, description: 'Cəngavər sisteminin formalaşması və şövalye kodeksinin yaranması. Hərbi soslovun sosial statusu və dəyərləri.', position: { x: 20, y: 25 }, cost: 560 },
-      { id: 'crusade_preparation', name: 'Xaçlı yürüşlərə hazırlıq', icon: Swords, unlocked: false, description: 'Avropada Müqəddəs Torpaqlara qarşı hərbi yürüşlərə hazırlıq. Dini məqsədlər və iqtisadi maraqların birləşməsi.', position: { x: 50, y: 35 }, cost: 560 },
-      { id: 'trade_guilds', name: 'Sənətkar giliyaları', icon: Hammer, unlocked: false, description: 'Şəhərlərdə sənətkarların təşkilatlanması və peşə birliklərinin yaradılması. Ticari fəaliyyətin tənzimlənməsi sistemi.', position: { x: 80, y: 45 }, cost: 560 },
-      { id: 'medieval_cities', name: 'Orta çağ şəhərləri', icon: Building, unlocked: false, description: 'Avropa şəhərlərinin inkişafı və şəhər hüququnun formalaşması. Ticarət mərkəzlərinin yaranması və şəhər mədəniyyəti.', position: { x: 35, y: 65 }, cost: 560 },
-      { id: 'manuscript_copying', name: 'Əlyazma köçürülməsi', icon: Book, unlocked: false, description: 'Monastırlarda kitabların əl ilə köçürülməsi və bilgilərin qorunması. Orta çağda kitab istehsalı və ədəbi fəaliyyət.', position: { x: 70, y: 75 }, cost: 560 }
+      { id: 'knights_chivalry', name: 'Cəngavərlər və rübaillik', icon: Shield, unlocked: false, description: 'Cəngavər sisteminin formalaşması və şövalye kodeksinin yaranması. Hərbi soslovun sosial statusu və dəyərləri.', position: { x: 20, y: 25 }, cost: 660 },
+      { id: 'crusade_preparation', name: 'Xaçlı yürüşlərə hazırlıq', icon: Swords, unlocked: false, description: 'Avropada Müqəddəs Torpaqlara qarşı hərbi yürüşlərə hazırlıq. Dini məqsədlər və iqtisadi maraqların birləşməsi.', position: { x: 50, y: 35 }, cost: 660 },
+      { id: 'trade_guilds', name: 'Sənətkar giliyaları', icon: Hammer, unlocked: false, description: 'Şəhərlərdə sənətkarların təşkilatlanması və peşə birliklərinin yaradılması. Ticari fəaliyyətin tənzimlənməsi sistemi.', position: { x: 80, y: 45 }, cost: 660 },
+      { id: 'medieval_cities', name: 'Orta çağ şəhərləri', icon: Building, unlocked: false, description: 'Avropa şəhərlərinin inkişafı və şəhər hüququnun formalaşması. Ticarət mərkəzlərinin yaranması və şəhər mədəniyyəti.', position: { x: 35, y: 65 }, cost: 660 },
+      { id: 'manuscript_copying', name: 'Əlyazma köçürülməsi', icon: Book, unlocked: false, description: 'Monastırlarda kitabların əl ilə köçürülməsi və bilgilərin qorunması. Orta çağda kitab istehsalı və ədəbi fəaliyyət.', position: { x: 70, y: 75 }, cost: 660 }
     ]
   },
   {
@@ -457,11 +457,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'papal_authority', name: 'Papa hakimiyyəti', icon: Crown, unlocked: false, description: 'Katolik kilsəsinin təşkilatlanması və Papanın Avropada nüfuzunun artması. Dini və dünyəvi hakimiyyət münasibətləri.', position: { x: 20, y: 25 }, cost: 580 },
-      { id: 'investiture_controversy', name: 'İnvestitura mübahisəsi', icon: Swords, unlocked: false, description: 'Papa və imperator arasında kilsə rəhbərlərinin təyin edilməsi məsələsində mübahisə. Dini və siyasi hakimiyyət təkbaşınalığı.', position: { x: 50, y: 35 }, cost: 580 },
-      { id: 'gothic_architecture', name: 'Qotik memarlıq', icon: Building2, unlocked: false, description: 'Orta çağın sonlarında memarlıq sənətində yeni üslubun yaranması. Hündür qüllələr və böyük pəncərələrlə dizayn.', position: { x: 80, y: 45 }, cost: 580 },
-      { id: 'scholasticism', name: 'Skolastik fəlsəfə', icon: BookOpen, unlocked: false, description: 'Xristian teologiyası ilə Aristotel fəlsəfəsinin birləşdirilməsi. Tomas Akvinskinin işləri və dini elm sistemi.', position: { x: 35, y: 65 }, cost: 580 },
-      { id: 'magna_carta', name: 'Böyük Xartiya', icon: ScrollText, unlocked: false, description: '1215-ci ildə İngiltərədə kralın səlahiyyətlərinin məhdudlaşdırılması. Qanun qarşısında bərabərlik prinsiplərinin yaranması.', position: { x: 70, y: 75 }, cost: 580 }
+      { id: 'papal_authority', name: 'Papa hakimiyyəti', icon: Crown, unlocked: false, description: 'Katolik kilsəsinin təşkilatlanması və Papanın Avropada nüfuzunun artması. Dini və dünyəvi hakimiyyət münasibətləri.', position: { x: 20, y: 25 }, cost: 680 },
+      { id: 'investiture_controversy', name: 'İnvestitura mübahisəsi', icon: Swords, unlocked: false, description: 'Papa və imperator arasında kilsə rəhbərlərinin təyin edilməsi məsələsində mübahisə. Dini və siyasi hakimiyyət təkbaşınalığı.', position: { x: 50, y: 35 }, cost: 680 },
+      { id: 'gothic_architecture', name: 'Qotik memarlıq', icon: Building2, unlocked: false, description: 'Orta çağın sonlarında memarlıq sənətində yeni üslubun yaranması. Hündür qüllələr və böyük pəncərələrlə dizayn.', position: { x: 80, y: 45 }, cost: 680 },
+      { id: 'scholasticism', name: 'Skolastik fəlsəfə', icon: BookOpen, unlocked: false, description: 'Xristian teologiyası ilə Aristotel fəlsəfəsinin birləşdirilməsi. Tomas Akvinskinin işləri və dini elm sistemi.', position: { x: 35, y: 65 }, cost: 680 },
+      { id: 'magna_carta', name: 'Böyük Xartiya', icon: ScrollText, unlocked: false, description: '1215-ci ildə İngiltərədə kralın səlahiyyətlərinin məhdudlaşdırılması. Qanun qarşısında bərabərlik prinsiplərinin yaranması.', position: { x: 70, y: 75 }, cost: 680 }
     ]
   },
   {
@@ -470,11 +470,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'hundred_years_war', name: 'Yüz İllik Müharibə', icon: Swords, unlocked: false, description: 'İngiltərə və Fransa arasında uzun dövrdə davam edən hərbi münaqişə. Avropada millətçiliyin güclənməsi və döyüş üsullarının dəyişməsi.', position: { x: 20, y: 25 }, cost: 600 },
-      { id: 'black_death', name: 'Qara Ölüm', icon: Skull, unlocked: false, description: '14-cü əsrdə Avropanı bürüyən böyük vəba epidemiyası. Əhalinin üçdə birinin həlak olması və sosial dəyişikliklər.', position: { x: 50, y: 35 }, cost: 600 },
-      { id: 'renaissance_dawn', name: 'Renessansın şəfəqi', icon: Sunrise, unlocked: false, description: 'Orta çağın sonunda İtaliyada yeni mədəni hərəkatın başlanğıcı. Elmin və sənətin yenidən canlanması dövrü.', position: { x: 80, y: 45 }, cost: 600 },
-      { id: 'printing_press', name: 'Çap maşınının icadı', icon: Book, unlocked: false, description: 'Qutenbergin hərəkətli hərflərlə çap sisteminin icadı. Kitabların kütləvi istehsalı və bilginin yayılması inqilabı.', position: { x: 35, y: 65 }, cost: 600 },
-      { id: 'constantinople_fall_impact', name: 'Konstantinopolun Fəthinin təsiri', icon: Flag, unlocked: false, description: 'Bizans İmperatorluğunun yıxılmasının Avropaya təsiri. Yunan alimlərin Qərbə köçməsi və elminin inkişafı.', position: { x: 70, y: 75 }, cost: 600 }
+      { id: 'hundred_years_war', name: 'Yüz İllik Müharibə', icon: Swords, unlocked: false, description: 'İngiltərə və Fransa arasında uzun dövrdə davam edən hərbi münaqişə. Avropada millətçiliyin güclənməsi və döyüş üsullarının dəyişməsi.', position: { x: 20, y: 25 }, cost: 700 },
+      { id: 'black_death', name: 'Qara Ölüm', icon: Skull, unlocked: false, description: '14-cü əsrdə Avropanı bürüyən böyük vəba epidemiyası. Əhalinin üçdə birinin həlak olması və sosial dəyişikliklər.', position: { x: 50, y: 35 }, cost: 700 },
+      { id: 'renaissance_dawn', name: 'Renessansın şəfəqi', icon: Sunrise, unlocked: false, description: 'Orta çağın sonunda İtaliyada yeni mədəni hərəkatın başlanğıcı. Elmin və sənətin yenidən canlanması dövrü.', position: { x: 80, y: 45 }, cost: 700 },
+      { id: 'printing_press', name: 'Çap maşınının icadı', icon: Book, unlocked: false, description: 'Qutenbergin hərəkətli hərflərlə çap sisteminin icadı. Kitabların kütləvi istehsalı və bilginin yayılması inqilabı.', position: { x: 35, y: 65 }, cost: 700 },
+      { id: 'constantinople_fall_impact', name: 'Konstantinopolun Fəthinin təsiri', icon: Flag, unlocked: false, description: 'Bizans İmperatorluğunun yıxılmasının Avropaya təsiri. Yunan alimlərin Qərbə köçməsi və elminin inkişafı.', position: { x: 70, y: 75 }, cost: 700 }
     ]
   }
 ];
