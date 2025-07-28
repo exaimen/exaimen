@@ -6200,174 +6200,163 @@ export default function City() {
     );
   }
 
-  // Rönesans seçildiyi zaman - Orta Çağ Şərq ilə dəqiq eyni struktur, amma Florence qırmızı rəng sistemi
+  // Rönesans seçildiyi zaman - Orta Çağ Şərq ilə TAM EYNİ struktur, yalnız qırmızı rəng sistemi
   if (selectedAge === 'renaissance' && !showGameMenu) {
+    const allSections = [...RENAISSANCE_SECTIONS];
+    
     return (
-      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-        {/* Fixed Header with Progress - Antik Roma kimi */}
-        <div className="absolute top-0 left-0 right-0 z-30 h-16">
-          <div className="flex items-center justify-between px-2 py-2 h-full">
-            {/* Back Button - Oyun menyusuna dön */}
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => {
-                console.log('🎨 RÖNESANS MENYUSUNA DÖNÜŞ - Oyun menyusuna dönülür');
-                setSelectedAge(null);
-                setShowGameMenu(true);
-              }}
-              className="bg-red-800/80 text-red-100 border-red-600 hover:bg-red-700/80 p-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+      <div className="w-full overflow-hidden">
+        {/* Renaissance Çağı Map Sections - Orta Çağ Şərq struktura TAM EYNİ */}
+        {allSections.map((section, sectionIndex) => {
+          if (!getUnlockedSections().includes(section.id)) return null;
 
-            {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
-              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
-              <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-red-100 font-bold text-sm">
-                  {isRefreshing ? '...' : getTotalUserXp()}
-                </span>
-              </div>
-              {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-red-100 font-bold text-sm">
-                  {isRefreshing ? '...' : (user?.coins || 0)}
-                </span>
-              </div>
-            </div>
-
-            {/* Current Age Title and Progress - Rönesans progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
-                Rönesans
-              </h1>
-              <div className="flex items-center space-x-1">
-                <span className="text-red-100 font-bold text-xs">
-                  {getRenaissanceXp()}/{getRenaissanceMaxXp()}
-                </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
-                  <div 
-                    className="bg-gradient-to-r from-red-700 to-rose-600 h-2 rounded-full transition-all duration-700"
-                    style={{ 
-                      width: `${Math.min((getRenaissanceXp() / getRenaissanceMaxXp()) * 100, 100)}%`
-                    }}
-                  ></div>
+          return (
+            <div key={section.id} className="min-h-screen w-full max-w-full relative" style={{
+              background: `linear-gradient(135deg, #b91c1c 0%, #dc2626 30%, #ef4444 70%, #f87171 100%)`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center'
+            }}>
+              {/* Section başlığı */}
+              <div className="fixed top-4 left-4 z-40 bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2">
+                <h2 className="text-white font-bold text-lg">
+                  Rönesans - {section.title}
+                </h2>
+                <div className="text-red-400 text-sm font-semibold">
+                  {Math.floor(getRenaissanceXp())} / {getRenaissanceMaxXp()} XP
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Scrollable Map Container - Antik Roma kimi */}
-        <div 
-          className="h-full overflow-y-auto overflow-x-hidden w-full mobile-no-horizontal-scroll city-page-container"
-          style={{ 
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-            touchAction: 'pan-y',
-            overscrollBehavior: 'contain'
-          }}
-        >
-          {RENAISSANCE_SECTIONS.map((section, sectionIndex) => {
-            // Statik stil - Rönesans Florence qırmızı tonlar
-            const sectionStyle = {
-              bgColor: 'from-red-600 via-rose-500 to-red-600',
-              textColor: 'text-red-100'
-            };
-            
-            return (
-            <div
-              key={section.id}
-              className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
-              style={{
-                // Rönesans səhifələri üçün arxa plan şəkilləri
-                backgroundImage: section.id === 'renaissance-1' ? 'url("/assets/renaissance-background.jpg")' : 'none',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                backgroundRepeat: 'no-repeat'
-              }}
-            >
-              {/* Map üçün texture pattern overlay */}
-              <div className="absolute inset-0 opacity-20">
-                <svg width="100%" height="100%" className="w-full h-full">
-                  <defs>
-                    <pattern id={`renaissance-texture-${sectionIndex}`} x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                      <circle cx="20" cy="20" r="1" fill="currentColor" opacity="0.3"/>
-                    </pattern>
-                  </defs>
-                  <rect width="100%" height="100%" fill={`url(#renaissance-texture-${sectionIndex})`}/>
-                </svg>
+              {/* Ana Geri Dönüş Butonu */}
+              <div className="absolute top-4 right-4 z-40">
+                <Button
+                  onClick={() => {
+                    setSelectedAge(null);
+                    setShowGameMenu(true);
+                  }}
+                  className="bg-black/50 hover:bg-black/70 backdrop-blur-sm text-white border-2 border-red-400/50 hover:border-red-400"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Rönesans Menyusu
+                </Button>
               </div>
 
-              {/* Features Grid - 5 kart */}
-              <div className="relative z-10 flex items-center justify-center h-full p-4">
-                <div className="grid grid-cols-5 gap-2 w-full max-w-4xl">
-                  {section.features.map((feature, index) => {
+              {/* Cards and Paths - Orta Çağ Şərq kimi sistem */}
+              <div className="absolute inset-0">
+                {/* Kavisli yollar sistemi - Orta Çağ Şərq ilə TAM EYNİ */}
+                <svg
+                  className="absolute inset-0 w-full h-full"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  style={{ zIndex: 1 }}
+                >
+                  <defs>
+                    <linearGradient id={`renaissancePathGradient-${sectionIndex}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#ef4444" stopOpacity="0.6" />
+                      <stop offset="50%" stopColor="#f87171" stopOpacity="0.8" />
+                      <stop offset="100%" stopColor="#fca5a5" stopOpacity="0.6" />
+                    </linearGradient>
+                  </defs>
+                  
+                  {/* Ana yol path sistemi */}
+                  <path
+                    d="M 10 90 Q 30 70 50 50 Q 70 30 90 10"
+                    stroke={`url(#renaissancePathGradient-${sectionIndex})`}
+                    strokeWidth="1.5"
+                    fill="none"
+                    strokeDasharray="2,2"
+                    className="animate-pulse"
+                  />
+                  
+                  {/* Əlavə bağlantı yolları */}
+                  <path
+                    d="M 20 25 Q 40 35 60 45 Q 80 55 85 75"
+                    stroke={`url(#renaissancePathGradient-${sectionIndex})`}
+                    strokeWidth="1"
+                    fill="none"
+                    strokeDasharray="1,3"
+                    opacity="0.7"
+                  />
+                </svg>
+
+                {/* Feature Cards Container - Orta Çağ Şərq kimi pozisiya sistemi */}
+                <div className="relative w-full h-full" style={{ zIndex: 2 }}>
+                  {section.features.map((feature, featureIndex) => {
                     const isUnlocked = getXpRewardForFeature(feature.id) !== null;
                     const isNextUnlockable = getNextUnlockableFeature()?.id === feature.id;
                     
                     return (
-                      <div key={feature.id} className="flex flex-col items-center">
-                        {/* Feature Card - kart sistemi */}
+                      <div
+                        key={feature.id}
+                        className="absolute transform -translate-x-1/2 -translate-y-1/2"
+                        style={{
+                          left: `${feature.position.x}%`,
+                          top: `${feature.position.y}%`,
+                          zIndex: 10
+                        }}
+                      >
+                        {/* Feature Card */}
                         <div
                           className={`relative transition-all duration-500 cursor-pointer
                             ${isUnlocked 
-                              ? 'transform -translate-y-2 shadow-lg shadow-red-900/50' 
+                              ? 'transform scale-110 shadow-2xl shadow-red-900/50' 
                               : isNextUnlockable 
-                                ? 'transform scale-135 shadow-lg shadow-red-900/30 animate-pulse' 
-                                : 'opacity-60'
+                                ? 'transform scale-125 shadow-xl shadow-red-900/30 animate-bounce' 
+                                : 'opacity-70 scale-95'
                             }
                           `}
                           onClick={() => handleFeatureClick(feature, section.id)}
                         >
-                          {/* Card Background */}
+                          {/* Card Background - Orta Çağ Şərq kimi dizayn */}
                           <div className={`
-                            w-20 h-14 rounded-lg flex items-center justify-center
+                            w-20 h-16 rounded-xl flex items-center justify-center relative overflow-hidden
                             ${isUnlocked 
-                              ? 'bg-gradient-to-br from-red-400 to-rose-500 border-2 border-red-300' 
+                              ? 'bg-gradient-to-br from-red-500 via-red-600 to-red-700 border-3 border-red-300 shadow-lg' 
                               : isNextUnlockable 
-                                ? 'bg-gradient-to-br from-red-500 to-rose-600 border-2 border-red-400' 
-                                : 'bg-gradient-to-br from-red-700 to-rose-800 border-2 border-red-600'
+                                ? 'bg-gradient-to-br from-red-600 via-red-700 to-red-800 border-3 border-red-400 shadow-xl' 
+                                : 'bg-gradient-to-br from-red-800 via-red-900 to-red-950 border-2 border-red-700 shadow-md'
                             }
-                            shadow-lg backdrop-blur-sm
                           `}>
+                            {/* Card Shine Effect */}
+                            <div className="absolute inset-0 bg-gradient-to-tr from-white/20 via-transparent to-transparent"></div>
+                            
                             {/* Feature Icon */}
-                            <feature.icon className="w-5 h-5 text-white drop-shadow-sm" />
+                            <feature.icon className="w-8 h-8 text-white drop-shadow-lg relative z-10" />
                           </div>
                           
-                          {/* XP Badge - açılmış kartlarda */}
+                          {/* XP Badge - Orta Çağ Şərq kimi */}
                           {isUnlocked && (
-                            <div className="absolute -top-2 -right-2 bg-red-600 text-red-100 text-xs font-bold px-2 py-1 rounded-full shadow-lg border border-red-400">
+                            <div className="absolute -top-3 -right-3 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg border-2 border-red-300">
                               +{getXpRewardForFeature(feature.id)}
+                            </div>
+                          )}
+                          
+                          {/* Cost Badge - açılmamış kartlar üçün */}
+                          {!isUnlocked && (
+                            <div className="absolute -bottom-3 -right-3 bg-yellow-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg border-2 border-yellow-400">
+                              {feature.cost}
                             </div>
                           )}
                         </div>
 
-                        {/* Feature Name */}
-                        <span className={`text-xs text-center mt-2 font-medium max-w-16 leading-tight
-                          ${isUnlocked ? 'text-red-100 font-semibold' : 'text-red-200'}
-                        `}>
-                          {feature.name}
-                        </span>
+                        {/* Feature Name - Orta Çağ Şərq kimi */}
+                        <div className="mt-3 text-center">
+                          <span className={`text-sm font-bold px-3 py-1 rounded-full inline-block max-w-28 leading-tight
+                            ${isUnlocked 
+                              ? 'bg-red-800/80 text-red-100 border border-red-600' 
+                              : 'bg-red-900/80 text-red-200 border border-red-700'
+                            }
+                          `}>
+                            {feature.name}
+                          </span>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
               </div>
-
-              {/* Section connector - səhifələr arası yol bağlantısı */}
-              {sectionIndex < RENAISSANCE_SECTIONS.length - 1 && (
-                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-20">
-                  <div className="w-2 h-8 bg-gradient-to-b from-red-400 to-transparent rounded-full shadow-lg"></div>
-                </div>
-              )}
             </div>
-            );
-          })}
-        </div>
+          );
+        })}
 
         {/* Modal for feature selection - Rönesans tema */}
         {isModalOpen && selectedFeature && (
@@ -6412,21 +6401,26 @@ export default function City() {
                         <div className="text-green-400 text-4xl">⭐</div>
                         <p className="text-green-400 font-bold text-lg">Kart Açıldı!</p>
                         <div className="bg-red-800/50 border border-red-600 rounded-lg p-3">
-                          <div className="text-red-200 text-sm">
-                            <span className="text-purple-400">⭐</span> <span className="font-bold text-purple-300">+{userFeature.xpReward}</span> XP əldə etdiniz
+                          <div className="text-red-200 text-sm leading-relaxed">
+                            {selectedFeature.description}
+                          </div>
+                          <div className="mt-2 text-center">
+                            <span className="inline-flex items-center space-x-1 bg-red-700/50 px-3 py-1 rounded-full text-xs font-bold text-red-100">
+                              <span className="text-purple-400">⭐</span>
+                              <span>+{userFeature.xpReward} XP alındı</span>
+                            </span>
                           </div>
                         </div>
                       </div>
                     );
                   }
-                  
-                  // Kart hələ açılmayıb - açma düyməsi göstər
+
                   return (
                     <>
                       <Button
-                        onClick={() => handleUnlockFeature(selectedFeature)}
-                        disabled={!user?.coins || user.coins < selectedFeature.cost || isUnlocking}
-                        className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-red-100 font-bold py-3 rounded-lg shadow-lg border border-red-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                        onClick={() => handleUnlockFeature(selectedFeature.id, selectedFeature.cost)}
+                        disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                        className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {isUnlocking ? (
                           <>
@@ -6442,7 +6436,7 @@ export default function City() {
                       </Button>
                       
                       <div className="text-center text-xs text-red-400">
-                        Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                        Mevcut bakiye: <span className="text-red-400 font-bold">{user?.coins || 0}</span> coin
                       </div>
                     </>
                   );
@@ -6454,6 +6448,8 @@ export default function City() {
       </div>
     );
   }
+
+
 
   // Modern Çağ civilization seçimi (placeholder)
   if (selectedAge === 'modern' || showModernCivilizations) {
