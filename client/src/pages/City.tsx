@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Television, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -6283,6 +6283,8 @@ export default function City() {
 
   // Modern Çağ seçildiyi zaman - Rönesans sistemləri ilə eyni struktur
   if (selectedAge === 'modern' && !showGameMenu) {
+    // Modern Age Modal State
+    const [showModal, setShowModal] = useState(false);
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
         {/* Fixed Header with Progress - Modern Age Temaları */}
@@ -6373,7 +6375,7 @@ export default function City() {
                     const currentFeature = feature;
                     
                     // SVG path kavisli xətt
-                    const path = `M ${prevFeature.x} ${prevFeature.y} Q ${(prevFeature.x + currentFeature.x) / 2} ${Math.min(prevFeature.y, currentFeature.y) - 10} ${currentFeature.x} ${currentFeature.y}`;
+                    const path = `M ${prevFeature.position.x} ${prevFeature.position.y} Q ${(prevFeature.position.x + currentFeature.position.x) / 2} ${Math.min(prevFeature.position.y, currentFeature.position.y) - 10} ${currentFeature.position.x} ${currentFeature.position.y}`;
                     
                     const isUnlocked = getXpRewardForFeature(currentFeature.id) !== null;
                     const isPrevUnlocked = getXpRewardForFeature(prevFeature.id) !== null;
@@ -6423,8 +6425,8 @@ export default function City() {
                         ${isNext ? 'animate-pulse' : ''}
                       `}
                       style={{
-                        left: `${feature.x}%`,
-                        top: `${feature.y}%`,
+                        left: `${feature.position.x}%`,
+                        top: `${feature.position.y}%`,
                         transform: 'translate(-50%, -50%)'
                       }}
                     >
@@ -6442,7 +6444,7 @@ export default function City() {
                         {/* Feature Icon */}
                         <div className={`text-lg mb-1 ${isUnlocked ? 'text-slate-600' : canUnlock ? 'text-slate-200' : 'text-slate-500'}`}>
                           {React.createElement(
-                            iconsMap[feature.icon] || Zap,
+                            feature.icon || Zap,
                             { className: "w-5 h-5" }
                           )}
                         </div>
@@ -6478,7 +6480,7 @@ export default function City() {
                 <div className="text-center">
                   <div className="text-3xl mb-2">
                     {React.createElement(
-                      iconsMap[selectedFeature.icon] || Zap,
+                      selectedFeature.icon || Zap,
                       { className: "w-8 h-8 text-slate-300 mx-auto" }
                     )}
                   </div>
