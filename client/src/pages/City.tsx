@@ -5937,7 +5937,7 @@ export default function City() {
                       {selectedFeature.description}
                     </p>
 
-                    {/* Cost and XP Reward */}
+                    {/* Cost and XP Reward - Renaissance +100 XP bonus */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-red-800">
                         <Coins className="w-5 h-5 text-red-400" />
@@ -5948,7 +5948,7 @@ export default function City() {
                       <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
                         <Star className="w-5 h-5 text-purple-200" />
                         <span className="text-white">
-                          +{selectedFeature.cost}
+                          +{selectedFeature.cost + 100}
                         </span>
                         <span className="text-sm text-purple-200">XP</span>
                       </div>
