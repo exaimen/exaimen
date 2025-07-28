@@ -1884,7 +1884,7 @@ export default function City() {
     const currentTotalXp = getTotalUserXp();
     
     // Bütün əvvəlki çağların tamamlanma şərti
-    const allPreviousAgesCompleted = isPrimitiveCompleted() && 
+    const allPreviousAgesCompleted = isPrimitiveAgeCompleted() && 
                                    isAncientEgyptCompleted() && 
                                    isAncientRomeCompleted() && 
                                    isAncientChinaCompleted() && 
