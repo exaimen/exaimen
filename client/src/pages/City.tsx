@@ -855,6 +855,7 @@ export default function City() {
   const [selectedAge, setSelectedAge] = useState<string | null>(null);
   const [showAncientCivilizations, setShowAncientCivilizations] = useState(false);
   const [showMiddleCivilizations, setShowMiddleCivilizations] = useState(false);
+  const [showModernAge, setShowModernAge] = useState(false);
   
   // Middle Age unlock control function
   const isMiddleEastUnlocked = () => {
@@ -2275,7 +2276,7 @@ export default function City() {
             <div 
               onClick={() => {
                 if (isModernAgeUnlocked()) {
-                  setSelectedAge('modern');
+                  setShowModernAge(true);
                   setShowGameMenu(false);
                 }
               }}
@@ -6195,14 +6196,16 @@ export default function City() {
     );
   }
 
+
+
   // Fallback - state düzgün deyilsə oyun menyusuna yönləndir  
   useEffect(() => {
     // Əgər heç nə seçilməyibsə və menyu da göstərilmirsə
-    if (!selectedAge && !showGameMenu && !showAncientCivilizations && !isLoading) {
+    if (!selectedAge && !showGameMenu && !showAncientCivilizations && !showModernAge && !isLoading) {
       console.log('🔄 STATE DÜZƏLTMƏSİ: Oyun menyusuna yönləndiriliyor');
       setShowGameMenu(true);
     }
-  }, [selectedAge, showGameMenu, showAncientCivilizations, isLoading]);
+  }, [selectedAge, showGameMenu, showAncientCivilizations, showModernAge, isLoading]);
 
   // Bu nöqtəyə gəlməməli - əgər gəlibsə avtomatik menyu göstər
   return (
