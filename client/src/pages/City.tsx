@@ -6542,6 +6542,11 @@ export default function City() {
                         
                         <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
                           <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-slate-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                          <div className={`text-xs font-medium text-center leading-tight mt-1 ${
+                            isUnlocked || isNextUnlockable ? 'text-slate-100' : 'text-stone-400'
+                          }`}>
+                            {feature.name}
+                          </div>
                         </div>
 
                         {/* Modern Card Glow Effect for Unlocked/Unlockable */}
