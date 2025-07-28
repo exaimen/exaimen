@@ -1714,7 +1714,7 @@ export default function City() {
 
   // Orta Çağ Qərb maksimum XP hesablama
   const getMiddleWestMaxXp = (): number => {
-    return 14000; // Orta Çağ Qərb toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5)
+    return 16500; // Orta Çağ Qərb toplam XP (620×5 + 640×5 + 660×5 + 680×5 + 700×5)
   };
 
   // Rönesans maksimum XP hesablama
@@ -1724,7 +1724,7 @@ export default function City() {
 
   // Rönesans açılma kontrolü
   const isRenaissanceUnlocked = () => {
-    const requiredXp = 58635; // Total XP needed including Middle West completion
+    const requiredXp = 61135; // Total XP needed including Middle West completion (44635 + 16500)
     const currentTotalXp = getTotalUserXp();
     console.log(`🎨 Renaissance unlock check: ${currentTotalXp}/${requiredXp} XP`);
     return currentTotalXp >= requiredXp;
@@ -1770,8 +1770,13 @@ export default function City() {
       return totalXp - 30635;
     }
     
-    // Orta Çağ Qərb (44636+ XP) - 44635'dan sonraki XP'yi göstər
-    return totalXp - 44635;
+    // Orta Çağ Qərb (44636-61135 XP) - 44635'dan sonraki XP'yi göstər
+    if (totalXp <= 61135) {
+      return totalXp - 44635;
+    }
+    
+    // Rönesans (61136+ XP) - 61135'dan sonraki XP'yi göstər
+    return totalXp - 61135;
   };
 
   // Cari yaş adının dinamik alınması
@@ -1803,8 +1808,13 @@ export default function City() {
       return "Orta Çağ Şərq";
     }
     
-    // Orta Çağ Qərb (44636+ XP)
-    return "Orta Çağ Qərb";
+    // Orta Çağ Qərb (44636-61135 XP)
+    if (totalXp <= 61135) {
+      return "Orta Çağ Qərb";
+    }
+    
+    // Rönesans (61136+ XP)
+    return "Rönesans";
   };
 
   // Cari yaş maksimum XP-sinin dinamik alınması
@@ -1836,8 +1846,13 @@ export default function City() {
       return getMiddleEastMaxXp();
     }
     
-    // Orta Çağ Qərb (44636+ XP)
-    return getMiddleWestMaxXp();
+    // Orta Çağ Qərb (44636-61135 XP)
+    if (totalXp <= 61135) {
+      return getMiddleWestMaxXp();
+    }
+    
+    // Rönesans (61136+ XP)
+    return getRenaissanceMaxXp();
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -5141,13 +5156,13 @@ export default function City() {
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-blue-100 font-bold text-xs">
-                  {getCurrentMiddleWestXp()}/14000
+                  {getCurrentMiddleWestXp()}/16500
                 </span>
                 <div className="w-16 bg-stone-700/60 rounded-full h-2">
                   <div 
                     className="bg-gradient-to-r from-blue-700 to-sky-600 h-2 rounded-full transition-all duration-700"
                     style={{ 
-                      width: `${Math.min((getCurrentMiddleWestXp() / 14000) * 100, 100)}%`
+                      width: `${Math.min((getCurrentMiddleWestXp() / 16500) * 100, 100)}%`
                     }}
                   ></div>
                 </div>
@@ -5495,17 +5510,17 @@ export default function City() {
                     {/* Cost and XP Reward */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-800">
-                        <Coins className="w-5 h-5 text-blue-400" />
+                        <Coins className="w-5 h-5 text-yellow-400" />
                         <span className="text-blue-300">{selectedFeature.cost}</span>
                         <span className="text-sm text-blue-400">coin</span>
                       </div>
 
-                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
-                        <Star className="w-5 h-5 text-purple-200" />
-                        <span className="text-white">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-900">
+                        <Star className="w-5 h-5 text-blue-400" />
+                        <span className="text-blue-300">
                           +{selectedFeature.cost}
                         </span>
-                        <span className="text-sm text-purple-200">XP</span>
+                        <span className="text-sm text-blue-400">XP</span>
                       </div>
                     </div>
 
