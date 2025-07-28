@@ -786,6 +786,7 @@ export default function City() {
   const [selectedAge, setSelectedAge] = useState<string | null>(null);
   const [showAncientCivilizations, setShowAncientCivilizations] = useState(false);
   const [showMiddleCivilizations, setShowMiddleCivilizations] = useState(false);
+  const [showModernCivilizations, setShowModernCivilizations] = useState(false);
   
   // Middle Age unlock control function
   const isMiddleEastUnlocked = () => {
@@ -1044,39 +1045,31 @@ export default function City() {
 
 
 
-  // Səhifə kilit sistemi - Progressive unlock with all civilizations
+  // Səhifə kilit sistemi - MÜVƏQQƏTI AÇIQ - Bütün çağlar test üçün açıq
   const getUnlockedSections = () => {
-    const sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
-    
-    // İlkel Çağ tamamlanmışsa Antik Mısır əlavə et
-    if (isPrimitiveAgeCompleted()) {
-      sections.push('egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5'); // Antik Mısır səhifələri
-    }
-    
-    // Antik Mısır tamamlanmışsa Antik Roma əlavə et
-    if (isEgyptCompleted()) {
-      sections.push('rome-1', 'rome-2', 'rome-3', 'rome-4', 'rome-5'); // Antik Roma səhifələri
-    }
-    
-    // Antik Roma tamamlanmışsa Antik Çin əlavə et
-    if (isRomeCompleted()) {
-      sections.push('china-1', 'china-2', 'china-3', 'china-4', 'china-5'); // Antik Çin səhifələri
-    }
-    
-    // Antik Çin tamamlanmışsa Orta Çağ Şərq əlavə et
-    if (isChinaCompleted()) {
-      sections.push('middle-east-1', 'middle-east-2', 'middle-east-3', 'middle-east-4', 'middle-east-5'); // Orta Çağ Şərq səhifələri
-    }
-    
-    // Orta Çağ Şərq tamamlanmışsa Orta Çağ Qərb əlavə et
-    if (isMiddleEastCompleted()) {
-      sections.push('middle-west-1', 'middle-west-2', 'middle-west-3', 'middle-west-4', 'middle-west-5'); // Orta Çağ Qərb səhifələri
-    }
-    
-    // Orta Çağ Qərb tamamlanmışsa Rönesans əlavə et
-    if (isMiddleWestCompleted()) {
-      sections.push('renaissance-1', 'renaissance-2', 'renaissance-3', 'renaissance-4', 'renaissance-5'); // Rönesans səhifələri
-    }
+    // BÜTÜN ÇAĞLAR TEST ÜÇÜN AÇIQ
+    const sections = [
+      // İlkel Çağ
+      'primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5',
+      // Antik Mısır
+      'egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5',
+      // Antik Roma
+      'rome-1', 'rome-2', 'rome-3', 'rome-4', 'rome-5',
+      // Antik Çin
+      'china-1', 'china-2', 'china-3', 'china-4', 'china-5',
+      // Orta Çağ Şərq
+      'middle-east-1', 'middle-east-2', 'middle-east-3', 'middle-east-4', 'middle-east-5',
+      // Orta Çağ Qərb
+      'middle-west-1', 'middle-west-2', 'middle-west-3', 'middle-west-4', 'middle-west-5',
+      // Rönesans
+      'renaissance-1', 'renaissance-2', 'renaissance-3', 'renaissance-4', 'renaissance-5',
+      // Modern Çağ (yeni əlavə ediləcək)
+      'modern-europe-1', 'modern-europe-2', 'modern-europe-3', 'modern-europe-4', 'modern-europe-5',
+      'modern-america-1', 'modern-america-2', 'modern-america-3', 'modern-america-4', 'modern-america-5',
+      'modern-asia-1', 'modern-asia-2', 'modern-asia-3', 'modern-asia-4', 'modern-asia-5',
+      // Galaktik Çağ (yeni əlavə ediləcək)
+      'galactic-1', 'galactic-2', 'galactic-3', 'galactic-4', 'galactic-5'
+    ];
     
     return sections;
   };
@@ -2039,45 +2032,69 @@ export default function City() {
               </div>
             </div>
             
-            {/* Rönesans - Hələ hazırlanır */}
-            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+            {/* Rönesans - TEST ÜÇÜN AÇIQ */}
+            <div 
+              onClick={() => {
+                setSelectedAge('renaissance');
+                setShowGameMenu(false);
+              }}
+              className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 
+                         text-white rounded-lg p-4 cursor-pointer transition-all duration-300 
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🎨</div>
                   <div>
                     <h3 className="font-bold text-lg">Rönesans</h3>
-                    <p className="text-sm opacity-75">Sənət, elm və kəşflər</p>
+                    <p className="text-sm text-red-100">Florence sənət və elm dövrü</p>
                   </div>
                 </div>
-                <div className="text-gray-500">🔒</div>
+                <div className="text-white">➤</div>
               </div>
             </div>
             
-            {/* Modern Çağ - Hələ hazırlanır */}
-            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+            {/* Modern Çağ - TEST ÜÇÜN AÇIQ */}
+            <div 
+              onClick={() => {
+                setSelectedAge('modern');
+                setShowModernCivilizations(true);
+              }}
+              className="w-full bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400 
+                         text-white rounded-lg p-4 cursor-pointer transition-all duration-300 
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">⚡</div>
                   <div>
                     <h3 className="font-bold text-lg">Modern Çağ</h3>
-                    <p className="text-sm opacity-75">Sənaye, texnologiya və elektrik</p>
+                    <p className="text-sm text-blue-100">Sənaye, texnologiya və elektrik</p>
                   </div>
                 </div>
-                <div className="text-gray-500">🔒</div>
+                <div className="text-white">➤</div>
               </div>
             </div>
             
-            {/* Galaktik Çağ - Hələ hazırlanır */}
-            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+            {/* Galaktik Çağ - TEST ÜÇÜN AÇIQ */}
+            <div 
+              onClick={() => {
+                setSelectedAge('galactic');
+                setShowGameMenu(false);
+              }}
+              className="w-full bg-gradient-to-r from-gray-700 to-gray-500 hover:from-gray-600 hover:to-gray-400 
+                         text-white rounded-lg p-4 cursor-pointer transition-all duration-300 
+                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🚀</div>
                   <div>
                     <h3 className="font-bold text-lg">Galaktik Çağ</h3>
-                    <p className="text-sm opacity-75">Kosmik səyahət və uzaq planetlər</p>
+                    <p className="text-sm text-gray-100">Kosmik səyahət və uzaq planetlər</p>
                   </div>
                 </div>
-                <div className="text-gray-500">🔒</div>
+                <div className="text-white">➤</div>
               </div>
             </div>
           </div>
