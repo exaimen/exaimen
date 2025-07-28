@@ -5619,7 +5619,7 @@ export default function City() {
         </div>
 
         {/* Scrollable Renaissance Sections */}
-        <div className="h-screen overflow-y-auto overflow-x-hidden pb-16 pt-16">
+        <div className="h-screen overflow-y-auto overflow-x-hidden">
           {RENAISSANCE_SECTIONS.map((section, index) => {
             const sectionStyle = "h-screen w-full max-w-full relative flex items-center justify-center";
             
@@ -5630,10 +5630,10 @@ export default function City() {
                    }}>
                 
                 {/* Feature Roads/Paths System - Rönesans üçün kavisli xətlər */}
-                <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 10 }}>
+                <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ zIndex: 10 }}>
                   <defs>
                     <filter id={`glow-renaissance-${index}`}>
-                      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                      <feGaussianBlur stdDeviation="0.5" result="coloredBlur"/>
                       <feMerge> 
                         <feMergeNode in="coloredBlur"/>
                         <feMergeNode in="SourceGraphic"/>
@@ -5649,7 +5649,7 @@ export default function City() {
                     const isUnlocked = hasXpReward(feature.id);
                     const isPrevUnlocked = hasXpReward(prevFeature.id);
                     
-                    // Kartların mərkəz koordinatları
+                    // Kartların mərkəz koordinatları - yüzdə koordinatları
                     const x1 = prevFeature.position.x;
                     const y1 = prevFeature.position.y;
                     const x2 = feature.position.x;
@@ -5666,7 +5666,7 @@ export default function City() {
                     // Kavis gücü və yönü
                     const angle = Math.atan2(dy, dx);
                     const perpAngle = angle + Math.PI / 2;
-                    const curveStrength = distance * 0.3;
+                    const curveStrength = distance * 0.2;
                     
                     // Alternativ kavis yönləri
                     const curveDirection = i % 2 === 0 ? 1 : -1;
@@ -5681,13 +5681,12 @@ export default function City() {
                         <path
                           d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
                           stroke={strokeColor}
-                          strokeWidth="6"
+                          strokeWidth="0.4"
                           fill="none"
                           className="transition-all duration-1000 ease-in-out"
                           opacity="0.8"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          vectorEffect="non-scaling-stroke"
                         />
                       </g>
                     );
@@ -5828,13 +5827,22 @@ export default function City() {
                           )}
                           
                           <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                            <IconComponent className={`w-5 h-5 ${
+                            <IconComponent className={`w-5 h-5 mb-1 ${
                               isUnlocked 
                                 ? 'text-red-100 drop-shadow-lg' 
                                 : isNextUnlockable 
                                 ? 'text-red-100 drop-shadow-lg' 
                                 : 'text-stone-400'
                             }`} />
+                            <span className={`text-xs font-medium text-center leading-tight ${
+                              isUnlocked 
+                                ? 'text-red-100' 
+                                : isNextUnlockable 
+                                ? 'text-red-100' 
+                                : 'text-stone-400'
+                            }`}>
+                              {feature.name}
+                            </span>
                           </div>
 
                           {/* XP Badge - Orta Çağ Şərq kimi sadəcə açılmış kartlarda görünür */}
