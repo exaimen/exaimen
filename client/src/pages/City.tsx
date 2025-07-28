@@ -410,7 +410,7 @@ const MIDDLE_AGE_EAST_SECTIONS = [
   }
 ];
 
-// Renaissance Bölümləri - Orta Çağ Şərq ilə tam eyni struktur, Florence qırmızısı rəng sistemi  
+// Renaissance Bölümləri - Orta Çağ Şərq sistemi ilə tam eyni, yalnız Florensiya qırmızısı rəng sistemi
 const RENAISSANCE_SECTIONS = [
   {
     id: 'renaissance-1',
@@ -418,11 +418,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'humanism_rise', name: 'Humanizmin yüksəlişi', icon: User, unlocked: false, description: 'İnsanı mərkəzə alan düşüncənin formalaşması və fərdi şəxsiyyətin dəyərləndirilməsi. Antik yunan və roma mədəniyyətinə marağın artması.', position: { x: 20, y: 25 }, cost: 520 },
-      { id: 'medici_patronage', name: 'Mediçi himayəsi', icon: Crown, unlocked: false, description: 'Florensiyadakı Mediçi ailəsinin sənətçi və alimləri dəstəkləməsi. Rəssamlıq, heykəltəraşlık və memarlıqda yeni dövrün başlanğıcı.', position: { x: 50, y: 35 }, cost: 520 },
-      { id: 'printing_press', name: 'Çap maşını', icon: BookOpen, unlocked: false, description: 'Gutenbergin ixtira etdiyi çap texnologiyası ilə kitabların kütləvi istehsalı. Biliyin yayılması və təhsil inqilabının başlanğıcı.', position: { x: 80, y: 45 }, cost: 520 },
-      { id: 'perspective_art', name: 'Perspektiv sənəti', icon: Eye, unlocked: false, description: 'Rəssamlıqda üçölçülü görünüşün və realist təsvirin inkişafı. Brunelleschi və Albertinin memarlıq və rəssamlıqda yenilikləri.', position: { x: 35, y: 65 }, cost: 520 },
-      { id: 'classical_revival', name: 'Klassik dirçəliş', icon: Building2, unlocked: false, description: 'Antik Roma və Yunan memarlığının yenidən kəşf edilməsi. Klassik sütunlar və proporsiyaların müasir binlarda istifadəsi.', position: { x: 70, y: 75 }, cost: 520 }
+      { id: 'empire_weakness', name: 'İmperiyaların zəifləməsi', icon: Swords, unlocked: false, description: 'Bizans və Sasani imperiyalarının 628-ci ildə uzun müharibələrdən sonra zəifləməsi. Bu vəziyyət Ərəb yürüşlərinin başlanğıcı üçün əlverişli şərait yaratmışdır.', position: { x: 20, y: 25 }, cost: 520 },
+      { id: 'islam_religion_rise', name: 'İslamın yaranması', icon: CrescentIcon, unlocked: false, description: 'Ərəbistanda yeni dinin - İslamın yaranması və Həzrət Məhəmmədin peyğəmbər göndərilməsi. Monoteist din kimi İslamın təməlləri və ilk müsəlman icmasının formalaşması.', position: { x: 50, y: 35 }, cost: 520 },
+      { id: 'caliphate_system', name: 'Xəlifə Sistemi', icon: Crown, unlocked: false, description: 'Peyğəmbərdən sonra İslam dövlətinin idarə edilməsi üçün xəlifəlik sisteminin qurulması. İlk dörd xəlifənin dövründə dövlət strukturunun formalaşması.', position: { x: 80, y: 45 }, cost: 520 },
+      { id: 'rashidun_caliphate', name: 'Rəşidi Xəlifələr', icon: Crown, unlocked: false, description: 'İlk dörd xəlifənin dövründə İslam dövlətinin genişlənməsi və idarə sisteminin möhkəmlənməsi. Ərəb ordularının böyük fəthlər dövrü.', position: { x: 35, y: 65 }, cost: 520 },
+      { id: 'islamic_conquests', name: 'İslam Fəthləri', icon: Flag, unlocked: false, description: 'İslam ordularının Orta Şərq, Şimali Afrika, İspaniya və Mərkəzi Asiyaya qədər böyük coğrafi fəthlər həyata keçirməsi.', position: { x: 70, y: 75 }, cost: 520 }
     ]
   },
   {
@@ -431,11 +431,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'leonardo_innovations', name: 'Leonardo yenilikləri', icon: Lightbulb, unlocked: false, description: 'Leonardo da Vincinin sənət və elmdə çoxsahəli fəaliyyəti. Anatomiya, mühəndislik və rəssamlıqda dahi işlər.', position: { x: 20, y: 25 }, cost: 540 },
-      { id: 'michelangelo_sistine', name: 'Mikelancelo Sistina', icon: Palette, unlocked: false, description: 'Sistina kapellasının tavanının rəsmi və heykəltəraşlıqda yeni zirvələr. "Davud" heykəli və digər şah əsərlər.', position: { x: 50, y: 35 }, cost: 540 },
-      { id: 'florence_republic', name: 'Florensiya respublikası', icon: Building, unlocked: false, description: 'Şəhər-dövlətin demokratik idarəçilik təcrübəsi və ticarət mərkəzi kimi çiçəklənməsi. Bankçılıq sisteminin inkişafı.', position: { x: 80, y: 45 }, cost: 540 },
-      { id: 'patron_system', name: 'Himayə sistemi', icon: Handshake, unlocked: false, description: 'Zəngin ailələrin sənətçiləri maddi dəstəkləməsi sistemi. Sənətin inkişafında məcenənin rolu və əhəmiyyəti.', position: { x: 35, y: 65 }, cost: 540 },
-      { id: 'renaissance_education', name: 'Rönesans təhsili', icon: BookOpen, unlocked: false, description: 'Humanist təhsil sisteminin yaradılması. Ədəbiyyat, tarix və fəlsəfənin təhsil proqramlarına daxil edilməsi.', position: { x: 70, y: 75 }, cost: 540 }
+      { id: 'umayyad_caliphate', name: 'Əməvi Xəlifəliyi', icon: Crown, unlocked: false, description: 'Dəməşqdə mərkəzi olan Əməvi Xəlifəliyinin qurulması və İslam dünyasının birləşdirilməsi. Böyük memarlıq əsərlərinin tikintisi.', position: { x: 20, y: 25 }, cost: 540 },
+      { id: 'spain_conquest', name: 'İspaniya fəthi', icon: Swords, unlocked: false, description: 'Müsəlman orduların İber yarımadasını fəth etməsi və Əndəlus İslam dövlətinin qurulması. Avropa ilə İslam dünyası arasında mədəni körpü.', position: { x: 50, y: 35 }, cost: 540 },
+      { id: 'house_wisdom', name: 'Beyt əl-Hikmə', icon: BookOpen, unlocked: false, description: 'Bağdadda qurulmuş böyük kitabxana və tərcümə mərkəzi. Yunan fəlsəfəsinin və elminin Ərəb dilinə tərcümə edilməsi və qorunması.', position: { x: 80, y: 45 }, cost: 540 },
+      { id: 'abbasid_caliphate', name: 'Abbasi Xəlifəliyi', icon: Crown, unlocked: false, description: 'Bağdadda mərkəzi olan Abbasi Xəlifəliyinin yaradılması. İslam dünyasında elm və mədəniyyətin çiçəkləndiyi Qızıl Əsr dövrünün başlanğıcı.', position: { x: 35, y: 65 }, cost: 540 },
+      { id: 'baghdad_founding', name: 'Bağdad', icon: Building2, unlocked: false, description: 'Abbasi xəlifəsi Mənsur tərəfindən "Salam şəhəri" adı ilə qurulmuş paytaxt. Dünyanın ən böyük və ən zəngin şəhərlərindən birinə çevrildi.', position: { x: 70, y: 75 }, cost: 540 }
     ]
   },
   {
@@ -444,11 +444,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'scientific_revolution', name: 'Elmi inqilab', icon: Microscope, unlocked: false, description: 'Galileo, Kopernik və Keplerın astronomiyada yenilikləri. Həqiqətin müşahidə və təcrübə ilə öyrənilməsi metodları.', position: { x: 20, y: 25 }, cost: 560 },
-      { id: 'venetian_trade', name: 'Venesiya ticarəti', icon: Ship, unlocked: false, description: 'Venesiya respublikasının Şərq ilə ticarət inhisarı və dənizçilik üstünlüyü. Aralıq dənizində dominant mövqe.', position: { x: 50, y: 35 }, cost: 560 },
-      { id: 'papal_renaissance', name: 'Papa Rönesansı', icon: Crown, unlocked: false, description: 'Vatikanda sənətin himayəsi və böyük kilsə layihələrinin reallaşdırılması. Sistina kapellası və Müqəddəs Petro baziliki.', position: { x: 80, y: 45 }, cost: 560 },
-      { id: 'banking_revolution', name: 'Bankçılıq inqilabı', icon: Coins, unlocked: false, description: 'İtalyan bankçılıq sisteminin Avropaya yayılması. Kredit və mübadiə sisteminlərinin müasirləşdirilməsi.', position: { x: 35, y: 65 }, cost: 560 },
-      { id: 'diplomatic_innovation', name: 'Diplomatik yeniliklər', icon: Users, unlocked: false, description: 'Daimi səfirlik sisteminin yaradılması və dövlətlərarası münasibətlərin diplomatik yollarla həlli.', position: { x: 70, y: 75 }, cost: 560 }
+      { id: 'translation_movement', name: 'Tərcümə hərəkatı', icon: Book, unlocked: false, description: 'Yunan, Fars və Hind elmlərinin Ərəb dilinə tərcümə edilməsi hərəkatı. Böyük tərcümə mərkəzlərinin qurulması və elmi ədəbiyyatın yayılması.', position: { x: 20, y: 25 }, cost: 560 },
+      { id: 'agricultural_revolution', name: 'İslam İnqilabı', icon: Wheat, unlocked: false, description: 'İslam dünyasında kənd təsərrüfatının inkişafı və yeni suvarma texnologiyalarının tətbiqi. Məhsuldarlığın artırılması və kənd sisteminin modernləşdirilməsi.', position: { x: 50, y: 35 }, cost: 560 },
+      { id: 'andalusia', name: 'Endülüs', icon: Flag, unlocked: false, description: 'Endülüs Əməvilərinin qurulması. İspaniyada müstəqil İslam dövlətinin yaradılması və Qərb İslam mədəniyyətinin çiçəklənməsi.', position: { x: 80, y: 45 }, cost: 560 },
+      { id: 'fatimid_rule', name: 'Fatımi hakimiyyəti', icon: Crown, unlocked: false, description: 'Fatımilərin Misirdə Hakimiyyəti. Şiə Fatımi sülaləsinin Misir və Şimali Afrikada hakimiyyət qurması və Qahirənin böyük mərkəzə çevrilməsi.', position: { x: 35, y: 65 }, cost: 560 },
+      { id: 'trade_routes', name: 'Ticarət Yolları', icon: Footprints, unlocked: false, description: 'İpək Yolu və başqa ticarət marşrutlarının nəzarəti. Şərq və Qərb arasında ticarət əlaqələrinin inkişafı və iqtisadi çiçəklənmə.', position: { x: 70, y: 75 }, cost: 560 }
     ]
   },
   {
@@ -457,11 +457,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'northern_renaissance', name: 'Şimal Rönesansı', icon: Globe, unlocked: false, description: 'Almaniya, Hollandiya və Flandriyada rönesans hərəkatının yayılması. Yeni texnika və üslubların formalaşması.', position: { x: 20, y: 25 }, cost: 580 },
-      { id: 'reformation_beginning', name: 'Reformasiyanın başlanğıcı', icon: BookOpen, unlocked: false, description: 'Martin Luterin 95 tezisi və Katolik kilsəsinə qarşı etiraz hərəkatının başlanğıcı. Dini islahat hərəkatı.', position: { x: 50, y: 35 }, cost: 580 },
-      { id: 'exploration_age', name: 'Kəşflər əsri', icon: Compass, unlocked: false, description: 'Kolumb, Vasco da Qama və digərlərinin böyük coğrafi kəşfləri. Yeni dünya ilə əlaqələrin qurulması.', position: { x: 80, y: 45 }, cost: 580 },
-      { id: 'artistic_academies', name: 'Sənət akademiyaları', icon: Building2, unlocked: false, description: 'Rəssamlıq və heykəltəraşlıq üçün rəsmi təhsil müəssisələrinin yaradılması. Sənət təhsilinin sistemləşdirilməsi.', position: { x: 35, y: 65 }, cost: 580 },
-      { id: 'courtly_culture', name: 'Saray mədəniyyəti', icon: Crown, unlocked: false, description: 'Aristokrat saraylarında zərif mədəniyyətin inkişafı. Ədəbiyyat, musiqi və rəqsin yüksək səviyyədə təkmilləşməsi.', position: { x: 70, y: 75 }, cost: 580 }
+      { id: 'seljuk_rise', name: 'Səlcuqların Yüksəlişi', icon: Sword, unlocked: false, description: 'Türk Səlcuqlarının Anadolu və Orta Şərqdə güclənməsi. Bizans İmperatorluğuna qarşı böyük zəfərlər və yeni dövlətin qurulması.', position: { x: 20, y: 25 }, cost: 580 },
+      { id: 'manzikert_battle', name: 'Malazgird Döyüşü', icon: Swords, unlocked: false, description: '1071-ci ildə Sultan Alparslanın Bizans İmperatoru Diogenə qarşı qazandığı tarixi zəfər. Anadolunun Türklər tərəfindən fəthinə yol açan böyük döyüş.', position: { x: 50, y: 35 }, cost: 580 },
+      { id: 'nizamiyya_madrasa', name: 'Nizamiyyə Mədrəsəsi', icon: Building2, unlocked: false, description: 'Vizir Nizamülmülkün qurduğu böyük təhsil sistemi. Bağdad, Nişapur və digər şəhərlərdə açılan məşhur mədrəsələr və təhsil islahatları.', position: { x: 80, y: 45 }, cost: 580 },
+      { id: 'first_crusade', name: 'I Xaçlı Yürüşü', icon: Cross, unlocked: false, description: '1095-1099-cu illərdə Avropalıların Qüdsü ələ keçirmək üçün təşkil etdiyi ilk böyük hərbi yürüş. Müsəlman dünyasında ciddi dəyişikliklərə səbəb oldu.', position: { x: 35, y: 65 }, cost: 580 },
+      { id: 'jerusalem_conquest', name: 'Qüdsün Ələ Keçirilməsi', icon: Flame, unlocked: false, description: 'Səlibçilərin 1099-cu ildə Qüdsü ələ keçirməsi və burada Qüds Krallığının qurulması. Müsəlmanlar üçün böyük faciə və dirəniş ruhunun doğması.', position: { x: 70, y: 75 }, cost: 580 }
     ]
   },
   {
@@ -470,11 +470,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'high_renaissance', name: 'Yüksək Rönesans', icon: Star, unlocked: false, description: 'Leonardo, Mikelancelo və Raffaelın yaradıcılıq zirvəsi. Sənətdə mükəmməllik və harmoniya dövrü.', position: { x: 20, y: 25 }, cost: 600 },
-      { id: 'political_theory', name: 'Siyasi nəzəriyyə', icon: BookOpen, unlocked: false, description: 'Makiavellinin "Hökmdar" əsəri və müasir siyasi düşüncənin təməllərinin qoyulması. Dövlət idarəçiliyində realist yanaşma.', position: { x: 50, y: 35 }, cost: 600 },
-      { id: 'architectural_revolution', name: 'Memarlıq inqilabı', icon: Building, unlocked: false, description: 'Bramante və Palladionun memarlıq yenilikləri. Klassik proporsiyalar və yeni tikinti texnikalarının tətbiqi.', position: { x: 80, y: 45 }, cost: 600 },
-      { id: 'cultural_synthesis', name: 'Mədəni sintez', icon: Palette, unlocked: false, description: 'Şərq və Qərb mədəniyyətlərinin birləşməsi. Antik miras ilə müasir yeniliklərin harmonik vəhdəti.', position: { x: 35, y: 65 }, cost: 600 },
-      { id: 'renaissance_legacy', name: 'Rönesans irsi', icon: Crown, unlocked: false, description: 'Rönesans dövründə formalaşan dəyərlərin gələcək əsrlərə təsiri. Modern Avropa mədəniyyətinin təməlləri.', position: { x: 70, y: 75 }, cost: 600 }
+      { id: 'jerusalem_retaken', name: 'Qüdsün Geri Alınması', icon: RotateCcw, unlocked: false, description: 'Salahəddin Əyyubinin 1187-ci ildə Qüdsü səlibçilərdən geri alması. Müsəlmanların böyük zəfəri və Qüdsün yenidən İslam nəzarətinə keçməsi.', position: { x: 20, y: 25 }, cost: 600 },
+      { id: 'third_crusade', name: 'Üçüncü Xaçlı Səfəri', icon: Cross, unlocked: false, description: 'İngiltərə, Fransa və Almaniya krallarının Qüdsü yenidən almaq üçün təşkil etdiyi böyük səfər. Salahəddinlə döyüş və uzun mühasirə dövrü.', position: { x: 50, y: 35 }, cost: 600 },
+      { id: 'baghdad_invasion', name: 'Bağdadın İstilası', icon: Swords, unlocked: false, description: '1258-ci ildə Monqolların Bağdadı işğal etməsi və Abbasid Xəlifəliyinin sonu. İslam dünyasında böyük dağıntı və dəyişikliklərin başlanğıcı.', position: { x: 80, y: 45 }, cost: 600 },
+      { id: 'ottoman_rise', name: 'Osmanlının Yüksəlişi', icon: Star, unlocked: false, description: 'Anadoluda Osmanlı Türklərinin güclənməsi və İslam dünyasında yeni güc mərkəzinin formalaşması. Avropaya doğru genişlənmənin başlanğıcı.', position: { x: 35, y: 65 }, cost: 600 },
+      { id: 'constantinople_conquest', name: 'Konstantinopolun Fəthi', icon: Flag, unlocked: false, description: 'Sultan II Mehmed tərəfindən 1453-cü ildə Konstantinopolun fəth edilməsi. Bizans İmperatorluğunun sonu və Osmanlı İmperatorluğunun zirvəsi.', position: { x: 70, y: 75 }, cost: 600 }
     ]
   }
 ];
@@ -1143,12 +1143,12 @@ export default function City() {
     'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
     'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
     'hundred_years_war', 'black_death', 'renaissance_dawn', 'gutenberg_invention', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
-    // Rönesans kartları - RENAISSANCE_SECTIONS ilə tam uyğun ID-lər
-    'humanism_rise', 'medici_patronage', 'printing_press', 'perspective_art', 'classical_revival', // Rönesans - 1 (5 kart)
-    'leonardo_innovations', 'michelangelo_sistine', 'florence_republic', 'patron_system', 'renaissance_education', // Rönesans - 2 (5 kart)
-    'scientific_revolution', 'venetian_trade', 'papal_renaissance', 'banking_revolution', 'diplomatic_innovation', // Rönesans - 3 (5 kart)
-    'northern_renaissance', 'reformation_beginning', 'exploration_age', 'artistic_academies', 'courtly_culture', // Rönesans - 4 (5 kart)
-    'high_renaissance', 'political_theory', 'architectural_revolution', 'cultural_synthesis', 'renaissance_legacy', // Rönesans - 5 (5 kart)
+    // Rönesans kartları - Orta Çağ Şərq sistemi ilə tam uyğun ID-lər
+    'empire_weakness', 'islam_religion_rise', 'caliphate_system', 'rashidun_caliphate', 'islamic_conquests', // Rönesans - 1 (5 kart)
+    'umayyad_caliphate', 'spain_conquest', 'house_wisdom', 'abbasid_caliphate', 'baghdad_founding', // Rönesans - 2 (5 kart)
+    'translation_movement', 'agricultural_revolution', 'andalusia', 'fatimid_rule', 'trade_routes', // Rönesans - 3 (5 kart)
+    'seljuk_rise', 'manzikert_battle', 'nizamiyya_madrasa', 'first_crusade', 'jerusalem_conquest', // Rönesans - 4 (5 kart)
+    'jerusalem_retaken', 'third_crusade', 'baghdad_invasion', 'ottoman_rise', 'constantinople_conquest', // Rönesans - 5 (5 kart)
     // Modern Avrupa kartları
     'luther_reformation', 'calvin_geneva', 'habsburg_wars', 'ottoman_expansion', 'exploration_new_world', // Modern Avrupa - 1 (5 kart)
     'copernicus_revolution', 'galileo_telescope', 'thirty_years_war', 'mercantilism', 'baroque_art', // Modern Avrupa - 2 (5 kart)
@@ -2106,9 +2106,9 @@ export default function City() {
     return 14000; // Orta Çağ Qərb toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5)
   };
 
-  // Rönesans maksimum XP hesablama
+  // Rönesans maksimum XP hesablama - Orta Çağ Şərq ilə tam eyni
   const getRenaissanceMaxXp = (): number => {
-    return 14000; // Rönesans toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5) - Orta Çağ Şərq ilə eyni
+    return 14000; // Rönesans toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5) - Orta Çağ Şərq sistemi
   };
 
   // Modern Asiya maksimum XP hesablama
