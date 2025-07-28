@@ -5641,15 +5641,12 @@ export default function City() {
                     </filter>
                   </defs>
                   
-                  {/* Sequential Connecting Roads - Renaissance kartları arası bağlantılar */}
-                  {section.features.map((feature, i) => {
-                    if (i === 0) return null;
+                  {/* Sequential Connecting Roads */}
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null;
                     
-                    const prevFeature = section.features[i - 1];
-                    const isUnlocked = hasXpReward(feature.id);
+                    const prevFeature = section.features[index - 1];
                     const isPrevUnlocked = hasXpReward(prevFeature.id);
-                    
-                    // Kartların mərkəz koordinatları - yüzdə koordinatları
                     const x1 = prevFeature.position.x;
                     const y1 = prevFeature.position.y;
                     const x2 = feature.position.x;
@@ -5662,33 +5659,23 @@ export default function City() {
                     // Kavisli xət üçün kontrol nöqtələri
                     const midX = (x1 + x2) / 2;
                     const midY = (y1 + y2) / 2;
-                    
-                    // Kavis gücü və yönü
-                    const angle = Math.atan2(dy, dx);
+                    const angle = Math.atan2(y2 - y1, x2 - x1);
                     const perpAngle = angle + Math.PI / 2;
-                    const curveStrength = distance * 0.2;
+                    const curveStrength = distance * 0.3;
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
                     
-                    // Alternativ kavis yönləri
-                    const curveDirection = i % 2 === 0 ? 1 : -1;
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Renaissance üçün qırmızı tema xətt rəngi - Orta Çağ Şərq sistemi kimi
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#DC2626";
-                    
                     return (
-                      <g key={`renaissance-curved-path-${feature.id}`}>
-                        <path
-                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
-                          stroke={strokeColor}
-                          strokeWidth="0.4"
-                          fill="none"
-                          className="transition-all duration-1000 ease-in-out"
-                          opacity="0.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </g>
+                      <path
+                        key={`renaissance-curved-path-${feature.id}`}
+                        d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                        stroke={isPrevUnlocked ? "#fbbf24" : "#6b7280"}
+                        strokeWidth="0.8"
+                        fill="none"
+                        strokeDasharray={isPrevUnlocked ? "none" : "2,2"}
+                      />
                     );
                   })}
                 </svg>
@@ -5747,15 +5734,25 @@ export default function City() {
                           }
                         }}
                       >
-                        {/* Feature Card - Renaissance qırmızı tema */}
                         <div
-                          className={`relative rounded-lg border-2 transition-all duration-500 ${
-                            isNextUnlockable 
-                              ? 'w-24 h-16 scale-[1.35] bg-gradient-to-br from-red-400 to-rose-500 border-red-300 shadow-2xl shadow-red-400/60'
-                              : isUnlocked 
-                              ? 'w-20 h-14 bg-gradient-to-br from-red-500 to-rose-600 border-red-400 shadow-xl shadow-red-500/40' 
-                              : 'w-20 h-14 bg-gradient-to-br from-red-700 to-rose-800 border-red-600 shadow-lg opacity-70'
-                          }`}
+                          onClick={() => handleFeatureClick(feature, section.id)}
+                          className={`
+                            relative cursor-pointer transition-all duration-500 z-20
+                            ${isUnlocked || isNextUnlockable ? 'transform scale-[1.35]' : 'scale-100'}
+                            w-20 h-14 rounded-lg border-2 shadow-lg
+                            ${isUnlocked 
+                              ? 'border-red-400 bg-gradient-to-br from-red-600 to-rose-700 shadow-red-400/60' 
+                              : isNextUnlockable 
+                              ? 'border-red-500 bg-gradient-to-br from-red-500 to-rose-600 shadow-red-500/60' 
+                              : 'border-stone-400 bg-gradient-to-br from-stone-600 to-stone-700 shadow-stone-400/60'
+                            }
+                          `}
+                          style={{
+                            position: 'absolute',
+                            left: `${feature.position.x}%`,
+                            top: `${feature.position.y}%`,
+                            transform: `translate(-50%, -50%) ${isUnlocked || isNextUnlockable ? 'scale(1.35)' : 'scale(1.0)'}`
+                          }}
                         >
                           
                           {/* Lock Overlay for Locked Cards - Orta Çağ Şərq sistemi dəqiq kopyası */}
@@ -5826,19 +5823,23 @@ export default function City() {
                             </div>
                           )}
                           
-                          <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                            <IconComponent className={`w-5 h-5 mb-1 ${
+                          <div className="relative flex flex-col items-center justify-center h-full p-1 text-center">
+                            <IconComponent className={`w-5 h-5 ${
                               isUnlocked 
                                 ? 'text-red-100 drop-shadow-lg' 
                                 : isNextUnlockable 
                                 ? 'text-red-100 drop-shadow-lg' 
                                 : 'text-stone-400'
                             }`} />
-                            <span className={`text-xs font-medium text-center leading-tight ${
+                          </div>
+                          
+                          {/* Kart adı altında - Orta Çağ Şərq kimi */}
+                          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-24 text-center">
+                            <span className={`text-xs font-medium leading-tight block ${
                               isUnlocked 
-                                ? 'text-red-100' 
+                                ? 'text-red-200 drop-shadow-lg' 
                                 : isNextUnlockable 
-                                ? 'text-red-100' 
+                                ? 'text-red-200 drop-shadow-lg' 
                                 : 'text-stone-400'
                             }`}>
                               {feature.name}
