@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Settings, Atom, Rocket, Brain, Dna, Microscope, CloudRain, Upload, Wifi, Clock, Monitor, Code, Infinity, Globe, Waves, Fist, Bomb } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -341,7 +341,7 @@ const ANCIENT_CHINA_SECTIONS = [
   }
 ];
 
-// Orta Çağ Şərq Bölümləri - Antik Roma ilə eyni struktur, sarımtıl rəng
+// Orta Çağ Şərq Bölümləri - Sarımtıl rəng təması  
 const MIDDLE_AGE_EAST_SECTIONS = [
   {
     id: 'middle-east-1',
@@ -548,71 +548,343 @@ const RENAISSANCE_SECTIONS = [
   }
 ];
 
-/*
-  egypt: {
-    name: 'Qədim Misir',
-    color: 'from-yellow-600 via-amber-500 to-orange-600', // Sarı tonlar
-    textColor: 'text-yellow-100',
-    period: 'B.C. 3100 - 30',
-    description: 'Nil çayı kənarında yaranan böyük sivilizasiya. Piramidlər, mumiyalama, hiroqlif yazısı və güçlü fironlar ilə tanınır. Mühəndislik və riyaziyyat sahəsində böyük nailiyyətlər əldə etmişdir.',
-    sections: [
-      {
-        id: 'egypt-1',
-        title: 'Antik Misir - 1',
-        features: [
-          { id: 'pyramids', name: 'Piramid Tikintisi', icon: Mountain, description: 'Böyük piramidlərin tikilməsi və mühəndislik bilikləri', position: { x: 20, y: 25 }, cost: 300 },
-          { id: 'hieroglyphs', name: 'Hiroqlif Yazısı', icon: BookOpen, description: 'Qədim Misir yazı sisteminin inkişafı', position: { x: 50, y: 35 }, cost: 300 },
-          { id: 'nile_management', name: 'Nil Çayı İdarəetməsi', icon: Zap, description: 'Su kanalları və suvarma sistemləri', position: { x: 80, y: 45 }, cost: 300 },
-          { id: 'mummification', name: 'Mumiyalama Sənəti', icon: Heart, description: 'Ölülərin qorunması və dini rituallar', position: { x: 35, y: 65 }, cost: 300 },
-          { id: 'pharaoh_rule', name: 'Fironun Hakimiyyəti', icon: Crown, description: 'İlahi hakimiyyət konsepti və dövlət idarəçiliyi', position: { x: 70, y: 75 }, cost: 300 }
-        ]
-      },
-      {
-        id: 'egypt-2',
-        title: 'Antik Misir - 2', 
-        features: [
-          { id: 'temple_construction', name: 'Məbəd Tikintisi', icon: Home, description: 'Böyük məbədlərin tikintisi və memarlıq', position: { x: 20, y: 25 }, cost: 350 },
-          { id: 'astronomy', name: 'Astronomiya', icon: Star, description: 'Ulduz xəritələri və təqvim sistemi', position: { x: 50, y: 35 }, cost: 350 },
-          { id: 'medicine_ancient', name: 'Qədim Tibbet', icon: Heart, description: 'Cerrahiyyə və müalicə üsulları', position: { x: 80, y: 45 }, cost: 350 },
-          { id: 'trade_routes', name: 'Ticarət Yolları', icon: Coins, description: 'Afrika və Asiya ilə ticarət əlaqələri', position: { x: 35, y: 65 }, cost: 350 },
-          { id: 'arts_crafts', name: 'Sənət və Sənətkarlıq', icon: Palette, description: 'Qızıl işçiliyi və incə sənətlər', position: { x: 70, y: 75 }, cost: 350 }
-        ]
-      },
-      {
-        id: 'egypt-3',
-        title: 'Antik Misir - 3',
-        features: [
-          { id: 'military_egypt', name: 'Misir Ordusu', icon: Sword, description: 'Döyüş arabası və hərbi təşkilat', position: { x: 20, y: 25 }, cost: 400 },
-          { id: 'papyrus', name: 'Papirus İstehsalı', icon: BookOpen, description: 'Yazı materialının kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 400 },
-          { id: 'sphinx', name: 'Sfinks İnşaası', icon: Crown, description: 'Böyük heykəltəraşlıq əsərləri', position: { x: 80, y: 45 }, cost: 400 },
-          { id: 'agriculture_nile', name: 'Nil Kənarında Kənd Təsərrüfatı', icon: Apple, description: 'Məhsuldar torpaqlardan istifadə', position: { x: 35, y: 65 }, cost: 400 },
-          { id: 'dynasty', name: 'Sülalə Sistemi', icon: Users, description: 'Hakimiyyətin ötürülməsi və dövlət strukturu', position: { x: 70, y: 75 }, cost: 400 }
-        ]
-      },
-      {
-        id: 'egypt-4',
-        title: 'Antik Misir - 4',
-        features: [
-          { id: 'alexandria', name: 'İsgəndəriyyə Şəhəri', icon: Home, description: 'Böyük limanın və şəhərin tikintisi', position: { x: 20, y: 25 }, cost: 450 },
-          { id: 'library', name: 'İsgəndəriyyə Kitabxanası', icon: BookOpen, description: 'Dünyanın ən böyük bilik mərkəzi', position: { x: 50, y: 35 }, cost: 450 },
-          { id: 'cleopatra', name: 'Kleopatra Dövrü', icon: Crown, description: 'Son firon və Roma ilə əlaqələr', position: { x: 80, y: 45 }, cost: 450 },
-          { id: 'embalming', name: 'Mükəmməl Mumiyalama', icon: Heart, description: 'Ölüm sonrası həyat inancları', position: { x: 35, y: 65 }, cost: 450 },
-          { id: 'mathematics', name: 'Misir Riyaziyyatı', icon: Star, description: 'Həndəsə və hesablama sistemləri', position: { x: 70, y: 75 }, cost: 450 }
-        ]
-      },
-      {
-        id: 'egypt-5',
-        title: 'Antik Misir - 5',
-        features: [
-          { id: 'afterlife', name: 'Ölümdən Sonra Həyat', icon: Heart, description: 'Dini inanclar və mənəvi dünya görüşü', position: { x: 20, y: 25 }, cost: 500 },
-          { id: 'golden_age', name: 'Qızıl Dövrü', icon: Crown, description: 'Misirin zirvə dönəmi və mədəni irsi', position: { x: 50, y: 35 }, cost: 500 },
-          { id: 'legacy', name: 'Misir İrsi', icon: Star, description: 'Dünya sivilizasiyasına töhfələr', position: { x: 80, y: 45 }, cost: 500 },
-          { id: 'decline', name: 'Tənəzzül Dövrü', icon: RefreshCw, description: 'Xarici işğal və daxili problemlər', position: { x: 35, y: 65 }, cost: 500 },
-          { id: 'modern_influence', name: 'Müasir Təsir', icon: Sparkles, description: 'Günümüzə qədər uzanan mədəni təsir', position: { x: 70, y: 75 }, cost: 500 }
-        ]
-      }
+// Modern Çağ Avropa Bölümləri - EU Blue Theme
+const MODERN_EUROPE_SECTIONS = [
+  {
+    id: 'modern-europe-1',
+    title: 'Modern Avrupa - 1',
+    bgColor: 'from-blue-700 via-blue-600 to-blue-800', // EU mavisi
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'protestant_reformation', name: 'Protestant Reformasiyası', icon: Cross, unlocked: false, description: 'Martin Luterin kilsə islahatı və Xristianlığın bölünməsi. 95 tezis və yeni dini hərəkatların başlanğıcı.', position: { x: 20, y: 25 }, cost: 720 },
+      { id: 'printing_revolution', name: 'Çap İnqilabı', icon: Book, unlocked: false, description: 'Gutenberg çap maşınının yayılması və kitabların kütləvi istehsalı. Bilik və informasiyanın demokratikləşməsi.', position: { x: 50, y: 35 }, cost: 720 },
+      { id: 'age_of_exploration', name: 'Kəşflər Dövrü', icon: Ship, unlocked: false, description: 'Kolumb, Vasco da Gama və digər dənizçilərin böyük coğrafi kəşfləri. Yeni dünya və ticarət yollarının açılması.', position: { x: 80, y: 45 }, cost: 720 },
+      { id: 'banking_medici', name: 'Medici Bankçılıq Sistemi', icon: Coins, unlocked: false, description: 'Modern bankçılığın təməllərinin qoyulması və beynəlxalq maliyyə sisteminin yaradılması.', position: { x: 35, y: 65 }, cost: 720 },
+      { id: 'scientific_method_bacon', name: 'Elmi Metod (Bacon)', icon: Target, unlocked: false, description: 'Francis Baconun induktiv metodu və müasir elmi tədqiqatın əsaslarının qoyulması.', position: { x: 70, y: 75 }, cost: 720 }
     ]
   },
+  {
+    id: 'modern-europe-2',
+    title: 'Modern Avrupa - 2',
+    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'copernicus_revolution', name: 'Kopernik İnqilabı', icon: Sun, unlocked: false, description: 'Heliosentrik sistem və astronomiya sahəsində inqilab. Yer kürəsinin günəş ətrafında dövr etməsi nəzəriyyəsi.', position: { x: 20, y: 25 }, cost: 740 },
+      { id: 'galileo_telescope', name: 'Galileo Teleskopu', icon: Eye, unlocked: false, description: 'Astronomik müşahidələr və elmə empirik yanaşmanın inkişafı. İnkvizisiya və elmin qarşıdurması.', position: { x: 50, y: 35 }, cost: 740 },
+      { id: 'thirty_years_war', name: 'Otuz İllik Müharibə', icon: Swords, unlocked: false, description: '1618-1648-ci illər arasında Avropada dini və siyasi münaqişə. Vestfaliya sülhü və müasir dövlət sisteminin formalaşması.', position: { x: 80, y: 45 }, cost: 740 },
+      { id: 'mercantilism', name: 'Merkantilizm', icon: Coins, unlocked: false, description: 'Ticarət və iqtisadi siyasətin yeni nəzəriyyəsi. Dövlət müdaxiləsi və qızıl ehtiyyatlarının toplanması.', position: { x: 35, y: 65 }, cost: 740 },
+      { id: 'baroque_art', name: 'Barok Sənəti', icon: Palette, unlocked: false, description: 'Barok üslubunun yaranması və yayılması. Emosional təsir və teatrallıq. Bernini və Karavaccio.', position: { x: 70, y: 75 }, cost: 740 }
+    ]
+  },
+  {
+    id: 'modern-europe-3',
+    title: 'Modern Avrupa - 3',
+    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'louis_xiv_absolutism', name: 'XIV Lui Absolutizmi', icon: Crown, unlocked: false, description: 'Mütləq monarxiyanın zirvəsi və Versay sarayının qurulması. "Dövlət mənəm" prinsipi.', position: { x: 20, y: 25 }, cost: 760 },
+      { id: 'newton_principia', name: 'Nyutonun Prinsipiası', icon: Target, unlocked: false, description: 'Isaac Nyutonun riyazi fizikası və klassik mexanikaların təməlləri. Qravitasiya qanunu və hərəkət qanunları.', position: { x: 50, y: 35 }, cost: 760 },
+      { id: 'glorious_revolution', name: 'Şanlı İnqilab', icon: Flag, unlocked: false, description: '1688-ci ildə İngiltərədə parlament hökmranlığının təsisi. Konstitusiya monarxiya və hüquqların təminatı.', position: { x: 80, y: 45 }, cost: 760 },
+      { id: 'peter_great_reforms', name: 'Böyük Petrin İslahatları', icon: Hammer, unlocked: false, description: 'Rusiyanın qərbləşdirilməsi və modernləşdirilməsi. Yeni paytaxt Sankt-Peterburqun qurulması.', position: { x: 35, y: 65 }, cost: 760 },
+      { id: 'coffee_house_culture', name: 'Qəhvəxana Mədəniyyəti', icon: Coffee, unlocked: false, description: 'Avropa şəhərlərində intellektual müzakirə mərkəzləri. Müasirlıq və ictimai rəyin formalaşması.', position: { x: 70, y: 75 }, cost: 760 }
+    ]
+  },
+  {
+    id: 'modern-europe-4',
+    title: 'Modern Avrupa - 4',
+    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'enlightenment', name: 'Maarifçilik', icon: Sun, unlocked: false, description: 'Ağıl və elm əsasında cəmiyyətin yenidən qurulması. Volter, Russo və Dideronun fikirlər sistemi.', position: { x: 20, y: 25 }, cost: 780 },
+      { id: 'encyclopedia', name: 'Ensiklopediya', icon: BookOpen, unlocked: false, description: 'Diderot və D\'Alemberin böyük bilik toplama layihəsi. Bütün elm sahələrinin sistematik təsviri.', position: { x: 50, y: 35 }, cost: 780 },
+      { id: 'seven_years_war', name: 'Yeddi İllik Müharibə', icon: Swords, unlocked: false, description: '1756-1763-də dünya miqyasında ilk böyük müharibə. Koloniya imperiyaları arasında rəqabət.', position: { x: 80, y: 45 }, cost: 780 },
+      { id: 'industrial_revolution', name: 'Sənaye İnqilabı', icon: Gear, unlocked: false, description: 'Buxar mühərrikinin icadı və fabrik istehsalının başlanması. İngiltərədə tekstil sənayesinin mexanikləşməsi.', position: { x: 35, y: 65 }, cost: 780 },
+      { id: 'adam_smith', name: 'Adam Smith', icon: TrendingUp, unlocked: false, description: '"Millətlərin sərvəti" əsəri və sərbəst ticarət nəzəriyyəsi. "Görünməz əl" konsepti və iqtisadi liberalizm.', position: { x: 70, y: 75 }, cost: 780 }
+    ]
+  },
+  {
+    id: 'modern-europe-5',
+    title: 'Modern Avrupa - 5',
+    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
+    textColor: 'text-blue-100',
+    features: [
+      { id: 'french_revolution', name: 'Fransa İnqilabı', icon: Flag, unlocked: false, description: '1789-cu ildə Fransa İnqilabının başlanması. Bastiliya həpisxanasının alınması və insan hüquqları bəyannaməsi.', position: { x: 20, y: 25 }, cost: 800 },
+      { id: 'napoleon_rise', name: 'Napoleonun Yüksəlişi', icon: Crown, unlocked: false, description: 'Napoleon Bonapartın hakimiyyətə gəlməsi və Avropanın yenidən formalaşması. Hərbi dahi və hüquq kodeksi.', position: { x: 50, y: 35 }, cost: 800 },
+      { id: 'nationalism_birth', name: 'Millətçiliyin Doğması', icon: Flag, unlocked: false, description: 'Milli şüurun oyandırılması və millət-dövlət konseptinin formalaşması. Romantizm və milli mədəniyyət.', position: { x: 80, y: 45 }, cost: 800 },
+      { id: 'congress_vienna', name: 'Vyana Konqresi', icon: Handshake, unlocked: false, description: '1815-ci ildə Napoleondan sonra Avropanın yenidən təşkili. Güclər balansı və legitimlik prinsipi.', position: { x: 35, y: 65 }, cost: 800 },
+      { id: 'romantic_movement', name: 'Romantik Hərəkat', icon: Heart, unlocked: false, description: 'Ədəbiyyat və sənətdə yeni hərəkat. Duyğu, təbiət və fərdi ifadənin üstünlüyü. Goethe və Beethoven.', position: { x: 70, y: 75 }, cost: 800 }
+    ]
+  }
+];
+
+// Modern Çağ Amerika Bölümləri - American Red Theme  
+const MODERN_AMERICA_SECTIONS = [
+  {
+    id: 'modern-america-1',
+    title: 'Modern Amerika - 1',
+    bgColor: 'from-red-800 via-red-700 to-red-900', // Amerika qırmızısı
+    textColor: 'text-red-100',
+    features: [
+      { id: 'columbus_discovery', name: 'Kolumbun Kəşfi', icon: Ship, unlocked: false, description: '1492-ci ildə Kristofer Kolumbun Amerika qitəsini kəşf etməsi. Köhnə və Yeni Dünya arasında əlaqənin qurulması.', position: { x: 20, y: 25 }, cost: 720 },
+      { id: 'conquistadors', name: 'Konkvistadorlar', icon: Sword, unlocked: false, description: 'İspan fəthçilərinin Aztek və İnka imperiyalarını məhv etməsi. Kortes, Pizarro və yeni dünya qızılı.', position: { x: 50, y: 35 }, cost: 720 },
+      { id: 'colonial_settlements', name: 'Kolonial Yaşayış Yerleri', icon: Home, unlocked: false, description: 'Şimali Amerikada ilk Avropa koloniyalarının qurulması. Virciniya, Massachusetts və Yeni Amsterdam.', position: { x: 80, y: 45 }, cost: 720 },
+      { id: 'triangular_trade', name: 'Üçbucaq Ticarəti', icon: RefreshCw, unlocked: false, description: 'Avropa, Afrika və Amerika arasında qul ticarəti əsaslı iqtisadi sistem. Şəkər, tütün və qul dövriyyəsi.', position: { x: 35, y: 65 }, cost: 720 },
+      { id: 'native_american_contact', name: 'Yerli Amerika İlə Əlaqə', icon: Users, unlocked: false, description: 'Avropa və yerli Amerika xalqları arasında ilk qarşılaşmalar. Xəstəlik, münaqişə və mədəni mübadilə.', position: { x: 70, y: 75 }, cost: 720 }
+    ]
+  },
+  {
+    id: 'modern-america-2',
+    title: 'Modern Amerika - 2',
+    bgColor: 'from-red-800 via-red-700 to-red-900',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'revolutionary_war', name: 'İnqilab Müharibəsi', icon: Flag, unlocked: false, description: '1775-1783-cü illərdə Amerika müstəqillik müharibəsi. Boston Çay Partiyası və George Washington.', position: { x: 20, y: 25 }, cost: 740 },
+      { id: 'declaration_independence', name: 'Müstəqillik Bəyannaməsi', icon: Scroll, unlocked: false, description: '1776-cı il 4 iyul - Thomas Jeffersonun yazdığı tarixi sənəd və Amerika Birləşmiş Ştatlarının doğuşu.', position: { x: 50, y: 35 }, cost: 740 },
+      { id: 'constitution_convention', name: 'Konstitusiya Konvensiyası', icon: Scale, unlocked: false, description: '1787-ci ildə Filadelfiyada konstitusiya yazılması. Federalizm və güclər ayrılığı prinsipi.', position: { x: 80, y: 45 }, cost: 740 },
+      { id: 'westward_expansion', name: 'Qərbə Genişlənmə', icon: ArrowRight, unlocked: false, description: 'Louisiana Territory alınması və qərbə doğru territoriya genişlənməsi. Manifest Destiny ideologiyası.', position: { x: 35, y: 65 }, cost: 740 },
+      { id: 'cotton_slavery', name: 'Pambıq və Köləlik', icon: Plant, unlocked: false, description: 'Cənubda pambıq təsərrüfatının inkişafı və köləlik sisteminin möhkəmlənməsi. Cotton Gin icadı.', position: { x: 70, y: 75 }, cost: 740 }
+    ]
+  },
+  {
+    id: 'modern-america-3',
+    title: 'Modern Amerika - 3',
+    bgColor: 'from-red-800 via-red-700 to-red-900',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'war_of_1812', name: '1812-ci İl Müharibəsi', icon: Swords, unlocked: false, description: 'İngiltərə ilə ikinci müharibə və Amerika müstəqilliyinin son təsdiqi. Star-Spangled Banner himni.', position: { x: 20, y: 25 }, cost: 760 },
+      { id: 'monroe_doctrine', name: 'Monroe Doktrinası', icon: Shield, unlocked: false, description: '1823-cü ildə Avropanın Amerika qitəsinə müdaxiləsinin qarşısının alınması. "Amerika amerikalılarındır".', position: { x: 50, y: 35 }, cost: 760 },
+      { id: 'jackson_democracy', name: 'Jackson Demokratiyası', icon: Users, unlocked: false, description: 'Andrew Jacksonun prezidentliyi və kütləvi demokratiyanın genişlənməsi. Hind deportasiyası.', position: { x: 80, y: 45 }, cost: 760 },
+      { id: 'industrial_north', name: 'Şimal Sənayesi', icon: Gear, unlocked: false, description: 'Şimali ştatların sənayiləşməsi və şəhərləşmə prosesi. Fabrik sistemi və işçi sinifinin formalaşması.', position: { x: 35, y: 65 }, cost: 760 },
+      { id: 'railroad_expansion', name: 'Dəmir Yol Genişlənməsi', icon: Train, unlocked: false, description: 'Transkontinental dəmir yolun tikintisi və nəqliyyat inqilabı. Ölkənin birləşdirilməsi.', position: { x: 70, y: 75 }, cost: 760 }
+    ]
+  },
+  {
+    id: 'modern-america-4',
+    title: 'Modern Amerika - 4',
+    bgColor: 'from-red-800 via-red-700 to-red-900',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'mexican_american_war', name: 'Meksika-Amerika Müharibəsi', icon: Swords, unlocked: false, description: '1846-1848-ci illərdə Meksika ilə müharibə və böyük ərazilər əldə edilməsi. Kaliforniya və Texas.', position: { x: 20, y: 25 }, cost: 780 },
+      { id: 'california_gold_rush', name: 'Kaliforniya Qızıl Həvəsi', icon: Coins, unlocked: false, description: '1849-cu ildə qızıl kəşfi və kütləvi miqrasiya. "49ers" və qərb sahillərinin sürətli inkişafı.', position: { x: 50, y: 35 }, cost: 780 },
+      { id: 'compromise_1850', name: '1850-ci İl Kompromisi', icon: Handshake, unlocked: false, description: 'Köləlik məsələsi ətrafında Şimal və Cənub arasında siyasi razılaşma. Henry Clay və Senat müzakirələri.', position: { x: 80, y: 45 }, cost: 780 },
+      { id: 'uncle_toms_cabin', name: 'Tom Dayının Daxası', icon: Book, unlocked: false, description: 'Harriet Beecher Stowun romanı və köləlik əleyhinə ictimai rəyin formalaşması. Ədəbiyyatın siyasi təsiri.', position: { x: 35, y: 65 }, cost: 780 },
+      { id: 'kansas_nebraska', name: 'Kansas-Nebraska Aktı', icon: Map, unlocked: false, description: '1854-cü ildə xalq sərbəstliyi prinsipi və "Qanlı Kansas" hadisələri. Köləlik məsələsinin kəskinləşməsi.', position: { x: 70, y: 75 }, cost: 780 }
+    ]
+  },
+  {
+    id: 'modern-america-5',
+    title: 'Modern Amerika - 5',
+    bgColor: 'from-red-800 via-red-700 to-red-900',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'lincoln_election', name: 'Linkolnun Seçilməsi', icon: Crown, unlocked: false, description: '1860-cı ildə Abraham Linkolnun prezident seçilməsi və Cənub ştatlarının ayrılması təhdidi.', position: { x: 20, y: 25 }, cost: 800 },
+      { id: 'civil_war_begins', name: 'Vətəndaş Müharibəsinin Başlanması', icon: Swords, unlocked: false, description: '1861-ci il Fort Sumter hücumu və Amerika Vətəndaş Müharibəsinin başlanması. Şimal və Cənubun ayrılması.', position: { x: 50, y: 35 }, cost: 800 },
+      { id: 'emancipation_proclamation', name: 'Azadlıq Bəyannaməsi', icon: Scroll, unlocked: false, description: '1863-cü ildə Linkolnun köləliyi ləğv edən bəyannaməsi. Müharibənin məqsədinin dəyişməsi.', position: { x: 80, y: 45 }, cost: 800 },
+      { id: 'gettysburg_address', name: 'Gettysburg Nitqi', icon: Flag, unlocked: false, description: '1863-cü ildə Linkolnun məşhur nitqi və millətlərin demokratik dəyərlərinin təsdiqi.', position: { x: 35, y: 65 }, cost: 800 },
+      { id: 'reconstruction_era', name: 'Yenidənqurma Dövrü', icon: Hammer, unlocked: false, description: 'Vətəndaş müharibəsindən sonra Cənubun yenidən qurulması və köləlikdən sonrakı dövrün problemləri.', position: { x: 70, y: 75 }, cost: 800 }
+    ]
+  }
+];
+
+// Modern Çağ Asiya Bölümləri - Chinese Yellow Theme
+const MODERN_ASIA_SECTIONS = [
+  {
+    id: 'modern-asia-1',
+    title: 'Modern Asiya - 1',
+    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800', // Çin sarısı
+    textColor: 'text-yellow-100',
+    features: [
+      { id: 'ming_dynasty', name: 'Ming Sülaləsi', icon: Crown, unlocked: false, description: '1368-1644-cü illər arasında Çin İmperatorluğunun yüksəlişi. Pekinin yenidən qurulması və Qadağan Şəhər.', position: { x: 20, y: 25 }, cost: 720 },
+      { id: 'zheng_he_voyages', name: 'Zheng He Səyahətləri', icon: Ship, unlocked: false, description: '1405-1433-cü illərdə Çin donanmasının böyük dəniz ekspedisiyaları. Hind Okeanı və Afrika sahilləri.', position: { x: 50, y: 35 }, cost: 720 },
+      { id: 'grand_canal', name: 'Böyük Kanal', icon: Waves, unlocked: false, description: 'Çinin şimal və cənubunu birləşdirən böyük su yolunun tamamlanması və ticarətin inkişafı.', position: { x: 80, y: 45 }, cost: 720 },
+      { id: 'confucian_bureaucracy', name: 'Konfutsi Bürokratiyası', icon: Scroll, unlocked: false, description: 'İmperator sistemində Konfutsi fəlsəfəsi əsasında idarəetmə sistemi və mandarin sınıfı.', position: { x: 35, y: 65 }, cost: 720 },
+      { id: 'porcelain_production', name: 'Çini İstehsalı', icon: Circle, unlocked: false, description: 'Yüksək keyfiyyətli çini məmulatının kütləvi istehsalı və beynəlxalq ticarətə təsiri.', position: { x: 70, y: 75 }, cost: 720 }
+    ]
+  },
+  {
+    id: 'modern-asia-2',
+    title: 'Modern Asiya - 2',
+    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
+    textColor: 'text-yellow-100',
+    features: [
+      { id: 'qing_dynasty', name: 'Qing Sülaləsi', icon: Crown, unlocked: false, description: '1644-1912-ci illər arasında Mançu hökmranlığı və Çin İmperatorluğunun son dövrü.', position: { x: 20, y: 25 }, cost: 740 },
+      { id: 'kangxi_emperor', name: 'Kangxi İmperatoru', icon: User, unlocked: false, description: 'Çin tarixinin ən uzun müddət hökmranlıq edən imperatoru və mədəni inkişaf dövrü.', position: { x: 50, y: 35 }, cost: 740 },
+      { id: 'closed_door_policy', name: 'Qapalı Qapı Siyasəti', icon: Shield, unlocked: false, description: 'Çinin xarici dünyadan təcrid olunması və ticarət məhdudiyyətləri.', position: { x: 80, y: 45 }, cost: 740 },
+      { id: 'tea_silk_trade', name: 'Çay və İpək Ticarəti', icon: Coffee, unlocked: false, description: 'Çinin əsas ixrac məhsulları və beynəlxalq ticarətdə aparıcı rolu.', position: { x: 35, y: 65 }, cost: 740 },
+      { id: 'japanese_isolation', name: 'Yapon Təcridi (Sakoku)', icon: Shield, unlocked: false, description: '1633-1853-cü illər arasında Yaponiyanın tamamilə bağlı siyasəti və daxili inkişaf.', position: { x: 70, y: 75 }, cost: 740 }
+    ]
+  },
+  {
+    id: 'modern-asia-3',
+    title: 'Modern Asiya - 3',
+    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
+    textColor: 'text-yellow-100',
+    features: [
+      { id: 'opium_wars', name: 'Afyon Müharibələri', icon: Swords, unlocked: false, description: '1839-1860-cı illər arasında Çin və İngiltərə arasında ticarət müharibələri.', position: { x: 20, y: 25 }, cost: 760 },
+      { id: 'treaty_ports', name: 'Müqavilə Limanları', icon: Ship, unlocked: false, description: 'Çinin xarici ticarətə açılması və Avropa nüfuzunun artması.', position: { x: 50, y: 35 }, cost: 760 },
+      { id: 'taiping_rebellion', name: 'Taiping Üsyanı', icon: Flag, unlocked: false, description: '1850-1864-cü illər arasında Çin tarixinin ən qanlı vətəndaş müharibəsi.', position: { x: 80, y: 45 }, cost: 760 },
+      { id: 'meiji_restoration', name: 'Meiji Bərpası', icon: Sunrise, unlocked: false, description: '1868-ci ildə Yaponiyanın modernləşməsi və qərbləşməsi prosesinin başlanması.', position: { x: 35, y: 65 }, cost: 760 },
+      { id: 'boxer_rebellion', name: 'Bokser Üsyanı', icon: Users, unlocked: false, description: '1899-1901-ci illər arasında Çində xarici nüfuza qarşı xalq üsyanı.', position: { x: 70, y: 75 }, cost: 760 }
+    ]
+  },
+  {
+    id: 'modern-asia-4',
+    title: 'Modern Asiya - 4',
+    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
+    textColor: 'text-yellow-100',
+    features: [
+      { id: 'russo_japanese_war', name: 'Rus-Yapon Müharibəsi', icon: Swords, unlocked: false, description: '1904-1905-ci illər arasında Asiyada güc balansını dəyişən müharibə.', position: { x: 20, y: 25 }, cost: 780 },
+      { id: 'republic_of_china', name: 'Çin Respublikası', icon: Flag, unlocked: false, description: '1912-ci ildə Qing Sülaləsinin devrilməsi və respublikanın elan edilməsi.', position: { x: 50, y: 35 }, cost: 780 },
+      { id: 'sun_yat_sen', name: 'Sun Yat-sen', icon: User, unlocked: false, description: 'Modern Çinin atası və demokratik dəyişikliklərin lideri.', position: { x: 80, y: 45 }, cost: 780 },
+      { id: 'warlord_era', name: 'Hərbi Liderlər Dövrü', icon: Sword, unlocked: false, description: '1916-1928-ci illər arasında Çinin parçalanması və regional liderlər.', position: { x: 35, y: 65 }, cost: 780 },
+      { id: 'may_fourth_movement', name: '4 May Hərəkatı', icon: Users, unlocked: false, description: '1919-cu ildə Çində milli oyanış və mədəni modernləşmə hərəkatı.', position: { x: 70, y: 75 }, cost: 780 }
+    ]
+  },
+  {
+    id: 'modern-asia-5',
+    title: 'Modern Asiya - 5',  
+    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
+    textColor: 'text-yellow-100',
+    features: [
+      { id: 'communist_party_china', name: 'Çin Kommunist Partiyası', icon: Star, unlocked: false, description: '1921-ci ildə Çin Kommunist Partiyasının qurulması və Mao Zedungun lidərliyi.', position: { x: 20, y: 25 }, cost: 800 },
+      { id: 'long_march', name: 'Uzun Yürüş', icon: Footprints, unlocked: false, description: '1934-1935-ci illər arasında kommunist qüvvələrinin 9000 km yürüşü.', position: { x: 50, y: 35 }, cost: 800 },
+      { id: 'sino_japanese_war', name: 'İkinci Çin-Yapon Müharibəsi', icon: Swords, unlocked: false, description: '1937-1945-ci illər arasında Çin və Yaponiyanın müharibəsi.', position: { x: 80, y: 45 }, cost: 800 },
+      { id: 'pearl_harbor', name: 'Pearl Harbor', icon: Target, unlocked: false, description: '1941-ci il dekabrın 7-də Yaponiyanın Amerika hücumu və II Dünya müharibəsinin genişlənməsi.', position: { x: 35, y: 65 }, cost: 800 },
+      { id: 'hiroshima_nagasaki', name: 'Hiroşima və Naqasaki', icon: Zap, unlocked: false, description: '1945-ci il avqustda atom bombasının atılması və Yaponiyanın təslim olması.', position: { x: 70, y: 75 }, cost: 800 }
+    ]
+  }
+];
+
+// Galaktik Çağ Bölümləri - Gray Theme
+const GALACTIC_SECTIONS = [
+  {
+    id: 'galactic-1', 
+    title: 'Galaktik Çağ - 1',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800', // Boz ton
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'space_exploration', name: 'Kosmos Kəşfiyyatı', icon: Rocket, unlocked: false, description: 'İlk kosmos missiyaları və planetlərarası səyahətlərin başlanması.', position: { x: 20, y: 25 }, cost: 820 },
+      { id: 'artificial_intelligence', name: 'Süni İntellekt', icon: Brain, unlocked: false, description: 'AGI və ASI sistemlərinin inkişafı. İnsan zəkasını üstələyən maşınlar.', position: { x: 50, y: 35 }, cost: 820 },
+      { id: 'genetic_engineering', name: 'Genetik Mühəndislik', icon: Dna, unlocked: false, description: 'CRISPR və gen terapeyası ilə insan biologiyasının dəyişdirilməsi.', position: { x: 80, y: 45 }, cost: 820 },
+      { id: 'quantum_computing', name: 'Kvant Hesablama', icon: Atom, unlocked: false, description: 'Kvant kompüterləri və hesablama gücündə inqilab.', position: { x: 35, y: 65 }, cost: 820 },
+      { id: 'fusion_energy', name: 'Birləşmə Enerjisi', icon: Zap, unlocked: false, description: 'Nüvə birləşməsi ilə sonsuz təmiz enerjinin əldə edilməsi.', position: { x: 70, y: 75 }, cost: 820 }
+    ]
+  },
+  {
+    id: 'galactic-2',
+    title: 'Galaktik Çağ - 2', 
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'mars_colonization', name: 'Mars Kolonizasiyası', icon: Globe, unlocked: false, description: 'Mars planetində ilk daimi yaşayış yerlərinin qurulması.', position: { x: 20, y: 25 }, cost: 840 },
+      { id: 'neural_interfaces', name: 'Neyral İnterfeyslar', icon: Zap, unlocked: false, description: 'Beyin-kompüter əlaqəsi və düşüncə ilə idarəetmə sistemləri.', position: { x: 50, y: 35 }, cost: 840 },
+      { id: 'nanotechnology', name: 'Nanotexnologiya', icon: Microscope, unlocked: false, description: 'Atom səviyyəsində mühəndislik və nanobotlar.', position: { x: 80, y: 45 }, cost: 840 },
+      { id: 'climate_control', name: 'İqlim Nəzarəti', icon: CloudRain, unlocked: false, description: 'Planetin iqliminin tam nəzarəti və terraforming texnologiyaları.', position: { x: 35, y: 65 }, cost: 840 },
+      { id: 'immortality_research', name: 'Ölümsüzlük Tədqiqatları', icon: Heart, unlocked: false, description: 'Yaşlanmanın dayandırılması və ölümsüzlüyə doğru addımlar.', position: { x: 70, y: 75 }, cost: 840 }
+    ]
+  },
+  {
+    id: 'galactic-3',
+    title: 'Galaktik Çağ - 3',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'interstellar_travel', name: 'Ulduzlararası Səyahət', icon: Rocket, unlocked: false, description: 'İşıq sürətinə yaxın səyahət və digər ulduz sistemlərinə ekspedisiyalar.', position: { x: 20, y: 25 }, cost: 860 },
+      { id: 'consciousness_upload', name: 'Şüurun Yüklənməsi', icon: Upload, unlocked: false, description: 'İnsan şüurunun rəqəmsal mühitə köçürülməsi.', position: { x: 50, y: 35 }, cost: 860 },
+      { id: 'dyson_sphere', name: 'Dyson Sferası', icon: Sun, unlocked: false, description: 'Ulduzun ətrafında enerji toplayan mega-strukturlar.', position: { x: 80, y: 45 }, cost: 860 },
+      { id: 'galactic_internet', name: 'Galaktik İnternet', icon: Wifi, unlocked: false, description: 'Galaktika boyunca kvant əlaqə şəbəkəsi.', position: { x: 35, y: 65 }, cost: 860 },
+      { id: 'alien_contact', name: 'Yadplanetli Əlaqə', icon: Users, unlocked: false, description: 'Digər zəkali sivilizasiyalarla ilk kontakt.', position: { x: 70, y: 75 }, cost: 860 }
+    ]
+  },
+  {
+    id: 'galactic-4',
+    title: 'Galaktik Çağ - 4',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'galactic_government', name: 'Galaktik Hökumət', icon: Crown, unlocked: false, description: 'Galaktika boyunca vahid idarəetmə sistemi və kosmik diplomatiya.', position: { x: 20, y: 25 }, cost: 880 },
+      { id: 'matter_energy_conversion', name: 'Maddə-Enerji Çevrilməsi', icon: Atom, unlocked: false, description: 'E=mc² düsturunun praktik tətbiqi və maddənin enerjiyə çevrilməsi.', position: { x: 50, y: 35 }, cost: 880 },
+      { id: 'time_manipulation', name: 'Zaman Manipulyasiyası', icon: Clock, unlocked: false, description: 'Zamanın idarə edilməsi və zaman səyahəti texnologiyaları.', position: { x: 80, y: 45 }, cost: 880 },
+      { id: 'universe_simulation', name: 'Kainat Simulyasiyası', icon: Monitor, unlocked: false, description: 'Bütün kainatın rəqəmsal simulyasiyasının yaradılması.', position: { x: 35, y: 65 }, cost: 880 },
+      { id: 'transcendence', name: 'Aşkınlıq', icon: Sparkles, unlocked: false, description: 'İnsanlığın fiziki məhdudiyyətləri aşaraq yeni varlıq formasına keçməsi.', position: { x: 70, y: 75 }, cost: 880 }
+    ]
+  },
+  {
+    id: 'galactic-5',
+    title: 'Galaktik Çağ - 5',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'multidimensional_existence', name: 'Çoxölçülü Varlıq', icon: Layers, unlocked: false, description: 'Paralel kainatlar arasında səyahət və çoxölçülü şüur.', position: { x: 20, y: 25 }, cost: 900 },
+      { id: 'reality_programming', name: 'Reallığın Proqramlaşdırılması', icon: Code, unlocked: false, description: 'Fizika qanunlarının dəyişdirilməsi və reallığın yenidən kodlaşdırılması.', position: { x: 50, y: 35 }, cost: 900 },
+      { id: 'cosmic_consciousness', name: 'Kosmik Şüur', icon: Eye, unlocked: false, description: 'Bütün kainatın vahid şüur şəbəkəsinə inteqrasiya.', position: { x: 80, y: 45 }, cost: 900 },
+      { id: 'infinite_energy', name: 'Sonsuz Enerji', icon: Infinity, unlocked: false, description: 'Vakuum enerjisindən istifadə və sonsuz enerji mənbəyi.', position: { x: 35, y: 65 }, cost: 900 },
+      { id: 'ultimate_evolution', name: 'Son Təkamül', icon: TrendingUp, unlocked: false, description: 'İnsanlığın son təkamül mərhələsi və kainat yaradıcısı olmaq.', position: { x: 70, y: 75 }, cost: 900 }
+    ]
+  }
+];
+
+/*
+      { id: 'quantum_computing', name: 'Kvant Hesablama', icon: Atom, unlocked: false, description: 'Kvant kompüterləri və hesablama gücündə inqilab.', position: { x: 35, y: 65 }, cost: 820 },
+      { id: 'fusion_energy', name: 'Birləşmə Enerjisi', icon: Zap, unlocked: false, description: 'Nüvə birləşməsi ilə sonsuz təmiz enerjinin əldə edilməsi.', position: { x: 70, y: 75 }, cost: 820 }
+    ]
+  },
+  {
+    id: 'galactic-2',
+    title: 'Galaktik Çağ - 2',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'mars_colonization', name: 'Mars Kolonizasiyası', icon: Globe, unlocked: false, description: 'Mars planetində ilk daimi yaşayış yerlərinin qurulması.', position: { x: 20, y: 25 }, cost: 840 },
+      { id: 'neural_interfaces', name: 'Neyral İnterfeyslar', icon: Zap, unlocked: false, description: 'Beyin-kompüter əlaqəsi və düşüncə ilə idarəetmə sistemləri.', position: { x: 50, y: 35 }, cost: 840 },
+      { id: 'nanotechnology', name: 'Nanotexnologiya', icon: Microscope, unlocked: false, description: 'Atom səviyyəsində mühəndislik və nanobotlar.', position: { x: 80, y: 45 }, cost: 840 },
+      { id: 'climate_control', name: 'İqlim Nəzarəti', icon: CloudRain, unlocked: false, description: 'Planetin iqliminin tam nəzarəti və terraforming texnologiyaları.', position: { x: 35, y: 65 }, cost: 840 },
+      { id: 'immortality_research', name: 'Ölümsüzlük Tədqiqatları', icon: Heart, unlocked: false, description: 'Yaşlanmanın dayandırılması və ölümsüzlüyə doğru addımlar.', position: { x: 70, y: 75 }, cost: 840 }
+    ]
+  },
+  {
+    id: 'galactic-3',
+    title: 'Galaktik Çağ - 3',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'interstellar_travel', name: 'Ulduzlararası Səyahət', icon: Rocket, unlocked: false, description: 'İşıq sürətinə yaxın səyahət və digər ulduz sistemlərinə ekspedisiyalar.', position: { x: 20, y: 25 }, cost: 860 },
+      { id: 'consciousness_upload', name: 'Şüurun Yüklənməsi', icon: Upload, unlocked: false, description: 'İnsan şüurunun rəqəmsal mühitə köçürülməsi.', position: { x: 50, y: 35 }, cost: 860 },
+      { id: 'dyson_sphere', name: 'Dyson Sferası', icon: Sun, unlocked: false, description: 'Ulduzun ətrafında enerji toplayan mega-strukturlar.', position: { x: 80, y: 45 }, cost: 860 },
+      { id: 'galactic_internet', name: 'Galaktik İnternet', icon: Wifi, unlocked: false, description: 'Galaktika boyunca kvant əlaqə şəbəkəsi.', position: { x: 35, y: 65 }, cost: 860 },
+      { id: 'alien_contact', name: 'Yadplanetli Əlaqə', icon: Users, unlocked: false, description: 'Digər zəkali sivilizasiyalarla ilk kontakt.', position: { x: 70, y: 75 }, cost: 860 }
+    ]
+  },
+  {
+    id: 'galactic-4',
+    title: 'Galaktik Çağ - 4',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'galactic_government', name: 'Galaktik Hökumət', icon: Crown, unlocked: false, description: 'Galaktika boyunca vahid idarəetmə sistemi və kosmik diplomatiya.', position: { x: 20, y: 25 }, cost: 880 },
+      { id: 'matter_energy_conversion', name: 'Maddə-Enerji Çevrilməsi', icon: Atom, unlocked: false, description: 'E=mc² düsturunun praktik tətbiqi və maddənin enerjiyə çevrilməsi.', position: { x: 50, y: 35 }, cost: 880 },
+      { id: 'time_manipulation', name: 'Zaman Manipulyasiyası', icon: Clock, unlocked: false, description: 'Zamanın idarə edilməsi və zaman səyahəti texnologiyaları.', position: { x: 80, y: 45 }, cost: 880 },
+      { id: 'universe_simulation', name: 'Kainat Simulyasiyası', icon: Monitor, unlocked: false, description: 'Bütün kainatın rəqəmsal simulyasiyasının yaradılması.', position: { x: 35, y: 65 }, cost: 880 },
+      { id: 'transcendence', name: 'Aşkınlıq', icon: Sparkles, unlocked: false, description: 'İnsanlığın fiziki məhdudiyyətləri aşaraq yeni varlıq formasına keçməsi.', position: { x: 70, y: 75 }, cost: 880 }
+    ]
+  },
+  {
+    id: 'galactic-5',
+    title: 'Galaktik Çağ - 5',
+    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
+    textColor: 'text-gray-100',
+    features: [
+      { id: 'multidimensional_existence', name: 'Çoxölçülü Varlıq', icon: Layers, unlocked: false, description: 'Paralel kainatlar arasında səyahət və çoxölçülü şüur.', position: { x: 20, y: 25 }, cost: 900 },
+      { id: 'reality_programming', name: 'Reallığın Proqramlaşdırılması', icon: Code, unlocked: false, description: 'Fizika qanunlarının dəyişdirilməsi və reallığın yenidən kodlaşdırılması.', position: { x: 50, y: 35 }, cost: 900 },
+      { id: 'cosmic_consciousness', name: 'Kosmik Şüur', icon: Eye, unlocked: false, description: 'Bütün kainatın vahid şüur şəbəkəsinə inteqrasiya.', position: { x: 80, y: 45 }, cost: 900 },
+      { id: 'infinite_energy', name: 'Sonsuz Enerji', icon: Infinity, unlocked: false, description: 'Vakuum enerjisindən istifadə və sonsuz enerji mənbəyi.', position: { x: 35, y: 65 }, cost: 900 },
+      { id: 'ultimate_evolution', name: 'Son Təkamül', icon: TrendingUp, unlocked: false, description: 'İnsanlığın son təkamül mərhələsi və kainat yaradıcısı olmaq.', position: { x: 70, y: 75 }, cost: 900 }
+    ]
+  }
+];
+
+/*
+  egypt: {
   rome: {
     name: 'Qədim Roma',
     color: 'from-red-600 via-rose-500 to-pink-600', // Qırmızı tonlar
