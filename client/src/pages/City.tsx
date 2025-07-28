@@ -6368,29 +6368,54 @@ export default function City() {
                     top: 0
                   }}
                 >
-                  {/* Kavisli yol sistemi - feature positions arasında bağlantılar */}
-                  {section.features.map((feature, featureIndex) => {
-                    if (featureIndex === 0) return null; // İlk element üçün yol çəkmirik
+                  {/* Sequential Connecting Roads - Modern Age kartları arası bağlantılar */}
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null;
                     
-                    const prevFeature = section.features[featureIndex - 1];
-                    const currentFeature = feature;
-                    
-                    // SVG path kavisli xətt
-                    const path = `M ${prevFeature.position.x} ${prevFeature.position.y} Q ${(prevFeature.position.x + currentFeature.position.x) / 2} ${Math.min(prevFeature.position.y, currentFeature.position.y) - 10} ${currentFeature.position.x} ${currentFeature.position.y}`;
-                    
-                    const isUnlocked = getXpRewardForFeature(currentFeature.id) !== null;
+                    const prevFeature = section.features[index - 1];
                     const isPrevUnlocked = getXpRewardForFeature(prevFeature.id) !== null;
                     
+                    // Kartların mərkəz koordinatları
+                    const x1 = prevFeature.position.x;
+                    const y1 = prevFeature.position.y;
+                    const x2 = feature.position.x;
+                    const y2 = feature.position.y;
+                    
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Kavisli xət üçün kontrol nöqtələri
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    // Kavis gücü və yönü
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveStrength = distance * 0.3;
+                    
+                    // Alternativ kavis yönləri (daha dramatik)
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
+                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                    
+                    // Modern Çağ üçün gümüş/boz tema xətt rəngi
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#6B7280"; // Ağ və ya gray-500
+                    
                     return (
-                      <path
-                        key={`path-${featureIndex}`}
-                        d={path}
-                        stroke={isPrevUnlocked ? '#e5e7eb' : '#4b5563'}
-                        strokeWidth="0.5"
-                        fill="none"
-                        opacity={isPrevUnlocked ? 0.8 : 0.3}
-                        strokeDasharray={isPrevUnlocked ? "0" : "2,2"}
-                      />
+                      <g key={`modern-curved-path-${feature.id}`}>
+                        <path
+                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                          stroke={strokeColor}
+                          strokeWidth="6"
+                          fill="none"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity="0.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </g>
                     );
                   })}
                 </svg>
@@ -6404,11 +6429,17 @@ export default function City() {
                   }}
                 />
 
-                {/* Feature Map Cards - Kartların göstərilməsi */}
+                {/* Feature Cards - Antik Roma formatında dizayn */}
                 {section.features.map((feature, featureIndex) => {
+                  // SAFETY CHECK: Position undefined olduğu halda default position ver
+                  if (!feature.position || typeof feature.position.x === 'undefined' || typeof feature.position.y === 'undefined') {
+                    console.warn(`⚠️ Feature ${feature.id} has missing position data - skipping render`);
+                    return null;
+                  }
+                  
+                  const IconComponent = feature.icon;
                   const isUnlocked = getXpRewardForFeature(feature.id) !== null;
-                  const canUnlock = featureIndex === 0 || getXpRewardForFeature(section.features[featureIndex - 1].id) !== null;
-                  const isNext = !isUnlocked && canUnlock;
+                  const isNextUnlockable = featureIndex === 0 || getXpRewardForFeature(section.features[featureIndex - 1].id) !== null;
                   
                   return (
                     <div
@@ -6419,48 +6450,115 @@ export default function City() {
                         setSelectedSection(section.id);
                         setShowModernModal(true);
                       }}
-                      className={`
-                        absolute z-20 cursor-pointer transition-all duration-300
-                        ${isUnlocked ? 'opacity-100 scale-100 translate-y-0' : ''}
-                        ${!isUnlocked && canUnlock ? 'opacity-90 scale-110 hover:scale-125' : ''}
-                        ${!isUnlocked && !canUnlock ? 'opacity-40 scale-95' : ''}
-                        ${isNext ? 'animate-pulse' : ''}
-                      `}
-                      style={{
-                        left: `${feature.position.x}%`,
+                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                      style={{ 
+                        left: `${feature.position.x}%`, 
                         top: `${feature.position.y}%`,
-                        transform: 'translate(-50%, -50%)'
+                        zIndex: isNextUnlockable ? 20 : 10
                       }}
                     >
-                      {/* Feature Card Container */}
-                      <div className={`
-                        w-20 h-14 rounded-lg p-3 shadow-lg flex flex-col items-center justify-center
-                        border-2 transition-all duration-300
-                        ${isUnlocked 
-                          ? 'bg-gradient-to-br from-slate-100 to-slate-200 border-slate-300 text-slate-800' 
-                          : canUnlock 
-                            ? 'bg-gradient-to-br from-slate-600 to-slate-700 border-slate-400 text-slate-100 hover:from-slate-500 hover:to-slate-600' 
-                            : 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700 text-slate-400'
-                        }
-                      `}>
-                        {/* Feature Icon */}
-                        <div className={`text-lg mb-1 ${isUnlocked ? 'text-slate-600' : canUnlock ? 'text-slate-200' : 'text-slate-500'}`}>
-                          {React.createElement(
-                            feature.icon || Zap,
-                            { className: "w-5 h-5" }
-                          )}
-                        </div>
+                      <div
+                        className={`
+                          relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
+                          ${isNextUnlockable 
+                            ? 'w-24 h-16 bg-gradient-to-br from-slate-600 via-slate-500 to-slate-700 border-slate-300 shadow-lg shadow-slate-400/50 scale-[1.35]'
+                            : isUnlocked
+                            ? 'w-20 h-14 bg-gradient-to-br from-slate-700 to-slate-800 border-slate-500 shadow-lg shadow-slate-500/50'
+                            : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
+                          }
+                          shadow-inner
+                        `}
+                      >
+                        {/* Stone Texture Overlay */}
+                        <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
                         
-                        {/* Feature Name */}
-                        <div className={`text-xs font-medium text-center leading-tight ${
-                          isUnlocked ? 'text-slate-700' : canUnlock ? 'text-slate-100' : 'text-slate-500'
-                        }`}>
-                          {feature.name}
-                        </div>
+                        {/* Lock Overlay for Locked Cards - Antik Roma sistemi */}
+                        {!isUnlocked && !isNextUnlockable && (
+                          <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                            <div className="relative">
+                              {/* Zincir Tasarımı - Çarpı Şekli */}
+                              <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                {/* Dikey Zincir */}
+                                <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                {/* Yatay Zincir */}
+                                <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                {/* Zincir Halkaları */}
+                                <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                              </div>
+                              
+                              {/* Ortada Ana Kilit */}
+                              <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                {/* Kilit Gövdesi */}
+                                <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                  <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                                </div>
+                                {/* Kilit Halka */}
+                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                {/* Kilit Deliği */}
+                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                {/* Kilit Parlaklığı */}
+                                <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                         
-                        {/* XP Badge - sadəcə açılmış kartlarda */}
+                        {/* Next Unlockable Card Lock System - Modern Çağ gümüş tema */}
+                        {!isUnlocked && isNextUnlockable && (
+                          <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                            <div className="relative">
+                              {/* Zincir Tasarımı - Çarpı Şekli - Gümüş tonlar */}
+                              <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                {/* Dikey Zincir - Gümüş tonlar */}
+                                <div className="absolute w-1 h-12 bg-gradient-to-b from-slate-400 to-slate-600 rounded-full shadow-sm"></div>
+                                {/* Yatay Zincir - Gümüş tonlar */}
+                                <div className="absolute h-1 w-12 bg-gradient-to-r from-slate-400 to-slate-600 rounded-full shadow-sm"></div>
+                                {/* Zincir Halkaları - Gümüş tonlar */}
+                                <div className="absolute -top-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
+                                <div className="absolute -bottom-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
+                                <div className="absolute -left-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
+                                <div className="absolute -right-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
+                              </div>
+                              
+                              {/* Ortada Ana Kilit - Gümüş tema */}
+                              <div className="relative z-10 bg-slate-700 p-1 rounded-lg shadow-2xl">
+                                {/* Kilit Gövdesi */}
+                                <div className="w-8 h-6 bg-gradient-to-b from-slate-500 to-slate-700 rounded-sm border-2 border-slate-400 shadow-lg">
+                                  <div className="w-full h-full bg-gradient-to-b from-slate-600 to-slate-800 rounded-sm"></div>
+                                </div>
+                                {/* Kilit Halka */}
+                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-slate-400 rounded-full bg-transparent shadow-md"></div>
+                                {/* Kilit Deliği */}
+                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-slate-900 rounded-full"></div>
+                                {/* Kilit Parlaklığı */}
+                                <div className="absolute top-0 left-0 w-2 h-2 bg-slate-300 rounded-full opacity-80"></div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        
+                        <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
+                          <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-slate-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                        </div>
+
+                        {/* Modern Card Glow Effect for Unlocked/Unlockable */}
+                        {(isUnlocked || isNextUnlockable) && (
+                          <>
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-slate-500/20 via-slate-600/20 to-slate-700/20 animate-pulse"></div>
+                            {isUnlocked && (
+                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-slate-200 shadow-lg">
+                                <span className="text-white text-xs font-bold">✓</span>
+                              </div>
+                            )}
+                          </>
+                        )}
+                        
+                        {/* XP Badge System - Açılmış kartlarda XP göstər */}
                         {isUnlocked && (
-                          <div className="absolute -top-1 -right-1 bg-purple-600 text-white text-xs font-bold px-1 py-0.5 rounded-full border border-white shadow-sm">
+                          <div className="absolute -bottom-1 -right-1 bg-purple-600 text-white text-xs font-bold px-1 py-0.5 rounded-full border border-white shadow-sm">
                             +{getXpRewardForFeature(feature.id)}
                           </div>
                         )}
@@ -6473,50 +6571,62 @@ export default function City() {
           })}
         </div>
 
-        {/* Modal Dialog System - Modern Age Modal */}
+        {/* Modal Component - Modern Age Modal - Antik Roma tam formatında */}
         {showModernModal && selectedFeature && (
           <Dialog open={showModernModal} onOpenChange={setShowModernModal}>
-            <DialogContent className="sm:max-w-md bg-gradient-to-br from-slate-800 to-slate-900 border-slate-600">
-              <div className="space-y-4">
-                {/* Modal Header */}
-                <div className="text-center">
-                  <div className="text-3xl mb-2">
-                    {React.createElement(
-                      selectedFeature.icon || Zap,
-                      { className: "w-8 h-8 text-slate-300 mx-auto" }
-                    )}
+            <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-slate-900 to-gray-900 border-slate-600 shadow-2xl">
+              <div className="flex h-auto">
+                {/* Sol Kısım - Modern Card Visual */}
+                <div className="w-1/2 bg-gradient-to-br from-slate-800 to-gray-800 flex items-center justify-center relative border-r border-slate-600">
+                  <div className="relative w-32 h-24">
+                    {/* Card Background - Modern teması - Arxaplan rəngi ilə uyğunlaşdırılıb */}
+                    <div className="absolute inset-0 rounded-lg border-2 border-slate-500 shadow-2xl"
+                         style={{
+                           background: 'linear-gradient(135deg, #374151 0%, #4B5563 30%, #6B7280 70%, #9CA3AF 100%)'
+                         }}>
+                      {/* Center Icon */}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-slate-100 opacity-100" />
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold text-slate-100 mb-2">
+                </div>
+
+                {/* Sağ Kısım - Modern Information */}
+                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-slate-900">
+                  {/* Card Name */}
+                  <h3 className="text-2xl font-bold text-center font-serif text-slate-200">
                     {selectedFeature.name}
                   </h3>
-                  <p className="text-sm text-slate-300">
-                    Modern çağın bu innovativ icadı sizə yeni imkanlar açacaq
+                  
+                  {/* Description */}
+                  <p className="text-center leading-tight px-3 py-1 text-slate-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                    Modern çağın bu icadı sizə yeni imkanlar açacaq
                   </p>
-                </div>
 
-                {/* Cost and XP Info */}
-                <div className="bg-slate-700/50 rounded-lg p-4 space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-300">Maliyet:</span>
-                    <div className="flex items-center space-x-1">
-                      <Coins className="w-4 h-4 text-yellow-400" />
-                      <span className="text-yellow-400 font-bold">{selectedFeature.cost}</span>
+                  {/* Cost and XP Reward */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-slate-800">
+                      <Coins className="w-5 h-5 text-yellow-400" />
+                      <span className="text-slate-300">{selectedFeature.cost}</span>
+                      <span className="text-sm text-slate-400">coin</span>
+                    </div>
+
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-slate-900">
+                      <Star className="w-5 h-5 text-slate-400" />
+                      <span className="text-slate-300">
+                        +{selectedFeature.cost}
+                      </span>
+                      <span className="text-sm text-slate-400">XP</span>
                     </div>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-300">XP Mükafatı:</span>
-                    <div className="flex items-center space-x-1">
-                      <Star className="w-4 h-4 text-purple-400" />
-                      <span className="text-purple-400 font-bold">+{selectedFeature.cost}</span>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Action Button or Status */}
-                <div className="space-y-3">
+                  {/* Action Button - Modern Çağ Roma kimi dəqiq dizayn */}
                   {(() => {
-                    const existingReward = getXpRewardForFeature(selectedFeature.id);
-                    if (existingReward !== null) {
+                    const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                    const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                    
+                    if (isAlreadyUnlocked) {
                       return (
                         <div className="text-center space-y-2">
                           <div className="flex items-center justify-center space-x-2 text-green-400">
@@ -6535,7 +6645,7 @@ export default function City() {
                         <Button 
                           onClick={handleUnlockFeature}
                           disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                          className="w-full bg-gradient-to-r from-slate-600 to-slate-500 hover:from-slate-700 hover:to-slate-600 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full bg-gradient-to-r from-slate-600 to-gray-600 hover:from-slate-700 hover:to-gray-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isUnlocking ? (
                             <>
@@ -6551,7 +6661,7 @@ export default function City() {
                         </Button>
                         
                         <div className="text-center text-xs text-slate-400">
-                          Mevcut bakiye: <span className="text-slate-400 font-bold">{user?.coins || 0}</span> coin
+                          Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
                         </div>
                       </>
                     );
