@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Settings, Atom, Rocket, Brain, Dna, Microscope, CloudRain, Upload, Wifi, Clock, Monitor, Code, Infinity, Globe, Waves, MapPin, Bomb, ArrowRight, TreePalm, Lightbulb, Compass, Map } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -341,7 +341,7 @@ const ANCIENT_CHINA_SECTIONS = [
   }
 ];
 
-// Orta Çağ Şərq Bölümləri - Sarımtıl rəng təması  
+// Orta Çağ Şərq Bölümləri - Antik Roma ilə eyni struktur, sarımtıl rəng
 const MIDDLE_AGE_EAST_SECTIONS = [
   {
     id: 'middle-east-1',
@@ -400,75 +400,6 @@ const MIDDLE_AGE_EAST_SECTIONS = [
     title: 'Orta Çağ Şərq - 5',
     bgColor: 'from-yellow-600 via-amber-500 to-orange-600',
     textColor: 'text-yellow-100',
-    features: [
-      { id: 'jerusalem_retaken', name: 'Qüdsün Geri Alınması', icon: RotateCcw, unlocked: false, description: 'Salahəddin Əyyubinin 1187-ci ildə Qüdsü səlibçilərdən geri alması. Müsəlmanların böyük zəfəri və Qüdsün yenidən İslam nəzarətinə keçməsi.', position: { x: 20, y: 25 }, cost: 600 },
-      { id: 'third_crusade', name: 'Üçüncü Xaçlı Səfəri', icon: Cross, unlocked: false, description: 'İngiltərə, Fransa və Almaniya krallarının Qüdsü yenidən almaq üçün təşkil etdiyi böyük səfər. Salahəddinlə döyüş və uzun mühasirə dövrü.', position: { x: 50, y: 35 }, cost: 600 },
-      { id: 'baghdad_invasion', name: 'Bağdadın İstilası', icon: Swords, unlocked: false, description: '1258-ci ildə Monqolların Bağdadı işğal etməsi və Abbasid Xəlifəliyinin sonu. İslam dünyasında böyük dağıntı və dəyişikliklərin başlanğıcı.', position: { x: 80, y: 45 }, cost: 600 },
-      { id: 'ottoman_rise', name: 'Osmanlının Yüksəlişi', icon: Star, unlocked: false, description: 'Anadoluda Osmanlı Türklərinin güclənməsi və İslam dünyasında yeni güc mərkəzinin formalaşması. Avropaya doğru genişlənmənin başlanğıcı.', position: { x: 35, y: 65 }, cost: 600 },
-      { id: 'constantinople_conquest', name: 'Konstantinopolun Fəthi', icon: Flag, unlocked: false, description: 'Sultan II Mehmed tərəfindən 1453-cü ildə Konstantinopolun fəth edilməsi. Bizans İmperatorluğunun sonu və Osmanlı İmperatorluğunun zirvəsi.', position: { x: 70, y: 75 }, cost: 600 }
-    ]
-  }
-];
-
-// Renaissance Bölümləri - Orta Çağ Şərq sistemi ilə tam eyni, yalnız Florensiya qırmızısı rəng sistemi
-const RENAISSANCE_SECTIONS = [
-  {
-    id: 'renaissance-1',
-    title: 'Rönesans - 1',
-    bgColor: 'from-red-600 via-rose-500 to-red-600',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'empire_weakness', name: 'İmperiyaların zəifləməsi', icon: Swords, unlocked: false, description: 'Bizans və Sasani imperiyalarının 628-ci ildə uzun müharibələrdən sonra zəifləməsi. Bu vəziyyət Ərəb yürüşlərinin başlanğıcı üçün əlverişli şərait yaratmışdır.', position: { x: 20, y: 25 }, cost: 520 },
-      { id: 'islam_religion_rise', name: 'İslamın yaranması', icon: CrescentIcon, unlocked: false, description: 'Ərəbistanda yeni dinin - İslamın yaranması və Həzrət Məhəmmədin peyğəmbər göndərilməsi. Monoteist din kimi İslamın təməlləri və ilk müsəlman icmasının formalaşması.', position: { x: 50, y: 35 }, cost: 520 },
-      { id: 'caliphate_system', name: 'Xəlifə Sistemi', icon: Crown, unlocked: false, description: 'Peyğəmbərdən sonra İslam dövlətinin idarə edilməsi üçün xəlifəlik sisteminin qurulması. İlk dörd xəlifənin dövründə dövlət strukturunun formalaşması.', position: { x: 80, y: 45 }, cost: 520 },
-      { id: 'rashidun_caliphate', name: 'Rəşidi Xəlifələr', icon: Crown, unlocked: false, description: 'İlk dörd xəlifənin dövründə İslam dövlətinin genişlənməsi və idarə sisteminin möhkəmlənməsi. Ərəb ordularının böyük fəthlər dövrü.', position: { x: 35, y: 65 }, cost: 520 },
-      { id: 'islamic_conquests', name: 'İslam Fəthləri', icon: Flag, unlocked: false, description: 'İslam ordularının Orta Şərq, Şimali Afrika, İspaniya və Mərkəzi Asiyaya qədər böyük coğrafi fəthlər həyata keçirməsi.', position: { x: 70, y: 75 }, cost: 520 }
-    ]
-  },
-  {
-    id: 'renaissance-2',
-    title: 'Rönesans - 2',
-    bgColor: 'from-red-600 via-rose-500 to-red-600',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'umayyad_caliphate', name: 'Əməvi Xəlifəliyi', icon: Crown, unlocked: false, description: 'Dəməşqdə mərkəzi olan Əməvi Xəlifəliyinin qurulması və İslam dünyasının birləşdirilməsi. Böyük memarlıq əsərlərinin tikintisi.', position: { x: 20, y: 25 }, cost: 540 },
-      { id: 'spain_conquest', name: 'İspaniya fəthi', icon: Swords, unlocked: false, description: 'Müsəlman orduların İber yarımadasını fəth etməsi və Əndəlus İslam dövlətinin qurulması. Avropa ilə İslam dünyası arasında mədəni körpü.', position: { x: 50, y: 35 }, cost: 540 },
-      { id: 'house_wisdom', name: 'Beyt əl-Hikmə', icon: BookOpen, unlocked: false, description: 'Bağdadda qurulmuş böyük kitabxana və tərcümə mərkəzi. Yunan fəlsəfəsinin və elminin Ərəb dilinə tərcümə edilməsi və qorunması.', position: { x: 80, y: 45 }, cost: 540 },
-      { id: 'abbasid_caliphate', name: 'Abbasi Xəlifəliyi', icon: Crown, unlocked: false, description: 'Bağdadda mərkəzi olan Abbasi Xəlifəliyinin yaradılması. İslam dünyasında elm və mədəniyyətin çiçəkləndiyi Qızıl Əsr dövrünün başlanğıcı.', position: { x: 35, y: 65 }, cost: 540 },
-      { id: 'baghdad_founding', name: 'Bağdad', icon: Building2, unlocked: false, description: 'Abbasi xəlifəsi Mənsur tərəfindən "Salam şəhəri" adı ilə qurulmuş paytaxt. Dünyanın ən böyük və ən zəngin şəhərlərindən birinə çevrildi.', position: { x: 70, y: 75 }, cost: 540 }
-    ]
-  },
-  {
-    id: 'renaissance-3',
-    title: 'Rönesans - 3',
-    bgColor: 'from-red-600 via-rose-500 to-red-600',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'translation_movement', name: 'Tərcümə hərəkatı', icon: Book, unlocked: false, description: 'Yunan, Fars və Hind elmlərinin Ərəb dilinə tərcümə edilməsi hərəkatı. Böyük tərcümə mərkəzlərinin qurulması və elmi ədəbiyyatın yayılması.', position: { x: 20, y: 25 }, cost: 560 },
-      { id: 'agricultural_revolution', name: 'İslam İnqilabı', icon: Wheat, unlocked: false, description: 'İslam dünyasında kənd təsərrüfatının inkişafı və yeni suvarma texnologiyalarının tətbiqi. Məhsuldarlığın artırılması və kənd sisteminin modernləşdirilməsi.', position: { x: 50, y: 35 }, cost: 560 },
-      { id: 'andalusia', name: 'Endülüs', icon: Flag, unlocked: false, description: 'Endülüs Əməvilərinin qurulması. İspaniyada müstəqil İslam dövlətinin yaradılması və Qərb İslam mədəniyyətinin çiçəklənməsi.', position: { x: 80, y: 45 }, cost: 560 },
-      { id: 'fatimid_rule', name: 'Fatımi hakimiyyəti', icon: Crown, unlocked: false, description: 'Fatımilərin Misirdə Hakimiyyəti. Şiə Fatımi sülaləsinin Misir və Şimali Afrikada hakimiyyət qurması və Qahirənin böyük mərkəzə çevrilməsi.', position: { x: 35, y: 65 }, cost: 560 },
-      { id: 'trade_routes', name: 'Ticarət Yolları', icon: Footprints, unlocked: false, description: 'İpək Yolu və başqa ticarət marşrutlarının nəzarəti. Şərq və Qərb arasında ticarət əlaqələrinin inkişafı və iqtisadi çiçəklənmə.', position: { x: 70, y: 75 }, cost: 560 }
-    ]
-  },
-  {
-    id: 'renaissance-4',
-    title: 'Rönesans - 4',
-    bgColor: 'from-red-600 via-rose-500 to-red-600',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'seljuk_rise', name: 'Səlcuqların Yüksəlişi', icon: Sword, unlocked: false, description: 'Türk Səlcuqlarının Anadolu və Orta Şərqdə güclənməsi. Bizans İmperatorluğuna qarşı böyük zəfərlər və yeni dövlətin qurulması.', position: { x: 20, y: 25 }, cost: 580 },
-      { id: 'manzikert_battle', name: 'Malazgird Döyüşü', icon: Swords, unlocked: false, description: '1071-ci ildə Sultan Alparslanın Bizans İmperatoru Diogenə qarşı qazandığı tarixi zəfər. Anadolunun Türklər tərəfindən fəthinə yol açan böyük döyüş.', position: { x: 50, y: 35 }, cost: 580 },
-      { id: 'nizamiyya_madrasa', name: 'Nizamiyyə Mədrəsəsi', icon: Building2, unlocked: false, description: 'Vizir Nizamülmülkün qurduğu böyük təhsil sistemi. Bağdad, Nişapur və digər şəhərlərdə açılan məşhur mədrəsələr və təhsil islahatları.', position: { x: 80, y: 45 }, cost: 580 },
-      { id: 'first_crusade', name: 'I Xaçlı Yürüşü', icon: Cross, unlocked: false, description: '1095-1099-cu illərdə Avropalıların Qüdsü ələ keçirmək üçün təşkil etdiyi ilk böyük hərbi yürüş. Müsəlman dünyasında ciddi dəyişikliklərə səbəb oldu.', position: { x: 35, y: 65 }, cost: 580 },
-      { id: 'jerusalem_conquest', name: 'Qüdsün Ələ Keçirilməsi', icon: Flame, unlocked: false, description: 'Səlibçilərin 1099-cu ildə Qüdsü ələ keçirməsi və burada Qüds Krallığının qurulması. Müsəlmanlar üçün böyük faciə və dirəniş ruhunun doğması.', position: { x: 70, y: 75 }, cost: 580 }
-    ]
-  },
-  {
-    id: 'renaissance-5',
-    title: 'Rönesans - 5',
-    bgColor: 'from-red-600 via-rose-500 to-red-600',
-    textColor: 'text-red-100',
     features: [
       { id: 'jerusalem_retaken', name: 'Qüdsün Geri Alınması', icon: RotateCcw, unlocked: false, description: 'Salahəddin Əyyubinin 1187-ci ildə Qüdsü səlibçilərdən geri alması. Müsəlmanların böyük zəfəri və Qüdsün yenidən İslam nəzarətinə keçməsi.', position: { x: 20, y: 25 }, cost: 600 },
       { id: 'third_crusade', name: 'Üçüncü Xaçlı Səfəri', icon: Cross, unlocked: false, description: 'İngiltərə, Fransa və Almaniya krallarının Qüdsü yenidən almaq üçün təşkil etdiyi böyük səfər. Salahəddinlə döyüş və uzun mühasirə dövrü.', position: { x: 50, y: 35 }, cost: 600 },
@@ -548,343 +479,71 @@ const MIDDLE_AGE_WEST_SECTIONS = [
   }
 ];
 
-// Modern Çağ Avropa Bölümləri - EU Blue Theme
-const MODERN_EUROPE_SECTIONS = [
-  {
-    id: 'modern-europe-1',
-    title: 'Modern Avrupa - 1',
-    bgColor: 'from-blue-700 via-blue-600 to-blue-800', // EU mavisi
-    textColor: 'text-blue-100',
-    features: [
-      { id: 'protestant_reformation', name: 'Protestant Reformasiyası', icon: Cross, unlocked: false, description: 'Martin Luterin kilsə islahatı və Xristianlığın bölünməsi. 95 tezis və yeni dini hərəkatların başlanğıcı.', position: { x: 20, y: 25 }, cost: 720 },
-      { id: 'printing_revolution', name: 'Çap İnqilabı', icon: Book, unlocked: false, description: 'Gutenberg çap maşınının yayılması və kitabların kütləvi istehsalı. Bilik və informasiyanın demokratikləşməsi.', position: { x: 50, y: 35 }, cost: 720 },
-      { id: 'age_of_exploration', name: 'Kəşflər Dövrü', icon: Ship, unlocked: false, description: 'Kolumb, Vasco da Gama və digər dənizçilərin böyük coğrafi kəşfləri. Yeni dünya və ticarət yollarının açılması.', position: { x: 80, y: 45 }, cost: 720 },
-      { id: 'banking_medici', name: 'Medici Bankçılıq Sistemi', icon: Coins, unlocked: false, description: 'Modern bankçılığın təməllərinin qoyulması və beynəlxalq maliyyə sisteminin yaradılması.', position: { x: 35, y: 65 }, cost: 720 },
-      { id: 'scientific_method_bacon', name: 'Elmi Metod (Bacon)', icon: Target, unlocked: false, description: 'Francis Baconun induktiv metodu və müasir elmi tədqiqatın əsaslarının qoyulması.', position: { x: 70, y: 75 }, cost: 720 }
-    ]
-  },
-  {
-    id: 'modern-europe-2',
-    title: 'Modern Avrupa - 2',
-    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
-    textColor: 'text-blue-100',
-    features: [
-      { id: 'copernicus_revolution', name: 'Kopernik İnqilabı', icon: Sun, unlocked: false, description: 'Heliosentrik sistem və astronomiya sahəsində inqilab. Yer kürəsinin günəş ətrafında dövr etməsi nəzəriyyəsi.', position: { x: 20, y: 25 }, cost: 740 },
-      { id: 'galileo_telescope', name: 'Galileo Teleskopu', icon: Eye, unlocked: false, description: 'Astronomik müşahidələr və elmə empirik yanaşmanın inkişafı. İnkvizisiya və elmin qarşıdurması.', position: { x: 50, y: 35 }, cost: 740 },
-      { id: 'thirty_years_war', name: 'Otuz İllik Müharibə', icon: Swords, unlocked: false, description: '1618-1648-ci illər arasında Avropada dini və siyasi münaqişə. Vestfaliya sülhü və müasir dövlət sisteminin formalaşması.', position: { x: 80, y: 45 }, cost: 740 },
-      { id: 'mercantilism', name: 'Merkantilizm', icon: Coins, unlocked: false, description: 'Ticarət və iqtisadi siyasətin yeni nəzəriyyəsi. Dövlət müdaxiləsi və qızıl ehtiyyatlarının toplanması.', position: { x: 35, y: 65 }, cost: 740 },
-      { id: 'baroque_art', name: 'Barok Sənəti', icon: Palette, unlocked: false, description: 'Barok üslubunun yaranması və yayılması. Emosional təsir və teatrallıq. Bernini və Karavaccio.', position: { x: 70, y: 75 }, cost: 740 }
-    ]
-  },
-  {
-    id: 'modern-europe-3',
-    title: 'Modern Avrupa - 3',
-    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
-    textColor: 'text-blue-100',
-    features: [
-      { id: 'louis_xiv_absolutism', name: 'XIV Lui Absolutizmi', icon: Crown, unlocked: false, description: 'Mütləq monarxiyanın zirvəsi və Versay sarayının qurulması. "Dövlət mənəm" prinsipi.', position: { x: 20, y: 25 }, cost: 760 },
-      { id: 'newton_principia', name: 'Nyutonun Prinsipiası', icon: Target, unlocked: false, description: 'Isaac Nyutonun riyazi fizikası və klassik mexanikaların təməlləri. Qravitasiya qanunu və hərəkət qanunları.', position: { x: 50, y: 35 }, cost: 760 },
-      { id: 'glorious_revolution', name: 'Şanlı İnqilab', icon: Flag, unlocked: false, description: '1688-ci ildə İngiltərədə parlament hökmranlığının təsisi. Konstitusiya monarxiya və hüquqların təminatı.', position: { x: 80, y: 45 }, cost: 760 },
-      { id: 'peter_great_reforms', name: 'Böyük Petrin İslahatları', icon: Hammer, unlocked: false, description: 'Rusiyanın qərbləşdirilməsi və modernləşdirilməsi. Yeni paytaxt Sankt-Peterburqun qurulması.', position: { x: 35, y: 65 }, cost: 760 },
-      { id: 'coffee_house_culture', name: 'Qəhvəxana Mədəniyyəti', icon: Coffee, unlocked: false, description: 'Avropa şəhərlərində intellektual müzakirə mərkəzləri. Müasirlıq və ictimai rəyin formalaşması.', position: { x: 70, y: 75 }, cost: 760 }
-    ]
-  },
-  {
-    id: 'modern-europe-4',
-    title: 'Modern Avrupa - 4',
-    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
-    textColor: 'text-blue-100',
-    features: [
-      { id: 'enlightenment', name: 'Maarifçilik', icon: Sun, unlocked: false, description: 'Ağıl və elm əsasında cəmiyyətin yenidən qurulması. Volter, Russo və Dideronun fikirlər sistemi.', position: { x: 20, y: 25 }, cost: 780 },
-      { id: 'encyclopedia', name: 'Ensiklopediya', icon: BookOpen, unlocked: false, description: 'Diderot və D\'Alemberin böyük bilik toplama layihəsi. Bütün elm sahələrinin sistematik təsviri.', position: { x: 50, y: 35 }, cost: 780 },
-      { id: 'seven_years_war', name: 'Yeddi İllik Müharibə', icon: Swords, unlocked: false, description: '1756-1763-də dünya miqyasında ilk böyük müharibə. Koloniya imperiyaları arasında rəqabət.', position: { x: 80, y: 45 }, cost: 780 },
-      { id: 'industrial_revolution', name: 'Sənaye İnqilabı', icon: Settings, unlocked: false, description: 'Buxar mühərrikinin icadı və fabrik istehsalının başlanması. İngiltərədə tekstil sənayesinin mexanikləşməsi.', position: { x: 35, y: 65 }, cost: 780 },
-      { id: 'adam_smith', name: 'Adam Smith', icon: TrendingUp, unlocked: false, description: '"Millətlərin sərvəti" əsəri və sərbəst ticarət nəzəriyyəsi. "Görünməz əl" konsepti və iqtisadi liberalizm.', position: { x: 70, y: 75 }, cost: 780 }
-    ]
-  },
-  {
-    id: 'modern-europe-5',
-    title: 'Modern Avrupa - 5',
-    bgColor: 'from-blue-700 via-blue-600 to-blue-800',
-    textColor: 'text-blue-100',
-    features: [
-      { id: 'french_revolution', name: 'Fransa İnqilabı', icon: Flag, unlocked: false, description: '1789-cu ildə Fransa İnqilabının başlanması. Bastiliya həpisxanasının alınması və insan hüquqları bəyannaməsi.', position: { x: 20, y: 25 }, cost: 800 },
-      { id: 'napoleon_rise', name: 'Napoleonun Yüksəlişi', icon: Crown, unlocked: false, description: 'Napoleon Bonapartın hakimiyyətə gəlməsi və Avropanın yenidən formalaşması. Hərbi dahi və hüquq kodeksi.', position: { x: 50, y: 35 }, cost: 800 },
-      { id: 'nationalism_birth', name: 'Millətçiliyin Doğması', icon: Flag, unlocked: false, description: 'Milli şüurun oyandırılması və millət-dövlət konseptinin formalaşması. Romantizm və milli mədəniyyət.', position: { x: 80, y: 45 }, cost: 800 },
-      { id: 'congress_vienna', name: 'Vyana Konqresi', icon: Handshake, unlocked: false, description: '1815-ci ildə Napoleondan sonra Avropanın yenidən təşkili. Güclər balansı və legitimlik prinsipi.', position: { x: 35, y: 65 }, cost: 800 },
-      { id: 'romantic_movement', name: 'Romantik Hərəkat', icon: Heart, unlocked: false, description: 'Ədəbiyyat və sənətdə yeni hərəkat. Duyğu, təbiət və fərdi ifadənin üstünlüyü. Goethe və Beethoven.', position: { x: 70, y: 75 }, cost: 800 }
-    ]
-  }
-];
-
-// Modern Çağ Amerika Bölümləri - American Red Theme  
-const MODERN_AMERICA_SECTIONS = [
-  {
-    id: 'modern-america-1',
-    title: 'Modern Amerika - 1',
-    bgColor: 'from-red-800 via-red-700 to-red-900', // Amerika qırmızısı
-    textColor: 'text-red-100',
-    features: [
-      { id: 'columbus_discovery', name: 'Kolumbun Kəşfi', icon: Ship, unlocked: false, description: '1492-ci ildə Kristofer Kolumbun Amerika qitəsini kəşf etməsi. Köhnə və Yeni Dünya arasında əlaqənin qurulması.', position: { x: 20, y: 25 }, cost: 720 },
-      { id: 'conquistadors', name: 'Konkvistadorlar', icon: Sword, unlocked: false, description: 'İspan fəthçilərinin Aztek və İnka imperiyalarını məhv etməsi. Kortes, Pizarro və yeni dünya qızılı.', position: { x: 50, y: 35 }, cost: 720 },
-      { id: 'colonial_settlements', name: 'Kolonial Yaşayış Yerleri', icon: Home, unlocked: false, description: 'Şimali Amerikada ilk Avropa koloniyalarının qurulması. Virciniya, Massachusetts və Yeni Amsterdam.', position: { x: 80, y: 45 }, cost: 720 },
-      { id: 'triangular_trade', name: 'Üçbucaq Ticarəti', icon: RefreshCw, unlocked: false, description: 'Avropa, Afrika və Amerika arasında qul ticarəti əsaslı iqtisadi sistem. Şəkər, tütün və qul dövriyyəsi.', position: { x: 35, y: 65 }, cost: 720 },
-      { id: 'native_american_contact', name: 'Yerli Amerika İlə Əlaqə', icon: Users, unlocked: false, description: 'Avropa və yerli Amerika xalqları arasında ilk qarşılaşmalar. Xəstəlik, münaqişə və mədəni mübadilə.', position: { x: 70, y: 75 }, cost: 720 }
-    ]
-  },
-  {
-    id: 'modern-america-2',
-    title: 'Modern Amerika - 2',
-    bgColor: 'from-red-800 via-red-700 to-red-900',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'revolutionary_war', name: 'İnqilab Müharibəsi', icon: Flag, unlocked: false, description: '1775-1783-cü illərdə Amerika müstəqillik müharibəsi. Boston Çay Partiyası və George Washington.', position: { x: 20, y: 25 }, cost: 740 },
-      { id: 'declaration_independence', name: 'Müstəqillik Bəyannaməsi', icon: Scroll, unlocked: false, description: '1776-cı il 4 iyul - Thomas Jeffersonun yazdığı tarixi sənəd və Amerika Birləşmiş Ştatlarının doğuşu.', position: { x: 50, y: 35 }, cost: 740 },
-      { id: 'constitution_convention', name: 'Konstitusiya Konvensiyası', icon: Scale, unlocked: false, description: '1787-ci ildə Filadelfiyada konstitusiya yazılması. Federalizm və güclər ayrılığı prinsipi.', position: { x: 80, y: 45 }, cost: 740 },
-      { id: 'westward_expansion', name: 'Qərbə Genişlənmə', icon: ArrowRight, unlocked: false, description: 'Louisiana Territory alınması və qərbə doğru territoriya genişlənməsi. Manifest Destiny ideologiyası.', position: { x: 35, y: 65 }, cost: 740 },
-      { id: 'cotton_slavery', name: 'Pambıq və Köləlik', icon: TreePalm, unlocked: false, description: 'Cənubda pambıq təsərrüfatının inkişafı və köləlik sisteminin möhkəmlənməsi. Cotton Gin icadı.', position: { x: 70, y: 75 }, cost: 740 }
-    ]
-  },
-  {
-    id: 'modern-america-3',
-    title: 'Modern Amerika - 3',
-    bgColor: 'from-red-800 via-red-700 to-red-900',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'war_of_1812', name: '1812-ci İl Müharibəsi', icon: Swords, unlocked: false, description: 'İngiltərə ilə ikinci müharibə və Amerika müstəqilliyinin son təsdiqi. Star-Spangled Banner himni.', position: { x: 20, y: 25 }, cost: 760 },
-      { id: 'monroe_doctrine', name: 'Monroe Doktrinası', icon: Shield, unlocked: false, description: '1823-cü ildə Avropanın Amerika qitəsinə müdaxiləsinin qarşısının alınması. "Amerika amerikalılarındır".', position: { x: 50, y: 35 }, cost: 760 },
-      { id: 'jackson_democracy', name: 'Jackson Demokratiyası', icon: Users, unlocked: false, description: 'Andrew Jacksonun prezidentliyi və kütləvi demokratiyanın genişlənməsi. Hind deportasiyası.', position: { x: 80, y: 45 }, cost: 760 },
-      { id: 'industrial_north', name: 'Şimal Sənayesi', icon: Settings, unlocked: false, description: 'Şimali ştatların sənayiləşməsi və şəhərləşmə prosesi. Fabrik sistemi və işçi sinifinin formalaşması.', position: { x: 35, y: 65 }, cost: 760 },
-      { id: 'railroad_expansion', name: 'Dəmir Yol Genişlənməsi', icon: Truck, unlocked: false, description: 'Transkontinental dəmir yolun tikintisi və nəqliyyat inqilabı. Ölkənin birləşdirilməsi.', position: { x: 70, y: 75 }, cost: 760 }
-    ]
-  },
-  {
-    id: 'modern-america-4',
-    title: 'Modern Amerika - 4',
-    bgColor: 'from-red-800 via-red-700 to-red-900',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'mexican_american_war', name: 'Meksika-Amerika Müharibəsi', icon: Swords, unlocked: false, description: '1846-1848-ci illərdə Meksika ilə müharibə və böyük ərazilər əldə edilməsi. Kaliforniya və Texas.', position: { x: 20, y: 25 }, cost: 780 },
-      { id: 'california_gold_rush', name: 'Kaliforniya Qızıl Həvəsi', icon: Coins, unlocked: false, description: '1849-cu ildə qızıl kəşfi və kütləvi miqrasiya. "49ers" və qərb sahillərinin sürətli inkişafı.', position: { x: 50, y: 35 }, cost: 780 },
-      { id: 'compromise_1850', name: '1850-ci İl Kompromisi', icon: Handshake, unlocked: false, description: 'Köləlik məsələsi ətrafında Şimal və Cənub arasında siyasi razılaşma. Henry Clay və Senat müzakirələri.', position: { x: 80, y: 45 }, cost: 780 },
-      { id: 'uncle_toms_cabin', name: 'Tom Dayının Daxası', icon: Book, unlocked: false, description: 'Harriet Beecher Stowun romanı və köləlik əleyhinə ictimai rəyin formalaşması. Ədəbiyyatın siyasi təsiri.', position: { x: 35, y: 65 }, cost: 780 },
-      { id: 'kansas_nebraska', name: 'Kansas-Nebraska Aktı', icon: Map, unlocked: false, description: '1854-cü ildə xalq sərbəstliyi prinsipi və "Qanlı Kansas" hadisələri. Köləlik məsələsinin kəskinləşməsi.', position: { x: 70, y: 75 }, cost: 780 }
-    ]
-  },
-  {
-    id: 'modern-america-5',
-    title: 'Modern Amerika - 5',
-    bgColor: 'from-red-800 via-red-700 to-red-900',
-    textColor: 'text-red-100',
-    features: [
-      { id: 'lincoln_election', name: 'Linkolnun Seçilməsi', icon: Crown, unlocked: false, description: '1860-cı ildə Abraham Linkolnun prezident seçilməsi və Cənub ştatlarının ayrılması təhdidi.', position: { x: 20, y: 25 }, cost: 800 },
-      { id: 'civil_war_begins', name: 'Vətəndaş Müharibəsinin Başlanması', icon: Swords, unlocked: false, description: '1861-ci il Fort Sumter hücumu və Amerika Vətəndaş Müharibəsinin başlanması. Şimal və Cənubun ayrılması.', position: { x: 50, y: 35 }, cost: 800 },
-      { id: 'emancipation_proclamation', name: 'Azadlıq Bəyannaməsi', icon: Scroll, unlocked: false, description: '1863-cü ildə Linkolnun köləliyi ləğv edən bəyannaməsi. Müharibənin məqsədinin dəyişməsi.', position: { x: 80, y: 45 }, cost: 800 },
-      { id: 'gettysburg_address', name: 'Gettysburg Nitqi', icon: Flag, unlocked: false, description: '1863-cü ildə Linkolnun məşhur nitqi və millətlərin demokratik dəyərlərinin təsdiqi.', position: { x: 35, y: 65 }, cost: 800 },
-      { id: 'reconstruction_era', name: 'Yenidənqurma Dövrü', icon: Hammer, unlocked: false, description: 'Vətəndaş müharibəsindən sonra Cənubun yenidən qurulması və köləlikdən sonrakı dövrün problemləri.', position: { x: 70, y: 75 }, cost: 800 }
-    ]
-  }
-];
-
-// Modern Çağ Asiya Bölümləri - Chinese Yellow Theme
-const MODERN_ASIA_SECTIONS = [
-  {
-    id: 'modern-asia-1',
-    title: 'Modern Asiya - 1',
-    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800', // Çin sarısı
-    textColor: 'text-yellow-100',
-    features: [
-      { id: 'ming_dynasty', name: 'Ming Sülaləsi', icon: Crown, unlocked: false, description: '1368-1644-cü illər arasında Çin İmperatorluğunun yüksəlişi. Pekinin yenidən qurulması və Qadağan Şəhər.', position: { x: 20, y: 25 }, cost: 720 },
-      { id: 'zheng_he_voyages', name: 'Zheng He Səyahətləri', icon: Ship, unlocked: false, description: '1405-1433-cü illərdə Çin donanmasının böyük dəniz ekspedisiyaları. Hind Okeanı və Afrika sahilləri.', position: { x: 50, y: 35 }, cost: 720 },
-      { id: 'grand_canal', name: 'Böyük Kanal', icon: Waves, unlocked: false, description: 'Çinin şimal və cənubunu birləşdirən böyük su yolunun tamamlanması və ticarətin inkişafı.', position: { x: 80, y: 45 }, cost: 720 },
-      { id: 'confucian_bureaucracy', name: 'Konfutsi Bürokratiyası', icon: Scroll, unlocked: false, description: 'İmperator sistemində Konfutsi fəlsəfəsi əsasında idarəetmə sistemi və mandarin sınıfı.', position: { x: 35, y: 65 }, cost: 720 },
-      { id: 'porcelain_production', name: 'Çini İstehsalı', icon: Circle, unlocked: false, description: 'Yüksək keyfiyyətli çini məmulatının kütləvi istehsalı və beynəlxalq ticarətə təsiri.', position: { x: 70, y: 75 }, cost: 720 }
-    ]
-  },
-  {
-    id: 'modern-asia-2',
-    title: 'Modern Asiya - 2',
-    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
-    textColor: 'text-yellow-100',
-    features: [
-      { id: 'qing_dynasty', name: 'Qing Sülaləsi', icon: Crown, unlocked: false, description: '1644-1912-ci illər arasında Mançu hökmranlığı və Çin İmperatorluğunun son dövrü.', position: { x: 20, y: 25 }, cost: 740 },
-      { id: 'kangxi_emperor', name: 'Kangxi İmperatoru', icon: User, unlocked: false, description: 'Çin tarixinin ən uzun müddət hökmranlıq edən imperatoru və mədəni inkişaf dövrü.', position: { x: 50, y: 35 }, cost: 740 },
-      { id: 'closed_door_policy', name: 'Qapalı Qapı Siyasəti', icon: Shield, unlocked: false, description: 'Çinin xarici dünyadan təcrid olunması və ticarət məhdudiyyətləri.', position: { x: 80, y: 45 }, cost: 740 },
-      { id: 'tea_silk_trade', name: 'Çay və İpək Ticarəti', icon: Coffee, unlocked: false, description: 'Çinin əsas ixrac məhsulları və beynəlxalq ticarətdə aparıcı rolu.', position: { x: 35, y: 65 }, cost: 740 },
-      { id: 'japanese_isolation', name: 'Yapon Təcridi (Sakoku)', icon: Shield, unlocked: false, description: '1633-1853-cü illər arasında Yaponiyanın tamamilə bağlı siyasəti və daxili inkişaf.', position: { x: 70, y: 75 }, cost: 740 }
-    ]
-  },
-  {
-    id: 'modern-asia-3',
-    title: 'Modern Asiya - 3',
-    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
-    textColor: 'text-yellow-100',
-    features: [
-      { id: 'opium_wars', name: 'Afyon Müharibələri', icon: Swords, unlocked: false, description: '1839-1860-cı illər arasında Çin və İngiltərə arasında ticarət müharibələri.', position: { x: 20, y: 25 }, cost: 760 },
-      { id: 'treaty_ports', name: 'Müqavilə Limanları', icon: Ship, unlocked: false, description: 'Çinin xarici ticarətə açılması və Avropa nüfuzunun artması.', position: { x: 50, y: 35 }, cost: 760 },
-      { id: 'taiping_rebellion', name: 'Taiping Üsyanı', icon: Flag, unlocked: false, description: '1850-1864-cü illər arasında Çin tarixinin ən qanlı vətəndaş müharibəsi.', position: { x: 80, y: 45 }, cost: 760 },
-      { id: 'meiji_restoration', name: 'Meiji Bərpası', icon: Sunrise, unlocked: false, description: '1868-ci ildə Yaponiyanın modernləşməsi və qərbləşməsi prosesinin başlanması.', position: { x: 35, y: 65 }, cost: 760 },
-      { id: 'boxer_rebellion', name: 'Bokser Üsyanı', icon: Users, unlocked: false, description: '1899-1901-ci illər arasında Çində xarici nüfuza qarşı xalq üsyanı.', position: { x: 70, y: 75 }, cost: 760 }
-    ]
-  },
-  {
-    id: 'modern-asia-4',
-    title: 'Modern Asiya - 4',
-    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
-    textColor: 'text-yellow-100',
-    features: [
-      { id: 'russo_japanese_war', name: 'Rus-Yapon Müharibəsi', icon: Swords, unlocked: false, description: '1904-1905-ci illər arasında Asiyada güc balansını dəyişən müharibə.', position: { x: 20, y: 25 }, cost: 780 },
-      { id: 'republic_of_china', name: 'Çin Respublikası', icon: Flag, unlocked: false, description: '1912-ci ildə Qing Sülaləsinin devrilməsi və respublikanın elan edilməsi.', position: { x: 50, y: 35 }, cost: 780 },
-      { id: 'sun_yat_sen', name: 'Sun Yat-sen', icon: User, unlocked: false, description: 'Modern Çinin atası və demokratik dəyişikliklərin lideri.', position: { x: 80, y: 45 }, cost: 780 },
-      { id: 'warlord_era', name: 'Hərbi Liderlər Dövrü', icon: Sword, unlocked: false, description: '1916-1928-ci illər arasında Çinin parçalanması və regional liderlər.', position: { x: 35, y: 65 }, cost: 780 },
-      { id: 'may_fourth_movement', name: '4 May Hərəkatı', icon: Users, unlocked: false, description: '1919-cu ildə Çində milli oyanış və mədəni modernləşmə hərəkatı.', position: { x: 70, y: 75 }, cost: 780 }
-    ]
-  },
-  {
-    id: 'modern-asia-5',
-    title: 'Modern Asiya - 5',  
-    bgColor: 'from-yellow-700 via-yellow-600 to-yellow-800',
-    textColor: 'text-yellow-100',
-    features: [
-      { id: 'communist_party_china', name: 'Çin Kommunist Partiyası', icon: Star, unlocked: false, description: '1921-ci ildə Çin Kommunist Partiyasının qurulması və Mao Zedungun lidərliyi.', position: { x: 20, y: 25 }, cost: 800 },
-      { id: 'long_march', name: 'Uzun Yürüş', icon: Footprints, unlocked: false, description: '1934-1935-ci illər arasında kommunist qüvvələrinin 9000 km yürüşü.', position: { x: 50, y: 35 }, cost: 800 },
-      { id: 'sino_japanese_war', name: 'İkinci Çin-Yapon Müharibəsi', icon: Swords, unlocked: false, description: '1937-1945-ci illər arasında Çin və Yaponiyanın müharibəsi.', position: { x: 80, y: 45 }, cost: 800 },
-      { id: 'pearl_harbor', name: 'Pearl Harbor', icon: Target, unlocked: false, description: '1941-ci il dekabrın 7-də Yaponiyanın Amerika hücumu və II Dünya müharibəsinin genişlənməsi.', position: { x: 35, y: 65 }, cost: 800 },
-      { id: 'hiroshima_nagasaki', name: 'Hiroşima və Naqasaki', icon: Zap, unlocked: false, description: '1945-ci il avqustda atom bombasının atılması və Yaponiyanın təslim olması.', position: { x: 70, y: 75 }, cost: 800 }
-    ]
-  }
-];
-
-// Galaktik Çağ Bölümləri - Gray Theme
-const GALACTIC_SECTIONS = [
-  {
-    id: 'galactic-1', 
-    title: 'Galaktik Çağ - 1',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800', // Boz ton
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'space_exploration', name: 'Kosmos Kəşfiyyatı', icon: Rocket, unlocked: false, description: 'İlk kosmos missiyaları və planetlərarası səyahətlərin başlanması.', position: { x: 20, y: 25 }, cost: 820 },
-      { id: 'artificial_intelligence', name: 'Süni İntellekt', icon: Brain, unlocked: false, description: 'AGI və ASI sistemlərinin inkişafı. İnsan zəkasını üstələyən maşınlar.', position: { x: 50, y: 35 }, cost: 820 },
-      { id: 'genetic_engineering', name: 'Genetik Mühəndislik', icon: Dna, unlocked: false, description: 'CRISPR və gen terapeyası ilə insan biologiyasının dəyişdirilməsi.', position: { x: 80, y: 45 }, cost: 820 },
-      { id: 'quantum_computing', name: 'Kvant Hesablama', icon: Atom, unlocked: false, description: 'Kvant kompüterləri və hesablama gücündə inqilab.', position: { x: 35, y: 65 }, cost: 820 },
-      { id: 'fusion_energy', name: 'Birləşmə Enerjisi', icon: Zap, unlocked: false, description: 'Nüvə birləşməsi ilə sonsuz təmiz enerjinin əldə edilməsi.', position: { x: 70, y: 75 }, cost: 820 }
-    ]
-  },
-  {
-    id: 'galactic-2',
-    title: 'Galaktik Çağ - 2', 
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'mars_colonization', name: 'Mars Kolonizasiyası', icon: Globe, unlocked: false, description: 'Mars planetində ilk daimi yaşayış yerlərinin qurulması.', position: { x: 20, y: 25 }, cost: 840 },
-      { id: 'neural_interfaces', name: 'Neyral İnterfeyslar', icon: Zap, unlocked: false, description: 'Beyin-kompüter əlaqəsi və düşüncə ilə idarəetmə sistemləri.', position: { x: 50, y: 35 }, cost: 840 },
-      { id: 'nanotechnology', name: 'Nanotexnologiya', icon: Microscope, unlocked: false, description: 'Atom səviyyəsində mühəndislik və nanobotlar.', position: { x: 80, y: 45 }, cost: 840 },
-      { id: 'climate_control', name: 'İqlim Nəzarəti', icon: CloudRain, unlocked: false, description: 'Planetin iqliminin tam nəzarəti və terraforming texnologiyaları.', position: { x: 35, y: 65 }, cost: 840 },
-      { id: 'immortality_research', name: 'Ölümsüzlük Tədqiqatları', icon: Heart, unlocked: false, description: 'Yaşlanmanın dayandırılması və ölümsüzlüyə doğru addımlar.', position: { x: 70, y: 75 }, cost: 840 }
-    ]
-  },
-  {
-    id: 'galactic-3',
-    title: 'Galaktik Çağ - 3',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'interstellar_travel', name: 'Ulduzlararası Səyahət', icon: Rocket, unlocked: false, description: 'İşıq sürətinə yaxın səyahət və digər ulduz sistemlərinə ekspedisiyalar.', position: { x: 20, y: 25 }, cost: 860 },
-      { id: 'consciousness_upload', name: 'Şüurun Yüklənməsi', icon: Upload, unlocked: false, description: 'İnsan şüurunun rəqəmsal mühitə köçürülməsi.', position: { x: 50, y: 35 }, cost: 860 },
-      { id: 'dyson_sphere', name: 'Dyson Sferası', icon: Sun, unlocked: false, description: 'Ulduzun ətrafında enerji toplayan mega-strukturlar.', position: { x: 80, y: 45 }, cost: 860 },
-      { id: 'galactic_internet', name: 'Galaktik İnternet', icon: Wifi, unlocked: false, description: 'Galaktika boyunca kvant əlaqə şəbəkəsi.', position: { x: 35, y: 65 }, cost: 860 },
-      { id: 'alien_contact', name: 'Yadplanetli Əlaqə', icon: Users, unlocked: false, description: 'Digər zəkali sivilizasiyalarla ilk kontakt.', position: { x: 70, y: 75 }, cost: 860 }
-    ]
-  },
-  {
-    id: 'galactic-4',
-    title: 'Galaktik Çağ - 4',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'galactic_government', name: 'Galaktik Hökumət', icon: Crown, unlocked: false, description: 'Galaktika boyunca vahid idarəetmə sistemi və kosmik diplomatiya.', position: { x: 20, y: 25 }, cost: 880 },
-      { id: 'matter_energy_conversion', name: 'Maddə-Enerji Çevrilməsi', icon: Atom, unlocked: false, description: 'E=mc² düsturunun praktik tətbiqi və maddənin enerjiyə çevrilməsi.', position: { x: 50, y: 35 }, cost: 880 },
-      { id: 'time_manipulation', name: 'Zaman Manipulyasiyası', icon: Clock, unlocked: false, description: 'Zamanın idarə edilməsi və zaman səyahəti texnologiyaları.', position: { x: 80, y: 45 }, cost: 880 },
-      { id: 'universe_simulation', name: 'Kainat Simulyasiyası', icon: Monitor, unlocked: false, description: 'Bütün kainatın rəqəmsal simulyasiyasının yaradılması.', position: { x: 35, y: 65 }, cost: 880 },
-      { id: 'transcendence', name: 'Aşkınlıq', icon: Sparkles, unlocked: false, description: 'İnsanlığın fiziki məhdudiyyətləri aşaraq yeni varlıq formasına keçməsi.', position: { x: 70, y: 75 }, cost: 880 }
-    ]
-  },
-  {
-    id: 'galactic-5',
-    title: 'Galaktik Çağ - 5',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'multidimensional_existence', name: 'Çoxölçülü Varlıq', icon: Layers, unlocked: false, description: 'Paralel kainatlar arasında səyahət və çoxölçülü şüur.', position: { x: 20, y: 25 }, cost: 900 },
-      { id: 'reality_programming', name: 'Reallığın Proqramlaşdırılması', icon: Code, unlocked: false, description: 'Fizika qanunlarının dəyişdirilməsi və reallığın yenidən kodlaşdırılması.', position: { x: 50, y: 35 }, cost: 900 },
-      { id: 'cosmic_consciousness', name: 'Kosmik Şüur', icon: Eye, unlocked: false, description: 'Bütün kainatın vahid şüur şəbəkəsinə inteqrasiya.', position: { x: 80, y: 45 }, cost: 900 },
-      { id: 'infinite_energy', name: 'Sonsuz Enerji', icon: Infinity, unlocked: false, description: 'Vakuum enerjisindən istifadə və sonsuz enerji mənbəyi.', position: { x: 35, y: 65 }, cost: 900 },
-      { id: 'ultimate_evolution', name: 'Son Təkamül', icon: TrendingUp, unlocked: false, description: 'İnsanlığın son təkamül mərhələsi və kainat yaradıcısı olmaq.', position: { x: 70, y: 75 }, cost: 900 }
-    ]
-  }
-];
-
-/*
-      { id: 'quantum_computing', name: 'Kvant Hesablama', icon: Atom, unlocked: false, description: 'Kvant kompüterləri və hesablama gücündə inqilab.', position: { x: 35, y: 65 }, cost: 820 },
-      { id: 'fusion_energy', name: 'Birləşmə Enerjisi', icon: Zap, unlocked: false, description: 'Nüvə birləşməsi ilə sonsuz təmiz enerjinin əldə edilməsi.', position: { x: 70, y: 75 }, cost: 820 }
-    ]
-  },
-  {
-    id: 'galactic-2',
-    title: 'Galaktik Çağ - 2',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'mars_colonization', name: 'Mars Kolonizasiyası', icon: Globe, unlocked: false, description: 'Mars planetində ilk daimi yaşayış yerlərinin qurulması.', position: { x: 20, y: 25 }, cost: 840 },
-      { id: 'neural_interfaces', name: 'Neyral İnterfeyslar', icon: Zap, unlocked: false, description: 'Beyin-kompüter əlaqəsi və düşüncə ilə idarəetmə sistemləri.', position: { x: 50, y: 35 }, cost: 840 },
-      { id: 'nanotechnology', name: 'Nanotexnologiya', icon: Microscope, unlocked: false, description: 'Atom səviyyəsində mühəndislik və nanobotlar.', position: { x: 80, y: 45 }, cost: 840 },
-      { id: 'climate_control', name: 'İqlim Nəzarəti', icon: CloudRain, unlocked: false, description: 'Planetin iqliminin tam nəzarəti və terraforming texnologiyaları.', position: { x: 35, y: 65 }, cost: 840 },
-      { id: 'immortality_research', name: 'Ölümsüzlük Tədqiqatları', icon: Heart, unlocked: false, description: 'Yaşlanmanın dayandırılması və ölümsüzlüyə doğru addımlar.', position: { x: 70, y: 75 }, cost: 840 }
-    ]
-  },
-  {
-    id: 'galactic-3',
-    title: 'Galaktik Çağ - 3',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'interstellar_travel', name: 'Ulduzlararası Səyahət', icon: Rocket, unlocked: false, description: 'İşıq sürətinə yaxın səyahət və digər ulduz sistemlərinə ekspedisiyalar.', position: { x: 20, y: 25 }, cost: 860 },
-      { id: 'consciousness_upload', name: 'Şüurun Yüklənməsi', icon: Upload, unlocked: false, description: 'İnsan şüurunun rəqəmsal mühitə köçürülməsi.', position: { x: 50, y: 35 }, cost: 860 },
-      { id: 'dyson_sphere', name: 'Dyson Sferası', icon: Sun, unlocked: false, description: 'Ulduzun ətrafında enerji toplayan mega-strukturlar.', position: { x: 80, y: 45 }, cost: 860 },
-      { id: 'galactic_internet', name: 'Galaktik İnternet', icon: Wifi, unlocked: false, description: 'Galaktika boyunca kvant əlaqə şəbəkəsi.', position: { x: 35, y: 65 }, cost: 860 },
-      { id: 'alien_contact', name: 'Yadplanetli Əlaqə', icon: Users, unlocked: false, description: 'Digər zəkali sivilizasiyalarla ilk kontakt.', position: { x: 70, y: 75 }, cost: 860 }
-    ]
-  },
-  {
-    id: 'galactic-4',
-    title: 'Galaktik Çağ - 4',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'galactic_government', name: 'Galaktik Hökumət', icon: Crown, unlocked: false, description: 'Galaktika boyunca vahid idarəetmə sistemi və kosmik diplomatiya.', position: { x: 20, y: 25 }, cost: 880 },
-      { id: 'matter_energy_conversion', name: 'Maddə-Enerji Çevrilməsi', icon: Atom, unlocked: false, description: 'E=mc² düsturunun praktik tətbiqi və maddənin enerjiyə çevrilməsi.', position: { x: 50, y: 35 }, cost: 880 },
-      { id: 'time_manipulation', name: 'Zaman Manipulyasiyası', icon: Clock, unlocked: false, description: 'Zamanın idarə edilməsi və zaman səyahəti texnologiyaları.', position: { x: 80, y: 45 }, cost: 880 },
-      { id: 'universe_simulation', name: 'Kainat Simulyasiyası', icon: Monitor, unlocked: false, description: 'Bütün kainatın rəqəmsal simulyasiyasının yaradılması.', position: { x: 35, y: 65 }, cost: 880 },
-      { id: 'transcendence', name: 'Aşkınlıq', icon: Sparkles, unlocked: false, description: 'İnsanlığın fiziki məhdudiyyətləri aşaraq yeni varlıq formasına keçməsi.', position: { x: 70, y: 75 }, cost: 880 }
-    ]
-  },
-  {
-    id: 'galactic-5',
-    title: 'Galaktik Çağ - 5',
-    bgColor: 'from-gray-700 via-gray-600 to-gray-800',
-    textColor: 'text-gray-100',
-    features: [
-      { id: 'multidimensional_existence', name: 'Çoxölçülü Varlıq', icon: Layers, unlocked: false, description: 'Paralel kainatlar arasında səyahət və çoxölçülü şüur.', position: { x: 20, y: 25 }, cost: 900 },
-      { id: 'reality_programming', name: 'Reallığın Proqramlaşdırılması', icon: Code, unlocked: false, description: 'Fizika qanunlarının dəyişdirilməsi və reallığın yenidən kodlaşdırılması.', position: { x: 50, y: 35 }, cost: 900 },
-      { id: 'cosmic_consciousness', name: 'Kosmik Şüur', icon: Eye, unlocked: false, description: 'Bütün kainatın vahid şüur şəbəkəsinə inteqrasiya.', position: { x: 80, y: 45 }, cost: 900 },
-      { id: 'infinite_energy', name: 'Sonsuz Enerji', icon: Infinity, unlocked: false, description: 'Vakuum enerjisindən istifadə və sonsuz enerji mənbəyi.', position: { x: 35, y: 65 }, cost: 900 },
-      { id: 'ultimate_evolution', name: 'Son Təkamül', icon: TrendingUp, unlocked: false, description: 'İnsanlığın son təkamül mərhələsi və kainat yaradıcısı olmaq.', position: { x: 70, y: 75 }, cost: 900 }
-    ]
-  }
-];
-
 /*
   egypt: {
+    name: 'Qədim Misir',
+    color: 'from-yellow-600 via-amber-500 to-orange-600', // Sarı tonlar
+    textColor: 'text-yellow-100',
+    period: 'B.C. 3100 - 30',
+    description: 'Nil çayı kənarında yaranan böyük sivilizasiya. Piramidlər, mumiyalama, hiroqlif yazısı və güçlü fironlar ilə tanınır. Mühəndislik və riyaziyyat sahəsində böyük nailiyyətlər əldə etmişdir.',
+    sections: [
+      {
+        id: 'egypt-1',
+        title: 'Antik Misir - 1',
+        features: [
+          { id: 'pyramids', name: 'Piramid Tikintisi', icon: Mountain, description: 'Böyük piramidlərin tikilməsi və mühəndislik bilikləri', position: { x: 20, y: 25 }, cost: 300 },
+          { id: 'hieroglyphs', name: 'Hiroqlif Yazısı', icon: BookOpen, description: 'Qədim Misir yazı sisteminin inkişafı', position: { x: 50, y: 35 }, cost: 300 },
+          { id: 'nile_management', name: 'Nil Çayı İdarəetməsi', icon: Zap, description: 'Su kanalları və suvarma sistemləri', position: { x: 80, y: 45 }, cost: 300 },
+          { id: 'mummification', name: 'Mumiyalama Sənəti', icon: Heart, description: 'Ölülərin qorunması və dini rituallar', position: { x: 35, y: 65 }, cost: 300 },
+          { id: 'pharaoh_rule', name: 'Fironun Hakimiyyəti', icon: Crown, description: 'İlahi hakimiyyət konsepti və dövlət idarəçiliyi', position: { x: 70, y: 75 }, cost: 300 }
+        ]
+      },
+      {
+        id: 'egypt-2',
+        title: 'Antik Misir - 2', 
+        features: [
+          { id: 'temple_construction', name: 'Məbəd Tikintisi', icon: Home, description: 'Böyük məbədlərin tikintisi və memarlıq', position: { x: 20, y: 25 }, cost: 350 },
+          { id: 'astronomy', name: 'Astronomiya', icon: Star, description: 'Ulduz xəritələri və təqvim sistemi', position: { x: 50, y: 35 }, cost: 350 },
+          { id: 'medicine_ancient', name: 'Qədim Tibbet', icon: Heart, description: 'Cerrahiyyə və müalicə üsulları', position: { x: 80, y: 45 }, cost: 350 },
+          { id: 'trade_routes', name: 'Ticarət Yolları', icon: Coins, description: 'Afrika və Asiya ilə ticarət əlaqələri', position: { x: 35, y: 65 }, cost: 350 },
+          { id: 'arts_crafts', name: 'Sənət və Sənətkarlıq', icon: Palette, description: 'Qızıl işçiliyi və incə sənətlər', position: { x: 70, y: 75 }, cost: 350 }
+        ]
+      },
+      {
+        id: 'egypt-3',
+        title: 'Antik Misir - 3',
+        features: [
+          { id: 'military_egypt', name: 'Misir Ordusu', icon: Sword, description: 'Döyüş arabası və hərbi təşkilat', position: { x: 20, y: 25 }, cost: 400 },
+          { id: 'papyrus', name: 'Papirus İstehsalı', icon: BookOpen, description: 'Yazı materialının kütləvi istehsalı', position: { x: 50, y: 35 }, cost: 400 },
+          { id: 'sphinx', name: 'Sfinks İnşaası', icon: Crown, description: 'Böyük heykəltəraşlıq əsərləri', position: { x: 80, y: 45 }, cost: 400 },
+          { id: 'agriculture_nile', name: 'Nil Kənarında Kənd Təsərrüfatı', icon: Apple, description: 'Məhsuldar torpaqlardan istifadə', position: { x: 35, y: 65 }, cost: 400 },
+          { id: 'dynasty', name: 'Sülalə Sistemi', icon: Users, description: 'Hakimiyyətin ötürülməsi və dövlət strukturu', position: { x: 70, y: 75 }, cost: 400 }
+        ]
+      },
+      {
+        id: 'egypt-4',
+        title: 'Antik Misir - 4',
+        features: [
+          { id: 'alexandria', name: 'İsgəndəriyyə Şəhəri', icon: Home, description: 'Böyük limanın və şəhərin tikintisi', position: { x: 20, y: 25 }, cost: 450 },
+          { id: 'library', name: 'İsgəndəriyyə Kitabxanası', icon: BookOpen, description: 'Dünyanın ən böyük bilik mərkəzi', position: { x: 50, y: 35 }, cost: 450 },
+          { id: 'cleopatra', name: 'Kleopatra Dövrü', icon: Crown, description: 'Son firon və Roma ilə əlaqələr', position: { x: 80, y: 45 }, cost: 450 },
+          { id: 'embalming', name: 'Mükəmməl Mumiyalama', icon: Heart, description: 'Ölüm sonrası həyat inancları', position: { x: 35, y: 65 }, cost: 450 },
+          { id: 'mathematics', name: 'Misir Riyaziyyatı', icon: Star, description: 'Həndəsə və hesablama sistemləri', position: { x: 70, y: 75 }, cost: 450 }
+        ]
+      },
+      {
+        id: 'egypt-5',
+        title: 'Antik Misir - 5',
+        features: [
+          { id: 'afterlife', name: 'Ölümdən Sonra Həyat', icon: Heart, description: 'Dini inanclar və mənəvi dünya görüşü', position: { x: 20, y: 25 }, cost: 500 },
+          { id: 'golden_age', name: 'Qızıl Dövrü', icon: Crown, description: 'Misirin zirvə dönəmi və mədəni irsi', position: { x: 50, y: 35 }, cost: 500 },
+          { id: 'legacy', name: 'Misir İrsi', icon: Star, description: 'Dünya sivilizasiyasına töhfələr', position: { x: 80, y: 45 }, cost: 500 },
+          { id: 'decline', name: 'Tənəzzül Dövrü', icon: RefreshCw, description: 'Xarici işğal və daxili problemlər', position: { x: 35, y: 65 }, cost: 500 },
+          { id: 'modern_influence', name: 'Müasir Təsir', icon: Sparkles, description: 'Günümüzə qədər uzanan mədəni təsir', position: { x: 70, y: 75 }, cost: 500 }
+        ]
+      }
+    ]
+  },
   rome: {
     name: 'Qədim Roma',
     color: 'from-red-600 via-rose-500 to-pink-600', // Qırmızı tonlar
@@ -1058,7 +717,6 @@ export default function City() {
   const [selectedAge, setSelectedAge] = useState<string | null>(null);
   const [showAncientCivilizations, setShowAncientCivilizations] = useState(false);
   const [showMiddleCivilizations, setShowMiddleCivilizations] = useState(false);
-  const [showModernCivilizations, setShowModernCivilizations] = useState(false);
   
   // Middle Age unlock control function
   const isMiddleEastUnlocked = () => {
@@ -1142,37 +800,7 @@ export default function City() {
     'christian_expansion', 'holy_roman_empire', 'norman_conquests', 'cathedral_building', 'medieval_universities', // Orta Çağ Qərb - 2 (5 kart)
     'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
     'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
-    'hundred_years_war', 'black_death', 'renaissance_dawn', 'gutenberg_invention', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
-    // Rönesans kartları - Orta Çağ Şərq sistemi ilə tam uyğun ID-lər
-    'empire_weakness', 'islam_religion_rise', 'caliphate_system', 'rashidun_caliphate', 'islamic_conquests', // Rönesans - 1 (5 kart)
-    'umayyad_caliphate', 'spain_conquest', 'house_wisdom', 'abbasid_caliphate', 'baghdad_founding', // Rönesans - 2 (5 kart)
-    'translation_movement', 'agricultural_revolution', 'andalusia', 'fatimid_rule', 'trade_routes', // Rönesans - 3 (5 kart)
-    'seljuk_rise', 'manzikert_battle', 'nizamiyya_madrasa', 'first_crusade', 'jerusalem_conquest', // Rönesans - 4 (5 kart)
-    'jerusalem_retaken', 'third_crusade', 'baghdad_invasion', 'ottoman_rise', 'constantinople_conquest', // Rönesans - 5 (5 kart)
-    // Modern Avrupa kartları
-    'luther_reformation', 'calvin_geneva', 'habsburg_wars', 'ottoman_expansion', 'exploration_new_world', // Modern Avrupa - 1 (5 kart)
-    'copernicus_revolution', 'galileo_telescope', 'thirty_years_war', 'mercantilism', 'baroque_art', // Modern Avrupa - 2 (5 kart)
-    'louis_xiv_absolutism', 'newton_principia', 'glorious_revolution', 'peter_great_reforms', 'coffee_house_culture', // Modern Avrupa - 3 (5 kart)
-    'enlightenment', 'encyclopedia', 'seven_years_war', 'industrial_revolution', 'adam_smith', // Modern Avrupa - 4 (5 kart)
-    'french_revolution', 'napoleon_rise', 'nationalism_birth', 'congress_vienna', 'romantic_movement', // Modern Avrupa - 5 (5 kart)
-    // Modern Amerika kartları
-    'columbus_discovery', 'conquistadors', 'colonial_settlements', 'triangular_trade', 'native_american_contact', // Modern Amerika - 1 (5 kart)
-    'revolutionary_war', 'declaration_independence', 'constitution_convention', 'westward_expansion', 'cotton_slavery', // Modern Amerika - 2 (5 kart)
-    'war_of_1812', 'monroe_doctrine', 'jackson_democracy', 'industrial_north', 'railroad_expansion', // Modern Amerika - 3 (5 kart)
-    'mexican_american_war', 'california_gold_rush', 'compromise_1850', 'uncle_toms_cabin', 'kansas_nebraska', // Modern Amerika - 4 (5 kart)
-    'lincoln_election', 'civil_war_begins', 'emancipation_proclamation', 'gettysburg_address', 'reconstruction_era', // Modern Amerika - 5 (5 kart)
-    // Modern Asiya kartları
-    'ming_dynasty', 'silk_road_revival', 'yongle_encyclopedia', 'forbidden_city', 'treasure_fleets', // Modern Asiya - 1 (5 kart)
-    'confucian_exams', 'qing_dynasty', 'kangxi_emperor', 'manchu_rule', 'chinese_isolationism', // Modern Asiya - 2 (5 kart)
-    'opium_wars', 'taiping_rebellion', 'self_strengthening', 'boxer_rebellion', 'qing_reforms', // Modern Asiya - 3 (5 kart)
-    'republic_china', 'sun_yat_sen', 'may_fourth_movement', 'warlord_era', 'nationalist_party', // Modern Asiya - 4 (5 kart)
-    'communist_party', 'long_march', 'war_resistance', 'peoples_republic', 'cultural_revolution', // Modern Asiya - 5 (5 kart)
-    // Galaktik Çağ kartları
-    'space_race', 'quantum_mechanics', 'dna_discovery', 'computer_invention', 'internet_birth', // Galaktik Çağ - 1 (5 kart)
-    'moon_landing', 'artificial_intelligence', 'genetic_engineering', 'nanotechnology', 'fusion_energy', // Galaktik Çağ - 2 (5 kart)
-    'mars_colonization', 'quantum_computing', 'biotechnology', 'neural_interfaces', 'virtual_reality', // Galaktik Çağ - 3 (5 kart)
-    'interstellar_travel', 'time_manipulation', 'consciousness_transfer', 'matter_teleportation', 'dimensional_physics', // Galaktik Çağ - 4 (5 kart)
-    'galactic_federation', 'universal_language', 'immortality_technology', 'cosmic_energy', 'multiverse_exploration' // Galaktik Çağ - 5 (5 kart)
+    'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact' // Orta Çağ Qərb - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -1322,112 +950,26 @@ export default function City() {
     return allMiddleEastUnlocked && (user?.xp || 0) >= 44635;
   };
 
-  // Orta Çağ Qərb tamamlanma kontrolü
-  const isMiddleWestCompleted = () => {
-    const middleWestFeatures = MIDDLE_AGE_WEST_SECTIONS.flatMap(section => section.features.map(f => f.id));
-    const allMiddleWestUnlocked = middleWestFeatures.every(featureId => 
-      getXpRewardForFeature(featureId) !== null
-    );
-    
-    console.log('🏰 ORTA ÇAĞ QƏRB TAMAMLANMA CHECK:', {
-      middleWestFeatures: middleWestFeatures.length,
-      allMiddleWestUnlocked,
-      currentXP: user?.xp || 0,
-      isCompleted: allMiddleWestUnlocked && (user?.xp || 0) >= 58635  // 150 kart + 58635 XP
-    });
-    
-    return allMiddleWestUnlocked && (user?.xp || 0) >= 58635;
-  };
-
-  // Rönesans tamamlanma kontrolü
-  const isRenaissanceCompleted = () => {
-    const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(section => section.features.map(f => f.id));
-    const allRenaissanceUnlocked = renaissanceFeatures.every(featureId => 
-      getXpRewardForFeature(featureId) !== null
-    );
-    
-    console.log('🎨 RÖNESANS TAMAMLANMA CHECK:', {
-      renaissanceFeatures: renaissanceFeatures.length,
-      allRenaissanceUnlocked,
-      currentXP: user?.xp || 0,
-      isCompleted: allRenaissanceUnlocked && (user?.xp || 0) >= 71135  // 175 kart + 71135 XP
-    });
-    
-    return allRenaissanceUnlocked && (user?.xp || 0) >= 71135;
-  };
-
-  // Modern Çağ açılma şərti (Rönesans tamamlandıqdan sonra)
-  const isModernAgeUnlocked = () => {
-    const currentXP = user?.xp || 0;
-    console.log('🏭 MODERN ÇAĞ UNLOCK CHECK:', {
-      renaissanceCompleted: isRenaissanceCompleted(),
-      currentXP,
-      requiredXP: 71135,
-      canUnlock: isRenaissanceCompleted() && currentXP >= 71135
-    });
-    return isRenaissanceCompleted() && currentXP >= 71135;
-  };
-
-  // Modern Çağ tamamlanma kontrolü
-  const isModernAgeCompleted = () => {
-    const modernEuropeFeatures = MODERN_EUROPE_SECTIONS.flatMap(section => section.features.map(f => f.id));
-    const modernAmericaFeatures = MODERN_AMERICA_SECTIONS.flatMap(section => section.features.map(f => f.id));
-    const modernAsiaFeatures = MODERN_ASIA_SECTIONS.flatMap(section => section.features.map(f => f.id));
-    
-    const allModernFeatures = [...modernEuropeFeatures, ...modernAmericaFeatures, ...modernAsiaFeatures];
-    const allModernUnlocked = allModernFeatures.every(featureId => 
-      getXpRewardForFeature(featureId) !== null
-    );
-    
-    console.log('🏭 MODERN ÇAĞ TAMAMLANMA CHECK:', {
-      modernFeatures: allModernFeatures.length,
-      allModernUnlocked,
-      currentXP: user?.xp || 0,
-      isCompleted: allModernUnlocked && (user?.xp || 0) >= 115635  // 250 kart + 115635 XP
-    });
-    
-    return allModernUnlocked && (user?.xp || 0) >= 115635;
-  };
-
-  // Galaktik Çağ açılma şərti (Modern Çağ tamamlandıqdan sonra)
-  const isGalacticAgeUnlocked = () => {
-    const currentXP = user?.xp || 0;
-    console.log('🚀 GALAKTİK ÇAĞ UNLOCK CHECK:', {
-      modernAgeCompleted: isModernAgeCompleted(),
-      currentXP,
-      requiredXP: 115635,
-      canUnlock: isModernAgeCompleted() && currentXP >= 115635
-    });
-    return isModernAgeCompleted() && currentXP >= 115635;
-  };
 
 
-
-  // Səhifə kilit sistemi - MÜVƏQQƏTI AÇIQ - Bütün çağlar test üçün açıq
+  // Səhifə kilit sistemi - Progressive unlock with all civilizations
   const getUnlockedSections = () => {
-    // BÜTÜN ÇAĞLAR TEST ÜÇÜN AÇIQ
-    const sections = [
-      // İlkel Çağ
-      'primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5',
-      // Antik Mısır
-      'egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5',
-      // Antik Roma
-      'rome-1', 'rome-2', 'rome-3', 'rome-4', 'rome-5',
-      // Antik Çin
-      'china-1', 'china-2', 'china-3', 'china-4', 'china-5',
-      // Orta Çağ Şərq
-      'middle-east-1', 'middle-east-2', 'middle-east-3', 'middle-east-4', 'middle-east-5',
-      // Orta Çağ Qərb
-      'middle-west-1', 'middle-west-2', 'middle-west-3', 'middle-west-4', 'middle-west-5',
-      // Rönesans
-      'renaissance-1', 'renaissance-2', 'renaissance-3', 'renaissance-4', 'renaissance-5',
-      // Modern Çağ (yeni əlavə ediləcək)
-      'modern-europe-1', 'modern-europe-2', 'modern-europe-3', 'modern-europe-4', 'modern-europe-5',
-      'modern-america-1', 'modern-america-2', 'modern-america-3', 'modern-america-4', 'modern-america-5',
-      'modern-asia-1', 'modern-asia-2', 'modern-asia-3', 'modern-asia-4', 'modern-asia-5',
-      // Galaktik Çağ (yeni əlavə ediləcək)
-      'galactic-1', 'galactic-2', 'galactic-3', 'galactic-4', 'galactic-5'
-    ];
+    const sections = ['primitive-1', 'primitive-2', 'primitive-3', 'primitive-4', 'primitive-5']; // İlkel çağın 5 səhifəsi
+    
+    // İlkel Çağ tamamlanmışsa Antik Mısır əlavə et
+    if (isPrimitiveAgeCompleted()) {
+      sections.push('egypt-1', 'egypt-2', 'egypt-3', 'egypt-4', 'egypt-5'); // Antik Mısır səhifələri
+    }
+    
+    // Antik Mısır tamamlanmışsa Antik Roma əlavə et
+    if (isEgyptCompleted()) {
+      sections.push('rome-1', 'rome-2', 'rome-3', 'rome-4', 'rome-5'); // Antik Roma səhifələri
+    }
+    
+    // Antik Roma tamamlanmışsa Antik Çin əlavə et
+    if (isRomeCompleted()) {
+      sections.push('china-1', 'china-2', 'china-3', 'china-4', 'china-5'); // Antik Çin səhifələri
+    }
     
     return sections;
   };
@@ -1813,66 +1355,6 @@ export default function City() {
       return;
     }
     
-    // Rönesans kəşfiyyatları üçün - Orta Çağ Şərq kimi tam funksional
-    if (sectionId?.startsWith('renaissance-')) {
-      console.log(`🎨 Rönesans kartı clicked: ${actualFeatureId}`);
-      
-      // Rönesans feature-ı tap
-      const section = RENAISSANCE_SECTIONS.find(s => s.id === sectionId);
-      const feature = section?.features.find(f => f.id === actualFeatureId);
-      
-      if (!feature) {
-        console.warn(`⚠️ Rönesans feature tapılmadı: ${actualFeatureId}`);
-        return;
-      }
-      
-      console.log('✅ Rönesans feature tapıldı:', feature.name);
-      
-      // Rönesans modal açılışı - Orta Çağ Şərq kimi tam funksional
-      setSelectedFeature(feature);
-      setSelectedSection(sectionId);
-      setIsModalOpen(true);
-      return;
-    }
-    
-    // Modern Çağ kəşfiyyatları üçün
-    if (sectionId?.startsWith('modern-')) {
-      console.log(`🏭 Modern Çağ kartı clicked: ${actualFeatureId}`);
-      
-      // Modern Asiya kəşfiyyatları üçün
-      if (sectionId?.startsWith('modern-asia-')) {
-        console.log(`🟡 Modern Asiya kartı clicked: ${actualFeatureId}`);
-        
-        // Modern Asiya feature-ı tap
-        const section = MODERN_ASIA_SECTIONS.find(s => s.id === sectionId);
-        const feature = section?.features.find(f => f.id === actualFeatureId);
-        
-        if (!feature) {
-          console.warn(`⚠️ Modern Asiya feature tapılmadı: ${actualFeatureId}`);
-          return;
-        }
-        
-        console.log('✅ Modern Asiya feature tapıldı:', feature.name);
-        
-        // Modern Asiya modal açılışı - Orta Çağ Şərq kimi tam funksional
-        setSelectedFeature(feature);
-        setSelectedSection(sectionId);
-        setIsModalOpen(true);
-        return;
-      }
-      
-      // Digər Modern Çağ sub-civilizations (Europa, Amerika) hələ placeholder
-      alert('Modern Çağ hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!');
-      return;
-    }
-    
-    // Galaktik Çağ kəşfiyyatları üçün - PLACEHOLDER
-    if (sectionId?.startsWith('galactic-')) {
-      console.log(`🚀 Galaktik Çağ kartı clicked: ${actualFeatureId}`);
-      alert('Galaktik Çağ hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!');
-      return;
-    }
-    
     // İlkel Çağ kartları üçün mövcud sistem
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === actualFeatureId);
@@ -2045,24 +1527,6 @@ export default function City() {
       return middleWestFeature.cost; // XP mükafatı = coin bahası
     }
     
-    // Rönesans kartları üçün
-    const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
-    if (renaissanceFeature) {
-      return renaissanceFeature.cost; // XP mükafatı = coin bahası
-    }
-    
-    // Modern Asiya kartları üçün
-    const modernAsiaFeature = MODERN_ASIA_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
-    if (modernAsiaFeature) {
-      return modernAsiaFeature.cost; // XP mükafatı = coin bahası
-    }
-    
-    // Galaktik Çağ kartları üçün
-    const galacticFeature = GALACTIC_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
-    if (galacticFeature) {
-      return galacticFeature.cost; // XP mükafatı = coin bahası
-    }
-    
     return 0; // Kart tapılmadı
   };
 
@@ -2106,21 +1570,6 @@ export default function City() {
     return 14000; // Orta Çağ Qərb toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5)
   };
 
-  // Rönesans maksimum XP hesablama - Orta Çağ Şərq ilə tam eyni
-  const getRenaissanceMaxXp = (): number => {
-    return 14000; // Rönesans toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5) - Orta Çağ Şərq sistemi
-  };
-
-  // Modern Asiya maksimum XP hesablama
-  const getModernAsiaMaxXp = (): number => {
-    return 19000; // Modern Asiya toplam XP (720×5 + 740×5 + 760×5 + 780×5 + 800×5)
-  };
-
-  // Galaktik Çağ maksimum XP hesablama
-  const getGalacticMaxXp = (): number => {
-    return 21500; // Galaktik Çağ toplam XP (820×5 + 840×5 + 860×5 + 880×5 + 900×5)
-  };
-
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
     const totalXp = user?.xp || 0;
@@ -2150,23 +1599,8 @@ export default function City() {
       return totalXp - 30635;
     }
     
-    // Orta Çağ Qərb (44636-58634 XP) - 44635'dan sonraki XP'yi göstər
-    if (totalXp <= 58634) {
-      return totalXp - 44635;
-    }
-    
-    // Rönesans (58635-71134 XP) - 58634'dan sonraki XP'yi göstər
-    if (totalXp <= 71134) {
-      return totalXp - 58634;
-    }
-    
-    // Modern Asiya (71135-90134 XP) - 71134'dan sonraki XP'yi göstər
-    if (totalXp <= 90134) {
-      return totalXp - 71134;
-    }
-    
-    // Galaktik Çağ (90135+ XP) - 90134'dan sonraki XP'yi göstər
-    return totalXp - 90134;
+    // Orta Çağ Qərb (44636+ XP) - 44635'dan sonraki XP'yi göstər
+    return totalXp - 44635;
   };
 
   // Cari yaş adının dinamik alınması
@@ -2198,23 +1632,8 @@ export default function City() {
       return "Orta Çağ Şərq";
     }
     
-    // Orta Çağ Qərb (44636-58634 XP)
-    if (totalXp <= 58634) {
-      return "Orta Çağ Qərb";
-    }
-    
-    // Rönesans (58635-71134 XP) 
-    if (totalXp <= 71134) {
-      return "Rönesans";
-    }
-    
-    // Modern Asiya (71135-90134 XP)
-    if (totalXp <= 90134) {
-      return "Modern Asiya";
-    }
-    
-    // Galaktik Çağ (90135+ XP)
-    return "Galaktik Çağ";
+    // Orta Çağ Qərb (44636+ XP)
+    return "Orta Çağ Qərb";
   };
 
   // Cari yaş maksimum XP-sinin dinamik alınması
@@ -2246,23 +1665,8 @@ export default function City() {
       return getMiddleEastMaxXp();
     }
     
-    // Orta Çağ Qərb (44636-58634 XP)
-    if (totalXp <= 58634) {
-      return getMiddleWestMaxXp();
-    }
-    
-    // Rönesans (58635-71134 XP)
-    if (totalXp <= 71134) {
-      return getRenaissanceMaxXp();
-    }
-    
-    // Modern Çağ (71135-90134 XP)
-    if (totalXp <= 90134) {
-      return getModernAsiaMaxXp();
-    }
-    
-    // Galaktik Çağ (90135+ XP)
-    return getGalacticMaxXp();
+    // Orta Çağ Qərb (44636+ XP)
+    return getMiddleWestMaxXp();
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -2414,78 +1818,88 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Çağ - Hamı üçün açıq */}
+            {/* Antik Çağ - Şərtli açıq */}
             <div 
               onClick={() => {
-                setSelectedAge('ancient');
-                setShowAncientCivilizations(true);
+                if (isAncientAgeUnlocked()) {
+                  setSelectedAge('ancient');
+                  setShowAncientCivilizations(true);
+                }
               }}
-              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-600 hover:to-blue-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isAncientAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-600 hover:to-blue-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🏛️</div>
                   <div>
                     <h3 className="font-bold text-lg">Antik Çağ</h3>
-                    <p className="text-sm opacity-75">Mədəniyyətlər və imperatorluqlar</p>
+                    <p className="text-sm opacity-75">
+                      {isAncientAgeUnlocked() 
+                        ? 'Mədəniyyətlər və imperatorluqlar' 
+                        : '25 kart və 3635 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className={isAncientAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isAncientAgeUnlocked() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
             
-            {/* Orta Çağ - Hamı üçün açıq */}
+            {/* Orta Çağ - Şərtli açıq */}
             <div 
               onClick={() => {
-                setSelectedAge('middle');
-                setShowMiddleCivilizations(true);
+                if (isMiddleAgeUnlocked()) {
+                  setSelectedAge('middle');
+                  setShowMiddleCivilizations(true);
+                }
               }}
-              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         bg-gradient-to-r from-green-700 to-teal-600 hover:from-green-600 hover:to-teal-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isMiddleAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-green-700 to-teal-600 hover:from-green-600 hover:to-teal-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🏰</div>
                   <div>
                     <h3 className="font-bold text-lg">Orta Çağ</h3>
-                    <p className="text-sm opacity-75">Şərq və Qərb mədəniyyətləri</p>
+                    <p className="text-sm opacity-75">
+                      {isMiddleAgeUnlocked() 
+                        ? 'Şərq və Qərb mədəniyyətləri' 
+                        : 'Bütün Antik çağlar və 30635 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className={isMiddleAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isMiddleAgeUnlocked() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
             
-            {/* Rönesans - Hamı üçün açıq */}
-            <div 
-              onClick={() => {
-                setSelectedAge('renaissance');
-                setShowGameMenu(false);
-              }}
-              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
-            >
+            {/* Rönesans - Hələ hazırlanır */}
+            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🎨</div>
                   <div>
                     <h3 className="font-bold text-lg">Rönesans</h3>
-                    <p className="text-sm opacity-75">Florence sənət və elm dövrü</p>
+                    <p className="text-sm opacity-75">Sənət, elm və kəşflər</p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className="text-gray-500">🔒</div>
               </div>
             </div>
             
-            {/* Modern Çağ - Hamı üçün açıq */}
-            <div 
-              onClick={() => {
-                setSelectedAge('modern');
-                setShowModernCivilizations(true);
-              }}
-              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
-            >
+            {/* Modern Çağ - Hələ hazırlanır */}
+            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">⚡</div>
@@ -2494,19 +1908,12 @@ export default function City() {
                     <p className="text-sm opacity-75">Sənaye, texnologiya və elektrik</p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className="text-gray-500">🔒</div>
               </div>
             </div>
             
-            {/* Galaktik Çağ - Hamı üçün açıq */}
-            <div 
-              onClick={() => {
-                setSelectedAge('galactic');
-                setShowGameMenu(false);
-              }}
-              className="w-full rounded-lg p-4 transition-all duration-300 shadow-lg
-                         bg-gradient-to-r from-gray-700 to-gray-500 hover:from-gray-600 hover:to-gray-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl"
-            >
+            {/* Galaktik Çağ - Hələ hazırlanır */}
+            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🚀</div>
@@ -2515,7 +1922,7 @@ export default function City() {
                     <p className="text-sm opacity-75">Kosmik səyahət və uzaq planetlər</p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className="text-gray-500">🔒</div>
               </div>
             </div>
           </div>
@@ -2577,18 +1984,37 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Roma - Hamı üçün açıq */}
+            {/* Antik Roma - Kilit sistemi */}
             <div 
               onClick={() => {
-                console.log('🏛️ Antik Roma açılır - Roma sistemini başlatırıq');
-                setSelectedAge('rome');
-                setShowAncientCivilizations(false);
-                setShowGameMenu(false);
+                const userXp = user?.xp || 0;
+                if (userXp >= 10135) {
+                  console.log('🏛️ Antik Roma açılır - Roma sistemini başlatırıq');
+                  setSelectedAge('rome');
+                  setShowAncientCivilizations(false);
+                  setShowGameMenu(false);
+                } else {
+                  const missingXp = 10135 - userXp;
+                  alert(`Antik Roma sistemi açılması üçün ${missingXp} daha XP lazımdır! (Cəmi: 10135 XP)`);
+                }
               }}
-              className="rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl
-                         bg-gradient-to-br from-red-600 to-red-800 hover:from-red-500 hover:to-red-700"
+              className={`rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden
+                         ${(user?.xp || 0) >= 10135 
+                           ? 'bg-gradient-to-br from-red-600 to-red-800 hover:from-red-500 hover:to-red-700' 
+                           : 'bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700'}`}
             >
+              {/* Kilit overlay - XP kifayət etmirsə */}
+              {(user?.xp || 0) < 10135 && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                  <div className="text-center text-white">
+                    <Lock className="w-8 h-8 mx-auto mb-2" />
+                    <div className="text-sm font-bold">10135 XP</div>
+                    <div className="text-xs">Lazımdır</div>
+                  </div>
+                </div>
+              )}
+              
               <div className="text-center text-white">
                 <div className="text-3xl md:text-4xl mb-3">🏛️</div>
                 <h3 className="font-bold text-lg md:text-xl mb-2">Antik Roma</h3>
@@ -2603,18 +2029,37 @@ export default function City() {
               </div>
             </div>
             
-            {/* Antik Çin - Hamı üçün açıq */}
+            {/* Antik Çin - Kilit sistemi */}
             <div 
               onClick={() => {
-                console.log('🏮 Antik Çin açılır - Çin sistemini başlatırıq');
-                setSelectedAge('china');
-                setShowAncientCivilizations(false);
-                setShowGameMenu(false);
+                const userXp = user?.xp || 0;
+                if (userXp >= 19135) {
+                  console.log('🏮 Antik Çin açılır - Çin sistemini başlatırıq');
+                  setSelectedAge('china');
+                  setShowAncientCivilizations(false);
+                  setShowGameMenu(false);
+                } else {
+                  const missingXp = 19135 - userXp;
+                  alert(`Antik Çin sistemi açılması üçün ${missingXp} daha XP lazımdır! (Cəmi: 19135 XP)`);
+                }
               }}
-              className="rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
-                         transform hover:scale-105 shadow-lg hover:shadow-xl
-                         bg-gradient-to-br from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700"
+              className={`rounded-lg p-4 md:p-5 cursor-pointer transition-all duration-300
+                         transform hover:scale-105 shadow-lg hover:shadow-xl relative overflow-hidden
+                         ${(user?.xp || 0) >= 19135 
+                           ? 'bg-gradient-to-br from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700' 
+                           : 'bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700'}`}
             >
+              {/* Kilit overlay - XP kifayət etmirsə */}
+              {(user?.xp || 0) < 19135 && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                  <div className="text-center text-white">
+                    <Lock className="w-8 h-8 mx-auto mb-2" />
+                    <div className="text-sm font-bold">19135 XP</div>
+                    <div className="text-xs">Lazımdır</div>
+                  </div>
+                </div>
+              )}
+              
               <div className="text-center text-white">
                 <div className="text-3xl md:text-4xl mb-3">🏮</div>
                 <h3 className="font-bold text-lg md:text-xl mb-2">Antik Çin</h3>
@@ -2626,6 +2071,12 @@ export default function City() {
                   <div>• Kağız və barıt</div>
                   <div>• Böyük Çin Divarı</div>
                 </div>
+                {/* XP göstəricisi */}
+                {(user?.xp || 0) >= 19135 && (
+                  <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-white shadow-lg">
+                    ✓ Açıq
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -5918,618 +5369,6 @@ export default function City() {
               </DialogContent>
             </Dialog>
           )}
-      </div>
-    );
-  }
-
-  // Rönesans XP hesablama funksiyası - Orta Çağ Şərq sistemi kimi
-  const getRenaissanceXp = (): number => {
-    const totalXp = user?.xp || 0;
-    
-    // Rönesans (58635-72634 XP) - 58634'dan sonraki XP'yi göstər
-    if (totalXp <= 58634) {
-      return 0; // Hələ Rönesans başlamamış
-    }
-    if (totalXp <= 72634) {
-      return totalXp - 58634;
-    }
-    
-    // Rönesans tamamlanıb
-    return getRenaissanceMaxXp();
-  };
-
-  // Modern Çağ Render (Modern Asia səhifələri)
-  if (selectedAge === 'modern-asia' || (selectedAge && selectedAge.startsWith('modern-asia-'))) {
-    const allSections = [...MODERN_ASIA_SECTIONS];
-    
-    return (
-      <div className="w-full overflow-hidden">
-        {/* Modern Asia Çağı Map Sections */}
-        {allSections.map((section, sectionIndex) => {
-          if (!getUnlockedSections().includes(section.id)) return null;
-
-          return (
-            <div key={section.id} className="min-h-screen w-full max-w-full relative" style={{
-              background: `linear-gradient(135deg, #b45309 0%, #d97706 30%, #f59e0b 70%, #fbbf24 100%)`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}>
-              {/* Section başlığı */}
-              <div className="fixed top-4 left-4 z-40 bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2">
-                <h2 className="text-white font-bold text-lg">
-                  {getCurrentAgeName()} - {section.title}
-                </h2>
-                <div className="text-yellow-400 text-sm font-semibold">
-                  {Math.floor(getCurrentAgeXp())} / {getCurrentAgeMaxXp()} XP
-                </div>
-              </div>
-
-              {/* Ana Geri Dönüş Butonu */}
-              <div className="absolute top-4 right-4 z-40">
-                <Button
-                  onClick={() => {
-                    setSelectedAge(null);
-                    setShowModernCivilizations(false);
-                    setShowGameMenu(true);
-                  }}
-                  className="bg-black/50 hover:bg-black/70 backdrop-blur-sm text-white border-2 border-yellow-400/50 hover:border-yellow-400"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Modern Çağ Menyusu
-                </Button>
-              </div>
-
-              {/* Cards and Paths */}
-              <div className="absolute inset-0">
-                {/* Kavisli yollar sistemi - Antik Çin kimi */}
-                <svg
-                  className="absolute inset-0 w-full h-full"
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                  style={{ zIndex: 1 }}
-                >
-                  <defs>
-                    <linearGradient id={`modernAsiaPathGradient-${sectionIndex}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.6" />
-                      <stop offset="50%" stopColor="#fbbf24" stopOpacity="0.8" />
-                      <stop offset="100%" stopColor="#f9c023" stopOpacity="0.6" />
-                    </linearGradient>
-                  </defs>
-                  
-                  {/* Ana yol path sistemi */}
-                  <path
-                    d="M 10 90 Q 30 70 50 50 Q 70 30 90 10"
-                    stroke={`url(#modernAsiaPathGradient-${sectionIndex})`}
-                    strokeWidth="1.5"
-                    fill="none"
-                    strokeDasharray="2,2"
-                    className="animate-pulse"
-                  />
-                  
-                  {/* Əlavə bağlantı yolları */}
-                  <path
-                    d="M 20 25 Q 40 35 60 45 Q 80 55 85 75"
-                    stroke={`url(#modernAsiaPathGradient-${sectionIndex})`}
-                    strokeWidth="1"
-                    fill="none"
-                    strokeDasharray="1,1"
-                    opacity="0.7"
-                  />
-                </svg>
-
-                {/* Feature Cards */}
-                {section.features.map((feature, index) => {
-                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
-                  const canUnlock = index === 0 || userUnlockedFeatures.some(uf => uf.featureId === section.features[index - 1]?.id);
-                  const isNext = !isUnlocked && canUnlock;
-
-                  return (
-                    <div
-                      key={feature.id}
-                      className={`absolute transform transition-all duration-500 cursor-pointer ${
-                        isUnlocked 
-                          ? 'scale-100 hover:scale-110' 
-                          : isNext 
-                            ? 'scale-125 hover:scale-135 animate-pulse'
-                            : 'scale-75 opacity-40'
-                      }`}
-                      style={{
-                        left: `${feature.position.x}%`,
-                        top: `${feature.position.y}%`,
-                        transform: 'translate(-50%, -50%)',
-                        zIndex: isNext ? 30 : isUnlocked ? 20 : 10
-                      }}
-                      onClick={() => handleFeatureClick(feature.id, section.id)}
-                    >
-                      {/* Kart hover efekti */}
-                      <div className={`relative w-20 h-14 rounded-lg shadow-2xl ${
-                        isUnlocked 
-                          ? 'bg-gradient-to-br from-yellow-400 to-orange-600 border-2 border-yellow-300' 
-                          : isNext
-                            ? 'bg-gradient-to-br from-yellow-300 to-orange-500 border-2 border-yellow-400 shadow-yellow-400/50'
-                            : 'bg-gradient-to-br from-gray-400 to-gray-600 border-2 border-gray-500'
-                      } transform transition-all duration-300 hover:shadow-2xl`}>
-                        
-                        {/* Icon */}
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <feature.icon className={`w-5 h-5 ${
-                            isUnlocked || isNext 
-                              ? 'text-white drop-shadow-lg' 
-                              : 'text-gray-300'
-                          }`} />
-                        </div>
-
-                        {/* XP badge sadəcə unlocked kartlar üçün */}
-                        {isUnlocked && (() => {
-                          const userFeature = userUnlockedFeatures.find(uf => uf.featureId === feature.id);
-                          const xpReward = userFeature?.xpReward || 0;
-                          
-                          return xpReward > 0 ? (
-                            <div className="absolute -top-1 -right-1 bg-purple-600 text-white text-xs font-bold px-1 py-0.5 rounded-full shadow-lg border border-purple-400">
-                              +{xpReward}
-                            </div>
-                          ) : null;
-                        })()}
-
-                        {/* Kilit icon locked kartlar üçün */}
-                        {!isUnlocked && !isNext && (
-                          <div className="absolute -top-1 -right-1 bg-gray-700 text-gray-300 rounded-full p-1">
-                            <Lock className="w-3 h-3" />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Kart adı */}
-                      <div className={`absolute top-full left-1/2 transform -translate-x-1/2 mt-1 text-center ${
-                        isNext ? 'scale-120' : 'scale-100'
-                      } transition-transform duration-300`}>
-                        <div className={`text-xs font-semibold px-2 py-1 rounded ${
-                          isUnlocked 
-                            ? 'text-yellow-100 bg-black/30' 
-                            : isNext
-                              ? 'text-yellow-200 bg-black/50 shadow-lg'
-                              : 'text-gray-300 bg-black/20'
-                        } backdrop-blur-sm border border-yellow-400/30`}>
-                          {feature.name}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Modal sistemi - Orta Çağ Şərq kimi */}
-        {selectedAge?.startsWith('modern-asia-') && (
-          <Dialog open={isModalOpen && selectedSection?.startsWith('modern-asia-')} onOpenChange={setIsModalOpen}>
-            <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-yellow-900 border-yellow-600">
-              <DialogHeader className="hidden">
-                <DialogTitle>{selectedFeature?.name}</DialogTitle>
-              </DialogHeader>
-              {selectedFeature && selectedSection?.startsWith('modern-asia-') && (
-                <div className="flex flex-row h-96">
-                  {/* Sol Kısım - 3D Visual */}
-                  <div className="w-1/2 flex items-center justify-center bg-gradient-to-br from-yellow-200 via-orange-300 to-red-400">
-                    <div className="relative w-32 h-32 transform-gpu">
-                      {/* 3D Card Visual */}
-                      <div className="relative w-full h-full rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 bg-gradient-to-br from-yellow-400 to-orange-600">
-                        {/* Center Icon */}
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100 opacity-100" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Sağ Kısım - Information */}
-                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-yellow-900">
-                    <h3 className="text-2xl font-bold text-center font-serif text-yellow-200">
-                      {selectedFeature.name}
-                    </h3>
-                    
-                    <p className="text-center leading-tight px-3 py-1 text-yellow-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
-                      {selectedFeature.description}
-                    </p>
-
-                    {/* Cost and XP Reward */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-800">
-                        <Coins className="w-5 h-5 text-yellow-400" />
-                        <span className="text-yellow-300">{selectedFeature.cost}</span>
-                        <span className="text-sm text-yellow-500">coin</span>
-                      </div>
-
-                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
-                        <Star className="w-5 h-5 text-purple-400" />
-                        <span className="text-purple-300">
-                          +{getPotentialXpReward(selectedFeature.id)}
-                        </span>
-                        <span className="text-sm text-yellow-500">XP</span>
-                      </div>
-                    </div>
-
-                    {(() => {
-                      const isAlreadyUnlocked = userUnlockedFeatures.some(uf => uf.featureId === selectedFeature.id);
-                      
-                      if (isAlreadyUnlocked) {
-                        return (
-                          <div className="text-center space-y-2">
-                            <div className="flex items-center justify-center space-x-2 text-green-400 font-bold">
-                              <Star className="w-5 h-5" />
-                              <span>Kart Açıldı!</span>
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <>
-                          <Button
-                            onClick={() => handleUnlockFeature(selectedFeature.id, selectedFeature.cost)}
-                            disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                            className="w-full bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {isUnlocking ? (
-                              <>
-                                <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                                Açılıyor...
-                              </>
-                            ) : (
-                              <>
-                                <Star className="w-4 h-4 mr-2" />
-                                Kartı Aç
-                              </>
-                            )}
-                          </Button>
-                          
-                          <div className="text-center text-xs text-yellow-400">
-                            Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
-                          </div>
-                        </>
-                      );
-                    })()}
-                  </div>
-                </div>
-              )}
-            </DialogContent>
-          </Dialog>
-        )}
-      </div>
-    );
-  }
-
-  // Rönesans seçildiyi zaman - Orta Çağ Şərq ilə TAM EYNİ struktur, yalnız qırmızı rəng sistemi
-  if (selectedAge === 'renaissance' && !showGameMenu) {
-    const allSections = [...RENAISSANCE_SECTIONS];
-    
-    return (
-      <div className="w-full overflow-hidden">
-        {/* Renaissance Çağı Map Sections - Orta Çağ Şərq struktura TAM EYNİ */}
-        {allSections.map((section, sectionIndex) => {
-          if (!getUnlockedSections().includes(section.id)) return null;
-
-          return (
-            <div key={section.id} className="min-h-screen w-full max-w-full relative" style={{
-              background: `linear-gradient(135deg, #b91c1c 0%, #dc2626 30%, #ef4444 70%, #f87171 100%)`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}>
-              {/* Section başlığı */}
-              <div className="fixed top-4 left-4 z-40 bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2">
-                <h2 className="text-white font-bold text-lg">
-                  Rönesans - {section.title}
-                </h2>
-                <div className="text-red-400 text-sm font-semibold">
-                  {Math.floor(getRenaissanceXp())} / {getRenaissanceMaxXp()} XP
-                </div>
-              </div>
-
-              {/* Ana Geri Dönüş Butonu */}
-              <div className="absolute top-4 right-4 z-40">
-                <Button
-                  onClick={() => {
-                    setSelectedAge(null);
-                    setShowGameMenu(true);
-                  }}
-                  className="bg-black/50 hover:bg-black/70 backdrop-blur-sm text-white border-2 border-red-400/50 hover:border-red-400"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Rönesans Menyusu
-                </Button>
-              </div>
-
-              {/* Cards and Paths - Orta Çağ Şərq kimi sistem */}
-              <div className="absolute inset-0">
-                {/* Kavisli yollar sistemi - Orta Çağ Şərq ilə TAM EYNİ */}
-                <svg
-                  className="absolute inset-0 w-full h-full"
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                  style={{ zIndex: 1 }}
-                >
-                  <defs>
-                    <linearGradient id={`renaissancePathGradient-${sectionIndex}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#ef4444" stopOpacity="0.6" />
-                      <stop offset="50%" stopColor="#f87171" stopOpacity="0.8" />
-                      <stop offset="100%" stopColor="#fca5a5" stopOpacity="0.6" />
-                    </linearGradient>
-                  </defs>
-                  
-                  {/* Ana yol path sistemi */}
-                  <path
-                    d="M 10 90 Q 30 70 50 50 Q 70 30 90 10"
-                    stroke={`url(#renaissancePathGradient-${sectionIndex})`}
-                    strokeWidth="1.5"
-                    fill="none"
-                    strokeDasharray="2,2"
-                    className="animate-pulse"
-                  />
-                  
-                  {/* Əlavə bağlantı yolları */}
-                  <path
-                    d="M 20 25 Q 40 35 60 45 Q 80 55 85 75"
-                    stroke={`url(#renaissancePathGradient-${sectionIndex})`}
-                    strokeWidth="1"
-                    fill="none"
-                    strokeDasharray="1,3"
-                    opacity="0.7"
-                  />
-                </svg>
-
-                {/* Feature Cards Container - Orta Çağ Şərq kimi pozisiya sistemi */}
-                <div className="relative w-full h-full" style={{ zIndex: 2 }}>
-                  {section.features.map((feature, featureIndex) => {
-                    const isUnlocked = getXpRewardForFeature(feature.id) !== null;
-                    const isNextUnlockable = getNextUnlockableFeature()?.id === feature.id;
-                    
-                    return (
-                      <div
-                        key={feature.id}
-                        className="absolute transform -translate-x-1/2 -translate-y-1/2"
-                        style={{
-                          left: `${feature.position.x}%`,
-                          top: `${feature.position.y}%`,
-                          zIndex: 10
-                        }}
-                      >
-                        {/* Feature Card */}
-                        <div
-                          className={`relative transition-all duration-500 cursor-pointer
-                            ${isUnlocked 
-                              ? 'transform scale-110 shadow-2xl shadow-red-900/50' 
-                              : isNextUnlockable 
-                                ? 'transform scale-125 shadow-xl shadow-red-900/30 animate-bounce' 
-                                : 'opacity-70 scale-95'
-                            }
-                          `}
-                          onClick={() => handleFeatureClick(feature, section.id)}
-                        >
-                          {/* Card Background - Orta Çağ Şərq kimi dizayn */}
-                          <div className={`
-                            w-20 h-16 rounded-xl flex items-center justify-center relative overflow-hidden
-                            ${isUnlocked 
-                              ? 'bg-gradient-to-br from-red-500 via-red-600 to-red-700 border-3 border-red-300 shadow-lg' 
-                              : isNextUnlockable 
-                                ? 'bg-gradient-to-br from-red-600 via-red-700 to-red-800 border-3 border-red-400 shadow-xl' 
-                                : 'bg-gradient-to-br from-red-800 via-red-900 to-red-950 border-2 border-red-700 shadow-md'
-                            }
-                          `}>
-                            {/* Card Shine Effect */}
-                            <div className="absolute inset-0 bg-gradient-to-tr from-white/20 via-transparent to-transparent"></div>
-                            
-                            {/* Feature Icon */}
-                            <feature.icon className="w-8 h-8 text-white drop-shadow-lg relative z-10" />
-                          </div>
-                          
-                          {/* XP Badge - Orta Çağ Şərq kimi */}
-                          {isUnlocked && (
-                            <div className="absolute -top-3 -right-3 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg border-2 border-red-300">
-                              +{getXpRewardForFeature(feature.id)}
-                            </div>
-                          )}
-                          
-                          {/* Cost Badge - açılmamış kartlar üçün */}
-                          {!isUnlocked && (
-                            <div className="absolute -bottom-3 -right-3 bg-yellow-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg border-2 border-yellow-400">
-                              {feature.cost}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Feature Name - Orta Çağ Şərq kimi */}
-                        <div className="mt-3 text-center">
-                          <span className={`text-sm font-bold px-3 py-1 rounded-full inline-block max-w-28 leading-tight
-                            ${isUnlocked 
-                              ? 'bg-red-800/80 text-red-100 border border-red-600' 
-                              : 'bg-red-900/80 text-red-200 border border-red-700'
-                            }
-                          `}>
-                            {feature.name}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Modal for feature selection - Rönesans tema */}
-        {isModalOpen && selectedFeature && (
-          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-            <DialogContent className="bg-gradient-to-br from-red-900 to-rose-900 border-red-700 text-red-100 max-w-md">
-              <DialogHeader>
-                <div className="text-center space-y-4">
-                  {/* Feature Icon */}
-                  <div className="mx-auto w-16 h-16 bg-gradient-to-br from-red-600 to-rose-700 rounded-full flex items-center justify-center shadow-lg">
-                    <selectedFeature.icon className="w-8 h-8 text-red-100" />
-                  </div>
-                  
-                  {/* Feature Info */}
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-bold text-center font-serif text-red-200">
-                      {selectedFeature.name}
-                    </h3>
-                    <div className="flex items-center justify-center space-x-4 text-sm">
-                      <div className="flex items-center space-x-1">
-                        <Coins className="w-4 h-4 text-yellow-400" />
-                        <span className="text-red-200">{selectedFeature.cost}</span>
-                      </div>
-                      <div className="flex items-center space-x-1">
-                        <span className="text-purple-400">⭐</span>
-                        <span className="text-red-200">+{getPotentialXpReward(selectedFeature.id)}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </DialogHeader>
-              
-              <div className="space-y-4">
-                {/* Action Button - Rönesans tema */}
-                {(() => {
-                  const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
-                  const isAlreadyUnlocked = userFeature && userFeature.xpReward;
-                  
-                  if (isAlreadyUnlocked) {
-                    // Kart artıq açılıb - yaşıl ulduz və mətn göstər
-                    return (
-                      <div className="text-center space-y-3">
-                        <div className="text-green-400 text-4xl">⭐</div>
-                        <p className="text-green-400 font-bold text-lg">Kart Açıldı!</p>
-                        <div className="bg-red-800/50 border border-red-600 rounded-lg p-3">
-                          <div className="text-red-200 text-sm leading-relaxed">
-                            {selectedFeature.description}
-                          </div>
-                          <div className="mt-2 text-center">
-                            <span className="inline-flex items-center space-x-1 bg-red-700/50 px-3 py-1 rounded-full text-xs font-bold text-red-100">
-                              <span className="text-purple-400">⭐</span>
-                              <span>+{userFeature.xpReward} XP alındı</span>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <>
-                      <Button
-                        onClick={() => handleUnlockFeature(selectedFeature.id, selectedFeature.cost)}
-                        disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                        className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {isUnlocking ? (
-                          <>
-                            <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                            Açılıyor...
-                          </>
-                        ) : (
-                          <>
-                            <Star className="w-4 h-4 mr-2" />
-                            Kartı Aç
-                          </>
-                        )}
-                      </Button>
-                      
-                      <div className="text-center text-xs text-red-400">
-                        Mevcut bakiye: <span className="text-red-400 font-bold">{user?.coins || 0}</span> coin
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-            </DialogContent>
-          </Dialog>
-        )}
-      </div>
-    );
-  }
-
-
-
-  // Modern Çağ civilization seçimi (placeholder)
-  if (selectedAge === 'modern' || showModernCivilizations) {
-    return (
-      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-blue-900 to-blue-700">
-        <div className="text-center text-white p-8">
-          <div className="text-6xl mb-6">⚡</div>
-          <h1 className="text-4xl font-bold mb-4">Modern Çağ</h1>
-          <p className="text-xl mb-6 text-blue-100">Sənaye, texnologiya və elektrik</p>
-          
-          {/* Modern Civilizations Preview */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
-            {/* Modern Asia - artıq mövcud */}
-            <div 
-              className="bg-gradient-to-br from-yellow-600 to-orange-600 p-6 rounded-lg cursor-pointer transform transition hover:scale-105 shadow-lg"
-              onClick={() => setSelectedAge('modern-asia')}
-            >
-              <div className="text-4xl mb-4">🏮</div>
-              <h3 className="text-xl font-bold mb-2">Modern Asiya</h3>
-              <p className="text-sm text-yellow-100">Çin sənaye inqilabı və texnologiya</p>
-            </div>
-            
-            {/* Modern Europa - hələ placeholder */}
-            <div className="bg-gradient-to-br from-blue-600 to-indigo-600 p-6 rounded-lg opacity-50 cursor-not-allowed shadow-lg">
-              <div className="text-4xl mb-4">🏛️</div>
-              <h3 className="text-xl font-bold mb-2">Modern Avropa</h3>
-              <p className="text-sm text-blue-100">Tezliklə əlavə ediləcək</p>
-            </div>
-            
-            {/* Modern Amerika - hələ placeholder */}
-            <div className="bg-gradient-to-br from-red-600 to-rose-600 p-6 rounded-lg opacity-50 cursor-not-allowed shadow-lg">
-              <div className="text-4xl mb-4">🗽</div>
-              <h3 className="text-xl font-bold mb-2">Modern Amerika</h3>
-              <p className="text-sm text-red-100">Tezliklə əlavə ediləcək</p>
-            </div>
-          </div>
-          
-          {/* Geri Dönüş */}
-          <div className="space-y-4">
-            <Button 
-              onClick={() => {
-                setSelectedAge(null);
-                setShowModernCivilizations(false);
-                setShowGameMenu(true);
-              }}
-              className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-bold transform transition hover:scale-105"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Çağ Seçiminə Dön
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Galaktik Çağ Render
-  if (selectedAge === 'galactic') {
-    return (
-      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-gray-900 to-gray-700">
-        <div className="text-center text-white p-8">
-          <div className="text-6xl mb-6">🚀</div>
-          <h1 className="text-4xl font-bold mb-4">Galaktik Çağ</h1>
-          <p className="text-xl mb-6 text-gray-100">Kosmik səyahət və uzaq planetlər</p>
-
-          
-          {/* Geri Dönüş */}
-          <div className="space-y-4">
-            <Button 
-              onClick={() => {
-                setSelectedAge(null);
-                setShowGameMenu(true);
-              }}
-              className="bg-gray-600 hover:bg-gray-500 text-white px-6 py-3 rounded-lg font-bold transform transition hover:scale-105"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Çağ Seçiminə Dön
-            </Button>
-          </div>
-        </div>
       </div>
     );
   }
