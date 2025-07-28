@@ -5922,11 +5922,21 @@ export default function City() {
     );
   }
 
-  // Rönesans render yönlendirmə - modalı keç, birbaşa kartları göstər
-  if (selectedAge === 'renaissance') {
-    // showGameMenu false olarak təyin edərək kartları göstər
-    setShowGameMenu(false);
-  }
+  // Rönesans XP hesablama funksiyası - Orta Çağ Şərq sistemi kimi
+  const getRenaissanceXp = (): number => {
+    const totalXp = user?.xp || 0;
+    
+    // Rönesans (58635-72634 XP) - 58634'dan sonraki XP'yi göstər
+    if (totalXp <= 58634) {
+      return 0; // Hələ Rönesans başlamamış
+    }
+    if (totalXp <= 72634) {
+      return totalXp - 58634;
+    }
+    
+    // Rönesans tamamlanıb
+    return getRenaissanceMaxXp();
+  };
 
   // Modern Çağ Render (Modern Asia səhifələri)
   if (selectedAge === 'modern-asia' || (selectedAge && selectedAge.startsWith('modern-asia-'))) {
@@ -6236,13 +6246,13 @@ export default function City() {
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-red-100 font-bold text-xs">
-                  {getRenaissanceXp()}/14500
+                  {getRenaissanceXp()}/{getRenaissanceMaxXp()}
                 </span>
                 <div className="w-16 bg-stone-700/60 rounded-full h-2">
                   <div 
                     className="bg-gradient-to-r from-red-700 to-rose-600 h-2 rounded-full transition-all duration-700"
                     style={{ 
-                      width: `${Math.min((getRenaissanceXp() / 14500) * 100, 100)}%`
+                      width: `${Math.min((getRenaissanceXp() / getRenaissanceMaxXp()) * 100, 100)}%`
                     }}
                   ></div>
                 </div>
