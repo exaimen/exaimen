@@ -1885,9 +1885,9 @@ export default function City() {
     
     // Bütün əvvəlki çağların tamamlanma şərti
     const allPreviousAgesCompleted = isPrimitiveAgeCompleted() && 
-                                   isAncientEgyptCompleted() && 
-                                   isAncientRomeCompleted() && 
-                                   isAncientChinaCompleted() && 
+                                   isEgyptCompleted() && 
+                                   isRomeCompleted() && 
+                                   isChinaCompleted() && 
                                    isMiddleEastCompleted() && 
                                    isMiddleWestCompleted() && 
                                    isRenaissanceCompleted();
