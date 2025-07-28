@@ -1683,7 +1683,14 @@ export default function City() {
     const existingReward = getXpRewardForFeature(featureId);
     if (existingReward) return existingReward;
     
-    // Əgər kart hələ açılmayıbsa, potansiyel XP mükafatını hesabla
+    // Modal-da göstərmək üçün - Rönesans kartları üçün sadəcə coin cost-u göstər (1:1 alignment)
+    // Backend +100 bonus verəcək, amma modal-da cost = XP göstər
+    const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (renaissanceFeature) {
+      return renaissanceFeature.cost; // Modal-da sadəcə cost göstər, backend bonus verəcək
+    }
+    
+    // Digər çağlar üçün normal getXpReward istifadə et
     return getXpReward(featureId);
   };
 
