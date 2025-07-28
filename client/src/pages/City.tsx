@@ -901,6 +901,36 @@ export default function City() {
     return primitiveFeatures;
   };
 
+  // Antik Mısır featurelarının ID-lərini al
+  const getAncientEgyptFeatureIds = () => {
+    return ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  };
+
+  // Antik Roma featurelarının ID-lərini al
+  const getAncientRomeFeatureIds = () => {
+    return ANCIENT_ROME_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  };
+
+  // Antik Çin featurelarının ID-lərini al
+  const getAncientChinaFeatureIds = () => {
+    return ANCIENT_CHINA_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  };
+
+  // Orta Çağ Şərq featurelarının ID-lərini al
+  const getMiddleEastFeatureIds = () => {
+    return MIDDLE_AGE_EAST_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  };
+
+  // Orta Çağ Qərb featurelarının ID-lərini al
+  const getMiddleWestFeatureIds = () => {
+    return MIDDLE_AGE_WEST_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  };
+
+  // Rönesans featurelarının ID-lərini al
+  const getRenaissanceFeatureIds = () => {  
+    return RENAISSANCE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  };
+
   // İlkel Çağ tamamlanma kontrolü - XP reward database əsasında
   const isPrimitiveAgeCompleted = () => {
     const primitiveFeatures: string[] = getPrimitiveAgeFeatureIds();
@@ -1737,6 +1767,36 @@ export default function City() {
     return currentTotalXp >= requiredXp;
   };
 
+  // Modern Çağ açılma kontrolü
+  const isModernAgeUnlocked = () => {
+    const requiredXp = 80135; // Total XP needed including Renaissance completion (61135 + 19000)
+    const currentTotalXp = getTotalUserXp();
+    
+    // Bütün əvvəlki çağların kartları açılmış olmalıdır
+    const primitiveFeatures = getPrimitiveAgeFeatureIds();
+    const egyptFeatures = getAncientEgyptFeatureIds();
+    const romeFeatures = getAncientRomeFeatureIds();
+    const chinaFeatures = getAncientChinaFeatureIds();
+    const middleEastFeatures = getMiddleEastFeatureIds();
+    const middleWestFeatures = getMiddleWestFeatureIds();
+    const renaissanceFeatures = getRenaissanceFeatureIds();
+    
+    const allPrimitiveUnlocked = primitiveFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allEgyptUnlocked = egyptFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allRomeUnlocked = romeFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allChinaUnlocked = chinaFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allMiddleEastUnlocked = middleEastFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allMiddleWestUnlocked = middleWestFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allRenaissanceUnlocked = renaissanceFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    
+    const allPreviousAgesCompleted = allPrimitiveUnlocked && allEgyptUnlocked && allRomeUnlocked && 
+                                   allChinaUnlocked && allMiddleEastUnlocked && allMiddleWestUnlocked && 
+                                   allRenaissanceUnlocked;
+    
+    console.log(`⚡ Modern Age unlock check: ${currentTotalXp}/${requiredXp} XP, All previous ages: ${allPreviousAgesCompleted}`);
+    return currentTotalXp >= requiredXp && allPreviousAgesCompleted;
+  };
+
   // Rönesans üçün real XP hesablaması
   const getCurrentRenaissanceXp = () => {
     const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(s => s.features.map(f => f.id));
@@ -2110,17 +2170,36 @@ export default function City() {
               </div>
             </div>
             
-            {/* Modern Çağ - Hələ hazırlanır */}
-            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+            {/* Modern Çağ - Şərtli açıq */}
+            <div 
+              onClick={() => {
+                if (isModernAgeUnlocked()) {
+                  setSelectedAge('modern');
+                  setShowGameMenu(false);
+                }
+              }}
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isModernAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-blue-700 to-indigo-600 hover:from-blue-600 hover:to-indigo-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">⚡</div>
                   <div>
                     <h3 className="font-bold text-lg">Modern Çağ</h3>
-                    <p className="text-sm opacity-75">Sənaye, texnologiya və elektrik</p>
+                    <p className="text-sm opacity-75">
+                      {isModernAgeUnlocked() 
+                        ? 'Sənaye, texnologiya və elektrik' 
+                        : 'Bütün çağlar və 80135 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-gray-500">🔒</div>
+                <div className={isModernAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isModernAgeUnlocked() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
             
