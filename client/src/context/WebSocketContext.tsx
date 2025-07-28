@@ -403,12 +403,19 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     }
     
     try {
-      // Replit environment fix - use current page host without explicit port
+      // In Replit/development environment, use the same host as current page
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       let wsUrl: string;
       
-      // Always use current host without explicit port for Replit
-      wsUrl = `${protocol}//${window.location.host}/ws`;
+      // Validate port before constructing URL
+      const port = window.location.port;
+      if (port && port !== 'undefined' && !isNaN(Number(port))) {
+        // Development environment with valid explicit port
+        wsUrl = `${protocol}//${window.location.hostname}:${port}/ws`;
+      } else {
+        // Production environment or default ports
+        wsUrl = `${protocol}//${window.location.host}/ws`;
+      }
       
       const socket = new WebSocket(wsUrl);
       socketRef.current = socket;
