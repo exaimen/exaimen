@@ -5922,31 +5922,10 @@ export default function City() {
     );
   }
 
-  // Rönesans Çağı Render
+  // Rönesans render yönlendirmə - modalı keç, birbaşa kartları göstər
   if (selectedAge === 'renaissance') {
-    return (
-      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-red-900 to-red-700">
-        <div className="text-center text-white p-8">
-          <div className="text-6xl mb-6">🎨</div>
-          <h1 className="text-4xl font-bold mb-4 font-serif">Rönesans Çağı</h1>
-
-          
-          {/* Geri Dönüş */}
-          <div className="space-y-4">
-            <Button 
-              onClick={() => {
-                setSelectedAge(null);
-                setShowGameMenu(true);
-              }}
-              className="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-lg font-bold transform transition hover:scale-105"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Çağ Seçiminə Dön
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
+    // showGameMenu false olarak təyin edərək kartları göstər
+    setShowGameMenu(false);
   }
 
   // Modern Çağ Render (Modern Asia səhifələri)
