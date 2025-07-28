@@ -1455,25 +1455,24 @@ export default function City() {
       return;
     }
     
-    // Rönesans kəşfiyyatları üçün
+    // Rönesans kəşfiyyatları üçün - PLACEHOLDER üçün deaktiv edildi
     if (sectionId?.startsWith('renaissance-')) {
       console.log(`🎨 Rönesans kartı clicked: ${actualFeatureId}`);
-      
-      // Rönesans feature-ı tap
-      const section = RENAISSANCE_SECTIONS.find(s => s.id === sectionId);
-      const feature = section?.features.find(f => f.id === actualFeatureId);
-      
-      if (!feature) {
-        console.warn(`⚠️ Rönesans feature tapılmadı: ${actualFeatureId}`);
-        return;
-      }
-      
-      console.log('✅ Rönesans feature tapıldı:', feature.name);
-      
-      // Rönesans modal açılışı - Orta Çağ sistemi kimi tam funksional
-      setSelectedFeature(feature);
-      setSelectedSection(sectionId);
-      setIsModalOpen(true);
+      alert('Rönesans çağı hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!');
+      return;
+    }
+    
+    // Modern Çağ kəşfiyyatları üçün - PLACEHOLDER
+    if (sectionId?.startsWith('modern-')) {
+      console.log(`🏭 Modern Çağ kartı clicked: ${actualFeatureId}`);
+      alert('Modern Çağ hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!');
+      return;
+    }
+    
+    // Galaktik Çağ kəşfiyyatları üçün - PLACEHOLDER
+    if (sectionId?.startsWith('galactic-')) {
+      console.log(`🚀 Galaktik Çağ kartı clicked: ${actualFeatureId}`);
+      alert('Galaktik Çağ hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!');
       return;
     }
     
@@ -5541,6 +5540,91 @@ export default function City() {
               </DialogContent>
             </Dialog>
           )}
+      </div>
+    );
+  }
+
+  // Rönesans Çağı Render
+  if (selectedAge === 'renaissance') {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-red-900 to-red-700">
+        <div className="text-center text-white p-8">
+          <div className="text-6xl mb-6">🎨</div>
+          <h1 className="text-4xl font-bold mb-4 font-serif">Rönesans Çağı</h1>
+          <p className="text-xl mb-6 text-red-100">Florence sanat və elm dövrü</p>
+          <p className="text-lg mb-8 text-red-200">Hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!</p>
+          
+          {/* Geri Dönüş */}
+          <div className="space-y-4">
+            <Button 
+              onClick={() => {
+                setSelectedAge(null);
+                setShowGameMenu(true);
+              }}
+              className="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-lg font-bold transform transition hover:scale-105"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Çağ Seçiminə Dön
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Modern Çağ Render
+  if (selectedAge === 'modern' || showModernCivilizations) {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-blue-900 to-blue-700">
+        <div className="text-center text-white p-8">
+          <div className="text-6xl mb-6">⚡</div>
+          <h1 className="text-4xl font-bold mb-4">Modern Çağ</h1>
+          <p className="text-xl mb-6 text-blue-100">Sənaye, texnologiya və elektrik</p>
+          <p className="text-lg mb-8 text-blue-200">Hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!</p>
+          
+          {/* Geri Dönüş */}
+          <div className="space-y-4">
+            <Button 
+              onClick={() => {
+                setSelectedAge(null);
+                setShowModernCivilizations(false);
+                setShowGameMenu(true);
+              }}
+              className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-bold transform transition hover:scale-105"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Çağ Seçiminə Dön
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Galaktik Çağ Render
+  if (selectedAge === 'galactic') {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-gray-900 to-gray-700">
+        <div className="text-center text-white p-8">
+          <div className="text-6xl mb-6">🚀</div>
+          <h1 className="text-4xl font-bold mb-4">Galaktik Çağ</h1>
+          <p className="text-xl mb-6 text-gray-100">Kosmik səyahət və uzaq planetlər</p>
+          <p className="text-lg mb-8 text-gray-200">Hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!</p>
+          
+          {/* Geri Dönüş */}
+          <div className="space-y-4">
+            <Button 
+              onClick={() => {
+                setSelectedAge(null);
+                setShowGameMenu(true);
+              }}
+              className="bg-gray-600 hover:bg-gray-500 text-white px-6 py-3 rounded-lg font-bold transform transition hover:scale-105"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Çağ Seçiminə Dön
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
