@@ -1739,13 +1739,13 @@ export default function City() {
       return totalXp - 30635;
     }
     
-    // Orta Çağ Qərb (44636-58635 XP) - 44635'dan sonraki XP'yi göstər
-    if (totalXp <= 58635) {
+    // Orta Çağ Qərb (44636-58634 XP) - 44635'dan sonraki XP'yi göstər
+    if (totalXp <= 58634) {
       return totalXp - 44635;
     }
     
-    // Rönesans (58636+ XP) - 58635'dan sonraki XP'yi göstər
-    return totalXp - 58635;
+    // Rönesans (58635+ XP) - 58634'dan sonraki XP'yi göstər
+    return totalXp - 58634;
   };
 
   // Cari yaş adının dinamik alınması
@@ -1777,12 +1777,12 @@ export default function City() {
       return "Orta Çağ Şərq";
     }
     
-    // Orta Çağ Qərb (44636-58635 XP)
-    if (totalXp <= 58635) {
+    // Orta Çağ Qərb (44636-58634 XP)
+    if (totalXp <= 58634) {
       return "Orta Çağ Qərb";
     }
     
-    // Rönesans (58636+ XP)
+    // Rönesans (58635+ XP)
     return "Rönesans";
   };
 
@@ -1815,12 +1815,12 @@ export default function City() {
       return getMiddleEastMaxXp();
     }
     
-    // Orta Çağ Qərb (44636-58635 XP)
-    if (totalXp <= 58635) {
+    // Orta Çağ Qərb (44636-58634 XP)
+    if (totalXp <= 58634) {
       return getMiddleWestMaxXp();
     }
     
-    // Rönesans (58636+ XP)
+    // Rönesans (58635+ XP)
     return getRenaissanceMaxXp();
   };
 
