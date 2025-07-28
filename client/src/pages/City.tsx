@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Settings, Atom, Rocket, Brain, Dna, Microscope, CloudRain, Upload, Wifi, Clock, Monitor, Code, Infinity, Globe, Waves, Fist, Bomb } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Settings, Atom, Rocket, Brain, Dna, Microscope, CloudRain, Upload, Wifi, Clock, Monitor, Code, Infinity, Globe, Waves, MapPin, Bomb, ArrowRight, TreePalm } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -598,7 +598,7 @@ const MODERN_EUROPE_SECTIONS = [
       { id: 'enlightenment', name: 'Maarifçilik', icon: Sun, unlocked: false, description: 'Ağıl və elm əsasında cəmiyyətin yenidən qurulması. Volter, Russo və Dideronun fikirlər sistemi.', position: { x: 20, y: 25 }, cost: 780 },
       { id: 'encyclopedia', name: 'Ensiklopediya', icon: BookOpen, unlocked: false, description: 'Diderot və D\'Alemberin böyük bilik toplama layihəsi. Bütün elm sahələrinin sistematik təsviri.', position: { x: 50, y: 35 }, cost: 780 },
       { id: 'seven_years_war', name: 'Yeddi İllik Müharibə', icon: Swords, unlocked: false, description: '1756-1763-də dünya miqyasında ilk böyük müharibə. Koloniya imperiyaları arasında rəqabət.', position: { x: 80, y: 45 }, cost: 780 },
-      { id: 'industrial_revolution', name: 'Sənaye İnqilabı', icon: Gear, unlocked: false, description: 'Buxar mühərrikinin icadı və fabrik istehsalının başlanması. İngiltərədə tekstil sənayesinin mexanikləşməsi.', position: { x: 35, y: 65 }, cost: 780 },
+      { id: 'industrial_revolution', name: 'Sənaye İnqilabı', icon: Settings, unlocked: false, description: 'Buxar mühərrikinin icadı və fabrik istehsalının başlanması. İngiltərədə tekstil sənayesinin mexanikləşməsi.', position: { x: 35, y: 65 }, cost: 780 },
       { id: 'adam_smith', name: 'Adam Smith', icon: TrendingUp, unlocked: false, description: '"Millətlərin sərvəti" əsəri və sərbəst ticarət nəzəriyyəsi. "Görünməz əl" konsepti və iqtisadi liberalizm.', position: { x: 70, y: 75 }, cost: 780 }
     ]
   },
@@ -642,7 +642,7 @@ const MODERN_AMERICA_SECTIONS = [
       { id: 'declaration_independence', name: 'Müstəqillik Bəyannaməsi', icon: Scroll, unlocked: false, description: '1776-cı il 4 iyul - Thomas Jeffersonun yazdığı tarixi sənəd və Amerika Birləşmiş Ştatlarının doğuşu.', position: { x: 50, y: 35 }, cost: 740 },
       { id: 'constitution_convention', name: 'Konstitusiya Konvensiyası', icon: Scale, unlocked: false, description: '1787-ci ildə Filadelfiyada konstitusiya yazılması. Federalizm və güclər ayrılığı prinsipi.', position: { x: 80, y: 45 }, cost: 740 },
       { id: 'westward_expansion', name: 'Qərbə Genişlənmə', icon: ArrowRight, unlocked: false, description: 'Louisiana Territory alınması və qərbə doğru territoriya genişlənməsi. Manifest Destiny ideologiyası.', position: { x: 35, y: 65 }, cost: 740 },
-      { id: 'cotton_slavery', name: 'Pambıq və Köləlik', icon: Plant, unlocked: false, description: 'Cənubda pambıq təsərrüfatının inkişafı və köləlik sisteminin möhkəmlənməsi. Cotton Gin icadı.', position: { x: 70, y: 75 }, cost: 740 }
+      { id: 'cotton_slavery', name: 'Pambıq və Köləlik', icon: TreePalm, unlocked: false, description: 'Cənubda pambıq təsərrüfatının inkişafı və köləlik sisteminin möhkəmlənməsi. Cotton Gin icadı.', position: { x: 70, y: 75 }, cost: 740 }
     ]
   },
   {
@@ -654,8 +654,8 @@ const MODERN_AMERICA_SECTIONS = [
       { id: 'war_of_1812', name: '1812-ci İl Müharibəsi', icon: Swords, unlocked: false, description: 'İngiltərə ilə ikinci müharibə və Amerika müstəqilliyinin son təsdiqi. Star-Spangled Banner himni.', position: { x: 20, y: 25 }, cost: 760 },
       { id: 'monroe_doctrine', name: 'Monroe Doktrinası', icon: Shield, unlocked: false, description: '1823-cü ildə Avropanın Amerika qitəsinə müdaxiləsinin qarşısının alınması. "Amerika amerikalılarındır".', position: { x: 50, y: 35 }, cost: 760 },
       { id: 'jackson_democracy', name: 'Jackson Demokratiyası', icon: Users, unlocked: false, description: 'Andrew Jacksonun prezidentliyi və kütləvi demokratiyanın genişlənməsi. Hind deportasiyası.', position: { x: 80, y: 45 }, cost: 760 },
-      { id: 'industrial_north', name: 'Şimal Sənayesi', icon: Gear, unlocked: false, description: 'Şimali ştatların sənayiləşməsi və şəhərləşmə prosesi. Fabrik sistemi və işçi sinifinin formalaşması.', position: { x: 35, y: 65 }, cost: 760 },
-      { id: 'railroad_expansion', name: 'Dəmir Yol Genişlənməsi', icon: Train, unlocked: false, description: 'Transkontinental dəmir yolun tikintisi və nəqliyyat inqilabı. Ölkənin birləşdirilməsi.', position: { x: 70, y: 75 }, cost: 760 }
+      { id: 'industrial_north', name: 'Şimal Sənayesi', icon: Settings, unlocked: false, description: 'Şimali ştatların sənayiləşməsi və şəhərləşmə prosesi. Fabrik sistemi və işçi sinifinin formalaşması.', position: { x: 35, y: 65 }, cost: 760 },
+      { id: 'railroad_expansion', name: 'Dəmir Yol Genişlənməsi', icon: Truck, unlocked: false, description: 'Transkontinental dəmir yolun tikintisi və nəqliyyat inqilabı. Ölkənin birləşdirilməsi.', position: { x: 70, y: 75 }, cost: 760 }
     ]
   },
   {
@@ -1148,7 +1148,31 @@ export default function City() {
     'leonardo_davinci', 'michelangelo', 'raphael', 'gutenberg_printing', 'patronage_system', // Rönesans - 2 (5 kart)
     'machiavelli', 'scientific_method', 'anatomy_studies', 'banking_system', 'secularism', // Rönesans - 3 (5 kart)
     'northern_renaissance', 'reformation_seeds', 'exploration_age', 'architectural_revolution', 'vernacular_literature', // Rönesans - 4 (5 kart)
-    'high_renaissance', 'political_philosophy', 'scientific_revolution', 'cultural_exchange', 'renaissance_legacy' // Rönesans - 5 (5 kart)
+    'high_renaissance', 'political_philosophy', 'scientific_revolution', 'cultural_exchange', 'renaissance_legacy', // Rönesans - 5 (5 kart)
+    // Modern Avrupa kartları
+    'luther_reformation', 'calvin_geneva', 'habsburg_wars', 'ottoman_expansion', 'exploration_new_world', // Modern Avrupa - 1 (5 kart)
+    'copernicus_revolution', 'galileo_telescope', 'thirty_years_war', 'mercantilism', 'baroque_art', // Modern Avrupa - 2 (5 kart)
+    'louis_xiv_absolutism', 'newton_principia', 'glorious_revolution', 'peter_great_reforms', 'coffee_house_culture', // Modern Avrupa - 3 (5 kart)
+    'enlightenment', 'encyclopedia', 'seven_years_war', 'industrial_revolution', 'adam_smith', // Modern Avrupa - 4 (5 kart)
+    'french_revolution', 'napoleon_rise', 'nationalism_birth', 'congress_vienna', 'romantic_movement', // Modern Avrupa - 5 (5 kart)
+    // Modern Amerika kartları
+    'columbus_discovery', 'conquistadors', 'colonial_settlements', 'triangular_trade', 'native_american_contact', // Modern Amerika - 1 (5 kart)
+    'revolutionary_war', 'declaration_independence', 'constitution_convention', 'westward_expansion', 'cotton_slavery', // Modern Amerika - 2 (5 kart)
+    'war_of_1812', 'monroe_doctrine', 'jackson_democracy', 'industrial_north', 'railroad_expansion', // Modern Amerika - 3 (5 kart)
+    'mexican_american_war', 'california_gold_rush', 'compromise_1850', 'uncle_toms_cabin', 'kansas_nebraska', // Modern Amerika - 4 (5 kart)
+    'lincoln_election', 'civil_war_begins', 'emancipation_proclamation', 'gettysburg_address', 'reconstruction_era', // Modern Amerika - 5 (5 kart)
+    // Modern Asiya kartları
+    'ming_dynasty', 'silk_road_revival', 'yongle_encyclopedia', 'forbidden_city', 'treasure_fleets', // Modern Asiya - 1 (5 kart)
+    'confucian_exams', 'qing_dynasty', 'kangxi_emperor', 'manchu_rule', 'chinese_isolationism', // Modern Asiya - 2 (5 kart)
+    'opium_wars', 'taiping_rebellion', 'self_strengthening', 'boxer_rebellion', 'qing_reforms', // Modern Asiya - 3 (5 kart)
+    'republic_china', 'sun_yat_sen', 'may_fourth_movement', 'warlord_era', 'nationalist_party', // Modern Asiya - 4 (5 kart)
+    'communist_party', 'long_march', 'war_resistance', 'peoples_republic', 'cultural_revolution', // Modern Asiya - 5 (5 kart)
+    // Galaktik Çağ kartları
+    'space_race', 'quantum_mechanics', 'dna_discovery', 'computer_invention', 'internet_birth', // Galaktik Çağ - 1 (5 kart)
+    'moon_landing', 'artificial_intelligence', 'genetic_engineering', 'nanotechnology', 'fusion_energy', // Galaktik Çağ - 2 (5 kart)
+    'mars_colonization', 'quantum_computing', 'biotechnology', 'neural_interfaces', 'virtual_reality', // Galaktik Çağ - 3 (5 kart)
+    'interstellar_travel', 'time_manipulation', 'consciousness_transfer', 'matter_teleportation', 'dimensional_physics', // Galaktik Çağ - 4 (5 kart)
+    'galactic_federation', 'universal_language', 'immortality_technology', 'cosmic_energy', 'multiverse_exploration' // Galaktik Çağ - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
