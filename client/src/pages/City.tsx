@@ -6556,22 +6556,24 @@ export default function City() {
                           </>
                         )}
                         
-                        {/* XP Badge System - Sol üst köşede (Roma formatı) */}
-                        {isUnlocked && (
-                          <div className="absolute -top-2 -left-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg z-10 border border-purple-400">
-                            +{getXpRewardForFeature(feature.id)}
-                          </div>
-                        )}
+                        {/* XP Badge for Modern Unlocked Features - Sol üst köşə (Roma kimi dəqiq) */}
+                        {(() => {
+                          const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                          return userFeature && userFeature.xpReward ? (
+                            <div className="absolute -top-1 -left-1 z-30">
+                              <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                                +{userFeature.xpReward}
+                              </div>
+                            </div>
+                          ) : null;
+                        })()}
                       </div>
                       
-                      {/* Card Name Below - Roma formatında kartın altında */}
-                      <div className={`absolute top-full left-1/2 transform -translate-x-1/2 mt-1 text-xs font-medium text-center whitespace-nowrap ${
-                        isUnlocked || isNextUnlockable ? 'text-slate-100' : 'text-stone-400'
-                      }`} style={{ 
-                        fontSize: '10px', 
-                        fontFamily: 'serif',
-                        textShadow: '1px 1px 2px rgba(0,0,0,0.8)'
-                      }}>
+                      {/* Feature Name Tooltip - Roma kimi dəqiq format */}
+                      <div className={`
+                        absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                        ${isUnlocked || isNextUnlockable ? 'bg-slate-600 text-white' : 'bg-stone-700 text-stone-300'}
+                      `}>
                         {feature.name}
                       </div>
                     </div>
