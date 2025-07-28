@@ -822,8 +822,6 @@ export default function City() {
     console.log(`🎨 Renaissance XP: ${totalRenaissanceXp}/16750`);
     return totalRenaissanceXp;
   };
-    return totalMiddleEastXp;
-  };
 
   // Orta Çağ Qərb üçün real XP hesablaması
   const getCurrentMiddleWestXp = () => {
