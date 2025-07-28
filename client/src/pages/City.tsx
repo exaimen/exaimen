@@ -5907,6 +5907,7 @@ export default function City() {
                         {feature.name}
                       </div>
                     </div>
+                    );
                 })}
                 </div>
               </div>
