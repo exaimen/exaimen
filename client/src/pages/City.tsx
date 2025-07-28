@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Television, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -548,6 +548,75 @@ const RENAISSANCE_SECTIONS = [
   }
 ];
 
+// Modern Çağ Bölümləri - Antik Roma strukturuna əsasən, 5 səhifə, hərkəndə 5 kart
+const MODERN_AGE_SECTIONS = [
+  {
+    id: 'modern-1',
+    title: 'Modern Çağ - 1',
+    bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
+    textColor: 'text-slate-100',
+    features: [
+      { id: 'industrial_revolution', name: 'Sənaye İnqilabı', icon: Cog, unlocked: false, description: 'Buxar maşınlarının icadı və kütləvi istehsalın başlanması. Fabriklər və işçi sinfinin formalaşması. İngiltərədə başlayıb dünyaya yayılan texnoloji dönüş.', position: { x: 20, y: 25 }, cost: 820 },
+      { id: 'steam_engine', name: 'Buxar Maşını', icon: Zap, unlocked: false, description: 'James Wattın buxar maşınının təkmilləşdirilməsi. Nəqliyyat və istehsal sahələrində inqilab. Enerjinin mərkəzləşdirilməsi və maşın çağının başlanması.', position: { x: 50, y: 35 }, cost: 820 },
+      { id: 'railways', name: 'Dəmir Yolları', icon: Train, unlocked: false, description: 'Buxarla işləyən qatar sistemlərinin qurulması və iri məsafələrdə sürətli nəqliyyat. Şəhərlərarası ticarət və səyahətin asanlaşması.', position: { x: 80, y: 45 }, cost: 820 },
+      { id: 'cotton_gin', name: 'Pambıq Təmizləyicisi', icon: Settings, unlocked: false, description: 'Eli Whitneyin pambıq təmizləmə maşınının icadı. Toxuma sənayesinin inkişafı və kütləvi istehsalın artması.', position: { x: 35, y: 65 }, cost: 820 },
+      { id: 'factory_system', name: 'Fabrik Sistemi', icon: Building, unlocked: false, description: 'Əl əməyindən maşınla işə keçid və kütləvi istehsal prinsiplərinin yaranması. İşçi sinfinin formalaşması və şəhərləşmə prosesi.', position: { x: 70, y: 75 }, cost: 820 }
+    ]
+  },
+  {
+    id: 'modern-2',
+    title: 'Modern Çağ - 2',
+    bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
+    textColor: 'text-slate-100',
+    features: [
+      { id: 'enlightenment', name: 'Maarifçilik', icon: Brain, unlocked: false, description: 'Avropa düşüncəsində ağıl və elmə əsaslanan yeni fəlsəfi hərəkat. Voltaire, Rousseau və Diderotun ideya sistemi.', position: { x: 20, y: 25 }, cost: 840 },
+      { id: 'french_revolution', name: 'Fransa İnqilabı', icon: Flag, unlocked: false, description: '1789-cu ildə başlayan böyük siyasi və sosial dəyişikliklər. Monarxiyanın devrilməsi və insan haqlarının elan edilməsi.', position: { x: 50, y: 35 }, cost: 840 },
+      { id: 'napoleon_era', name: 'Napoleon Dövrü', icon: Crown, unlocked: false, description: 'Napoleon Bonapartın Avropa fəthləri və hüquq sisteminin modernləşdirilməsi. Napoleon Məcəlləsi və dövlət islahatları.', position: { x: 80, y: 45 }, cost: 840 },
+      { id: 'american_independence', name: 'Amerika Müstəqilliyi', icon: Star, unlocked: false, description: 'ABŞ-ın İngiltərədən müstəqillik əldə etməsi və demokratik respublika sisteminin qurulması. İnsan hüquqları bəyannaməsi.', position: { x: 35, y: 65 }, cost: 840 },
+      { id: 'scientific_revolution', name: 'Elmi İnqilab', icon: Microscope, unlocked: false, description: 'Newton, Galiley və Keplerin kəşfləri. Elmi metodun inkişafı və təbiət qanunlarının matematiki ifadəsi.', position: { x: 70, y: 75 }, cost: 840 }
+    ]
+  },
+  {
+    id: 'modern-3',
+    title: 'Modern Çağ - 3',
+    bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
+    textColor: 'text-slate-100',
+    features: [
+      { id: 'electricity', name: 'Elektrik Enerjisi', icon: Zap, unlocked: false, description: 'Edison və Teslanın elektrik sahəsindəki kəşfləri. Elektrik stansiyalarının qurulması və şəhərlərin işıqlandırılması.', position: { x: 20, y: 25 }, cost: 860 },
+      { id: 'telegraph', name: 'Teleqraf Sistemi', icon: Radio, unlocked: false, description: 'Morse teleqrafının icadı və uzaq məsafəli rabitə imkanlarının yaradılması. İnformasiya mübadiləsində inqilab.', position: { x: 50, y: 35 }, cost: 860 },
+      { id: 'photography', name: 'Fotoqrafçılıq', icon: Camera, unlocked: false, description: 'İlk fotoqraf aparatlarının icadı və vizual məlumatın qorunub saxlanması texnologiyası. Sənət və elmdə yeni imkanlar.', position: { x: 80, y: 45 }, cost: 860 },
+      { id: 'medical_advances', name: 'Tibb Tərəqqisi', icon: Heart, unlocked: false, description: 'Anesteziya, antiseptika və vaksinin kəşfi. Xəstəliklərlə mübarizədə yeni üsulların tapılması və həyat müddətinin uzaldılması.', position: { x: 35, y: 65 }, cost: 860 },
+      { id: 'urbanization', name: 'Şəhərləşmə', icon: Building2, unlocked: false, description: 'Sənaye inkişafı nəticəsində böyük şəhərlərin yaranması. İnfrastruktur və şəhər planlaması sistemlərinin inkişafı.', position: { x: 70, y: 75 }, cost: 860 }
+    ]
+  },
+  {
+    id: 'modern-4',
+    title: 'Modern Çağ - 4',
+    bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
+    textColor: 'text-slate-100',
+    features: [
+      { id: 'world_war_one', name: 'Birinci Dünya Müharibəsi', icon: Swords, unlocked: false, description: '1914-1918-ci illər arasında Avropa və dünyada baş verən böyük hərbi münaqişə. Modern silahlar və траншеа döyüşlərinin dövrü.', position: { x: 20, y: 25 }, cost: 880 },
+      { id: 'automobile', name: 'Avtomobil Sənayesi', icon: Car, unlocked: false, description: 'Henry Fordun konveyer sistemi və kütləvi avtomobil istehsalı. Nəqliyyat inqilabı və şəxsi mobillik tərzının yaranması.', position: { x: 50, y: 35 }, cost: 880 },
+      { id: 'aviation', name: 'Aviasiya', icon: Plane, unlocked: false, description: 'Wright qardaşlarının ilk uçuş və aviasiya sənayesinin inkişafı. Hava nəqliyyatı və dünya səyahətində yeni dövr.', position: { x: 80, y: 45 }, cost: 880 },
+      { id: 'mass_media', name: 'Kütləvi İnformasiya', icon: Radio, unlocked: false, description: 'Radio yayımının başlanması və qəzetçiliyin inkişafı. İctimai rəyin formalaşmasında yeni vasitələr.', position: { x: 35, y: 65 }, cost: 880 },
+      { id: 'womens_rights', name: 'Qadın Haqları', icon: Users, unlocked: false, description: 'Qadınların səs vermə hüququna sahib olması hərəkatı və gender bərabərliyi uğrunda mübarizə. Sosial dəyişikliklər dövrü.', position: { x: 70, y: 75 }, cost: 880 }
+    ]
+  },
+  {
+    id: 'modern-5',
+    title: 'Modern Çağ - 5',
+    bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
+    textColor: 'text-slate-100',
+    features: [
+      { id: 'world_war_two', name: 'İkinci Dünya Müharibəsi', icon: Swords, unlocked: false, description: '1939-1945-ci illər arasında ən böyük qlobal münaqişə. Faşizmlə mübarizə və dünya xəritəsinin yenidən formalaşması.', position: { x: 20, y: 25 }, cost: 900 },
+      { id: 'nuclear_age', name: 'Nüvə Çağı', icon: Atom, unlocked: false, description: 'Atom bombunun icadı və nüvə texnologiyasının inkişafı. Enerji və silah sahələrində inqilab.', position: { x: 50, y: 35 }, cost: 900 },
+      { id: 'united_nations', name: 'Birləşmiş Millətlər', icon: Globe, unlocked: false, description: 'BMT təşkilatının qurulması və beynəlxalq əməkdaşlıq sisteminin yaradılması. Dünya sülhünü qoruma səyləri.', position: { x: 80, y: 45 }, cost: 900 },
+      { id: 'decolonization', name: 'Dekolonizasiya', icon: Flag, unlocked: false, description: 'Asiya və Afrika ölkələrinin müstəqillik əldə etməsi prosesi. Kolonialist sistemin sona çatması və yeni millətlərin yaranması.', position: { x: 35, y: 65 }, cost: 900 },
+      { id: 'space_race', name: 'Kosmos Yarışı', icon: Rocket, unlocked: false, description: 'ABŞ və SSRI arasında kosmos kəşfiyyatı sahəsində rəqabət. İnsanın kosmosa çıxması və Aya qədən səfər.', position: { x: 70, y: 75 }, cost: 900 }
+    ]
+  }
+];
+
 /*
   egypt: {
     name: 'Qədim Misir',
@@ -875,7 +944,13 @@ export default function City() {
     'leonardo_genius', 'michelangelo_sculptures', 'printing_revolution', 'scientific_method', 'banking_system', // Rönesans - 2 (5 kart)
     'northern_renaissance', 'reformation_start', 'explorers_age', 'shakespeare_literature', 'music_polyphony', // Rönesans - 3 (5 kart)
     'diplomatic_revolution', 'machiavelli_politics', 'anatomical_studies', 'architectural_innovation', 'venetian_commerce', // Rönesans - 4 (5 kart)
-    'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state' // Rönesans - 5 (5 kart)
+    'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state', // Rönesans - 5 (5 kart)
+    // Modern Çağ kartları
+    'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system', // Modern Çağ - 1 (5 kart)
+    'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution', // Modern Çağ - 2 (5 kart)
+    'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization', // Modern Çağ - 3 (5 kart)
+    'world_war_one', 'automobile', 'aviation', 'mass_media', 'womens_rights', // Modern Çağ - 4 (5 kart)
+    'world_war_two', 'nuclear_age', 'united_nations', 'decolonization', 'space_race' // Modern Çağ - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -929,6 +1004,11 @@ export default function City() {
   // Rönesans featurelarının ID-lərini al
   const getRenaissanceFeatureIds = () => {  
     return RENAISSANCE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  };
+
+  // Modern Çağ featurelarının ID-lərini al
+  const getModernAgeFeatureIds = () => {
+    return MODERN_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
   };
 
   // İlkel Çağ tamamlanma kontrolü - XP reward database əsasında
@@ -1089,6 +1169,23 @@ export default function City() {
     return allRenaissanceUnlocked && (user?.xp || 0) >= 75385;
   };
 
+  // Modern Çağ tamamlanma kontrolü
+  const isModernAgeCompleted = () => {
+    const modernAgeFeatures = MODERN_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const allModernAgeUnlocked = modernAgeFeatures.every(featureId => 
+      getXpRewardForFeature(featureId) !== null
+    );
+    
+    console.log('🏭 MODERN ÇAĞ TAMAMLANMA CHECK:', {
+      modernAgeFeatures: modernAgeFeatures.length,
+      allModernAgeUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allModernAgeUnlocked && (user?.xp || 0) >= 93135  // 200 kart + 93135 XP
+    });
+    
+    return allModernAgeUnlocked && (user?.xp || 0) >= 93135;
+  };
+
 
 
   // Səhifə kilit sistemi - Progressive unlock with all civilizations
@@ -1108,6 +1205,26 @@ export default function City() {
     // Antik Roma tamamlanmışsa Antik Çin əlavə et
     if (isRomeCompleted()) {
       sections.push('china-1', 'china-2', 'china-3', 'china-4', 'china-5'); // Antik Çin səhifələri
+    }
+    
+    // Antik Çin tamamlanmışsa Orta Çağ Şərq əlavə et
+    if (isChinaCompleted()) {
+      sections.push('middle-east-1', 'middle-east-2', 'middle-east-3', 'middle-east-4', 'middle-east-5'); // Orta Çağ Şərq səhifələri
+    }
+    
+    // Orta Çağ Şərq tamamlanmışsa Orta Çağ Qərb əlavə et
+    if (isMiddleEastCompleted()) {
+      sections.push('middle-west-1', 'middle-west-2', 'middle-west-3', 'middle-west-4', 'middle-west-5'); // Orta Çağ Qərb səhifələri
+    }
+    
+    // Orta Çağ Qərb tamamlanmışsa Rönesans əlavə et
+    if (isMiddleWestCompleted()) {
+      sections.push('renaissance-1', 'renaissance-2', 'renaissance-3', 'renaissance-4', 'renaissance-5'); // Rönesans səhifələri
+    }
+    
+    // Rönesans tamamlanmışsa Modern Çağ əlavə et
+    if (isRenaissanceCompleted()) {
+      sections.push('modern-1', 'modern-2', 'modern-3', 'modern-4', 'modern-5'); // Modern Çağ səhifələri
     }
     
     return sections;
@@ -1355,6 +1472,11 @@ export default function City() {
       return RENAISSANCE_SECTIONS.find(s => s.id === sectionId);
     }
     
+    // Modern Çağ səhifələri
+    if (sectionId.startsWith('modern-')) {
+      return MODERN_AGE_SECTIONS.find(s => s.id === sectionId);
+    }
+    
     return null;
   };
 
@@ -1520,6 +1642,28 @@ export default function City() {
       console.log('✅ Rönesans feature tapıldı:', feature.name);
       
       // Rönesans modal açılışı - Orta Çağ sistemləri kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
+    
+    // Modern Çağ kəşfiyyatları üçün
+    if (sectionId?.startsWith('modern-')) {
+      console.log(`⚡ Modern Çağ kartı clicked: ${actualFeatureId}`);
+      
+      // Modern Çağ feature-ı tap
+      const section = MODERN_AGE_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Modern Çağ feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Modern Çağ feature tapıldı:', feature.name);
+      
+      // Modern Çağ modal açılışı - Rönesans sistemi kimi tam funksional
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
@@ -1704,6 +1848,12 @@ export default function City() {
       return renaissanceFeature.cost + 100; // XP mükafatı = coin bahası + 100 XP bonus
     }
     
+    // Modern Çağ kartları üçün
+    const modernFeature = MODERN_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (modernFeature) {
+      return modernFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     return 0; // Kart tapılmadı
   };
 
@@ -1718,6 +1868,12 @@ export default function City() {
     const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (renaissanceFeature) {
       return renaissanceFeature.cost; // Modal-da sadəcə cost göstər, backend bonus verəcək
+    }
+    
+    // Modern Çağ kartları üçün - sadəcə coin cost-u göstər
+    const modernFeature = MODERN_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (modernFeature) {
+      return modernFeature.cost; // Modal-da cost = XP göstər
     }
     
     // Digər çağlar üçün normal getXpReward istifadə et
@@ -1757,6 +1913,11 @@ export default function City() {
   // Rönesans maksimum XP hesablama
   const getRenaissanceMaxXp = (): number => {
     return 19000; // Rönesans toplam XP (720×5 + 740×5 + 760×5 + 780×5 + 800×5)
+  };
+
+  // Modern Çağ maksimum XP hesablama
+  const getModernAgeMaxXp = (): number => {
+    return 13000; // Modern Çağ toplam XP (820×5 + 840×5 + 860×5 + 880×5 + 900×5)
   };
 
   // Rönesans açılma kontrolü
@@ -1808,6 +1969,17 @@ export default function City() {
     return totalRenaissanceXp;
   };
 
+  // Modern Çağ üçün real XP hesablaması
+  const getCurrentModernAgeXp = () => {
+    const modernAgeFeatures = MODERN_AGE_SECTIONS.flatMap(s => s.features.map(f => f.id));
+    const unlockedModernAgeFeatures = userUnlockedFeatures.filter(uf => 
+      modernAgeFeatures.includes(uf.featureId)
+    );
+    
+    const totalModernAgeXp = unlockedModernAgeFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+    return totalModernAgeXp;
+  };
+
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
     const totalXp = user?.xp || 0;
@@ -1842,8 +2014,13 @@ export default function City() {
       return totalXp - 44635;
     }
     
-    // Rönesans (61136+ XP) - 61135'dan sonraki XP'yi göstər
-    return totalXp - 61135;
+    // Rönesans (61136-80135 XP) - 61135'dan sonraki XP'yi göstər
+    if (totalXp <= 80135) {
+      return totalXp - 61135;
+    }
+    
+    // Modern Çağ (80136+ XP) - 80135'dan sonraki XP'yi göstər
+    return totalXp - 80135;
   };
 
   // Cari yaş adının dinamik alınması
@@ -1880,8 +2057,13 @@ export default function City() {
       return "Orta Çağ Qərb";
     }
     
-    // Rönesans (61136+ XP)
-    return "Rönesans";
+    // Rönesans (61136-80135 XP)
+    if (totalXp <= 80135) {
+      return "Rönesans";
+    }
+    
+    // Modern Çağ (80136+ XP)
+    return "Modern Çağ";
   };
 
   // Cari yaş maksimum XP-sinin dinamik alınması
@@ -1918,8 +2100,13 @@ export default function City() {
       return getMiddleWestMaxXp();
     }
     
-    // Rönesans (61136+ XP)
-    return getRenaissanceMaxXp();
+    // Rönesans (61136-80135 XP)
+    if (totalXp <= 80135) {
+      return getRenaissanceMaxXp();
+    }
+    
+    // Modern Çağ (80136+ XP)
+    return getModernAgeMaxXp();
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -6090,6 +6277,286 @@ export default function City() {
               </DialogContent>
             </Dialog>
           )}
+      </div>
+    );
+  }
+
+  // Modern Çağ seçildiyi zaman - Rönesans sistemləri ilə eyni struktur
+  if (selectedAge === 'modern' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Fixed Header with Progress - Modern Age Temaları */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Oyun menyusuna dön */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                console.log('🏭 MODERN ÇAĞ: Oyun menyusuna dönüş');
+                setSelectedAge(null);
+                setShowGameMenu(true);
+              }}
+              className="bg-slate-800/80 text-slate-100 border-slate-600 hover:bg-slate-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+
+            {/* XP and Coins Display - İkili XP Sistemi */}
+            <div className="flex items-center space-x-1">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-slate-100 font-bold text-sm">
+                  {isRefreshing ? '...' : getTotalUserXp()}
+                </span>
+              </div>
+              {/* Coins */}
+              <div className="flex items-center space-x-1 mr-8">
+                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-slate-100 font-bold text-sm">
+                  {isRefreshing ? '...' : (user?.coins || 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Current Age Title and Progress - Modern Age progress dinamik */}
+            <div className="flex items-center space-x-1">
+              <h1 className="text-slate-100 font-bold text-sm whitespace-nowrap">
+                Modern Çağ
+              </h1>
+              <div className="flex items-center space-x-1">
+                <span className="text-slate-100 font-bold text-xs">
+                  {getCurrentModernAgeXp()}/{getModernAgeMaxXp()}
+                </span>
+                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-slate-600 to-slate-400 h-2 rounded-full transition-all duration-700"
+                    style={{ 
+                      width: `${Math.min(100, (getCurrentModernAgeXp() / getModernAgeMaxXp()) * 100)}%` 
+                    }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Modern Sections */}
+        <div className="h-screen overflow-y-auto overflow-x-hidden">
+          {MODERN_AGE_SECTIONS.map((section, index) => {
+            const sectionStyle = "h-screen w-full max-w-full relative flex items-center justify-center";
+            
+            return (
+              <div key={section.id} className={sectionStyle}
+                   style={{
+                     background: 'linear-gradient(135deg, #374151 0%, #4b5563 30%, #6b7280 70%, #9ca3af 100%)'
+                   }}>
+                
+                {/* Feature Roads/Paths System - Modern Age üçün kavisli xətlər */}
+                <svg 
+                  className="absolute inset-0 w-full h-full pointer-events-none z-5" 
+                  viewBox="0 0 100 100" 
+                  preserveAspectRatio="none"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%',
+                    left: 0,
+                    top: 0
+                  }}
+                >
+                  {/* Kavisli yol sistemi - feature positions arasında bağlantılar */}
+                  {section.features.map((feature, featureIndex) => {
+                    if (featureIndex === 0) return null; // İlk element üçün yol çəkmirik
+                    
+                    const prevFeature = section.features[featureIndex - 1];
+                    const currentFeature = feature;
+                    
+                    // SVG path kavisli xətt
+                    const path = `M ${prevFeature.x} ${prevFeature.y} Q ${(prevFeature.x + currentFeature.x) / 2} ${Math.min(prevFeature.y, currentFeature.y) - 10} ${currentFeature.x} ${currentFeature.y}`;
+                    
+                    const isUnlocked = getXpRewardForFeature(currentFeature.id) !== null;
+                    const isPrevUnlocked = getXpRewardForFeature(prevFeature.id) !== null;
+                    
+                    return (
+                      <path
+                        key={`path-${featureIndex}`}
+                        d={path}
+                        stroke={isPrevUnlocked ? '#e5e7eb' : '#4b5563'}
+                        strokeWidth="0.5"
+                        fill="none"
+                        opacity={isPrevUnlocked ? 0.8 : 0.3}
+                        strokeDasharray={isPrevUnlocked ? "0" : "2,2"}
+                      />
+                    );
+                  })}
+                </svg>
+
+                {/* Texture Pattern overlay - Modern industrial pattern */}
+                <div 
+                  className="absolute inset-0 w-full h-full pointer-events-none z-10"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+                    backgroundSize: '60px 60px'
+                  }}
+                />
+
+                {/* Feature Map Cards - Kartların göstərilməsi */}
+                {section.features.map((feature, featureIndex) => {
+                  const isUnlocked = getXpRewardForFeature(feature.id) !== null;
+                  const canUnlock = featureIndex === 0 || getXpRewardForFeature(section.features[featureIndex - 1].id) !== null;
+                  const isNext = !isUnlocked && canUnlock;
+                  
+                  return (
+                    <div
+                      key={feature.id}
+                      onClick={() => {
+                        console.log(`🏭 MODERN KART: ${feature.name} kartına basıldı`);
+                        setSelectedFeature(feature);
+                        setShowModal(true);
+                      }}
+                      className={`
+                        absolute z-20 cursor-pointer transition-all duration-300
+                        ${isUnlocked ? 'opacity-100 scale-100 translate-y-0' : ''}
+                        ${!isUnlocked && canUnlock ? 'opacity-90 scale-110 hover:scale-125' : ''}
+                        ${!isUnlocked && !canUnlock ? 'opacity-40 scale-95' : ''}
+                        ${isNext ? 'animate-pulse' : ''}
+                      `}
+                      style={{
+                        left: `${feature.x}%`,
+                        top: `${feature.y}%`,
+                        transform: 'translate(-50%, -50%)'
+                      }}
+                    >
+                      {/* Feature Card Container */}
+                      <div className={`
+                        w-20 h-14 rounded-lg p-3 shadow-lg flex flex-col items-center justify-center
+                        border-2 transition-all duration-300
+                        ${isUnlocked 
+                          ? 'bg-gradient-to-br from-slate-100 to-slate-200 border-slate-300 text-slate-800' 
+                          : canUnlock 
+                            ? 'bg-gradient-to-br from-slate-600 to-slate-700 border-slate-400 text-slate-100 hover:from-slate-500 hover:to-slate-600' 
+                            : 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700 text-slate-400'
+                        }
+                      `}>
+                        {/* Feature Icon */}
+                        <div className={`text-lg mb-1 ${isUnlocked ? 'text-slate-600' : canUnlock ? 'text-slate-200' : 'text-slate-500'}`}>
+                          {React.createElement(
+                            iconsMap[feature.icon] || Zap,
+                            { className: "w-5 h-5" }
+                          )}
+                        </div>
+                        
+                        {/* Feature Name */}
+                        <div className={`text-xs font-medium text-center leading-tight ${
+                          isUnlocked ? 'text-slate-700' : canUnlock ? 'text-slate-100' : 'text-slate-500'
+                        }`}>
+                          {feature.name}
+                        </div>
+                        
+                        {/* XP Badge - sadəcə açılmış kartlarda */}
+                        {isUnlocked && (
+                          <div className="absolute -top-1 -right-1 bg-purple-600 text-white text-xs font-bold px-1 py-0.5 rounded-full border border-white shadow-sm">
+                            +{getXpRewardForFeature(feature.id)}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Modal Dialog System - Modern Age Modal */}
+        {showModal && selectedFeature && (
+          <Dialog open={showModal} onOpenChange={setShowModal}>
+            <DialogContent className="sm:max-w-md bg-gradient-to-br from-slate-800 to-slate-900 border-slate-600">
+              <div className="space-y-4">
+                {/* Modal Header */}
+                <div className="text-center">
+                  <div className="text-3xl mb-2">
+                    {React.createElement(
+                      iconsMap[selectedFeature.icon] || Zap,
+                      { className: "w-8 h-8 text-slate-300 mx-auto" }
+                    )}
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-100 mb-2">
+                    {selectedFeature.name}
+                  </h3>
+                  <p className="text-sm text-slate-300">
+                    Modern çağın bu innovativ icadı sizə yeni imkanlar açacaq
+                  </p>
+                </div>
+
+                {/* Cost and XP Info */}
+                <div className="bg-slate-700/50 rounded-lg p-4 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-300">Maliyet:</span>
+                    <div className="flex items-center space-x-1">
+                      <Coins className="w-4 h-4 text-yellow-400" />
+                      <span className="text-yellow-400 font-bold">{selectedFeature.cost}</span>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-300">XP Mükafatı:</span>
+                    <div className="flex items-center space-x-1">
+                      <Star className="w-4 h-4 text-purple-400" />
+                      <span className="text-purple-400 font-bold">+{selectedFeature.cost}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Button or Status */}
+                <div className="space-y-3">
+                  {(() => {
+                    const existingReward = getXpRewardForFeature(selectedFeature.id);
+                    if (existingReward !== null) {
+                      return (
+                        <div className="text-center space-y-2">
+                          <div className="flex items-center justify-center space-x-2 text-green-400">
+                            <Star className="w-5 h-5" />
+                            <span className="font-bold">Kart Açıldı!</span>
+                          </div>
+                          <p className="text-slate-400 text-sm">
+                            Bu kartın faydalarından artıq yararlanırsınız
+                          </p>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <>
+                        <Button 
+                          onClick={handleUnlockFeature}
+                          disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          className="w-full bg-gradient-to-r from-slate-600 to-slate-500 hover:from-slate-700 hover:to-slate-600 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isUnlocking ? (
+                            <>
+                              <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                              Açılıyor...
+                            </>
+                          ) : (
+                            <>
+                              <Star className="w-4 h-4 mr-2" />
+                              Kartı Aç
+                            </>
+                          )}
+                        </Button>
+                        
+                        <div className="text-center text-xs text-slate-400">
+                          Mevcut bakiye: <span className="text-slate-400 font-bold">{user?.coins || 0}</span> coin
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
     );
   }
