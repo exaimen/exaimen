@@ -1339,6 +1339,68 @@ export default function City() {
     return allMiddleWestUnlocked && (user?.xp || 0) >= 58635;
   };
 
+  // Rönesans tamamlanma kontrolü
+  const isRenaissanceCompleted = () => {
+    const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const allRenaissanceUnlocked = renaissanceFeatures.every(featureId => 
+      getXpRewardForFeature(featureId) !== null
+    );
+    
+    console.log('🎨 RÖNESANS TAMAMLANMA CHECK:', {
+      renaissanceFeatures: renaissanceFeatures.length,
+      allRenaissanceUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allRenaissanceUnlocked && (user?.xp || 0) >= 71135  // 175 kart + 71135 XP
+    });
+    
+    return allRenaissanceUnlocked && (user?.xp || 0) >= 71135;
+  };
+
+  // Modern Çağ açılma şərti (Rönesans tamamlandıqdan sonra)
+  const isModernAgeUnlocked = () => {
+    const currentXP = user?.xp || 0;
+    console.log('🏭 MODERN ÇAĞ UNLOCK CHECK:', {
+      renaissanceCompleted: isRenaissanceCompleted(),
+      currentXP,
+      requiredXP: 71135,
+      canUnlock: isRenaissanceCompleted() && currentXP >= 71135
+    });
+    return isRenaissanceCompleted() && currentXP >= 71135;
+  };
+
+  // Modern Çağ tamamlanma kontrolü
+  const isModernAgeCompleted = () => {
+    const modernEuropeFeatures = MODERN_EUROPE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const modernAmericaFeatures = MODERN_AMERICA_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const modernAsiaFeatures = MODERN_ASIA_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    
+    const allModernFeatures = [...modernEuropeFeatures, ...modernAmericaFeatures, ...modernAsiaFeatures];
+    const allModernUnlocked = allModernFeatures.every(featureId => 
+      getXpRewardForFeature(featureId) !== null
+    );
+    
+    console.log('🏭 MODERN ÇAĞ TAMAMLANMA CHECK:', {
+      modernFeatures: allModernFeatures.length,
+      allModernUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allModernUnlocked && (user?.xp || 0) >= 115635  // 250 kart + 115635 XP
+    });
+    
+    return allModernUnlocked && (user?.xp || 0) >= 115635;
+  };
+
+  // Galaktik Çağ açılma şərti (Modern Çağ tamamlandıqdan sonra)
+  const isGalacticAgeUnlocked = () => {
+    const currentXP = user?.xp || 0;
+    console.log('🚀 GALAKTİK ÇAĞ UNLOCK CHECK:', {
+      modernAgeCompleted: isModernAgeCompleted(),
+      currentXP,
+      requiredXP: 115635,
+      canUnlock: isModernAgeCompleted() && currentXP >= 115635
+    });
+    return isModernAgeCompleted() && currentXP >= 115635;
+  };
+
 
 
   // Səhifə kilit sistemi - MÜVƏQQƏTI AÇIQ - Bütün çağlar test üçün açıq
@@ -1758,9 +1820,33 @@ export default function City() {
       return;
     }
     
-    // Modern Çağ kəşfiyyatları üçün - PLACEHOLDER
+    // Modern Çağ kəşfiyyatları üçün
     if (sectionId?.startsWith('modern-')) {
       console.log(`🏭 Modern Çağ kartı clicked: ${actualFeatureId}`);
+      
+      // Modern Asiya kəşfiyyatları üçün
+      if (sectionId?.startsWith('modern-asia-')) {
+        console.log(`🟡 Modern Asiya kartı clicked: ${actualFeatureId}`);
+        
+        // Modern Asiya feature-ı tap
+        const section = MODERN_ASIA_SECTIONS.find(s => s.id === sectionId);
+        const feature = section?.features.find(f => f.id === actualFeatureId);
+        
+        if (!feature) {
+          console.warn(`⚠️ Modern Asiya feature tapılmadı: ${actualFeatureId}`);
+          return;
+        }
+        
+        console.log('✅ Modern Asiya feature tapıldı:', feature.name);
+        
+        // Modern Asiya modal açılışı - Orta Çağ Şərq kimi tam funksional
+        setSelectedFeature(feature);
+        setSelectedSection(sectionId);
+        setIsModalOpen(true);
+        return;
+      }
+      
+      // Digər Modern Çağ sub-civilizations (Europa, Amerika) hələ placeholder
       alert('Modern Çağ hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!');
       return;
     }
@@ -1950,6 +2036,18 @@ export default function City() {
       return renaissanceFeature.cost; // XP mükafatı = coin bahası
     }
     
+    // Modern Asiya kartları üçün
+    const modernAsiaFeature = MODERN_ASIA_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (modernAsiaFeature) {
+      return modernAsiaFeature.cost; // XP mükafatı = coin bahası
+    }
+    
+    // Galaktik Çağ kartları üçün
+    const galacticFeature = GALACTIC_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (galacticFeature) {
+      return galacticFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     return 0; // Kart tapılmadı
   };
 
@@ -1998,6 +2096,16 @@ export default function City() {
     return 16500; // Rönesans toplam XP (620×5 + 640×5 + 660×5 + 680×5 + 700×5)
   };
 
+  // Modern Asiya maksimum XP hesablama
+  const getModernAsiaMaxXp = (): number => {
+    return 19000; // Modern Asiya toplam XP (720×5 + 740×5 + 760×5 + 780×5 + 800×5)
+  };
+
+  // Galaktik Çağ maksimum XP hesablama
+  const getGalacticMaxXp = (): number => {
+    return 21500; // Galaktik Çağ toplam XP (820×5 + 840×5 + 860×5 + 880×5 + 900×5)
+  };
+
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
     const totalXp = user?.xp || 0;
@@ -2032,8 +2140,18 @@ export default function City() {
       return totalXp - 44635;
     }
     
-    // Rönesans (58635+ XP) - 58634'dan sonraki XP'yi göstər
-    return totalXp - 58634;
+    // Rönesans (58635-71134 XP) - 58634'dan sonraki XP'yi göstər
+    if (totalXp <= 71134) {
+      return totalXp - 58634;
+    }
+    
+    // Modern Asiya (71135-90134 XP) - 71134'dan sonraki XP'yi göstər
+    if (totalXp <= 90134) {
+      return totalXp - 71134;
+    }
+    
+    // Galaktik Çağ (90135+ XP) - 90134'dan sonraki XP'yi göstər
+    return totalXp - 90134;
   };
 
   // Cari yaş adının dinamik alınması
@@ -2070,8 +2188,18 @@ export default function City() {
       return "Orta Çağ Qərb";
     }
     
-    // Rönesans (58635+ XP)
-    return "Rönesans";
+    // Rönesans (58635-71134 XP) 
+    if (totalXp <= 71134) {
+      return "Rönesans";
+    }
+    
+    // Modern Asiya (71135-90134 XP)
+    if (totalXp <= 90134) {
+      return "Modern Asiya";
+    }
+    
+    // Galaktik Çağ (90135+ XP)
+    return "Galaktik Çağ";
   };
 
   // Cari yaş maksimum XP-sinin dinamik alınması
@@ -2108,8 +2236,18 @@ export default function City() {
       return getMiddleWestMaxXp();
     }
     
-    // Rönesans (58635+ XP)
-    return getRenaissanceMaxXp();
+    // Rönesans (58635-71134 XP)
+    if (totalXp <= 71134) {
+      return getRenaissanceMaxXp();
+    }
+    
+    // Modern Çağ (71135-90134 XP)
+    if (totalXp <= 90134) {
+      return getModernAsiaMaxXp();
+    }
+    
+    // Galaktik Çağ (90135+ XP)
+    return getGalacticMaxXp();
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
@@ -2327,69 +2465,114 @@ export default function City() {
               </div>
             </div>
             
-            {/* Rönesans - TEST ÜÇÜN AÇIQ */}
+            {/* Rönesans - Şərtli açıq */}
             <div 
               onClick={() => {
-                setSelectedAge('renaissance');
-                setShowGameMenu(false);
+                if (isMiddleWestCompleted()) {
+                  setSelectedAge('renaissance');
+                  setShowGameMenu(false);
+                } else {
+                  const currentXP = user?.xp || 0;
+                  const missingXP = 58635 - currentXP;
+                  alert(`Rönesans açılması üçün ${missingXP} daha XP və bütün Orta Çağ kartları lazımdır! (Cəmi: 58635 XP)`);
+                }
               }}
-              className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 
-                         text-white rounded-lg p-4 cursor-pointer transition-all duration-300 
-                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isMiddleWestCompleted() 
+                           ? 'bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🎨</div>
                   <div>
                     <h3 className="font-bold text-lg">Rönesans</h3>
-                    <p className="text-sm text-red-100">Florence sənət və elm dövrü</p>
+                    <p className="text-sm opacity-75">
+                      {isMiddleWestCompleted() 
+                        ? 'Florence sənət və elm dövrü' 
+                        : 'Bütün Orta Çağ kartları və 58635 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className={isMiddleWestCompleted() ? 'text-white' : 'text-gray-500'}>
+                  {isMiddleWestCompleted() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
             
-            {/* Modern Çağ - TEST ÜÇÜN AÇIQ */}
+            {/* Modern Çağ - Rönesans tamamlandıqdan sonra açıq */}
             <div 
               onClick={() => {
-                setSelectedAge('modern');
-                setShowModernCivilizations(true);
+                if (isModernAgeUnlocked()) {
+                  setSelectedAge('modern');
+                  setShowModernCivilizations(true);
+                } else {
+                  const currentXP = user?.xp || 0;
+                  const missingXP = 71135 - currentXP;
+                  alert(`Modern Çağ açılması üçün ${missingXP} daha XP və bütün Rönesans kartları lazımdır! (Cəmi: 71135 XP)`);
+                }
               }}
-              className="w-full bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400 
-                         text-white rounded-lg p-4 cursor-pointer transition-all duration-300 
-                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isModernAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">⚡</div>
                   <div>
                     <h3 className="font-bold text-lg">Modern Çağ</h3>
-                    <p className="text-sm text-blue-100">Sənaye, texnologiya və elektrik</p>
+                    <p className="text-sm opacity-75">
+                      {isModernAgeUnlocked() 
+                        ? 'Sənaye, texnologiya və elektrik' 
+                        : 'Bütün Rönesans kartları və 71135 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className={isModernAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isModernAgeUnlocked() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
             
-            {/* Galaktik Çağ - TEST ÜÇÜN AÇIQ */}
+            {/* Galaktik Çağ - Modern Çağ tamamlandıqdan sonra açıq */}
             <div 
               onClick={() => {
-                setSelectedAge('galactic');
-                setShowGameMenu(false);
+                if (isGalacticAgeUnlocked()) {
+                  setSelectedAge('galactic');
+                  setShowGameMenu(false);
+                } else {
+                  const currentXP = user?.xp || 0;
+                  const missingXP = 115635 - currentXP;
+                  alert(`Galaktik Çağ açılması üçün ${missingXP} daha XP və bütün Modern Çağ kartları lazımdır! (Cəmi: 115635 XP)`);
+                }
               }}
-              className="w-full bg-gradient-to-r from-gray-700 to-gray-500 hover:from-gray-600 hover:to-gray-400 
-                         text-white rounded-lg p-4 cursor-pointer transition-all duration-300 
-                         transform hover:scale-105 shadow-lg hover:shadow-xl"
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isGalacticAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-gray-700 to-gray-500 hover:from-gray-600 hover:to-gray-400 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🚀</div>
                   <div>
                     <h3 className="font-bold text-lg">Galaktik Çağ</h3>
-                    <p className="text-sm text-gray-100">Kosmik səyahət və uzaq planetlər</p>
+                    <p className="text-sm opacity-75">
+                      {isGalacticAgeUnlocked() 
+                        ? 'Kosmik səyahət və uzaq planetlər' 
+                        : 'Bütün Modern Çağ kartları və 115635 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-white">➤</div>
+                <div className={isGalacticAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isGalacticAgeUnlocked() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
           </div>
@@ -5868,7 +6051,269 @@ export default function City() {
     );
   }
 
-  // Modern Çağ Render
+  // Modern Çağ Render (Modern Asia səhifələri)
+  if (selectedAge === 'modern-asia' || (selectedAge && selectedAge.startsWith('modern-asia-'))) {
+    const allSections = [...MODERN_ASIA_SECTIONS];
+    
+    return (
+      <div className="w-full overflow-hidden">
+        {/* Modern Asia Çağı Map Sections */}
+        {allSections.map((section, sectionIndex) => {
+          if (!getUnlockedSections().includes(section.id)) return null;
+
+          return (
+            <div key={section.id} className="min-h-screen w-full max-w-full relative" style={{
+              background: `linear-gradient(135deg, #b45309 0%, #d97706 30%, #f59e0b 70%, #fbbf24 100%)`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center'
+            }}>
+              {/* Section başlığı */}
+              <div className="fixed top-4 left-4 z-40 bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2">
+                <h2 className="text-white font-bold text-lg">
+                  {getCurrentAgeName()} - {section.title}
+                </h2>
+                <div className="text-yellow-400 text-sm font-semibold">
+                  {Math.floor(getCurrentAgeXp())} / {getCurrentAgeMaxXp()} XP
+                </div>
+              </div>
+
+              {/* Ana Geri Dönüş Butonu */}
+              <div className="absolute top-4 right-4 z-40">
+                <Button
+                  onClick={() => {
+                    setSelectedAge(null);
+                    setShowModernCivilizations(false);
+                    setShowGameMenu(true);
+                  }}
+                  className="bg-black/50 hover:bg-black/70 backdrop-blur-sm text-white border-2 border-yellow-400/50 hover:border-yellow-400"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Modern Çağ Menyusu
+                </Button>
+              </div>
+
+              {/* Cards and Paths */}
+              <div className="absolute inset-0">
+                {/* Kavisli yollar sistemi - Antik Çin kimi */}
+                <svg
+                  className="absolute inset-0 w-full h-full"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  style={{ zIndex: 1 }}
+                >
+                  <defs>
+                    <linearGradient id={`modernAsiaPathGradient-${sectionIndex}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.6" />
+                      <stop offset="50%" stopColor="#fbbf24" stopOpacity="0.8" />
+                      <stop offset="100%" stopColor="#f9c023" stopOpacity="0.6" />
+                    </linearGradient>
+                  </defs>
+                  
+                  {/* Ana yol path sistemi */}
+                  <path
+                    d="M 10 90 Q 30 70 50 50 Q 70 30 90 10"
+                    stroke={`url(#modernAsiaPathGradient-${sectionIndex})`}
+                    strokeWidth="1.5"
+                    fill="none"
+                    strokeDasharray="2,2"
+                    className="animate-pulse"
+                  />
+                  
+                  {/* Əlavə bağlantı yolları */}
+                  <path
+                    d="M 20 25 Q 40 35 60 45 Q 80 55 85 75"
+                    stroke={`url(#modernAsiaPathGradient-${sectionIndex})`}
+                    strokeWidth="1"
+                    fill="none"
+                    strokeDasharray="1,1"
+                    opacity="0.7"
+                  />
+                </svg>
+
+                {/* Feature Cards */}
+                {section.features.map((feature, index) => {
+                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                  const canUnlock = index === 0 || userUnlockedFeatures.some(uf => uf.featureId === section.features[index - 1]?.id);
+                  const isNext = !isUnlocked && canUnlock;
+
+                  return (
+                    <div
+                      key={feature.id}
+                      className={`absolute transform transition-all duration-500 cursor-pointer ${
+                        isUnlocked 
+                          ? 'scale-100 hover:scale-110' 
+                          : isNext 
+                            ? 'scale-125 hover:scale-135 animate-pulse'
+                            : 'scale-75 opacity-40'
+                      }`}
+                      style={{
+                        left: `${feature.position.x}%`,
+                        top: `${feature.position.y}%`,
+                        transform: 'translate(-50%, -50%)',
+                        zIndex: isNext ? 30 : isUnlocked ? 20 : 10
+                      }}
+                      onClick={() => handleFeatureClick(feature.id, section.id)}
+                    >
+                      {/* Kart hover efekti */}
+                      <div className={`relative w-20 h-14 rounded-lg shadow-2xl ${
+                        isUnlocked 
+                          ? 'bg-gradient-to-br from-yellow-400 to-orange-600 border-2 border-yellow-300' 
+                          : isNext
+                            ? 'bg-gradient-to-br from-yellow-300 to-orange-500 border-2 border-yellow-400 shadow-yellow-400/50'
+                            : 'bg-gradient-to-br from-gray-400 to-gray-600 border-2 border-gray-500'
+                      } transform transition-all duration-300 hover:shadow-2xl`}>
+                        
+                        {/* Icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <feature.icon className={`w-5 h-5 ${
+                            isUnlocked || isNext 
+                              ? 'text-white drop-shadow-lg' 
+                              : 'text-gray-300'
+                          }`} />
+                        </div>
+
+                        {/* XP badge sadəcə unlocked kartlar üçün */}
+                        {isUnlocked && (() => {
+                          const userFeature = userUnlockedFeatures.find(uf => uf.featureId === feature.id);
+                          const xpReward = userFeature?.xpReward || 0;
+                          
+                          return xpReward > 0 ? (
+                            <div className="absolute -top-1 -right-1 bg-purple-600 text-white text-xs font-bold px-1 py-0.5 rounded-full shadow-lg border border-purple-400">
+                              +{xpReward}
+                            </div>
+                          ) : null;
+                        })()}
+
+                        {/* Kilit icon locked kartlar üçün */}
+                        {!isUnlocked && !isNext && (
+                          <div className="absolute -top-1 -right-1 bg-gray-700 text-gray-300 rounded-full p-1">
+                            <Lock className="w-3 h-3" />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Kart adı */}
+                      <div className={`absolute top-full left-1/2 transform -translate-x-1/2 mt-1 text-center ${
+                        isNext ? 'scale-120' : 'scale-100'
+                      } transition-transform duration-300`}>
+                        <div className={`text-xs font-semibold px-2 py-1 rounded ${
+                          isUnlocked 
+                            ? 'text-yellow-100 bg-black/30' 
+                            : isNext
+                              ? 'text-yellow-200 bg-black/50 shadow-lg'
+                              : 'text-gray-300 bg-black/20'
+                        } backdrop-blur-sm border border-yellow-400/30`}>
+                          {feature.name}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Modal sistemi - Orta Çağ Şərq kimi */}
+        {selectedAge?.startsWith('modern-asia-') && (
+          <Dialog open={isModalOpen && selectedSection?.startsWith('modern-asia-')} onOpenChange={setIsModalOpen}>
+            <DialogContent className="max-w-2xl w-full overflow-hidden p-0 bg-yellow-900 border-yellow-600">
+              <DialogHeader className="hidden">
+                <DialogTitle>{selectedFeature?.name}</DialogTitle>
+              </DialogHeader>
+              {selectedFeature && selectedSection?.startsWith('modern-asia-') && (
+                <div className="flex flex-row h-96">
+                  {/* Sol Kısım - 3D Visual */}
+                  <div className="w-1/2 flex items-center justify-center bg-gradient-to-br from-yellow-200 via-orange-300 to-red-400">
+                    <div className="relative w-32 h-32 transform-gpu">
+                      {/* 3D Card Visual */}
+                      <div className="relative w-full h-full rounded-lg shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 bg-gradient-to-br from-yellow-400 to-orange-600">
+                        {/* Center Icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100 opacity-100" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sağ Kısım - Information */}
+                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-yellow-900">
+                    <h3 className="text-2xl font-bold text-center font-serif text-yellow-200">
+                      {selectedFeature.name}
+                    </h3>
+                    
+                    <p className="text-center leading-tight px-3 py-1 text-yellow-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                      {selectedFeature.description}
+                    </p>
+
+                    {/* Cost and XP Reward */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-800">
+                        <Coins className="w-5 h-5 text-yellow-400" />
+                        <span className="text-yellow-300">{selectedFeature.cost}</span>
+                        <span className="text-sm text-yellow-500">coin</span>
+                      </div>
+
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
+                        <Star className="w-5 h-5 text-purple-400" />
+                        <span className="text-purple-300">
+                          +{getPotentialXpReward(selectedFeature.id)}
+                        </span>
+                        <span className="text-sm text-yellow-500">XP</span>
+                      </div>
+                    </div>
+
+                    {(() => {
+                      const isAlreadyUnlocked = userUnlockedFeatures.some(uf => uf.featureId === selectedFeature.id);
+                      
+                      if (isAlreadyUnlocked) {
+                        return (
+                          <div className="text-center space-y-2">
+                            <div className="flex items-center justify-center space-x-2 text-green-400 font-bold">
+                              <Star className="w-5 h-5" />
+                              <span>Kart Açıldı!</span>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <>
+                          <Button
+                            onClick={() => handleUnlockFeature(selectedFeature.id, selectedFeature.cost)}
+                            disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                            className="w-full bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {isUnlocking ? (
+                              <>
+                                <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                Açılıyor...
+                              </>
+                            ) : (
+                              <>
+                                <Star className="w-4 h-4 mr-2" />
+                                Kartı Aç
+                              </>
+                            )}
+                          </Button>
+                          
+                          <div className="text-center text-xs text-yellow-400">
+                            Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+    );
+  }
+
+  // Modern Çağ civilization seçimi (placeholder)
   if (selectedAge === 'modern' || showModernCivilizations) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-gradient-to-b from-blue-900 to-blue-700">
@@ -5876,7 +6321,33 @@ export default function City() {
           <div className="text-6xl mb-6">⚡</div>
           <h1 className="text-4xl font-bold mb-4">Modern Çağ</h1>
           <p className="text-xl mb-6 text-blue-100">Sənaye, texnologiya və elektrik</p>
-          <p className="text-lg mb-8 text-blue-200">Hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!</p>
+          
+          {/* Modern Civilizations Preview */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
+            {/* Modern Asia - artıq mövcud */}
+            <div 
+              className="bg-gradient-to-br from-yellow-600 to-orange-600 p-6 rounded-lg cursor-pointer transform transition hover:scale-105 shadow-lg"
+              onClick={() => setSelectedAge('modern-asia')}
+            >
+              <div className="text-4xl mb-4">🏮</div>
+              <h3 className="text-xl font-bold mb-2">Modern Asiya</h3>
+              <p className="text-sm text-yellow-100">Çin sənaye inqilabı və texnologiya</p>
+            </div>
+            
+            {/* Modern Europa - hələ placeholder */}
+            <div className="bg-gradient-to-br from-blue-600 to-indigo-600 p-6 rounded-lg opacity-50 cursor-not-allowed shadow-lg">
+              <div className="text-4xl mb-4">🏛️</div>
+              <h3 className="text-xl font-bold mb-2">Modern Avropa</h3>
+              <p className="text-sm text-blue-100">Tezliklə əlavə ediləcək</p>
+            </div>
+            
+            {/* Modern Amerika - hələ placeholder */}
+            <div className="bg-gradient-to-br from-red-600 to-rose-600 p-6 rounded-lg opacity-50 cursor-not-allowed shadow-lg">
+              <div className="text-4xl mb-4">🗽</div>
+              <h3 className="text-xl font-bold mb-2">Modern Amerika</h3>
+              <p className="text-sm text-red-100">Tezliklə əlavə ediləcək</p>
+            </div>
+          </div>
           
           {/* Geri Dönüş */}
           <div className="space-y-4">
