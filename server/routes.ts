@@ -453,7 +453,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           xpReward = 10; // Yiyecek toplama kart üçün 10 XP (xüsusi)
           console.log(`🥕 Food gathering XP reward: ${xpReward} XP for ${reason}`);
         } else if (amount > 0) {
-          xpReward = amount; // XP mükafatı = coin bahası
+          xpReward = amount; // XP mükafatı = coin bahası - DÜZGÜNDÜr
           console.log(`💰 Coin-based XP reward: ${xpReward} XP for ${amount} coins spent`);
         } else {
           xpReward = 5; // Pulsuz kartlar üçün minimum 5 XP  
