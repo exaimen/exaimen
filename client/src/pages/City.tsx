@@ -1668,10 +1668,10 @@ export default function City() {
       return middleWestFeature.cost; // XP mükafatı = coin bahası
     }
     
-    // Rönesans kartları üçün
+    // Rönesans kartları üçün - +100 XP bonus sistemi
     const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (renaissanceFeature) {
-      return renaissanceFeature.cost; // XP mükafatı = coin bahası
+      return renaissanceFeature.cost + 100; // XP mükafatı = coin bahası + 100 XP bonus
     }
     
     return 0; // Kart tapılmadı

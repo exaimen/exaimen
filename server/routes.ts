@@ -449,12 +449,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (giveXpReward) {
         // YENİ SİSTEM: XP mükafatı = coin bahası 
         // Sadəcə "Yiyecek Toplama" 10 XP, bütün digər kartlar coin bahası = XP mükafatı
+        // Rönesans kartları üçün +100 XP bonus
         if (reason && reason.includes('Yiyecek Toplama')) {
           xpReward = 10; // Yiyecek toplama kart üçün 10 XP (xüsusi)
           console.log(`🥕 Food gathering XP reward: ${xpReward} XP for ${reason}`);
         } else if (amount > 0) {
-          xpReward = amount; // XP mükafatı = coin bahası - DÜZGÜNDÜr
-          console.log(`💰 Coin-based XP reward: ${xpReward} XP for ${amount} coins spent`);
+          // Rönesans kartları üçün +100 XP bonus kontrol
+          const isRenaissanceFeature = featureId && (
+            featureId.includes('humanism') || featureId.includes('medici') || 
+            featureId.includes('perspective') || featureId.includes('classical') || 
+            featureId.includes('florence') || featureId.includes('leonardo') || 
+            featureId.includes('michelangelo') || featureId.includes('printing_revolution') || 
+            featureId.includes('scientific_method') || featureId.includes('banking_system') ||
+            featureId.includes('northern_renaissance') || featureId.includes('reformation') || 
+            featureId.includes('explorers') || featureId.includes('shakespeare') || 
+            featureId.includes('music_polyphony') || featureId.includes('diplomatic') || 
+            featureId.includes('machiavelli') || featureId.includes('anatomical') || 
+            featureId.includes('architectural_innovation') || featureId.includes('venetian') ||
+            featureId.includes('counter_reformation') || featureId.includes('global_trade') || 
+            featureId.includes('scientific_revolution') || featureId.includes('baroque') || 
+            featureId.includes('modern_state')
+          );
+          
+          if (isRenaissanceFeature) {
+            xpReward = amount + 100; // Rönesans kartları: coin bahası + 100 XP bonus
+            console.log(`🎨 Renaissance XP reward: ${xpReward} XP (${amount} + 100 bonus) for ${reason}`);
+          } else {
+            xpReward = amount; // Normal kartlar: XP mükafatı = coin bahası
+            console.log(`💰 Normal XP reward: ${xpReward} XP for ${amount} coins spent`);
+          }
         } else {
           xpReward = 5; // Pulsuz kartlar üçün minimum 5 XP  
           console.log(`🆓 Free feature XP reward: ${xpReward} XP for ${reason}`);
