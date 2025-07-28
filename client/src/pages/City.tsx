@@ -487,11 +487,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'humanism_birth', name: 'Humanizmin Doğuşu', icon: User, unlocked: false, description: 'İtaliyada insan mərkəzli düşüncənin inkişafı və antik yunan-roma mədəniyyətinə qayıdış. İnsanın dəyərinin və fərdi inkişafın önə çıxması.', position: { x: 20, y: 25 }, cost: 620 },
-      { id: 'medici_patronage', name: 'Medici Himayəsi', icon: Coins, unlocked: false, description: 'Florensiya Medici ailəsinin sənət və elmə böyük dəstəyi. Sənətkarların və alimlərin maddi dəstəklənməsi sistemi.', position: { x: 50, y: 35 }, cost: 620 },
-      { id: 'perspective_art', name: 'Perspektiv Sənəti', icon: Eye, unlocked: false, description: 'Rəssamlıqda perspektiv texnikasının inkişafı və realist təsvir üsullarının yaranması. Üçölçülü təsvirlər və məkan anlayışı.', position: { x: 80, y: 45 }, cost: 620 },
-      { id: 'classical_revival', name: 'Klassik Canlanma', icon: Scroll, unlocked: false, description: 'Antik Roma və Yunan mədəniyyətinin yenidən kəşfi. Qədim əlyazmaların tapılması və tərcümə edilməsi fəaliyyəti.', position: { x: 35, y: 65 }, cost: 620 },
-      { id: 'florence_republic', name: 'Florensiya Respublikası', icon: Flag, unlocked: false, description: 'İtaliya şəhər dövlətlərinin inkişafı və kommersiya kapitalizminin güclənməsi. Florensiya respublikasının iqtisadi gücü.', position: { x: 70, y: 75 }, cost: 620 }
+      { id: 'humanism_birth', name: 'Humanizmin Doğuşu', icon: User, unlocked: false, description: 'İtaliyada insan mərkəzli düşüncənin inkişafı və antik yunan-roma mədəniyyətinə qayıdış. İnsanın dəyərinin və fərdi inkişafın önə çıxması.', position: { x: 20, y: 25 }, cost: 720 },
+      { id: 'medici_patronage', name: 'Medici Himayəsi', icon: Coins, unlocked: false, description: 'Florensiya Medici ailəsinin sənət və elmə böyük dəstəyi. Sənətkarların və alimlərin maddi dəstəklənməsi sistemi.', position: { x: 50, y: 35 }, cost: 720 },
+      { id: 'perspective_art', name: 'Perspektiv Sənəti', icon: Eye, unlocked: false, description: 'Rəssamlıqda perspektiv texnikasının inkişafı və realist təsvir üsullarının yaranması. Üçölçülü təsvirlər və məkan anlayışı.', position: { x: 80, y: 45 }, cost: 720 },
+      { id: 'classical_revival', name: 'Klassik Canlanma', icon: Scroll, unlocked: false, description: 'Antik Roma və Yunan mədəniyyətinin yenidən kəşfi. Qədim əlyazmaların tapılması və tərcümə edilməsi fəaliyyəti.', position: { x: 35, y: 65 }, cost: 720 },
+      { id: 'florence_republic', name: 'Florensiya Respublikası', icon: Flag, unlocked: false, description: 'İtaliya şəhər dövlətlərinin inkişafı və kommersiya kapitalizminin güclənməsi. Florensiya respublikasının iqtisadi gücü.', position: { x: 70, y: 75 }, cost: 720 }
     ]
   },
   {
@@ -500,11 +500,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'leonardo_genius', name: 'Leonardo Dahiliyi', icon: Palette, unlocked: false, description: 'Leonardo da Vincinin sənət, elm və mühəndislikdə çoxtərəfli dahi fəaliyyəti. Mona Lisa və "Son Şam" əsərlərinin yaradılması.', position: { x: 20, y: 25 }, cost: 640 },
-      { id: 'michelangelo_sculptures', name: 'Mikelancelo Heykəlləri', icon: Star, unlocked: false, description: 'Mikelangelonun "David" və Sistina ziyarətgahı tavan rəsmləri. Rönesans heykəltəraşlığının zirvə nümunələri.', position: { x: 50, y: 35 }, cost: 640 },
-      { id: 'printing_revolution', name: 'Çap İnqilabı', icon: Book, unlocked: false, description: 'Gutenbergin çap maşınının təkmilləşdirilməsi və kitabların kütləvi yayılması. Bilik demokratikləşməsi və səvadın artması.', position: { x: 80, y: 45 }, cost: 640 },
-      { id: 'scientific_method', name: 'Elmi Metod', icon: Calculator, unlocked: false, description: 'Galileo və Kopernikus kimi alimlərin yeni elmi yanaşmalarının yaranması. Müşahidə və təcrübə əsaslı elm sistemi.', position: { x: 35, y: 65 }, cost: 640 },
-      { id: 'banking_system', name: 'Bank Sistemi', icon: CreditCard, unlocked: false, description: 'İtalyan tacirlərin müasir bankçılıq sisteminin təməllərini qoyması. Kredit və valyuta dəyişimi sistemləri.', position: { x: 70, y: 75 }, cost: 640 }
+      { id: 'leonardo_genius', name: 'Leonardo Dahiliyi', icon: Palette, unlocked: false, description: 'Leonardo da Vincinin sənət, elm və mühəndislikdə çoxtərəfli dahi fəaliyyəti. Mona Lisa və "Son Şam" əsərlərinin yaradılması.', position: { x: 20, y: 25 }, cost: 740 },
+      { id: 'michelangelo_sculptures', name: 'Mikelancelo Heykəlləri', icon: Star, unlocked: false, description: 'Mikelangelonun "David" və Sistina ziyarətgahı tavan rəsmləri. Rönesans heykəltəraşlığının zirvə nümunələri.', position: { x: 50, y: 35 }, cost: 740 },
+      { id: 'printing_revolution', name: 'Çap İnqilabı', icon: Book, unlocked: false, description: 'Gutenbergin çap maşınının təkmilləşdirilməsi və kitabların kütləvi yayılması. Bilik demokratikləşməsi və səvadın artması.', position: { x: 80, y: 45 }, cost: 740 },
+      { id: 'scientific_method', name: 'Elmi Metod', icon: Calculator, unlocked: false, description: 'Galileo və Kopernikus kimi alimlərin yeni elmi yanaşmalarının yaranması. Müşahidə və təcrübə əsaslı elm sistemi.', position: { x: 35, y: 65 }, cost: 740 },
+      { id: 'banking_system', name: 'Bank Sistemi', icon: CreditCard, unlocked: false, description: 'İtalyan tacirlərin müasir bankçılıq sisteminin təməllərini qoyması. Kredit və valyuta dəyişimi sistemləri.', position: { x: 70, y: 75 }, cost: 740 }
     ]
   },
   {
@@ -513,11 +513,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'northern_renaissance', name: 'Şimal Rönesansı', icon: Building, unlocked: false, description: 'Rönesansın Almanya, Hollandiya və İngiltərəyə yayılması. Yerli mədəniyyətlərlə qovuşaraq yeni formalar alması.', position: { x: 20, y: 25 }, cost: 660 },
-      { id: 'reformation_start', name: 'Reformasiyanın Başlanğıcı', icon: Cross, unlocked: false, description: 'Martin Lüterin 95 tez və Katolik kilsəsinə qarşı etiraz hərəkatının başlanması. Dini islahat tələbləri.', position: { x: 50, y: 35 }, cost: 660 },
-      { id: 'explorers_age', name: 'Kəşfiyyatçılar Çağı', icon: Ship, unlocked: false, description: 'Kolumb, Magellan və da Gamanın böyük kəşfiyyat səfərləri. Yeni qitələrin tapılması və dünya ticarətinin genişlənməsi.', position: { x: 80, y: 45 }, cost: 660 },
-      { id: 'shakespeare_literature', name: 'Şekspir Ədəbiyyatı', icon: Theater, unlocked: false, description: 'İngilis ədəbiyyatının qızıl dövrü və William Şekspirin əsərləri. Teatr sənətinin inkişafı və ədəbi dil zənginliyi.', position: { x: 35, y: 65 }, cost: 660 },
-      { id: 'music_polyphony', name: 'Musiqi Polifoniyası', icon: Music, unlocked: false, description: 'Rönesans dövrünün mürəkkəb musiqi formalarının yaranması. Çoxsəsli musiqi və yeni alətlərin istifadəsi.', position: { x: 70, y: 75 }, cost: 660 }
+      { id: 'northern_renaissance', name: 'Şimal Rönesansı', icon: Building, unlocked: false, description: 'Rönesansın Almanya, Hollandiya və İngiltərəyə yayılması. Yerli mədəniyyətlərlə qovuşaraq yeni formalar alması.', position: { x: 20, y: 25 }, cost: 760 },
+      { id: 'reformation_start', name: 'Reformasiyanın Başlanğıcı', icon: Cross, unlocked: false, description: 'Martin Lüterin 95 tez və Katolik kilsəsinə qarşı etiraz hərəkatının başlanması. Dini islahat tələbləri.', position: { x: 50, y: 35 }, cost: 760 },
+      { id: 'explorers_age', name: 'Kəşfiyyatçılar Çağı', icon: Ship, unlocked: false, description: 'Kolumb, Magellan və da Gamanın böyük kəşfiyyat səfərləri. Yeni qitələrin tapılması və dünya ticarətinin genişlənməsi.', position: { x: 80, y: 45 }, cost: 760 },
+      { id: 'shakespeare_literature', name: 'Şekspir Ədəbiyyatı', icon: Theater, unlocked: false, description: 'İngilis ədəbiyyatının qızıl dövrü və William Şekspirin əsərləri. Teatr sənətinin inkişafı və ədəbi dil zənginliyi.', position: { x: 35, y: 65 }, cost: 760 },
+      { id: 'music_polyphony', name: 'Musiqi Polifoniyası', icon: Music, unlocked: false, description: 'Rönesans dövrünün mürəkkəb musiqi formalarının yaranması. Çoxsəsli musiqi və yeni alətlərin istifadəsi.', position: { x: 70, y: 75 }, cost: 760 }
     ]
   },
   {
@@ -526,11 +526,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'diplomatic_revolution', name: 'Diplomatik İnqilab', icon: Handshake, unlocked: false, description: 'Müasir diplomatiya sisteminin əsaslarının qoyulması. Sabit səfirlik sistemi və beynəlxalq münasibətlərin tənzimlənməsi.', position: { x: 20, y: 25 }, cost: 680 },
-      { id: 'machiavelli_politics', name: 'Makyavel Siyasəti', icon: Crown, unlocked: false, description: 'Niccolò Makyavelin "Hökmdar" əsəri və müasir siyasət nəzəriyyəsinin təməlləri. Pragmatik dövlət idarəçiliyi konsepti.', position: { x: 50, y: 35 }, cost: 680 },
-      { id: 'anatomical_studies', name: 'Anatomik Tədqiqatlar', icon: Heart, unlocked: false, description: 'İnsan bədəninin elmi öyrənilməsi və tibb elminin inkişafı. Leonardo və Vezaliusun anatomik çizimlər və kəşfləri.', position: { x: 80, y: 45 }, cost: 680 },
-      { id: 'architectural_innovation', name: 'Memarlıq Yeniliyi', icon: Building2, unlocked: false, description: 'Bruneleskinin Florensiya katedralının günbəzi və memarlıqda yeni mühəndislik həlləri. Klassik üslubun yenidən interpretasiyası.', position: { x: 35, y: 65 }, cost: 680 },
-      { id: 'venetian_commerce', name: 'Venesiya Ticarəti', icon: Ship, unlocked: false, description: 'Venesiya respublikasının Şərq ilə ticarət inhisarı və dəniz gücünün zirvəsi. Aralıq dənizində kommersiya şəbəkəsi.', position: { x: 70, y: 75 }, cost: 680 }
+      { id: 'diplomatic_revolution', name: 'Diplomatik İnqilab', icon: Handshake, unlocked: false, description: 'Müasir diplomatiya sisteminin əsaslarının qoyulması. Sabit səfirlik sistemi və beynəlxalq münasibətlərin tənzimlənməsi.', position: { x: 20, y: 25 }, cost: 780 },
+      { id: 'machiavelli_politics', name: 'Makyavel Siyasəti', icon: Crown, unlocked: false, description: 'Niccolò Makyavelin "Hökmdar" əsəri və müasir siyasət nəzəriyyəsinin təməlləri. Pragmatik dövlət idarəçiliyi konsepti.', position: { x: 50, y: 35 }, cost: 780 },
+      { id: 'anatomical_studies', name: 'Anatomik Tədqiqatlar', icon: Heart, unlocked: false, description: 'İnsan bədəninin elmi öyrənilməsi və tibb elminin inkişafı. Leonardo və Vezaliusun anatomik çizimlər və kəşfləri.', position: { x: 80, y: 45 }, cost: 780 },
+      { id: 'architectural_innovation', name: 'Memarlıq Yeniliyi', icon: Building2, unlocked: false, description: 'Bruneleskinin Florensiya katedralının günbəzi və memarlıqda yeni mühəndislik həlləri. Klassik üslubun yenidən interpretasiyası.', position: { x: 35, y: 65 }, cost: 780 },
+      { id: 'venetian_commerce', name: 'Venesiya Ticarəti', icon: Ship, unlocked: false, description: 'Venesiya respublikasının Şərq ilə ticarət inhisarı və dəniz gücünün zirvəsi. Aralıq dənizində kommersiya şəbəkəsi.', position: { x: 70, y: 75 }, cost: 780 }
     ]
   },
   {
@@ -539,11 +539,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'counter_reformation', name: 'Əks-Reformasiya', icon: Cross, unlocked: false, description: 'Katolik kilsəsinin Protestant islahatlarına cavab olaraq daxili islahat və güclənmə səyləri. Trento Konsili qərarları.', position: { x: 20, y: 25 }, cost: 700 },
-      { id: 'global_trade', name: 'Qlobal Ticarət', icon: Coins, unlocked: false, description: 'Amerika və Asiya ilə ticarət əlaqələrinin inkişafı. Dünya iqtisadiyyatının formalaşması və kapital toplanması.', position: { x: 50, y: 35 }, cost: 700 },
-      { id: 'scientific_revolution', name: 'Elmi İnqilab', icon: Star, unlocked: false, description: 'Kopernik, Galiley və Keplerin astronomik kəşfləri. Geosentrik dünyagörüşündən heliosentrik sistemə keçid.', position: { x: 80, y: 45 }, cost: 700 },
-      { id: 'baroque_beginning', name: 'Barrokun Başlanğıcı', icon: Palette, unlocked: false, description: 'Rönesansdan sonra yeni sənət üslubunun yaranması. Daha dramatik və emosional ifadə formalarının inkişafı.', position: { x: 35, y: 65 }, cost: 700 },
-      { id: 'modern_state', name: 'Müasir Dövlət', icon: Flag, unlocked: false, description: 'Mərkəzləşmiş millət dövlətlərinin formalaşması və müasir bürokrasiya sisteminin əsaslarının qoyulması.', position: { x: 70, y: 75 }, cost: 700 }
+      { id: 'counter_reformation', name: 'Əks-Reformasiya', icon: Cross, unlocked: false, description: 'Katolik kilsəsinin Protestant islahatlarına cavab olaraq daxili islahat və güclənmə səyləri. Trento Konsili qərarları.', position: { x: 20, y: 25 }, cost: 800 },
+      { id: 'global_trade', name: 'Qlobal Ticarət', icon: Coins, unlocked: false, description: 'Amerika və Asiya ilə ticarət əlaqələrinin inkişafı. Dünya iqtisadiyyatının formalaşması və kapital toplanması.', position: { x: 50, y: 35 }, cost: 800 },
+      { id: 'scientific_revolution', name: 'Elmi İnqilab', icon: Star, unlocked: false, description: 'Kopernik, Galiley və Keplerin astronomik kəşfləri. Geosentrik dünyagörüşündən heliosentrik sistemə keçid.', position: { x: 80, y: 45 }, cost: 800 },
+      { id: 'baroque_beginning', name: 'Barrokun Başlanğıcı', icon: Palette, unlocked: false, description: 'Rönesansdan sonra yeni sənət üslubunun yaranması. Daha dramatik və emosional ifadə formalarının inkişafı.', position: { x: 35, y: 65 }, cost: 800 },
+      { id: 'modern_state', name: 'Müasir Dövlət', icon: Flag, unlocked: false, description: 'Mərkəzləşmiş millət dövlətlərinin formalaşması və müasir bürokrasiya sisteminin əsaslarının qoyulması.', position: { x: 70, y: 75 }, cost: 800 }
     ]
   }
 ];
@@ -5948,7 +5948,7 @@ export default function City() {
                       <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
                         <Star className="w-5 h-5 text-purple-200" />
                         <span className="text-white">
-                          +{selectedFeature.cost + 100}
+                          +{selectedFeature.cost}
                         </span>
                         <span className="text-sm text-purple-200">XP</span>
                       </div>
