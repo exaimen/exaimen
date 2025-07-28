@@ -5567,70 +5567,59 @@ export default function City() {
   if (selectedAge === 'renaissance' && !showGameMenu) {
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-        {/* Renaissance Header - Orta Çağ Şərq kimi arxa plan üzərində */}
-        <div className="absolute top-0 left-0 right-0 z-30 px-4 py-3">
-          <div className="flex items-center justify-between">
-            <button 
+        {/* Fixed Header with Progress - Renaissance Temaları */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Oyun menyusuna dön */}
+            <Button 
+              variant="outline" 
+              size="sm"
               onClick={() => {
                 console.log('🎨 RÖNESANS: Oyun menyusuna dönüş');
                 setSelectedAge(null);
                 setShowGameMenu(true);
               }}
-              className="flex items-center text-red-100 hover:text-white transition-all duration-200 group"
+              className="bg-red-800/80 text-red-100 border-red-600 hover:bg-red-700/80 p-2"
             >
-              <ArrowLeft className="h-5 w-5 group-hover:scale-110 transition-transform" />
-            </button>
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
 
-            <div className="flex items-center space-x-4">
-              {/* Rönesans Title */}
-              <h1 className="text-2xl font-bold text-red-100 font-serif">Rönesans</h1>
-              
-              {/* XP Progress Bar */}
-              <div className="flex items-center space-x-2">
-                <div className="w-32 bg-red-800/50 rounded-full h-2 overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-red-700 to-rose-600 transition-all duration-1000 ease-out" 
-                    style={{ 
-                      width: `${Math.min((getCurrentRenaissanceXp() / 16750) * 100, 100)}%` 
-                    }}
-                  />
-                </div>
-                <span className="text-xs text-red-200 font-medium whitespace-nowrap">
-                  {getCurrentRenaissanceXp()}/16750
+            {/* XP and Coins Display - İkili XP Sistemi */}
+            <div className="flex items-center space-x-1">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-red-100 font-bold text-sm">
+                  {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
-              
-              <div className="flex items-center space-x-2 bg-red-600/30 rounded-lg px-3 py-1">
-                <Coins className="h-4 w-4 text-red-100" />
-                <span className="text-red-100 font-bold text-sm">{user?.coins || 0}</span>
-              </div>
-              
-              <div className="flex items-center space-x-2 bg-red-600/30 rounded-lg px-3 py-1">
-                <Zap className="h-4 w-4 text-red-100" />
-                <span className="text-red-100 font-bold text-sm">{getTotalUserXp()}</span>
+              {/* Coins */}
+              <div className="flex items-center space-x-1 mr-8">
+                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-red-100 font-bold text-sm">
+                  {isRefreshing ? '...' : (user?.coins || 0)}
+                </span>
               </div>
             </div>
-          </div>
 
-          {/* Progress Bar - Renaissance XP sistemi */}
-          <div className="mt-2 bg-red-800/50 rounded-full h-2 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-red-500 to-rose-600 transition-all duration-500 ease-out"
-              style={{
-                width: `${(getCurrentRenaissanceXp() / getRenaissanceMaxXp()) * 100}%`
-              }}
-            />
-          </div>
-
-          {/* Current Age Title and Progress - Rönesans progress dinamik */}
-          <div className="flex items-center space-x-1">
-            <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
-              Rönesans
-            </h1>
+            {/* Current Age Title and Progress - Rönesans progress dinamik */}
             <div className="flex items-center space-x-1">
-              <span className="text-red-100 font-bold text-xs">
-                {getCurrentRenaissanceXp()}/{getRenaissanceMaxXp()}
-              </span>
+              <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
+                Rönesans
+              </h1>
+              <div className="flex items-center space-x-1">
+                <span className="text-red-100 font-bold text-xs">
+                  {getCurrentRenaissanceXp()}/{getRenaissanceMaxXp()}
+                </span>
+                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-red-700 to-rose-600 h-2 rounded-full transition-all duration-700"
+                    style={{ 
+                      width: `${Math.min(100, (getCurrentRenaissanceXp() / getRenaissanceMaxXp()) * 100)}%` 
+                    }}
+                  ></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
