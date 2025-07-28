@@ -743,13 +743,7 @@ const RENAISSANCE_SECTIONS = [
   }
 */
 
-// Evolution stages for loading animation
-const EVOLUTION_STAGES = [
-  { icon: '🐒', color: 'from-amber-900 to-amber-700' },
-  { icon: '🏛️', color: 'from-blue-900 to-blue-700' },
-  { icon: '🏰', color: 'from-purple-900 to-purple-700' },
-  { icon: '🎨', color: 'from-red-900 to-red-700' }
-];
+
 
 export default function City() {
   const [, navigate] = useLocation();
