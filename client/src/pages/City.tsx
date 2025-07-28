@@ -1747,16 +1747,7 @@ export default function City() {
     return currentTotalXp >= requiredXp;
   };
 
-  // Rönesans üçün real XP hesablaması
-  const getCurrentRenaissanceXp = () => {
-    const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(s => s.features.map(f => f.id));
-    const unlockedRenaissanceFeatures = userUnlockedFeatures.filter(uf => 
-      renaissanceFeatures.includes(uf.featureId)
-    );
-    
-    const totalRenaissanceXp = unlockedRenaissanceFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-    return totalRenaissanceXp;
-  };
+
 
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
