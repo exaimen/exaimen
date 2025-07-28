@@ -5929,8 +5929,7 @@ export default function City() {
         <div className="text-center text-white p-8">
           <div className="text-6xl mb-6">🎨</div>
           <h1 className="text-4xl font-bold mb-4 font-serif">Rönesans Çağı</h1>
-          <p className="text-xl mb-6 text-red-100">Florence sanat və elm dövrü</p>
-          <p className="text-lg mb-8 text-red-200">Hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!</p>
+
           
           {/* Geri Dönüş */}
           <div className="space-y-4">
@@ -6530,7 +6529,7 @@ export default function City() {
           <div className="text-6xl mb-6">🚀</div>
           <h1 className="text-4xl font-bold mb-4">Galaktik Çağ</h1>
           <p className="text-xl mb-6 text-gray-100">Kosmik səyahət və uzaq planetlər</p>
-          <p className="text-lg mb-8 text-gray-200">Hələ inkişaf mərhələsindədir. Tezliklə əlavə ediləcək!</p>
+
           
           {/* Geri Dönüş */}
           <div className="space-y-4">
