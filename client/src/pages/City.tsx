@@ -6542,11 +6542,6 @@ export default function City() {
                         
                         <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
                           <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-slate-100 drop-shadow-lg' : 'text-stone-400'}`} />
-                          <div className={`text-xs font-medium text-center leading-tight mt-1 ${
-                            isUnlocked || isNextUnlockable ? 'text-slate-100' : 'text-stone-400'
-                          }`}>
-                            {feature.name}
-                          </div>
                         </div>
 
                         {/* Modern Card Glow Effect for Unlocked/Unlockable */}
@@ -6561,12 +6556,23 @@ export default function City() {
                           </>
                         )}
                         
-                        {/* XP Badge System - Açılmış kartlarda XP göstər */}
+                        {/* XP Badge System - Sol üst köşede (Roma formatı) */}
                         {isUnlocked && (
-                          <div className="absolute -bottom-1 -right-1 bg-purple-600 text-white text-xs font-bold px-1 py-0.5 rounded-full border border-white shadow-sm">
+                          <div className="absolute -top-2 -left-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg z-10 border border-purple-400">
                             +{getXpRewardForFeature(feature.id)}
                           </div>
                         )}
+                      </div>
+                      
+                      {/* Card Name Below - Roma formatında kartın altında */}
+                      <div className={`absolute top-full left-1/2 transform -translate-x-1/2 mt-1 text-xs font-medium text-center whitespace-nowrap ${
+                        isUnlocked || isNextUnlockable ? 'text-slate-100' : 'text-stone-400'
+                      }`} style={{ 
+                        fontSize: '10px', 
+                        fontFamily: 'serif',
+                        textShadow: '1px 1px 2px rgba(0,0,0,0.8)'
+                      }}>
+                        {feature.name}
                       </div>
                     </div>
                   );
