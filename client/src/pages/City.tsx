@@ -5662,12 +5662,12 @@ export default function City() {
                       <path
                         key={`path-${i}`}
                         d={pathData}
-                        stroke={isPathActive ? "#fee2e2" : "#7f1d1d"}
-                        strokeWidth="3"
-                        strokeDasharray={isPathActive ? "0" : "5,5"}
+                        stroke={isPathActive ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.2)"}
+                        strokeWidth="4"
+                        strokeDasharray={isPathActive ? "0" : "8,4"}
                         fill="none"
-                        filter={isPathActive ? `url(#glow-renaissance-${index})` : undefined}
-                        opacity={isPathActive ? 0.8 : 0.4}
+                        filter={isPathActive ? "drop-shadow(0 0 8px rgba(255, 255, 255, 0.6))" : undefined}
+                        opacity={isPathActive ? 1 : 0.3}
                       />
                     );
                   })}
@@ -5681,20 +5681,20 @@ export default function City() {
                       return null;
                     }
 
-                    // Renaissance - Sequential unlock sistemi
+                    // Renaissance - Sequential unlock sistemi (Orta Çağ Şərq kimi)
                     const featureIndex = FEATURE_ORDER.indexOf(feature.id);
                     const isUnlocked = getXpRewardForFeature(feature.id) !== null;
-                    const isNextUnlockable = featureIndex > 0 && 
-                      FEATURE_ORDER.slice(0, featureIndex).every(id => getXpRewardForFeature(id) !== null) &&
-                      !isUnlocked &&
-                      // Renaissance unlock şərti: Bütün orta çağlar tamamlanmalı (58635 XP)
-                      getTotalUserXp() >= 58635;
+                    const isNextUnlockable = (featureIndex === 150 && getTotalUserXp() >= 58635) || // İlk Renaissance kartı
+                      (featureIndex > 150 && 
+                        FEATURE_ORDER.slice(150, featureIndex).every(id => getXpRewardForFeature(id) !== null) &&
+                        !isUnlocked &&
+                        getTotalUserXp() >= 58635);
 
                     return (
                       <div
                         key={feature.id}
-                        className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-500 cursor-pointer
-                          ${(isUnlocked || isNextUnlockable) ? 'scale-135' : 'scale-100'}
+                        className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-500 cursor-pointer z-30
+                          ${isNextUnlockable && !isUnlocked ? 'scale-135' : 'scale-100'}
                         `}
                         style={{
                           left: `${feature.position.x}%`,
@@ -5720,14 +5720,14 @@ export default function City() {
                           }
                         }}
                       >
-                        {/* Feature Card - Renaissance qırmızı tema */}
+                        {/* Feature Card - Renaissance qırmızı tema (Orta Çağ Şərq kimi) */}
                         <div className={`
                           w-20 h-14 rounded-lg border-2 relative shadow-xl transition-all duration-300
                           ${isUnlocked 
-                            ? 'border-red-300 bg-gradient-to-br from-red-600 to-rose-600 shadow-red-500/50' 
+                            ? 'border-red-400 bg-gradient-to-br from-red-500 via-red-600 to-rose-700 shadow-red-500/50 transform translate-y-[-8px]' 
                             : isNextUnlockable 
-                            ? 'border-red-400 bg-gradient-to-br from-red-700 to-rose-700 shadow-red-600/30 animate-pulse' 
-                            : 'border-stone-600 bg-stone-700 shadow-stone-800/50'
+                            ? 'border-orange-300 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-orange-500/50 animate-pulse' 
+                            : 'border-gray-600 bg-gray-700 shadow-gray-800/50 opacity-50'
                           }
                         `}>
                           
@@ -5739,14 +5739,22 @@ export default function City() {
                           )}
                           
                           <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                            <feature.icon className={`w-5 h-5 ${
-                              isUnlocked 
-                                ? 'text-red-100 drop-shadow-lg' 
-                                : isNextUnlockable 
-                                ? 'text-red-100 drop-shadow-lg' 
-                                : 'text-stone-400'
-                            }`} />
+                            <div className="w-5 h-5 mb-1 flex items-center justify-center">
+                              {React.createElement(feature.icon, { 
+                                className: `w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-white' : 'text-gray-400'}` 
+                              })}
+                            </div>
+                            <span className="text-xs font-medium text-center leading-tight text-white">
+                              {feature.name}
+                            </span>
                           </div>
+                          
+                          {/* Lock icon for locked features */}
+                          {!isUnlocked && !isNextUnlockable && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 rounded-lg">
+                              <Lock className="w-6 h-6 text-gray-300" />
+                            </div>
+                          )}
 
                           {/* Renaissance Card Glow Effect for Unlocked/Unlockable */}
                           {(isUnlocked || isNextUnlockable) && (
@@ -5764,26 +5772,15 @@ export default function City() {
                             </>
                           )}
 
-                          {/* XP Reward Badge - Database-dən gələn real XP - Bənövşəyi rəngdə */}
-                          {isUnlocked && (() => {
-                            const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
-                            return userFeature && userFeature.xpReward ? (
-                              <div className="absolute -top-1 -left-1 z-30">
-                                <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
-                                  +{userFeature.xpReward}
-                                </div>
-                              </div>
-                            ) : null;
-                          })()}
+                          {/* XP Badge - Orta Çağ Şərq kimi */}
+                          {isUnlocked && (
+                            <div className="absolute -top-2 -right-2 bg-purple-600 text-white text-xs px-2 py-1 rounded-full font-bold shadow-lg border border-purple-400">
+                              +{getXpRewardForFeature(feature.id)}
+                            </div>
+                          )}
                         </div>
 
-                        {/* Feature Name Tooltip - Scale aware */}
-                        <div className={`
-                          absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
-                          ${isUnlocked || isNextUnlockable ? 'bg-red-600 text-white' : 'bg-stone-700 text-stone-300'}
-                        `}>
-                          {feature.name}
-                        </div>
+
                       </div>
                     );
                 })}
