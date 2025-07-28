@@ -1719,7 +1719,7 @@ export default function City() {
 
   // Rönesans maksimum XP hesablama
   const getRenaissanceMaxXp = (): number => {
-    return 16750; // Rönesans toplam XP (620×5 + 640×5 + 660×5 + 680×5 + 700×5)
+    return 19000; // Rönesans toplam XP (720×5 + 740×5 + 760×5 + 780×5 + 800×5)
   };
 
   // Rönesans açılma kontrolü
