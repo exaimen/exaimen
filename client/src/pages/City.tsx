@@ -6070,60 +6070,6 @@ export default function City() {
         )}
       </div>
     );
-                              isUnlocked ? 'brightness-110 text-red-100 opacity-100' :
-                              isNextUnlockable ? 'brightness-105 text-red-200 opacity-95' :
-                              'brightness-75 text-red-300 opacity-70'
-                            }`} />
-                          </div>
-                          
-                          {/* Visual Effects */}
-                          {(isUnlocked || isNextUnlockable) && (
-                            <>
-                              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-red-500/20 via-red-600/20 to-red-700/20 animate-pulse"></div>
-                              {isUnlocked && (
-                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-red-200 shadow-lg">
-                                  <span className="text-white text-xs font-bold">✓</span>
-                                </div>
-                              )}
-                              {isNextUnlockable && (
-                                <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-red-400/30 via-red-500/30 to-red-600/30 animate-pulse"></div>
-                              )}
-                            </>
-                          )}
-
-                          {/* XP Reward Badge */}
-                          {isUnlocked && (() => {
-                            const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
-                            return userFeature && userFeature.xpReward ? (
-                              <div className="absolute -top-1 -left-1 z-30">
-                                <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
-                                  +{userFeature.xpReward}
-                                </div>
-                              </div>
-                            ) : null;
-                          })()}
-                        </div>
-
-                        {/* Feature Name Tooltip */}
-                        <div className={`
-                          absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
-                          ${isUnlocked || isNextUnlockable ? 'bg-red-600 text-white' : 'bg-stone-700 text-stone-300'}
-                        `}>
-                          {feature.name}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Renaissance Modal - AYRI RENDER */}
-        {renderRenaissanceModal()}
-      </div>
-    );
   }
 
   // Fallback - state düzgün deyilsə oyun menyusuna yönləndir  
