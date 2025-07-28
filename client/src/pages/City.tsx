@@ -5578,11 +5578,28 @@ export default function City() {
               }}
               className="flex items-center text-red-100 hover:text-white transition-all duration-200 group"
             >
-              <ArrowLeft className="h-5 w-5 mr-2 group-hover:scale-110 transition-transform" />
-              <span className="font-medium">Geri</span>
+              <ArrowLeft className="h-5 w-5 group-hover:scale-110 transition-transform" />
             </button>
 
             <div className="flex items-center space-x-4">
+              {/* Rönesans Title */}
+              <h1 className="text-2xl font-bold text-red-100 font-serif">Rönesans</h1>
+              
+              {/* XP Progress Bar */}
+              <div className="flex items-center space-x-2">
+                <div className="w-32 bg-red-800/50 rounded-full h-2 overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-red-700 to-rose-600 transition-all duration-1000 ease-out" 
+                    style={{ 
+                      width: `${Math.min((getCurrentRenaissanceXp() / 16750) * 100, 100)}%` 
+                    }}
+                  />
+                </div>
+                <span className="text-xs text-red-200 font-medium whitespace-nowrap">
+                  {getCurrentRenaissanceXp()}/16750
+                </span>
+              </div>
+              
               <div className="flex items-center space-x-2 bg-red-600/30 rounded-lg px-3 py-1">
                 <Coins className="h-4 w-4 text-red-100" />
                 <span className="text-red-100 font-bold text-sm">{user?.coins || 0}</span>
