@@ -856,6 +856,9 @@ export default function City() {
   const [showAncientCivilizations, setShowAncientCivilizations] = useState(false);
   const [showMiddleCivilizations, setShowMiddleCivilizations] = useState(false);
   
+  // Modern Çağ modal state - hook qaydalarına uyğun
+  const [showModernModal, setShowModernModal] = useState(false);
+  
   // Middle Age unlock control function
   const isMiddleEastUnlocked = () => {
     const requiredXp = 30635; // İlkel Çağ (3635) + Antik Mısır (6500) + Antik Roma (9000) + Antik Çin (11500) = 30635 XP
@@ -6283,8 +6286,6 @@ export default function City() {
 
   // Modern Çağ seçildiyi zaman - Rönesans sistemləri ilə eyni struktur
   if (selectedAge === 'modern' && !showGameMenu) {
-    // Modern Age Modal State
-    const [showModal, setShowModal] = useState(false);
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
         {/* Fixed Header with Progress - Modern Age Temaları */}
@@ -6415,7 +6416,8 @@ export default function City() {
                       onClick={() => {
                         console.log(`🏭 MODERN KART: ${feature.name} kartına basıldı`);
                         setSelectedFeature(feature);
-                        setShowModal(true);
+                        setSelectedSection(section.id);
+                        setShowModernModal(true);
                       }}
                       className={`
                         absolute z-20 cursor-pointer transition-all duration-300
@@ -6472,8 +6474,8 @@ export default function City() {
         </div>
 
         {/* Modal Dialog System - Modern Age Modal */}
-        {showModal && selectedFeature && (
-          <Dialog open={showModal} onOpenChange={setShowModal}>
+        {showModernModal && selectedFeature && (
+          <Dialog open={showModernModal} onOpenChange={setShowModernModal}>
             <DialogContent className="sm:max-w-md bg-gradient-to-br from-slate-800 to-slate-900 border-slate-600">
               <div className="space-y-4">
                 {/* Modal Header */}
