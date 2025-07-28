@@ -6459,12 +6459,12 @@ export default function City() {
                     >
                       <div
                         className={`
-                          relative w-20 h-14 rounded-lg border-2 transition-all duration-500 transform
+                          relative rounded-lg border-2 transition-all duration-500 transform
                           ${isNextUnlockable 
-                            ? 'bg-gradient-to-br from-slate-600 via-slate-500 to-slate-700 border-slate-300 shadow-lg shadow-slate-400/50 scale-[1.35]'
+                            ? 'w-24 h-16 bg-gradient-to-br from-slate-600 via-slate-500 to-slate-700 border-slate-300 shadow-lg shadow-slate-400/50 scale-[1.35]'
                             : isUnlocked
-                            ? 'bg-gradient-to-br from-slate-700 to-slate-800 border-slate-500 shadow-lg shadow-slate-500/50'
-                            : 'bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
+                            ? 'w-20 h-14 bg-gradient-to-br from-slate-700 to-slate-800 border-slate-500 shadow-lg shadow-slate-500/50'
+                            : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
                           }
                           shadow-inner
                         `}
