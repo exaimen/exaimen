@@ -887,12 +887,12 @@ export default function City() {
     'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
     'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
     'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
-    // Rönesans kartları
-    'humanism_birth', 'medici_patronage', 'perspective_art', 'classical_revival', 'florence_republic', // Rönesans - 1 (5 kart)
-    'leonardo_genius', 'michelangelo_sculptures', 'printing_revolution', 'scientific_method', 'banking_system', // Rönesans - 2 (5 kart)
-    'northern_renaissance', 'reformation_start', 'explorers_age', 'shakespeare_literature', 'music_polyphony', // Rönesans - 3 (5 kart)
-    'diplomatic_revolution', 'machiavelli_politics', 'anatomical_studies', 'architectural_innovation', 'venetian_commerce', // Rönesans - 4 (5 kart)
-    'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state' // Rönesans - 5 (5 kart)
+    // Rönesans kartları - RENAISSANCE_SECTIONS real ID-ləri
+    'italian_city_states', 'medici_patronage', 'humanism_movement', 'renaissance_art', 'printing_revolution', // Rönesans - 1 (5 kart)
+    'high_renaissance', 'leonardo_inventions', 'sistine_chapel', 'banking_systems', 'papal_renaissance', // Rönesans - 2 (5 kart)
+    'northern_renaissance', 'reformation_beginning', 'scientific_method', 'maritime_exploration', 'florence_republic', // Rönesans - 3 (5 kart)
+    'machiavelli_politics', 'venetian_trade', 'renaissance_music', 'architectural_innovation', 'diplomatic_revolution', // Rönesans - 4 (5 kart)
+    'late_renaissance', 'counter_reformation', 'global_trade', 'renaissance_legacy', 'modern_transition' // Rönesans - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -1059,6 +1059,11 @@ export default function City() {
     return allMiddleWestUnlocked && (user?.xp || 0) >= 58635;
   };
 
+  // Rönesans açılış kontrolü
+  const isRenaissanceUnlocked = () => {
+    return isMiddleWestCompleted() && (user?.xp || 0) >= 58635;
+  };
+
   // Rönesans tamamlanma kontrolü
   const isRenaissanceCompleted = () => {
     const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(section => section.features.map(f => f.id));
@@ -1095,6 +1100,21 @@ export default function City() {
     // Antik Roma tamamlanmışsa Antik Çin əlavə et
     if (isRomeCompleted()) {
       sections.push('china-1', 'china-2', 'china-3', 'china-4', 'china-5'); // Antik Çin səhifələri
+    }
+    
+    // Antik Çin tamamlanmışsa Orta Çağ Şərq əlavə et
+    if (isChinaCompleted()) {
+      sections.push('middle-east-1', 'middle-east-2', 'middle-east-3', 'middle-east-4', 'middle-east-5'); // Orta Çağ Şərq səhifələri
+    }
+    
+    // Orta Çağ Şərq tamamlanmışsa Orta Çağ Qərb əlavə et
+    if (isMiddleEastCompleted()) {
+      sections.push('middle-west-1', 'middle-west-2', 'middle-west-3', 'middle-west-4', 'middle-west-5'); // Orta Çağ Qərb səhifələri
+    }
+    
+    // Orta Çağ Qərb tamamlanmışsa Rönesans əlavə et
+    if (isMiddleWestCompleted()) {
+      sections.push('renaissance-1', 'renaissance-2', 'renaissance-3', 'renaissance-4', 'renaissance-5'); // Rönesans səhifələri
     }
     
     return sections;
@@ -1340,6 +1360,53 @@ export default function City() {
     // Rönesans səhifələri
     if (sectionId.startsWith('renaissance-')) {
       return RENAISSANCE_SECTIONS.find(s => s.id === sectionId);
+    }
+    
+    return null;
+  };
+
+  // Feature tapma funksiyası - bütün çağlardakı kartlar üçün universal
+  const getFeatureById = (featureId: string) => {
+    // İlkel Çağ kartları
+    for (const section of MAP_SECTIONS) {
+      const feature = section.features.find(f => f.id === featureId);
+      if (feature) return feature;
+    }
+    
+    // Antik Mısır kartları
+    for (const section of ANCIENT_EGYPT_SECTIONS) {
+      const feature = section.features.find(f => f.id === featureId);
+      if (feature) return feature;
+    }
+    
+    // Antik Roma kartları
+    for (const section of ANCIENT_ROME_SECTIONS) {
+      const feature = section.features.find(f => f.id === featureId);
+      if (feature) return feature;
+    }
+    
+    // Antik Çin kartları
+    for (const section of ANCIENT_CHINA_SECTIONS) {
+      const feature = section.features.find(f => f.id === featureId);
+      if (feature) return feature;
+    }
+    
+    // Orta Çağ Şərq kartları
+    for (const section of MIDDLE_AGE_EAST_SECTIONS) {
+      const feature = section.features.find(f => f.id === featureId);
+      if (feature) return feature;
+    }
+    
+    // Orta Çağ Qərb kartları
+    for (const section of MIDDLE_AGE_WEST_SECTIONS) {
+      const feature = section.features.find(f => f.id === featureId);
+      if (feature) return feature;
+    }
+    
+    // Rönesans kartları
+    for (const section of RENAISSANCE_SECTIONS) {
+      const feature = section.features.find(f => f.id === featureId);
+      if (feature) return feature;
     }
     
     return null;
@@ -1738,16 +1805,6 @@ export default function City() {
   const getRenaissanceMaxXp = (): number => {
     return 16750; // Rönesans toplam XP (620×5 + 640×5 + 660×5 + 680×5 + 700×5)
   };
-
-  // Rönesans açılma kontrolü
-  const isRenaissanceUnlocked = () => {
-    const requiredXp = 58635; // Total XP needed including Middle West completion
-    const currentTotalXp = getTotalUserXp();
-    console.log(`🎨 Renaissance unlock check: ${currentTotalXp}/${requiredXp} XP`);
-    return currentTotalXp >= requiredXp;
-  };
-
-
 
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
@@ -5571,12 +5628,12 @@ export default function City() {
     );
   }
 
-  // Rönesans seçildiyi zaman - Sadə placeholder sistemi
+  // Rönesans seçildiyi zaman - Orta Çağ Şərq sistemi ilə eyni struktur, Florence qırmızısı tema
   if (selectedAge === 'renaissance' && !showGameMenu) {
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
-        {/* Renaissance Header - Amber/Qızılı İslam Teması */}
-        <div className="fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-amber-900/95 to-amber-800/95 backdrop-blur-sm border-b border-amber-700/50">
+        {/* Renaissance Header - Orta Çağ Şərq kimi fixed position */}
+        <div className="fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-red-900/95 to-rose-900/95 backdrop-blur-sm border-b border-red-700/50">
           <div className="flex items-center justify-between p-2">
             <Button
               onClick={() => {
@@ -5584,37 +5641,39 @@ export default function City() {
                 setSelectedAge(null);
                 setShowGameMenu(true);
               }}
-              className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
+              className="bg-red-800/80 text-red-100 border-red-600 hover:bg-red-700/80 p-2"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
             <div className="flex items-center space-x-1">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
                 <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-amber-100 font-bold text-sm">
+                <span className="text-red-100 font-bold text-sm">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
+              {/* Coins */}
               <div className="flex items-center space-x-1 mr-8">
                 <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-amber-100 font-bold text-sm">
+                <span className="text-red-100 font-bold text-sm">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
-            {/* Current Age Title and Progress - Renaissance progress */}
+            {/* Current Age Title and Progress - Renaissance progress dinamik */}
             <div className="flex items-center space-x-1">
-              <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
+              <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
                 Rönesans
               </h1>
               <div className="flex items-center space-x-1">
-                <span className="text-amber-100 font-bold text-xs">0/16750</span>
+                <span className="text-red-100 font-bold text-xs">{getCurrentRenaissanceXp()}/16750</span>
                 <div className="w-16 bg-stone-700/60 rounded-full h-2">
-                  <div className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
-                       style={{ width: '0%' }}>
+                  <div className="bg-gradient-to-r from-red-700 to-rose-600 h-2 rounded-full transition-all duration-700"
+                       style={{ width: `${Math.min((getCurrentRenaissanceXp() / 16750) * 100, 100)}%` }}>
                   </div>
                 </div>
               </div>
@@ -5622,16 +5681,253 @@ export default function City() {
           </div>
         </div>
 
-        {/* Renaissance Content Area */}
-        <div className="pt-16 h-full bg-gradient-to-b from-amber-900/20 to-amber-800/20 flex items-center justify-center">
-          <div className="text-center text-amber-100">
-            <h1 className="text-3xl font-bold mb-4">🎨 Rönesans Dövru</h1>
-            <p className="text-lg mb-8">Tezliklə Açılacaq</p>
-            <div className="text-sm text-amber-300">
-              Florence qırmızısı və amber qızılı rənglərdə İslam mədəniyyəti teması
-            </div>
-          </div>
+        {/* Renaissance Sections Map */}
+        <div className="pt-16 h-screen overflow-y-auto" style={{ background: 'linear-gradient(135deg, #7c2d12 0%, #991b1b 30%, #b91c1c 70%, #dc2626 100%)' }}>
+          {RENAISSANCE_SECTIONS.map((section, pageIndex) => {
+            const sectionUnlockedFeatures = section.features.filter(feature => 
+              userUnlockedFeatures?.some(uf => uf.featureId === feature.id)
+            );
+            
+            return (
+              <div key={section.id} className="min-h-screen w-full relative" 
+                   style={section.backgroundImage ? { 
+                     backgroundImage: `url(${section.backgroundImage})`,
+                     backgroundSize: 'cover',
+                     backgroundPosition: 'center',
+                     backgroundAttachment: 'fixed'
+                   } : {}}>
+                
+                {/* Section overlay for better readability */}
+                <div className="absolute inset-0 bg-red-900/40"></div>
+                
+                <div className="relative z-10 p-4">
+                  {section.features.map((feature, index) => {
+                    if (!feature) return null;
+
+                    const position = feature.position;
+                    const isUnlocked = userUnlockedFeatures?.some(uf => uf.featureId === feature.id);
+                    const isNextUnlockable = getNextUnlockableFeature() === feature.id;
+
+                    return (
+                      <div key={feature.id} className="absolute" style={{ 
+                        left: `${position.x}%`, 
+                        top: `${position.y}%`,
+                        transform: isNextUnlockable ? 'scale(1.35)' : 'scale(1.0)',
+                        transition: 'transform 0.5s ease-in-out',
+                        zIndex: isNextUnlockable ? 20 : 10
+                      }}>
+                        <div 
+                          className={`relative cursor-pointer transition-all duration-500 ${
+                            isUnlocked || isNextUnlockable 
+                              ? 'w-24 h-16 bg-gradient-to-br from-red-600 to-rose-700 border-red-500 shadow-xl border-2 hover:shadow-2xl hover:scale-105'
+                              : 'w-20 h-14 bg-gradient-to-br from-red-700 to-rose-800 border-red-600 shadow-lg opacity-70'
+                          }`}
+                          onClick={() => handleFeatureClick(feature, `renaissance-${pageIndex + 1}`)}
+                        >
+                          {/* Lock Overlay for Locked Cards */}
+                          {!isUnlocked && !isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                </div>
+                                <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                  <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                                  </div>
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* Next Unlockable Card Lock System */}
+                          {!isUnlocked && isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-red-400 to-rose-600 rounded-full shadow-sm"></div>
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-red-400 to-rose-600 rounded-full shadow-sm"></div>
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-red-500 rounded-full bg-rose-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-red-500 rounded-full bg-rose-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-red-500 rounded-full bg-rose-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-red-500 rounded-full bg-rose-600"></div>
+                                </div>
+                                <div className="relative z-10 bg-rose-700 p-1 rounded-lg shadow-2xl">
+                                  <div className="w-8 h-6 bg-gradient-to-b from-red-500 to-rose-700 rounded-sm border-2 border-red-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-rose-600 to-rose-800 rounded-sm"></div>
+                                  </div>
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-red-400 rounded-full bg-transparent shadow-md"></div>
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-rose-900 rounded-full"></div>
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-red-300 rounded-full opacity-80"></div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          
+                          <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
+                            <feature.icon className={`w-5 h-5 ${
+                              isUnlocked 
+                                ? 'text-red-100 drop-shadow-lg' 
+                                : isNextUnlockable 
+                                ? 'text-red-100 drop-shadow-lg' 
+                                : 'text-stone-400'
+                            }`} />
+                          </div>
+
+                          {/* Renaissance Card Glow Effect for Unlocked/Unlockable */}
+                          {(isUnlocked || isNextUnlockable) && (
+                            <>
+                              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-red-500/20 via-red-600/20 to-red-700/20 animate-pulse"></div>
+                              {isUnlocked && (
+                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-red-200 shadow-lg">
+                                  <span className="text-white text-xs font-bold">✓</span>
+                                </div>
+                              )}
+                              {isNextUnlockable && (
+                                <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-red-400/30 via-red-500/30 to-red-600/30 animate-pulse"></div>
+                              )}
+                            </>
+                          )}
+
+                          {/* XP Reward Badge */}
+                          {isUnlocked && (() => {
+                            const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                            return userFeature && userFeature.xpReward ? (
+                              <div className="absolute -top-1 -left-1 z-30">
+                                <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                                  +{userFeature.xpReward}
+                                </div>
+                              </div>
+                            ) : null;
+                          })()}
+                        </div>
+
+                        {/* Feature Name Tooltip */}
+                        <div className={`
+                          absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                          ${isUnlocked || isNextUnlockable ? 'bg-red-600 text-white' : 'bg-stone-700 text-stone-300'}
+                        `}>
+                          {feature.name}
+                        </div>
+                      </div>
+                    );
+                })}
+                </div>
+              </div>
+            );
+          })}
         </div>
+
+        {/* Modal Component - Renaissance tema */}
+        {isModalOpen && selectedFeature && selectedSection?.startsWith('renaissance-') && (
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+              <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-red-900 to-rose-900 border-red-600 shadow-2xl">
+                <div className="flex h-auto">
+                  {/* Sol Kısım - Renaissance Card Visual */}
+                  <div className="w-1/2 bg-gradient-to-br from-red-800 to-rose-800 flex items-center justify-center relative border-r border-red-600">
+                    <div className="relative w-32 h-24">
+                      {/* Card Background - Renaissance teması */}
+                      <div className="absolute inset-0 rounded-lg border-2 border-red-500 shadow-2xl"
+                           style={{
+                             background: 'linear-gradient(135deg, #dc2626 0%, #ef4444 30%, #f87171 70%, #fca5a5 100%)'
+                           }}>
+                        {/* Center Icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-red-100 opacity-100" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sağ Kısım - Renaissance Information */}
+                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-red-900">
+                    {/* Card Name */}
+                    <h3 className="text-2xl font-bold text-center font-serif text-red-200">
+                      {selectedFeature.name}
+                    </h3>
+                    
+                    {/* Cost/XP Display */}
+                    <div className="flex justify-center items-center space-x-4">
+                      <div className="flex items-center space-x-2 bg-red-800/50 px-3 py-2 rounded-lg border border-red-600">
+                        <Coins className="w-5 h-5 text-yellow-400" />
+                        <span className="text-red-100 font-bold">{getXpReward(selectedFeature.id)} coins</span>
+                      </div>
+                      <div className="flex items-center space-x-2 bg-purple-800/50 px-3 py-2 rounded-lg border border-purple-600">
+                        <span className="text-purple-400 font-bold">⭐</span>
+                        <span className="text-purple-200 font-bold">+{getXpReward(selectedFeature.id)} XP</span>
+                      </div>
+                    </div>
+
+                    {/* Unlock Button */}
+                    {(() => {
+                      const isUnlocked = userUnlockedFeatures?.some(uf => uf.featureId === selectedFeature.id);
+                      const isNextUnlockable = getNextUnlockableFeature() === selectedFeature.id;
+                      const canAfford = (user?.coins || 0) >= getXpReward(selectedFeature.id);
+
+                      if (isUnlocked) {
+                        return (
+                          <div className="text-center">
+                            <div className="inline-flex items-center space-x-2 bg-green-800/50 px-4 py-3 rounded-lg border border-green-600">
+                              <span className="text-green-400 text-xl">✓</span>
+                              <span className="text-green-200 font-bold">Kart Açıldı!</span>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      if (!isNextUnlockable) {
+                        return (
+                          <div className="text-center">
+                            <div className="bg-gray-700/50 px-4 py-3 rounded-lg border border-gray-600">
+                              <span className="text-gray-300">Tezliklə Açılacaq</span>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <>
+                          <Button
+                            onClick={() => handleUnlockFeature(selectedFeature.id)}
+                            disabled={!canAfford || isUnlocking}
+                            className={`w-full py-3 px-6 rounded-lg font-bold text-lg transition-all duration-300 ${
+                              canAfford && !isUnlocking
+                                ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white border-2 border-red-500 shadow-lg hover:shadow-xl'
+                                : 'bg-gray-600 text-gray-300 border-2 border-gray-500 cursor-not-allowed'
+                            }`}
+                          >
+                            {isUnlocking ? (
+                              <>
+                                <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                Açılıyor...
+                              </>
+                            ) : (
+                              <>
+                                <Star className="w-4 h-4 mr-2" />
+                                Kartı Aç
+                              </>
+                            )}
+                          </Button>
+                          
+                          <div className="text-center text-xs text-red-400">
+                            Mevcut bakiye: <span className="text-red-400 font-bold">{user?.coins || 0}</span> coin
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
       </div>
     );
   }
