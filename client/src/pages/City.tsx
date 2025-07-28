@@ -5571,8 +5571,70 @@ export default function City() {
     );
   }
 
-  // Rönesans seçildiyi zaman - Orta Çağ sistemləri ilə eyni struktur, Florence qırmızısı tema
+  // Rönesans seçildiyi zaman - Sadə placeholder sistemi
+  if (selectedAge === 'renaissance' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Renaissance Header - Amber/Qızılı İslam Teması */}
+        <div className="fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-amber-900/95 to-amber-800/95 backdrop-blur-sm border-b border-amber-700/50">
+          <div className="flex items-center justify-between p-2">
+            <Button
+              onClick={() => {
+                console.log('🎨 RÖNESANS-dan ÇIXIŞ - Oyun menyusuna dönüş'); 
+                setSelectedAge(null);
+                setShowGameMenu(true);
+              }}
+              className="bg-amber-800/80 text-amber-100 border-amber-600 hover:bg-amber-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
 
+            {/* XP and Coins Display - İkili XP Sistemi */}
+            <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-amber-100 font-bold text-sm">
+                  {isRefreshing ? '...' : getTotalUserXp()}
+                </span>
+              </div>
+              <div className="flex items-center space-x-1 mr-8">
+                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-amber-100 font-bold text-sm">
+                  {isRefreshing ? '...' : (user?.coins || 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Current Age Title and Progress - Renaissance progress */}
+            <div className="flex items-center space-x-1">
+              <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
+                Rönesans
+              </h1>
+              <div className="flex items-center space-x-1">
+                <span className="text-amber-100 font-bold text-xs">0/16750</span>
+                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                  <div className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
+                       style={{ width: '0%' }}>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Renaissance Content Area */}
+        <div className="pt-16 h-full bg-gradient-to-b from-amber-900/20 to-amber-800/20 flex items-center justify-center">
+          <div className="text-center text-amber-100">
+            <h1 className="text-3xl font-bold mb-4">🎨 Rönesans Dövru</h1>
+            <p className="text-lg mb-8">Tezliklə Açılacaq</p>
+            <div className="text-sm text-amber-300">
+              Florence qırmızısı və amber qızılı rənglərdə İslam mədəniyyəti teması
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   useEffect(() => {
     // Əgər heç nə seçilməyibsə və menyu da göstərilmirsə
