@@ -1,0 +1,158 @@
+2. Kavisli Yol Sistemi (SVG Paths)
+// Sequential Connecting Roads
+{section.features.map((feature, index) => {
+  if (index === 0) return null;
+  
+  const prevFeature = section.features[index - 1];
+  const x1 = prevFeature.position.x;
+  const y1 = prevFeature.position.y;
+  const x2 = feature.position.x;
+  const y2 = feature.position.y;
+  
+  // Kavisli xət üçün kontrol nöqtələri
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const perpAngle = angle + Math.PI / 2;
+  const curveStrength = distance * 0.3;
+  const curveDirection = index % 2 === 0 ? 1 : -1;
+  
+  const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+  const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+  
+  return (
+    <path
+      d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+      stroke={isPrevUnlocked ? "#fbbf24" : "#6b7280"}
+      strokeWidth="0.8"
+      fill="none"
+      strokeDasharray={isPrevUnlocked ? "none" : "2,2"}
+    />
+  );
+})}
+3. Kart Lock/Unlock Sistemi
+// Kart vəziyyətləri
+const isUnlocked = hasXpReward(feature.id);
+const isNextUnlockable = getNextUnlockableFeature() === feature.id;
+// 3 vəziyyət:
+// 1. LOCKED (boz, zəncir kilit)
+// 2. NEXT UNLOCKABLE (135% böyük, qızıl parıltı)  
+// 3. UNLOCKED (yaşıl təsdiq, XP badge)
+4. Kart Görünüş Sistemi
+<div
+  onClick={() => handleFeatureClick(feature, section.id)}
+  className={`
+    relative cursor-pointer transition-all duration-500 z-20
+    ${isUnlocked || isNextUnlockable ? 'transform scale-[1.35]' : 'scale-100'}
+    w-20 h-14 rounded-lg border-2 shadow-lg
+    ${isUnlocked 
+      ? 'border-yellow-400 bg-gradient-to-br from-yellow-600 to-amber-700 shadow-yellow-400/60' 
+      : isNextUnlockable 
+      ? 'border-yellow-500 bg-gradient-to-br from-yellow-500 to-amber-600 shadow-yellow-500/60' 
+      : 'border-stone-400 bg-gradient-to-br from-stone-600 to-stone-700 shadow-stone-400/60'
+    }
+  `}
+  style={{
+    position: 'absolute',
+    left: `${feature.position.x}%`,
+    top: `${feature.position.y}%`,
+    transform: `translate(-50%, -50%) ${isUnlocked || isNextUnlockable ? 'scale(1.35)' : 'scale(1.0)'}`
+  }}
+>
+5. Chain Lock Overlay (Kilit Sistemi)
+{!isUnlocked && !isNextUnlockable && (
+  <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-lg z-10">
+    <div className="flex flex-col items-center">
+      {/* Chain Links */}
+      <div className="flex space-x-1 mb-1">
+        <div className="w-2 h-3 border border-stone-300 rounded-sm bg-stone-600"></div>
+        <div className="w-2 h-3 border border-stone-300 rounded-sm bg-stone-600"></div>
+        <div className="w-2 h-3 border border-stone-300 rounded-sm bg-stone-600"></div>
+      </div>
+      
+      {/* Lock Body */}
+      <div className="relative">
+        <div className="w-4 h-3 bg-stone-700 border border-stone-400 rounded-sm">
+          <div className="absolute top-0.5 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-stone-900 rounded-full"></div>
+        </div>
+        
+        {/* Lock Shackle */}
+        <div className="absolute -top-1.5 left-1/2 transform -translate-x-1/2 w-3 h-2 border-2 border-stone-400 rounded-t-lg bg-transparent"></div>
+      </div>
+    </div>
+  </div>
+)}
+6. XP Reward Badge Sistemi
+{isUnlocked && (() => {
+  const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+  return userFeature && userFeature.xpReward ? (
+    <div className="absolute -top-1 -left-1 z-30">
+      <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+        +{userFeature.xpReward}
+      </div>
+    </div>
+  ) : null;
+})()}
+7. Split-Screen Modal Sistemi
+<DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-yellow-900 to-amber-900 border-yellow-600 shadow-2xl">
+  <div className="flex h-auto">
+    {/* Sol Kısım - Card Visual */}
+    <div className="w-1/2 bg-gradient-to-br from-yellow-800 to-amber-800 flex items-center justify-center relative border-r border-yellow-600">
+      <div className="relative w-32 h-24">
+        <div className="absolute inset-0 rounded-lg border-2 border-yellow-500 shadow-2xl"
+             style={{
+               background: 'linear-gradient(135deg, #d97706 0%, #f59e0b 30%, #fbbf24 70%, #fcd34d 100%)'
+             }}>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-yellow-100 opacity-100" />
+          </div>
+        </div>
+      </div>
+    </div>
+    {/* Sağ Kısım - Information */}
+    <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-yellow-900">
+      <h3 className="text-2xl font-bold text-center font-serif text-yellow-200">
+        {selectedFeature.name}
+      </h3>
+      
+      <p className="text-center leading-tight px-3 py-1 text-yellow-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+        {selectedFeature.description}
+      </p>
+      {/* Cost/XP Display */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-800">
+          <Coins className="w-5 h-5 text-yellow-400" />
+          <span className="text-yellow-300">{selectedFeature.cost}</span>
+          <span className="text-sm text-yellow-400">coin</span>
+        </div>
+        <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-600">
+          <Star className="w-5 h-5 text-purple-200" />
+          <span className="text-white">+{selectedFeature.cost}</span>
+          <span className="text-sm text-purple-200">XP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</DialogContent>
+8. Next Unlockable Detection (135% Scale)
+const getNextUnlockableFeature = () => {
+  const allMiddleEastFeatures = MIDDLE_AGE_EAST_SECTIONS.flatMap(section => 
+    section.features.map(f => f.id)
+  );
+  
+  for (const featureId of allMiddleEastFeatures) {
+    const hasReward = userUnlockedFeatures?.some(uf => 
+      uf.featureId === featureId && uf.xpReward
+    );
+    if (!hasReward) {
+      return featureId; // İlk açılmamış kart
+    }
+  }
+  return null;
+};
+9. Rəng Sistemi (Sarımtıl Tema)
+Unlocked kartlar: border-yellow-400, from-yellow-600 to-amber-700
+Next unlockable: border-yellow-500, from-yellow-500 to-amber-600
+Locked kartlar: border-stone-400, from-stone-600 to-stone-700
+Modal background: from-yellow-900 to-amber-900
+Yollar: Açıq kartlar üçün #fbbf24, qapalı üçün #6b7280
