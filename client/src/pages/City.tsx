@@ -479,6 +479,75 @@ const MIDDLE_AGE_WEST_SECTIONS = [
   }
 ];
 
+// Rönesans Çağı Bölümləri - Florence Red Theme
+const RENAISSANCE_SECTIONS = [
+  {
+    id: 'renaissance-1',
+    title: 'Rönesans - 1',
+    bgColor: 'from-red-700 via-red-600 to-red-800', // Floransa qırmızısı
+    textColor: 'text-red-100',
+    features: [
+      { id: 'humanism', name: 'Humanizm', icon: User, unlocked: false, description: 'İnsan mərkəzli düşüncə və fərdi şəxsiyyətin dəyərləndirilməsi. Antik yunan və roma mədəniyyətinə qayıdış hərəkatı.', position: { x: 20, y: 25 }, cost: 620 },
+      { id: 'italian_city_states', name: 'İtaliya şəhər dövlətləri', icon: Building, unlocked: false, description: 'Floransa, Venesiya və Genova kimi güclü şəhər dövlətlərinin siyasi və iqtisadi gücü. Bankçılıq sisteminin inkişafı.', position: { x: 50, y: 35 }, cost: 620 },
+      { id: 'medici_family', name: 'Medici ailəsi', icon: Crown, unlocked: false, description: 'Floransada sənət və elmə dəstək verən güclü bankir ailəsi. Rönesans sənətkarlarının himayədarı.', position: { x: 80, y: 45 }, cost: 620 },
+      { id: 'perspective_art', name: 'Perspektiv sənəti', icon: Eye, unlocked: false, description: 'Rəssamlıqda üçölçülü təsvirə imkan verən perspektiv texnikasının inkişafı. Realist sənətin başlanğıcı.', position: { x: 35, y: 65 }, cost: 620 },
+      { id: 'classical_revival', name: 'Klassik diriliş', icon: BookOpen, unlocked: false, description: 'Antik yunan və roma ədəbiyyatının, fəlsəfəsinin yenidən kəşfi. Latın və yunan dillərinin öyrənilməsi.', position: { x: 70, y: 75 }, cost: 620 }
+    ]
+  },
+  {
+    id: 'renaissance-2',
+    title: 'Rönesans - 2',
+    bgColor: 'from-red-700 via-red-600 to-red-800',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'leonardo_davinci', name: 'Leonardo da Vinci', icon: Palette, unlocked: false, description: 'Universal dahi - rəssam, mühəndis, ixtiraçı və elm adamı. Mona Lisa və Vitruvius İnsanı əsərlərinin müəllifi.', position: { x: 20, y: 25 }, cost: 640 },
+      { id: 'michelangelo', name: 'Mikelancelo', icon: Hammer, unlocked: false, description: 'Böyük heykəltəraş, rəssam və memar. Sistina kapellasının tavanı və David heykəlinin yaradıcısı.', position: { x: 50, y: 35 }, cost: 640 },
+      { id: 'raphael', name: 'Rafael', icon: Star, unlocked: false, description: 'Yüksək Rönesansın əsas rəssamlarından biri. Mükəmməl kompozisiya və harmoniya ustası.', position: { x: 80, y: 45 }, cost: 640 },
+      { id: 'gutenberg_printing', name: 'Gutenberg çap maşını', icon: Book, unlocked: false, description: 'Hərəkətli hərflərlə çap texnologiyasının təkmilləşdirilməsi. Kitabların kütləvi yayılması və bilik inqilabı.', position: { x: 35, y: 65 }, cost: 640 },
+      { id: 'patronage_system', name: 'Himayədarlıq sistemi', icon: Coins, unlocked: false, description: 'Varlı ailələrin və kilsənin sənətkarları maliyyə dəstəkləməsi. Sənətin inkişafı üçün iqtisadi zəmin.', position: { x: 70, y: 75 }, cost: 640 }
+    ]
+  },
+  {
+    id: 'renaissance-3',
+    title: 'Rönesans - 3',
+    bgColor: 'from-red-700 via-red-600 to-red-800',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'machiavelli', name: 'Makyavelli', icon: Crown, unlocked: false, description: 'Siyasi fəlsəfəçi və "Hökmdar" əsərinin müəllifi. Modern siyasi nəzəriyyənin banisi.', position: { x: 20, y: 25 }, cost: 660 },
+      { id: 'scientific_method', name: 'Elmi metod', icon: Target, unlocked: false, description: 'Müşahidə, təcrübə və məntiqi təhlilə əsaslanan elmi tədqiqat metodlarının formalaşması.', position: { x: 50, y: 35 }, cost: 660 },
+      { id: 'anatomy_studies', name: 'Anatomiya tədqiqatları', icon: Heart, unlocked: false, description: 'İnsan bədəninin ətraflı öyrənilməsi və tibbi bilgilərin inkişafı. Leonardo və digərlərinin anatomik çizgiləri.', position: { x: 80, y: 45 }, cost: 660 },
+      { id: 'banking_system', name: 'Bank sistemi', icon: Coins, unlocked: false, description: 'Modern bankçılığın əsaslarının qoyulması. Kredit, faiz və beynəlxalq pul köçürmələri.', position: { x: 35, y: 65 }, cost: 660 },
+      { id: 'secularism', name: 'Dünyəvilik', icon: Sun, unlocked: false, description: 'Dini dogmalardan azad düşüncə və dünyəvi məsələlərə diqqətin artması. İnsan həyatının dəyərləndirilməsi.', position: { x: 70, y: 75 }, cost: 660 }
+    ]
+  },
+  {
+    id: 'renaissance-4',
+    title: 'Rönesans - 4',
+    bgColor: 'from-red-700 via-red-600 to-red-800',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'northern_renaissance', name: 'Şimal Rönesansı', icon: Mountain, unlocked: false, description: 'Rönesans ideyalarının Şimali Avropaya yayılması. Almaniya, Hollandiya və İngiltərədə mədəni canlanma.', position: { x: 20, y: 25 }, cost: 680 },
+      { id: 'reformation_seeds', name: 'Reformasiya toxumları', icon: Cross, unlocked: false, description: 'Kilsə əleyhinə tənqidlərin güclənməsi və dini islahat hərəkatının zəmininin hazırlanması.', position: { x: 50, y: 35 }, cost: 680 },
+      { id: 'exploration_age', name: 'Kəşflər dövrü', icon: Ship, unlocked: false, description: 'Coğrafi kəşflər və yeni qitələrin tapılması. Kolumb, Vasco da Gama və digər dənizçilərin səyahətləri.', position: { x: 80, y: 45 }, cost: 680 },
+      { id: 'architectural_revolution', name: 'Memarlıq inqilabı', icon: Building2, unlocked: false, description: 'Klassik memarlıq elementlərinin müasir formada təkrar işlənməsi. Brunelleschi və Palladio üslubları.', position: { x: 35, y: 65 }, cost: 680 },
+      { id: 'vernacular_literature', name: 'Milli ədəbiyyat', icon: BookOpen, unlocked: false, description: 'Latın dilindən xalq dillərinə keçid. Dante, Petrarka və Bokkakio əsərləri.', position: { x: 70, y: 75 }, cost: 680 }
+    ]
+  },
+  {
+    id: 'renaissance-5',
+    title: 'Rönesans - 5',
+    bgColor: 'from-red-700 via-red-600 to-red-800',
+    textColor: 'text-red-100',
+    features: [
+      { id: 'high_renaissance', name: 'Yüksək Rönesans', icon: Star, unlocked: false, description: 'Rönesansın zirvə dövrü və ən böyük əsərlərin yaradılması. Leonardo, Mikelancelo və Rafaelin şah əsərləri.', position: { x: 20, y: 25 }, cost: 700 },
+      { id: 'political_philosophy', name: 'Siyasi fəlsəfə', icon: Crown, unlocked: false, description: 'Dövlət idarəçiliyi və siyasi hakimiyyət haqqında yeni nəzəriyyələrin formalaşması.', position: { x: 50, y: 35 }, cost: 700 },
+      { id: 'scientific_revolution', name: 'Elmi inqilab', icon: Target, unlocked: false, description: 'Kopernik, Galiley və Keplerə yol açan elmi düşüncə sisteminin təməlləri.', position: { x: 80, y: 45 }, cost: 700 },
+      { id: 'cultural_exchange', name: 'Mədəni mübadilə', icon: Handshake, unlocked: false, description: 'Müxtəlif Avropa şəhərləri arasında sənətkarların və ideyaların mübadiləsi.', position: { x: 35, y: 65 }, cost: 700 },
+      { id: 'renaissance_legacy', name: 'Rönesans irsi', icon: Sparkles, unlocked: false, description: 'Modern Avropa mədəniyyətinin təməlinin qoyulması və gələcək əsrlərə təsir.', position: { x: 70, y: 75 }, cost: 700 }
+    ]
+  }
+];
+
 /*
   egypt: {
     name: 'Qədim Misir',
@@ -800,7 +869,13 @@ export default function City() {
     'christian_expansion', 'holy_roman_empire', 'norman_conquests', 'cathedral_building', 'medieval_universities', // Orta Çağ Qərb - 2 (5 kart)
     'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
     'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
-    'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact' // Orta Çağ Qərb - 5 (5 kart)
+    'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
+    // Rönesans kartları
+    'humanism', 'italian_city_states', 'medici_family', 'perspective_art', 'classical_revival', // Rönesans - 1 (5 kart)
+    'leonardo_davinci', 'michelangelo', 'raphael', 'gutenberg_printing', 'patronage_system', // Rönesans - 2 (5 kart)
+    'machiavelli', 'scientific_method', 'anatomy_studies', 'banking_system', 'secularism', // Rönesans - 3 (5 kart)
+    'northern_renaissance', 'reformation_seeds', 'exploration_age', 'architectural_revolution', 'vernacular_literature', // Rönesans - 4 (5 kart)
+    'high_renaissance', 'political_philosophy', 'scientific_revolution', 'cultural_exchange', 'renaissance_legacy' // Rönesans - 5 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -950,6 +1025,23 @@ export default function City() {
     return allMiddleEastUnlocked && (user?.xp || 0) >= 44635;
   };
 
+  // Orta Çağ Qərb tamamlanma kontrolü
+  const isMiddleWestCompleted = () => {
+    const middleWestFeatures = MIDDLE_AGE_WEST_SECTIONS.flatMap(section => section.features.map(f => f.id));
+    const allMiddleWestUnlocked = middleWestFeatures.every(featureId => 
+      getXpRewardForFeature(featureId) !== null
+    );
+    
+    console.log('🏰 ORTA ÇAĞ QƏRB TAMAMLANMA CHECK:', {
+      middleWestFeatures: middleWestFeatures.length,
+      allMiddleWestUnlocked,
+      currentXP: user?.xp || 0,
+      isCompleted: allMiddleWestUnlocked && (user?.xp || 0) >= 58635  // 150 kart + 58635 XP
+    });
+    
+    return allMiddleWestUnlocked && (user?.xp || 0) >= 58635;
+  };
+
 
 
   // Səhifə kilit sistemi - Progressive unlock with all civilizations
@@ -969,6 +1061,21 @@ export default function City() {
     // Antik Roma tamamlanmışsa Antik Çin əlavə et
     if (isRomeCompleted()) {
       sections.push('china-1', 'china-2', 'china-3', 'china-4', 'china-5'); // Antik Çin səhifələri
+    }
+    
+    // Antik Çin tamamlanmışsa Orta Çağ Şərq əlavə et
+    if (isChinaCompleted()) {
+      sections.push('middle-east-1', 'middle-east-2', 'middle-east-3', 'middle-east-4', 'middle-east-5'); // Orta Çağ Şərq səhifələri
+    }
+    
+    // Orta Çağ Şərq tamamlanmışsa Orta Çağ Qərb əlavə et
+    if (isMiddleEastCompleted()) {
+      sections.push('middle-west-1', 'middle-west-2', 'middle-west-3', 'middle-west-4', 'middle-west-5'); // Orta Çağ Qərb səhifələri
+    }
+    
+    // Orta Çağ Qərb tamamlanmışsa Rönesans əlavə et
+    if (isMiddleWestCompleted()) {
+      sections.push('renaissance-1', 'renaissance-2', 'renaissance-3', 'renaissance-4', 'renaissance-5'); // Rönesans səhifələri
     }
     
     return sections;
@@ -1355,6 +1462,28 @@ export default function City() {
       return;
     }
     
+    // Rönesans kəşfiyyatları üçün
+    if (sectionId?.startsWith('renaissance-')) {
+      console.log(`🎨 Rönesans kartı clicked: ${actualFeatureId}`);
+      
+      // Rönesans feature-ı tap
+      const section = RENAISSANCE_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Rönesans feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Rönesans feature tapıldı:', feature.name);
+      
+      // Rönesans modal açılışı - Orta Çağ sistemi kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
+    
     // İlkel Çağ kartları üçün mövcud sistem
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
     const feature = section?.features.find(f => f.id === actualFeatureId);
@@ -1527,6 +1656,12 @@ export default function City() {
       return middleWestFeature.cost; // XP mükafatı = coin bahası
     }
     
+    // Rönesans kartları üçün
+    const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (renaissanceFeature) {
+      return renaissanceFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     return 0; // Kart tapılmadı
   };
 
@@ -1570,6 +1705,11 @@ export default function City() {
     return 14000; // Orta Çağ Qərb toplam XP (520×5 + 540×5 + 560×5 + 580×5 + 600×5)
   };
 
+  // Rönesans maksimum XP hesablama
+  const getRenaissanceMaxXp = (): number => {
+    return 16500; // Rönesans toplam XP (620×5 + 640×5 + 660×5 + 680×5 + 700×5)
+  };
+
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
     const totalXp = user?.xp || 0;
@@ -1599,8 +1739,13 @@ export default function City() {
       return totalXp - 30635;
     }
     
-    // Orta Çağ Qərb (44636+ XP) - 44635'dan sonraki XP'yi göstər
-    return totalXp - 44635;
+    // Orta Çağ Qərb (44636-58635 XP) - 44635'dan sonraki XP'yi göstər
+    if (totalXp <= 58635) {
+      return totalXp - 44635;
+    }
+    
+    // Rönesans (58636+ XP) - 58635'dan sonraki XP'yi göstər
+    return totalXp - 58635;
   };
 
   // Cari yaş adının dinamik alınması
@@ -1632,8 +1777,13 @@ export default function City() {
       return "Orta Çağ Şərq";
     }
     
-    // Orta Çağ Qərb (44636+ XP)
-    return "Orta Çağ Qərb";
+    // Orta Çağ Qərb (44636-58635 XP)
+    if (totalXp <= 58635) {
+      return "Orta Çağ Qərb";
+    }
+    
+    // Rönesans (58636+ XP)
+    return "Rönesans";
   };
 
   // Cari yaş maksimum XP-sinin dinamik alınması
@@ -1665,8 +1815,13 @@ export default function City() {
       return getMiddleEastMaxXp();
     }
     
-    // Orta Çağ Qərb (44636+ XP)
-    return getMiddleWestMaxXp();
+    // Orta Çağ Qərb (44636-58635 XP)
+    if (totalXp <= 58635) {
+      return getMiddleWestMaxXp();
+    }
+    
+    // Rönesans (58636+ XP)
+    return getRenaissanceMaxXp();
   };
 
   // Ümumi kullanıcı XP (coinin yanında, heç vaxt sıfırlanmır)
