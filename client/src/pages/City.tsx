@@ -6450,7 +6450,7 @@ export default function City() {
                         setSelectedSection(section.id);
                         setShowModernModal(true);
                       }}
-                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                      className={`absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 ${isNextUnlockable ? 'hover:scale-110' : ''}`}
                       style={{ 
                         left: `${feature.position.x}%`, 
                         top: `${feature.position.y}%`,
