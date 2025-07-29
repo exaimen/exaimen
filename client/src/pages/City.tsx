@@ -856,7 +856,7 @@ export default function City() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   
   // Oyun menyusu state-ləri - Loading bitdikdən sonra menyunu göstər
-  const [showGameMenu, setShowGameMenu] = useState(false);
+  const [showGameMenu, setShowGameMenu] = useState(true); // VARSAYILAN TRUE - ağ ekran problemini həll edir
   const [selectedAge, setSelectedAge] = useState<string | null>(null);
   const [showAncientCivilizations, setShowAncientCivilizations] = useState(false);
   const [showMiddleCivilizations, setShowMiddleCivilizations] = useState(false);
@@ -1400,7 +1400,7 @@ export default function City() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);
-      setShowGameMenu(true); // Loading bitdikdən sonra oyun menyusunu göstər
+      // ShowGameMenu artıq varsayılan true olduğu üçün təkrar set etməyə ehtiyac yoxdur
     }, 4000); // 4 saniyə loading
 
     // Character evolution animation
