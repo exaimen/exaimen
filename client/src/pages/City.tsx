@@ -448,7 +448,7 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     textColor: 'text-blue-100',
     features: [
       { id: 'otto_emperor', name: 'I Otto', icon: Crown, unlocked: false, description: 'I Ottonun 962-ci ildə imperator elan olunması və Müqəddəs Roma İmperatorluğunun yenidən canlandırılması. Alman torpaqlarında mərkəzi hakimiyyət.', position: { x: 20, y: 25 }, cost: 660 },
-      { id: 'cluny_reforms', name: 'Kluny islahatları', icon: Building, unlocked: false, description: 'Kluny monastırından başlayan kilsə islahatları və ruhani həyatın yenilənməsi. Dini təşkilatların təmizlənməsi və gücləndirilməsi.', position: { x: 50, y: 35 }, cost: 660 },
+      { id: 'cluny_reforms', name: 'Kluny islahatları', icon: Building2, unlocked: false, description: 'Kluny monastırından başlayan kilsə islahatları və ruhani həyatın yenilənməsi. Dini təşkilatların təmizlənməsi və gücləndirilməsi.', position: { x: 50, y: 35 }, cost: 660 },
       { id: 'norman_invasion', name: 'Norman İstilası', icon: Swords, unlocked: false, description: '1066-cı ildə Vilhelm Fatehçinin İngiltərəni fəth etməsi və Hastings döyüşü. İngilis tarixində yeni dövrün başlanması.', position: { x: 80, y: 45 }, cost: 660 },
       { id: 'gregorian_reforms', name: 'Qreqorian islahatları', icon: Cross, unlocked: false, description: 'Papa VII Qriqorinin kilsə islahatları və dünyəvi hakimiyyətlə mübarizəsi. Investitura mübahisəsinin başlanması.', position: { x: 35, y: 65 }, cost: 660 },
       { id: 'three_field_system', name: 'Üç Sahə sistemi', icon: Wheat, unlocked: false, description: '11-ci əsrdə kənd təsərrüfatında üç sahə sisteminin yayılması və məhsuldarlığın artırılması. Əkinçiliyin inkişafı.', position: { x: 70, y: 75 }, cost: 660 }
