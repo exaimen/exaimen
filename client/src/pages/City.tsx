@@ -40,6 +40,7 @@ import middleEast4Background from '@assets/8cfc10a0-86bf-4869-8cde-3d518251d6c2_
 import middleEast5Background from '@assets/48154bfc-ff8c-42bc-8fb2-160ae1c89df9_1753515679960.jpg';
 import middleWest1Background from '@assets/1_1753796724751.jpg';
 import middleWest2Background from '@assets/2_1753797106540.jpg';
+import middleWest3Background from '@assets/3_1753797673111.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -446,11 +447,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'knights_chivalry', name: 'Cəngavərlər və rübaillik', icon: Shield, unlocked: false, description: 'Cəngavər sisteminin formalaşması və şövalye kodeksinin yaranması. Hərbi soslovun sosial statusu və dəyərləri.', position: { x: 20, y: 25 }, cost: 660 },
-      { id: 'crusade_preparation', name: 'Xaçlı yürüşlərə hazırlıq', icon: Swords, unlocked: false, description: 'Avropada Müqəddəs Torpaqlara qarşı hərbi yürüşlərə hazırlıq. Dini məqsədlər və iqtisadi maraqların birləşməsi.', position: { x: 50, y: 35 }, cost: 660 },
-      { id: 'trade_guilds', name: 'Sənətkar giliyaları', icon: Hammer, unlocked: false, description: 'Şəhərlərdə sənətkarların təşkilatlanması və peşə birliklərinin yaradılması. Ticari fəaliyyətin tənzimlənməsi sistemi.', position: { x: 80, y: 45 }, cost: 660 },
-      { id: 'medieval_cities', name: 'Orta çağ şəhərləri', icon: Building, unlocked: false, description: 'Avropa şəhərlərinin inkişafı və şəhər hüququnun formalaşması. Ticarət mərkəzlərinin yaranması və şəhər mədəniyyəti.', position: { x: 35, y: 65 }, cost: 660 },
-      { id: 'manuscript_copying', name: 'Əlyazma köçürülməsi', icon: Book, unlocked: false, description: 'Monastırlarda kitabların əl ilə köçürülməsi və bilgilərin qorunması. Orta çağda kitab istehsalı və ədəbi fəaliyyət.', position: { x: 70, y: 75 }, cost: 660 }
+      { id: 'otto_emperor', name: 'I Otto', icon: Crown, unlocked: false, description: 'I Ottonun 962-ci ildə imperator elan olunması və Müqəddəs Roma İmperatorluğunun yenidən canlandırılması. Alman torpaqlarında mərkəzi hakimiyyət.', position: { x: 20, y: 25 }, cost: 660 },
+      { id: 'cluny_reforms', name: 'Kluny islahatları', icon: Building, unlocked: false, description: 'Kluny monastırından başlayan kilsə islahatları və ruhani həyatın yenilənməsi. Dini təşkilatların təmizlənməsi və gücləndirilməsi.', position: { x: 50, y: 35 }, cost: 660 },
+      { id: 'norman_invasion', name: 'Norman İstilası', icon: Swords, unlocked: false, description: '1066-cı ildə Vilhelm Fatehçinin İngiltərəni fəth etməsi və Hastings döyüşü. İngilis tarixində yeni dövrün başlanması.', position: { x: 80, y: 45 }, cost: 660 },
+      { id: 'gregorian_reforms', name: 'Qreqorian islahatları', icon: Cross, unlocked: false, description: 'Papa VII Qriqorinin kilsə islahatları və dünyəvi hakimiyyətlə mübarizəsi. Investitura mübahisəsinin başlanması.', position: { x: 35, y: 65 }, cost: 660 },
+      { id: 'three_field_system', name: 'Üç Sahə sistemi', icon: Wheat, unlocked: false, description: '11-ci əsrdə kənd təsərrüfatında üç sahə sisteminin yayılması və məhsuldarlığın artırılması. Əkinçiliyin inkişafı.', position: { x: 70, y: 75 }, cost: 660 }
     ]
   },
   {
@@ -941,7 +942,7 @@ export default function City() {
     // Orta Çağ Qərb kartları
     'christianity_official', 'frankish_kingdom', 'arthur_legend', 'roman_law', 'britain_conquest', // Orta Çağ Qərb - 1 (5 kart)
     'carolingian_dynasty', 'charlemagne_great', 'verdun_treaty', 'viking_raids', 'classic_feudalism', // Orta Çağ Qərb - 2 (5 kart)
-    'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
+    'otto_emperor', 'cluny_reforms', 'norman_invasion', 'gregorian_reforms', 'three_field_system', // Orta Çağ Qərb - 3 (5 kart)
     'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
     'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
     // Rönesans kartları
@@ -5498,6 +5499,12 @@ export default function City() {
                 }),
                 ...(section.id === 'middle-west-2' && {
                   backgroundImage: `url(${middleWest2Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-3' && {
+                  backgroundImage: `url(${middleWest3Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
