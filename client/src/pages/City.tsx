@@ -6439,7 +6439,7 @@ export default function City() {
                   
                   const IconComponent = feature.icon;
                   const isUnlocked = getXpRewardForFeature(feature.id) !== null;
-                  const isNextUnlockable = featureIndex === 0 || getXpRewardForFeature(section.features[featureIndex - 1].id) !== null;
+                  const isNextUnlockable = !isUnlocked && (featureIndex === 0 || getXpRewardForFeature(section.features[featureIndex - 1].id) !== null);
                   
                   return (
                     <div
