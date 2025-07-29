@@ -39,6 +39,7 @@ import middleEast3Background from '@assets/85204040-52b7-45bf-ab89-52e759be366a_
 import middleEast4Background from '@assets/8cfc10a0-86bf-4869-8cde-3d518251d6c2_1753512107009.jpg';
 import middleEast5Background from '@assets/48154bfc-ff8c-42bc-8fb2-160ae1c89df9_1753515679960.jpg';
 import middleWest1Background from '@assets/1_1753796724751.jpg';
+import middleWest2Background from '@assets/2_1753797106540.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -432,11 +433,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'christian_expansion', name: 'Xristianlığın yayılması', icon: Cross, unlocked: false, description: 'Avropa qitəsində Xristianlığın təbliği və paqan xalqların dinə cəlb edilməsi. Kilsənin güclənməsi və təşkilatlanması.', position: { x: 20, y: 25 }, cost: 640 },
-      { id: 'holy_roman_empire', name: 'Müqəddəs Roma İmperatorluğu', icon: Crown, unlocked: false, description: 'Alman torpaqlarında mərkəzi hakimiyyətin formalaşması və imperator səlahiyyətlərinin güclənməsi. Papa ilə imperator münasibətləri.', position: { x: 50, y: 35 }, cost: 640 },
-      { id: 'norman_conquests', name: 'Norman fəthləri', icon: Flag, unlocked: false, description: 'Normandiyalıların İngiltərə, Siciliya və başqa ərazilərə hücumları. Avropada yeni hərbi texnikaların yayılması.', position: { x: 80, y: 45 }, cost: 640 },
-      { id: 'cathedral_building', name: 'Katedral tikintisi', icon: Building2, unlocked: false, description: 'Qotik üslubda böyük katedralların tikilməsi və memarlıq sənətinin inkişafı. Dini binaların sosial mərkəz rolunu oynaması.', position: { x: 35, y: 65 }, cost: 640 },
-      { id: 'medieval_universities', name: 'Orta çağ universitetləri', icon: BookOpen, unlocked: false, description: 'Paris, Boloniya və Oksford kimi böyük təhsil mərkəzlərinin yaradılması. Orta çağda elm və filosofiyanın inkişafı.', position: { x: 70, y: 75 }, cost: 640 }
+      { id: 'carolingian_dynasty', name: 'Karoling Sülaləsi', icon: Crown, unlocked: false, description: 'Frank krallığında Karoling sülaləsinin hakimiyyətə gəlməsi və Avropa siyasətində yeni dövrün başlanması. Pippin və Karl Martel dövrü.', position: { x: 20, y: 25 }, cost: 640 },
+      { id: 'charlemagne_great', name: 'Böyük Karl', icon: User, unlocked: false, description: 'Karoling imperatorunun Avropanı birləşdirmə siyasəti və böyük islahatlar dövrü. 800-cü ildə Papa tərəfindən imperator elan edilməsi.', position: { x: 50, y: 35 }, cost: 640 },
+      { id: 'verdun_treaty', name: 'Verdun Müqaviləsi', icon: Handshake, unlocked: false, description: '843-cü ildə Karl imperatorluğunun üç oğul arasında bölünməsi. Müasir Avropa ölkələrinin əsaslarının qoyulması.', position: { x: 80, y: 45 }, cost: 640 },
+      { id: 'viking_raids', name: 'Viking Hücumları', icon: Axe, unlocked: false, description: 'Skandinaviya dənizçilərinin Avropa sahillərində hücumları və yayılma dövrü. Dəniz ticarəti və kəşfiyyat səfərləri.', position: { x: 35, y: 65 }, cost: 640 },
+      { id: 'classic_feudalism', name: 'Klassik Feodalizm', icon: Wheat, unlocked: false, description: 'Avropada feodal sisteminin klassik formaya çatması. Lord-vassal münasibətlərinin institutlaşması və kənd təsərrüfatı əsaslı iqtisadiyyat.', position: { x: 70, y: 75 }, cost: 640 }
     ]
   },
   {
@@ -939,7 +940,7 @@ export default function City() {
     'jerusalem_retaken', 'third_crusade', 'baghdad_invasion', 'ottoman_rise', 'constantinople_conquest', // Orta Çağ Şərq - 5 (5 kart)
     // Orta Çağ Qərb kartları
     'christianity_official', 'frankish_kingdom', 'arthur_legend', 'roman_law', 'britain_conquest', // Orta Çağ Qərb - 1 (5 kart)
-    'christian_expansion', 'holy_roman_empire', 'norman_conquests', 'cathedral_building', 'medieval_universities', // Orta Çağ Qərb - 2 (5 kart)
+    'carolingian_dynasty', 'charlemagne_great', 'verdun_treaty', 'viking_raids', 'classic_feudalism', // Orta Çağ Qərb - 2 (5 kart)
     'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
     'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
     'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
@@ -5491,6 +5492,12 @@ export default function City() {
                 // Middle West səhifələri üçün arxa plan şəkilləri
                 ...(section.id === 'middle-west-1' && {
                   backgroundImage: `url(${middleWest1Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-2' && {
+                  backgroundImage: `url(${middleWest2Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
