@@ -419,7 +419,7 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'christianity_official', name: 'Xristianlığın rəsmiləşdirilməsi', icon: Cross, unlocked: false, description: 'İmperator I Theodosius tərəfindən 380-ci ildə Xristianlığın Roma İmperatorluğunun rəsmi dini elan edilməsi. Pagan inanclarının qadağan edilməsi.', position: { x: 20, y: 25 }, cost: 620 },
+      { id: 'christianity_official', name: 'Xristianlıq', icon: Cross, unlocked: false, description: 'İmperator I Theodosius tərəfindən 380-ci ildə Xristianlığın Roma İmperatorluğunun rəsmi dini elan edilməsi. Pagan inanclarının qadağan edilməsi.', position: { x: 20, y: 25 }, cost: 620 },
       { id: 'frankish_kingdom', name: 'Frank Krallığı', icon: Crown, unlocked: false, description: 'Frank qəbilələrinin Qallia ərazisində dövlət qurması və Klovis kralının hakimiyyəti. Xristianlığın qəbul edilməsi və Avropa siyasəti.', position: { x: 50, y: 35 }, cost: 620 },
       { id: 'arthur_legend', name: 'Artur Əfsanəsi', icon: Book, unlocked: false, description: 'Kral Artur və Dairəvi Masa cəngavərləri haqqında əfsanələrin yaranması. Orta çağ ədəbiyyatının mühüm hissəsi və cəngavər idealları.', position: { x: 80, y: 45 }, cost: 620 },
       { id: 'roman_law', name: 'Roma Hüququ', icon: Scale, unlocked: false, description: 'İmperator Justinianın Corpus Juris Civilis əsərinin tərtib edilməsi. Müasir hüquq sistemlərinin əsası olan Roma hüquq ənənələri.', position: { x: 35, y: 65 }, cost: 620 },
