@@ -38,6 +38,7 @@ import middleEast1Background from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_
 import middleEast3Background from '@assets/85204040-52b7-45bf-ab89-52e759be366a_1753511293319.jpg';
 import middleEast4Background from '@assets/8cfc10a0-86bf-4869-8cde-3d518251d6c2_1753512107009.jpg';
 import middleEast5Background from '@assets/48154bfc-ff8c-42bc-8fb2-160ae1c89df9_1753515679960.jpg';
+import middleWest1Background from '@assets/1_1753796724751.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -418,11 +419,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'feudal_system', name: 'Feodal sistem', icon: Crown, unlocked: false, description: 'Avropada feodalizmin yaranması və torpaq-əmək əlaqələrinin formalaşması. Lord və vassallar arasında feodal müqavilələr sistemi.', position: { x: 20, y: 25 }, cost: 620 },
-      { id: 'charlemagne_empire', name: 'Böyük Karlın İmperatorluğu', icon: Crown, unlocked: false, description: 'Frank Krallığının genişlənməsi və Avropada böyük imperator Karlın hakimiyyəti. Müqəddəs Roma İmperatorluğunun bərpa edilməsi.', position: { x: 50, y: 35 }, cost: 620 },
-      { id: 'viking_raids', name: 'Viking yürüşləri', icon: Swords, unlocked: false, description: 'Skandinaviya xalqlarının Avropa sahillərində hücumları və yayılma dövrü. Dəniz yolu ilə kəşfiyyat və işğal səfərləri.', position: { x: 80, y: 45 }, cost: 620 },
-      { id: 'medieval_agriculture', name: 'Orta çağ kənd təsərrüfatı', icon: Wheat, unlocked: false, description: 'Üç sahə sistemi və kənd təsərrüfatında yeniliklər. Avropada əhalinin artması və məhsuldarlığın yüksəlməsi.', position: { x: 35, y: 65 }, cost: 620 },
-      { id: 'monastery_system', name: 'Monastır sistemi', icon: Building2, unlocked: false, description: 'Xristian monastırlarının yayılması və təhsilin qorunması. Dini icmaların formalaşması və bilik ötürülməsi mərkəzləri.', position: { x: 70, y: 75 }, cost: 620 }
+      { id: 'christianity_official', name: 'Xristianlığın rəsmiləşdirilməsi', icon: Cross, unlocked: false, description: 'İmperator I Theodosius tərəfindən 380-ci ildə Xristianlığın Roma İmperatorluğunun rəsmi dini elan edilməsi. Pagan inanclarının qadağan edilməsi.', position: { x: 20, y: 25 }, cost: 620 },
+      { id: 'frankish_kingdom', name: 'Frank Krallığı', icon: Crown, unlocked: false, description: 'Frank qəbilələrinin Qallia ərazisində dövlət qurması və Klovis kralının hakimiyyəti. Xristianlığın qəbul edilməsi və Avropa siyasəti.', position: { x: 50, y: 35 }, cost: 620 },
+      { id: 'arthur_legend', name: 'Artur Əfsanəsi', icon: Book, unlocked: false, description: 'Kral Artur və Dairəvi Masa cəngavərləri haqqında əfsanələrin yaranması. Orta çağ ədəbiyyatının mühüm hissəsi və cəngavər idealları.', position: { x: 80, y: 45 }, cost: 620 },
+      { id: 'roman_law', name: 'Roma Hüququ', icon: Scale, unlocked: false, description: 'İmperator Justinianın Corpus Juris Civilis əsərinin tərtib edilməsi. Müasir hüquq sistemlərinin əsası olan Roma hüquq ənənələri.', position: { x: 35, y: 65 }, cost: 620 },
+      { id: 'britain_conquest', name: 'Britaniya Fəthi', icon: Swords, unlocked: false, description: 'Anglosaks qəbilələrinin Britaniya adasını fəth etməsi və yerli Kelt əhalisinin məğlubu. Yeni dövlətlərin qurulması və mədəni dəyişikliklər.', position: { x: 70, y: 75 }, cost: 620 }
     ]
   },
   {
@@ -937,7 +938,7 @@ export default function City() {
     'seljuk_rise', 'manzikert_battle', 'nizamiyya_madrasa', 'first_crusade', 'jerusalem_conquest', // Orta Çağ Şərq - 4 (5 kart)
     'jerusalem_retaken', 'third_crusade', 'baghdad_invasion', 'ottoman_rise', 'constantinople_conquest', // Orta Çağ Şərq - 5 (5 kart)
     // Orta Çağ Qərb kartları
-    'feudal_system', 'charlemagne_empire', 'viking_raids', 'medieval_agriculture', 'monastery_system', // Orta Çağ Qərb - 1 (5 kart)
+    'christianity_official', 'frankish_kingdom', 'arthur_legend', 'roman_law', 'britain_conquest', // Orta Çağ Qərb - 1 (5 kart)
     'christian_expansion', 'holy_roman_empire', 'norman_conquests', 'cathedral_building', 'medieval_universities', // Orta Çağ Qərb - 2 (5 kart)
     'knights_chivalry', 'crusade_preparation', 'trade_guilds', 'medieval_cities', 'manuscript_copying', // Orta Çağ Qərb - 3 (5 kart)
     'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
@@ -5486,6 +5487,15 @@ export default function City() {
             <div
               key={section.id}
               className={`relative h-screen w-full max-w-full ${sectionBgClass} ${sectionTextClass}`}
+              style={{
+                // Middle West səhifələri üçün arxa plan şəkilləri
+                ...(section.id === 'middle-west-1' && {
+                  backgroundImage: `url(${middleWest1Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                })
+              }}
             >
               {/* Section Title - Hidden for cleaner look */}
               <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
@@ -5583,7 +5593,7 @@ export default function City() {
                     if (!hasRequiredXp) return false;
                     
                     // İlk kart (Feodal sistem) avtomatik açılacaq
-                    if (feature.id === 'feudal_system') return true;
+                    if (feature.id === 'christianity_official') return true;
                     
                     // Digər kartlar üçün sequential unlock
                     const middleWestFeatures = MIDDLE_AGE_WEST_SECTIONS.flatMap(s => s.features.map(f => f.id));
