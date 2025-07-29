@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -41,6 +41,7 @@ import middleEast5Background from '@assets/48154bfc-ff8c-42bc-8fb2-160ae1c89df9_
 import middleWest1Background from '@assets/1_1753796724751.jpg';
 import middleWest2Background from '@assets/2_1753797106540.jpg';
 import middleWest3Background from '@assets/3_1753797673111.jpg';
+import middleWest4Background from '@assets/4_1753801765341.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -460,11 +461,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'papal_authority', name: 'Papa hakimiyyəti', icon: Crown, unlocked: false, description: 'Katolik kilsəsinin təşkilatlanması və Papanın Avropada nüfuzunun artması. Dini və dünyəvi hakimiyyət münasibətləri.', position: { x: 20, y: 25 }, cost: 680 },
-      { id: 'investiture_controversy', name: 'İnvestitura mübahisəsi', icon: Swords, unlocked: false, description: 'Papa və imperator arasında kilsə rəhbərlərinin təyin edilməsi məsələsində mübahisə. Dini və siyasi hakimiyyət təkbaşınalığı.', position: { x: 50, y: 35 }, cost: 680 },
-      { id: 'gothic_architecture', name: 'Qotik memarlıq', icon: Building2, unlocked: false, description: 'Orta çağın sonlarında memarlıq sənətində yeni üslubun yaranması. Hündür qüllələr və böyük pəncərələrlə dizayn.', position: { x: 80, y: 45 }, cost: 680 },
-      { id: 'scholasticism', name: 'Skolastik fəlsəfə', icon: BookOpen, unlocked: false, description: 'Xristian teologiyası ilə Aristotel fəlsəfəsinin birləşdirilməsi. Tomas Akvinskinin işləri və dini elm sistemi.', position: { x: 35, y: 65 }, cost: 680 },
-      { id: 'magna_carta', name: 'Böyük Xartiya', icon: ScrollText, unlocked: false, description: '1215-ci ildə İngiltərədə kralın səlahiyyətlərinin məhdudlaşdırılması. Qanun qarşısında bərabərlik prinsiplərinin yaranması.', position: { x: 70, y: 75 }, cost: 680 }
+      { id: 'first_crusade', name: 'I Xaçlı Səfəri', icon: Sword, unlocked: false, description: '1096-1099-cu illərdə Papa II Urbanın çağırışı ilə başlanan birinci xaçlı səfər. Qüdsün Xristianlar tərəfindən ələ keçirilməsi.', position: { x: 20, y: 25 }, cost: 680 },
+      { id: 'universities', name: 'Universitetlər', icon: GraduationCap, unlocked: false, description: '11-12-ci əsrlərdə Avropada universitetlərin qurulması. Bolonya, Paris və Oxford kimi ali təhsil mərkəzlərinin yaranması.', position: { x: 50, y: 35 }, cost: 680 },
+      { id: 'urban_revival', name: 'Şəhərlərin canlanması', icon: Building, unlocked: false, description: '11-12-ci əsrlərdə ticarətin inkişafı ilə şəhər həyatının yenidən canlanması. Burjuaziya sinfinin formalaşması.', position: { x: 80, y: 45 }, cost: 680 },
+      { id: 'magna_carta_new', name: 'Magna Carta', icon: FileText, unlocked: false, description: '1215-ci ildə İngiltərədə kralın səlahiyyətlərinin məhdudlaşdırılması. Qanun qarşısında bərabərlik prinsiplərinin yaranması.', position: { x: 35, y: 65 }, cost: 680 },
+      { id: 'religious_orders', name: 'Təriqətlərin yaranması', icon: Cross, unlocked: false, description: 'Dominikan və Fransiskan təriqətlərinin yaranması. Yeni dini hərəkatların inkişafı və kilsə təşkilatının güclənməsi.', position: { x: 70, y: 75 }, cost: 680 }
     ]
   },
   {
@@ -943,7 +944,7 @@ export default function City() {
     'christianity_official', 'frankish_kingdom', 'arthur_legend', 'roman_law', 'britain_conquest', // Orta Çağ Qərb - 1 (5 kart)
     'carolingian_dynasty', 'charlemagne_great', 'verdun_treaty', 'viking_raids', 'classic_feudalism', // Orta Çağ Qərb - 2 (5 kart)
     'otto_emperor', 'cluny_reforms', 'norman_invasion', 'gregorian_reforms', 'three_field_system', // Orta Çağ Qərb - 3 (5 kart)
-    'papal_authority', 'investiture_controversy', 'gothic_architecture', 'scholasticism', 'magna_carta', // Orta Çağ Qərb - 4 (5 kart)
+    'first_crusade', 'universities', 'urban_revival', 'magna_carta_new', 'religious_orders', // Orta Çağ Qərb - 4 (5 kart)
     'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
     // Rönesans kartları
     'humanism_birth', 'medici_patronage', 'perspective_art', 'classical_revival', 'florence_republic', // Rönesans - 1 (5 kart)
@@ -5505,6 +5506,12 @@ export default function City() {
                 }),
                 ...(section.id === 'middle-west-3' && {
                   backgroundImage: `url(${middleWest3Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-4' && {
+                  backgroundImage: `url(${middleWest4Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
