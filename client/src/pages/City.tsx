@@ -42,6 +42,7 @@ import middleWest1Background from '@assets/1_1753796724751.jpg';
 import middleWest2Background from '@assets/2_1753797106540.jpg';
 import middleWest3Background from '@assets/3_1753797673111.jpg';
 import middleWest4Background from '@assets/4_1753801765341.jpg';
+import middleWest5Background from '@assets/5_1753802497424.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -474,11 +475,11 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'hundred_years_war', name: 'Yüz İllik Müharibə', icon: Swords, unlocked: false, description: 'İngiltərə və Fransa arasında uzun dövrdə davam edən hərbi münaqişə. Avropada millətçiliyin güclənməsi və döyüş üsullarının dəyişməsi.', position: { x: 20, y: 25 }, cost: 700 },
-      { id: 'black_death', name: 'Qara Ölüm', icon: Skull, unlocked: false, description: '14-cü əsrdə Avropanı bürüyən böyük vəba epidemiyası. Əhalinin üçdə birinin həlak olması və sosial dəyişikliklər.', position: { x: 50, y: 35 }, cost: 700 },
-      { id: 'renaissance_dawn', name: 'Renessansın şəfəqi', icon: Sunrise, unlocked: false, description: 'Orta çağın sonunda İtaliyada yeni mədəni hərəkatın başlanğıcı. Elmin və sənətin yenidən canlanması dövrü.', position: { x: 80, y: 45 }, cost: 700 },
+      { id: 'parliament', name: 'Parlament', icon: Building2, unlocked: false, description: '1265-ci ildə İngiltərədə parlamentin qurulması. Dəmokratiyanın ilk addımları və kralın səlahiyyətlərinin məhdudlaşdırılması.', position: { x: 20, y: 25 }, cost: 700 },
+      { id: 'avignon_captivity', name: 'Avignon Əsirliyi', icon: Zap, unlocked: false, description: '1309-1377-ci illərdə papanın Avignon şəhərində yaşamaq məcburiyyətində qalması. Kilsə avtoritesinin zəifləməsi.', position: { x: 50, y: 35 }, cost: 700 },
+      { id: 'black_plague', name: 'Qara Vəba', icon: Skull, unlocked: false, description: '14-cü əsrdə Avropanı məhv edən dəhşətli vəba epidemiyası. Milyonlarla insanın ölümü və ictimai quruluşun dəyişməsi.', position: { x: 80, y: 45 }, cost: 700 },
       { id: 'printing_press', name: 'Çap maşınının icadı', icon: Book, unlocked: false, description: 'Qutenbergin hərəkətli hərflərlə çap sisteminin icadı. Kitabların kütləvi istehsalı və bilginin yayılması inqilabı.', position: { x: 35, y: 65 }, cost: 700 },
-      { id: 'constantinople_fall_impact', name: 'Konstantinopolun Fəthinin təsiri', icon: Flag, unlocked: false, description: 'Bizans İmperatorluğunun yıxılmasının Avropaya təsiri. Yunan alimlərin Qərbə köçməsi və elminin inkişafı.', position: { x: 70, y: 75 }, cost: 700 }
+      { id: 'hundred_years_war_new', name: 'Yüzillik Müharibə', icon: Swords, unlocked: false, description: '1337-1453-cü illər arasında İngiltərə və Fransa arasında uzun sürən müharibə. Orta çağın sonunu gətirən böyük konflikt.', position: { x: 70, y: 75 }, cost: 700 }
     ]
   }
 ];
@@ -945,7 +946,7 @@ export default function City() {
     'carolingian_dynasty', 'charlemagne_great', 'verdun_treaty', 'viking_raids', 'classic_feudalism', // Orta Çağ Qərb - 2 (5 kart)
     'otto_emperor', 'cluny_reforms', 'norman_invasion', 'gregorian_reforms', 'three_field_system', // Orta Çağ Qərb - 3 (5 kart)
     'first_crusade', 'universities', 'urban_revival', 'magna_carta_new', 'religious_orders', // Orta Çağ Qərb - 4 (5 kart)
-    'hundred_years_war', 'black_death', 'renaissance_dawn', 'printing_press', 'constantinople_fall_impact', // Orta Çağ Qərb - 5 (5 kart)
+    'parliament', 'avignon_captivity', 'black_plague', 'printing_press', 'hundred_years_war_new', // Orta Çağ Qərb - 5 (5 kart)
     // Rönesans kartları
     'humanism_birth', 'medici_patronage', 'perspective_art', 'classical_revival', 'florence_republic', // Rönesans - 1 (5 kart)
     'leonardo_genius', 'michelangelo_sculptures', 'printing_revolution', 'scientific_method', 'banking_system', // Rönesans - 2 (5 kart)
@@ -5512,6 +5513,12 @@ export default function City() {
                 }),
                 ...(section.id === 'middle-west-4' && {
                   backgroundImage: `url(${middleWest4Background})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat'
+                }),
+                ...(section.id === 'middle-west-5' && {
+                  backgroundImage: `url(${middleWest5Background})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat'
