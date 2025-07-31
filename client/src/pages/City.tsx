@@ -6513,34 +6513,29 @@ export default function City() {
                   const IconComponent = feature.icon;
                   const isUnlocked = getXpRewardForFeature(feature.id) !== null;
                   
-                  // Modern Çağ Sequential Unlock System - bütün səhifələr arası sıralı açılış
-                  const getCurrentModernFeatureIndex = () => {
-                    // Bütün Modern Çağ features-ı (25 kart) FEATURE_ORDER-də tapaq
-                    const modernFeatures = [
-                      'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system', // Modern - 1
-                      'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution', // Modern - 2  
-                      'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization', // Modern - 3
-                      'nationalism', 'colonialism', 'social_reform', 'labor_movement', 'womens_rights', // Modern - 4
-                      'world_war_one', 'russian_revolution', 'pandemic_1918', 'aviation', 'radio_communication' // Modern - 5
-                    ];
-                    return modernFeatures.indexOf(feature.id);
-                  };
+                  // Modern Çağ Sequential Unlock System - düzəldilmiş sistem
+                  const modernFeatures = [
+                    'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system', // Modern - 1
+                    'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution', // Modern - 2  
+                    'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization', // Modern - 3
+                    'nationalism', 'colonialism', 'social_reform', 'labor_movement', 'womens_rights', // Modern - 4
+                    'world_war_one', 'russian_revolution', 'pandemic_1918', 'aviation', 'radio_communication' // Modern - 5
+                  ];
                   
-                  const currentFeatureIndex = getCurrentModernFeatureIndex();
-                  const isNextUnlockable = !isUnlocked && (currentFeatureIndex === 0 || 
-                    (currentFeatureIndex > 0 && getXpRewardForFeature([
-                      'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system',
-                      'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution',
-                      'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization',
-                      'nationalism', 'colonialism', 'social_reform', 'labor_movement', 'womens_rights',
-                      'world_war_one', 'russian_revolution', 'pandemic_1918', 'aviation', 'radio_communication'
-                    ][currentFeatureIndex - 1]) !== null));
+                  const currentFeatureIndex = modernFeatures.indexOf(feature.id);
+                  
+                  // Hazırda neçə Modern Çağ kartı açılıb?
+                  const unlockedModernCount = modernFeatures.filter(id => getXpRewardForFeature(id) !== null).length;
+                  
+                  // Bu kart açılma sırası gəlməli olan kartdır?
+                  const isNextUnlockable = !isUnlocked && currentFeatureIndex === unlockedModernCount;
                   
                   return (
                     <div
                       key={feature.id}
                       onClick={() => {
                         console.log(`🏭 MODERN KART: ${feature.name} kartına basıldı`);
+                        console.log(`🔍 DEBUG: currentFeatureIndex=${currentFeatureIndex}, unlockedModernCount=${unlockedModernCount}, isUnlocked=${isUnlocked}, isNextUnlockable=${isNextUnlockable}`);
                         // Yalnız açılmış və ya açılma sırası gəlmiş kartların modalı açılsın  
                         if (isUnlocked || isNextUnlockable) {
                           setSelectedFeature(feature);
@@ -6758,7 +6753,7 @@ export default function City() {
                         <Button 
                           onClick={handleUnlockFeature}
                           disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                          className="w-full bg-gradient-to-r from-slate-600 to-gray-600 hover:from-slate-700 hover:to-gray-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isUnlocking ? (
                             <>
@@ -6773,7 +6768,7 @@ export default function City() {
                           )}
                         </Button>
                         
-                        <div className="text-center text-xs text-slate-400">
+                        <div className="text-center text-xs text-blue-400">
                           Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
                         </div>
                       </>
