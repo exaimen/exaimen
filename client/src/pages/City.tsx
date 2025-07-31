@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Church } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Church, Compass } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -45,6 +45,7 @@ import middleWest4Background from '@assets/4_1753801765341.jpg';
 import middleWest5Background from '@assets/5_1753802497424.jpg';
 import renaissance1Background from '@assets/1_1753967484019.jpg';
 import renaissance2Background from '@assets/2_1753968437170.jpg';
+import renaissance3Background from '@assets/3_1753969440536.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -520,11 +521,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'northern_renaissance', name: 'Şimal Rönesansı', icon: Building, unlocked: false, description: 'Rönesansın Almanya, Hollandiya və İngiltərəyə yayılması. Yerli mədəniyyətlərlə qovuşaraq yeni formalar alması.', position: { x: 20, y: 25 }, cost: 760 },
-      { id: 'reformation_start', name: 'Reformasiyanın Başlanğıcı', icon: Cross, unlocked: false, description: 'Martin Lüterin 95 tez və Katolik kilsəsinə qarşı etiraz hərəkatının başlanması. Dini islahat tələbləri.', position: { x: 50, y: 35 }, cost: 760 },
-      { id: 'explorers_age', name: 'Kəşfiyyatçılar Çağı', icon: Ship, unlocked: false, description: 'Kolumb, Magellan və da Gamanın böyük kəşfiyyat səfərləri. Yeni qitələrin tapılması və dünya ticarətinin genişlənməsi.', position: { x: 80, y: 45 }, cost: 760 },
-      { id: 'shakespeare_literature', name: 'Şekspir Ədəbiyyatı', icon: Theater, unlocked: false, description: 'İngilis ədəbiyyatının qızıl dövrü və William Şekspirin əsərləri. Teatr sənətinin inkişafı və ədəbi dil zənginliyi.', position: { x: 35, y: 65 }, cost: 760 },
-      { id: 'music_polyphony', name: 'Musiqi Polifoniyası', icon: Music, unlocked: false, description: 'Rönesans dövrünün mürəkkəb musiqi formalarının yaranması. Çoxsəsli musiqi və yeni alətlərin istifadəsi.', position: { x: 70, y: 75 }, cost: 760 }
+      { id: 'florence_cathedral', name: 'Florensiya Katedralı', icon: Church, unlocked: false, description: 'Bruneleskinin Florensiya katedralı günbəzi (1436). Rönesans memarlığının ən böyük nailiyyəti və mühəndislik möcüzəsi.', position: { x: 20, y: 25 }, cost: 760 },
+      { id: 'america_discovery', name: 'Amerikanın Kəşfi', icon: Compass, unlocked: false, description: 'Kolumbun 1492-ci ildə Amerika qitəsinin kəşfi. Yeni Dünya və böyük coğrafi kəşfiyyatların başlanğıcı.', position: { x: 50, y: 35 }, cost: 760 },
+      { id: 'india_sea_route', name: 'Hindistana Dəniz Yolu', icon: Ship, unlocked: false, description: 'Vasko da Gamanın Hindistan dəniz yolunun kəşfi. Şərq ticarəti və böyük okean səfərlərinin yaranması.', position: { x: 80, y: 45 }, cost: 760 },
+      { id: 'the_prince', name: 'Hökmdar', icon: Book, unlocked: false, description: 'Makiavellinin "Hökmdar" (Prens) əsəri. Siyasət elmi və müasir dövlət idarəçiliyi nəzəriyyəsinin təməlləri.', position: { x: 35, y: 65 }, cost: 760 },
+      { id: 'ninety_five_theses', name: '95 Tezis', icon: Crown, unlocked: false, description: 'Martin Lüterin 95 tezisi (1517). Katolik kilsəsinə qarşı protestant islahatların başlanğıcı və dini reformalar.', position: { x: 70, y: 75 }, cost: 760 }
     ]
   },
   {
@@ -952,7 +953,7 @@ export default function City() {
     // Rönesans kartları
     'city_states', 'humanism_philosophy', 'printing_press', 'medici_family', 'platonic_academy', // Rönesans - 1 (5 kart)
     'oil_painting', 'fresco_art', 'mona_lisa', 'sistine_chapel', 'school_of_athens', // Rönesans - 2 (5 kart)
-    'northern_renaissance', 'reformation_start', 'explorers_age', 'shakespeare_literature', 'music_polyphony', // Rönesans - 3 (5 kart)
+    'florence_cathedral', 'america_discovery', 'india_sea_route', 'the_prince', 'ninety_five_theses', // Rönesans - 3 (5 kart)
     'diplomatic_revolution', 'machiavelli_politics', 'anatomical_studies', 'architectural_innovation', 'venetian_commerce', // Rönesans - 4 (5 kart)
     'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state', // Rönesans - 5 (5 kart)
     // Modern Çağ kartları
@@ -5972,6 +5973,12 @@ export default function City() {
                      }),
                      ...(section.id === 'renaissance-2' && {
                        backgroundImage: `url(${renaissance2Background})`,
+                       backgroundSize: 'cover',
+                       backgroundPosition: 'center',
+                       backgroundRepeat: 'no-repeat'
+                     }),
+                     ...(section.id === 'renaissance-3' && {
+                       backgroundImage: `url(${renaissance3Background})`,
                        backgroundSize: 'cover',
                        backgroundPosition: 'center',
                        backgroundRepeat: 'no-repeat'
