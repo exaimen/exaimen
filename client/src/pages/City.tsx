@@ -551,7 +551,7 @@ const RENAISSANCE_SECTIONS = [
     features: [
       { id: 'shakespeare_literature', name: 'Şekspir Ədəbiyyatı', icon: Book, unlocked: false, description: 'William Shakespeare-in Hamlet, Romeo və Jülieta, Kral Lear kimi əsərləri. İngilis ədəbiyyatının zirvə nöqtəsi.', position: { x: 20, y: 25 }, cost: 800 },
       { id: 'don_quixote', name: 'Don Kixot', icon: BookOpenCheck, unlocked: false, description: 'Servantesın "Don Kixot" əsəri (1605). Müasir romanın yaradıcısı və dünya ədəbiyyatında böyük təsir.', position: { x: 50, y: 35 }, cost: 800 },
-      { id: 'galileo_telescope', name: 'Qaliley Teleskop', icon: Telescope, unlocked: false, description: 'Galiley Galileinin teleskop müşahidələri və "Eppur si muove" ifadəsi. Elm və dinin münaqişəsi.', position: { x: 80, y: 45 }, cost: 800 },
+      { id: 'galileo_telescope', name: 'Qaliley', icon: Telescope, unlocked: false, description: 'Galiley Galileinin teleskop müşahidələri və "Eppur si muove" ifadəsi. Elm və dinin münaqişəsi.', position: { x: 80, y: 45 }, cost: 800 },
       { id: 'venetian_hegemony', name: 'Venesiya Hegemonluğu', icon: Flag, unlocked: false, description: 'Venesiya respublikasının iqtisadi hegemonluğu və Aralıq dənizi ticarətində tam hökmranlığı.', position: { x: 35, y: 65 }, cost: 800 },
       { id: 'northern_renaissance', name: 'Şimal Rönesansı', icon: Snowflake, unlocked: false, description: 'Şimali Avropada (Hollandiya, Almaniya, İngiltərə) Rönesans hərəkatının yayılması və fərqli milli xüsusiyyətləri.', position: { x: 70, y: 75 }, cost: 800 }
     ]
