@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Church, Compass } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Church, Compass, BookOpenCheck, Telescope, Snowflake } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -47,6 +47,7 @@ import renaissance1Background from '@assets/1_1753967484019.jpg';
 import renaissance2Background from '@assets/2_1753968437170.jpg';
 import renaissance3Background from '@assets/3_1753969440536.jpg';
 import renaissance4Background from '@assets/4_1753970362672.jpg';
+import renaissance5Background from '@assets/5_1753971092200.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -548,11 +549,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'counter_reformation', name: 'Əks-Reformasiya', icon: Cross, unlocked: false, description: 'Katolik kilsəsinin Protestant islahatlarına cavab olaraq daxili islahat və güclənmə səyləri. Trento Konsili qərarları.', position: { x: 20, y: 25 }, cost: 800 },
-      { id: 'global_trade', name: 'Qlobal Ticarət', icon: Coins, unlocked: false, description: 'Amerika və Asiya ilə ticarət əlaqələrinin inkişafı. Dünya iqtisadiyyatının formalaşması və kapital toplanması.', position: { x: 50, y: 35 }, cost: 800 },
-      { id: 'scientific_revolution', name: 'Elmi İnqilab', icon: Star, unlocked: false, description: 'Kopernik, Galiley və Keplerin astronomik kəşfləri. Geosentrik dünyagörüşündən heliosentrik sistemə keçid.', position: { x: 80, y: 45 }, cost: 800 },
-      { id: 'baroque_beginning', name: 'Barrokun Başlanğıcı', icon: Palette, unlocked: false, description: 'Rönesansdan sonra yeni sənət üslubunun yaranması. Daha dramatik və emosional ifadə formalarının inkişafı.', position: { x: 35, y: 65 }, cost: 800 },
-      { id: 'modern_state', name: 'Müasir Dövlət', icon: Flag, unlocked: false, description: 'Mərkəzləşmiş millət dövlətlərinin formalaşması və müasir bürokrasiya sisteminin əsaslarının qoyulması.', position: { x: 70, y: 75 }, cost: 800 }
+      { id: 'shakespeare_literature', name: 'Şekspir Ədəbiyyatı', icon: Book, unlocked: false, description: 'William Shakespeare-in Hamlet, Romeo və Jülieta, Kral Lear kimi əsərləri. İngilis ədəbiyyatının zirvə nöqtəsi.', position: { x: 20, y: 25 }, cost: 800 },
+      { id: 'don_quixote', name: 'Don Kixot', icon: BookOpenCheck, unlocked: false, description: 'Servantesın "Don Kixot" əsəri (1605). Müasir romanın yaradıcısı və dünya ədəbiyyatında böyük təsir.', position: { x: 50, y: 35 }, cost: 800 },
+      { id: 'galileo_telescope', name: 'Qaliley Teleskop', icon: Telescope, unlocked: false, description: 'Galiley Galileinin teleskop müşahidələri və "Eppur si muove" ifadəsi. Elm və dinin münaqişəsi.', position: { x: 80, y: 45 }, cost: 800 },
+      { id: 'venetian_hegemony', name: 'Venesiya Hegemonluğu', icon: Flag, unlocked: false, description: 'Venesiya respublikasının iqtisadi hegemonluğu və Aralıq dənizi ticarətində tam hökmranlığı.', position: { x: 35, y: 65 }, cost: 800 },
+      { id: 'northern_renaissance', name: 'Şimal Rönesansı', icon: Snowflake, unlocked: false, description: 'Şimali Avropada (Hollandiya, Almaniya, İngiltərə) Rönesans hərəkatının yayılması və fərqli milli xüsusiyyətləri.', position: { x: 70, y: 75 }, cost: 800 }
     ]
   }
 ];
@@ -956,7 +957,7 @@ export default function City() {
     'oil_painting', 'fresco_art', 'mona_lisa', 'sistine_chapel', 'school_of_athens', // Rönesans - 2 (5 kart)
     'florence_cathedral', 'america_discovery', 'india_sea_route', 'the_prince', 'ninety_five_theses', // Rönesans - 3 (5 kart)
     'heliocentric_theory', 'anatomy_vesalius', 'satirical_style', 'architectural_innovation', 'council_of_trent', // Rönesans - 4 (5 kart)
-    'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state', // Rönesans - 5 (5 kart)
+    'shakespeare_literature', 'don_quixote', 'galileo_telescope', 'venetian_hegemony', 'northern_renaissance', // Rönesans - 5 (5 kart)
     // Modern Çağ kartları
     'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system', // Modern Çağ - 1 (5 kart)
     'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution', // Modern Çağ - 2 (5 kart)
@@ -5986,6 +5987,12 @@ export default function City() {
                      }),
                      ...(section.id === 'renaissance-4' && {
                        backgroundImage: `url(${renaissance4Background})`,
+                       backgroundSize: 'cover',
+                       backgroundPosition: 'center',
+                       backgroundRepeat: 'no-repeat'
+                     }),
+                     ...(section.id === 'renaissance-5' && {
+                       backgroundImage: `url(${renaissance5Background})`,
                        backgroundSize: 'cover',
                        backgroundPosition: 'center',
                        backgroundRepeat: 'no-repeat'
