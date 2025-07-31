@@ -525,7 +525,7 @@ const RENAISSANCE_SECTIONS = [
       { id: 'america_discovery', name: 'Amerikanın Kəşfi', icon: Compass, unlocked: false, description: 'Kolumbun 1492-ci ildə Amerika qitəsinin kəşfi. Yeni Dünya və böyük coğrafi kəşfiyyatların başlanğıcı.', position: { x: 50, y: 35 }, cost: 760 },
       { id: 'india_sea_route', name: 'Hindistana Dəniz Yolu', icon: Ship, unlocked: false, description: 'Vasko da Gamanın Hindistan dəniz yolunun kəşfi. Şərq ticarəti və böyük okean səfərlərinin yaranması.', position: { x: 80, y: 45 }, cost: 760 },
       { id: 'the_prince', name: 'Hökmdar', icon: Book, unlocked: false, description: 'Makiavellinin "Hökmdar" (Prens) əsəri. Siyasət elmi və müasir dövlət idarəçiliyi nəzəriyyəsinin təməlləri.', position: { x: 35, y: 65 }, cost: 760 },
-      { id: 'ninety_five_theses', name: '95 Tezis', icon: Crown, unlocked: false, description: 'Martin Lüterin 95 tezisi (1517). Katolik kilsəsinə qarşı protestant islahatların başlanğıcı və dini reformalar.', position: { x: 70, y: 75 }, cost: 760 }
+      { id: 'ninety_five_theses', name: '95 Tezis', icon: Cross, unlocked: false, description: 'Martin Lüterin 95 tezisi (1517). Katolik kilsəsinə qarşı protestant islahatların başlanğıcı və dini reformalar.', position: { x: 70, y: 75 }, cost: 760 }
     ]
   },
   {
