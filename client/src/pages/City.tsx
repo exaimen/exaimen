@@ -1852,10 +1852,10 @@ export default function City() {
       return middleWestFeature.cost; // XP mükafatı = coin bahası
     }
     
-    // Rönesans kartları üçün - +100 XP bonus sistemi
+    // Rönesans kartları üçün - 1:1 cost = XP sistemi (Roma kimi)
     const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (renaissanceFeature) {
-      return renaissanceFeature.cost + 100; // XP mükafatı = coin bahası + 100 XP bonus
+      return renaissanceFeature.cost; // XP mükafatı = coin bahası (Roma sistemi ilə eyni)
     }
     
     // Modern Çağ kartları üçün
@@ -1873,11 +1873,10 @@ export default function City() {
     const existingReward = getXpRewardForFeature(featureId);
     if (existingReward) return existingReward;
     
-    // Modal-da göstərmək üçün - Rönesans kartları üçün sadəcə coin cost-u göstər (1:1 alignment)
-    // Backend +100 bonus verəcək, amma modal-da cost = XP göstər
+    // Modal-da göstərmək üçün - Rönesans kartları üçün 1:1 cost = XP sistemi
     const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (renaissanceFeature) {
-      return renaissanceFeature.cost; // Modal-da sadəcə cost göstər, backend bonus verəcək
+      return renaissanceFeature.cost; // Modal-da cost = XP göstər (Roma sistemi ilə eyni)
     }
     
     // Modern Çağ kartları üçün - sadəcə coin cost-u göstər
