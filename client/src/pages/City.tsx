@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Church } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -44,6 +44,7 @@ import middleWest3Background from '@assets/3_1753797673111.jpg';
 import middleWest4Background from '@assets/4_1753801765341.jpg';
 import middleWest5Background from '@assets/5_1753802497424.jpg';
 import renaissance1Background from '@assets/1_1753967484019.jpg';
+import renaissance2Background from '@assets/2_1753968437170.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -506,11 +507,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'leonardo_genius', name: 'Leonardo Dahiliyi', icon: Palette, unlocked: false, description: 'Leonardo da Vincinin sənət, elm və mühəndislikdə çoxtərəfli dahi fəaliyyəti. Mona Lisa və "Son Şam" əsərlərinin yaradılması.', position: { x: 20, y: 25 }, cost: 740 },
-      { id: 'michelangelo_sculptures', name: 'Mikelancelo Heykəlləri', icon: Star, unlocked: false, description: 'Mikelangelonun "David" və Sistina ziyarətgahı tavan rəsmləri. Rönesans heykəltəraşlığının zirvə nümunələri.', position: { x: 50, y: 35 }, cost: 740 },
-      { id: 'printing_revolution', name: 'Çap İnqilabı', icon: Book, unlocked: false, description: 'Gutenbergin çap maşınının təkmilləşdirilməsi və kitabların kütləvi yayılması. Bilik demokratikləşməsi və səvadın artması.', position: { x: 80, y: 45 }, cost: 740 },
-      { id: 'scientific_method', name: 'Elmi Metod', icon: Calculator, unlocked: false, description: 'Galileo və Kopernikus kimi alimlərin yeni elmi yanaşmalarının yaranması. Müşahidə və təcrübə əsaslı elm sistemi.', position: { x: 35, y: 65 }, cost: 740 },
-      { id: 'banking_system', name: 'Bank Sistemi', icon: CreditCard, unlocked: false, description: 'İtalyan tacirlərin müasir bankçılıq sisteminin təməllərini qoyması. Kredit və valyuta dəyişimi sistemləri.', position: { x: 70, y: 75 }, cost: 740 }
+      { id: 'oil_painting', name: 'Yağlı Boya', icon: Palette, unlocked: false, description: 'Van Eyk qardaşlarının yağlı boya texnikasının inkişafı. Rəng doyğunluğu və detalların mükəmməl ötürülməsi.', position: { x: 20, y: 25 }, cost: 740 },
+      { id: 'fresco_art', name: 'Freska Sənəti', icon: Brush, unlocked: false, description: 'Massaccionun freska sənətindəki yeniliklər. Rəsm sənətində perspektiv və həqiqiçiliyın inkişafı.', position: { x: 50, y: 35 }, cost: 740 },
+      { id: 'mona_lisa', name: 'Mona Lisa', icon: Eye, unlocked: false, description: 'Leonardo da Vincinin ən məşhur əsəri. Rönesans rəssamlığının və sfumato texnikasının zirvə nümunəsi.', position: { x: 80, y: 45 }, cost: 740 },
+      { id: 'sistine_chapel', name: 'Sistina Kapelası', icon: Church, unlocked: false, description: 'Mikelangelonun Sistina Kapelasının tavan rəsmləri. Dini sənətin və monumental rəssamlığın zirvəsi.', position: { x: 35, y: 65 }, cost: 740 },
+      { id: 'school_of_athens', name: 'Atina Məktəbi', icon: GraduationCap, unlocked: false, description: 'Rafaelin Atina Məktəbi freska əsəri. Qədim fəlsəfəçilərin təsviri və perspektiv sənətinin mükəmməlliyi.', position: { x: 70, y: 75 }, cost: 740 }
     ]
   },
   {
@@ -950,7 +951,7 @@ export default function City() {
     'parliament', 'avignon_captivity', 'black_plague', 'printing_press', 'hundred_years_war_new', // Orta Çağ Qərb - 5 (5 kart)
     // Rönesans kartları
     'city_states', 'humanism_philosophy', 'printing_press', 'medici_family', 'platonic_academy', // Rönesans - 1 (5 kart)
-    'leonardo_genius', 'michelangelo_sculptures', 'printing_revolution', 'scientific_method', 'banking_system', // Rönesans - 2 (5 kart)
+    'oil_painting', 'fresco_art', 'mona_lisa', 'sistine_chapel', 'school_of_athens', // Rönesans - 2 (5 kart)
     'northern_renaissance', 'reformation_start', 'explorers_age', 'shakespeare_literature', 'music_polyphony', // Rönesans - 3 (5 kart)
     'diplomatic_revolution', 'machiavelli_politics', 'anatomical_studies', 'architectural_innovation', 'venetian_commerce', // Rönesans - 4 (5 kart)
     'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state', // Rönesans - 5 (5 kart)
@@ -5963,9 +5964,15 @@ export default function City() {
               <div key={section.id} className={sectionStyle}
                    style={{
                      background: 'linear-gradient(135deg, #b91c1c 0%, #dc2626 30%, #ef4444 70%, #f87171 100%)',
-                     // Renaissance-1 səhifəsi üçün Florensiya background əlavə et
+                     // Renaissance səhifələri üçün arxa plan şəkilləri
                      ...(section.id === 'renaissance-1' && {
                        backgroundImage: `url(${renaissance1Background})`,
+                       backgroundSize: 'cover',
+                       backgroundPosition: 'center',
+                       backgroundRepeat: 'no-repeat'
+                     }),
+                     ...(section.id === 'renaissance-2' && {
+                       backgroundImage: `url(${renaissance2Background})`,
                        backgroundSize: 'cover',
                        backgroundPosition: 'center',
                        backgroundRepeat: 'no-repeat'
