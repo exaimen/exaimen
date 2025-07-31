@@ -46,6 +46,7 @@ import middleWest5Background from '@assets/5_1753802497424.jpg';
 import renaissance1Background from '@assets/1_1753967484019.jpg';
 import renaissance2Background from '@assets/2_1753968437170.jpg';
 import renaissance3Background from '@assets/3_1753969440536.jpg';
+import renaissance4Background from '@assets/4_1753970362672.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -534,11 +535,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'diplomatic_revolution', name: 'Diplomatik İnqilab', icon: Handshake, unlocked: false, description: 'Müasir diplomatiya sisteminin əsaslarının qoyulması. Sabit səfirlik sistemi və beynəlxalq münasibətlərin tənzimlənməsi.', position: { x: 20, y: 25 }, cost: 780 },
-      { id: 'machiavelli_politics', name: 'Makyavel Siyasəti', icon: Crown, unlocked: false, description: 'Niccolò Makyavelin "Hökmdar" əsəri və müasir siyasət nəzəriyyəsinin təməlləri. Pragmatik dövlət idarəçiliyi konsepti.', position: { x: 50, y: 35 }, cost: 780 },
-      { id: 'anatomical_studies', name: 'Anatomik Tədqiqatlar', icon: Heart, unlocked: false, description: 'İnsan bədəninin elmi öyrənilməsi və tibb elminin inkişafı. Leonardo və Vezaliusun anatomik çizimlər və kəşfləri.', position: { x: 80, y: 45 }, cost: 780 },
-      { id: 'architectural_innovation', name: 'Memarlıq Yeniliyi', icon: Building2, unlocked: false, description: 'Bruneleskinin Florensiya katedralının günbəzi və memarlıqda yeni mühəndislik həlləri. Klassik üslubun yenidən interpretasiyası.', position: { x: 35, y: 65 }, cost: 780 },
-      { id: 'venetian_commerce', name: 'Venesiya Ticarəti', icon: Ship, unlocked: false, description: 'Venesiya respublikasının Şərq ilə ticarət inhisarı və dəniz gücünün zirvəsi. Aralıq dənizində kommersiya şəbəkəsi.', position: { x: 70, y: 75 }, cost: 780 }
+      { id: 'heliocentric_theory', name: 'Heliosentrik Nəzəriyyəsi', icon: Globe, unlocked: false, description: 'Kopernikin heliosentrik nəzəriyyəsi (1543). Günəşin mərkəzdə olduğu sistem və astronomiyada əsl inqilab.', position: { x: 20, y: 25 }, cost: 780 },
+      { id: 'anatomy_vesalius', name: 'Anatomiya', icon: User, unlocked: false, description: 'Andreas Vesaliusun "De Humani Corporis Fabrica" əsəri (1543). İnsan anatomiyasının dəqiq tədqiqi və tibb elmində yenilik.', position: { x: 50, y: 35 }, cost: 780 },
+      { id: 'satirical_style', name: 'Satirik Üslub', icon: Book, unlocked: false, description: 'François Rabelaisin "Qarqantua və Pantaqruel" əsəri. Satirik ədəbiyyat və humanist düşüncənin inkişafı.', position: { x: 80, y: 45 }, cost: 780 },
+      { id: 'architectural_innovation', name: 'Memarlıq Yeniliyi', icon: Building2, unlocked: false, description: 'Andrea Palladionun memarlıq üslubu və "Quattro Libri" əsəri. Klassik memarlığın yenidən canlandırılması və villa dizaynı.', position: { x: 35, y: 65 }, cost: 780 },
+      { id: 'council_of_trent', name: 'Trent Konsili', icon: Cross, unlocked: false, description: 'Katolik kilsəsinin Trent Konsili (1545-1563). Protestant islahatlarına cavab və Katolik doktrinasının yenidən təsdiqi.', position: { x: 70, y: 75 }, cost: 780 }
     ]
   },
   {
@@ -954,7 +955,7 @@ export default function City() {
     'city_states', 'humanism_philosophy', 'printing_press', 'medici_family', 'platonic_academy', // Rönesans - 1 (5 kart)
     'oil_painting', 'fresco_art', 'mona_lisa', 'sistine_chapel', 'school_of_athens', // Rönesans - 2 (5 kart)
     'florence_cathedral', 'america_discovery', 'india_sea_route', 'the_prince', 'ninety_five_theses', // Rönesans - 3 (5 kart)
-    'diplomatic_revolution', 'machiavelli_politics', 'anatomical_studies', 'architectural_innovation', 'venetian_commerce', // Rönesans - 4 (5 kart)
+    'heliocentric_theory', 'anatomy_vesalius', 'satirical_style', 'architectural_innovation', 'council_of_trent', // Rönesans - 4 (5 kart)
     'counter_reformation', 'global_trade', 'scientific_revolution', 'baroque_beginning', 'modern_state', // Rönesans - 5 (5 kart)
     // Modern Çağ kartları
     'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system', // Modern Çağ - 1 (5 kart)
@@ -5979,6 +5980,12 @@ export default function City() {
                      }),
                      ...(section.id === 'renaissance-3' && {
                        backgroundImage: `url(${renaissance3Background})`,
+                       backgroundSize: 'cover',
+                       backgroundPosition: 'center',
+                       backgroundRepeat: 'no-repeat'
+                     }),
+                     ...(section.id === 'renaissance-4' && {
+                       backgroundImage: `url(${renaissance4Background})`,
                        backgroundSize: 'cover',
                        backgroundPosition: 'center',
                        backgroundRepeat: 'no-repeat'
