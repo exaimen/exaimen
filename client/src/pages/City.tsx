@@ -6373,7 +6373,7 @@ export default function City() {
                 setSelectedAge(null);
                 setShowGameMenu(true);
               }}
-              className="bg-slate-800/80 text-slate-100 border-slate-600 hover:bg-slate-700/80 p-2"
+              className="bg-blue-800/80 text-blue-100 border-blue-600 hover:bg-blue-700/80 p-2"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
@@ -6383,14 +6383,14 @@ export default function City() {
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
                 <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-slate-100 font-bold text-sm">
+                <span className="text-blue-100 font-bold text-sm">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
               <div className="flex items-center space-x-1 mr-8">
                 <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-slate-100 font-bold text-sm">
+                <span className="text-blue-100 font-bold text-sm">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
@@ -6398,16 +6398,16 @@ export default function City() {
 
             {/* Current Age Title and Progress - Modern Age progress dinamik */}
             <div className="flex items-center space-x-1">
-              <h1 className="text-slate-100 font-bold text-sm whitespace-nowrap">
+              <h1 className="text-blue-100 font-bold text-sm whitespace-nowrap">
                 Modern Çağ
               </h1>
               <div className="flex items-center space-x-1">
-                <span className="text-slate-100 font-bold text-xs">
+                <span className="text-blue-100 font-bold text-xs">
                   {getCurrentModernAgeXp()}/{getModernAgeMaxXp()}
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-16 bg-blue-700/60 rounded-full h-2">
                   <div 
-                    className="bg-gradient-to-r from-slate-600 to-slate-400 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-blue-600 to-blue-400 h-2 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${Math.min(100, (getCurrentModernAgeXp() / getModernAgeMaxXp()) * 100)}%` 
                     }}
@@ -6426,7 +6426,7 @@ export default function City() {
             return (
               <div key={section.id} className={sectionStyle}
                    style={{
-                     background: 'linear-gradient(135deg, #374151 0%, #4b5563 30%, #6b7280 70%, #9ca3af 100%)'
+                     background: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
                 {/* Feature Roads/Paths System - Modern Age üçün kavisli xətlər */}
@@ -6472,8 +6472,8 @@ export default function City() {
                     const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
                     const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
                     
-                    // Modern Çağ üçün gümüş/boz tema xətt rəngi
-                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#6B7280"; // Ağ və ya gray-500
+                    // Modern Çağ üçün EU Blue tema xətt rəngi
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#3B82F6"; // Ağ və ya blue-500
                     
                     return (
                       <g key={`modern-curved-path-${feature.id}`}>
@@ -6561,16 +6561,16 @@ export default function City() {
                         className={`
                           relative rounded-lg border-2 transition-all duration-500
                           ${isNextUnlockable 
-                            ? 'w-24 h-16 bg-gradient-to-br from-slate-600 via-slate-500 to-slate-700 border-slate-300 shadow-lg shadow-slate-400/50 transform scale-[1.35]'
+                            ? 'w-24 h-16 bg-gradient-to-br from-blue-600 via-blue-500 to-blue-700 border-blue-300 shadow-lg shadow-blue-400/50 transform scale-[1.35]'
                             : isUnlocked
-                            ? 'w-20 h-14 bg-gradient-to-br from-slate-700 to-slate-800 border-slate-500 shadow-lg shadow-slate-500/50'
-                            : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
+                            ? 'w-20 h-14 bg-gradient-to-br from-blue-700 to-blue-800 border-blue-500 shadow-lg shadow-blue-500/50'
+                            : 'w-20 h-14 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 border-blue-500 hover:border-blue-400'
                           }
                           shadow-inner
                         `}
                       >
-                        {/* Stone Texture Overlay */}
-                        <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-stone-400/20 to-stone-800/40"></div>
+                        {/* EU Blue Texture Overlay */}
+                        <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-blue-400/20 to-blue-800/40"></div>
                         
                         {/* Lock Overlay for Locked Cards - Antik Roma sistemi */}
                         {!isUnlocked && !isNextUnlockable && (
@@ -6612,44 +6612,44 @@ export default function City() {
                             <div className="relative">
                               {/* Zincir Tasarımı - Çarpı Şekli - Gümüş tonlar */}
                               <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
-                                {/* Dikey Zincir - Gümüş tonlar */}
-                                <div className="absolute w-1 h-12 bg-gradient-to-b from-slate-400 to-slate-600 rounded-full shadow-sm"></div>
-                                {/* Yatay Zincir - Gümüş tonlar */}
-                                <div className="absolute h-1 w-12 bg-gradient-to-r from-slate-400 to-slate-600 rounded-full shadow-sm"></div>
-                                {/* Zincir Halkaları - Gümüş tonlar */}
-                                <div className="absolute -top-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
-                                <div className="absolute -bottom-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
-                                <div className="absolute -left-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
-                                <div className="absolute -right-2 w-3 h-3 border-2 border-slate-500 rounded-full bg-slate-600"></div>
+                                {/* Dikey Zincir - EU Blue tonlar */}
+                                <div className="absolute w-1 h-12 bg-gradient-to-b from-blue-400 to-blue-600 rounded-full shadow-sm"></div>
+                                {/* Yatay Zincir - EU Blue tonlar */}
+                                <div className="absolute h-1 w-12 bg-gradient-to-r from-blue-400 to-blue-600 rounded-full shadow-sm"></div>
+                                {/* Zincir Halkaları - EU Blue tonlar */}
+                                <div className="absolute -top-2 w-3 h-3 border-2 border-blue-500 rounded-full bg-blue-600"></div>
+                                <div className="absolute -bottom-2 w-3 h-3 border-2 border-blue-500 rounded-full bg-blue-600"></div>
+                                <div className="absolute -left-2 w-3 h-3 border-2 border-blue-500 rounded-full bg-blue-600"></div>
+                                <div className="absolute -right-2 w-3 h-3 border-2 border-blue-500 rounded-full bg-blue-600"></div>
                               </div>
                               
-                              {/* Ortada Ana Kilit - Gümüş tema */}
-                              <div className="relative z-10 bg-slate-700 p-1 rounded-lg shadow-2xl">
+                              {/* Ortada Ana Kilit - EU Blue tema */}
+                              <div className="relative z-10 bg-blue-700 p-1 rounded-lg shadow-2xl">
                                 {/* Kilit Gövdesi */}
-                                <div className="w-8 h-6 bg-gradient-to-b from-slate-500 to-slate-700 rounded-sm border-2 border-slate-400 shadow-lg">
-                                  <div className="w-full h-full bg-gradient-to-b from-slate-600 to-slate-800 rounded-sm"></div>
+                                <div className="w-8 h-6 bg-gradient-to-b from-blue-500 to-blue-700 rounded-sm border-2 border-blue-400 shadow-lg">
+                                  <div className="w-full h-full bg-gradient-to-b from-blue-600 to-blue-800 rounded-sm"></div>
                                 </div>
                                 {/* Kilit Halka */}
-                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-slate-400 rounded-full bg-transparent shadow-md"></div>
+                                <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-blue-400 rounded-full bg-transparent shadow-md"></div>
                                 {/* Kilit Deliği */}
-                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-slate-900 rounded-full"></div>
+                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-blue-900 rounded-full"></div>
                                 {/* Kilit Parlaklığı */}
-                                <div className="absolute top-0 left-0 w-2 h-2 bg-slate-300 rounded-full opacity-80"></div>
+                                <div className="absolute top-0 left-0 w-2 h-2 bg-blue-300 rounded-full opacity-80"></div>
                               </div>
                             </div>
                           </div>
                         )}
                         
                         <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                          <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-slate-100 drop-shadow-lg' : 'text-stone-400'}`} />
+                          <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-blue-100 drop-shadow-lg' : 'text-blue-400'}`} />
                         </div>
 
-                        {/* Modern Card Glow Effect for Unlocked/Unlockable */}
+                        {/* Modern Card Glow Effect for Unlocked/Unlockable - EU Blue theme */}
                         {(isUnlocked || isNextUnlockable) && (
                           <>
-                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-slate-500/20 via-slate-600/20 to-slate-700/20 animate-pulse"></div>
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-500/20 via-blue-600/20 to-blue-700/20 animate-pulse"></div>
                             {isUnlocked && (
-                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-slate-200 shadow-lg">
+                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-blue-200 shadow-lg">
                                 <span className="text-white text-xs font-bold">✓</span>
                               </div>
                             )}
@@ -6672,7 +6672,7 @@ export default function City() {
                       {/* Feature Name Tooltip - Roma kimi dəqiq format */}
                       <div className={`
                         absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
-                        ${isUnlocked || isNextUnlockable ? 'bg-slate-600 text-white' : 'bg-stone-700 text-stone-300'}
+                        ${isUnlocked || isNextUnlockable ? 'bg-blue-600 text-white' : 'bg-blue-700 text-blue-300'}
                       `}>
                         {feature.name}
                       </div>
@@ -6687,50 +6687,50 @@ export default function City() {
         {/* Modal Component - Modern Age Modal - Antik Roma tam formatında */}
         {showModernModal && selectedFeature && (
           <Dialog open={showModernModal} onOpenChange={setShowModernModal}>
-            <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-slate-900 to-gray-900 border-slate-600 shadow-2xl">
+            <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-blue-900 to-blue-800 border-blue-600 shadow-2xl">
               <div className="flex h-auto">
                 {/* Sol Kısım - Modern Card Visual */}
-                <div className="w-1/2 bg-gradient-to-br from-slate-800 to-gray-800 flex items-center justify-center relative border-r border-slate-600">
+                <div className="w-1/2 bg-gradient-to-br from-blue-800 to-blue-700 flex items-center justify-center relative border-r border-blue-600">
                   <div className="relative w-32 h-24">
-                    {/* Card Background - Modern teması - Arxaplan rəngi ilə uyğunlaşdırılıb */}
-                    <div className="absolute inset-0 rounded-lg border-2 border-slate-500 shadow-2xl"
+                    {/* Card Background - Modern teması - EU Blue theme */}
+                    <div className="absolute inset-0 rounded-lg border-2 border-blue-500 shadow-2xl"
                          style={{
-                           background: 'linear-gradient(135deg, #374151 0%, #4B5563 30%, #6B7280 70%, #9CA3AF 100%)'
+                           background: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                          }}>
                       {/* Center Icon */}
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-slate-100 opacity-100" />
+                        <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-blue-100 opacity-100" />
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Sağ Kısım - Modern Information */}
-                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-slate-900">
+                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-blue-900">
                   {/* Card Name */}
-                  <h3 className="text-2xl font-bold text-center font-serif text-slate-200">
+                  <h3 className="text-2xl font-bold text-center font-serif text-blue-200">
                     {selectedFeature.name}
                   </h3>
                   
                   {/* Description */}
-                  <p className="text-center leading-tight px-3 py-1 text-slate-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                  <p className="text-center leading-tight px-3 py-1 text-blue-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
                     Modern çağın bu icadı sizə yeni imkanlar açacaq
                   </p>
 
                   {/* Cost and XP Reward */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-slate-800">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-800">
                       <Coins className="w-5 h-5 text-yellow-400" />
-                      <span className="text-slate-300">{selectedFeature.cost}</span>
-                      <span className="text-sm text-slate-400">coin</span>
+                      <span className="text-blue-300">{selectedFeature.cost}</span>
+                      <span className="text-sm text-blue-400">coin</span>
                     </div>
 
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-slate-900">
-                      <Star className="w-5 h-5 text-slate-400" />
-                      <span className="text-slate-300">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-900">
+                      <Star className="w-5 h-5 text-blue-400" />
+                      <span className="text-blue-300">
                         +{selectedFeature.cost}
                       </span>
-                      <span className="text-sm text-slate-400">XP</span>
+                      <span className="text-sm text-blue-400">XP</span>
                     </div>
                   </div>
 
@@ -6746,7 +6746,7 @@ export default function City() {
                             <Star className="w-5 h-5" />
                             <span className="font-bold">Kart Açıldı!</span>
                           </div>
-                          <p className="text-slate-400 text-sm">
+                          <p className="text-blue-400 text-sm">
                             Bu kartın faydalarından artıq yararlanırsınız
                           </p>
                         </div>
