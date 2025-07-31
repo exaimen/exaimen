@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Lightbulb as Philosophy } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -43,6 +43,7 @@ import middleWest2Background from '@assets/2_1753797106540.jpg';
 import middleWest3Background from '@assets/3_1753797673111.jpg';
 import middleWest4Background from '@assets/4_1753801765341.jpg';
 import middleWest5Background from '@assets/5_1753802497424.jpg';
+import renaissance1Background from '@assets/1_1753967484019.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -492,11 +493,11 @@ const RENAISSANCE_SECTIONS = [
     bgColor: 'from-red-600 via-rose-500 to-red-600',
     textColor: 'text-red-100',
     features: [
-      { id: 'humanism_birth', name: 'Humanizmin Doğuşu', icon: User, unlocked: false, description: 'İtaliyada insan mərkəzli düşüncənin inkişafı və antik yunan-roma mədəniyyətinə qayıdış. İnsanın dəyərinin və fərdi inkişafın önə çıxması.', position: { x: 20, y: 25 }, cost: 720 },
-      { id: 'medici_patronage', name: 'Medici Himayəsi', icon: Coins, unlocked: false, description: 'Florensiya Medici ailəsinin sənət və elmə böyük dəstəyi. Sənətkarların və alimlərin maddi dəstəklənməsi sistemi.', position: { x: 50, y: 35 }, cost: 720 },
-      { id: 'perspective_art', name: 'Perspektiv Sənəti', icon: Eye, unlocked: false, description: 'Rəssamlıqda perspektiv texnikasının inkişafı və realist təsvir üsullarının yaranması. Üçölçülü təsvirlər və məkan anlayışı.', position: { x: 80, y: 45 }, cost: 720 },
-      { id: 'classical_revival', name: 'Klassik Canlanma', icon: Scroll, unlocked: false, description: 'Antik Roma və Yunan mədəniyyətinin yenidən kəşfi. Qədim əlyazmaların tapılması və tərcümə edilməsi fəaliyyəti.', position: { x: 35, y: 65 }, cost: 720 },
-      { id: 'florence_republic', name: 'Florensiya Respublikası', icon: Flag, unlocked: false, description: 'İtaliya şəhər dövlətlərinin inkişafı və kommersiya kapitalizminin güclənməsi. Florensiya respublikasının iqtisadi gücü.', position: { x: 70, y: 75 }, cost: 720 }
+      { id: 'city_states', name: 'Şəhər Dövlətləri', icon: Building, unlocked: false, description: 'İtalyan şəhər dövlətlərinin yüksəlişi və mustəqil hakimiyyətlərin formalaşması. Venedik, Florensiya, Milanın güclənməsi.', position: { x: 20, y: 25 }, cost: 720 },
+      { id: 'humanism_philosophy', name: 'Humanizm', icon: Lightbulb, unlocked: false, description: 'Petrarkanın humanizm fəlsəfəsi və insan onurunun kəşf edilməsi. İnsan mərkəzli dünya görüşünün yaranması.', position: { x: 50, y: 35 }, cost: 720 },
+      { id: 'printing_press', name: 'Çap Maşını', icon: Book, unlocked: false, description: 'Qutenbergin ixtirası və kitabların kütləvi istehsalının başlanması. Bilginin yayılması və savadlılığın artması.', position: { x: 80, y: 45 }, cost: 720 },
+      { id: 'medici_family', name: 'Mediçi Ailəsi', icon: Crown, unlocked: false, description: 'Florensiyada güclü Mediçi ailəsinin hakimiyyəti və sənət himayəçiliyi. Böyük Lorenzo dövrü və mədəni dirçəliş.', position: { x: 35, y: 65 }, cost: 720 },
+      { id: 'platonic_academy', name: 'Platonik Akademiyası', icon: GraduationCap, unlocked: false, description: 'Florensiyada qurulmuş Platonik Akademiya və qədim yunan fəlsəfəsinin dirçəlişi. Yeni təhsil metodlarının yaranması.', position: { x: 70, y: 75 }, cost: 720 }
     ]
   },
   {
@@ -948,7 +949,7 @@ export default function City() {
     'first_crusade', 'universities', 'urban_revival', 'magna_carta_new', 'religious_orders', // Orta Çağ Qərb - 4 (5 kart)
     'parliament', 'avignon_captivity', 'black_plague', 'printing_press', 'hundred_years_war_new', // Orta Çağ Qərb - 5 (5 kart)
     // Rönesans kartları
-    'humanism_birth', 'medici_patronage', 'perspective_art', 'classical_revival', 'florence_republic', // Rönesans - 1 (5 kart)
+    'city_states', 'humanism_philosophy', 'printing_press', 'medici_family', 'platonic_academy', // Rönesans - 1 (5 kart)
     'leonardo_genius', 'michelangelo_sculptures', 'printing_revolution', 'scientific_method', 'banking_system', // Rönesans - 2 (5 kart)
     'northern_renaissance', 'reformation_start', 'explorers_age', 'shakespeare_literature', 'music_polyphony', // Rönesans - 3 (5 kart)
     'diplomatic_revolution', 'machiavelli_politics', 'anatomical_studies', 'architectural_innovation', 'venetian_commerce', // Rönesans - 4 (5 kart)
@@ -5961,7 +5962,14 @@ export default function City() {
             return (
               <div key={section.id} className={sectionStyle}
                    style={{
-                     background: 'linear-gradient(135deg, #b91c1c 0%, #dc2626 30%, #ef4444 70%, #f87171 100%)'
+                     background: 'linear-gradient(135deg, #b91c1c 0%, #dc2626 30%, #ef4444 70%, #f87171 100%)',
+                     // Renaissance-1 səhifəsi üçün Florensiya background əlavə et
+                     ...(section.id === 'renaissance-1' && {
+                       backgroundImage: `url(${renaissance1Background})`,
+                       backgroundSize: 'cover',
+                       backgroundPosition: 'center',
+                       backgroundRepeat: 'no-repeat'
+                     })
                    }}>
                 
                 {/* Feature Roads/Paths System - Rönesans üçün kavisli xətlər */}
@@ -6050,8 +6058,8 @@ export default function City() {
                       const hasRequiredXp = getTotalUserXp() >= 58635;
                       if (!hasRequiredXp) return false;
                       
-                      // İlk kart (Humanizm Doğuşu) avtomatik açılacaq
-                      if (feature.id === 'humanism_birth') return true;
+                      // İlk kart (Şəhər Dövlətləri) avtomatik açılacaq
+                      if (feature.id === 'city_states') return true;
                       
                       // Digər kartlar üçün sequential unlock
                       const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(s => s.features.map(f => f.id));
