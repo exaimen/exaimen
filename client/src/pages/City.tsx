@@ -6512,16 +6512,43 @@ export default function City() {
                   
                   const IconComponent = feature.icon;
                   const isUnlocked = getXpRewardForFeature(feature.id) !== null;
-                  const isNextUnlockable = !isUnlocked && (featureIndex === 0 || getXpRewardForFeature(section.features[featureIndex - 1].id) !== null);
+                  
+                  // Modern Çağ Sequential Unlock System - bütün səhifələr arası sıralı açılış
+                  const getCurrentModernFeatureIndex = () => {
+                    // Bütün Modern Çağ features-ı (25 kart) FEATURE_ORDER-də tapaq
+                    const modernFeatures = [
+                      'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system', // Modern - 1
+                      'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution', // Modern - 2  
+                      'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization', // Modern - 3
+                      'nationalism', 'colonialism', 'social_reform', 'labor_movement', 'womens_rights', // Modern - 4
+                      'world_war_one', 'russian_revolution', 'pandemic_1918', 'aviation', 'radio_communication' // Modern - 5
+                    ];
+                    return modernFeatures.indexOf(feature.id);
+                  };
+                  
+                  const currentFeatureIndex = getCurrentModernFeatureIndex();
+                  const isNextUnlockable = !isUnlocked && (currentFeatureIndex === 0 || 
+                    (currentFeatureIndex > 0 && getXpRewardForFeature([
+                      'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system',
+                      'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution',
+                      'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization',
+                      'nationalism', 'colonialism', 'social_reform', 'labor_movement', 'womens_rights',
+                      'world_war_one', 'russian_revolution', 'pandemic_1918', 'aviation', 'radio_communication'
+                    ][currentFeatureIndex - 1]) !== null));
                   
                   return (
                     <div
                       key={feature.id}
                       onClick={() => {
                         console.log(`🏭 MODERN KART: ${feature.name} kartına basıldı`);
-                        setSelectedFeature(feature);
-                        setSelectedSection(section.id);
-                        setShowModernModal(true);
+                        // Yalnız açılmış və ya açılma sırası gəlmiş kartların modalı açılsın  
+                        if (isUnlocked || isNextUnlockable) {
+                          setSelectedFeature(feature);
+                          setSelectedSection(section.id); 
+                          setShowModernModal(true);
+                        } else {
+                          console.log(`🚫 Modern kart açılmamış və sırası gəlməmişdir: ${feature.name}`);
+                        }
                       }}
                       className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500"
                       style={{ 
