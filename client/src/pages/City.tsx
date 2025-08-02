@@ -6925,7 +6925,7 @@ export default function City() {
     );
   }
 
-  // Galaktik Çağ seçildiyi zaman - Roma strukturunu tam taklit edən gri tema 
+  // Galaktik Çağ seçildiyi zaman - Roma strukturunu TAM taklit edən gri tema 
   if (selectedAge === 'galactic' && !showGameMenu) {
     return (
       <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
@@ -6965,125 +6965,411 @@ export default function City() {
               </div>
             </div>
 
-            {/* Current Age Title and Progress */}
+            {/* Current Age Title and Progress - Galaktik Çağ progress dinamik */}
             <div className="flex items-center space-x-1">
               <h1 className="text-gray-100 font-bold text-sm whitespace-nowrap">
                 Galaktik Çağ
               </h1>
               <div className="flex items-center space-x-1">
-                <span className="text-gray-100 font-bold text-xs">0/12500</span>
+                <span className="text-gray-100 font-bold text-xs">
+                  {(() => {
+                    // Galaktik Çağ kartlarının XP-sini hesabla
+                    const galacticFeatures = GALACTIC_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                    const galacticUnlockedFeatures = userUnlockedFeatures.filter(uf => galacticFeatures.includes(uf.featureId));
+                    const currentGalacticXp = galacticUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                    const targetXp = 12500; // Galaktik hedef XP (2500*5 = 12500)
+                    return `${currentGalacticXp}/${targetXp}`;
+                  })()}
+                </span>
+                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-gray-700 to-gray-600 h-2 rounded-full transition-all duration-700"
+                    style={{ 
+                      width: `${(() => {
+                        const galacticFeatures = GALACTIC_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+                        const galacticUnlockedFeatures = userUnlockedFeatures.filter(uf => galacticFeatures.includes(uf.featureId));
+                        const currentGalacticXp = galacticUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+                        const targetXp = 12500;
+                        return Math.min(100, (currentGalacticXp / targetXp) * 100);
+                      })()}%` 
+                    }}
+                  ></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Map Container */}
-        <div className="h-full w-full bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 relative overflow-y-auto">
-          {GALACTIC_AGE_SECTIONS.map((section, sectionIndex) => (
-            <div key={section.id} className="relative" style={{ minHeight: '100px' }}>
-              <div className="absolute inset-0 bg-gradient-to-r from-gray-900/60 to-gray-800/60"></div>
-              
-              <div className="relative z-20 grid grid-cols-5 gap-4 px-4 py-6" style={{ paddingTop: '80px' }}>
-                {section.features.map((feature, featureIndex) => {
-                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
-                  const IconComponent = feature.icon;
+        {/* Scrollable Map Container - Roma strukturunun tam kopyası */}
+        <div 
+          className="h-full overflow-y-auto overflow-x-hidden w-full mobile-no-horizontal-scroll city-page-container"
+          style={{ 
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+            touchAction: 'pan-y',
+            overscrollBehavior: 'contain'
+          }}
+        >
+          {GALACTIC_AGE_SECTIONS.map((section, sectionIndex) => {
+            // Gri tonlar - Galaktik tema
+            const sectionStyle = {
+              bgColor: 'from-gray-600 via-slate-500 to-gray-600',
+              textColor: 'text-gray-100'
+            };
+            
+            return (
+            <div
+              key={section.id}
+              className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
+              style={{
+                // Galaktik background - eğer varsa
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat'
+              }}
+            >
+              {/* Section Title - Hidden for cleaner look */}
+              <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center z-20 opacity-0">
+                <h2 className="text-4xl font-bold font-serif mb-2">{section.title}</h2>
+                <div className="w-32 h-1 bg-current opacity-50 mx-auto"></div>
+              </div>
 
+              {/* Feature Map Area */}
+              <div className="relative w-full max-w-full h-full min-h-screen p-8 pt-24 overflow-hidden">
+                
+                {/* Feature Roads/Paths System - Roma kimi kavisli xətlər */}
+                <svg 
+                  className="absolute inset-0 w-full h-full pointer-events-none z-5" 
+                  viewBox="0 0 100 100" 
+                  preserveAspectRatio="none"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%',
+                    left: 0,
+                    top: 0
+                  }}
+                >
+                  {/* Sequential Connecting Roads - Galaktik kartları arası bağlantılar */}
+                  {section.features.map((feature, index) => {
+                    if (index === 0) return null;
+                    
+                    const prevFeature = section.features[index - 1];
+                    const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                    const isPrevUnlocked = userUnlockedFeatures.some(uf => uf.featureId === prevFeature.id);
+                    
+                    // Kartların mərkəz koordinatları
+                    const x1 = prevFeature.position.x;
+                    const y1 = prevFeature.position.y;
+                    const x2 = feature.position.x;
+                    const y2 = feature.position.y;
+                    
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Kavisli xət üçün kontrol nöqtələri
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    // Kavis gücü və yönü
+                    const angle = Math.atan2(dy, dx);
+                    const perpAngle = angle + Math.PI / 2;
+                    const curveStrength = distance * 0.3;
+                    
+                    // Alternativ kavis yönləri
+                    const curveDirection = index % 2 === 0 ? 1 : -1;
+                    const controlX = midX + Math.cos(perpAngle) * curveStrength * curveDirection;
+                    const controlY = midY + Math.sin(perpAngle) * curveStrength * curveDirection;
+                    
+                    // Xət rəngi - əvvəlki kart açıbsa ağ, bağlıysa gri
+                    const strokeColor = isPrevUnlocked ? "#FFFFFF" : "#6B7280";
+                    
+                    return (
+                      <g key={`curved-path-${feature.id}`}>
+                        <path
+                          d={`M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`}
+                          stroke={strokeColor}
+                          strokeWidth="6"
+                          fill="none"
+                          className="transition-all duration-1000 ease-in-out"
+                          opacity="0.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
+                
+                {/* Galactic Features Map - Roma kimi tam struktur */}
+                {section.features.map((feature, featureIndex) => {
+                  const IconComponent = feature.icon;
+                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                  const hasXpReward = userUnlockedFeatures.find(uf => uf.featureId === feature.id)?.xpReward;
+                  const isNextUnlockable = getNextUnlockableFeature() === feature.id;
+                  
                   return (
-                    <div key={feature.id} className="relative group">
-                      <div 
-                        className="relative w-20 h-14 rounded-lg border-2 cursor-pointer transition-all duration-300 transform hover:scale-110 border-gray-400 bg-gradient-to-br from-gray-800 to-gray-700"
-                        onClick={() => handleFeatureClick(feature.id, section.id)}
-                        style={{ transform: 'scale(1.35)' }}
+                    <div
+                      key={feature.id}
+                      className="absolute transition-all duration-500 transform-gpu will-change-transform"
+                      style={{
+                        left: `${feature.position.x}%`,
+                        top: `${feature.position.y}%`,
+                        transform: 'translate(-50%, -50%)',
+                        zIndex: isUnlocked ? 25 : (isNextUnlockable ? 20 : 15)
+                      }}
+                    >
+                      {/* Feature Card - Roma kilid sistemi ilə */}
+                      <div
+                        onClick={() => {
+                          console.log('🚀 Galaktik kart tıklama:', {
+                            featureId: feature.id,
+                            sectionId: section.id,
+                            isUnlocked,
+                            isNextUnlockable,
+                            canClick: isUnlocked || isNextUnlockable
+                          });
+                          
+                          if (isUnlocked || isNextUnlockable) {
+                            handleFeatureClick(feature, section.id);
+                          }
+                        }}
+                        className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-500 hover:scale-110"
+                        style={{ 
+                          left: `${feature.position.x}%`, 
+                          top: `${feature.position.y}%`,
+                          zIndex: isNextUnlockable ? 20 : 10
+                        }}
                       >
-                        <div className="absolute -top-2 -left-2 z-30">
-                          <div className="bg-yellow-600 text-white px-2 py-1 rounded-md text-xs font-bold shadow-lg border border-yellow-400">
-                            {feature.cost}
+                        <div
+                          className={`
+                            relative rounded-lg border-2 transition-all duration-500 transform
+                            ${isNextUnlockable 
+                              ? 'w-24 h-16 bg-gradient-to-br from-gray-600 via-gray-500 to-gray-700 border-gray-300 shadow-lg shadow-gray-400/50 scale-[1.35]'
+                              : isUnlocked
+                              ? 'w-20 h-14 bg-gradient-to-br from-gray-700 to-gray-800 border-gray-500 shadow-lg shadow-gray-500/50'
+                              : 'w-20 h-14 bg-gradient-to-br from-gray-500 via-gray-600 to-gray-700 border-gray-500 hover:border-gray-400'
+                            }
+                            shadow-inner
+                          `}
+                        >
+                          {/* Galactic Stone Texture Overlay */}
+                          <div className="absolute inset-0 rounded-lg opacity-30 bg-gradient-to-br from-transparent via-gray-400/20 to-gray-800/40"></div>
+                          
+                          {/* Lock Overlay for Locked Cards - Roma sistemi */}
+                          {!isUnlocked && !isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                {/* Zincir Tasarımı - Çarpı Şekli */}
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  {/* Dikey Zincir */}
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Yatay Zincir */}
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Zincir Halkaları */}
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                </div>
+                                
+                                {/* Ortada Ana Kilit */}
+                                <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                  {/* Kilit Gövdesi */}
+                                  <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                                  </div>
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-60"></div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* Next Unlockable Card Lock System - Gri tema */}
+                          {!isUnlocked && isNextUnlockable && (
+                            <div className="absolute inset-0 rounded-lg flex items-center justify-center">
+                              <div className="relative">
+                                {/* Zincir Tasarımı - Çarpı Şekli - Gri tonlar */}
+                                <div className="absolute inset-0 w-16 h-16 flex items-center justify-center">
+                                  {/* Dikey Zincir - Gri tonlar */}
+                                  <div className="absolute w-1 h-12 bg-gradient-to-b from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Yatay Zincir - Gri tonlar */}
+                                  <div className="absolute h-1 w-12 bg-gradient-to-r from-gray-400 to-gray-600 rounded-full shadow-sm"></div>
+                                  {/* Zincir Halkaları - Gri tonlar */}
+                                  <div className="absolute -top-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -bottom-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -left-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                  <div className="absolute -right-2 w-3 h-3 border-2 border-gray-500 rounded-full bg-gray-600"></div>
+                                </div>
+                                
+                                {/* Ortada Ana Kilit - Gri tema */}
+                                <div className="relative z-10 bg-gray-700 p-1 rounded-lg shadow-2xl">
+                                  {/* Kilit Gövdesi */}
+                                  <div className="w-8 h-6 bg-gradient-to-b from-gray-500 to-gray-700 rounded-sm border-2 border-gray-400 shadow-lg">
+                                    <div className="w-full h-full bg-gradient-to-b from-gray-600 to-gray-800 rounded-sm"></div>
+                                  </div>
+                                  {/* Kilit Halka */}
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 border-2 border-gray-400 rounded-full bg-transparent shadow-md"></div>
+                                  {/* Kilit Deliği */}
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-3 bg-gray-900 rounded-full"></div>
+                                  {/* Kilit Parlaklığı */}
+                                  <div className="absolute top-0 left-0 w-2 h-2 bg-gray-300 rounded-full opacity-80"></div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          
+                          <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
+                            <IconComponent className={`w-5 h-5 ${isUnlocked || isNextUnlockable ? 'text-gray-100 drop-shadow-lg' : 'text-stone-400'}`} />
                           </div>
+
+                          {/* Galactic Card Glow Effect for Unlocked/Unlockable */}
+                          {(isUnlocked || isNextUnlockable) && (
+                            <>
+                              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-gray-500/20 via-gray-600/20 to-gray-700/20 animate-pulse"></div>
+                              {isUnlocked && (
+                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-gray-200 shadow-lg">
+                                  <span className="text-white text-xs font-bold">✓</span>
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                          {/* XP Badge for Galactic Unlocked Features - Sol üst köşə */}
+                          {(() => {
+                            const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
+                            return userFeature && userFeature.xpReward ? (
+                              <div className="absolute -top-1 -left-1 z-30">
+                                <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                                  +{userFeature.xpReward}
+                                </div>
+                              </div>
+                            ) : null;
+                          })()}
                         </div>
-                        
-                        <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
-                          <IconComponent className="w-5 h-5 text-gray-100 drop-shadow-lg" />
+
+                        {/* Feature Name Tooltip */}
+                        <div className={`
+                          absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-500
+                          ${isUnlocked || isNextUnlockable ? 'bg-gray-600 text-white' : 'bg-stone-700 text-stone-300'}
+                        `}>
+                          {feature.name}
                         </div>
-                      </div>
-                      
-                      <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-gray-600 text-white">
-                        {feature.name}
                       </div>
                     </div>
                   );
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Modal Component */}
+        {/* Modal - Galaktik Kartları üçün */}
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-gray-900 to-gray-800 border-gray-600 shadow-2xl">
-            <div className="flex h-auto">
-              <div className="w-1/2 bg-gradient-to-br from-gray-800 to-gray-700 flex items-center justify-center relative border-r border-gray-600">
-                <div className="relative w-32 h-24">
-                  <div className="absolute inset-0 rounded-lg border-2 border-gray-500 shadow-2xl"
-                       style={{ background: 'linear-gradient(135deg, #374151 0%, #4b5563 30%, #6b7280 70%, #9ca3af 100%)' }}>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      {selectedFeature && (
-                        <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-gray-100 opacity-100" />
-                      )}
+          <DialogContent className="p-0 max-w-2xl w-full h-[400px] bg-gradient-to-b from-gray-700 to-gray-900 border-gray-600">
+            {selectedFeature && (
+              <div className="flex h-full">
+                {/* Sol Kısım - Visual */}
+                <div className="w-1/2 flex items-center justify-center bg-gray-800 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gray-900/20"></div>
+                  <div className="relative z-10 text-center">
+                    <div className="mb-4">
+                      <div className="w-28 h-28 mx-auto bg-gradient-to-br from-gray-600 to-slate-700 rounded-2xl shadow-2xl flex items-center justify-center border-4 border-gray-400">
+                        <div className="relative">
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-gray-100 opacity-100" />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-gray-900">
-                <h3 className="text-2xl font-bold text-center font-serif text-gray-200">
-                  {selectedFeature?.name}
-                </h3>
-                
-                <p className="text-center leading-tight px-3 py-1 text-gray-100" style={{ fontSize: '11px', lineHeight: '1.3' }}>
-                  {selectedFeature?.description}
-                </p>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-gray-800">
-                    <Coins className="w-5 h-5 text-yellow-400" />
-                    <span className="text-gray-300">{selectedFeature?.cost}</span>
-                    <span className="text-sm text-gray-400">coin</span>
-                  </div>
-
-                  <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-gray-900">
-                    <Star className="w-5 h-5 text-gray-400" />
-                    <span className="text-gray-300">+{selectedFeature?.cost}</span>
-                    <span className="text-sm text-gray-400">XP</span>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <Button 
-                    onClick={handleUnlockFeature}
-                    disabled={isUnlocking || !user || (selectedFeature && selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                    className="w-full bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isUnlocking ? (
-                      <>
-                        <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        Açılıyor...
-                      </>
-                    ) : (
-                      <>
-                        <Star className="w-4 h-4 mr-2" />
-                        Kartı Aç
-                      </>
-                    )}
-                  </Button>
+                {/* Sağ Kısım - Galactic Information */}
+                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-gray-900">
+                  {/* Card Name */}
+                  <h3 className="text-2xl font-bold text-center font-serif text-gray-200">
+                    {selectedFeature.name}
+                  </h3>
                   
-                  <div className="text-center text-xs text-amber-400">
-                    Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                  {/* Description */}
+                  <p className="text-center leading-tight px-3 py-1 text-gray-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                    {selectedFeature.description}
+                  </p>
+
+                  {/* Cost and XP Reward */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-gray-800">
+                      <Coins className="w-5 h-5 text-gray-400" />
+                      <span className="text-gray-300">{selectedFeature.cost}</span>
+                      <span className="text-sm text-gray-400">coin</span>
+                    </div>
+
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
+                      <Star className="w-5 h-5 text-purple-400" />
+                      <span className="text-purple-300">
+                        +{selectedFeature.cost}
+                      </span>
+                      <span className="text-sm text-purple-400">XP</span>
+                    </div>
                   </div>
+
+                  {/* Action Button - Galactic Roma kimi dəqiq dizayn */}
+                  {(() => {
+                    const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === selectedFeature.id);
+                    const isAlreadyUnlocked = userFeature && userFeature.xpReward;
+                    
+                    if (isAlreadyUnlocked) {
+                      return (
+                        <div className="text-center space-y-2">
+                          <div className="flex items-center justify-center space-x-2 text-green-400">
+                            <Star className="w-5 h-5" />
+                            <span className="font-bold">Kart Açıldı!</span>
+                          </div>
+                          <p className="text-gray-400 text-sm">
+                            Bu kartın faydalarından artıq yararlanırsınız
+                          </p>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <>
+                        <Button 
+                          onClick={handleUnlockFeature}
+                          disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                          className="w-full bg-gradient-to-r from-gray-600 to-slate-600 hover:from-gray-700 hover:to-slate-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isUnlocking ? (
+                            <>
+                              <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                              Açılıyor...
+                            </>
+                          ) : (
+                            <>
+                              <Star className="w-4 h-4 mr-2" />
+                              Kartı Aç
+                            </>
+                          )}
+                        </Button>
+                        
+                        <div className="text-center text-xs text-gray-400">
+                          Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
-            </div>
+            )}
           </DialogContent>
         </Dialog>
+
       </div>
     );
   }
