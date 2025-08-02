@@ -49,6 +49,7 @@ import renaissance3Background from '@assets/3_1753969440536.jpg';
 import renaissance4Background from '@assets/4_1753970362672.jpg';
 import renaissance5Background from '@assets/5_1753971092200.jpg';
 import modernIndustrialBackground from '@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754150088918.jpg';
+import modernWarBackground from '@assets/a2d2b8eb-d50d-407e-82a7-eb5483f00436_1754150398426.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -580,11 +581,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'enlightenment', name: 'Maarifçilik', icon: Brain, unlocked: false, description: 'Avropa düşüncəsində ağıl və elmə əsaslanan yeni fəlsəfi hərəkat. Voltaire, Rousseau və Diderotun ideya sistemi.', position: { x: 20, y: 25 }, cost: 840 },
-      { id: 'french_revolution', name: 'Fransa İnqilabı', icon: Flag, unlocked: false, description: '1789-cu ildə başlayan böyük siyasi və sosial dəyişikliklər. Monarxiyanın devrilməsi və insan haqlarının elan edilməsi.', position: { x: 50, y: 35 }, cost: 840 },
-      { id: 'napoleon_era', name: 'Napoleon Dövrü', icon: Crown, unlocked: false, description: 'Napoleon Bonapartın Avropa fəthləri və hüquq sisteminin modernləşdirilməsi. Napoleon Məcəlləsi və dövlət islahatları.', position: { x: 80, y: 45 }, cost: 840 },
-      { id: 'american_independence', name: 'Amerika Müstəqilliyi', icon: Star, unlocked: false, description: 'ABŞ-ın İngiltərədən müstəqillik əldə etməsi və demokratik respublika sisteminin qurulması. İnsan hüquqları bəyannaməsi.', position: { x: 35, y: 65 }, cost: 840 },
-      { id: 'scientific_revolution', name: 'Elmi İnqilab', icon: Microscope, unlocked: false, description: 'Newton, Galiley və Keplerin kəşfləri. Elmi metodun inkişafı və təbiət qanunlarının matematiki ifadəsi.', position: { x: 70, y: 75 }, cost: 840 }
+      { id: 'enlightenment', name: 'Böyük Böhran (1929)', icon: TrendingDown, unlocked: false, description: 'Wall Street borsasının çökməsi və dünya iqtisadiyyatında böyük tənəzzül. Milyonlarla insanın işsiz qalması və iqtisadi sistem böhranı.', position: { x: 20, y: 25 }, cost: 840 },
+      { id: 'french_revolution', name: 'I Dünya Savaşı', icon: Target, unlocked: false, description: '1914-1918-ci illər arasında Avropa və dünyada baş verən böyük hərbi münaqişə. Modern silahlar və траншеа döyüşlərinin dövrü.', position: { x: 50, y: 35 }, cost: 840 },
+      { id: 'napoleon_era', name: '1917 İnqilabı', icon: Flag, unlocked: false, description: 'Rusiyada Bolşevik İnqilabı və Sovet dövlətinin qurulması. Leninin rəhbərliyi altında sosializm quruculuğunun başlanması.', position: { x: 80, y: 45 }, cost: 840 },
+      { id: 'american_independence', name: 'Süveyş Böhranı', icon: Crosshair, unlocked: false, description: '1956-cı ildə Misir, İsrail, İngiltərə və Fransa arasında Süveyş kanalı ətrafında baş verən hərbi münaqişə.', position: { x: 35, y: 65 }, cost: 840 },
+      { id: 'scientific_revolution', name: 'II Dünya Savaşı', icon: Truck, unlocked: false, description: '1939-1945-ci illər arasında ən böyük qlobal münaqişə. Faşizmlə mübarizə və dünya xəritəsinin yenidən formalaşması.', position: { x: 70, y: 75 }, cost: 840 }
     ]
   },
   {
@@ -6429,6 +6430,8 @@ export default function City() {
                    style={{
                      background: section.id === 'modern-1' 
                        ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernIndustrialBackground}') center/cover`
+                       : section.id === 'modern-2'
+                       ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernWarBackground}') center/cover`
                        : 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
