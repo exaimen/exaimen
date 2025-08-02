@@ -566,11 +566,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'industrial_revolution', name: 'Sənaye İnqilabı', icon: Cog, unlocked: false, description: 'Buxar maşınlarının icadı və kütləvi istehsalın başlanması. Fabriklər və işçi sinfinin formalaşması. İngiltərədə başlayıb dünyaya yayılan texnoloji dönüş.', position: { x: 20, y: 25 }, cost: 820 },
-      { id: 'steam_engine', name: 'Buxar Maşını', icon: Zap, unlocked: false, description: 'James Wattın buxar maşınının təkmilləşdirilməsi. Nəqliyyat və istehsal sahələrində inqilab. Enerjinin mərkəzləşdirilməsi və maşın çağının başlanması.', position: { x: 50, y: 35 }, cost: 820 },
+      { id: 'industrial_revolution', name: 'İkinci Sənaye İnqilabı (1870-1914)', icon: Cog, unlocked: false, description: 'Elektrik, kimyəvi sənaye və polad istehsalının inkişafı. Kütləvi istehsal və elmi araşdırmaların birləşdiyi yeni texnoloji dövr.', position: { x: 20, y: 25 }, cost: 820 },
+      { id: 'steam_engine', name: 'Telefonun İxtirası', icon: Phone, unlocked: false, description: 'Alexander Graham Bellin telefon icadı və uzaq məsafəli səsli rabitənin başlanması. Rabitə texnologiyasında inqilab.', position: { x: 50, y: 35 }, cost: 820 },
       { id: 'railways', name: 'Dəmir Yolları', icon: Train, unlocked: false, description: 'Buxarla işləyən qatar sistemlərinin qurulması və iri məsafələrdə sürətli nəqliyyat. Şəhərlərarası ticarət və səyahətin asanlaşması.', position: { x: 80, y: 45 }, cost: 820 },
-      { id: 'cotton_gin', name: 'Pambıq Təmizləyicisi', icon: Settings, unlocked: false, description: 'Eli Whitneyin pambıq təmizləmə maşınının icadı. Toxuma sənayesinin inkişafı və kütləvi istehsalın artması.', position: { x: 35, y: 65 }, cost: 820 },
-      { id: 'factory_system', name: 'Fabrik Sistemi', icon: Building, unlocked: false, description: 'Əl əməyindən maşınla işə keçid və kütləvi istehsal prinsiplərinin yaranması. İşçi sinfinin formalaşması və şəhərləşmə prosesi.', position: { x: 70, y: 75 }, cost: 820 }
+      { id: 'cotton_gin', name: 'Kapital', icon: Book, unlocked: false, description: 'Karl Marksın "Kapital" əsəri və işçi haqları uğrunda mübarizənin nəzəri əsasları. Sosializm ideyalarının inkişafı.', position: { x: 35, y: 65 }, cost: 820 },
+      { id: 'factory_system', name: 'Metro', icon: Train, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
     ]
   },
   {
@@ -6426,7 +6426,9 @@ export default function City() {
             return (
               <div key={section.id} className={sectionStyle}
                    style={{
-                     background: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
+                     background: section.id === 'modern-1' 
+                       ? `linear-gradient(rgba(30, 58, 138, 0.7), rgba(59, 130, 246, 0.7)), url('@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754149347559.jpg') center/cover`
+                       : 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
                 {/* Feature Roads/Paths System - Modern Age üçün kavisli xətlər */}
