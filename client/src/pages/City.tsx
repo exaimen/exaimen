@@ -1027,6 +1027,11 @@ export default function City() {
   // Modern Çağ featurelarının ID-lərini al
   const getModernAgeFeatureIds = () => {
     return MODERN_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
+  }
+
+  // Galaktik Çağ feature ID'lərini al
+  const getGalacticAgeFeatureIds = () => {
+    return GALACTIC_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
   };
 
   // İlkel Çağ tamamlanma kontrolü - XP reward database əsasında
@@ -1321,6 +1326,23 @@ export default function City() {
       ]
     }
   */
+
+  // Galaktik Çağ Bölümləri - Antik Roma strukturunun bire bir kopyası ancaq gri rəng və 1 səhifə, 5 kart
+  const GALACTIC_AGE_SECTIONS = [
+    {
+      id: 'galactic-1',
+      title: 'Galaktik Çağ - 1',
+      bgColor: 'from-gray-700 via-slate-600 to-gray-700',
+      textColor: 'text-gray-100',
+      features: [
+        { id: 'space_station', name: 'Kosmik Stansiya', icon: Building2, unlocked: false, description: 'Yerdə atmosferdən kənar kosmik stansiyanın tikintisi və kosmik həyatın başlanması. Böyük məsafələrdə yaşayış məkanlarının yaradılması.', position: { x: 20, y: 25 }, cost: 1000 },
+        { id: 'warp_drive', name: 'Warp Mühərrik', icon: Zap, unlocked: false, description: 'İşıq sürətindən daha sürətli səyahət texnologiyasının inkişafı. Galaktikanın uzaq nöqtələrinə səyahət imkanları.', position: { x: 50, y: 35 }, cost: 1000 },
+        { id: 'quantum_computer', name: 'Kvant Kompüter', icon: Microchip, unlocked: false, description: 'Kvant mexanikası əsasında fəaliyyət göstərən yeni nəsil süper kompüterlər. Kosmik hesablamalar və AI sistemləri.', position: { x: 80, y: 45 }, cost: 1000 },
+        { id: 'artificial_gravity', name: 'Süni Qravitasiya', icon: RotateCcw, unlocked: false, description: 'Kosmik gəmilərdə və stansiyelərdə yerə bənzər qravitasiya sahələrinin yaradılması. Kosmosda rahat yaşayış şəraiti.', position: { x: 35, y: 65 }, cost: 1000 },
+        { id: 'fusion_reactor', name: 'Fuzion Reaktoru', icon: Flame, unlocked: false, description: 'Ulduzlardakı kimi nüvə füzyon prosesindən istifadə edən güclü enerji mənbələri. Kosmik gəmilər üçün sonsuz enerji.', position: { x: 70, y: 75 }, cost: 1000 }
+      ]
+    }
+  ];
 
   // Mədəniyyət handler-ləri silindi - antik çağda yenidən əlavə ediləcək
 
@@ -1687,6 +1709,28 @@ export default function City() {
       setIsModalOpen(true);
       return;
     }
+
+    // Galaktik Çağ kəşfiyyatları üçün
+    if (sectionId?.startsWith('galactic-')) {
+      console.log(`🚀 Galaktik Çağ kartı clicked: ${actualFeatureId}`);
+      
+      // Galaktik Çağ feature-ı tap
+      const section = GALACTIC_AGE_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Galaktik Çağ feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Galaktik Çağ feature tapıldı:', feature.name);
+      
+      // Galaktik Çağ modal açılışı - Roma kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
     
     // İlkel Çağ kartları üçün mövcud sistem
     const section = MAP_SECTIONS.find(s => s.id === sectionId);
@@ -1872,6 +1916,12 @@ export default function City() {
       return modernFeature.cost; // XP mükafatı = coin bahası
     }
     
+    // Galaktik Çağ kartları üçün
+    const galacticFeature = GALACTIC_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (galacticFeature) {
+      return galacticFeature.cost; // XP mükafatı = coin bahası
+    }
+    
     return 0; // Kart tapılmadı
   };
 
@@ -1891,6 +1941,12 @@ export default function City() {
     const modernFeature = MODERN_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (modernFeature) {
       return modernFeature.cost; // Modal-da cost = XP göstər
+    }
+    
+    // Galaktik Çağ kartları üçün - sadəcə coin cost-u göstər
+    const galacticFeature = GALACTIC_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
+    if (galacticFeature) {
+      return galacticFeature.cost; // Modal-da cost = XP göstər
     }
     
     // Digər çağlar üçün normal getXpReward istifadə et
@@ -6865,6 +6921,169 @@ export default function City() {
             </DialogContent>
           </Dialog>
         )}
+      </div>
+    );
+  }
+
+  // Galaktik Çağ seçildiyi zaman - Roma strukturunu tam taklit edən gri tema 
+  if (selectedAge === 'galactic' && !showGameMenu) {
+    return (
+      <div className="h-screen relative overflow-hidden w-full max-w-full mobile-no-horizontal-scroll">
+        {/* Fixed Header with Progress - Galaktik Çağ Gri Teması */}
+        <div className="absolute top-0 left-0 right-0 z-30 h-16">
+          <div className="flex items-center justify-between px-2 py-2 h-full">
+            {/* Back Button - Ana menyuya dön */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                console.log('🚀 GALACTIC ÇAĞ-DAN MENYUYA DÖNÜŞ - Oyun menyusuna dönülür');
+                setSelectedAge(null);
+                setShowAncientCivilizations(false);
+                setShowGameMenu(true);
+              }}
+              className="bg-gray-800/80 text-gray-100 border-gray-600 hover:bg-gray-700/80 p-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+
+            {/* XP and Coins Display - İkili XP Sistemi */}
+            <div className="flex items-center space-x-1">
+              {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-400 text-lg">⭐</span>
+                <span className="text-gray-100 font-bold text-sm">
+                  {isRefreshing ? '...' : getTotalUserXp()}
+                </span>
+              </div>
+              {/* Coins */}
+              <div className="flex items-center space-x-1 mr-8">
+                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-gray-100 font-bold text-sm">
+                  {isRefreshing ? '...' : (user?.coins || 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Current Age Title and Progress */}
+            <div className="flex items-center space-x-1">
+              <h1 className="text-gray-100 font-bold text-sm whitespace-nowrap">
+                Galaktik Çağ
+              </h1>
+              <div className="flex items-center space-x-1">
+                <span className="text-gray-100 font-bold text-xs">0/12500</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Map Container */}
+        <div className="h-full w-full bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 relative overflow-y-auto">
+          {GALACTIC_AGE_SECTIONS.map((section, sectionIndex) => (
+            <div key={section.id} className="relative" style={{ minHeight: '100px' }}>
+              <div className="absolute inset-0 bg-gradient-to-r from-gray-900/60 to-gray-800/60"></div>
+              
+              <div className="relative z-20 grid grid-cols-5 gap-4 px-4 py-6" style={{ paddingTop: '80px' }}>
+                {section.features.map((feature, featureIndex) => {
+                  const isUnlocked = userUnlockedFeatures.some(uf => uf.featureId === feature.id);
+                  const IconComponent = feature.icon;
+
+                  return (
+                    <div key={feature.id} className="relative group">
+                      <div 
+                        className="relative w-20 h-14 rounded-lg border-2 cursor-pointer transition-all duration-300 transform hover:scale-110 border-gray-400 bg-gradient-to-br from-gray-800 to-gray-700"
+                        onClick={() => handleFeatureClick(feature.id, section.id)}
+                        style={{ transform: 'scale(1.35)' }}
+                      >
+                        <div className="absolute -top-2 -left-2 z-30">
+                          <div className="bg-yellow-600 text-white px-2 py-1 rounded-md text-xs font-bold shadow-lg border border-yellow-400">
+                            {feature.cost}
+                          </div>
+                        </div>
+                        
+                        <div className="relative flex flex-col items-center justify-center h-full p-2 text-center">
+                          <IconComponent className="w-5 h-5 text-gray-100 drop-shadow-lg" />
+                        </div>
+                      </div>
+                      
+                      <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-gray-600 text-white">
+                        {feature.name}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Modal Component */}
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-gray-900 to-gray-800 border-gray-600 shadow-2xl">
+            <div className="flex h-auto">
+              <div className="w-1/2 bg-gradient-to-br from-gray-800 to-gray-700 flex items-center justify-center relative border-r border-gray-600">
+                <div className="relative w-32 h-24">
+                  <div className="absolute inset-0 rounded-lg border-2 border-gray-500 shadow-2xl"
+                       style={{ background: 'linear-gradient(135deg, #374151 0%, #4b5563 30%, #6b7280 70%, #9ca3af 100%)' }}>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      {selectedFeature && (
+                        <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-gray-100 opacity-100" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-gray-900">
+                <h3 className="text-2xl font-bold text-center font-serif text-gray-200">
+                  {selectedFeature?.name}
+                </h3>
+                
+                <p className="text-center leading-tight px-3 py-1 text-gray-100" style={{ fontSize: '11px', lineHeight: '1.3' }}>
+                  {selectedFeature?.description}
+                </p>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-gray-800">
+                    <Coins className="w-5 h-5 text-yellow-400" />
+                    <span className="text-gray-300">{selectedFeature?.cost}</span>
+                    <span className="text-sm text-gray-400">coin</span>
+                  </div>
+
+                  <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-gray-900">
+                    <Star className="w-5 h-5 text-gray-400" />
+                    <span className="text-gray-300">+{selectedFeature?.cost}</span>
+                    <span className="text-sm text-gray-400">XP</span>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <Button 
+                    onClick={handleUnlockFeature}
+                    disabled={isUnlocking || !user || (selectedFeature && selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
+                    className="w-full bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isUnlocking ? (
+                      <>
+                        <div className="w-4 h-4 mr-2 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                        Açılıyor...
+                      </>
+                    ) : (
+                      <>
+                        <Star className="w-4 h-4 mr-2" />
+                        Kartı Aç
+                      </>
+                    )}
+                  </Button>
+                  
+                  <div className="text-center text-xs text-amber-400">
+                    Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
+                  </div>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     );
   }
