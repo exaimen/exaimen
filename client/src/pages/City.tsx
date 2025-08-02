@@ -52,6 +52,7 @@ import modernIndustrialBackground from '@assets/9308ccaa-7183-42f2-9177-244cbffc
 import modernWarBackground from '@assets/a2d2b8eb-d50d-407e-82a7-eb5483f00436_1754150398426.jpg';
 import modernSpaceBackground from '@assets/a776307a-4606-4b40-bc36-a0ebddecf1f7_1754150956300.jpg';
 import modernCityBackground from '@assets/5f3b9866-3b61-452b-9a27-781483dc6641_1754151338776.jpg';
+import modernFutureBackground from '@assets/8ee63a02-f42c-4389-a97c-111f960cb959_1754155292255.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -622,11 +623,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'world_war_two', name: 'İkinci Dünya Müharibəsi', icon: Swords, unlocked: false, description: '1939-1945-ci illər arasında ən böyük qlobal münaqişə. Faşizmlə mübarizə və dünya xəritəsinin yenidən formalaşması.', position: { x: 20, y: 25 }, cost: 900 },
-      { id: 'nuclear_age', name: 'Nüvə Çağı', icon: Atom, unlocked: false, description: 'Atom bombunun icadı və nüvə texnologiyasının inkişafı. Enerji və silah sahələrində inqilab.', position: { x: 50, y: 35 }, cost: 900 },
-      { id: 'united_nations', name: 'Birləşmiş Millətlər', icon: Globe, unlocked: false, description: 'BMT təşkilatının qurulması və beynəlxalq əməkdaşlıq sisteminin yaradılması. Dünya sülhünü qoruma səyləri.', position: { x: 80, y: 45 }, cost: 900 },
-      { id: 'decolonization', name: 'Dekolonizasiya', icon: Flag, unlocked: false, description: 'Asiya və Afrika ölkələrinin müstəqillik əldə etməsi prosesi. Kolonialist sistemin sona çatması və yeni millətlərin yaranması.', position: { x: 35, y: 65 }, cost: 900 },
-      { id: 'space_race', name: 'Kosmos Yarışı', icon: Rocket, unlocked: false, description: 'ABŞ və SSRI arasında kosmos kəşfiyyatı sahəsində rəqabət. İnsanın kosmosa çıxması və Aya qədən səfər.', position: { x: 70, y: 75 }, cost: 900 }
+      { id: 'world_war_two', name: 'Ərəb Baharı', icon: Flame, unlocked: false, description: 'Tunisdən başlayan və bütün Ərəb dünyasına yayılan demokratikləşmə hərəkatları (2010-2012). Siyasi rejimlərin dəyişməsi və sosial inqilab.', position: { x: 20, y: 25 }, cost: 900 },
+      { id: 'nuclear_age', name: 'Qlobal İstiləşmə', icon: Globe, unlocked: false, description: 'İqlim dəyişikliyi və okeyan səviyyəsinin yüksəlməsi. Paris İqlim Sazişi və yaşıl enerji keçidi. Ətraf mühit qoruma hərəkatları.', position: { x: 50, y: 35 }, cost: 900 },
+      { id: 'united_nations', name: 'COVID-19', icon: Cross, unlocked: false, description: 'Dünya pandemiası (2019-2022) və qlobal səhiyyə böhranı. Karantin, məsafəli iş və sosial həyatın dəyişməsi. Vaksina inkişafı.', position: { x: 80, y: 45 }, cost: 900 },
+      { id: 'decolonization', name: 'Yeni Soyuq Savaş', icon: Snowflake, unlocked: false, description: 'ABŞ-Çin-Rusiya arasında yeni geopolitik gərginlik (2010-lər). Ticarət müharibəsi, siber hücumlar və texnoloji rəqabət.', position: { x: 35, y: 65 }, cost: 900 },
+      { id: 'space_race', name: 'Süni İntellekt', icon: Brain, unlocked: false, description: 'ChatGPT, maşın öyrənməsi və AI texnologiyalarının kütləvi yayılması. Avtomatlaşdırma və gələcək iş bazarının dəyişməsi.', position: { x: 70, y: 75 }, cost: 900 }
     ]
   }
 ];
@@ -6438,6 +6439,8 @@ export default function City() {
                        ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernSpaceBackground}') center/cover`
                        : section.id === 'modern-4'
                        ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernCityBackground}') center/cover`
+                       : section.id === 'modern-5'
+                       ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernFutureBackground}') center/cover`
                        : 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
