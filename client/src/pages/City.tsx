@@ -2439,17 +2439,46 @@ export default function City() {
               </div>
             </div>
             
-            {/* Galaktik Çağ - Hələ hazırlanır */}
-            <div className="w-full bg-gray-600 text-gray-400 cursor-not-allowed rounded-lg p-4 transition-all duration-300 shadow-lg">
+            {/* Galaktik Çağ - Şərtli açıq */}
+            <div 
+              onClick={() => {
+                if (isGalacticAgeUnlocked()) {
+                  console.log('🚀 GALACTIC: Galaktik Çağa keçiş');
+                  setSelectedAge('galactic');
+                  setShowGameMenu(false);
+                } else {
+                  console.log('🚀 GALACTIC: Henüz açılmamış');
+                  toast({
+                    title: `Galaktik Çağ 101635 XP-də açılacaq`,
+                    description: isGalacticAgeUnlocked() 
+                      ? "Bütün əvvəlki çağların kartları açılmalıdır" 
+                      : "Modern Çağ tamamlandıqdan sonra açılacaq",
+                    variant: "destructive",
+                  });
+                }
+              }}
+              className={`w-full rounded-lg p-4 transition-all duration-300 shadow-lg
+                         ${isGalacticAgeUnlocked() 
+                           ? 'bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 text-white cursor-pointer transform hover:scale-105 hover:shadow-xl' 
+                           : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                         }`}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-2xl">🚀</div>
                   <div>
                     <h3 className="font-bold text-lg">Galaktik Çağ</h3>
-                    <p className="text-sm opacity-75">Kosmik səyahət və uzaq planetlər</p>
+                    <p className="text-sm opacity-75">
+                      {isGalacticAgeUnlocked() 
+                        ? 'Kosmik səyahət və uzaq planetlər' 
+                        : 'Bütün çağlar və 101635 XP tələb olunur'
+                      }
+                    </p>
                   </div>
                 </div>
-                <div className="text-gray-500">🔒</div>
+                <div className={isGalacticAgeUnlocked() ? 'text-white' : 'text-gray-500'}>
+                  {isGalacticAgeUnlocked() ? '➤' : '🔒'}
+                </div>
               </div>
             </div>
           </div>
