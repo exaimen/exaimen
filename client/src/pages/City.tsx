@@ -50,6 +50,7 @@ import renaissance4Background from '@assets/4_1753970362672.jpg';
 import renaissance5Background from '@assets/5_1753971092200.jpg';
 import modernIndustrialBackground from '@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754150088918.jpg';
 import modernWarBackground from '@assets/a2d2b8eb-d50d-407e-82a7-eb5483f00436_1754150398426.jpg';
+import modernSpaceBackground from '@assets/a776307a-4606-4b40-bc36-a0ebddecf1f7_1754150956300.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -594,11 +595,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'electricity', name: 'Elektrik Enerjisi', icon: Zap, unlocked: false, description: 'Edison və Teslanın elektrik sahəsindəki kəşfləri. Elektrik stansiyalarının qurulması və şəhərlərin işıqlandırılması.', position: { x: 20, y: 25 }, cost: 860 },
-      { id: 'telegraph', name: 'Teleqraf Sistemi', icon: Radio, unlocked: false, description: 'Morse teleqrafının icadı və uzaq məsafəli rabitə imkanlarının yaradılması. İnformasiya mübadiləsində inqilab.', position: { x: 50, y: 35 }, cost: 860 },
-      { id: 'photography', name: 'Fotoqrafçılıq', icon: Camera, unlocked: false, description: 'İlk fotoqraf aparatlarının icadı və vizual məlumatın qorunub saxlanması texnologiyası. Sənət və elmdə yeni imkanlar.', position: { x: 80, y: 45 }, cost: 860 },
-      { id: 'medical_advances', name: 'Tibb Tərəqqisi', icon: Heart, unlocked: false, description: 'Anesteziya, antiseptika və vaksinin kəşfi. Xəstəliklərlə mübarizədə yeni üsulların tapılması və həyat müddətinin uzaldılması.', position: { x: 35, y: 65 }, cost: 860 },
-      { id: 'urbanization', name: 'Şəhərləşmə', icon: Building2, unlocked: false, description: 'Sənaye inkişafı nəticəsində böyük şəhərlərin yaranması. İnfrastruktur və şəhər planlaması sistemlərinin inkişafı.', position: { x: 70, y: 75 }, cost: 860 }
+      { id: 'electricity', name: 'Atom Bombası', icon: Atom, unlocked: false, description: 'Manhattan Layihəsi və atom bombunun icadı (1945). Hiroşima və Naqasaki bombalamaları. Nüvə çağının başlanması.', position: { x: 20, y: 25 }, cost: 860 },
+      { id: 'telegraph', name: 'Birləşmiş Millətlər', icon: Globe, unlocked: false, description: 'BMT təşkilatının qurulması (1945) və beynəlxalq əməkdaşlıq sisteminin yaradılması. Dünya sülhünü qoruma səyləri.', position: { x: 50, y: 35 }, cost: 860 },
+      { id: 'photography', name: 'Nisbilik', icon: Brain, unlocked: false, description: 'Albert Eynşteynin nisbilik nəzəriyyəsi (1905, 1915). Fizika və kosmologiyada inqilab. E=mc² tənliyi.', position: { x: 80, y: 45 }, cost: 860 },
+      { id: 'medical_advances', name: 'ARPANET', icon: Wifi, unlocked: false, description: 'İnternetin əcdadı olan ARPANET şəbəkəsinin yaradılması (1969). Kompüter şəbəkələri və informasiya çağının başlanması.', position: { x: 35, y: 65 }, cost: 860 },
+      { id: 'urbanization', name: 'Apollo 11', icon: Rocket, unlocked: false, description: 'Neil Armstronq və Buzz Aldrinin Aya qədən səfəri (1969). "Bir kiçik addım insan üçün, böyük sıçrayış bəşəriyyət üçün."', position: { x: 70, y: 75 }, cost: 860 }
     ]
   },
   {
@@ -6432,6 +6433,8 @@ export default function City() {
                        ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernIndustrialBackground}') center/cover`
                        : section.id === 'modern-2'
                        ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernWarBackground}') center/cover`
+                       : section.id === 'modern-3'
+                       ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernSpaceBackground}') center/cover`
                        : 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
