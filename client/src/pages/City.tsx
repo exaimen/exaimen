@@ -14,6 +14,7 @@ const CrescentIcon = ({ className }: { className?: string }) => (
 import { useLocation } from 'wouter';
 import { useAppContext } from '@/context/AppContext';
 import { useWebSocket } from '@/context/WebSocketContext';
+import { useToast } from '@/hooks/use-toast';
 import primitiveBackground from '@assets/50ddf1bb-9306-4977-8e77-af6d0544ab39_1752329450811.jpg';
 import primitive2Background from '@assets/ab2f37ca-7b31-4fe6-b340-c9df9c54e992_1752518229611.jpg';
 import primitive3Background from '@assets/9062a2b5-5fff-4f8c-9e9e-b85d4c3cd172_1752597184954.jpg';
@@ -829,6 +830,7 @@ const MODERN_AGE_SECTIONS = [
 
 export default function City() {
   const [, navigate] = useLocation();
+  const { toast } = useToast();
   // unlockedFeatures state silindi - sadəcə database məlumatı istifadə edilir
   const [scrollPosition, setScrollPosition] = useState(0);
   const [footprintTrails, setFootprintTrails] = useState<Array<{id: string, from: {x: number, y: number}, to: {x: number, y: number}}>>([]);
