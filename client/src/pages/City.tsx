@@ -6513,19 +6513,19 @@ export default function City() {
                   const IconComponent = feature.icon;
                   const isUnlocked = getXpRewardForFeature(feature.id) !== null;
                   
-                  // Modern Çağ Sequential Unlock System - düzəldilmiş sistem
-                  const modernFeatures = [
+                  // Modern Çağ Sequential Unlock System - FEATURE_ORDER ilə uyğun
+                  const modernFeaturesInOrder = [
                     'industrial_revolution', 'steam_engine', 'railways', 'cotton_gin', 'factory_system', // Modern - 1
                     'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution', // Modern - 2  
                     'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization', // Modern - 3
-                    'nationalism', 'colonialism', 'social_reform', 'labor_movement', 'womens_rights', // Modern - 4
-                    'world_war_one', 'russian_revolution', 'pandemic_1918', 'aviation', 'radio_communication' // Modern - 5
+                    'world_war_one', 'automobile', 'aviation', 'mass_media', 'womens_rights', // Modern - 4 (FEATURE_ORDER ilə uyğun)
+                    'world_war_two', 'nuclear_age', 'united_nations', 'decolonization', 'space_race' // Modern - 5
                   ];
                   
-                  const currentFeatureIndex = modernFeatures.indexOf(feature.id);
+                  const currentFeatureIndex = modernFeaturesInOrder.indexOf(feature.id);
                   
                   // Hazırda neçə Modern Çağ kartı açılıb?
-                  const unlockedModernCount = modernFeatures.filter(id => getXpRewardForFeature(id) !== null).length;
+                  const unlockedModernCount = modernFeaturesInOrder.filter(id => getXpRewardForFeature(id) !== null).length;
                   
                   // Bu kart açılma sırası gəlməli olan kartdır?
                   const isNextUnlockable = !isUnlocked && currentFeatureIndex === unlockedModernCount;
@@ -6535,7 +6535,17 @@ export default function City() {
                       key={feature.id}
                       onClick={() => {
                         console.log(`🏭 MODERN KART: ${feature.name} kartına basıldı`);
-                        console.log(`🔍 DEBUG: currentFeatureIndex=${currentFeatureIndex}, unlockedModernCount=${unlockedModernCount}, isUnlocked=${isUnlocked}, isNextUnlockable=${isNextUnlockable}`);
+                        console.log(`🔍 DEBUG: feature=${feature.id}, currentFeatureIndex=${currentFeatureIndex}, unlockedModernCount=${unlockedModernCount}, isUnlocked=${isUnlocked}, isNextUnlockable=${isNextUnlockable}`);
+                        if (feature.id === 'world_war_one') {
+                          console.log(`🎯 WORLD_WAR_ONE DEBUG:`, {
+                            featureId: feature.id,
+                            currentFeatureIndex,
+                            unlockedModernCount,
+                            isUnlocked,
+                            isNextUnlockable,
+                            modernFeaturesOrder: modernFeaturesInOrder
+                          });
+                        }
                         // Yalnız açılmış və ya açılma sırası gəlmiş kartların modalı açılsın  
                         if (isUnlocked || isNextUnlockable) {
                           setSelectedFeature(feature);
