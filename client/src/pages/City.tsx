@@ -7274,18 +7274,11 @@ export default function City() {
                           )}
 
                           {/* XP Badge for Galactic Features - Sol üst köşə */}
-                          {(() => {
-                            const userFeature = userUnlockedFeatures?.find(uf => uf.featureId === feature.id);
-                            // Açılmışsa XP reward göstər, açılmamışsa cost göstər  
-                            const xpAmount = userFeature && userFeature.xpReward ? userFeature.xpReward : feature.cost;
-                            return (
-                              <div className="absolute -top-1 -left-1 z-30">
-                                <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
-                                  +{xpAmount}
-                                </div>
-                              </div>
-                            );
-                          })()}
+                          <div className="absolute -top-1 -left-1 z-30">
+                            <div className="bg-purple-600 text-white px-1.5 py-0.5 rounded-md text-xs font-bold shadow-lg border border-purple-400">
+                              +{feature.cost}
+                            </div>
+                          </div>
                         </div>
 
                         {/* Feature Name Tooltip */}
