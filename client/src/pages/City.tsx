@@ -571,11 +571,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'industrial_revolution', name: 'II Sənaye İnqilabı', icon: Cog, unlocked: false, description: 'Elektrik, kimyəvi sənaye və polad istehsalının inkişafı (1870-1914). Kütləvi istehsal və elmi araşdırmaların birləşdiyi yeni texnoloji dövr.', position: { x: 20, y: 25 }, cost: 820 },
-      { id: 'steam_engine', name: 'Telefonun İxtirası', icon: Phone, unlocked: false, description: 'Alexander Graham Bellin telefon icadı və uzaq məsafəli səsli rabitənin başlanması. Rabitə texnologiyasında inqilab.', position: { x: 50, y: 35 }, cost: 820 },
-      { id: 'railways', name: 'Dəmir Yolları', icon: Train, unlocked: false, description: 'Buxarla işləyən qatar sistemlərinin qurulması və iri məsafələrdə sürətli nəqliyyat. Şəhərlərarası ticarət və səyahətin asanlaşması.', position: { x: 80, y: 45 }, cost: 820 },
-      { id: 'cotton_gin', name: 'Kapital', icon: Book, unlocked: false, description: 'Karl Marksın "Kapital" əsəri və işçi haqları uğrunda mübarizənin nəzəri əsasları. Sosializm ideyalarının inkişafı.', position: { x: 35, y: 65 }, cost: 820 },
-      { id: 'factory_system', name: 'Metro', icon: Train, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
+      { id: 'industrial_revolution', name: 'II Sənaye İnqilabı', icon: Cog, unlocked: false, description: 'XIX əsrin ikinci yarısında elektrik enerjisinin istifadəsi və kimyəvi sənayenin inkişafı. Polad istehsalının artması və mexanikləşmənin daha da inkişafı. Bu dövr müasir sənayenin əsaslarını qoydu.', position: { x: 20, y: 25 }, cost: 820 },
+      { id: 'steam_engine', name: 'Telefonun İxtirası', icon: Phone, unlocked: false, description: 'Alexander Graham Bellin 1876-cı ildə telefonu ixtira etməsi rabitə tarixində böyük inqilab yaratdı. İlk dəfə səsli rabitə uzaq məsafələrdə mümkün oldu və bu icad modern rabitə texnologiyalarının təməlini qoydu.', position: { x: 50, y: 35 }, cost: 820 },
+      { id: 'railways', name: 'Dəmir Yolları', icon: Train, unlocked: false, description: 'Buxarla işləyən qatar sistemlərinin kütləvi inkişafı XIX əsrdə nəqliyyat sahəsində böyük dəyişikliklər yaratdı. Şəhərlərarası ticarət və insanların səyahəti asanlaşdı, qitələr bir-birinə daha da yaxınlaşdı.', position: { x: 80, y: 45 }, cost: 820 },
+      { id: 'cotton_gin', name: 'Kapital', icon: Book, unlocked: false, description: 'Karl Marksın 1867-ci ildə nəşr etdiyi "Kapital" əsəri kapitalist sistemin tənqidi təhlilini təqdim etdi. İşçi sinifinin istismarını və sosializm nəzəriyyəsini ətraflı şəkildə izah edən bu əsər dünya düşüncəsini dəyişdirdi.', position: { x: 35, y: 65 }, cost: 820 },
+      { id: 'factory_system', name: 'Metro', icon: Train, unlocked: false, description: 'Londonun 1863-cü ildə açılan ilk yeraltı metro sistemi şəhər nəqliyyatında yenilik yaratdı. Bu sistem böyük şəhərlərdə tıxanın azalması və insanların tez hərəkətinin təmin edilməsi üçün model oldu.', position: { x: 70, y: 75 }, cost: 820 }
     ]
   },
   {
@@ -584,11 +584,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'enlightenment', name: 'Böyük Böhran (1929)', icon: TrendingDown, unlocked: false, description: 'Wall Street borsasının çökməsi və dünya iqtisadiyyatında böyük tənəzzül. Milyonlarla insanın işsiz qalması və iqtisadi sistem böhranı.', position: { x: 20, y: 25 }, cost: 840 },
-      { id: 'french_revolution', name: 'I Dünya Savaşı', icon: Swords, unlocked: false, description: '1914-1918-ci illər arasında Avropa və dünyada baş verən böyük hərbi münaqişə. Modern silahlar və траншеа döyüşlərinin dövrü.', position: { x: 50, y: 35 }, cost: 840 },
-      { id: 'napoleon_era', name: '1917 İnqilabı', icon: Flag, unlocked: false, description: 'Rusiyada Bolşevik İnqilabı və Sovet dövlətinin qurulması. Leninin rəhbərliyi altında sosializm quruculuğunun başlanması.', position: { x: 80, y: 45 }, cost: 840 },
-      { id: 'american_independence', name: 'Süveyş Böhranı', icon: Flame, unlocked: false, description: '1956-cı ildə Misir, İsrail, İngiltərə və Fransa arasında Süveyş kanalı ətrafında baş verən hərbi münaqişə.', position: { x: 35, y: 65 }, cost: 840 },
-      { id: 'scientific_revolution', name: 'II Dünya Savaşı', icon: Swords, unlocked: false, description: '1939-1945-ci illər arasında ən böyük qlobal münaqişə. Faşizmlə mübarizə və dünya xəritəsinin yenidən formalaşması.', position: { x: 70, y: 75 }, cost: 840 }
+      { id: 'enlightenment', name: 'Böyük Böhran (1929)', icon: TrendingDown, unlocked: false, description: '1929-cu ildə Wall Street borsasının çökməsi ilə başlayan dünya miqyasında iqtisadi böhran. Milyonlarla insan işsiz qaldı, banklар iflas etdi və dünya iqtisadiyyatı 10 il durğunluq yaşadı. Bu hadisə kapitalizmin problemlərini göstərdi.', position: { x: 20, y: 25 }, cost: 840 },
+      { id: 'french_revolution', name: 'I Dünya Savaşı', icon: Swords, unlocked: false, description: '1914-1918-ci illər arasında baş verən ilk qlobal müharibə. Траншеа döyüşləri, qaz silahları və mexaniki texnikanın istifadəsi. 16 milyon insanın ölümü və Avropa xəritəsinin tamamilə dəyişməsi.', position: { x: 50, y: 35 }, cost: 840 },
+      { id: 'napoleon_era', name: '1917 İnqilabı', icon: Flag, unlocked: false, description: 'Rusiyada Bolşeviklərin hakimiyyəti ələ keçirməsi və dünyanın ilk sosializм dövlətinin qurulması. Lenin rəhbərliyində proletariat inqilabı və şəxsi mülkiyyətin ləğvi. Bu hadisə dünya tarixini dəyişdirdi.', position: { x: 80, y: 45 }, cost: 840 },
+      { id: 'american_independence', name: 'Süveyş Böhranı', icon: Flame, unlocked: false, description: '1956-cı ildə Misirin Süveyş kanalını millileşdirməsinə qarşı İsrail, İngiltərə və Fransanın hərbi müdaxiləsi. Bu hadisə koloniyal dövrün sonunu və ABŞ-ın dünyada yeni hegemon gücə çevrilməsini göstərdi.', position: { x: 35, y: 65 }, cost: 840 },
+      { id: 'scientific_revolution', name: 'II Dünya Savaşı', icon: Swords, unlocked: false, description: '1939-1945-ci illər arasında 70 milyon insanın həyatını itirdiyi ən böyük müharibə. Hitler faşizminin məhv edilməsi, Holocaust və atom bombasının istifadəsi. Dünya xəritəsi və beynəlxalq sistem tamamilə dəyişdi.', position: { x: 70, y: 75 }, cost: 840 }
     ]
   },
   {
@@ -597,11 +597,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'electricity', name: 'Atom Bombası', icon: Atom, unlocked: false, description: 'Manhattan Layihəsi və atom bombunun icadı (1945). Hiroşima və Naqasaki bombalamaları. Nüvə çağının başlanması.', position: { x: 20, y: 25 }, cost: 860 },
-      { id: 'telegraph', name: 'Birləşmiş Millətlər', icon: Globe, unlocked: false, description: 'BMT təşkilatının qurulması (1945) və beynəlxalq əməkdaşlıq sisteminin yaradılması. Dünya sülhünü qoruma səyləri.', position: { x: 50, y: 35 }, cost: 860 },
-      { id: 'photography', name: 'Nisbilik', icon: Brain, unlocked: false, description: 'Albert Eynşteynin nisbilik nəzəriyyəsi (1905, 1915). Fizika və kosmologiyada inqilab. E=mc² tənliyi.', position: { x: 80, y: 45 }, cost: 860 },
-      { id: 'medical_advances', name: 'ARPANET', icon: Wifi, unlocked: false, description: 'İnternetin əcdadı olan ARPANET şəbəkəsinin yaradılması (1969). Kompüter şəbəkələri və informasiya çağının başlanması.', position: { x: 35, y: 65 }, cost: 860 },
-      { id: 'urbanization', name: 'Apollo 11', icon: Rocket, unlocked: false, description: 'Neil Armstronq və Buzz Aldrinin Aya qədən səfəri (1969). "Bir kiçik addım insan üçün, böyük sıçrayış bəşəriyyət üçün."', position: { x: 70, y: 75 }, cost: 860 }
+      { id: 'electricity', name: 'Atom Bombası', icon: Atom, unlocked: false, description: 'Manhattan Layihəsi çərçivəsində ABŞ tərəfindən hazırlanan nüvə silahı və Yaponiyanın Hiroşima və Naqasaki şəhərlərinə atılan bombalar. Bu hadisə nüvə çağının başlanması və dünya siyasətində yeni balansın yaranması demək idi.', position: { x: 20, y: 25 }, cost: 860 },
+      { id: 'telegraph', name: 'Birləşmiş Millətlər', icon: Globe, unlocked: false, description: '1945-ci ildə II Dünya Müharibəsindən sonra yaradılan beynəlxalq təşkilat. Dünya sülhünü qoruma, insan haqlarını təmin etmə və beynəlxalq əməkdaşlığı inkişaf etdirmə məqsədilə quruldu. 193 üzv ölkəsi var.', position: { x: 50, y: 35 }, cost: 860 },
+      { id: 'photography', name: 'Nisbilik', icon: Brain, unlocked: false, description: 'Albert Eynşteynin 1905 və 1915-ci illərdə irəli sürdüyü elmi nəzəriyyə. Zaman və məkanın nisbi olması, E=mc² düsturu və kütlənin enerjiyə çevrilməsi. Bu nəzəriyyə fizika elmini tamamilə dəyişdirdi.', position: { x: 80, y: 45 }, cost: 860 },
+      { id: 'medical_advances', name: 'ARPANET', icon: Wifi, unlocked: false, description: '1969-cu ildə ABŞ Müdafiə Nazirliyinin yaratdığı ilk kompüter şəbəkəsi və müasir internetin əcdadı. Bu sistem universitetlərin və araşdırma mərkəzlərinin kompüterlərini birləşdirərək informasiya çağının təməlini qoydu.', position: { x: 35, y: 65 }, cost: 860 },
+      { id: 'urbanization', name: 'Apollo 11', icon: Rocket, unlocked: false, description: '1969-cu ildə Neil Armstrong və Buzz Aldrinin Aya enməsi və "İnsanlar üçün kiçik addım, bəşəriyyət üçün böyük sıçrayış" sözləri. Bu missiya kosmik yarışda ABŞ-ın qələbəsi və bəşər tarixinin ən böyük nailiyyətlərindən biri idi.', position: { x: 70, y: 75 }, cost: 860 }
     ]
   },
   {
@@ -610,11 +610,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'world_war_one', name: 'Silikon Vadisi', icon: DollarSign, unlocked: false, description: 'Kaliforniyanın texnoloji mərkəzinin yaranması və Apple, Google, Facebook kimi şirkətlərin qurulması. İnnovasiya və riskli investisiyalar dövrü.', position: { x: 20, y: 25 }, cost: 880 },
-      { id: 'automobile', name: 'Sosial Media', icon: Monitor, unlocked: false, description: 'Facebook, Twitter, Instagram kimi platformların yaranması və sosial şəbəkələrin həyatımıza girməsi. Rəqəmsal kommunikasiya çağı.', position: { x: 50, y: 35 }, cost: 880 },
-      { id: 'aviation', name: 'Telefonların İnkişafı', icon: Phone, unlocked: false, description: 'iPhone (2007) və smartfonların kütləvi yayılması. Mobil internet və əl kompüterlərinin dövrü.', position: { x: 80, y: 45 }, cost: 880 },
-      { id: 'mass_media', name: 'Brexit', icon: Check, unlocked: false, description: 'Böyük Britaniyanın Avropa Birliyindən çıxması qərarı (2016-2020). Avropa inteqrasiyasında böyük dönüş nöqtəsi.', position: { x: 35, y: 65 }, cost: 880 },
-      { id: 'womens_rights', name: '2008 Böhranı', icon: TrendingDown, unlocked: false, description: 'Qlobal maliyyə böhranı və bank sisteminin çökməsi. Dünya iqtisadiyyatında böyük tənəzzül və yenidən qurulma dövrü.', position: { x: 70, y: 75 }, cost: 880 }
+      { id: 'world_war_one', name: 'Silikon Vadisi', icon: DollarSign, unlocked: false, description: 'Kaliforniyada San Francisco körfəzi ətrafında texnologiya şirkətlərinin mərkəzləşməsi. Apple, Google, Facebook və Microsoft kimi dünya gigantlarının burada yaranması. Bu bölgə innovasiya və texnoloji tərəqqinin simvolu oldu.', position: { x: 20, y: 25 }, cost: 880 },
+      { id: 'automobile', name: 'Sosial Media', icon: Monitor, unlocked: false, description: 'Facebook (2004), Twitter (2006) və Instagram (2010) kimi platformların yaranması ilə sosial rabitə tamamilə dəyişdi. İnsanlar dünya ilə real vaxtda əlaqə qura bildilər və rəqəmsal kimlik yaradıla bildi.', position: { x: 50, y: 35 }, cost: 880 },
+      { id: 'aviation', name: 'iPhone', icon: Phone, unlocked: false, description: '2007-ci ildə Apple-ın iPhone təqdim etməsi texnologiya dünyasında inqilab yaratdı. Sənsörlu ekran, internet, kamera və tətbiqlərin bir arada olduğu bu cihaz mobil texnologiyaların gələcəyini təyin etdi.', position: { x: 80, y: 45 }, cost: 880 },
+      { id: 'mass_media', name: 'Brexit', icon: Check, unlocked: false, description: '2016-cı ildə Böyük Britaniyanın Avropa Birliyindən çıxma qərarı və 2020-ci ildə rəsmi ayrılması. Bu hadisə Avropa inteqrasiyasında böyük dönüş nöqtəsi oldu və populist hərəkatların güclənməsini göstərdi.', position: { x: 35, y: 65 }, cost: 880 },
+      { id: 'womens_rights', name: '2008 Böhranı', icon: TrendingDown, unlocked: false, description: 'ABŞ-dən başlayan və bütün dünyaya yayılan maliyyə böhranı. Banklarında çökməsi, ev bazarının çökməsi və milyonlarla insanın işsiz qalması. Bu böhran kapitalist sistemin zəif nöqtələrini bir daha göstərdi.', position: { x: 70, y: 75 }, cost: 880 }
     ]
   },
   {
@@ -623,11 +623,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'world_war_two', name: 'Ərəb Baharı', icon: Flame, unlocked: false, description: 'Tunisdən başlayan və bütün Ərəb dünyasına yayılan demokratikləşmə hərəkatları (2010-2012). Siyasi rejimlərin dəyişməsi və sosial inqilab.', position: { x: 20, y: 25 }, cost: 900 },
-      { id: 'nuclear_age', name: 'Qlobal İstiləşmə', icon: Globe, unlocked: false, description: 'İqlim dəyişikliyi və okeyan səviyyəsinin yüksəlməsi. Paris İqlim Sazişi və yaşıl enerji keçidi. Ətraf mühit qoruma hərəkatları.', position: { x: 50, y: 35 }, cost: 900 },
-      { id: 'united_nations', name: 'COVID-19', icon: Microscope, unlocked: false, description: 'Dünya pandemiası (2019-2022) və qlobal səhiyyə böhranı. Karantin, məsafəli iş və sosial həyatın dəyişməsi. Vaksina inkişafı.', position: { x: 80, y: 45 }, cost: 900 },
-      { id: 'decolonization', name: 'Yeni Soyuq Savaş', icon: Snowflake, unlocked: false, description: 'ABŞ-Çin-Rusiya arasında yeni geopolitik gərginlik (2010-lər). Ticarət müharibəsi, siber hücumlar və texnoloji rəqabət.', position: { x: 35, y: 65 }, cost: 900 },
-      { id: 'space_race', name: 'Süni İntellekt', icon: Brain, unlocked: false, description: 'ChatGPT, maşın öyrənməsi və AI texnologiyalarının kütləvi yayılması. Avtomatlaşdırma və gələcək iş bazarının dəyişməsi.', position: { x: 70, y: 75 }, cost: 900 }
+      { id: 'world_war_two', name: 'Ərəb Baharı', icon: Flame, unlocked: false, description: '2010-cu ildə Tunisdə başlayan və Misir, Libya, Suriya və digər Ərəb ölkələrinə yayılan demokratikləşmə hərəkatları. Sosial şəbəkələrin rolü və avtokratik rejimlərin sarsılması. Bəzi ölkələrdə müvəffəqiyyət, digərlərində isə vətəndaş müharibəsi.', position: { x: 20, y: 25 }, cost: 900 },
+      { id: 'nuclear_age', name: 'Qlobal İstiləşmə', icon: Globe, unlocked: false, description: 'İnsan fəaliyyəti nəticəsində atmosferdə karbon qazının artması və planetin temperaturu artması. Buzlaqların əriməsi, səviyyənin yüksəlməsi və iqlim dəyişikliyi. Paris İqlim Sazişi və yaşıl enerji keçidi üçün qlobal səylər.', position: { x: 50, y: 35 }, cost: 900 },
+      { id: 'united_nations', name: 'COVID-19', icon: Microscope, unlocked: false, description: '2019-cu ildə Çindən başlanan və bütün dünyaya yayılan koronavirus pandemiyası. Milyonlarla insanın həyatını itirməsi, qlobal karantin, iqtisadiyyatlarda durğunluq və vaksin inkişafında elmi sürət. Dünya tarixi bir daha dəyişdi.', position: { x: 80, y: 45 }, cost: 900 },
+      { id: 'decolonization', name: 'Yeni Soyuq Savaş', icon: Snowflake, unlocked: false, description: 'ABŞ, Çin və Rusiya arasında 2010-cu illərdən başlayan geopolitik rəqabət və gərginlik. Ticarət müharibəsi, siber hücumlar, texnoloji rəqabət və beynəlxalq nüfuz uğrunda mübarizə. Dünya iki qütbə bölünür.', position: { x: 35, y: 65 }, cost: 900 },
+      { id: 'space_race', name: 'Süni İntellekt', icon: Brain, unlocked: false, description: 'ChatGPT və digər AI modellerinin 2020-ci illərdə kütləvi yayılması və texnologiya həyatımıza tam girməsi. Maşın öyrənməsi, avtomatlaşdırma və gələcək iş bazarının köklü dəyişməsi. Süni intellekt çağının başlanması.', position: { x: 70, y: 75 }, cost: 900 }
     ]
   }
 ];
@@ -6733,8 +6733,8 @@ export default function City() {
                   </h3>
                   
                   {/* Description */}
-                  <p className="text-center leading-tight px-3 py-1 text-blue-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
-                    Modern çağın bu icadı sizə yeni imkanlar açacaq
+                  <p className="text-center leading-tight px-3 py-1 text-blue-100" style={{ fontSize: '11px', lineHeight: '1.3' }}>
+                    {selectedFeature.description}
                   </p>
 
                   {/* Cost and XP Reward */}
