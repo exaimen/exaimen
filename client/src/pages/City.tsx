@@ -51,6 +51,7 @@ import renaissance5Background from '@assets/5_1753971092200.jpg';
 import modernIndustrialBackground from '@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754150088918.jpg';
 import modernWarBackground from '@assets/a2d2b8eb-d50d-407e-82a7-eb5483f00436_1754150398426.jpg';
 import modernSpaceBackground from '@assets/a776307a-4606-4b40-bc36-a0ebddecf1f7_1754150956300.jpg';
+import modernCityBackground from '@assets/5f3b9866-3b61-452b-9a27-781483dc6641_1754151338776.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -608,11 +609,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'world_war_one', name: 'Birinci Dünya Müharibəsi', icon: Swords, unlocked: false, description: '1914-1918-ci illər arasında Avropa və dünyada baş verən böyük hərbi münaqişə. Modern silahlar və траншеа döyüşlərinin dövrü.', position: { x: 20, y: 25 }, cost: 880 },
-      { id: 'automobile', name: 'Avtomobil Sənayesi', icon: Car, unlocked: false, description: 'Henry Fordun konveyer sistemi və kütləvi avtomobil istehsalı. Nəqliyyat inqilabı və şəxsi mobillik tərzının yaranması.', position: { x: 50, y: 35 }, cost: 880 },
-      { id: 'aviation', name: 'Aviasiya', icon: Plane, unlocked: false, description: 'Wright qardaşlarının ilk uçuş və aviasiya sənayesinin inkişafı. Hava nəqliyyatı və dünya səyahətində yeni dövr.', position: { x: 80, y: 45 }, cost: 880 },
-      { id: 'mass_media', name: 'Kütləvi İnformasiya', icon: Radio, unlocked: false, description: 'Radio yayımının başlanması və qəzetçiliyin inkişafı. İctimai rəyin formalaşmasında yeni vasitələr.', position: { x: 35, y: 65 }, cost: 880 },
-      { id: 'womens_rights', name: 'Qadın Haqları', icon: Users, unlocked: false, description: 'Qadınların səs vermə hüququna sahib olması hərəkatı və gender bərabərliyi uğrunda mübarizə. Sosial dəyişikliklər dövrü.', position: { x: 70, y: 75 }, cost: 880 }
+      { id: 'world_war_one', name: 'Silikon Vadisi', icon: DollarSign, unlocked: false, description: 'Kaliforniyanın texnoloji mərkəzinin yaranması və Apple, Google, Facebook kimi şirkətlərin qurulması. İnnovasiya və riskli investisiyalar dövrü.', position: { x: 20, y: 25 }, cost: 880 },
+      { id: 'automobile', name: 'Sosial Media', icon: Monitor, unlocked: false, description: 'Facebook, Twitter, Instagram kimi platformların yaranması və sosial şəbəkələrin həyatımıza girməsi. Rəqəmsal kommunikasiya çağı.', position: { x: 50, y: 35 }, cost: 880 },
+      { id: 'aviation', name: 'Telefonların İnkişafı', icon: Phone, unlocked: false, description: 'iPhone (2007) və smartfonların kütləvi yayılması. Mobil internet və əl kompüterlərinin dövrü.', position: { x: 80, y: 45 }, cost: 880 },
+      { id: 'mass_media', name: 'Brexit', icon: Check, unlocked: false, description: 'Böyük Britaniyanın Avropa Birliyindən çıxması qərarı (2016-2020). Avropa inteqrasiyasında böyük dönüş nöqtəsi.', position: { x: 35, y: 65 }, cost: 880 },
+      { id: 'womens_rights', name: '2008 Böhranı', icon: TrendingDown, unlocked: false, description: 'Qlobal maliyyə böhranı və bank sisteminin çökməsi. Dünya iqtisadiyyatında böyük tənəzzül və yenidən qurulma dövrü.', position: { x: 70, y: 75 }, cost: 880 }
     ]
   },
   {
@@ -6435,6 +6436,8 @@ export default function City() {
                        ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernWarBackground}') center/cover`
                        : section.id === 'modern-3'
                        ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernSpaceBackground}') center/cover`
+                       : section.id === 'modern-4'
+                       ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernCityBackground}') center/cover`
                        : 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
