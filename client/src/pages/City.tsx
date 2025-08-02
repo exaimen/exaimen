@@ -1975,6 +1975,38 @@ export default function City() {
     return currentTotalXp >= requiredXp && allPreviousAgesCompleted;
   };
 
+  // Galaktik Çağ açılma kontrolü
+  const isGalacticAgeUnlocked = () => {
+    const requiredXp = 101635; // Total XP needed including Modern Age completion (80135 + 21500)
+    const currentTotalXp = getTotalUserXp();
+    
+    // Bütün əvvəlki çağların kartları açılmış olmalıdır (Modern Çağ da daxil olmaqla)
+    const primitiveFeatures = getPrimitiveAgeFeatureIds();
+    const egyptFeatures = getAncientEgyptFeatureIds();
+    const romeFeatures = getAncientRomeFeatureIds();
+    const chinaFeatures = getAncientChinaFeatureIds();
+    const middleEastFeatures = getMiddleEastFeatureIds();
+    const middleWestFeatures = getMiddleWestFeatureIds();
+    const renaissanceFeatures = getRenaissanceFeatureIds();
+    const modernFeatures = getModernAgeFeatureIds();
+    
+    const allPrimitiveUnlocked = primitiveFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allEgyptUnlocked = egyptFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allRomeUnlocked = romeFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allChinaUnlocked = chinaFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allMiddleEastUnlocked = middleEastFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allMiddleWestUnlocked = middleWestFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allRenaissanceUnlocked = renaissanceFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    const allModernUnlocked = modernFeatures.every(featureId => getXpRewardForFeature(featureId) !== null);
+    
+    const allPreviousAgesCompleted = allPrimitiveUnlocked && allEgyptUnlocked && allRomeUnlocked && 
+                                   allChinaUnlocked && allMiddleEastUnlocked && allMiddleWestUnlocked && 
+                                   allRenaissanceUnlocked && allModernUnlocked;
+    
+    console.log(`🚀 Galactic Age unlock check: ${currentTotalXp}/${requiredXp} XP, All previous ages: ${allPreviousAgesCompleted}`);
+    return currentTotalXp >= requiredXp && allPreviousAgesCompleted;
+  };
+
   // Rönesans üçün real XP hesablaması
   const getCurrentRenaissanceXp = () => {
     const renaissanceFeatures = RENAISSANCE_SECTIONS.flatMap(s => s.features.map(f => f.id));
