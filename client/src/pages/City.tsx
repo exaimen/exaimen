@@ -566,11 +566,11 @@ const MODERN_AGE_SECTIONS = [
     bgColor: 'from-slate-600 via-gray-500 to-zinc-600',
     textColor: 'text-slate-100',
     features: [
-      { id: 'industrial_revolution', name: 'İkinci Sənaye İnqilabı (1870-1914)', icon: Cog, unlocked: false, description: 'Elektrik, kimyəvi sənaye və polad istehsalının inkişafı. Kütləvi istehsal və elmi araşdırmaların birləşdiyi yeni texnoloji dövr.', position: { x: 20, y: 25 }, cost: 820 },
+      { id: 'industrial_revolution', name: 'II Sənaye İnqilabı', icon: Cog, unlocked: false, description: 'Elektrik, kimyəvi sənaye və polad istehsalının inkişafı (1870-1914). Kütləvi istehsal və elmi araşdırmaların birləşdiyi yeni texnoloji dövr.', position: { x: 20, y: 25 }, cost: 820 },
       { id: 'steam_engine', name: 'Telefonun İxtirası', icon: Phone, unlocked: false, description: 'Alexander Graham Bellin telefon icadı və uzaq məsafəli səsli rabitənin başlanması. Rabitə texnologiyasında inqilab.', position: { x: 50, y: 35 }, cost: 820 },
       { id: 'railways', name: 'Dəmir Yolları', icon: Train, unlocked: false, description: 'Buxarla işləyən qatar sistemlərinin qurulması və iri məsafələrdə sürətli nəqliyyat. Şəhərlərarası ticarət və səyahətin asanlaşması.', position: { x: 80, y: 45 }, cost: 820 },
       { id: 'cotton_gin', name: 'Kapital', icon: Book, unlocked: false, description: 'Karl Marksın "Kapital" əsəri və işçi haqları uğrunda mübarizənin nəzəri əsasları. Sosializm ideyalarının inkişafı.', position: { x: 35, y: 65 }, cost: 820 },
-      { id: 'factory_system', name: 'Metro', icon: Train, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
+      { id: 'factory_system', name: 'Metro', icon: Navigation, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
     ]
   },
   {
@@ -6427,7 +6427,7 @@ export default function City() {
               <div key={section.id} className={sectionStyle}
                    style={{
                      background: section.id === 'modern-1' 
-                       ? `linear-gradient(rgba(30, 58, 138, 0.7), rgba(59, 130, 246, 0.7)), url('@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754149347559.jpg') center/cover`
+                       ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754149941451.jpg') center/cover`
                        : 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
