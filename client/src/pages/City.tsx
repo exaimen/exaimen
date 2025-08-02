@@ -571,7 +571,7 @@ const MODERN_AGE_SECTIONS = [
       { id: 'steam_engine', name: 'Telefonun İxtirası', icon: Phone, unlocked: false, description: 'Alexander Graham Bellin telefon icadı və uzaq məsafəli səsli rabitənin başlanması. Rabitə texnologiyasında inqilab.', position: { x: 50, y: 35 }, cost: 820 },
       { id: 'railways', name: 'Dəmir Yolları', icon: Train, unlocked: false, description: 'Buxarla işləyən qatar sistemlərinin qurulması və iri məsafələrdə sürətli nəqliyyat. Şəhərlərarası ticarət və səyahətin asanlaşması.', position: { x: 80, y: 45 }, cost: 820 },
       { id: 'cotton_gin', name: 'Kapital', icon: Book, unlocked: false, description: 'Karl Marksın "Kapital" əsəri və işçi haqları uğrunda mübarizənin nəzəri əsasları. Sosializm ideyalarının inkişafı.', position: { x: 35, y: 65 }, cost: 820 },
-      { id: 'factory_system', name: 'Metro', icon: Footprints, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
+      { id: 'factory_system', name: 'Metro', icon: Train, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
     ]
   },
   {
