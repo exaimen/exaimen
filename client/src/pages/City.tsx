@@ -48,6 +48,7 @@ import renaissance2Background from '@assets/2_1753968437170.jpg';
 import renaissance3Background from '@assets/3_1753969440536.jpg';
 import renaissance4Background from '@assets/4_1753970362672.jpg';
 import renaissance5Background from '@assets/5_1753971092200.jpg';
+import modernIndustrialBackground from '@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754150088918.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -570,7 +571,7 @@ const MODERN_AGE_SECTIONS = [
       { id: 'steam_engine', name: 'Telefonun İxtirası', icon: Phone, unlocked: false, description: 'Alexander Graham Bellin telefon icadı və uzaq məsafəli səsli rabitənin başlanması. Rabitə texnologiyasında inqilab.', position: { x: 50, y: 35 }, cost: 820 },
       { id: 'railways', name: 'Dəmir Yolları', icon: Train, unlocked: false, description: 'Buxarla işləyən qatar sistemlərinin qurulması və iri məsafələrdə sürətli nəqliyyat. Şəhərlərarası ticarət və səyahətin asanlaşması.', position: { x: 80, y: 45 }, cost: 820 },
       { id: 'cotton_gin', name: 'Kapital', icon: Book, unlocked: false, description: 'Karl Marksın "Kapital" əsəri və işçi haqları uğrunda mübarizənin nəzəri əsasları. Sosializm ideyalarının inkişafı.', position: { x: 35, y: 65 }, cost: 820 },
-      { id: 'factory_system', name: 'Metro', icon: Navigation, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
+      { id: 'factory_system', name: 'Metro', icon: Truck, unlocked: false, description: 'Londonun yeraltı metro sisteminin açılması (1863). Şəhərdaxili nəqliyyatda inqilab və böyük şəhərlərin inkişafı.', position: { x: 70, y: 75 }, cost: 820 }
     ]
   },
   {
@@ -6427,7 +6428,7 @@ export default function City() {
               <div key={section.id} className={sectionStyle}
                    style={{
                      background: section.id === 'modern-1' 
-                       ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('@assets/9308ccaa-7183-42f2-9177-244cbffcd21a_1754149941451.jpg') center/cover`
+                       ? `linear-gradient(rgba(30, 58, 138, 0.6), rgba(59, 130, 246, 0.6)), url('${modernIndustrialBackground}') center/cover`
                        : 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                    }}>
                 
