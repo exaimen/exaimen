@@ -625,7 +625,7 @@ const MODERN_AGE_SECTIONS = [
     features: [
       { id: 'world_war_two', name: 'Ərəb Baharı', icon: Flame, unlocked: false, description: 'Tunisdən başlayan və bütün Ərəb dünyasına yayılan demokratikləşmə hərəkatları (2010-2012). Siyasi rejimlərin dəyişməsi və sosial inqilab.', position: { x: 20, y: 25 }, cost: 900 },
       { id: 'nuclear_age', name: 'Qlobal İstiləşmə', icon: Globe, unlocked: false, description: 'İqlim dəyişikliyi və okeyan səviyyəsinin yüksəlməsi. Paris İqlim Sazişi və yaşıl enerji keçidi. Ətraf mühit qoruma hərəkatları.', position: { x: 50, y: 35 }, cost: 900 },
-      { id: 'united_nations', name: 'COVID-19', icon: Cross, unlocked: false, description: 'Dünya pandemiası (2019-2022) və qlobal səhiyyə böhranı. Karantin, məsafəli iş və sosial həyatın dəyişməsi. Vaksina inkişafı.', position: { x: 80, y: 45 }, cost: 900 },
+      { id: 'united_nations', name: 'COVID-19', icon: Microscope, unlocked: false, description: 'Dünya pandemiası (2019-2022) və qlobal səhiyyə böhranı. Karantin, məsafəli iş və sosial həyatın dəyişməsi. Vaksina inkişafı.', position: { x: 80, y: 45 }, cost: 900 },
       { id: 'decolonization', name: 'Yeni Soyuq Savaş', icon: Snowflake, unlocked: false, description: 'ABŞ-Çin-Rusiya arasında yeni geopolitik gərginlik (2010-lər). Ticarət müharibəsi, siber hücumlar və texnoloji rəqabət.', position: { x: 35, y: 65 }, cost: 900 },
       { id: 'space_race', name: 'Süni İntellekt', icon: Brain, unlocked: false, description: 'ChatGPT, maşın öyrənməsi və AI texnologiyalarının kütləvi yayılması. Avtomatlaşdırma və gələcək iş bazarının dəyişməsi.', position: { x: 70, y: 75 }, cost: 900 }
     ]
