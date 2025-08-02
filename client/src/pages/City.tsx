@@ -1934,7 +1934,7 @@ export default function City() {
 
   // Modern Çağ maksimum XP hesablama
   const getModernAgeMaxXp = (): number => {
-    return 13000; // Modern Çağ toplam XP (820×5 + 840×5 + 860×5 + 880×5 + 900×5)
+    return 21500; // Modern Çağ toplam XP (820×5 + 840×5 + 860×5 + 880×5 + 900×5 = 21500)
   };
 
   // Rönesans açılma kontrolü
