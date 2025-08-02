@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Church, Compass, BookOpenCheck, Telescope, Snowflake } from 'lucide-react';
+import { ArrowLeft, Flame, Mountain, Pickaxe, Bone, TreePine, Footprints, Crown, Coins, Lock, Star, Apple, Palette, Users, Target, Home, Music, Shirt, MessageCircle, Sparkles, Dog, Zap, Shield, RefreshCw, Hammer, BookOpen, Sword, Heart, Wrench, Crosshair, ChevronLeft, ChevronRight, Wheat, Droplets, ScrollText, Triangle, Skull, Theater, User, Gem, Award, Eye, Sun, Building2, Scale, Brush, Ship, Layers, Leaf, Car, Handshake, Pyramid, TrendingDown, Axe, TrendingUp, CircleDollarSign, Spade, Truck, ChefHat, Beef, Swords, Sunrise, Flag, Circle, Check, Bird, Cross, Sparkle, PenTool, Book, Merge, FileText, DollarSign, Scroll, Coffee, Package, Split, CreditCard, Hash, Calculator, School, Building, RotateCcw, Cog, Train, Settings, Radio, Camera, Globe, Rocket, Factory, Navigation, Lightbulb, Microchip, Wifi, Phone, Brain, Laptop, Battery, Monitor, Network, Plug, Briefcase, Clipboard, Microscope, Plane, Atom, Tv, GraduationCap, Link, Church, Compass, BookOpenCheck, Telescope, Snowflake, Signal } from 'lucide-react';
 import islamicArmyBackground from '@assets/7d8e8d54-6e6c-48a0-a344-cd566f89e363_1753508973745.jpg';
 import islamicCityBackground from '@assets/9dd9647c-f45a-4465-9d5b-3dc90dfa10b7_1753510111609.jpg';
 
@@ -54,6 +54,7 @@ import modernWarBackground from '@assets/a2d2b8eb-d50d-407e-82a7-eb5483f00436_17
 import modernSpaceBackground from '@assets/a776307a-4606-4b40-bc36-a0ebddecf1f7_1754150956300.jpg';
 import modernCityBackground from '@assets/5f3b9866-3b61-452b-9a27-781483dc6641_1754151338776.jpg';
 import modernFutureBackground from '@assets/8ee63a02-f42c-4389-a97c-111f960cb959_1754155292255.jpg';
+import galacticBackground from '@assets/f357fcbd-6fb1-4fa9-8e65-eb16da01e0c7_1754160427222.jpg';
 
 // Xəritə bölümləri və özelliklər
 const MAP_SECTIONS = [
@@ -1339,11 +1340,11 @@ export default function City() {
       bgColor: 'from-gray-700 via-slate-600 to-gray-700',
       textColor: 'text-gray-100',
       features: [
-        { id: 'space_station', name: 'Kosmik Stansiya', icon: Building2, unlocked: false, description: 'Yerdə atmosferdən kənar kosmik stansiyanın tikintisi və kosmik həyatın başlanması. Böyük məsafələrdə yaşayış məkanlarının yaradılması.', position: { x: 20, y: 25 }, cost: 1000 },
-        { id: 'warp_drive', name: 'Warp Mühərrik', icon: Zap, unlocked: false, description: 'İşıq sürətindən daha sürətli səyahət texnologiyasının inkişafı. Galaktikanın uzaq nöqtələrinə səyahət imkanları.', position: { x: 50, y: 35 }, cost: 1000 },
-        { id: 'quantum_computer', name: 'Kvant Kompüter', icon: Microchip, unlocked: false, description: 'Kvant mexanikası əsasında fəaliyyət göstərən yeni nəsil süper kompüterlər. Kosmik hesablamalar və AI sistemləri.', position: { x: 80, y: 45 }, cost: 1000 },
-        { id: 'artificial_gravity', name: 'Süni Qravitasiya', icon: RotateCcw, unlocked: false, description: 'Kosmik gəmilərdə və stansiyelərdə yerə bənzər qravitasiya sahələrinin yaradılması. Kosmosda rahat yaşayış şəraiti.', position: { x: 35, y: 65 }, cost: 1000 },
-        { id: 'fusion_reactor', name: 'Fuzion Reaktoru', icon: Flame, unlocked: false, description: 'Ulduzlardakı kimi nüvə füzyon prosesindən istifadə edən güclü enerji mənbələri. Kosmik gəmilər üçün sonsuz enerji.', position: { x: 70, y: 75 }, cost: 1000 }
+        { id: 'space_station', name: 'Laniakea Protokolu (2086)', icon: Handshake, unlocked: false, description: 'Dünya dövlətləri və korporasiyalar ilk dəfə qeyri-planetar resurs idarəsi üzrə razılaşma imzalayır. Kosmik genişlənmə çağının rəsmi başlanğıcı.', position: { x: 20, y: 25 }, cost: 1000 },
+        { id: 'warp_drive', name: 'İlk Kvant Anlaşmazlığı', icon: Swords, unlocked: false, description: 'Yerin və Marsın süni intellekt idarə sistemləri arasında ilk dəfə protokol uyğunsuzluğu baş verir. Qalaktik diplomatik çətinliklərin başlanğıcı.', position: { x: 50, y: 35 }, cost: 1000 },
+        { id: 'quantum_computer', name: 'Andromeda Portu', icon: Signal, unlocked: false, description: 'Uzaq qalaktikalardan gələn ilk rəsmi siqnallar süni intellektlər tərəfindən deşifrə olunur. Qalaktiklərarası əlaqənin qurulması.', position: { x: 80, y: 45 }, cost: 1000 },
+        { id: 'artificial_gravity', name: 'Multisivilizasiya Müqaviləsi', icon: Brain, unlocked: false, description: 'Yer və ilk kəşf edilmiş qalaktik ağıl formaları arasında rəsmi qarşılıqlı tanınma və əməkdaşlıq sənədi imzalanır. Kosmik diplomatik çağ.', position: { x: 35, y: 65 }, cost: 1000 },
+        { id: 'fusion_reactor', name: 'Qaranlıq Enerji', icon: Zap, unlocked: false, description: 'Kvant enerji sistemləri vasitəsilə ilk dəfə qaranlıq enerji istifadəyə alınır. Kainatın genişlənməsindən enerji çıxarma texnologiyası.', position: { x: 70, y: 75 }, cost: 1000 }
       ]
     }
   ];
@@ -7053,7 +7054,7 @@ export default function City() {
               key={section.id}
               className={`relative h-screen w-full max-w-full bg-gradient-to-b ${sectionStyle.bgColor} ${sectionStyle.textColor}`}
               style={{
-                // Galaktik background - eğer varsa
+                backgroundImage: `url(${galacticBackground})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat'
