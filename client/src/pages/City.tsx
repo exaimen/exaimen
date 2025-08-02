@@ -968,7 +968,9 @@ export default function City() {
     'enlightenment', 'french_revolution', 'napoleon_era', 'american_independence', 'scientific_revolution', // Modern Çağ - 2 (5 kart)
     'electricity', 'telegraph', 'photography', 'medical_advances', 'urbanization', // Modern Çağ - 3 (5 kart)
     'world_war_one', 'automobile', 'aviation', 'mass_media', 'womens_rights', // Modern Çağ - 4 (5 kart)
-    'world_war_two', 'nuclear_age', 'united_nations', 'decolonization', 'space_race' // Modern Çağ - 5 (5 kart)
+    'world_war_two', 'nuclear_age', 'united_nations', 'decolonization', 'space_race', // Modern Çağ - 5 (5 kart)
+    // Galaktik Çağ kartları  
+    'space_station', 'warp_drive', 'quantum_computer', 'artificial_gravity', 'fusion_reactor' // Galaktik - 1 (5 kart)
   ];
   
   // İlkel çağ xəritə oyunu logu
@@ -1517,6 +1519,11 @@ export default function City() {
       return MODERN_AGE_SECTIONS.find(s => s.id === sectionId);
     }
     
+    // Galaktik Çağ səhifələri
+    if (sectionId.startsWith('galactic-')) {
+      return GALACTIC_AGE_SECTIONS.find(s => s.id === sectionId);
+    }
+    
     return null;
   };
 
@@ -1704,6 +1711,28 @@ export default function City() {
       console.log('✅ Modern Çağ feature tapıldı:', feature.name);
       
       // Modern Çağ modal açılışı - Rönesans sistemi kimi tam funksional
+      setSelectedFeature(feature);
+      setSelectedSection(sectionId);
+      setIsModalOpen(true);
+      return;
+    }
+    
+    // Galaktik Çağ kəşfiyyatları üçün
+    if (sectionId?.startsWith('galactic-')) {
+      console.log(`🚀 Galaktik Çağ kartı clicked: ${actualFeatureId}`);
+      
+      // Galaktik Çağ feature-ı tap
+      const section = GALACTIC_AGE_SECTIONS.find(s => s.id === sectionId);
+      const feature = section?.features.find(f => f.id === actualFeatureId);
+      
+      if (!feature) {
+        console.warn(`⚠️ Galaktik Çağ feature tapılmadı: ${actualFeatureId}`);
+        return;
+      }
+      
+      console.log('✅ Galaktik Çağ feature tapıldı:', feature.name);
+      
+      // Galaktik Çağ modal açılışı - Modern Çağ sistemi kimi tam funksional
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
