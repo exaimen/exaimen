@@ -1340,10 +1340,10 @@ export default function City() {
       bgColor: 'from-gray-700 via-slate-600 to-gray-700',
       textColor: 'text-gray-100',
       features: [
-        { id: 'space_station', name: 'Laniakea Protokolu (2086)', icon: Handshake, unlocked: false, description: 'Dünya dövlətləri və korporasiyalar ilk dəfə qeyri-planetar resurs idarəsi üzrə razılaşma imzalayır. Kosmik genişlənmə çağının rəsmi başlanğıcı.', position: { x: 20, y: 25 }, cost: 1000 },
-        { id: 'warp_drive', name: 'İlk Kvant Anlaşmazlığı', icon: Swords, unlocked: false, description: 'Yerin və Marsın süni intellekt idarə sistemləri arasında ilk dəfə protokol uyğunsuzluğu baş verir. Qalaktik diplomatik çətinliklərin başlanğıcı.', position: { x: 50, y: 35 }, cost: 1000 },
-        { id: 'quantum_computer', name: 'Andromeda Portu', icon: Signal, unlocked: false, description: 'Uzaq qalaktikalardan gələn ilk rəsmi siqnallar süni intellektlər tərəfindən deşifrə olunur. Qalaktiklərarası əlaqənin qurulması.', position: { x: 80, y: 45 }, cost: 1000 },
-        { id: 'artificial_gravity', name: 'Multisivilizasiya Müqaviləsi', icon: Brain, unlocked: false, description: 'Yer və ilk kəşf edilmiş qalaktik ağıl formaları arasında rəsmi qarşılıqlı tanınma və əməkdaşlıq sənədi imzalanır. Kosmik diplomatik çağ.', position: { x: 35, y: 65 }, cost: 1000 },
+        { id: 'space_station', name: 'Laniakea Protokolu', icon: Handshake, unlocked: false, description: 'Dünya dövlətləri və korporasiyalar 2086-cı ildə ilk dəfə qeyri-planetar resurs idarəsi üzrə razılaşma imzalayır. Kosmik genişlənmə çağının rəsmi başlanğıcı.', position: { x: 20, y: 25 }, cost: 920 },
+        { id: 'warp_drive', name: 'İlk Kvant Anlaşmazlığı', icon: Swords, unlocked: false, description: 'Yerin və Marsın süni intellekt idarə sistemləri arasında ilk dəfə protokol uyğunsuzluğu baş verir. Qalaktik diplomatik çətinliklərin başlanğıcı.', position: { x: 50, y: 35 }, cost: 940 },
+        { id: 'quantum_computer', name: 'Andromeda Portu', icon: Signal, unlocked: false, description: 'Uzaq qalaktikalardan gələn ilk rəsmi siqnallar süni intellektlər tərəfindən deşifrə olunur. Qalaktiklərarası əlaqənin qurulması.', position: { x: 80, y: 45 }, cost: 960 },
+        { id: 'artificial_gravity', name: 'Multisivilizasiya Müqaviləsi', icon: Brain, unlocked: false, description: 'Yer və ilk kəşf edilmiş qalaktik ağıl formaları arasında rəsmi qarşılıqlı tanınma və əməkdaşlıq sənədi imzalanır. Kosmik diplomatik çağ.', position: { x: 35, y: 65 }, cost: 980 },
         { id: 'fusion_reactor', name: 'Qaranlıq Enerji', icon: Zap, unlocked: false, description: 'Kvant enerji sistemləri vasitəsilə ilk dəfə qaranlıq enerji istifadəyə alınır. Kainatın genişlənməsindən enerji çıxarma texnologiyası.', position: { x: 70, y: 75 }, cost: 1000 }
       ]
     }
@@ -7009,7 +7009,7 @@ export default function City() {
                     const galacticFeatures = GALACTIC_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
                     const galacticUnlockedFeatures = userUnlockedFeatures.filter(uf => galacticFeatures.includes(uf.featureId));
                     const currentGalacticXp = galacticUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                    const targetXp = 12500; // Galaktik hedef XP (2500*5 = 12500)
+                    const targetXp = 4800; // Galaktik hedef XP (920+940+960+980+1000 = 4800)
                     return `${currentGalacticXp}/${targetXp}`;
                   })()}
                 </span>
@@ -7021,7 +7021,7 @@ export default function City() {
                         const galacticFeatures = GALACTIC_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
                         const galacticUnlockedFeatures = userUnlockedFeatures.filter(uf => galacticFeatures.includes(uf.featureId));
                         const currentGalacticXp = galacticUnlockedFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
-                        const targetXp = 12500;
+                        const targetXp = 4800;
                         return Math.min(100, (currentGalacticXp / targetXp) * 100);
                       })()}%` 
                     }}
