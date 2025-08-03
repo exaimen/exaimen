@@ -1118,17 +1118,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`🔄 Session completed - recalculating ${cardIds.length} cards with normal mode algorithm`);
       
-      // Recalculate each card with normal mode algorithm
+      // Reset last session counts and apply spaced repetition based on last session
       const updatedCards = [];
       for (const cardId of cardIds) {
         const card = await storage.getFlashcard(cardId);
         if (card && card.userId === userId) {
-          // Force recalculate with normal mode (sessionMode = false)
-          const recalculatedCard = await storage.updateFlashcardReviewStatus(
-            cardId, 
-            card.difficulty, // Use last difficulty but recalculate with normal mode
-            false // sessionMode = false for normal mode calculation
-          );
+          // Apply spaced repetition using last session counts 
+          const lastSessionHardCount = card.lastSessionHardCount || 0;
+          const lastSessionMediumCount = card.lastSessionMediumCount || 0;
+          const lastSessionEasyCount = card.lastSessionEasyCount || 0;
+          
+          // Calculate spaced repetition interval based on last session
+          let finalDifficulty = 'easy'; // default
+          let inactiveDays = 4; // default for easy
+          
+          if (lastSessionHardCount > 0) {
+            finalDifficulty = 'hard';
+            inactiveDays = 1;
+          } else if (lastSessionMediumCount > 0) {
+            finalDifficulty = 'medium';
+            inactiveDays = 2;
+          } else if (lastSessionEasyCount > 0) {
+            finalDifficulty = 'easy';
+            inactiveDays = 4;
+          }
+          
+          console.log(`🔄 Card ${cardId}: lastSession(h=${lastSessionHardCount}, m=${lastSessionMediumCount}, e=${lastSessionEasyCount}) → ${finalDifficulty} → ${inactiveDays} days`);
+          
+          // Update card with spaced repetition interval and reset last session counts
+          const today = new Date();
+          const nextReviewDate = new Date(today.getTime() + inactiveDays * 24 * 60 * 60 * 1000);
+          
+          const recalculatedCard = await storage.updateFlashcard(cardId, {
+            difficulty: finalDifficulty,
+            nextReviewDate: nextReviewDate,
+            lastSessionHardCount: 0, // Reset for next session
+            lastSessionMediumCount: 0, // Reset for next session
+            lastSessionEasyCount: 0 // Reset for next session
+          });
+          
           if (recalculatedCard) {
             updatedCards.push(recalculatedCard);
           }

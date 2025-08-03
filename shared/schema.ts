@@ -69,9 +69,13 @@ export const flashcards = pgTable("flashcards", {
   streak: integer("streak").default(0).notNull(), // How many consecutive times card was marked easy
   reviewCount: integer("review_count").default(0).notNull(), // Total number of reviews
   lastReviewed: timestamp("last_reviewed"), // When the card was last reviewed
-  hardCount: integer("hard_count").default(0).notNull(), // Count of times marked as hard
-  mediumCount: integer("medium_count").default(0).notNull(), // Count of times marked as medium
-  easyCount: integer("easy_count").default(0).notNull(), // Count of times marked as easy
+  hardCount: integer("hard_count").default(0).notNull(), // Count of times marked as hard (ALL TIME)
+  mediumCount: integer("medium_count").default(0).notNull(), // Count of times marked as medium (ALL TIME)
+  easyCount: integer("easy_count").default(0).notNull(), // Count of times marked as easy (ALL TIME)
+  // Last session counts for spaced repetition algorithm
+  lastSessionHardCount: integer("last_session_hard_count").default(0).notNull(), // Last session hard count
+  lastSessionMediumCount: integer("last_session_medium_count").default(0).notNull(), // Last session medium count
+  lastSessionEasyCount: integer("last_session_easy_count").default(0).notNull(), // Last session easy count
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

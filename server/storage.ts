@@ -709,35 +709,32 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0 ? result[0] : undefined;
   }
 
-  // YENİ ALGORİTMA - ZOR kartlar daha hızlı tekrar
-  private calculateInactiveDaysFromCounts(hardCount: number, mediumCount: number, easyCount: number): number {
-    // REAL SPACED REPETITION TABLE IMPLEMENTATION
-    // Based on difficulty combinations, intervals are 1, 2, or 4 days
+  // LAST SESSION ALGORİTMASI - Yalnız son oturum üçün spaced repetition
+  private calculateInactiveDaysFromLastSession(lastHardCount: number, lastMediumCount: number, lastEasyCount: number): number {
+    const lastHardMediumCount = lastHardCount + lastMediumCount;
     
-    const hardMediumCount = hardCount + mediumCount;
-    
-    console.log(`🧮 Algorithm: h=${hardCount}, m=${mediumCount}, e=${easyCount} => h+m=${hardMediumCount}`);
+    console.log(`🎯 LAST SESSION Algorithm: h=${lastHardCount}, m=${lastMediumCount}, e=${lastEasyCount} => h+m=${lastHardMediumCount}`);
     
     // PRIORITY 1: Hard combinations (any hard) → 1 day
-    if (hardCount > 0) {
-      console.log(`📝 Hard count > 0 (${hardCount}) → 1 day interval`);
+    if (lastHardCount > 0) {
+      console.log(`📝 Last session hard count > 0 (${lastHardCount}) → 1 day interval`);
       return 1;
     }
     
-    // PRIORITY 2: Medium + Hard combinations → 2 days  
-    if (hardMediumCount > 0) {
-      console.log(`📝 Hard+Medium count > 0 (${hardMediumCount}) → 2 days interval`);
+    // PRIORITY 2: Medium only → 2 days  
+    if (lastHardMediumCount > 0) {
+      console.log(`📝 Last session hard+medium count > 0 (${lastHardMediumCount}) → 2 days interval`);
       return 2;
     }
     
     // PRIORITY 3: Easy only → 4 days
-    if (easyCount > 0 && hardMediumCount === 0) {
-      console.log(`📝 Easy only (${easyCount} easy, 0 hard+medium) → 4 days interval`);
+    if (lastEasyCount > 0 && lastHardMediumCount === 0) {
+      console.log(`📝 Last session easy only (${lastEasyCount} easy, 0 hard+medium) → 4 days interval`);
       return 4;
     }
     
     // DEFAULT: No reviews yet → 1 day
-    console.log(`📝 No reviews yet → 1 day default interval`);
+    console.log(`📝 No last session reviews → 1 day default interval`);
     return 1;
   }
 
@@ -748,31 +745,41 @@ export class DatabaseStorage implements IStorage {
     
     let nextReviewDateObj: Date;
     let streak = currentCard.streak || 0;
+    
+    // ALL TIME COUNTS - İstatistiklər üçün
     let hardCount = currentCard.hardCount || 0;
     let mediumCount = currentCard.mediumCount || 0;
     let easyCount = currentCard.easyCount || 0;
+    
+    // LAST SESSION COUNTS - Spaced repetition üçün  
+    let lastSessionHardCount = currentCard.lastSessionHardCount || 0;
+    let lastSessionMediumCount = currentCard.lastSessionMediumCount || 0;
+    let lastSessionEasyCount = currentCard.lastSessionEasyCount || 0;
+    
     const today = new Date();
     
     if (sessionMode) {
-      // OTURUM MODU - Session içində immediate repetition, final calculation normal mode
+      // OTURUM MODU - Session içində immediate repetition
       switch (difficulty) {
         case 'easy':
-          easyCount++;
-          // Session mode'da immediate repetition yok, direkt normal algoritma
-          const inactiveDaysSessionEasy = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
-          nextReviewDateObj = addDays(today, inactiveDaysSessionEasy);
+          easyCount++; // ALL TIME
+          lastSessionEasyCount++; // LAST SESSION
+          // Session mode'da immediate repetition yok, 10 dakika sonra
+          nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           streak++;
           break;
           
         case 'medium':
-          mediumCount++;
-          // Orta: 10 dakika sonra tekrar + normal algoritma
+          mediumCount++; // ALL TIME
+          lastSessionMediumCount++; // LAST SESSION
+          // Orta: 10 dakika sonra tekrar
           nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           break;
           
         case 'hard':
-          hardCount++;
-          // Zor: 5 dakika sonra tekrar + normal algoritma
+          hardCount++; // ALL TIME  
+          lastSessionHardCount++; // LAST SESSION
+          // Zor: 5 dakika sonra tekrar
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
           streak = 0;
           break;
@@ -781,30 +788,30 @@ export class DatabaseStorage implements IStorage {
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
       }
     } else {
-      // OTURUM SONRASI ZAMANLAMA - Kullanıcının tam istekleri
+      // NORMAL MODE - Direct calculation for spaced repetition using LAST SESSION counts
       switch (difficulty) {
         case 'easy':
-          easyCount++;
-          
-          // Frontend algoritmasını uygula
-          const inactiveDays = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
-          nextReviewDateObj = addDays(today, inactiveDays);
+          easyCount++; // ALL TIME
+          lastSessionEasyCount++; // LAST SESSION
+          // Use LAST SESSION counts for spaced repetition
+          const inactiveDaysEasy = this.calculateInactiveDaysFromLastSession(lastSessionHardCount, lastSessionMediumCount, lastSessionEasyCount);
+          nextReviewDateObj = addDays(today, inactiveDaysEasy);
           streak++;
           break;
           
         case 'medium':
-          mediumCount++;
-          
-          // Frontend algoritmasını uygula
-          const inactiveDaysMedium = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
+          mediumCount++; // ALL TIME
+          lastSessionMediumCount++; // LAST SESSION
+          // Use LAST SESSION counts for spaced repetition
+          const inactiveDaysMedium = this.calculateInactiveDaysFromLastSession(lastSessionHardCount, lastSessionMediumCount, lastSessionEasyCount);
           nextReviewDateObj = addDays(today, inactiveDaysMedium);
           break;
           
         case 'hard':
-          hardCount++;
-          
-          // Frontend algoritmasını uygula
-          const inactiveDaysHard = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
+          hardCount++; // ALL TIME
+          lastSessionHardCount++; // LAST SESSION
+          // Use LAST SESSION counts for spaced repetition
+          const inactiveDaysHard = this.calculateInactiveDaysFromLastSession(lastSessionHardCount, lastSessionMediumCount, lastSessionEasyCount);
           nextReviewDateObj = addDays(today, inactiveDaysHard);
           streak = 0;
           break;
@@ -826,6 +833,9 @@ export class DatabaseStorage implements IStorage {
       hardCount,
       mediumCount,
       easyCount,
+      lastSessionHardCount,
+      lastSessionMediumCount,
+      lastSessionEasyCount,
       lastReviewed,
       reviewCount: (currentCard.reviewCount || 0) + 1
     };
