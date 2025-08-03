@@ -77,12 +77,11 @@ Session continuation: "Əla! hər şeyi xatırla, sabah davam edərik, İnşəAl
 - **Firebase**: Social authentication provider
 - **Neon**: Serverless PostgreSQL hosting
 
-## Recent Changes (August 2, 2025)
-- ✅ Galactic Age completely finalized with all 5 cards operational
-- ✅ Card content updated: Laniakea Protocol, First Quantum Disagreement, Andromeda Port, Multicivilization Agreement, Dark Energy
-- ✅ XP system synchronized: database and UI now consistent (920, 940, 960, 980, 1000 XP)
-- ✅ Progress tracking fixed: 4800/4800 total XP calculation correct
-- ✅ Visual consistency: card badges match modal window XP values
-- ✅ Background integration: galactic space theme successfully applied
-- ✅ Turkish/Azerbaijani localization maintained throughout
-- ✅ All unlock mechanics working properly with sequential progression
+## Recent Changes (August 3, 2025)
+- ✅ Era-specific progress bars implemented: each age now shows only its own XP progress
+- ✅ Primitive Age progress bar shows accurate 3635/3635 XP instead of total XP
+- ✅ Fixed XP cross-contamination issue between different civilizations
+- ✅ Modal XP sections updated to uniform purple color (#8B5CF6) across all ages
+- ✅ Orta Çağ Qərb, Modern Age, and İlkel Çağ modals now display consistent purple XP backgrounds
+- ✅ White text and purple-100 accents applied for better contrast and readability
+- ✅ All modal interfaces now match user's preferred purple color scheme from screenshots
