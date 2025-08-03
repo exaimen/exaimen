@@ -2135,13 +2135,24 @@ export default function City() {
     return totalModernAgeXp;
   };
 
+  // İlkel Çağ üçün real XP hesablaması - sadəcə İlkel Çağ kartlarından alınan XP
+  const getCurrentPrimitiveXp = () => {
+    const primitiveFeatures = PRIMITIVE_AGE_SECTIONS.flatMap(s => s.features.map(f => f.id));
+    const unlockedPrimitiveFeatures = userUnlockedFeatures.filter(uf => 
+      primitiveFeatures.includes(uf.featureId)
+    );
+    
+    const totalPrimitiveXp = unlockedPrimitiveFeatures.reduce((sum, uf) => sum + (uf.xpReward || 0), 0);
+    return totalPrimitiveXp;
+  };
+
   // İkili XP Sistemi: Çağ-spesifik progress bar XP hesablaması
   const getCurrentAgeXp = (): number => {
     const totalXp = user?.xp || 0;
     
-    // İlkel Çağ (0-3635 XP)
+    // İlkel Çağ (0-3635 XP) - sadəcə İlkel Çağ kartlarından alınan XP-ni göstər
     if (totalXp <= 3635) {
-      return totalXp;
+      return getCurrentPrimitiveXp();
     }
     
     // Antik Mısır (3636-10135 XP) - 3635'dan sonraki XP'yi göstər
