@@ -474,7 +474,7 @@ const MIDDLE_AGE_WEST_SECTIONS = [
     bgColor: 'from-blue-600 via-sky-500 to-blue-600',
     textColor: 'text-blue-100',
     features: [
-      { id: 'first_crusade', name: 'I Xaçlı Səfəri', icon: Sword, unlocked: false, description: '1096-1099-cu illərdə Papa II Urbanın çağırışı ilə başlanan birinci xaçlı səfər. Qüdsün Xristianlar tərəfindən ələ keçirilməsi.', position: { x: 20, y: 25 }, cost: 680 },
+      { id: 'first_crusade_west', name: '1.Xaçlı Səfəri', icon: Sword, unlocked: false, description: '1096-1099-cu illərdə Papa II Urbanın çağırışı ilə başlanan birinci xaçlı səfər. Qüdsün Xristianlar tərəfindən ələ keçirilməsi.', position: { x: 20, y: 25 }, cost: 680 },
       { id: 'universities', name: 'Universitetlər', icon: GraduationCap, unlocked: false, description: '11-12-ci əsrlərdə Avropada universitetlərin qurulması. Bolonya, Paris və Oxford kimi ali təhsil mərkəzlərinin yaranması.', position: { x: 50, y: 35 }, cost: 680 },
       { id: 'urban_revival', name: 'Şəhərlərin canlanması', icon: Building, unlocked: false, description: '11-12-ci əsrlərdə ticarətin inkişafı ilə şəhər həyatının yenidən canlanması. Burjuaziya sinfinin formalaşması.', position: { x: 80, y: 45 }, cost: 680 },
       { id: 'magna_carta_new', name: 'Magna Carta', icon: FileText, unlocked: false, description: '1215-ci ildə İngiltərədə kralın səlahiyyətlərinin məhdudlaşdırılması. Qanun qarşısında bərabərlik prinsiplərinin yaranması.', position: { x: 35, y: 65 }, cost: 680 },
@@ -958,7 +958,7 @@ export default function City() {
     'christianity_official', 'frankish_kingdom', 'arthur_legend', 'roman_law', 'britain_conquest', // Orta Çağ Qərb - 1 (5 kart)
     'carolingian_dynasty', 'charlemagne_great', 'verdun_treaty', 'viking_raids', 'classic_feudalism', // Orta Çağ Qərb - 2 (5 kart)
     'otto_emperor', 'cluny_reforms', 'norman_invasion', 'gregorian_reforms', 'three_field_system', // Orta Çağ Qərb - 3 (5 kart)
-    'first_crusade', 'universities', 'urban_revival', 'magna_carta_new', 'religious_orders', // Orta Çağ Qərb - 4 (5 kart)
+    'first_crusade_west', 'universities', 'urban_revival', 'magna_carta_new', 'religious_orders', // Orta Çağ Qərb - 4 (5 kart)
     'parliament', 'avignon_captivity', 'black_plague', 'printing_press', 'hundred_years_war_new', // Orta Çağ Qərb - 5 (5 kart)
     // Rönesans kartları
     'city_states', 'humanism_philosophy', 'printing_press', 'medici_family', 'platonic_academy', // Rönesans - 1 (5 kart)
