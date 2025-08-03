@@ -506,7 +506,7 @@ const RENAISSANCE_SECTIONS = [
     features: [
       { id: 'city_states', name: 'Şəhər Dövlətləri', icon: Flag, unlocked: false, description: 'İtalyan şəhər dövlətlərinin yüksəlişi və mustəqil hakimiyyətlərin formalaşması. Venedik, Florensiya, Milanın güclənməsi.', position: { x: 20, y: 25 }, cost: 720 },
       { id: 'humanism_philosophy', name: 'Humanizm', icon: Heart, unlocked: false, description: 'Petrarkanın humanizm fəlsəfəsi və insan onurunun kəşf edilməsi. İnsan mərkəzli dünya görüşünün yaranması.', position: { x: 50, y: 35 }, cost: 720 },
-      { id: 'printing_press', name: 'Çap Maşını', icon: Book, unlocked: false, description: 'Qutenbergin ixtirası və kitabların kütləvi istehsalının başlanması. Bilginin yayılması və savadlılığın artması.', position: { x: 80, y: 45 }, cost: 720 },
+      { id: 'gutenberg_press', name: 'Qutenberg Çapı', icon: Book, unlocked: false, description: 'Qutenbergin ixtirası və kitabların kütləvi istehsalının başlanması. Bilginin yayılması və savadlılığın artması.', position: { x: 80, y: 45 }, cost: 720 },
       { id: 'medici_family', name: 'Mediçi Ailəsi', icon: Crown, unlocked: false, description: 'Florensiyada güclü Mediçi ailəsinin hakimiyyəti və sənət himayəçiliyi. Böyük Lorenzo dövrü və mədəni dirçəliş.', position: { x: 35, y: 65 }, cost: 720 },
       { id: 'platonic_academy', name: 'Platonik Akademiyası', icon: GraduationCap, unlocked: false, description: 'Florensiyada qurulmuş Platonik Akademiya və qədim yunan fəlsəfəsinin dirçəlişi. Yeni təhsil metodlarının yaranması.', position: { x: 70, y: 75 }, cost: 720 }
     ]
@@ -961,7 +961,7 @@ export default function City() {
     'first_crusade_west', 'universities', 'urban_revival', 'magna_carta_new', 'religious_orders', // Orta Çağ Qərb - 4 (5 kart)
     'parliament', 'avignon_captivity', 'black_plague', 'printing_press', 'hundred_years_war_new', // Orta Çağ Qərb - 5 (5 kart)
     // Rönesans kartları
-    'city_states', 'humanism_philosophy', 'printing_press', 'medici_family', 'platonic_academy', // Rönesans - 1 (5 kart)
+    'city_states', 'humanism_philosophy', 'gutenberg_press', 'medici_family', 'platonic_academy', // Rönesans - 1 (5 kart)
     'oil_painting', 'fresco_art', 'mona_lisa', 'sistine_chapel', 'school_of_athens', // Rönesans - 2 (5 kart)
     'florence_cathedral', 'america_discovery', 'india_sea_route', 'the_prince', 'ninety_five_theses', // Rönesans - 3 (5 kart)
     'heliocentric_theory', 'anatomy_vesalius', 'satirical_style', 'architectural_innovation', 'council_of_trent', // Rönesans - 4 (5 kart)
