@@ -1147,7 +1147,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Update card with spaced repetition interval and reset last session counts
           const today = new Date();
-          const nextReviewDate = new Date(today.getTime() + inactiveDays * 24 * 60 * 60 * 1000);
+          const nextReviewDate = new Date(today);
+          nextReviewDate.setDate(today.getDate() + inactiveDays);
           
           const recalculatedCard = await storage.updateFlashcard(cardId, {
             difficulty: finalDifficulty,
