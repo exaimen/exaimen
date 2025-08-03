@@ -1174,10 +1174,10 @@ export default function City() {
       middleWestFeatures: middleWestFeatures.length,
       allMiddleWestUnlocked,
       currentXP: user?.xp || 0,
-      isCompleted: allMiddleWestUnlocked && (user?.xp || 0) >= 58635  // 150 kart + 58635 XP
+      isCompleted: allMiddleWestUnlocked && (user?.xp || 0) >= 61135  // 150 kart + 61135 XP (44635 Şərq + 16500 Qərb)
     });
     
-    return allMiddleWestUnlocked && (user?.xp || 0) >= 58635;
+    return allMiddleWestUnlocked && (user?.xp || 0) >= 61135; // 44635 (Orta Çağ Şərq tamamlanma) + 16500 (Orta Çağ Qərb) = 61135 XP
   };
 
   // Rönesans tamamlanma kontrolü
@@ -2030,7 +2030,12 @@ export default function City() {
     const requiredXp = 61135; // Total XP needed including Middle West completion (44635 + 16500)
     const currentTotalXp = getTotalUserXp();
     console.log(`🎨 Renaissance unlock check: ${currentTotalXp}/${requiredXp} XP`);
-    return currentTotalXp >= requiredXp;
+    
+    // Orta Çağ Şərq və Qərb-in hər ikisi tamamlanmalıdır
+    const isMiddleEastDone = isMiddleEastCompleted();
+    const isMiddleWestDone = isMiddleWestCompleted();
+    
+    return currentTotalXp >= requiredXp && isMiddleEastDone && isMiddleWestDone;
   };
 
   // Modern Çağ açılma kontrolü
