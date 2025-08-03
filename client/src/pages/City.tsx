@@ -5978,50 +5978,50 @@ export default function City() {
         {/* Modal Component - Orta Çağ Qərb tema - ORTA ÇAĞ ŞƏRQ İLƏ TAM EYNİ STRUKTUR */}
         {isModalOpen && selectedFeature && selectedSection?.startsWith('middle-west-') && (
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-              <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-purple-900 to-violet-800 border-purple-600 shadow-2xl">
+              <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-blue-900 to-sky-900 border-blue-600 shadow-2xl">
                 <div className="flex h-auto">
                   {/* Sol Kısım - Orta Çağ Qərb Card Visual */}
-                  <div className="w-1/2 bg-gradient-to-br from-purple-800 to-violet-700 flex items-center justify-center relative border-r border-purple-600">
+                  <div className="w-1/2 bg-gradient-to-br from-blue-800 to-sky-800 flex items-center justify-center relative border-r border-blue-600">
                     <div className="relative w-32 h-24">
                       {/* Card Background - Orta Çağ Qərb teması */}
-                      <div className="absolute inset-0 rounded-lg border-2 border-purple-500 shadow-2xl"
+                      <div className="absolute inset-0 rounded-lg border-2 border-blue-500 shadow-2xl"
                            style={{
-                             background: 'linear-gradient(135deg, #7e22ce 0%, #a855f7 30%, #c084fc 70%, #d8b4fe 100%)'
+                             background: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 30%, #60a5fa 70%, #93c5fd 100%)'
                            }}>
                         {/* Center Icon */}
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-purple-100 opacity-100" />
+                          <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-blue-100 opacity-100" />
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Sağ Kısım - Orta Çağ Qərb Information */}
-                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-purple-900">
+                  <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-blue-900">
                     {/* Card Name */}
-                    <h3 className="text-2xl font-bold text-center font-serif text-purple-200">
+                    <h3 className="text-2xl font-bold text-center font-serif text-blue-200">
                       {selectedFeature.name}
                     </h3>
                     
                     {/* Description */}
-                    <p className="text-center leading-tight px-3 py-1 text-purple-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
+                    <p className="text-center leading-tight px-3 py-1 text-blue-100" style={{ fontSize: '9px', lineHeight: '1.2' }}>
                       {selectedFeature.description}
                     </p>
 
                     {/* Cost and XP Reward */}
                     <div className="space-y-2">
-                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-800">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-800">
                         <Coins className="w-5 h-5 text-yellow-400" />
-                        <span className="text-purple-300">{selectedFeature.cost}</span>
-                        <span className="text-sm text-purple-400">coin</span>
+                        <span className="text-blue-300">{selectedFeature.cost}</span>
+                        <span className="text-sm text-blue-400">coin</span>
                       </div>
 
-                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
-                        <Star className="w-5 h-5 text-purple-400" />
-                        <span className="text-purple-300">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-900">
+                        <Star className="w-5 h-5 text-blue-400" />
+                        <span className="text-blue-300">
                           +{selectedFeature.cost}
                         </span>
-                        <span className="text-sm text-purple-400">XP</span>
+                        <span className="text-sm text-blue-400">XP</span>
                       </div>
                     </div>
 
@@ -6037,7 +6037,7 @@ export default function City() {
                               <Star className="w-5 h-5" />
                               <span className="font-bold">Kart Açıldı!</span>
                             </div>
-                            <p className="text-purple-400 text-sm">
+                            <p className="text-blue-400 text-sm">
                               Bu kartın faydalarından artıq yararlanırsınız
                             </p>
                           </div>
@@ -6049,7 +6049,7 @@ export default function City() {
                           <Button 
                             onClick={handleUnlockFeature}
                             disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                            className="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isUnlocking ? (
                               <>
@@ -6064,8 +6064,8 @@ export default function City() {
                             )}
                           </Button>
                           
-                          <div className="text-center text-xs text-purple-400">
-                            Mevcut bakiye: <span className="text-purple-400 font-bold">{user?.coins || 0}</span> coin
+                          <div className="text-center text-xs text-blue-400">
+                            Mevcut bakiye: <span className="text-blue-400 font-bold">{user?.coins || 0}</span> coin
                           </div>
                         </>
                       );
@@ -6885,50 +6885,50 @@ export default function City() {
         {/* Modal Component - Modern Age Modal - Antik Roma tam formatında */}
         {showModernModal && selectedFeature && (
           <Dialog open={showModernModal} onOpenChange={setShowModernModal}>
-            <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-purple-900 to-violet-800 border-purple-600 shadow-2xl">
+            <DialogContent className="max-w-2xl w-full h-auto p-0 bg-gradient-to-br from-blue-900 to-blue-800 border-blue-600 shadow-2xl">
               <div className="flex h-auto">
                 {/* Sol Kısım - Modern Card Visual */}
-                <div className="w-1/2 bg-gradient-to-br from-purple-800 to-violet-700 flex items-center justify-center relative border-r border-purple-600">
+                <div className="w-1/2 bg-gradient-to-br from-blue-800 to-blue-700 flex items-center justify-center relative border-r border-blue-600">
                   <div className="relative w-32 h-24">
                     {/* Card Background - Modern teması - EU Blue theme */}
-                    <div className="absolute inset-0 rounded-lg border-2 border-purple-500 shadow-2xl"
+                    <div className="absolute inset-0 rounded-lg border-2 border-blue-500 shadow-2xl"
                          style={{
-                           background: 'linear-gradient(135deg, #7e22ce 0%, #a855f7 30%, #c084fc 70%, #d8b4fe 100%)'
+                           background: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 70%, #3b82f6 100%)'
                          }}>
                       {/* Center Icon */}
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-purple-100 opacity-100" />
+                        <selectedFeature.icon className="w-14 h-14 drop-shadow-2xl filter brightness-110 text-blue-100 opacity-100" />
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Sağ Kısım - Modern Information */}
-                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-purple-900">
+                <div className="w-1/2 p-6 space-y-4 flex flex-col justify-center bg-blue-900">
                   {/* Card Name */}
-                  <h3 className="text-2xl font-bold text-center font-serif text-purple-200">
+                  <h3 className="text-2xl font-bold text-center font-serif text-blue-200">
                     {selectedFeature.name}
                   </h3>
                   
                   {/* Description */}
-                  <p className="text-center leading-tight px-3 py-1 text-purple-100" style={{ fontSize: '11px', lineHeight: '1.3' }}>
+                  <p className="text-center leading-tight px-3 py-1 text-blue-100" style={{ fontSize: '11px', lineHeight: '1.3' }}>
                     {selectedFeature.description}
                   </p>
 
                   {/* Cost and XP Reward */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-800">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-800">
                       <Coins className="w-5 h-5 text-yellow-400" />
-                      <span className="text-purple-300">{selectedFeature.cost}</span>
-                      <span className="text-sm text-purple-400">coin</span>
+                      <span className="text-blue-300">{selectedFeature.cost}</span>
+                      <span className="text-sm text-blue-400">coin</span>
                     </div>
 
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
-                      <Star className="w-5 h-5 text-purple-400" />
-                      <span className="text-purple-300">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-900">
+                      <Star className="w-5 h-5 text-blue-400" />
+                      <span className="text-blue-300">
                         +{selectedFeature.cost}
                       </span>
-                      <span className="text-sm text-purple-400">XP</span>
+                      <span className="text-sm text-blue-400">XP</span>
                     </div>
                   </div>
 
@@ -6944,7 +6944,7 @@ export default function City() {
                             <Star className="w-5 h-5" />
                             <span className="font-bold">Kart Açıldı!</span>
                           </div>
-                          <p className="text-purple-400 text-sm">
+                          <p className="text-blue-400 text-sm">
                             Bu kartın faydalarından artıq yararlanırsınız
                           </p>
                         </div>
@@ -6956,7 +6956,7 @@ export default function City() {
                         <Button 
                           onClick={handleUnlockFeature}
                           disabled={isUnlocking || !user || (selectedFeature.cost > 0 && user.coins < selectedFeature.cost)}
-                          className="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 rounded-lg shadow-lg transform transition hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isUnlocking ? (
                             <>
@@ -6971,7 +6971,7 @@ export default function City() {
                           )}
                         </Button>
                         
-                        <div className="text-center text-xs text-purple-400">
+                        <div className="text-center text-xs text-blue-400">
                           Mevcut bakiye: <span className="text-yellow-400 font-bold">{user?.coins || 0}</span> coin
                         </div>
                       </>
