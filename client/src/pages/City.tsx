@@ -1898,60 +1898,73 @@ export default function City() {
     return unlockedFeature ? unlockedFeature.xpReward : null;
   };
 
-  // XP Reward hesablama - bütün çağlar üçün universal sistem
+  // XP Reward hesablama - düzgün selectedFeature-dan alınacaq
   const getXpReward = (featureId: string): number => {
+    // CRITICAL FIX: selectedFeature-dan cost alınacaq, çünki featureId müxtəlif çağlarda təkrarlana bilər
+    // "empire" kartı həm İlkel Çağda (2800), həm də Antik Roma-da (360) var!
+    if (selectedFeature && selectedFeature.id === featureId) {
+      return featureId === 'gathering' ? 10 : selectedFeature.cost;
+    }
+    
+    // Əgər selectedFeature yoxdursa, database-dən tap
+    const existingReward = getXpRewardForFeature(featureId);
+    if (existingReward !== null) {
+      return existingReward;
+    }
+    
+    // Son çarə - çağ sırası ilə axtarış (amma selectedFeature olmalıdır)
     // İlkel Çağ kartları üçün
     const primitiveFeature = MAP_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (primitiveFeature) {
-      return featureId === 'gathering' ? 10 : primitiveFeature.cost; // Yiyecek Toplama xüsusi
+      return featureId === 'gathering' ? 10 : primitiveFeature.cost;
     }
     
     // Antik Mısır kartları üçün
     const egyptFeature = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (egyptFeature) {
-      return egyptFeature.cost; // XP mükafatı = coin bahası
+      return egyptFeature.cost;
     }
     
     // Antik Roma kartları üçün
     const romeFeature = ANCIENT_ROME_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (romeFeature) {
-      return romeFeature.cost; // XP mükafatı = coin bahası
+      return romeFeature.cost;
     }
     
     // Antik Çin kartları üçün
     const chinaFeature = ANCIENT_CHINA_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (chinaFeature) {
-      return chinaFeature.cost; // XP mükafatı = coin bahası
+      return chinaFeature.cost;
     }
     
     // Orta Çağ Şərq kartları üçün
     const middleEastFeature = MIDDLE_AGE_EAST_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (middleEastFeature) {
-      return middleEastFeature.cost; // XP mükafatı = coin bahası
+      return middleEastFeature.cost;
     }
     
     // Orta Çağ Qərb kartları üçün
     const middleWestFeature = MIDDLE_AGE_WEST_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (middleWestFeature) {
-      return middleWestFeature.cost; // XP mükafatı = coin bahası
+      return middleWestFeature.cost;
     }
     
-    // Rönesans kartları üçün - 1:1 cost = XP sistemi (Roma kimi)
+    // Rönesans kartları üçün
     const renaissanceFeature = RENAISSANCE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (renaissanceFeature) {
-      return renaissanceFeature.cost; // XP mükafatı = coin bahası (Roma sistemi ilə eyni)
+      return renaissanceFeature.cost;
     }
     
     // Modern Çağ kartları üçün
     const modernFeature = MODERN_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (modernFeature) {
-      return modernFeature.cost; // XP mükafatı = coin bahası
+      return modernFeature.cost;
     }
     
     // Galaktik Çağ kartları üçün
     const galacticFeature = GALACTIC_AGE_SECTIONS.flatMap(section => section.features).find(f => f.id === featureId);
     if (galacticFeature) {
-      return galacticFeature.cost; // XP mükafatı = coin bahası
+      return galacticFeature.cost;
     }
     
     return 0; // Kart tapılmadı
