@@ -711,41 +711,34 @@ export class DatabaseStorage implements IStorage {
 
   // YENİ ALGORİTMA - ZOR kartlar daha hızlı tekrar
   private calculateInactiveDaysFromCounts(hardCount: number, mediumCount: number, easyCount: number): number {
-    let inactiveDays = 0;
-
-    // ÖNCELİK: SADECE ZOR VEYA ZOR+KOLAY kombinasyonları → 1 gün
-    if (hardCount > 0 && mediumCount === 0) {
-      // Sadece ZOR veya ZOR+KOLAY kombinasyonları → 1 gün pasif
-      inactiveDays = 1;
-    }
-    else if (easyCount > 0 && mediumCount === 0 && hardCount === 0) {
-      // Sadece kolay seçildiyse → 4 gün pasif
-      inactiveDays = 4;
-    }
-    else if (hardCount >= 3) {
-      // 3+ zor (ORTA da varsa) → 2 gün pasif
-      inactiveDays = 2;
-    }
-    else if (
-      (mediumCount >= 2 && hardCount >= 1) ||
-      (hardCount >= 2 && mediumCount >= 1)
-    ) {
-      // En az 2 orta + 1 zor veya 2 zor + 1 orta → 2 gün pasif
-      inactiveDays = 2;
-    }
-    else if (mediumCount >= 3) {
-      // 3+ orta → 2 gün pasif
-      inactiveDays = 2;
-    }
-    else if (
-      (mediumCount === 1 && hardCount === 1) ||
-      (mediumCount + hardCount >= 1 && mediumCount + hardCount <= 2)
-    ) {
-      // 1 orta + 1 zor veya toplamda 1–2 orta/zor → 2 gün pasif
-      inactiveDays = 2;
+    // REAL SPACED REPETITION TABLE IMPLEMENTATION
+    // Based on difficulty combinations, intervals are 1, 2, or 4 days
+    
+    const hardMediumCount = hardCount + mediumCount;
+    
+    console.log(`🧮 Algorithm: h=${hardCount}, m=${mediumCount}, e=${easyCount} => h+m=${hardMediumCount}`);
+    
+    // PRIORITY 1: Hard combinations (any hard) → 1 day
+    if (hardCount > 0) {
+      console.log(`📝 Hard count > 0 (${hardCount}) → 1 day interval`);
+      return 1;
     }
     
-    return inactiveDays;
+    // PRIORITY 2: Medium + Hard combinations → 2 days  
+    if (hardMediumCount > 0) {
+      console.log(`📝 Hard+Medium count > 0 (${hardMediumCount}) → 2 days interval`);
+      return 2;
+    }
+    
+    // PRIORITY 3: Easy only → 4 days
+    if (easyCount > 0 && hardMediumCount === 0) {
+      console.log(`📝 Easy only (${easyCount} easy, 0 hard+medium) → 4 days interval`);
+      return 4;
+    }
+    
+    // DEFAULT: No reviews yet → 1 day
+    console.log(`📝 No reviews yet → 1 day default interval`);
+    return 1;
   }
 
   async updateFlashcardReviewStatus(id: number, difficulty: string, sessionMode: boolean = false): Promise<Flashcard | undefined> {
