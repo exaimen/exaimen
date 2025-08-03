@@ -4441,12 +4441,12 @@ export default function City() {
                             <span className="text-sm text-stone-400">coin</span>
                           </div>
 
-                          <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-purple-900">
-                            <Star className="w-5 h-5 text-purple-400" />
-                            <span className="text-purple-300">
+                          <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3" style={{ backgroundColor: '#8B5CF6' }}>
+                            <Star className="w-5 h-5 text-white" />
+                            <span className="text-white">
                               +{getPotentialXpReward(selectedFeature.id)}
                             </span>
-                            <span className="text-sm text-stone-400">XP</span>
+                            <span className="text-sm text-purple-100">XP</span>
                           </div>
                         </div>
 
@@ -4925,12 +4925,12 @@ export default function City() {
                         <span className="text-sm text-yellow-400">coin</span>
                       </div>
 
-                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-yellow-900">
-                        <Star className="w-5 h-5 text-yellow-400" />
-                        <span className="text-yellow-300">
+                      <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3" style={{ backgroundColor: '#8B5CF6' }}>
+                        <Star className="w-5 h-5 text-white" />
+                        <span className="text-white">
                           +{selectedFeature.cost}
                         </span>
-                        <span className="text-sm text-yellow-400">XP</span>
+                        <span className="text-sm text-purple-100">XP</span>
                       </div>
                     </div>
 
@@ -6923,12 +6923,12 @@ export default function City() {
                       <span className="text-sm text-blue-400">coin</span>
                     </div>
 
-                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3 bg-blue-900">
-                      <Star className="w-5 h-5 text-blue-400" />
-                      <span className="text-blue-300">
+                    <div className="flex items-center justify-center space-x-2 text-lg font-bold rounded-lg p-3" style={{ backgroundColor: '#8B5CF6' }}>
+                      <Star className="w-5 h-5 text-white" />
+                      <span className="text-white">
                         +{selectedFeature.cost}
                       </span>
-                      <span className="text-sm text-blue-400">XP</span>
+                      <span className="text-sm text-purple-100">XP</span>
                     </div>
                   </div>
 
