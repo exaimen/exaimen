@@ -2872,26 +2872,26 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-amber-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-amber-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-amber-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-amber-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Antik Mısır progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-amber-100 font-bold text-xs whitespace-nowrap">
                 Antik Mısır
               </h1>
               <div className="flex items-center space-x-1">
@@ -2905,9 +2905,9 @@ export default function City() {
                     return `${currentEgyptXp}/${targetXp}`;
                   })()}
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-amber-700 to-yellow-600 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${(() => {
                         const egyptFeatures = ANCIENT_EGYPT_SECTIONS.flatMap(section => section.features.map(f => f.id));
@@ -3476,26 +3476,26 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-red-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-red-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-red-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-red-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Antik Roma progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-red-100 font-bold text-xs whitespace-nowrap">
                 Antik Roma
               </h1>
               <div className="flex items-center space-x-1">
@@ -3509,9 +3509,9 @@ export default function City() {
                     return `${currentRomeXp}/${targetXp}`;
                   })()}
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-red-700 to-rose-600 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-red-700 to-rose-600 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${(() => {
                         const romeFeatures = ANCIENT_ROME_SECTIONS.flatMap(section => section.features.map(f => f.id));
@@ -3961,18 +3961,18 @@ export default function City() {
             </Button>
 
           {/* XP and Coins Display - İkili XP Sistemi */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
             {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
             <div className="flex items-center space-x-1">
-              <span className="text-purple-400 text-lg">⭐</span>
-              <span className="text-amber-100 font-bold text-sm">
+              <span className="text-purple-400 text-base">⭐</span>
+              <span className="text-amber-100 font-bold text-xs">
                 {isRefreshing ? '...' : getTotalUserXp()}
               </span>
             </div>
             {/* Coins */}
-            <div className="flex items-center space-x-1">
-              <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="text-amber-100 font-bold text-sm">
+            <div className="flex items-center space-x-1 mr-4">
+              <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span className="text-amber-100 font-bold text-xs">
                 {isRefreshing ? '...' : (user?.coins || 0)}
               </span>
             </div>
@@ -3980,16 +3980,16 @@ export default function City() {
 
           {/* Current Age Title and Progress - Çağ-spesifik XP (Yeni çağda sıfırlanır) */}
           <div className="flex items-center space-x-2">
-            <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
+            <h1 className="text-amber-100 font-bold text-xs whitespace-nowrap">
               İlkel Çağ
             </h1>
             <div className="flex items-center space-x-1">
               <span className="text-amber-100 font-bold text-xs">
                 {getCurrentAgeXp()}/{getPrimitiveAgeMaxXp()}
               </span>
-              <div className="w-16 bg-stone-700/60 rounded-full h-2">
+              <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                 <div 
-                  className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
+                  className="bg-gradient-to-r from-amber-700 to-yellow-600 h-1.5 rounded-full transition-all duration-700"
                   style={{ width: `${(getCurrentAgeXp() / getPrimitiveAgeMaxXp()) * 100}%` }}
                 ></div>
               </div>
@@ -4504,26 +4504,26 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-purple-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-purple-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-purple-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-purple-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Antik Çin progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-purple-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-purple-100 font-bold text-xs whitespace-nowrap">
                 Antik Çin
               </h1>
               <div className="flex items-center space-x-1">
@@ -4537,9 +4537,9 @@ export default function City() {
                     return `${currentChinaXp}/${targetXp}`;
                   })()}
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-purple-700 to-purple-500 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-purple-700 to-purple-500 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${(() => {
                         const chinaFeatures = ANCIENT_CHINA_SECTIONS.flatMap(section => section.features.map(f => f.id));
@@ -5087,35 +5087,35 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-amber-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-amber-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-amber-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-amber-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Orta Çağ Şərq progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-amber-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-amber-100 font-bold text-xs whitespace-nowrap">
                 Orta Çağ Şərq
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-amber-100 font-bold text-xs">
                   {getCurrentMiddleEastXp()}/14000
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-amber-700 to-yellow-600 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-amber-700 to-yellow-600 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${Math.min((getCurrentMiddleEastXp() / 14000) * 100, 100)}%`
                     }}
@@ -5571,35 +5571,35 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-blue-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-blue-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-blue-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-blue-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Orta Çağ Qərb progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-blue-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-blue-100 font-bold text-xs whitespace-nowrap">
                 Orta Çağ Qərb
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-blue-100 font-bold text-xs">
                   {getCurrentMiddleWestXp()}/16500
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-blue-700 to-sky-600 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-blue-700 to-sky-600 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${Math.min((getCurrentMiddleWestXp() / 16500) * 100, 100)}%`
                     }}
@@ -6072,35 +6072,35 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-red-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-red-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-red-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-red-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Rönesans progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-red-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-red-100 font-bold text-xs whitespace-nowrap">
                 Rönesans
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-red-100 font-bold text-xs">
                   {getCurrentRenaissanceXp()}/{getRenaissanceMaxXp()}
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-red-700 to-rose-600 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-red-700 to-rose-600 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${Math.min(100, (getCurrentRenaissanceXp() / getRenaissanceMaxXp()) * 100)}%` 
                     }}
@@ -6533,35 +6533,35 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-blue-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-blue-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-blue-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-blue-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Modern Age progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-blue-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-blue-100 font-bold text-xs whitespace-nowrap">
                 Modern Çağ
               </h1>
               <div className="flex items-center space-x-1">
                 <span className="text-blue-100 font-bold text-xs">
                   {getCurrentModernAgeXp()}/{getModernAgeMaxXp()}
                 </span>
-                <div className="w-16 bg-blue-700/60 rounded-full h-2">
+                <div className="w-12 bg-blue-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-blue-600 to-blue-400 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-blue-600 to-blue-400 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${Math.min(100, (getCurrentModernAgeXp() / getModernAgeMaxXp()) * 100)}%` 
                     }}
@@ -6980,26 +6980,26 @@ export default function City() {
             </Button>
 
             {/* XP and Coins Display - İkili XP Sistemi */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Ümumi XP (Heç vaxt sıfırlanmır) */}
               <div className="flex items-center space-x-1">
-                <span className="text-purple-400 text-lg">⭐</span>
-                <span className="text-gray-100 font-bold text-sm">
+                <span className="text-purple-400 text-base">⭐</span>
+                <span className="text-gray-100 font-bold text-xs">
                   {isRefreshing ? '...' : getTotalUserXp()}
                 </span>
               </div>
               {/* Coins */}
-              <div className="flex items-center space-x-1 mr-8">
-                <Coins className={`w-4 h-4 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span className="text-gray-100 font-bold text-sm">
+              <div className="flex items-center space-x-1 mr-4">
+                <Coins className={`w-3 h-3 text-yellow-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="text-gray-100 font-bold text-xs">
                   {isRefreshing ? '...' : (user?.coins || 0)}
                 </span>
               </div>
             </div>
 
             {/* Current Age Title and Progress - Galaktik Çağ progress dinamik */}
-            <div className="flex items-center space-x-1">
-              <h1 className="text-gray-100 font-bold text-sm whitespace-nowrap">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-gray-100 font-bold text-xs whitespace-nowrap">
                 Galaktik Çağ
               </h1>
               <div className="flex items-center space-x-1">
@@ -7013,9 +7013,9 @@ export default function City() {
                     return `${currentGalacticXp}/${targetXp}`;
                   })()}
                 </span>
-                <div className="w-16 bg-stone-700/60 rounded-full h-2">
+                <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                   <div 
-                    className="bg-gradient-to-r from-gray-700 to-gray-600 h-2 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-gray-700 to-gray-600 h-1.5 rounded-full transition-all duration-700"
                     style={{ 
                       width: `${(() => {
                         const galacticFeatures = GALACTIC_AGE_SECTIONS.flatMap(section => section.features.map(f => f.id));
