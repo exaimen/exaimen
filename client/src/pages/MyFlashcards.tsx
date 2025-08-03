@@ -1528,6 +1528,17 @@ export default function MyFlashcards() {
             console.log(`📝 Eksik kart ${card.id}: ${cardState.hardCount || 0} zor, ${cardState.mediumCount || 0} orta, ${cardState.easyCount || 0} kolay`);
           });
           
+          // TEK KART FİX: Eğer incompleteCards boşsa ama checkAllCardsCompleted false dönüyorsa,
+          // demek ki kartın state'i henüz güncellenmemiş - biraz bekle ve tekrar kontrol et
+          if (incompleteCards.length === 0) {
+            console.log(`⚠️ İncomplete cards list boş ama session tamamlanmamış - kartın state güncellenmesini bekliyoruz`);
+            setTimeout(() => {
+              // 500ms sonra tekrar kontrol et
+              handleNextCard();
+            }, 500);
+            return;
+          }
+          
           // Eksik kartları yeniden listeye ekle
           setReviewCards(incompleteCards);
           setCurrentCardIndex(0);
