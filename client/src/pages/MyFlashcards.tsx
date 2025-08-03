@@ -1548,6 +1548,24 @@ export default function MyFlashcards() {
         
         // Tüm kartlar spaced repetition kurallarına göre tamamlandı - oturumu bitir
         console.log(`✅ Session completed - no more cards to review`);
+        
+        // SESSION COMPLETION: Normal mode recalculation API çağırışı
+        const sessionCardIds = reviewCards.map(card => card.id).filter(id => id);
+        if (sessionCardIds.length > 0 && user?.id) {
+          console.log(`🔄 Session completion: Recalculating ${sessionCardIds.length} cards with normal mode algorithm`);
+          apiRequest("POST", "/api/flashcards/session-complete", {
+            cardIds: sessionCardIds,
+            userId: user.id
+          }).then((response) => {
+            console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
+            // Invalidate queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+          }).catch((error) => {
+            console.error("❌ Session completion failed:", error);
+          });
+        }
+        
         setIsReviewMode(false);
         setSessionMode(false);
         setSessionStartTime(null);

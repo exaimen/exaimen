@@ -1103,6 +1103,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Session completion endpoint - recalculate all cards with normal mode algorithm
+  app.post("/api/flashcards/session-complete", async (req: Request, res: Response) => {
+    try {
+      const { cardIds, userId } = req.body;
+      
+      if (!cardIds || !Array.isArray(cardIds) || cardIds.length === 0) {
+        return res.status(400).json({ message: "Valid cardIds array is required" });
+      }
+      
+      if (!userId || typeof userId !== 'number') {
+        return res.status(400).json({ message: "Valid userId is required" });
+      }
+      
+      console.log(`🔄 Session completed - recalculating ${cardIds.length} cards with normal mode algorithm`);
+      
+      // Recalculate each card with normal mode algorithm
+      const updatedCards = [];
+      for (const cardId of cardIds) {
+        const card = await storage.getFlashcard(cardId);
+        if (card && card.userId === userId) {
+          // Force recalculate with normal mode (sessionMode = false)
+          const recalculatedCard = await storage.updateFlashcardReviewStatus(
+            cardId, 
+            card.difficulty, // Use last difficulty but recalculate with normal mode
+            false // sessionMode = false for normal mode calculation
+          );
+          if (recalculatedCard) {
+            updatedCards.push(recalculatedCard);
+          }
+        }
+      }
+      
+      console.log(`✅ Session recalculation complete - ${updatedCards.length} cards updated with normal mode`);
+      
+      // Broadcast session completion
+      (wss as any).broadcast({ 
+        type: 'session_completed', 
+        payload: {
+          userId,
+          updatedCards,
+          message: 'Session completed with normal mode recalculation'
+        }
+      });
+      
+      res.json({
+        success: true,
+        updatedCards,
+        message: `${updatedCards.length} cards recalculated with normal mode algorithm`
+      });
+    } catch (error) {
+      console.error("Error in session completion:", error);
+      res.status(500).json({ message: "Failed to complete session recalculation" });
+    }
+  });
+
   app.delete("/api/flashcards/:id", async (req: Request, res: Response) => {
     try {
       const flashcardId = parseInt(req.params.id);

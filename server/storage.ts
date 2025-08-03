@@ -761,25 +761,25 @@ export class DatabaseStorage implements IStorage {
     const today = new Date();
     
     if (sessionMode) {
-      // OTURUM MODU - Kullanıcının yeni algoritması
+      // OTURUM MODU - Session içində immediate repetition, final calculation normal mode
       switch (difficulty) {
         case 'easy':
           easyCount++;
-          
-          // Session mode'da sayaçları koru, sadece next review date ayarla
-          nextReviewDateObj = addDays(today, 4);
+          // Session mode'da immediate repetition yok, direkt normal algoritma
+          const inactiveDaysSessionEasy = this.calculateInactiveDaysFromCounts(hardCount, mediumCount, easyCount);
+          nextReviewDateObj = addDays(today, inactiveDaysSessionEasy);
           streak++;
           break;
           
         case 'medium':
           mediumCount++;
-          // Orta: 10 dakika sonra (veya diğer kartlar bitince)
+          // Orta: 10 dakika sonra tekrar + normal algoritma
           nextReviewDateObj = new Date(today.getTime() + 10 * 60 * 1000);
           break;
           
         case 'hard':
           hardCount++;
-          // Zor: 5 dakika sonra (veya diğer kartlar bitince)
+          // Zor: 5 dakika sonra tekrar + normal algoritma
           nextReviewDateObj = new Date(today.getTime() + 5 * 60 * 1000);
           streak = 0;
           break;
