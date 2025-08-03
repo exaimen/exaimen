@@ -2137,7 +2137,7 @@ export default function City() {
 
   // İlkel Çağ üçün real XP hesablaması - sadəcə İlkel Çağ kartlarından alınan XP
   const getCurrentPrimitiveXp = () => {
-    const primitiveFeatures = PRIMITIVE_AGE_SECTIONS.flatMap(s => s.features.map(f => f.id));
+    const primitiveFeatures = getPrimitiveAgeFeatureIds();
     const unlockedPrimitiveFeatures = userUnlockedFeatures.filter(uf => 
       primitiveFeatures.includes(uf.featureId)
     );
@@ -4014,12 +4014,12 @@ export default function City() {
             </h1>
             <div className="flex items-center space-x-1">
               <span className="text-amber-100 font-bold text-xs">
-                {getCurrentAgeXp()}/{getPrimitiveAgeMaxXp()}
+                {getCurrentPrimitiveXp()}/{getPrimitiveAgeMaxXp()}
               </span>
               <div className="w-12 bg-stone-700/60 rounded-full h-1.5">
                 <div 
                   className="bg-gradient-to-r from-amber-700 to-yellow-600 h-1.5 rounded-full transition-all duration-700"
-                  style={{ width: `${(getCurrentAgeXp() / getPrimitiveAgeMaxXp()) * 100}%` }}
+                  style={{ width: `${(getCurrentPrimitiveXp() / getPrimitiveAgeMaxXp()) * 100}%` }}
                 ></div>
               </div>
             </div>
