@@ -1,0 +1,51 @@
+🔄 MyFlashcards: Force re-render triggered
+Console.js:61 ✅ Component force re-rendered
+Console.js:61 🔍 İkinci listener - Kart 545: 2 zor, 0 orta, 0 kolay
+Console.js:61 🔄 İkinci listener - Kart 545 devam ediyor: 2 zor/orta + 0 kolay - yeterli değil
+Console.js:61 🔄 WebSocket mesajı alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-08-07T12:08:06.077Z'}
+Console.js:61 🔄 Flashcard reviewed, checking completion status {id: 545, question: 'Ermitajda Şirvan lüləyi nə ilə əlaqədardır?', answer: 'Metaldan düzəldilmiş plastik sənət nümunələrimiz i…yi Ermitajın ən maraqlı eksponatlarından sayılır.', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 🔍 İkinci listener - Kart 545: 2 zor, 0 orta, 0 kolay
+Console.js:61 🔄 İkinci listener - Kart 545 devam ediyor: 2 zor/orta + 0 kolay - yeterli değil
+Console.js:61 🔄 WebSocket mesajı alındı: {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-08-07T12:08:06.227Z'}
+Console.js:61 🔄 Flashcard reviewed, checking completion status {id: 545, question: 'Ermitajda Şirvan lüləyi nə ilə əlaqədardır?', answer: 'Metaldan düzəldilmiş plastik sənət nümunələrimiz i…yi Ermitajın ən maraqlı eksponatlarından sayılır.', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 🔍 İkinci listener - Kart 545: 2 zor, 0 orta, 0 kolay
+Console.js:61 🔄 İkinci listener - Kart 545 devam ediyor: 2 zor/orta + 0 kolay - yeterli değil
+Console.js:61 🔄 Session timer bitti: Kart 386 review listesine ekleniyor
+Console.js:61 ✅ Session: Kart 386 review listesine eklendi
+2Console.js:61 🔄 Session timer bitti: Kart 545 review listesine ekleniyor
+Console.js:61 🚀🚀🚀 MY ALGORITHM FUNCTION CALLED - Card: 544, Difficulty: easy
+Console.js:61 📊 Current mode - isReviewMode: true, isRandomStudyActive: false
+Console.js:61 📊 Current arrays - reviewCards: 78, randomFlashcards: 0
+Console.js:61 🟢🟢🟢 KOLAY BUTON ALGILAN DI! EASY DIFFICULTY DETECTED!
+Console.js:61 ✅ Easy card 544: Timer sisteminə eklenmedi
+Console.js:61 🔍 Session check: remainingCards=76, hardCards=0, currentIndex=1, totalCards=78
+Console.js:61 🔍 Timer check: pendingTimerCards=0, totalPendingCards=0
+Console.js:61 🔄 Session continues - pending timers: 0, remaining: 76
+Console.js:61 API Request: POST /api/flashcards/544/review {difficulty: 'easy', sessionMode: true}
+Console.js:61 API isteği parametreleri: {userId: 16, topicId: null, includeChildTopics: false}
+Console.js:61 🎯 OTURUM KONTROLÜ: currentCardIndex=1, reviewCards.length=78
+Console.js:61 ➡️ Sonraki karta geçiliyor: 2
+Console.js:61 🔄 WebSocket mesajı alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-08-07T12:08:39.081Z'}
+Console.js:61 🔄 Flashcard reviewed, checking completion status {id: 544, question: 'Ermitajda hansı Azərbaycan şairinin əsəri saxlanılır?', answer: 'Dahi Azərbaycan şairi Nizami Gəncəvinin ', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 🎯 Card 544 completed! Updating topic 176 count
+Console.js:61 📉 REAL-TIME UPDATE: Card 544 completed, decrementing topic 176 count
+Console.js:61 API Response: POST /api/flashcards/544/review?userId=16 {status: 200, statusText: 'OK', contentType: 'application/json; charset=utf-8'}
+Console.js:61 🔄 MyFlashcards: Force re-render triggered
+Console.js:61 ✅ Component force re-rendered
+Console.js:61 🔍 İkinci listener - Kart 544: 0 zor, 0 orta, 2 kolay
+Console.js:61 ✅ İkinci listener - Kart 544 tamamlandı: Sadece kolay (2 kolay)
+Console.js:61 🎯 İkinci listener - Kart 544 oturum listesinden çıkarıldı
+Console.js:61 🔄 WebSocket mesajı alındı: {type: 'flashcard_reviewed', payload: {…}, timestamp: '2025-08-07T12:08:39.182Z'}
+Console.js:61 🔄 Flashcard reviewed, checking completion status {id: 544, question: 'Ermitajda hansı Azərbaycan şairinin əsəri saxlanılır?', answer: 'Dahi Azərbaycan şairi Nizami Gəncəvinin ', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 🎯 Card 544 completed! Updating topic 176 count
+Console.js:61 📉 REAL-TIME UPDATE: Card 544 completed, decrementing topic 176 count
+Console.js:61 🔍 İkinci listener - Kart 544: 0 zor, 0 orta, 2 kolay
+Console.js:61 ✅ İkinci listener - Kart 544 tamamlandı: Sadece kolay (2 kolay)
+Console.js:61 🎯 İkinci listener - Kart 544 oturum listesinden çıkarıldı
+Console.js:61 🔄 WebSocket mesajı alındı: {type: 'flashcard_reviewed', payload: {…}, isFinalSync: true, timestamp: '2025-08-07T12:08:39.331Z'}
+Console.js:61 🔄 Flashcard reviewed, checking completion status {id: 544, question: 'Ermitajda hansı Azərbaycan şairinin əsəri saxlanılır?', answer: 'Dahi Azərbaycan şairi Nizami Gəncəvinin ', questionImageUrl: null, answerImageUrl: null, …}
+Console.js:61 🎯 Card 544 completed! Updating topic 176 count
+Console.js:61 📉 REAL-TIME UPDATE: Card 544 completed, decrementing topic 176 count
+Console.js:61 🔍 İkinci listener - Kart 544: 0 zor, 0 orta, 2 kolay
+Console.js:61 ✅ İkinci listener - Kart 544 tamamlandı: Sadece kolay (2 kolay)
+Console.js:61 🎯 İkinci listener - Kart 544 oturum listesinden çıkarıldı
