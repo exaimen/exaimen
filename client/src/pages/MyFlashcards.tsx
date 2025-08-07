@@ -425,7 +425,7 @@ export default function MyFlashcards() {
       ...prev,
       [cardId]: timeoutId
     }));
-  }, [timedRepeatCards, flashcards]);
+  }, [timedRepeatCards]);
 
   // Track current card index changes
   useEffect(() => {
