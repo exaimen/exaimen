@@ -599,12 +599,16 @@ export default function MyFlashcards() {
       if (isNewCard && topicId) {
         console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
         
-        // NUCLEAR CACHE CLEAR - tamamilə bypass
+        // SILENT BACKGROUND REFRESH - görünməyən yeniləmə
         queryClient.removeQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
-        queryClient.clear();
         
-        // FORCE COMPLETE RE-MOUNT
-        window.location.href = window.location.href;
+        // Background refetch without user noticing
+        setTimeout(async () => {
+          await refetchTopicsWithCounts();
+          setUiUpdateKey(prev => prev + 1);
+          setForceRenderKey(prev => prev + 1);
+          setRefreshTrigger(prev => prev + 1);
+        }, 50);
       }
     };
 
