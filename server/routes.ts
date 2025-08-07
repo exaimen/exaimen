@@ -1153,10 +1153,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           console.log(`🔄 Card ${cardId}: lastSession(h=${lastSessionHardCount}, m=${lastSessionMediumCount}, e=${lastSessionEasyCount}) → ${finalDifficulty} → ${inactiveDays} days`);
           
-          // Update card with spaced repetition interval and reset last session counts
+          // Update card with spaced repetition interval and reset last session counts - UTC FIX
           const today = new Date();
           const nextReviewDate = new Date(today);
           nextReviewDate.setDate(today.getDate() + inactiveDays);
+          
+          console.log(`🕐 UTC FIX: today=${today.toISOString()}, nextReviewDate=${nextReviewDate.toISOString()}, inactiveDays=${inactiveDays}`);
           
           const recalculatedCard = await storage.updateFlashcard(cardId, {
             difficulty: finalDifficulty,
