@@ -357,7 +357,15 @@ export default function MyFlashcards() {
             }
             // Kartı listenin sonuna ekle
             console.log(`✅ Session: Kart ${cardId} review listesine eklendi`);
-            return [...prev, card];
+            const newCards = [...prev, card];
+            
+            // Force re-render to show card immediately
+            setTimeout(() => {
+              console.log(`🔄 Timer: Force re-render after card ${cardId} addition`);
+              setForceRender(prev => prev + 1);
+            }, 10);
+            
+            return newCards;
           });
         } else if (isRandomStudyActive) {
           setRandomFlashcards(prev => {
@@ -368,7 +376,15 @@ export default function MyFlashcards() {
             }
             // Kartı listenin sonuna ekle
             console.log(`✅ Session: Kart ${cardId} random listesine eklendi`);
-            return [...prev, card];
+            const newCards = [...prev, card];
+            
+            // Force re-render to show card immediately
+            setTimeout(() => {
+              console.log(`🔄 Timer: Force re-render after card ${cardId} addition`);
+              setForceRender(prev => prev + 1);
+            }, 10);
+            
+            return newCards;
           });
         }
       } else {
