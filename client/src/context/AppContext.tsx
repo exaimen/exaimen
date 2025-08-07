@@ -68,10 +68,14 @@ function AppProvider({ children }: { children: ReactNode }) {
     setParentTopicStack([]);
   };
 
-  // Fetch topics with today's card counts
+  // Fetch topics with today's card counts - NO CACHE to fix count display issues
   const { data: topicsData, refetch: refetchTopicsData } = useQuery<(Topic & { todayCardCount: number; totalCardCount: number })[]>({
     queryKey: [`/api/topics-with-counts?userId=${currentUser?.id}`],
-    enabled: !!currentUser
+    enabled: !!currentUser,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    staleTime: 0, // Always consider data stale
+    gcTime: 0 // Don't cache results
   });
 
   // Set topics when data is loaded
@@ -93,27 +97,36 @@ function AppProvider({ children }: { children: ReactNode }) {
   
   // WebSocket mesajlarını dinle ve kullanıcı verilerini güncelle
   useEffect(() => {
-    if (lastMessage && lastMessage.type === 'user_updated') {
-      const updatedUserData = lastMessage.payload;
-      
-      // Eğer güncellenen kullanıcı mevcut kullanıcı ise güncelle
-      if (currentUser && updatedUserData.id === currentUser.id) {
-        console.log("AppContext: WebSocket üzerinden kullanıcı verisi güncellendi", updatedUserData);
+    if (lastMessage) {
+      // Kullanıcı güncellemesi
+      if (lastMessage.type === 'user_updated') {
+        const updatedUserData = lastMessage.payload;
         
-        // Mevcut kullanıcı verilerini güncelle (tüm objeyi değiştirmeden)
-        setCurrentUser(prevUser => {
-          if (!prevUser) return null;
-          const newUser = { ...prevUser, ...updatedUserData };
+        // Eğer güncellenen kullanıcı mevcut kullanıcı ise güncelle
+        if (currentUser && updatedUserData.id === currentUser.id) {
+          console.log("AppContext: WebSocket üzerinden kullanıcı verisi güncellendi", updatedUserData);
           
-          // Ayrıca localStorage'ı da güncelle
-          localStorage.setItem('exaimen_user', JSON.stringify(newUser));
-          console.log("AppContext: localStorage kullanıcı verileri WebSocket sonrası güncellendi");
-          
-          return newUser;
-        });
+          // Mevcut kullanıcı verilerini güncelle (tüm objeyi değiştirmeden)
+          setCurrentUser(prevUser => {
+            if (!prevUser) return null;
+            const newUser = { ...prevUser, ...updatedUserData };
+            
+            // Ayrıca localStorage'ı da güncelle
+            localStorage.setItem('exaimen_user', JSON.stringify(newUser));
+            console.log("AppContext: localStorage kullanıcı verileri WebSocket sonrası güncellendi");
+            
+            return newUser;
+          });
+        }
+      }
+      
+      // Data change - topic counts refetch et
+      if (lastMessage.type === 'data_change' || lastMessage.type === 'flashcard_created' || lastMessage.type === 'flashcard_reviewed') {
+        console.log("🔄 TOPIC COUNT REFETCH: WebSocket data change detected");
+        refetchTopicsData();
       }
     }
-  }, [lastMessage, currentUser]);
+  }, [lastMessage, currentUser, refetchTopicsData]);
   
   // Versioned user data update - cache problems həll edilir
   const updateUserData = useCallback((userData: Partial<User>) => {

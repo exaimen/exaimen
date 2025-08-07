@@ -122,10 +122,10 @@ export default function FlashcardReview({
     return diffInDays >= inactiveDays;
   };
   
-  // SESSION MODE TIMER - cevab açıldıqda başlar
+  // UNIVERSAL TIMER - cevab açıldıqda başlar (bütün session mode'lərdə)
   useEffect(() => {
     if (sessionMode && isFlipped && !showAnswerDisabled) {
-      console.log(`⏰ SESSION TIMER başladı - Kart ${flashcard.id}`);
+      console.log(`⏰ UNIVERSAL TIMER başladı - Kart ${flashcard.id}`);
       const timer = setInterval(() => {
         setTimerSeconds(prev => {
           const newValue = prev + 1;
