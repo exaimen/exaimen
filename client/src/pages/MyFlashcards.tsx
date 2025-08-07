@@ -454,19 +454,19 @@ export default function MyFlashcards() {
   // Memoized active card count calculation that updates immediately (CACHE FIX)
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
-      // INSTANT CACHE FIX: Yeni kartlar üçün dərhal sync
+      // REAL-TIME CACHE FIX: WebSocket priority üçün yeni kartlar
       const backendCount = topics?.find(t => t.id === topicId)?.todayCardCount || 0;
       const localCount = localTopicCounts[topicId]?.due || 0;
-      const wsCount = localTopicCounts[topicId]?.total || 0;
       
-      // Prioritization: Backend > Local > WebSocket
-      let finalCount = backendCount;
-      if (finalCount === 0 && localCount > 0) finalCount = localCount;
-      if (finalCount === 0 && wsCount > 0) finalCount = wsCount;
+      // CRITICAL FIX: Local WebSocket data həmişə prioritet
+      if (localCount > 0) {
+        return Math.max(0, localCount);
+      }
       
-      return Math.max(0, finalCount);
+      // Backend fallback
+      return Math.max(0, backendCount);
     };
-  }, [localTopicCounts, forceRenderKey, topics]);
+  }, [localTopicCounts, forceRenderKey, topics, refreshTrigger]);
 
   // Force a complete component re-render when localTopicCounts changes
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -605,19 +605,22 @@ export default function MyFlashcards() {
       if (isNewCard && topicId) {
         console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
         
-        // YENİ KARTLAR HƏMƏN AKTİV OLUR - həm total həm də due artır
+        // INSTANT ACTIVE CARD UPDATE - yeni kart həmən aktiv
         dispatchTopicCounts({ 
           type: 'UPDATE_SINGLE_TOPIC', 
           payload: { topicId, change: 1, activeChange: 1 } 
         });
         
-        // FORCED MULTIPLE RE-RENDERS
-        setUiUpdateKey(prev => prev + 1);
-        setForceRenderKey(prev => prev + 1);
-        setRefreshTrigger(prev => prev + 1);
+        // IMMEDIATE UI REFRESH - cache bypass
+        setTimeout(() => {
+          setUiUpdateKey(prev => prev + 1);
+          setForceRenderKey(prev => prev + 1);
+          setRefreshTrigger(prev => prev + 1);
+        }, 0);
         
-        // Backend cache invalidation
+        // FORCE QUERY REFRESH - dərhal backend sync
         queryClient.invalidateQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
+        queryClient.refetchQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
       }
     };
 
