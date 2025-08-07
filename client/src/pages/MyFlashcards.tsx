@@ -954,7 +954,9 @@ export default function MyFlashcards() {
 
     // OTURUM AYARLARI
     setSessionStartTime(Date.now());
-    setTimedRepeatCards({});
+    // Global timer storage təmizlə
+    Object.values(globalTimedCards.current).forEach(clearTimeout);
+    globalTimedCards.current = {};
     setSessionMode(true);
     setCardStates({}); // Kart durumlarını sıfırla
     setHardCardsInSession([]); // Zor kartları sıfırla
@@ -1472,7 +1474,7 @@ export default function MyFlashcards() {
       console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
       
       // If this is the last card and no hard cards remain AND no pending timer cards, end session
-      const pendingTimerCards = Object.keys(timedRepeatCards).length;
+      const pendingTimerCards = Object.keys(globalTimedCards.current).length;
       const totalPendingCards = pendingCards.length;
       
       console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
@@ -1565,7 +1567,9 @@ export default function MyFlashcards() {
         setIsReviewMode(false);
         setSessionMode(false);
         setSessionStartTime(null);
-        setTimedRepeatCards({});
+        // Global timer-ları təmizlə
+        Object.values(globalTimedCards.current).forEach(clearTimeout);
+        globalTimedCards.current = {};
         setPendingCards([]);
         
         // Session completed - immediate UI update
@@ -1782,7 +1786,9 @@ export default function MyFlashcards() {
       setIsRandomStudyActive(false);
       setSessionMode(false);
       setSessionStartTime(null);
-      setTimedRepeatCards({});
+      // Global timer-ları təmizlə
+      Object.values(globalTimedCards.current).forEach(clearTimeout);
+      globalTimedCards.current = {};
       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
       
       // Topic counts will be updated via WebSocket real-time updates
@@ -1895,9 +1901,9 @@ export default function MyFlashcards() {
     setSessionMode(false);
     setSessionStartTime(null);
     
-    // Timer'ları temizle
-    setTimedRepeatCards({});
-    Object.values(timedRepeatCards).forEach(timer => clearTimeout(timer));
+    // Global timer-ları təmizlə
+    Object.values(globalTimedCards.current).forEach(clearTimeout);
+    globalTimedCards.current = {};
     
     // Pending kartları temizle
     setPendingCards([]);
@@ -2052,7 +2058,9 @@ export default function MyFlashcards() {
     
     // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
     setSessionStartTime(Date.now());
-    setTimedRepeatCards({});
+    // Global timer storage təmizlə
+    Object.values(globalTimedCards.current).forEach(clearTimeout);
+    globalTimedCards.current = {};
     setPendingCards([]); // Önceki konudan kalan pending kartları temizle
     setSessionMode(true);
     
@@ -3492,7 +3500,9 @@ export default function MyFlashcards() {
                       setIsReviewMode(false);
                       setSessionMode(false);
                       setSessionStartTime(null);
-                      setTimedRepeatCards({});
+                      // Global timer-ları təmizlə
+                      Object.values(globalTimedCards.current).forEach(clearTimeout);
+                      globalTimedCards.current = {};
                       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
                       
                       // Automatically refresh topic counts when session completes - IMMEDIATE
