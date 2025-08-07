@@ -335,16 +335,36 @@ export default function MyFlashcards() {
       return;
     }
     
+    console.log(`⏰ Session timer başlatıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra tekrar`);
+    
     // Timer başlat
     const timeoutId = setTimeout(() => {
       // Sadece aktif oturum varsa ekle
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
-        setPendingCards(prev => {
-          if (prev.find(c => c.id === cardId)) {
-            return prev;
-          }
-          return [...prev, card];
-        });
+        console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
+        
+        // Kartı direkt review cards-a ekle (pending kullanmadan)
+        if (isReviewMode) {
+          setReviewCards(prev => {
+            // Kartın zaten listede olup olmadığını kontrol et
+            if (prev.find(c => c.id === cardId)) {
+              return prev;
+            }
+            // Kartı listenin sonuna ekle
+            console.log(`✅ Session: Kart ${cardId} review listesine eklendi`);
+            return [...prev, card];
+          });
+        } else if (isRandomStudyActive) {
+          setRandomFlashcards(prev => {
+            // Kartın zaten listede olup olmadığını kontrol et
+            if (prev.find(c => c.id === cardId)) {
+              return prev;
+            }
+            // Kartı listenin sonuna ekle
+            console.log(`✅ Session: Kart ${cardId} random listesine eklendi`);
+            return [...prev, card];
+          });
+        }
       }
       
       // Timer'ı temizle
