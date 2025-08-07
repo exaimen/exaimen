@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useReducer, useCallback } from "react";
+import { useState, useRef, useEffect, useMemo, useReducer } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
@@ -310,157 +310,77 @@ export default function MyFlashcards() {
     };
   }>({});
 
-  // Kart tekrar edilmeli mi kontrolü - YENİ MƏNTYIQ
+  // Kart tekrar edilmeli mi kontrolü
   const shouldRepeat = (cardId: number) => {
     const state = cardStates[cardId];
     if (!state) return false;
     
-    // ZOR və ya ORTA varsa, ən azı 1 KOLAY lazımdır
-    const hardMediumTotal = state.hardCount + state.mediumCount;
-    if (hardMediumTotal > 0) {
-      return state.easyCount < 1; // 1 KOLAY kifayətdir
+    if (state.easyCount >= 2) return false;
+    if ((state.hardCount + state.mediumCount) > state.currentRepeats && state.currentRepeats < state.maxRepeats) {
+      return true;
     }
-    
-    // Heç ZOR/ORTA yoxdursa, 1 KOLAY kifayətdir  
-    return state.easyCount < 1;
+    return false;
   };
 
-  // FIXED: useRef ile real-time state referansları
-  const sessionModeRef = useRef(sessionMode);
-  const isReviewModeRef = useRef(isReviewMode);
-  const isRandomStudyActiveRef = useRef(isRandomStudyActive);
-  const reviewCardsRef = useRef(reviewCards);
-  const randomFlashcardsRef = useRef(randomFlashcards);
-  const allFlashcardsRef = useRef<FlashcardType[]>([]);
-  const currentCardIndexRef = useRef(currentCardIndex);
-  
-  // Ref'leri güncel tut
-  useEffect(() => {
-    sessionModeRef.current = sessionMode;
-    isReviewModeRef.current = isReviewMode;
-    isRandomStudyActiveRef.current = isRandomStudyActive;
-    reviewCardsRef.current = reviewCards;
-    randomFlashcardsRef.current = randomFlashcards;
-    allFlashcardsRef.current = flashcards;
-    currentCardIndexRef.current = currentCardIndex;
-  });
-
   // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
-  const handleTimedRepeatCard = useCallback((cardId: number, delayMinutes: number) => {
+  const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
     // Önceki timer varsa temizle
     if (timedRepeatCards[cardId]) {
       clearTimeout(timedRepeatCards[cardId]);
     }
     
+    // Kartı bul
+    const card = allFlashcards.find(c => c.id === cardId);
+    if (!card) {
+      return;
+    }
+    
     console.log(`⏰ Session timer başlatıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra tekrar`);
-    console.log(`🔍 Timer başlatma anı: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
     
     // Timer başlat
     const timeoutId = setTimeout(() => {
-      console.log(`🚨 TIMER CALLBACK ÇAĞIRILDI! Kart ${cardId} için timeout bitti`);
-      console.log(`🔍 Timer bitişi anı: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
-      
-      // Kartı bul - useRef-dən real-time data al
-      const currentAllCards = allFlashcardsRef.current || flashcards || [];
-      const card = currentAllCards.find(c => c.id === cardId);
-      if (!card) {
-        console.log(`❌ Kart ${cardId} artıq mövcud deyil (array length: ${currentAllCards.length})`);
-        return;
-      }
-      console.log(`✅ Kart ${cardId} tapıldı timer callback-də`);
-      
-      // Oturum durumu ne olursa olsun timer'ı çalıştır - timer aktif ise kart geri gelmeli
-      console.log(`🔥 ZORLA: Timer bitti, kartı oturum durumuna bakmadan geri ekliyoruz`);
-      
-      // Session varsa ona ekle, yoksa yeni session başlat
-      if (sessionModeRef.current && (isReviewModeRef.current || isRandomStudyActiveRef.current)) {
+      // Sadece aktif oturum varsa ekle
+      if (sessionMode && (isReviewMode || isRandomStudyActive)) {
         console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
         
-        // Kartı direkt review cards-a ekle (CURRENT INDEX-DEN SONRA)
-        if (isReviewModeRef.current) {
+        // Kartı direkt review cards-a ekle (pending kullanmadan)
+        if (isReviewMode) {
           setReviewCards(prev => {
-            // DUPLICATE KONTROL: Kart artıq listədə varsa əlavə etmə
-            const cardExists = prev.some(c => c.id === cardId);
-            if (cardExists) {
-              console.log(`⚠️ TIMER: Kart ${cardId} artıq review listəsində mövcuddur, duplicate əlavə edilmir`);
+            // Kartın zaten listede olup olmadığını kontrol et
+            if (prev.find(c => c.id === cardId)) {
               return prev;
             }
-            
-            console.log(`🔥 TIMER: Kart ${cardId} indeksdən sonra əlavə edilir`);
-            
-            // Kartı current index + 1 pozisyonuna əlavə et (növbəti kart kimi)
-            const newCards = [...prev];
-            const insertIndex = Math.min(currentCardIndexRef.current + 1, newCards.length);
-            newCards.splice(insertIndex, 0, card);
-            
-            console.log(`📍 Timer kart yerləşdirildi: indeks ${insertIndex}/${newCards.length}`);
-            
-            // Force re-render to show card immediately
-            setTimeout(() => {
-              console.log(`🔄 Timer: Force re-render after card ${cardId} addition`);
-              setForceRenderKey((prev: number) => prev + 1);
-            }, 10);
-            
-            return newCards;
+            // Kartı listenin sonuna ekle
+            console.log(`✅ Session: Kart ${cardId} review listesine eklendi`);
+            return [...prev, card];
           });
-        } else if (isRandomStudyActiveRef.current) {
+        } else if (isRandomStudyActive) {
           setRandomFlashcards(prev => {
-            // DUPLICATE KONTROL: Kart artıq listədə varsa əlavə etmə
-            const cardExists = prev.some(c => c.id === cardId);
-            if (cardExists) {
-              console.log(`⚠️ TIMER: Kart ${cardId} artıq random listəsində mövcuddur, duplicate əlavə edilmir`);
+            // Kartın zaten listede olup olmadığını kontrol et
+            if (prev.find(c => c.id === cardId)) {
               return prev;
             }
-            
-            console.log(`🔥 TIMER: Kart ${cardId} random listəsinə indeksdən sonra əlavə edilir`);
-            
-            // Kartı current index + 1 pozisyonuna əlavə et (növbəti kart kimi)
-            const newCards = [...prev];
-            const insertIndex = Math.min(currentCardIndexRef.current + 1, newCards.length);
-            newCards.splice(insertIndex, 0, card);
-            
-            console.log(`📍 Timer kart random listəsində yerləşdirildi: indeks ${insertIndex}/${newCards.length}`);
-            
-            // Force re-render to show card immediately
-            setTimeout(() => {
-              console.log(`🔄 Timer: Force re-render after card ${cardId} addition`);
-              setForceRenderKey((prev: number) => prev + 1);
-            }, 10);
-            
-            return newCards;
+            // Kartı listenin sonuna ekle
+            console.log(`✅ Session: Kart ${cardId} random listesine eklendi`);
+            return [...prev, card];
           });
         }
-      } else {
-        console.log(`❌ Timer bitti amma session aktiv deyil: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
-        console.log(`🔥 SESSION YOX, YENISINI BAŞLADIRAM! Kart ${cardId} üçün mini-session`);
-        
-        // Eğer session yoksa, bu kartı göstermek için mini session başlat
-        setSessionMode(true);
-        setIsReviewMode(true);
-        setReviewCards([card]);
-        setCurrentCardIndex(0);
-        setShowAnswer(false);
-        
-        console.log(`✅ Timer kartı üçün mini-session başladıldı: ${cardId}`);
       }
       
       // Timer'ı temizle
       setTimedRepeatCards(prev => {
         const newTimers = {...prev};
         delete newTimers[cardId];
-        console.log(`🗑️ Timer ${cardId} silindi, qalan timer sayısı: ${Object.keys(newTimers).length}`);
         return newTimers;
       });
     }, delayMinutes * 60 * 1000);
-    
-    console.log(`✅ setTimeout oluşturuldu: timeoutId=${timeoutId}, delay=${delayMinutes * 60 * 1000}ms`);
     
     // Timer'ı sakla
     setTimedRepeatCards(prev => ({
       ...prev,
       [cardId]: timeoutId
     }));
-  }, [timedRepeatCards]);
+  };
 
   // Track current card index changes
   useEffect(() => {
@@ -1444,19 +1364,17 @@ export default function MyFlashcards() {
     // Anlik güncellemeyi çağır
     updateActiveCountsImmediately(cardId, difficulty);
     
-    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - HƏR ZAMAN AKTIV
-    console.log(`🔍 TIMER KONTROL: sessionMode=${sessionMode}, difficulty=${difficulty}, cardId=${cardId}`);
-    
-    if (difficulty === "hard") {
+    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
+    if (sessionMode && sessionStartTime && difficulty === "hard") {
       const delayMinutes = 0.5; // 30 saniye
-      console.log(`🚨 ZOR KART ALGILANDI! Timer başladılır: ${cardId} için 30 saniyə (sessionMode=${sessionMode})`);
+      // Hard card detected - 30 second repeat timer
       handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (difficulty === "medium") {
+    } else if (sessionMode && sessionStartTime && difficulty === "medium") {
       const delayMinutes = 1; // 1 dakika
-      console.log(`🟡 ORTA KART ALGILANDI! Timer başladılır: ${cardId} için 60 saniyə (sessionMode=${sessionMode})`);
+      // Medium card detected - 1 minute repeat timer
       handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (difficulty === "easy") {
-      console.log(`🟢 KOLAY KART - heç timer başlamır`);
+    } else if (sessionMode && difficulty === "easy") {
+      // Easy card - removing from timer system
     }
     
     // Look in all possible arrays to find the card
@@ -1635,8 +1553,8 @@ export default function MyFlashcards() {
           if (incompleteCards.length === 0) {
             console.log(`⚠️ İncomplete cards list boş ama session tamamlanmamış - kartın state güncellenmesini bekliyoruz`);
             setTimeout(() => {
-              // 500ms sonra tekrar kontrol et - recursive call problemi
-              console.log("⚠️ Recursive call skip - waiting for state update");
+              // 500ms sonra tekrar kontrol et
+              handleNextCard();
             }, 500);
             return;
           }
@@ -1658,7 +1576,7 @@ export default function MyFlashcards() {
           apiRequest("POST", "/api/flashcards/session-complete", {
             cardIds: sessionCardIds,
             userId: currentUser.id
-          }).then((response: any) => {
+          }).then((response) => {
             console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
             // Invalidate queries to refresh data
             queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
@@ -1922,14 +1840,15 @@ export default function MyFlashcards() {
       const studiedCards = randomFlashcards.slice(0, currentRandomIndex + 1); // Şu ana kadar çalışılan kartlar
       console.log(`📝 Random study: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
       
-      // Tamamlanan kartları bul - YENİ MƏNTYIQ (Random mode)
+      // Tamamlanan kartları bul
       const completedCards = studiedCards.filter(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // YENİ MƏNTYIQ: ZOR/ORTA varsa 1 KOLAY kifayətdir, yoxdursa 1 KOLAY kifayətdir
-        return hardMediumCount > 0 ? easyCount >= 1 : easyCount >= 1;
+        // Kart tamamlandı mı kontrolü
+        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
       });
       
       console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
@@ -1964,14 +1883,15 @@ export default function MyFlashcards() {
       const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
       console.log(`📝 Review mode: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
       
-      // Tamamlanan kartları bul - YENİ MƏNTYIQ (Review mode)
+      // Tamamlanan kartları bul
       const completedCards = studiedCards.filter(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // YENİ MƏNTYIQ: ZOR/ORTA varsa 1 KOLAY kifayətdir, yoxdursa 1 KOLAY kifayətdir
-        return hardMediumCount > 0 ? easyCount >= 1 : easyCount >= 1;
+        // Kart tamamlandı mı kontrolü
+        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
       });
       
       console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
@@ -2006,15 +1926,9 @@ export default function MyFlashcards() {
     setSessionMode(false);
     setSessionStartTime(null);
     
-    // TİMER TEMİZLİK: Aktif timerları durdur (MANUEL ÇIKIŞ)
-    console.log(`🛑 MANUEL ÇIKIŞ: ${Object.keys(timedRepeatCards).length} aktif timer temizleniyor`);
-    Object.values(timedRepeatCards).forEach(timerId => {
-      clearTimeout(timerId);
-      console.log(`🗑️ Timer temizlendi`);
-    });
-    
-    // Timer state'leri temizle
+    // Timer'ları temizle
     setTimedRepeatCards({});
+    Object.values(timedRepeatCards).forEach(timer => clearTimeout(timer));
     
     // Pending kartları temizle
     setPendingCards([]);
@@ -3573,7 +3487,7 @@ export default function MyFlashcards() {
                         apiRequest("POST", "/api/flashcards/session-complete", {
                           cardIds: sessionCardIds,
                           userId: currentUser.id
-                        }).then((response: any) => {
+                        }).then((response) => {
                           console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
                           // Invalidate queries to refresh data
                           queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
