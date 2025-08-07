@@ -3460,6 +3460,23 @@ export default function MyFlashcards() {
                     } else {
                       console.log(`✅ Session completed - no hard cards to repeat`);
                       
+                      // SESSION COMPLETION: Normal mode recalculation API çağırışı
+                      const sessionCardIds = reviewCards.map(card => card.id).filter(id => id);
+                      if (sessionCardIds.length > 0 && currentUser?.id) {
+                        console.log(`🔄 Session completion: Recalculating ${sessionCardIds.length} cards with normal mode algorithm`);
+                        apiRequest("POST", "/api/flashcards/session-complete", {
+                          cardIds: sessionCardIds,
+                          userId: currentUser.id
+                        }).then((response) => {
+                          console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
+                          // Invalidate queries to refresh data
+                          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+                          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+                        }).catch((error) => {
+                          console.error("❌ Session completion failed:", error);
+                        });
+                      }
+                      
                       // ANLIK OTURUM BİTİŞİ - Tüm çalışılan kartları pasif yap
                       const handleSessionCompletion = () => {
                         setIsImmediateUpdateActive(true);
