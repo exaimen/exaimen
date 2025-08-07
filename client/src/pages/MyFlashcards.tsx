@@ -328,7 +328,7 @@ export default function MyFlashcards() {
   const isRandomStudyActiveRef = useRef(isRandomStudyActive);
   const reviewCardsRef = useRef(reviewCards);
   const randomFlashcardsRef = useRef(randomFlashcards);
-  const allFlashcardsRef = useRef(flashcards);
+  const allFlashcardsRef = useRef<FlashcardType[]>([]);
   
   // Ref'leri güncel tut
   useEffect(() => {
@@ -1601,8 +1601,8 @@ export default function MyFlashcards() {
           if (incompleteCards.length === 0) {
             console.log(`⚠️ İncomplete cards list boş ama session tamamlanmamış - kartın state güncellenmesini bekliyoruz`);
             setTimeout(() => {
-              // 500ms sonra tekrar kontrol et
-              handleNextCard();
+              // 500ms sonra tekrar kontrol et - recursive call problemi
+              console.log("⚠️ Recursive call skip - waiting for state update");
             }, 500);
             return;
           }
@@ -1624,7 +1624,7 @@ export default function MyFlashcards() {
           apiRequest("POST", "/api/flashcards/session-complete", {
             cardIds: sessionCardIds,
             userId: currentUser.id
-          }).then((response) => {
+          }).then((response: any) => {
             console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
             // Invalidate queries to refresh data
             queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
@@ -3535,7 +3535,7 @@ export default function MyFlashcards() {
                         apiRequest("POST", "/api/flashcards/session-complete", {
                           cardIds: sessionCardIds,
                           userId: currentUser.id
-                        }).then((response) => {
+                        }).then((response: any) => {
                           console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
                           // Invalidate queries to refresh data
                           queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
