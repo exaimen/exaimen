@@ -448,6 +448,7 @@ export default function FlashcardReview({
                 <Button
                   onClick={() => {
                     console.log("🚨🚨🚨 KIRMIZI ZOR BUTONUNA BASILDI!");
+                    console.log(`🔍 Session mode: ${sessionMode}, Button disabled: ${isReviewing}`);
                     handleReview("hard");
                   }}
                   disabled={isReviewing}
@@ -457,7 +458,11 @@ export default function FlashcardReview({
                 </Button>
                 
                 <Button
-                  onClick={() => handleReview("medium")}
+                  onClick={() => {
+                    console.log("🟡🟡🟡 SARI ORTA BUTONUNA BASILDI!");
+                    console.log(`🔍 Session mode: ${sessionMode}, Button disabled: ${isReviewing}`);
+                    handleReview("medium");
+                  }}
                   disabled={isReviewing}
                   className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
@@ -465,7 +470,11 @@ export default function FlashcardReview({
                 </Button>
                 
                 <Button
-                  onClick={() => handleReview("easy")}
+                  onClick={() => {
+                    console.log("🟢🟢🟢 YAŞIL KOLAY BUTONUNA BASILDI!");
+                    console.log(`🔍 Session mode: ${sessionMode}, Button disabled: ${isReviewing}`);
+                    handleReview("easy");
+                  }}
                   disabled={isReviewing}
                   className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
