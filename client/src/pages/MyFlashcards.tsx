@@ -1206,6 +1206,55 @@ export default function MyFlashcards() {
     }
   }, [lastMessage, queryClient]);
 
+  // ADDITIONAL WebSocket session completion handler
+  useEffect(() => {
+    const handleSessionCompleted = (event: any) => {
+      const data = event.detail;
+      
+      if (data.type === 'session_completed') {
+        const { updatedCards, userId } = data.payload;
+        
+        console.log(`🔄 SESSION COMPLETED WebSocket - immediate topic count reset for ${updatedCards?.length || 0} cards`);
+        
+        // IMMEDIATE TOPIC COUNT RESET - Session bitəndə kart sayıları 0 olsun
+        if (updatedCards && Array.isArray(updatedCards)) {
+          const affectedTopics = new Set();
+          updatedCards.forEach(card => {
+            if (card && card.topicId) {
+              affectedTopics.add(card.topicId);
+            }
+          });
+          
+          // Affected topic counts reset to 0 immediately
+          affectedTopics.forEach(topicId => {
+            console.log(`📉 WebSocket SESSION RESET: Setting topic ${topicId} to 0 active cards`);
+            dispatchTopicCounts({
+              type: 'SET_TOPIC_TO_ZERO',
+              payload: { topicId }
+            });
+          });
+          
+          // Force component rerender
+          setForceRenderKey(prev => prev + 1);
+        }
+        
+        // Background cache refresh
+        setTimeout(() => {
+          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+          
+          setTimeout(() => {
+            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+          }, 200);
+        }, 500);
+      }
+    };
+
+    window.addEventListener('websocket-message', handleSessionCompleted);
+    return () => window.removeEventListener('websocket-message', handleSessionCompleted);
+  }, [dispatchTopicCounts, queryClient, setForceRenderKey]);
+
   // Navigation listener - ana sayfaya döndüğünde otomatik refresh
   useEffect(() => {
     const handleFocus = () => {
