@@ -160,11 +160,11 @@ export default function FlashcardReview({
       const currentTime = Date.now();
       
       if (difficulty === "hard") {
-        delayMinutes = 0.083; // 5 saniye sonra tekrar (test üçün)
-        console.log(`🔴 FlashcardReview: Hard kart ${flashcard.id} seçildi - 5 saniye timer başlatılıyor`);
+        delayMinutes = 0.5; // 30 saniye sonra tekrar
+        console.log(`🔴 FlashcardReview: Hard kart ${flashcard.id} seçildi - 30 saniye timer başlatılıyor`);
       } else if (difficulty === "medium") {
-        delayMinutes = 0.167; // 10 saniye sonra tekrar (test üçün)
-        console.log(`🟡 FlashcardReview: Medium kart ${flashcard.id} seçildi - 10 saniye timer başlatılıyor`);
+        delayMinutes = 1; // 1 dakika sonra tekrar
+        console.log(`🟡 FlashcardReview: Medium kart ${flashcard.id} seçildi - 1 dakika timer başlatılıyor`);
       }
       // KOLAY kartlar tekrar edilmez
       
