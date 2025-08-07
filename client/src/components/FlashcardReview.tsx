@@ -147,9 +147,25 @@ export default function FlashcardReview({
   const handleReview = (difficulty: Difficulty) => {
     if (isReviewing) return;
     
-    // Ana algoritma - HƏR ZAMAN çağırılmalıdır (timer sistemi də daxil)
-    if (onDifficultySelect) {
-      console.log(`🎯 FlashcardReview: ${difficulty} seçildi, handleFlashcardReview çağırılıyor`);
+    // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
+    if (sessionMode && onTimedRepeatCard) {
+      let delayMinutes = 0;
+      const currentTime = Date.now();
+      
+      if (difficulty === "hard") {
+        delayMinutes = 0.5; // 30 saniye sonra tekrar
+      } else if (difficulty === "medium") {
+        delayMinutes = 1; // 1 dakika sonra tekrar
+      }
+      // KOLAY kartlar tekrar edilmez
+      
+      if (delayMinutes > 0) {
+        onTimedRepeatCard(flashcard.id, delayMinutes);
+      }
+    }
+    
+    // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
+    if (onDifficultySelect && !randomMode) {
       onDifficultySelect(flashcard.id, difficulty);
     }
     
@@ -448,7 +464,6 @@ export default function FlashcardReview({
                 <Button
                   onClick={() => {
                     console.log("🚨🚨🚨 KIRMIZI ZOR BUTONUNA BASILDI!");
-                    console.log(`🔍 Session mode: ${sessionMode}, Button disabled: ${isReviewing}`);
                     handleReview("hard");
                   }}
                   disabled={isReviewing}
@@ -458,11 +473,7 @@ export default function FlashcardReview({
                 </Button>
                 
                 <Button
-                  onClick={() => {
-                    console.log("🟡🟡🟡 SARI ORTA BUTONUNA BASILDI!");
-                    console.log(`🔍 Session mode: ${sessionMode}, Button disabled: ${isReviewing}`);
-                    handleReview("medium");
-                  }}
+                  onClick={() => handleReview("medium")}
                   disabled={isReviewing}
                   className="bg-yellow-600 hover:bg-yellow-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >
@@ -470,11 +481,7 @@ export default function FlashcardReview({
                 </Button>
                 
                 <Button
-                  onClick={() => {
-                    console.log("🟢🟢🟢 YAŞIL KOLAY BUTONUNA BASILDI!");
-                    console.log(`🔍 Session mode: ${sessionMode}, Button disabled: ${isReviewing}`);
-                    handleReview("easy");
-                  }}
+                  onClick={() => handleReview("easy")}
                   disabled={isReviewing}
                   className="bg-green-600 hover:bg-green-700 text-white py-4 text-base font-medium transition-all duration-200"
                 >

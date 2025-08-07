@@ -335,36 +335,16 @@ export default function MyFlashcards() {
       return;
     }
     
-    console.log(`⏰ Session timer başlatıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra tekrar`);
-    
     // Timer başlat
     const timeoutId = setTimeout(() => {
       // Sadece aktif oturum varsa ekle
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
-        console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
-        
-        // Kartı direkt review cards-a ekle (pending kullanmadan)
-        if (isReviewMode) {
-          setReviewCards(prev => {
-            // Kartın zaten listede olup olmadığını kontrol et
-            if (prev.find(c => c.id === cardId)) {
-              return prev;
-            }
-            // Kartı listenin sonuna ekle
-            console.log(`✅ Session: Kart ${cardId} review listesine eklendi`);
-            return [...prev, card];
-          });
-        } else if (isRandomStudyActive) {
-          setRandomFlashcards(prev => {
-            // Kartın zaten listede olup olmadığını kontrol et
-            if (prev.find(c => c.id === cardId)) {
-              return prev;
-            }
-            // Kartı listenin sonuna ekle
-            console.log(`✅ Session: Kart ${cardId} random listesine eklendi`);
-            return [...prev, card];
-          });
-        }
+        setPendingCards(prev => {
+          if (prev.find(c => c.id === cardId)) {
+            return prev;
+          }
+          return [...prev, card];
+        });
       }
       
       // Timer'ı temizle
@@ -1365,16 +1345,15 @@ export default function MyFlashcards() {
     updateActiveCountsImmediately(cardId, difficulty);
     
     // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
-    if (sessionMode && difficulty === "hard") {
+    if (sessionMode && sessionStartTime && difficulty === "hard") {
       const delayMinutes = 0.5; // 30 saniye
-      console.log(`⏰ Hard card ${cardId}: 30 saniye timer başladı`);
+      // Hard card detected - 30 second repeat timer
       handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (sessionMode && difficulty === "medium") {
+    } else if (sessionMode && sessionStartTime && difficulty === "medium") {
       const delayMinutes = 1; // 1 dakika
-      console.log(`⏰ Medium card ${cardId}: 1 dəqiqə timer başladı`);
+      // Medium card detected - 1 minute repeat timer
       handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && difficulty === "easy") {
-      console.log(`✅ Easy card ${cardId}: Timer sisteminə eklenmedi`);
       // Easy card - removing from timer system
     }
     
