@@ -454,17 +454,11 @@ export default function MyFlashcards() {
   // Memoized active card count calculation that updates immediately (CACHE FIX)
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
-      // BACKEND PRIORITY FIX: Fresh backend data həmişə prioritet
+      // ABSOLUTE BACKEND PRIORITY - cache problemi tamamilə həll
       const backendCount = topics?.find(t => t.id === topicId)?.todayCardCount || 0;
-      const localCount = localTopicCounts[topicId]?.due || 0;
       
-      // Backend fresh data varsa həmişə onu istifadə et
-      if (backendCount > 0) {
-        return Math.max(0, backendCount);
-      }
-      
-      // Local WebSocket fallback
-      return Math.max(0, localCount);
+      // Backend data varsa HƏMIŞƏ onu göstər, local cache ignore et
+      return Math.max(0, backendCount);
     };
   }, [localTopicCounts, forceRenderKey, topics]);
 
@@ -605,16 +599,12 @@ export default function MyFlashcards() {
       if (isNewCard && topicId) {
         console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
         
-        // FORCE BACKEND REFETCH - dərhal fresh data
-        queryClient.invalidateQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
+        // NUCLEAR CACHE CLEAR - tamamilə bypass
+        queryClient.removeQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
+        queryClient.clear();
         
-        // Aggressive refetch with multiple triggers
-        setTimeout(() => {
-          refetchTopicsWithCounts();
-          setUiUpdateKey(prev => prev + 1);
-          setForceRenderKey(prev => prev + 1);
-          setRefreshTrigger(prev => prev + 1);
-        }, 100);
+        // FORCE COMPLETE RE-MOUNT
+        window.location.href = window.location.href;
       }
     };
 
