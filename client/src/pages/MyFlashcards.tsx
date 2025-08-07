@@ -322,7 +322,7 @@ export default function MyFlashcards() {
     return false;
   };
 
-  // ƏVVƏLKI İŞLƏYƏN SİSTEM
+  // UNIVERSAL TIMER SİSTEMİ - BÜTÜN KONULARDA İŞLƏYİR
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
     // Clear existing timer
     if (timedRepeatCards[cardId]) {
@@ -333,7 +333,8 @@ export default function MyFlashcards() {
     if (!card) return;
     
     const timeoutId = setTimeout(() => {
-      if (sessionMode && (isReviewMode || isRandomStudyActive)) {
+      // SADƏ ŞƏRT: Yalnız session mode aktiv olduqda işləsin
+      if (sessionMode) {
         setPendingCards(prev => {
           if (prev.find(c => c.id === cardId)) {
             return prev;
