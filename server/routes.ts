@@ -1128,42 +1128,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const lastSessionMediumCount = card.lastSessionMediumCount || 0;
           const lastSessionEasyCount = card.lastSessionEasyCount || 0;
           
-          // Calculate spaced repetition interval based on last session
+          // Calculate spaced repetition interval based on ONLY last session
           let finalDifficulty = 'easy'; // default
           let inactiveDays = 4; // default for easy
           
-          // Əgər session tamamilə boşdursa, all-time stats əsasən difficulty təyin et
           const totalSessionCount = lastSessionHardCount + lastSessionMediumCount + lastSessionEasyCount;
           
           if (totalSessionCount === 0) {
-            // Session counts 0 ise, ən yüksek all-time count-a görə qərar ver
-            const allTimeHardCount = card.hardCount || 0;
-            const allTimeMediumCount = card.mediumCount || 0;
-            const allTimeEasyCount = card.easyCount || 0;
-            
-            if (allTimeHardCount > allTimeMediumCount && allTimeHardCount > allTimeEasyCount) {
-              finalDifficulty = 'hard';
-              inactiveDays = 1;
-            } else if (allTimeMediumCount > allTimeEasyCount) {
-              finalDifficulty = 'medium';  
-              inactiveDays = 2;
-            } else {
-              finalDifficulty = 'easy';
-              inactiveDays = 4;
-            }
-            console.log(`⚠️ Card ${cardId}: lastSession tamamilə boş, all-time stats istifadə olundu (h=${allTimeHardCount}, m=${allTimeMediumCount}, e=${allTimeEasyCount})`);
-          } else {
-            // Normal spaced repetition algorithm
-            if (lastSessionHardCount > 0) {
-              finalDifficulty = 'hard';
-              inactiveDays = 1;
-            } else if (lastSessionMediumCount > 0) {
-              finalDifficulty = 'medium';
-              inactiveDays = 2;
-            } else if (lastSessionEasyCount > 0) {
-              finalDifficulty = 'easy';
-              inactiveDays = 4;
-            }
+            console.log(`⚠️ Card ${cardId}: lastSession tamamilə boş - session tamamlanmayıb ya da reset edilib. Skip edilir.`);
+            continue; // Bu kartı atla, session completion zamanı işlənməməlidir
+          }
+          
+          // YALNIZ last session counts əsasən spaced repetition
+          if (lastSessionHardCount > 0) {
+            finalDifficulty = 'hard';
+            inactiveDays = 1;
+          } else if (lastSessionMediumCount > 0) {
+            finalDifficulty = 'medium';
+            inactiveDays = 2;
+          } else if (lastSessionEasyCount > 0) {
+            finalDifficulty = 'easy';
+            inactiveDays = 4;
           }
           
           console.log(`🔄 Card ${cardId}: lastSession(h=${lastSessionHardCount}, m=${lastSessionMediumCount}, e=${lastSessionEasyCount}) → ${finalDifficulty} → ${inactiveDays} days`);
