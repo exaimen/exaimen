@@ -178,9 +178,10 @@ export default function FlashcardReview({
       setButtonCooldown(false);
     }, 2500);
     
-    // Don't immediately call onNextCard() - let algorithm handle it
+    // onNextCard'ı çağır ki, pending cards sistemi işləsin
     setTimeout(() => {
       setIsFlipped(false); // Sadece kart değişimi sırasında reset et
+      console.log("🔄 FlashcardReview: onNextCard çağırılıyor - pending cards check");
       onNextCard();
     }, 100);
     

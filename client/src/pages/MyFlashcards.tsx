@@ -341,30 +341,16 @@ export default function MyFlashcards() {
     const timeoutId = setTimeout(() => {
       // Sadece aktif oturum varsa ekle
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
-        console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
+        console.log(`🔄 Session timer bitti: Kart ${cardId} pending listesine ekleniyor`);
         
-        // Kartı direkt review cards-a ekle (pending kullanmadan)
-        if (isReviewMode) {
-          setReviewCards(prev => {
-            // Kartın zaten listede olup olmadığını kontrol et
-            if (prev.find(c => c.id === cardId)) {
-              return prev;
-            }
-            // Kartı listenin sonuna ekle
-            console.log(`✅ Session: Kart ${cardId} review listesine eklendi`);
-            return [...prev, card];
-          });
-        } else if (isRandomStudyActive) {
-          setRandomFlashcards(prev => {
-            // Kartın zaten listede olup olmadığını kontrol et
-            if (prev.find(c => c.id === cardId)) {
-              return prev;
-            }
-            // Kartı listenin sonuna ekle
-            console.log(`✅ Session: Kart ${cardId} random listesine eklendi`);
-            return [...prev, card];
-          });
-        }
+        // Kartı pending cards-a ekle (əvvəlki sistem)
+        setPendingCards(prev => {
+          if (prev.find(c => c.id === cardId)) {
+            return prev;
+          }
+          console.log(`✅ Session: Kart ${cardId} pending listesine eklendi`);
+          return [...prev, card];
+        });
       }
       
       // Timer'ı temizle
@@ -1783,22 +1769,22 @@ export default function MyFlashcards() {
   
   // YENİ ÇÖZÜM: SONRAKI KARTA GEÇERKEN BEKLEYENLERİ EKLE
   const handleNextRandomCard = () => {
-    // Navigate to next card
+    console.log(`🔄 handleNextRandomCard çağırıldı - pending cards: ${pendingCards.length} kart`);
     
-    // ÖNEMLİ: Kullanıcı sonraki karta geçerken bekleme listesindeki kartları ekle
+    // ƏVVƏLKI İŞLƏYƏN SİSTEM: Bekleme listesindeki kartları əlavə et
     if (pendingCards.length > 0) {
-      // Adding pending cards to queue
+      console.log(`🔄 Random mode: Pending ${pendingCards.length} kartı random listəsinə əlavə edirəm`);
       setRandomFlashcards(prev => {
         const newCards = [...prev];
-        // Mevcut kartın hemen sonrasına ekle
-        const insertPosition = currentRandomIndex + 1;
-        newCards.splice(insertPosition, 0, ...pendingCards);
-        // Cards added to position
+        // Kartları sonuna əlavə et (daha stabil)
+        newCards.push(...pendingCards);
+        console.log(`✅ Random: ${pendingCards.length} kart listəsinə əlavə edildi`);
         return newCards;
       });
       
-      // Bekleme listesini temizle
+      // Pending listəni təmizlə
       setPendingCards([]);
+      console.log(`🧹 Random mode: Pending cards təmizləndi`);
     }
     
     if (isRandomStudyActive) {
@@ -3382,20 +3368,22 @@ export default function MyFlashcards() {
                   console.log("✅ Component force re-rendered");
                 }}
                 onNextCard={() => {
-                  // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
+                  console.log(`🔄 onNextCard çağırıldı - pending cards kontrol ediliyor: ${pendingCards.length} kart`);
+                  
+                  // ƏVVƏLKI İŞLƏYƏN SİSTEM: Bekleme listesindeki kartları sonraki karta geçerken ekle
                   if (pendingCards.length > 0) {
-                    console.log(`🔄 Review mode: Bekleme listesindeki ${pendingCards.length} kart sıraya ekleniyor`);
+                    console.log(`🔄 Session mode: Pending ${pendingCards.length} kartı review listəsinə əlavə edirəm`);
                     setReviewCards(prev => {
                       const newCards = [...prev];
-                      // Mevcut kartın hemen sonrasına ekle
-                      const insertPosition = currentCardIndex + 1;
-                      newCards.splice(insertPosition, 0, ...pendingCards);
-                      console.log(`✅ Review mode: Kartlar pozisyon ${insertPosition}'e eklendi`);
+                      // Kartları sonuna əlavə et (daha stabil)
+                      newCards.push(...pendingCards);
+                      console.log(`✅ Session: ${pendingCards.length} kart review listəsinə əlavə edildi`);
                       return newCards;
                     });
                     
-                    // Bekleme listesini temizle
+                    // Pending listəni təmizlə
                     setPendingCards([]);
+                    console.log(`🧹 Pending cards listəsi təmizləndi`);
                   }
                   
                   // Session ending - her zaman kontrol yap
