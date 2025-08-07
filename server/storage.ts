@@ -690,13 +690,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createFlashcard(insertFlashcard: InsertFlashcard): Promise<Flashcard> {
-    // Use current date for review date
-    const today = new Date();
+    // YENİ KARTLAR DƏRHAL AKTİV OLSUN - 1 saat əvvəl
+    const immediateDate = new Date();
+    immediateDate.setHours(immediateDate.getHours() - 1);
     
     const result = await db.insert(flashcards).values({
       ...insertFlashcard,
       difficulty: 'new',
-      nextReviewDate: today, // Start reviewing today
+      nextReviewDate: immediateDate, // DƏRHAL AKTİV
     }).returning();
     return result[0];
   }
