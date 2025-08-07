@@ -145,7 +145,12 @@ export default function FlashcardReview({
   });
 
   const handleReview = (difficulty: Difficulty) => {
-    if (isReviewing) return;
+    console.log(`🚨 FlashcardReview.handleReview BAŞLADI: difficulty=${difficulty}, isReviewing=${isReviewing}`);
+    
+    if (isReviewing) {
+      console.log(`❌ FlashcardReview: isReviewing=true, çıkıyor`);
+      return;
+    }
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
     console.log(`🎯 FlashcardReview: sessionMode=${sessionMode}, onTimedRepeatCard=${!!onTimedRepeatCard}, difficulty=${difficulty}`);
