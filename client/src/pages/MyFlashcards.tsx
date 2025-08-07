@@ -612,16 +612,48 @@ export default function MyFlashcards() {
       }
     };
 
+    // Listen for session completion events - IMMEDIATE TOPIC RESET
+    const handleSessionCompletionReset = (event: CustomEvent) => {
+      console.log('🔄 SESSION COMPLETION RESET EVENT RECEIVED');
+      
+      // Force refresh all topic counts immediately
+      queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+      queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+      
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        setForceRenderKey(prev => prev + 1);
+      }, 100);
+    };
+
+    // Listen for individual topic reset events
+    const handleTopicCountReset = (event: CustomEvent) => {
+      const { topicId, count } = event.detail;
+      console.log(`📉 TOPIC COUNT RESET: Topic ${topicId} set to ${count} active cards`);
+      
+      dispatchTopicCounts({
+        type: 'SET_TOPIC_TO_ZERO',
+        payload: { topicId }
+      });
+      
+      setForceRenderKey(prev => prev + 1);
+    };
+
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
     window.addEventListener('topicCreated', handleTopicCreated as EventListener);
     window.addEventListener('topicDeleted', handleTopicDeleted as EventListener);
     window.addEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
+    window.addEventListener('session-completion-reset', handleSessionCompletionReset as EventListener);
+    window.addEventListener('topic-count-reset', handleTopicCountReset as EventListener);
     
     return () => {
       window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
       window.removeEventListener('topicCreated', handleTopicCreated as EventListener);
       window.removeEventListener('topicDeleted', handleTopicDeleted as EventListener);
       window.removeEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
+      window.removeEventListener('session-completion-reset', handleSessionCompletionReset as EventListener);
+      window.removeEventListener('topic-count-reset', handleTopicCountReset as EventListener);
     };
   }, [refetchTopicsWithCounts]);
   
