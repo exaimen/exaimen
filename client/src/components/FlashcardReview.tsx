@@ -148,20 +148,27 @@ export default function FlashcardReview({
     if (isReviewing) return;
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
+    console.log(`🎯 FlashcardReview: sessionMode=${sessionMode}, onTimedRepeatCard=${!!onTimedRepeatCard}, difficulty=${difficulty}`);
+    
     if (sessionMode && onTimedRepeatCard) {
       let delayMinutes = 0;
       const currentTime = Date.now();
       
       if (difficulty === "hard") {
         delayMinutes = 0.5; // 30 saniye sonra tekrar
+        console.log(`🔴 FlashcardReview: Hard kart ${flashcard.id} seçildi - 30 saniye timer başlatılıyor`);
       } else if (difficulty === "medium") {
         delayMinutes = 1; // 1 dakika sonra tekrar
+        console.log(`🟡 FlashcardReview: Medium kart ${flashcard.id} seçildi - 1 dakika timer başlatılıyor`);
       }
       // KOLAY kartlar tekrar edilmez
       
       if (delayMinutes > 0) {
+        console.log(`⏰ FlashcardReview: Timer başlatılıyor - Kart ${flashcard.id}, ${delayMinutes} dakika`);
         onTimedRepeatCard(flashcard.id, delayMinutes);
       }
+    } else {
+      console.log(`❌ FlashcardReview: Session mode timer başlatılamadı - sessionMode=${sessionMode}, onTimedRepeatCard=${!!onTimedRepeatCard}`);
     }
     
     // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
