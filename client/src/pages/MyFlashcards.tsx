@@ -328,6 +328,7 @@ export default function MyFlashcards() {
   const isRandomStudyActiveRef = useRef(isRandomStudyActive);
   const reviewCardsRef = useRef(reviewCards);
   const randomFlashcardsRef = useRef(randomFlashcards);
+  const allFlashcardsRef = useRef(flashcards);
   
   // Ref'leri güncel tut
   useEffect(() => {
@@ -336,6 +337,7 @@ export default function MyFlashcards() {
     isRandomStudyActiveRef.current = isRandomStudyActive;
     reviewCardsRef.current = reviewCards;
     randomFlashcardsRef.current = randomFlashcards;
+    allFlashcardsRef.current = flashcards;
   });
 
   // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
@@ -353,13 +355,14 @@ export default function MyFlashcards() {
       console.log(`🚨 TIMER CALLBACK ÇAĞIRILDI! Kart ${cardId} için timeout bitti`);
       console.log(`🔍 Timer bitişi anı: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
       
-      // Kartı allFlashcards'dan bul (runtime'da)
-      const allCards = flashcards || [];
-      const card = allCards.find(c => c.id === cardId);
+      // Kartı bul - useRef-dən real-time data al
+      const currentAllCards = allFlashcardsRef.current || flashcards || [];
+      const card = currentAllCards.find(c => c.id === cardId);
       if (!card) {
-        console.log(`❌ Kart ${cardId} artıq mövcud deyil`);
+        console.log(`❌ Kart ${cardId} artıq mövcud deyil (array length: ${currentAllCards.length})`);
         return;
       }
+      console.log(`✅ Kart ${cardId} tapıldı timer callback-də`);
       
       // Sadece aktif oturum varsa ekle - useRef ile real-time kontrol
       if (sessionModeRef.current && (isReviewModeRef.current || isRandomStudyActiveRef.current)) {
