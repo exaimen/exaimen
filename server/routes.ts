@@ -43,6 +43,34 @@ const reviewSchema = z.object({
   sessionMode: z.boolean().optional().default(false)
 });
 
+// Memory cache for topics-with-counts (5 second cache)
+const topicCountsCache = new Map<string, { data: any, timestamp: number }>();
+const CACHE_DURATION = 5000; // 5 seconds
+
+function getCachedTopicCounts(userId: number) {
+  const key = `user_${userId}`;
+  const cached = topicCountsCache.get(key);
+  
+  if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+    return cached.data;
+  }
+  
+  return null;
+}
+
+function setCachedTopicCounts(userId: number, data: any) {
+  const key = `user_${userId}`;
+  topicCountsCache.set(key, { data, timestamp: Date.now() });
+}
+
+function clearTopicCountsCache(userId?: number) {
+  if (userId) {
+    topicCountsCache.delete(`user_${userId}`);
+  } else {
+    topicCountsCache.clear();
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // E-posta servisini başlat
   await initializeEmailService();
@@ -757,12 +785,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "userId is required" });
       }
       
-      // Set cache control headers to prevent stale data
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
+      // Check cache first
+      const cached = getCachedTopicCounts(userId);
+      if (cached) {
+        // Set short cache headers for cached data
+        res.setHeader('Cache-Control', 'public, max-age=5');
+        return res.json(cached);
+      }
+      
+      // Set cache control headers for fresh data
+      res.setHeader('Cache-Control', 'public, max-age=5');
       
       const topicsWithCounts = await storage.getTopicsWithTodayCards(userId);
+      
+      // Cache the result
+      setCachedTopicCounts(userId, topicsWithCounts);
+      
       res.json(topicsWithCounts);
     } catch (error) {
       console.error("Error getting topics with counts:", error);
@@ -1012,6 +1050,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const flashcard = await storage.createFlashcard(flashcardData);
       
+      // Clear cache for this user
+      clearTopicCountsCache(flashcard.userId);
+      
       // Broadcast the new flashcard to all connected clients
       (wss as any).broadcast({ 
         type: 'flashcard_created', 
@@ -1040,6 +1081,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const updatedFlashcard = await storage.updateFlashcard(flashcardId, req.body);
+      
+      // Clear cache for this user  
+      clearTopicCountsCache(updatedFlashcard.userId);
       
       // Broadcast the updated flashcard
       (wss as any).broadcast({ 
@@ -1079,6 +1123,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // İstatistikleri güncelle
       const userId = flashcard.userId;
       const difficultyStats = await storage.getDifficultyStats(userId);
+      
+      // Clear cache for this user - review changes card counts
+      clearTopicCountsCache(userId);
       
       // Broadcast the flashcard review update with updated stats
       (wss as any).broadcast({ 
@@ -1166,6 +1213,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`✅ Session recalculation complete - ${updatedCards.length} cards updated with normal mode`);
       
+      // Clear cache for this user - session completion affects card counts  
+      clearTopicCountsCache(userId);
+      
       // Broadcast session completion
       (wss as any).broadcast({ 
         type: 'session_completed', 
@@ -1194,9 +1244,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid flashcard ID" });
       }
       
+      // Get flashcard before deleting to access userId for cache invalidation
+      const flashcard = await storage.getFlashcard(flashcardId);
+      
       const success = await storage.deleteFlashcard(flashcardId);
       if (!success) {
         return res.status(404).json({ message: "Flashcard not found" });
+      }
+      
+      // Clear cache for this user if we have the user info
+      if (flashcard) {
+        clearTopicCountsCache(flashcard.userId);
       }
       
       // Broadcast flashcard deletion
