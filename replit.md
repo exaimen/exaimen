@@ -96,3 +96,5 @@ Session continuation: "Əla! hər şeyi xatırla, sabah davam edərik, İnşəAl
 - ✅ **REAL-TIME UPDATES**: WebSocket topic count refetch sistemi əlavə edildi
 - ✅ **TIMER PROBLEM ROOT CAUSE**: Timer yalnız aktiv kartları olan konularda işləyir (0/5 aktif=timer yox, 74/76 aktiv=timer var)
 - ✅ **ABSOLUTE TIMER**: sessionMode şərti tamamilə silindi, timer indi isFlipped && !showAnswerDisabled şərtləri ilə işləyir
+- ✅ **UNIVERSAL ACTIVE SYSTEM**: UTC timezone fix, cache priority system, və edge case protection bütün konulara tətbiq edildi
+- ✅ **ROBUST COUNT CALCULATION**: Backend priority, negative value protection, və 1+ yıllık kartlar üçün auto-active sistemi

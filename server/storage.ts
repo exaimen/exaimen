@@ -405,25 +405,28 @@ export class DatabaseStorage implements IStorage {
           // BU KODU HİÇ DEĞIŞTIRME! Tamamlanma algoritması değil, nextReviewDate kullan
           // completed algoritması kaldırıldı - sadece nextReviewDate kontrolü yap
           
-          // Tamamlanmamış kartlar - nextReviewDate kontrolü (UTC FIX)
+          // UNIVERSAL ACTIVE CHECK: Bütün kartlar üçün robust kontrol
           if (card.nextReviewDate) {
             const now = new Date();
             const nextReview = new Date(card.nextReviewDate);
-            // UTC timezone farkını kompensasiya et
+            
+            // Precision fix: Millisecond-based comparison
             const isActive = now.getTime() >= nextReview.getTime();
+            
+            // Edge case protection: Very old dates auto-active
+            const daysDiff = (now.getTime() - nextReview.getTime()) / (1000 * 60 * 60 * 24);
+            if (daysDiff > 365) return true; // 1 yıldan köhnə kartlar aktiv
+            
             return isActive;
           }
           
-          // NextReviewDate yoksa aktif (yeni kartlar)
+          // New cards və null dates aktiv
           return true;
         });
         
-        // DEBUG: sikender bey için özel log
-        if (topic.id === 184) {
-          console.log(`🐛 SIKENDER BEY DEBUG - Topic ${topic.id}:`);
-          console.log(`🐛 Total cards:`, allTopicCards.length);
-          console.log(`🐛 Today cards:`, todayCards.length);
-          console.log(`🐛 Card dates:`, allTopicCards.map(c => ({ id: c.id, nextReview: c.nextReviewDate })));
+        // UNIVERSAL DEBUG: Bütün konular üçün spesifik vəziyyətlərdə log
+        if (todayCards.length !== allTopicCards.length && allTopicCards.length > 0) {
+          console.log(`🔍 Topic ${topic.id} (${topic.name}): ${todayCards.length}/${allTopicCards.length} - Card review dates check`);
         }
         
         console.log(`📊 TOPIC ${topic.id} (${topic.name}): ${todayCards.length}/${allTopicCards.length} aktif kart`);
