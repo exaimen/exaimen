@@ -1096,12 +1096,8 @@ export default function MyFlashcards() {
           // Sadece kolay: 1 kolay yeterli
           shouldRemoveFromSession = true;
           console.log(`✅ Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
-        } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
-          // 1-2 zor/orta: 1 kolay yeterli  
-          shouldRemoveFromSession = true;
-          console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
-        } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
-          // 3+ zor/orta: 2 kolay gerekli
+        } else if (totalHardMedium >= 1 && updatedEasyCount >= 2) {
+          // Zor/orta varsa: HƏMIŞƏ 2 kolay lazım (düzəliş)
           shouldRemoveFromSession = true;
           console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
         } else {
@@ -1183,12 +1179,8 @@ export default function MyFlashcards() {
         // Sadece kolay: 1 kolay yeterli
         shouldRemoveFromSession = true;
         console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
-      } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
-        // 1-2 zor/orta: 1 kolay yeterli  
-        shouldRemoveFromSession = true;
-        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
-      } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
-        // 3+ zor/orta: 2 kolay gerekli
+      } else if (totalHardMedium >= 1 && updatedEasyCount >= 2) {
+        // Zor/orta varsa: HƏMIŞƏ 2 kolay lazım (düzəliş)
         shouldRemoveFromSession = true;
         console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
       } else {
@@ -1493,7 +1485,7 @@ export default function MyFlashcards() {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
             const hardMediumCount = cardState.hardCount + cardState.mediumCount;
             const easyCount = cardState.easyCount;
-            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+            const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
             
             console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount || 0}, e=${card.easyCount || 0} | Yeni: h=${cardState.hardCount}, e=${cardState.easyCount}`);
             console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
@@ -1516,7 +1508,7 @@ export default function MyFlashcards() {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
             const hardMediumCount = cardState.hardCount + cardState.mediumCount;
             const easyCount = cardState.easyCount;
-            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+            const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
             return hardMediumCount >= 1 && easyCount < requiredEasyCount;
           });
           
@@ -1820,7 +1812,7 @@ export default function MyFlashcards() {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
         
         // Kart tamamlandı mı kontrolü
         return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
@@ -1863,7 +1855,7 @@ export default function MyFlashcards() {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
         
         // Kart tamamlandı mı kontrolü
         return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
@@ -3400,9 +3392,8 @@ export default function MyFlashcards() {
                         console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
                         
                         // YENİ SPACED REPETITION KURALLARI:
-                        // 1-2 kez orta/zor → 1 kez kolay yeterli
-                        // 3+ kez orta/zor → 2 kez kolay gerekli
-                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+                        // Zor/orta varsa → həmişə 2 kolay lazım
+                        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
                         
                         if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
                           console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
@@ -3423,7 +3414,7 @@ export default function MyFlashcards() {
                       }).filter(card => {
                         const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
                         const easyCount = card.easyCount || 0;
-                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
+                        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
                         return hardMediumCount >= 1 && easyCount < requiredEasyCount;
                       });
                       
