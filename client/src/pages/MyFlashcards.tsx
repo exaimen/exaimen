@@ -466,7 +466,7 @@ export default function MyFlashcards() {
       // Backend fallback
       return Math.max(0, backendCount);
     };
-  }, [localTopicCounts, forceRenderKey, topics, refreshTrigger]);
+  }, [localTopicCounts, forceRenderKey, topics]);
 
   // Force a complete component re-render when localTopicCounts changes
   const [refreshTrigger, setRefreshTrigger] = useState(0);
