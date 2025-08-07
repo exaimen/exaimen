@@ -329,6 +329,7 @@ export default function MyFlashcards() {
   const reviewCardsRef = useRef(reviewCards);
   const randomFlashcardsRef = useRef(randomFlashcards);
   const allFlashcardsRef = useRef<FlashcardType[]>([]);
+  const currentCardIndexRef = useRef(currentCardIndex);
   
   // Ref'leri güncel tut
   useEffect(() => {
@@ -338,6 +339,7 @@ export default function MyFlashcards() {
     reviewCardsRef.current = reviewCards;
     randomFlashcardsRef.current = randomFlashcards;
     allFlashcardsRef.current = flashcards;
+    currentCardIndexRef.current = currentCardIndex;
   });
 
   // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
@@ -371,12 +373,17 @@ export default function MyFlashcards() {
       if (sessionModeRef.current && (isReviewModeRef.current || isRandomStudyActiveRef.current)) {
         console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
         
-        // Kartı direkt review cards-a ekle (pending kullanmadan)
+        // Kartı direkt review cards-a ekle (CURRENT INDEX-DEN SONRA)
         if (isReviewModeRef.current) {
           setReviewCards(prev => {
-            // Timer kartlarını həmişə əlavə et (duplicate kontrolu yox)
-            console.log(`🔥 TIMER: Kart ${cardId} zorla əlavə edilir (duplicate yoxdur)`);
-            const newCards = [...prev, card];
+            console.log(`🔥 TIMER: Kart ${cardId} indeksdən sonra əlavə edilir`);
+            
+            // Kartı current index + 1 pozisyonuna əlavə et (növbəti kart kimi)
+            const newCards = [...prev];
+            const insertIndex = currentCardIndexRef.current + 1;
+            newCards.splice(insertIndex, 0, card);
+            
+            console.log(`📍 Timer kart yerləşdirildi: indeks ${insertIndex}/${newCards.length}`);
             
             // Force re-render to show card immediately
             setTimeout(() => {
@@ -388,9 +395,14 @@ export default function MyFlashcards() {
           });
         } else if (isRandomStudyActiveRef.current) {
           setRandomFlashcards(prev => {
-            // Timer kartlarını həmişə əlavə et (duplicate kontrolu yox)
-            console.log(`🔥 TIMER: Kart ${cardId} random listəsinə zorla əlavə edilir`);
-            const newCards = [...prev, card];
+            console.log(`🔥 TIMER: Kart ${cardId} random listəsinə indeksdən sonra əlavə edilir`);
+            
+            // Kartı current index + 1 pozisyonuna əlavə et (növbəti kart kimi)
+            const newCards = [...prev];
+            const insertIndex = currentCardIndexRef.current + 1;
+            newCards.splice(insertIndex, 0, card);
+            
+            console.log(`📍 Timer kart random listəsində yerləşdirildi: indeks ${insertIndex}/${newCards.length}`);
             
             // Force re-render to show card immediately
             setTimeout(() => {
@@ -1980,16 +1992,14 @@ export default function MyFlashcards() {
     setSessionStartTime(null);
     
     // TİMER TEMİZLİK: Aktif timerları durdur (MANUEL ÇIKIŞ)
-    console.log(`🛑 MANUEL ÇIKIŞ: ${Object.keys(cardTimers).length} aktif timer temizleniyor`);
-    Object.values(cardTimers).forEach(timerId => {
+    console.log(`🛑 MANUEL ÇIKIŞ: ${Object.keys(timedRepeatCards).length} aktif timer temizleniyor`);
+    Object.values(timedRepeatCards).forEach(timerId => {
       clearTimeout(timerId);
-      console.log(`🗑️ Timer ${timerId} temizlendi`);
+      console.log(`🗑️ Timer temizlendi`);
     });
     
     // Timer state'leri temizle
     setTimedRepeatCards({});
-    setCardTimers({});
-    Object.values(timedRepeatCards).forEach(timer => clearTimeout(timer));
     
     // Pending kartları temizle
     setPendingCards([]);
