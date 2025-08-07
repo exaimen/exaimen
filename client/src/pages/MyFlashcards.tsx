@@ -293,10 +293,10 @@ export default function MyFlashcards() {
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   
-  // ZAMAN BAZLI TEKRAR SİSTEMİ
+  // GLOBAL TIMER SİSTEMİ - TOPIC-DAN MÜSTƏQIL
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
-  const [timedRepeatCards, setTimedRepeatCards] = useState<{[key: number]: NodeJS.Timeout}>({});
-  // Bekleme listesindeki kartlar - 10 saniye geçmiş ama henüz eklenmemiş
+  // Global timer storage - topic switching təsir etmir
+  const globalTimedCards = useRef<{[key: number]: NodeJS.Timeout}>({});
   const [pendingCards, setPendingCards] = useState<FlashcardType[]>([]);
   
   // YENİ ALGORİTMA - Tam Uygulama
@@ -322,11 +322,11 @@ export default function MyFlashcards() {
     return false;
   };
 
-  // ƏVVƏLKI İŞLƏYƏN SİSTEM
+  // GLOBAL TIMER SİSTEMİ - TÜM TOPIC-LARDA İŞLƏYİR
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
-    // Clear existing timer
-    if (timedRepeatCards[cardId]) {
-      clearTimeout(timedRepeatCards[cardId]);
+    // Clear existing global timer
+    if (globalTimedCards.current[cardId]) {
+      clearTimeout(globalTimedCards.current[cardId]);
     }
     
     const card = allFlashcards.find(c => c.id === cardId);
@@ -341,18 +341,27 @@ export default function MyFlashcards() {
           return [...prev, card];
         });
       }
+      // Timer bitəndə global storage-dan sil
+      delete globalTimedCards.current[cardId];
     }, delayMinutes * 60 * 1000);
     
-    setTimedRepeatCards(prev => ({
-      ...prev,
-      [cardId]: timeoutId
-    }));
+    // Global ref-də saxla (topic dəyişmə təsir etmir)
+    globalTimedCards.current[cardId] = timeoutId;
   };
 
   // Track current card index changes
   useEffect(() => {
     // Silent tracking for debugging when needed
   }, [currentCardIndex]);
+  
+  // Global timer cleanup when session ends
+  useEffect(() => {
+    if (!sessionMode) {
+      // Session bitdikdə bütün timer-ləri təmizlə
+      Object.values(globalTimedCards.current).forEach(clearTimeout);
+      globalTimedCards.current = {};
+    }
+  }, [sessionMode]);
   
 
   
