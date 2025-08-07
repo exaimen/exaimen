@@ -345,12 +345,6 @@ export default function MyFlashcards() {
       clearTimeout(timedRepeatCards[cardId]);
     }
     
-    // Kartı bul
-    const card = allFlashcards.find(c => c.id === cardId);
-    if (!card) {
-      return;
-    }
-    
     console.log(`⏰ Session timer başlatıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra tekrar`);
     console.log(`🔍 Timer başlatma anı: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
     
@@ -358,6 +352,14 @@ export default function MyFlashcards() {
     const timeoutId = setTimeout(() => {
       console.log(`🚨 TIMER CALLBACK ÇAĞIRILDI! Kart ${cardId} için timeout bitti`);
       console.log(`🔍 Timer bitişi anı: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
+      
+      // Kartı allFlashcards'dan bul (runtime'da)
+      const allCards = flashcards || [];
+      const card = allCards.find(c => c.id === cardId);
+      if (!card) {
+        console.log(`❌ Kart ${cardId} artıq mövcud deyil`);
+        return;
+      }
       
       // Sadece aktif oturum varsa ekle - useRef ile real-time kontrol
       if (sessionModeRef.current && (isReviewModeRef.current || isRandomStudyActiveRef.current)) {
@@ -378,7 +380,7 @@ export default function MyFlashcards() {
             // Force re-render to show card immediately
             setTimeout(() => {
               console.log(`🔄 Timer: Force re-render after card ${cardId} addition`);
-              setForceRender(prev => prev + 1);
+              setForceRenderKey((prev: number) => prev + 1);
             }, 10);
             
             return newCards;
@@ -397,7 +399,7 @@ export default function MyFlashcards() {
             // Force re-render to show card immediately
             setTimeout(() => {
               console.log(`🔄 Timer: Force re-render after card ${cardId} addition`);
-              setForceRender(prev => prev + 1);
+              setForceRenderKey((prev: number) => prev + 1);
             }, 10);
             
             return newCards;
@@ -423,7 +425,7 @@ export default function MyFlashcards() {
       ...prev,
       [cardId]: timeoutId
     }));
-  }, [allFlashcards, timedRepeatCards]);
+  }, [timedRepeatCards, flashcards]);
 
   // Track current card index changes
   useEffect(() => {
