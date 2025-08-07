@@ -120,6 +120,37 @@ function AppProvider({ children }: { children: ReactNode }) {
         }
       }
       
+      // Session completion - IMMEDIATE topic count reset
+      if (lastMessage.type === 'session_completed') {
+        console.log('🔄 SESSION COMPLETED WebSocket - resetting topic counts immediately');
+        
+        const { updatedCards } = lastMessage.payload;
+        
+        // IMMEDIATE TOPIC COUNT RESET - Session bitəndə kart sayıları 0 olsun
+        if (updatedCards && Array.isArray(updatedCards)) {
+          const affectedTopics = new Set();
+          updatedCards.forEach(card => {
+            if (card && card.topicId) {
+              affectedTopics.add(card.topicId);
+            }
+          });
+          
+          console.log(`📉 AppContext SESSION RESET: Found ${affectedTopics.size} affected topics`);
+          
+          // Dispatch topic count reset for all affected topics
+          affectedTopics.forEach(topicId => {
+            console.log(`📉 AppContext: Setting topic ${topicId} to 0 active cards`);
+            window.dispatchEvent(new CustomEvent('topic-count-reset', { 
+              detail: { topicId, count: 0 } 
+            }));
+          });
+        }
+        
+        // Bu WebSocket mesajı session completion'ı temsil ediyor
+        // Frontend topic count'larını anında sıfırla
+        window.dispatchEvent(new CustomEvent('session-completion-reset'));
+      }
+
       // Data change - topic counts refetch et
       if (lastMessage.type === 'data_change' || lastMessage.type === 'flashcard_created' || lastMessage.type === 'flashcard_reviewed') {
         console.log("🔄 TOPIC COUNT REFETCH: WebSocket data change detected");
