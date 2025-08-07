@@ -374,13 +374,8 @@ export default function MyFlashcards() {
         // Kartı direkt review cards-a ekle (pending kullanmadan)
         if (isReviewModeRef.current) {
           setReviewCards(prev => {
-            // Kartın zaten listede olup olmadığını kontrol et
-            if (prev.find(c => c.id === cardId)) {
-              console.log(`⚠️ Kart ${cardId} zaten review listesinde mevcut`);
-              return prev;
-            }
-            // Kartı listenin sonuna ekle
-            console.log(`✅ Session: Kart ${cardId} review listesine eklendi`);
+            // Timer kartlarını həmişə əlavə et (duplicate kontrolu yox)
+            console.log(`🔥 TIMER: Kart ${cardId} zorla əlavə edilir (duplicate yoxdur)`);
             const newCards = [...prev, card];
             
             // Force re-render to show card immediately
@@ -393,13 +388,8 @@ export default function MyFlashcards() {
           });
         } else if (isRandomStudyActiveRef.current) {
           setRandomFlashcards(prev => {
-            // Kartın zaten listede olup olmadığını kontrol et
-            if (prev.find(c => c.id === cardId)) {
-              console.log(`⚠️ Kart ${cardId} zaten random listesinde mevcut`);
-              return prev;
-            }
-            // Kartı listenin sonuna ekle
-            console.log(`✅ Session: Kart ${cardId} random listesine eklendi`);
+            // Timer kartlarını həmişə əlavə et (duplicate kontrolu yox)
+            console.log(`🔥 TIMER: Kart ${cardId} random listəsinə zorla əlavə edilir`);
             const newCards = [...prev, card];
             
             // Force re-render to show card immediately
