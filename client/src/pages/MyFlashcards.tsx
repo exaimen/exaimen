@@ -454,17 +454,17 @@ export default function MyFlashcards() {
   // Memoized active card count calculation that updates immediately (CACHE FIX)
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
-      // REAL-TIME CACHE FIX: WebSocket priority üçün yeni kartlar
+      // BACKEND PRIORITY FIX: Fresh backend data həmişə prioritet
       const backendCount = topics?.find(t => t.id === topicId)?.todayCardCount || 0;
       const localCount = localTopicCounts[topicId]?.due || 0;
       
-      // CRITICAL FIX: Local WebSocket data həmişə prioritet
-      if (localCount > 0) {
-        return Math.max(0, localCount);
+      // Backend fresh data varsa həmişə onu istifadə et
+      if (backendCount > 0) {
+        return Math.max(0, backendCount);
       }
       
-      // Backend fallback
-      return Math.max(0, backendCount);
+      // Local WebSocket fallback
+      return Math.max(0, localCount);
     };
   }, [localTopicCounts, forceRenderKey, topics]);
 
@@ -605,22 +605,16 @@ export default function MyFlashcards() {
       if (isNewCard && topicId) {
         console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
         
-        // INSTANT ACTIVE CARD UPDATE - yeni kart həmən aktiv
-        dispatchTopicCounts({ 
-          type: 'UPDATE_SINGLE_TOPIC', 
-          payload: { topicId, change: 1, activeChange: 1 } 
-        });
+        // FORCE BACKEND REFETCH - dərhal fresh data
+        queryClient.invalidateQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
         
-        // IMMEDIATE UI REFRESH - cache bypass
+        // Aggressive refetch with multiple triggers
         setTimeout(() => {
+          refetchTopicsWithCounts();
           setUiUpdateKey(prev => prev + 1);
           setForceRenderKey(prev => prev + 1);
           setRefreshTrigger(prev => prev + 1);
-        }, 0);
-        
-        // FORCE QUERY REFRESH - dərhal backend sync
-        queryClient.invalidateQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
-        queryClient.refetchQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
+        }, 100);
       }
     };
 
