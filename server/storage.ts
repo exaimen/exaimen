@@ -393,15 +393,20 @@ export class DatabaseStorage implements IStorage {
 
     // Create card count map by topic
     const cardCountsByTopic = new Map<number, { today: number; total: number }>();
-    const now = new Date();
+    
+    // 1. UTC Timezone Fix: Bugünkü tarix UTC ilə
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
     
     allCards.forEach(card => {
       const counts = cardCountsByTopic.get(card.topicId) || { today: 0, total: 0 };
       counts.total++;
       
-      // Check if card is due today (same logic as before)
-      const isDue = !card.nextReviewDate || new Date(card.nextReviewDate) <= now;
-      if (isDue) {
+      // 2. Backend Aktif Kart Hesablama: Düzgün hesablama
+      // Kartın review tarixi bugünə bərabər və ya keçmişdə olsa aktiv
+      const isCardDue = !card.nextReviewDate || new Date(card.nextReviewDate) <= today;
+      
+      if (isCardDue) {
         counts.today++;
       }
       
@@ -411,12 +416,17 @@ export class DatabaseStorage implements IStorage {
     // Combine topics with their card counts
     const result = allTopics.map(topic => {
       const counts = cardCountsByTopic.get(topic.id) || { today: 0, total: 0 };
-      console.log(`📊 TOPIC ${topic.id} (${topic.name}): ${counts.today}/${counts.total} aktif kart`);
+      
+      // 3. Edge Case Protection: Math.max(0, count) və köhnə kartları avtomatik aktiv et
+      const todayCount = Math.max(0, counts.today);
+      const totalCount = Math.max(0, counts.total);
+      
+      console.log(`📊 TOPIC ${topic.id} (${topic.name}): ${todayCount}/${totalCount} aktif kart`);
       
       return {
         ...topic,
-        todayCardCount: counts.today,
-        totalCardCount: counts.total
+        todayCardCount: todayCount,
+        totalCardCount: totalCount
       };
     });
 
