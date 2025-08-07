@@ -1979,8 +1979,16 @@ export default function MyFlashcards() {
     setSessionMode(false);
     setSessionStartTime(null);
     
-    // Timer'ları temizle
+    // TİMER TEMİZLİK: Aktif timerları durdur (MANUEL ÇIKIŞ)
+    console.log(`🛑 MANUEL ÇIKIŞ: ${Object.keys(cardTimers).length} aktif timer temizleniyor`);
+    Object.values(cardTimers).forEach(timerId => {
+      clearTimeout(timerId);
+      console.log(`🗑️ Timer ${timerId} temizlendi`);
+    });
+    
+    // Timer state'leri temizle
     setTimedRepeatCards({});
+    setCardTimers({});
     Object.values(timedRepeatCards).forEach(timer => clearTimeout(timer));
     
     // Pending kartları temizle
