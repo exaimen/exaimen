@@ -148,21 +148,7 @@ export default function FlashcardReview({
     if (isReviewing) return;
     
     // Zaman bazlı tekrar sistemi - mevcut algoritmayla paralel çalışır
-    if (sessionMode && onTimedRepeatCard) {
-      let delayMinutes = 0;
-      const currentTime = Date.now();
-      
-      if (difficulty === "hard") {
-        delayMinutes = 0.5; // 30 saniye sonra tekrar
-      } else if (difficulty === "medium") {
-        delayMinutes = 1; // 1 dakika sonra tekrar
-      }
-      // KOLAY kartlar tekrar edilmez
-      
-      if (delayMinutes > 0) {
-        onTimedRepeatCard(flashcard.id, delayMinutes);
-      }
-    }
+    // Timer system removed from session mode
     
     // Mevcut algoritma - kesinlikle korunuyor - SADECE random mode değilse
     if (onDifficultySelect && !randomMode) {
