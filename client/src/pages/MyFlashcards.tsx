@@ -242,20 +242,20 @@ export default function MyFlashcards() {
   // Use reducer for guaranteed state updates
   type TopicCountAction = 
     | { type: 'UPDATE'; payload: {[key: number]: {total: number, due: number}} }
-    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number } }
+    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number; activeChange?: number } }
     | { type: 'SET_TOPIC_TO_ZERO'; payload: { topicId: number } };
     
   const topicCountsReducer = (state: {[key: number]: {total: number, due: number}}, action: TopicCountAction) => {
     if (action.type === 'UPDATE') {
       return {...action.payload};
     } else if (action.type === 'UPDATE_SINGLE_TOPIC') {
-      const { topicId, change } = action.payload;
+      const { topicId, change, activeChange } = action.payload;
       const currentCount = state[topicId] || { total: 0, due: 0 };
       return {
         ...state,
         [topicId]: {
-          ...currentCount,
-          due: Math.max(0, currentCount.due + change) // Negatif sayıları önle
+          total: Math.max(0, currentCount.total + change), // Total kartları güncelle
+          due: Math.max(0, currentCount.due + (activeChange || change)) // Active kartları güncelle
         }
       };
     } else if (action.type === 'SET_TOPIC_TO_ZERO') {
@@ -454,13 +454,17 @@ export default function MyFlashcards() {
   // Memoized active card count calculation that updates immediately (CACHE FIX)
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
-      // UNIVERSAL CACHE FIX: Bütün konular üçün reliable count
+      // INSTANT CACHE FIX: Yeni kartlar üçün dərhal sync
       const backendCount = topics?.find(t => t.id === topicId)?.todayCardCount || 0;
       const localCount = localTopicCounts[topicId]?.due || 0;
+      const wsCount = localTopicCounts[topicId]?.total || 0;
       
-      // Real-time sync: Backend priority, local fallback
-      const finalCount = backendCount >= 0 ? backendCount : localCount;
-      return Math.max(0, finalCount); // Negatif değerləri önlə
+      // Prioritization: Backend > Local > WebSocket
+      let finalCount = backendCount;
+      if (finalCount === 0 && localCount > 0) finalCount = localCount;
+      if (finalCount === 0 && wsCount > 0) finalCount = wsCount;
+      
+      return Math.max(0, finalCount);
     };
   }, [localTopicCounts, forceRenderKey, topics]);
 
@@ -601,15 +605,19 @@ export default function MyFlashcards() {
       if (isNewCard && topicId) {
         console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
         
-        // Update local topic counts immediately
+        // YENİ KARTLAR HƏMƏN AKTİV OLUR - həm total həm də due artır
         dispatchTopicCounts({ 
           type: 'UPDATE_SINGLE_TOPIC', 
-          payload: { topicId, change: 1 } 
+          payload: { topicId, change: 1, activeChange: 1 } 
         });
         
-        // Force UI re-render
+        // FORCED MULTIPLE RE-RENDERS
         setUiUpdateKey(prev => prev + 1);
         setForceRenderKey(prev => prev + 1);
+        setRefreshTrigger(prev => prev + 1);
+        
+        // Backend cache invalidation
+        queryClient.invalidateQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
       }
     };
 
