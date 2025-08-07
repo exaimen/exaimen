@@ -1549,9 +1549,17 @@ export default function MyFlashcards() {
             userId: currentUser.id
           }).then((response) => {
             console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
-            // Invalidate queries to refresh data
-            queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+            
+            // AGGRESSIVE CACHE INVALIDATION - Frontend problemi həll etmək
+            queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+            
+            // Force immediate refetch
+            setTimeout(() => {
+              queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+              queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+            }, 200);
+            
           }).catch((error) => {
             console.error("❌ Session completion failed:", error);
           });
@@ -1586,11 +1594,16 @@ export default function MyFlashcards() {
         // Force component rerender for immediate visual feedback
         setForceRenderKey(prev => prev + 1);
         
-        // Background cache refresh (non-blocking)
+        // AGGRESSIVE BACKGROUND CACHE REFRESH - Köhnə məlumatları tamamilə təmizlə
         setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
-        }, 100);
+          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
+          
+          setTimeout(() => {
+            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
+            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+          }, 100);
+        }, 300);
       } else {
         console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
