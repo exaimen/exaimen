@@ -417,6 +417,14 @@ export class DatabaseStorage implements IStorage {
           return true;
         });
         
+        // DEBUG: sikender bey için özel log
+        if (topic.id === 184) {
+          console.log(`🐛 SIKENDER BEY DEBUG - Topic ${topic.id}:`);
+          console.log(`🐛 Total cards:`, allTopicCards.length);
+          console.log(`🐛 Today cards:`, todayCards.length);
+          console.log(`🐛 Card dates:`, allTopicCards.map(c => ({ id: c.id, nextReview: c.nextReviewDate })));
+        }
+        
         console.log(`📊 TOPIC ${topic.id} (${topic.name}): ${todayCards.length}/${allTopicCards.length} aktif kart`);
         
         return {
