@@ -1425,16 +1425,18 @@ export default function MyFlashcards() {
     // Anlik güncellemeyi çağır
     updateActiveCountsImmediately(cardId, difficulty);
     
-    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
-    if (sessionMode && difficulty === "hard") {
+    // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - HƏR ZAMAN AKTIV
+    console.log(`🔍 TIMER KONTROL: sessionMode=${sessionMode}, difficulty=${difficulty}, cardId=${cardId}`);
+    
+    if (difficulty === "hard") {
       const delayMinutes = 0.5; // 30 saniye
-      console.log(`🚨 ZOR KART ALGILAN DI! Timer başladılır: ${cardId} için 30 saniyə`);
+      console.log(`🚨 ZOR KART ALGILANDI! Timer başladılır: ${cardId} için 30 saniyə (sessionMode=${sessionMode})`);
       handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (sessionMode && difficulty === "medium") {
+    } else if (difficulty === "medium") {
       const delayMinutes = 1; // 1 dakika
-      console.log(`🟡 ORTA KART ALGILAN DI! Timer başladılır: ${cardId} için 60 saniyə`);
+      console.log(`🟡 ORTA KART ALGILANDI! Timer başladılır: ${cardId} için 60 saniyə (sessionMode=${sessionMode})`);
       handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (sessionMode && difficulty === "easy") {
+    } else if (difficulty === "easy") {
       console.log(`🟢 KOLAY KART - heç timer başlamır`);
     }
     
