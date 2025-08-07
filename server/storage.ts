@@ -575,6 +575,25 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
+  // 5. Real-time WebSocket Updates: Check remaining due cards for topic
+  async getFlashcardsByTopicDue(topicId: number, userId: number): Promise<Flashcard[]> {
+    // UTC Timezone Fix: Bugünkü tarix UTC ilə
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    
+    const topicCards = await db.select().from(flashcards)
+      .where(and(
+        eq(flashcards.topicId, topicId),
+        eq(flashcards.userId, userId)
+      ));
+    
+    // Filter due cards using same logic as getTopicsWithTodayCards
+    return topicCards.filter(card => {
+      const isCardDue = !card.nextReviewDate || new Date(card.nextReviewDate) <= today;
+      return isCardDue;
+    });
+  }
+
   // Get flashcards for a shared topic (for Keşfet study mode)
   async getFlashcardsForSharedTopic(topicId: number, includeSubtopics: boolean = true, cardCount?: number | null): Promise<Flashcard[]> {
     let query = db

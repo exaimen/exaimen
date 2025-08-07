@@ -1127,12 +1127,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Clear cache for this user - review changes card counts
       clearTopicCountsCache(userId);
       
-      // Broadcast the flashcard review update with updated stats
+      // 5. Real-time WebSocket Updates: Check if topic has no more due cards
+      const topicId = flashcard.topicId;
+      const remainingDueCards = await storage.getFlashcardsByTopicDue(topicId, userId);
+      const isTopicComplete = remainingDueCards.length === 0;
+
+      // Broadcast the flashcard review update with updated stats + session info
       (wss as any).broadcast({ 
         type: 'flashcard_reviewed', 
         payload: {
           flashcard: updatedFlashcard,
-          stats: difficultyStats
+          stats: difficultyStats,
+          // 5. Session metadata for real-time topic count updates
+          sessionInfo: {
+            topicId: topicId,
+            isTopicComplete: isTopicComplete,
+            remainingCards: remainingDueCards.length
+          }
         }
       });
       

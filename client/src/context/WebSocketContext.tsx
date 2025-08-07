@@ -267,6 +267,28 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           });
         }
       }
+      else if (message.type === 'flashcard_reviewed') {
+        console.log('📝 Flashcard reviewed - checking session info:', message.payload);
+        
+        // 4. Cache Priority System + 5. Real-time WebSocket Updates
+        // Session info ilə topic count-ları real-time yenilə
+        if (message.payload.sessionInfo) {
+          const { topicId, isTopicComplete, remainingCards } = message.payload.sessionInfo;
+          
+          console.log(`📊 REAL-TIME SESSION UPDATE: Topic ${topicId} - Complete: ${isTopicComplete}, Remaining: ${remainingCards}`);
+          
+          // Əgər topic complete-dirsə, topic count-ları yenilə  
+          if (isTopicComplete || remainingCards === 0) {
+            console.log(`🎯 Topic ${topicId} tamamlandı - topic counts yenilənir`);
+            queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+          }
+        }
+        
+        // Stats güncəlləmələri də yenilə
+        if (message.payload.stats) {
+          queryClient.setQueryData(['/api/stats/difficulty'], message.payload.stats);
+        }
+      }
       else if (message.type === 'topic_created') {
         console.log('Yeni konu oluşturuldu, anında UI güncelleniyor!', message.payload);
         
