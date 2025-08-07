@@ -1365,15 +1365,16 @@ export default function MyFlashcards() {
     updateActiveCountsImmediately(cardId, difficulty);
     
     // ZOR/ORTA KARTLAR İÇİN YENİ ZAMANLAR - GÜVENLİ TIMER SİSTEMİ
-    if (sessionMode && sessionStartTime && difficulty === "hard") {
+    if (sessionMode && difficulty === "hard") {
       const delayMinutes = 0.5; // 30 saniye
-      // Hard card detected - 30 second repeat timer
+      console.log(`⏰ Hard card ${cardId}: 30 saniye timer başladı`);
       handleTimedRepeatCard(cardId, delayMinutes);
-    } else if (sessionMode && sessionStartTime && difficulty === "medium") {
+    } else if (sessionMode && difficulty === "medium") {
       const delayMinutes = 1; // 1 dakika
-      // Medium card detected - 1 minute repeat timer
+      console.log(`⏰ Medium card ${cardId}: 1 dəqiqə timer başladı`);
       handleTimedRepeatCard(cardId, delayMinutes);
     } else if (sessionMode && difficulty === "easy") {
+      console.log(`✅ Easy card ${cardId}: Timer sisteminə eklenmedi`);
       // Easy card - removing from timer system
     }
     
