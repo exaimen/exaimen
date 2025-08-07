@@ -322,8 +322,24 @@ export default function MyFlashcards() {
     return false;
   };
 
+  // FIXED: useRef ile real-time state referansları
+  const sessionModeRef = useRef(sessionMode);
+  const isReviewModeRef = useRef(isReviewMode);
+  const isRandomStudyActiveRef = useRef(isRandomStudyActive);
+  const reviewCardsRef = useRef(reviewCards);
+  const randomFlashcardsRef = useRef(randomFlashcards);
+  
+  // Ref'leri güncel tut
+  useEffect(() => {
+    sessionModeRef.current = sessionMode;
+    isReviewModeRef.current = isReviewMode;
+    isRandomStudyActiveRef.current = isRandomStudyActive;
+    reviewCardsRef.current = reviewCards;
+    randomFlashcardsRef.current = randomFlashcards;
+  });
+
   // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
-  const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
+  const handleTimedRepeatCard = useCallback((cardId: number, delayMinutes: number) => {
     // Önceki timer varsa temizle
     if (timedRepeatCards[cardId]) {
       clearTimeout(timedRepeatCards[cardId]);
@@ -336,19 +352,19 @@ export default function MyFlashcards() {
     }
     
     console.log(`⏰ Session timer başlatıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra tekrar`);
-    console.log(`🔍 Timer başlatma anı: sessionMode=${sessionMode}, isReviewMode=${isReviewMode}, isRandomStudyActive=${isRandomStudyActive}`);
+    console.log(`🔍 Timer başlatma anı: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
     
     // Timer başlat
     const timeoutId = setTimeout(() => {
       console.log(`🚨 TIMER CALLBACK ÇAĞIRILDI! Kart ${cardId} için timeout bitti`);
-      console.log(`🔍 Timer bitişi anı: sessionMode=${sessionMode}, isReviewMode=${isReviewMode}, isRandomStudyActive=${isRandomStudyActive}`);
+      console.log(`🔍 Timer bitişi anı: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
       
-      // Sadece aktif oturum varsa ekle
-      if (sessionMode && (isReviewMode || isRandomStudyActive)) {
+      // Sadece aktif oturum varsa ekle - useRef ile real-time kontrol
+      if (sessionModeRef.current && (isReviewModeRef.current || isRandomStudyActiveRef.current)) {
         console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
         
         // Kartı direkt review cards-a ekle (pending kullanmadan)
-        if (isReviewMode) {
+        if (isReviewModeRef.current) {
           setReviewCards(prev => {
             // Kartın zaten listede olup olmadığını kontrol et
             if (prev.find(c => c.id === cardId)) {
@@ -367,7 +383,7 @@ export default function MyFlashcards() {
             
             return newCards;
           });
-        } else if (isRandomStudyActive) {
+        } else if (isRandomStudyActiveRef.current) {
           setRandomFlashcards(prev => {
             // Kartın zaten listede olup olmadığını kontrol et
             if (prev.find(c => c.id === cardId)) {
@@ -388,7 +404,7 @@ export default function MyFlashcards() {
           });
         }
       } else {
-        console.log(`❌ Timer bitti amma session aktiv deyil: sessionMode=${sessionMode}, isReviewMode=${isReviewMode}, isRandomStudyActive=${isRandomStudyActive}`);
+        console.log(`❌ Timer bitti amma session aktiv deyil: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
       }
       
       // Timer'ı temizle
@@ -407,7 +423,7 @@ export default function MyFlashcards() {
       ...prev,
       [cardId]: timeoutId
     }));
-  };
+  }, [allFlashcards, timedRepeatCards]);
 
   // Track current card index changes
   useEffect(() => {
