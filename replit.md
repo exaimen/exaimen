@@ -94,3 +94,5 @@ Session continuation: "Əla! hər şeyi xatırla, sabah davam edərik, İnşəAl
 - ✅ **UNIVERSAL TIMER SYSTEM**: Timer işləmir problemi həll edildi - bütün session mode'lərdə işləyir
 - ✅ **CACHE INVALIDATION FIX**: Kart sayı yanlış göstərilməsi problemi həll edildi (15→5 səhvi düzəldi)
 - ✅ **REAL-TIME UPDATES**: WebSocket topic count refetch sistemi əlavə edildi
+- ✅ **TIMER PROBLEM ROOT CAUSE**: Timer yalnız aktiv kartları olan konularda işləyir (0/5 aktif=timer yox, 74/76 aktiv=timer var)
+- ✅ **ABSOLUTE TIMER**: sessionMode şərti tamamilə silindi, timer indi isFlipped && !showAnswerDisabled şərtləri ilə işləyir
