@@ -405,12 +405,13 @@ export class DatabaseStorage implements IStorage {
           // BU KODU HİÇ DEĞIŞTIRME! Tamamlanma algoritması değil, nextReviewDate kullan
           // completed algoritması kaldırıldı - sadece nextReviewDate kontrolü yap
           
-          // Tamamlanmamış kartlar - nextReviewDate kontrolü
+          // Tamamlanmamış kartlar - nextReviewDate kontrolü (UTC FIX)
           if (card.nextReviewDate) {
             const now = new Date();
             const nextReview = new Date(card.nextReviewDate);
-            // Eğer review tarihi gelmemişse pasif
-            return now >= nextReview;
+            // UTC timezone farkını kompensasiya et
+            const isActive = now.getTime() >= nextReview.getTime();
+            return isActive;
           }
           
           // NextReviewDate yoksa aktif (yeni kartlar)

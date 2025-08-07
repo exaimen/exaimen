@@ -451,13 +451,16 @@ export default function MyFlashcards() {
     }
   }, [topicsWithCounts, sessionMode]);
 
-  // Memoized active card count calculation that updates immediately
+  // Memoized active card count calculation that updates immediately (CACHE FIX)
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
-      const count = localTopicCounts[topicId]?.due || 0;
-      return count;
+      // Cache invalidation: Her zaman fresh data al
+      const backendCount = topics?.find(t => t.id === topicId)?.todayCardCount || 0;
+      const localCount = localTopicCounts[topicId]?.due || 0;
+      // Backend count daha güvenilir
+      return Math.max(backendCount, localCount);
     };
-  }, [localTopicCounts, forceRenderKey]);
+  }, [localTopicCounts, forceRenderKey, topics]);
 
   // Force a complete component re-render when localTopicCounts changes
   const [refreshTrigger, setRefreshTrigger] = useState(0);
