@@ -364,7 +364,10 @@ export default function MyFlashcards() {
       }
       console.log(`✅ Kart ${cardId} tapıldı timer callback-də`);
       
-      // Sadece aktif oturum varsa ekle - useRef ile real-time kontrol
+      // Oturum durumu ne olursa olsun timer'ı çalıştır - timer aktif ise kart geri gelmeli
+      console.log(`🔥 ZORLA: Timer bitti, kartı oturum durumuna bakmadan geri ekliyoruz`);
+      
+      // Session varsa ona ekle, yoksa yeni session başlat
       if (sessionModeRef.current && (isReviewModeRef.current || isRandomStudyActiveRef.current)) {
         console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
         
@@ -410,6 +413,16 @@ export default function MyFlashcards() {
         }
       } else {
         console.log(`❌ Timer bitti amma session aktiv deyil: sessionMode=${sessionModeRef.current}, isReviewMode=${isReviewModeRef.current}, isRandomStudyActive=${isRandomStudyActiveRef.current}`);
+        console.log(`🔥 SESSION YOX, YENISINI BAŞLADIRAM! Kart ${cardId} üçün mini-session`);
+        
+        // Eğer session yoksa, bu kartı göstermek için mini session başlat
+        setSessionMode(true);
+        setIsReviewMode(true);
+        setReviewCards([card]);
+        setCurrentCardIndex(0);
+        setShowAnswer(false);
+        
+        console.log(`✅ Timer kartı üçün mini-session başladıldı: ${cardId}`);
       }
       
       // Timer'ı temizle
