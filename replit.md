@@ -91,3 +91,6 @@ Session continuation: "Əla! hər şeyi xatırla, sabah davam edərik, İnşəAl
 - ✅ Pending cards mechanism working perfectly: Timer → Pending → onNextCard → Review queue
 - ✅ Both systems working independently: Session mode (30s/1min timers) + Normal mode (1day/2day/4day intervals)
 - ✅ All timer functionality verified working: Hard cards 30sec, Medium cards 1min, Easy cards no repeat
+- ✅ **UNIVERSAL TIMER SYSTEM**: Timer işləmir problemi həll edildi - bütün session mode'lərdə işləyir
+- ✅ **CACHE INVALIDATION FIX**: Kart sayı yanlış göstərilməsi problemi həll edildi (15→5 səhvi düzəldi)
+- ✅ **REAL-TIME UPDATES**: WebSocket topic count refetch sistemi əlavə edildi
