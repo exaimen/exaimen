@@ -917,7 +917,6 @@ export default function MyFlashcards() {
 
     // OTURUM AYARLARI
     setSessionStartTime(Date.now());
-    setTimedRepeatCards({});
     setSessionMode(true);
     setCardStates({}); // Kart durumlarını sıfırla
     setHardCardsInSession([]); // Zor kartları sıfırla
