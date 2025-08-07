@@ -336,9 +336,13 @@ export default function MyFlashcards() {
     }
     
     console.log(`⏰ Session timer başlatıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra tekrar`);
+    console.log(`🔍 Timer başlatma anı: sessionMode=${sessionMode}, isReviewMode=${isReviewMode}, isRandomStudyActive=${isRandomStudyActive}`);
     
     // Timer başlat
     const timeoutId = setTimeout(() => {
+      console.log(`🚨 TIMER CALLBACK ÇAĞIRILDI! Kart ${cardId} için timeout bitti`);
+      console.log(`🔍 Timer bitişi anı: sessionMode=${sessionMode}, isReviewMode=${isReviewMode}, isRandomStudyActive=${isRandomStudyActive}`);
+      
       // Sadece aktif oturum varsa ekle
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
         console.log(`🔄 Session timer bitti: Kart ${cardId} review listesine ekleniyor`);
@@ -348,6 +352,7 @@ export default function MyFlashcards() {
           setReviewCards(prev => {
             // Kartın zaten listede olup olmadığını kontrol et
             if (prev.find(c => c.id === cardId)) {
+              console.log(`⚠️ Kart ${cardId} zaten review listesinde mevcut`);
               return prev;
             }
             // Kartı listenin sonuna ekle
@@ -358,6 +363,7 @@ export default function MyFlashcards() {
           setRandomFlashcards(prev => {
             // Kartın zaten listede olup olmadığını kontrol et
             if (prev.find(c => c.id === cardId)) {
+              console.log(`⚠️ Kart ${cardId} zaten random listesinde mevcut`);
               return prev;
             }
             // Kartı listenin sonuna ekle
@@ -365,15 +371,20 @@ export default function MyFlashcards() {
             return [...prev, card];
           });
         }
+      } else {
+        console.log(`❌ Timer bitti amma session aktiv deyil: sessionMode=${sessionMode}, isReviewMode=${isReviewMode}, isRandomStudyActive=${isRandomStudyActive}`);
       }
       
       // Timer'ı temizle
       setTimedRepeatCards(prev => {
         const newTimers = {...prev};
         delete newTimers[cardId];
+        console.log(`🗑️ Timer ${cardId} silindi, qalan timer sayısı: ${Object.keys(newTimers).length}`);
         return newTimers;
       });
     }, delayMinutes * 60 * 1000);
+    
+    console.log(`✅ setTimeout oluşturuldu: timeoutId=${timeoutId}, delay=${delayMinutes * 60 * 1000}ms`);
     
     // Timer'ı sakla
     setTimedRepeatCards(prev => ({
