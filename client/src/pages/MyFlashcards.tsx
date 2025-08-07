@@ -333,16 +333,14 @@ export default function MyFlashcards() {
     if (!card) return;
     
     const timeoutId = setTimeout(() => {
-      // UNIVERSAL: Session mode yoxla - hər cür session üçün işləyir
-      if (sessionMode || isReviewMode) {
-        console.log(`⏰ UNIVERSAL TIMER: Kart ${cardId} pending listəsinə əlavə edilir`);
-        setPendingCards(prev => {
-          if (prev.find(c => c.id === cardId)) {
-            return prev;
-          }
-          return [...prev, card];
-        });
-      }
+      // KÖKTƏN HƏLL: Həmişə pending əlavə et - sessionMode şərtini silirəm
+      console.log(`⏰ ABSOLUTE TIMER: Kart ${cardId} pending listəsinə əlavə edilir (sessionMode: ${sessionMode}, isReviewMode: ${isReviewMode})`);
+      setPendingCards(prev => {
+        if (prev.find(c => c.id === cardId)) {
+          return prev;
+        }
+        return [...prev, card];
+      });
     }, delayMinutes * 60 * 1000);
     
     setTimedRepeatCards(prev => ({

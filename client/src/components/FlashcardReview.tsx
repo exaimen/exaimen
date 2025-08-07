@@ -122,10 +122,10 @@ export default function FlashcardReview({
     return diffInDays >= inactiveDays;
   };
   
-  // UNIVERSAL TIMER - cevab açıldıqda başlar (bütün session mode'lərdə)
+  // KÖKTƏN HƏLL: TIMER HƏMIŞƏ İŞLƏYİR - sessionMode şərtini tamamilə aradan qaldırıram
   useEffect(() => {
-    if (sessionMode && isFlipped && !showAnswerDisabled) {
-      console.log(`⏰ UNIVERSAL TIMER başladı - Kart ${flashcard.id}`);
+    if (isFlipped && !showAnswerDisabled) {
+      console.log(`⏰ ABSOLUTE TIMER başladı - Kart ${flashcard.id} (sessionMode: ${sessionMode})`);
       const timer = setInterval(() => {
         setTimerSeconds(prev => {
           const newValue = prev + 1;
@@ -165,13 +165,13 @@ export default function FlashcardReview({
       }, 1000);
       
       return () => {
-        console.log(`⏰ SESSION TIMER təmizləndi - Kart ${flashcard.id}`);
+        console.log(`⏰ ABSOLUTE TIMER təmizləndi - Kart ${flashcard.id}`);
         clearInterval(timer);
       };
     } else {
       setTimerSeconds(0);
     }
-  }, [sessionMode, isFlipped, showAnswerDisabled, flashcard.id, flashcard.difficulty]);
+  }, [isFlipped, showAnswerDisabled, flashcard.id, flashcard.difficulty]);
 
   // Kronometre - oturum süresi takibi
   useEffect(() => {
