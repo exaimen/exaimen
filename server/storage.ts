@@ -406,6 +406,11 @@ export class DatabaseStorage implements IStorage {
           // completed algoritması kaldırıldı - sadece nextReviewDate kontrolü yap
           
           // UNIVERSAL ACTIVE CHECK: Bütün kartlar üçün robust kontrol
+          if (card.nextReviewDate === null || card.nextReviewDate === undefined) {
+            // NULL/undefined nextReviewDate = YENİ KARTLAR HƏMIŞƏ AKTİV
+            return true;
+          }
+          
           if (card.nextReviewDate) {
             const now = new Date();
             const nextReview = new Date(card.nextReviewDate);
@@ -420,7 +425,7 @@ export class DatabaseStorage implements IStorage {
             return isActive;
           }
           
-          // New cards və null dates aktiv
+          // Fallback: aktiv
           return true;
         });
         
@@ -702,14 +707,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createFlashcard(insertFlashcard: InsertFlashcard): Promise<Flashcard> {
-    // YENİ KARTLAR DƏRHAL AKTİV OLSUN - 1 saat əvvəl
-    const immediateDate = new Date();
-    immediateDate.setHours(immediateDate.getHours() - 1);
-    
+    // YENİ KARTLAR DƏRHAL AKTİV OLSUN - NULL = həmişə aktiv
     const result = await db.insert(flashcards).values({
       ...insertFlashcard,
       difficulty: 'new',
-      nextReviewDate: immediateDate, // DƏRHAL AKTİV
+      nextReviewDate: null, // NULL = YENİ KARTLAR HƏMIŞƏ AKTİV
     }).returning();
     return result[0];
   }
