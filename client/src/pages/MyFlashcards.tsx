@@ -310,16 +310,19 @@ export default function MyFlashcards() {
     };
   }>({});
 
-  // Kart tekrar edilmeli mi kontrolü
+  // Kart tekrar edilmeli mi kontrolü - YENİ MƏNTYIQ
   const shouldRepeat = (cardId: number) => {
     const state = cardStates[cardId];
     if (!state) return false;
     
-    if (state.easyCount >= 2) return false;
-    if ((state.hardCount + state.mediumCount) > state.currentRepeats && state.currentRepeats < state.maxRepeats) {
-      return true;
+    // ZOR və ya ORTA varsa, ən azı 1 KOLAY lazımdır
+    const hardMediumTotal = state.hardCount + state.mediumCount;
+    if (hardMediumTotal > 0) {
+      return state.easyCount < 1; // 1 KOLAY kifayətdir
     }
-    return false;
+    
+    // Heç ZOR/ORTA yoxdursa, 1 KOLAY kifayətdir  
+    return state.easyCount < 1;
   };
 
   // FIXED: useRef ile real-time state referansları
@@ -376,11 +379,18 @@ export default function MyFlashcards() {
         // Kartı direkt review cards-a ekle (CURRENT INDEX-DEN SONRA)
         if (isReviewModeRef.current) {
           setReviewCards(prev => {
+            // DUPLICATE KONTROL: Kart artıq listədə varsa əlavə etmə
+            const cardExists = prev.some(c => c.id === cardId);
+            if (cardExists) {
+              console.log(`⚠️ TIMER: Kart ${cardId} artıq review listəsində mövcuddur, duplicate əlavə edilmir`);
+              return prev;
+            }
+            
             console.log(`🔥 TIMER: Kart ${cardId} indeksdən sonra əlavə edilir`);
             
             // Kartı current index + 1 pozisyonuna əlavə et (növbəti kart kimi)
             const newCards = [...prev];
-            const insertIndex = currentCardIndexRef.current + 1;
+            const insertIndex = Math.min(currentCardIndexRef.current + 1, newCards.length);
             newCards.splice(insertIndex, 0, card);
             
             console.log(`📍 Timer kart yerləşdirildi: indeks ${insertIndex}/${newCards.length}`);
@@ -395,11 +405,18 @@ export default function MyFlashcards() {
           });
         } else if (isRandomStudyActiveRef.current) {
           setRandomFlashcards(prev => {
+            // DUPLICATE KONTROL: Kart artıq listədə varsa əlavə etmə
+            const cardExists = prev.some(c => c.id === cardId);
+            if (cardExists) {
+              console.log(`⚠️ TIMER: Kart ${cardId} artıq random listəsində mövcuddur, duplicate əlavə edilmir`);
+              return prev;
+            }
+            
             console.log(`🔥 TIMER: Kart ${cardId} random listəsinə indeksdən sonra əlavə edilir`);
             
             // Kartı current index + 1 pozisyonuna əlavə et (növbəti kart kimi)
             const newCards = [...prev];
-            const insertIndex = currentCardIndexRef.current + 1;
+            const insertIndex = Math.min(currentCardIndexRef.current + 1, newCards.length);
             newCards.splice(insertIndex, 0, card);
             
             console.log(`📍 Timer kart random listəsində yerləşdirildi: indeks ${insertIndex}/${newCards.length}`);
@@ -1905,15 +1922,14 @@ export default function MyFlashcards() {
       const studiedCards = randomFlashcards.slice(0, currentRandomIndex + 1); // Şu ana kadar çalışılan kartlar
       console.log(`📝 Random study: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
       
-      // Tamamlanan kartları bul
+      // Tamamlanan kartları bul - YENİ MƏNTYIQ (Random mode)
       const completedCards = studiedCards.filter(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // Kart tamamlandı mı kontrolü
-        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        // YENİ MƏNTYIQ: ZOR/ORTA varsa 1 KOLAY kifayətdir, yoxdursa 1 KOLAY kifayətdir
+        return hardMediumCount > 0 ? easyCount >= 1 : easyCount >= 1;
       });
       
       console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
@@ -1948,15 +1964,14 @@ export default function MyFlashcards() {
       const studiedCards = reviewCards.slice(0, currentCardIndex + 1); // Şu ana kadar çalışılan kartlar
       console.log(`📝 Review mode: ${studiedCards.length} kart çalışıldı, topic sayıları güncelleniyor`);
       
-      // Tamamlanan kartları bul
+      // Tamamlanan kartları bul - YENİ MƏNTYIQ (Review mode)
       const completedCards = studiedCards.filter(card => {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
-        // Kart tamamlandı mı kontrolü
-        return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
+        // YENİ MƏNTYIQ: ZOR/ORTA varsa 1 KOLAY kifayətdir, yoxdursa 1 KOLAY kifayətdir
+        return hardMediumCount > 0 ? easyCount >= 1 : easyCount >= 1;
       });
       
       console.log(`✅ ${completedCards.length} kart tamamlandı olarak işaretlenecek`);
