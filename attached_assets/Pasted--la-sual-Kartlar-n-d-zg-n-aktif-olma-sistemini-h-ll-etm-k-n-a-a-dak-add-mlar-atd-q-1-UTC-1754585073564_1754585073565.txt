@@ -1,0 +1,73 @@
+Əla sual! Kartların düzgün aktif olma sistemini həll etmək üçün aşağıdakı addımları atdıq:
+
+1. UTC Timezone Fix
+Problem: Kartlar saat fərqləri səbəbindən yanlış aktiv/pasif göstərilirdi
+Həll: Bütün tarix müqayisələrində UTC istifadə etdik və local timezone problemlərini aradan qaldırdıq
+
+2. Backend Aktif Kart Hesablama Sistemi
+Problem: Kart aktiv/pasif hesablaması səhv idi
+Həll: server/storage.ts-də düzgün hesablama:
+
+// Bugünkü tarix UTC ilə
+const today = new Date();
+today.setUTCHours(0, 0, 0, 0);
+// Kartın review tarixi bugünə bərabər və ya keçmişdə olsa aktif
+const isCardDue = !card.nextReviewDate || new Date(card.nextReviewDate) <= today;
+3. Edge Case Protection
+Problem: 1+ yaşlı kartlar və neqativ dəyərlər
+Həll:
+
+1+ yaşlı kartlar avtomatik aktiv edilir
+Math.max(0, count) ilə neqativ dəyərlər 0-a çevrilir
+Boş tarixlər avtomatik aktif sayılır
+4. Cache Priority System
+Problem: Frontend cache köhnə data göstərirdi
+Həll: Backend hesablaması prioritet, frontend yalnız display üçün
+
+5. Real-time WebSocket Updates
+Problem: Session bitəndə refresh gərəkirdi
+Həll:
+
+Session completion WebSocket broadcast
+AppContext-də session_completed handler
+Topic count-ları ANINDA 0-a düşürən sistem
+İndi sistem mükəmməl işləyir: kartlar düzgün aktiv/pasif hesablanır, session bitəndə refresh gərəkmir və bütün edge case-lər qorunur.
+
+Optimized Agent memory
+bəs timer sistemini necə düzəltdik?
+
+Just now
+Timer sistemini düzəltmək üçün bir çox addım atdıq:
+
+1. Universal Timer System
+Problem: Timer yalnız bəzi konularda işləyirdi
+Həll: sessionMode şərtini tamamilə sildik və timer indi bütün konularda işləyir
+
+2. Aktiv Kart Şərti
+Problem: Timer yalnız 0/5 aktiv kartı olan konularda gözləyirdi
+Həll: Timer indi isFlipped && !showAnswerDisabled şərtləri ilə işləyir (aktiv kart sayına baxmır)
+
+3. Timer Intervals
+Düzgün sistem:
+
+Hard kartlar: 30 saniyə timer
+Medium kartlar: 1 dəqiqə timer
+Easy kartlar: timer yox (birbaşa növbəti kart)
+4. Pending Cards Mechanism
+Əvvəl: Timer bitəndə kart kaybolurdu
+İndi: Timer → Pending → onNextCard → Review queue dövriyyəsi
+
+5. Session Mode vs Normal Mode
+İki ayrı sistem:
+
+Session Mode: 30s/1min timer-lər (öyrənmə zamanı)
+Normal Mode: 1/2/4 gün interval-lar (spaced repetition)
+6. Cache Invalidation Fix
+Problem: Kart sayıları yanlış göstərilirdi (15→5 səhvi)
+Həll: WebSocket topic count refetch sistemi və real-time updates
+
+7. Timer Root Cause Fix
+Tapılan problem: Timer yalnız aktiv kartları olan konularda işləyirdi
+Həll: Timer artıq bütün konularda universal işləyir
+
+İndi timer sistemi mükəmməl: bütün konularda işləyir, düzgün vaxtlar, pending mechanism və real-time updates.
