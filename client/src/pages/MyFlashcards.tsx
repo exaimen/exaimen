@@ -242,20 +242,20 @@ export default function MyFlashcards() {
   // Use reducer for guaranteed state updates
   type TopicCountAction = 
     | { type: 'UPDATE'; payload: {[key: number]: {total: number, due: number}} }
-    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number; activeChange?: number } }
+    | { type: 'UPDATE_SINGLE_TOPIC'; payload: { topicId: number; change: number } }
     | { type: 'SET_TOPIC_TO_ZERO'; payload: { topicId: number } };
     
   const topicCountsReducer = (state: {[key: number]: {total: number, due: number}}, action: TopicCountAction) => {
     if (action.type === 'UPDATE') {
       return {...action.payload};
     } else if (action.type === 'UPDATE_SINGLE_TOPIC') {
-      const { topicId, change, activeChange } = action.payload;
+      const { topicId, change } = action.payload;
       const currentCount = state[topicId] || { total: 0, due: 0 };
       return {
         ...state,
         [topicId]: {
-          total: Math.max(0, currentCount.total + change), // Total kartları güncelle
-          due: Math.max(0, currentCount.due + (activeChange || change)) // Active kartları güncelle
+          ...currentCount,
+          due: Math.max(0, currentCount.due + change) // Negatif sayıları önle
         }
       };
     } else if (action.type === 'SET_TOPIC_TO_ZERO') {
@@ -322,27 +322,40 @@ export default function MyFlashcards() {
     return false;
   };
 
-  // UNIVERSAL TIMER SİSTEMİ - BÜTÜN KONULARDA İŞLƏYİR
+  // YENİ ÇÖZÜM: BEKLEMEDE TUTMA SİSTEMİ - FLİP BUTTON İLE ÇAKIŞMA ÖNLENDİ
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
-    // Clear existing timer
+    // Önceki timer varsa temizle
     if (timedRepeatCards[cardId]) {
       clearTimeout(timedRepeatCards[cardId]);
     }
     
+    // Kartı bul
     const card = allFlashcards.find(c => c.id === cardId);
-    if (!card) return;
+    if (!card) {
+      return;
+    }
     
+    // Timer başlat
     const timeoutId = setTimeout(() => {
-      // KÖKTƏN HƏLL: Həmişə pending əlavə et - sessionMode şərtini silirəm
-      console.log(`⏰ ABSOLUTE TIMER: Kart ${cardId} pending listəsinə əlavə edilir (sessionMode: ${sessionMode}, isReviewMode: ${isReviewMode})`);
-      setPendingCards(prev => {
-        if (prev.find(c => c.id === cardId)) {
-          return prev;
-        }
-        return [...prev, card];
+      // Sadece aktif oturum varsa ekle
+      if (sessionMode && (isReviewMode || isRandomStudyActive)) {
+        setPendingCards(prev => {
+          if (prev.find(c => c.id === cardId)) {
+            return prev;
+          }
+          return [...prev, card];
+        });
+      }
+      
+      // Timer'ı temizle
+      setTimedRepeatCards(prev => {
+        const newTimers = {...prev};
+        delete newTimers[cardId];
+        return newTimers;
       });
     }, delayMinutes * 60 * 1000);
     
+    // Timer'ı sakla
     setTimedRepeatCards(prev => ({
       ...prev,
       [cardId]: timeoutId
@@ -451,16 +464,13 @@ export default function MyFlashcards() {
     }
   }, [topicsWithCounts, sessionMode]);
 
-  // Memoized active card count calculation that updates immediately (CACHE FIX)
+  // Memoized active card count calculation that updates immediately
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
-      // ABSOLUTE BACKEND PRIORITY - cache problemi tamamilə həll
-      const backendCount = topics?.find(t => t.id === topicId)?.todayCardCount || 0;
-      
-      // Backend data varsa HƏMIŞƏ onu göstər, local cache ignore et
-      return Math.max(0, backendCount);
+      const count = localTopicCounts[topicId]?.due || 0;
+      return count;
     };
-  }, [localTopicCounts, forceRenderKey, topics]);
+  }, [localTopicCounts, forceRenderKey]);
 
   // Force a complete component re-render when localTopicCounts changes
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -599,61 +609,28 @@ export default function MyFlashcards() {
       if (isNewCard && topicId) {
         console.log(`📈 REAL-TIME UPDATE: New card ${cardId} created, incrementing topic ${topicId} count`);
         
-        // SILENT BACKGROUND REFRESH - görünməyən yeniləmə
-        queryClient.removeQueries([`/api/topics-with-counts?userId=${currentUser?.id}`]);
+        // Update local topic counts immediately
+        dispatchTopicCounts({ 
+          type: 'UPDATE_SINGLE_TOPIC', 
+          payload: { topicId, change: 1 } 
+        });
         
-        // Background refetch without user noticing
-        setTimeout(async () => {
-          await refetchTopicsWithCounts();
-          setUiUpdateKey(prev => prev + 1);
-          setForceRenderKey(prev => prev + 1);
-          setRefreshTrigger(prev => prev + 1);
-        }, 50);
-      }
-    };
-
-    // Listen for session completion events - IMMEDIATE TOPIC RESET
-    const handleSessionCompletionReset = (event: CustomEvent) => {
-      console.log('🔄 SESSION COMPLETION RESET EVENT RECEIVED');
-      
-      // Force refresh all topic counts immediately
-      queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-      queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-      
-      setTimeout(() => {
-        queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-        queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
+        // Force UI re-render
+        setUiUpdateKey(prev => prev + 1);
         setForceRenderKey(prev => prev + 1);
-      }, 100);
-    };
-
-    // Listen for individual topic reset events
-    const handleTopicCountReset = (event: CustomEvent) => {
-      const { topicId, count } = event.detail;
-      console.log(`📉 TOPIC COUNT RESET: Topic ${topicId} set to ${count} active cards`);
-      
-      dispatchTopicCounts({
-        type: 'SET_TOPIC_TO_ZERO',
-        payload: { topicId }
-      });
-      
-      setForceRenderKey(prev => prev + 1);
+      }
     };
 
     window.addEventListener('cardCompleted', handleCardCompleted as EventListener);
     window.addEventListener('topicCreated', handleTopicCreated as EventListener);
     window.addEventListener('topicDeleted', handleTopicDeleted as EventListener);
     window.addEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
-    window.addEventListener('session-completion-reset', handleSessionCompletionReset as EventListener);
-    window.addEventListener('topic-count-reset', handleTopicCountReset as EventListener);
     
     return () => {
       window.removeEventListener('cardCompleted', handleCardCompleted as EventListener);
       window.removeEventListener('topicCreated', handleTopicCreated as EventListener);
       window.removeEventListener('topicDeleted', handleTopicDeleted as EventListener);
       window.removeEventListener('flashcardCreated', handleFlashcardCreated as EventListener);
-      window.removeEventListener('session-completion-reset', handleSessionCompletionReset as EventListener);
-      window.removeEventListener('topic-count-reset', handleTopicCountReset as EventListener);
     };
   }, [refetchTopicsWithCounts]);
   
@@ -1238,55 +1215,6 @@ export default function MyFlashcards() {
     }
   }, [lastMessage, queryClient]);
 
-  // ADDITIONAL WebSocket session completion handler
-  useEffect(() => {
-    const handleSessionCompleted = (event: any) => {
-      const data = event.detail;
-      
-      if (data.type === 'session_completed') {
-        const { updatedCards, userId } = data.payload;
-        
-        console.log(`🔄 SESSION COMPLETED WebSocket - immediate topic count reset for ${updatedCards?.length || 0} cards`);
-        
-        // IMMEDIATE TOPIC COUNT RESET - Session bitəndə kart sayıları 0 olsun
-        if (updatedCards && Array.isArray(updatedCards)) {
-          const affectedTopics = new Set();
-          updatedCards.forEach(card => {
-            if (card && card.topicId) {
-              affectedTopics.add(card.topicId);
-            }
-          });
-          
-          // Affected topic counts reset to 0 immediately
-          affectedTopics.forEach(topicId => {
-            console.log(`📉 WebSocket SESSION RESET: Setting topic ${topicId} to 0 active cards`);
-            dispatchTopicCounts({
-              type: 'SET_TOPIC_TO_ZERO',
-              payload: { topicId }
-            });
-          });
-          
-          // Force component rerender
-          setForceRenderKey(prev => prev + 1);
-        }
-        
-        // Background cache refresh
-        setTimeout(() => {
-          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-          
-          setTimeout(() => {
-            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-          }, 200);
-        }, 500);
-      }
-    };
-
-    window.addEventListener('websocket-message', handleSessionCompleted);
-    return () => window.removeEventListener('websocket-message', handleSessionCompleted);
-  }, [dispatchTopicCounts, queryClient, setForceRenderKey]);
-
   // Navigation listener - ana sayfaya döndüğünde otomatik refresh
   useEffect(() => {
     const handleFocus = () => {
@@ -1630,17 +1558,9 @@ export default function MyFlashcards() {
             userId: currentUser.id
           }).then((response) => {
             console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
-            
-            // AGGRESSIVE CACHE INVALIDATION - Frontend problemi həll etmək
-            queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-            queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-            
-            // Force immediate refetch
-            setTimeout(() => {
-              queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-              queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-            }, 200);
-            
+            // Invalidate queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
           }).catch((error) => {
             console.error("❌ Session completion failed:", error);
           });
@@ -1675,16 +1595,11 @@ export default function MyFlashcards() {
         // Force component rerender for immediate visual feedback
         setForceRenderKey(prev => prev + 1);
         
-        // AGGRESSIVE BACKGROUND CACHE REFRESH - Köhnə məlumatları tamamilə təmizlə
+        // Background cache refresh (non-blocking)
         setTimeout(() => {
-          queryClient.removeQueries({ queryKey: ["/api/topics-with-counts"] });
-          queryClient.removeQueries({ queryKey: ["/api/flashcards"] });
-          
-          setTimeout(() => {
-            queryClient.refetchQueries({ queryKey: ["/api/topics-with-counts"] });
-            queryClient.refetchQueries({ queryKey: ["/api/flashcards"] });
-          }, 100);
-        }, 300);
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+        }, 100);
       } else {
         console.log(`🔄 Session continues - pending timers: ${pendingTimerCards}, remaining: ${remainingCards}`);
       }
@@ -1846,16 +1761,23 @@ export default function MyFlashcards() {
     }
   };
   
-  // Handle next random card with pending cards
+  // YENİ ÇÖZÜM: SONRAKI KARTA GEÇERKEN BEKLEYENLERİ EKLE
   const handleNextRandomCard = () => {
-    // Add pending cards to queue
+    // Navigate to next card
+    
+    // ÖNEMLİ: Kullanıcı sonraki karta geçerken bekleme listesindeki kartları ekle
     if (pendingCards.length > 0) {
+      // Adding pending cards to queue
       setRandomFlashcards(prev => {
         const newCards = [...prev];
+        // Mevcut kartın hemen sonrasına ekle
         const insertPosition = currentRandomIndex + 1;
         newCards.splice(insertPosition, 0, ...pendingCards);
+        // Cards added to position
         return newCards;
       });
+      
+      // Bekleme listesini temizle
       setPendingCards([]);
     }
     
@@ -3440,14 +3362,19 @@ export default function MyFlashcards() {
                   console.log("✅ Component force re-rendered");
                 }}
                 onNextCard={() => {
-                  // Add pending cards when moving to next card
+                  // ÇÖZÜM: Bekleme listesindeki kartları sonraki karta geçerken ekle
                   if (pendingCards.length > 0) {
+                    console.log(`🔄 Review mode: Bekleme listesindeki ${pendingCards.length} kart sıraya ekleniyor`);
                     setReviewCards(prev => {
                       const newCards = [...prev];
+                      // Mevcut kartın hemen sonrasına ekle
                       const insertPosition = currentCardIndex + 1;
                       newCards.splice(insertPosition, 0, ...pendingCards);
+                      console.log(`✅ Review mode: Kartlar pozisyon ${insertPosition}'e eklendi`);
                       return newCards;
                     });
+                    
+                    // Bekleme listesini temizle
                     setPendingCards([]);
                   }
                   

@@ -68,14 +68,10 @@ function AppProvider({ children }: { children: ReactNode }) {
     setParentTopicStack([]);
   };
 
-  // Fetch topics with today's card counts - NO CACHE to fix count display issues
+  // Fetch topics with today's card counts
   const { data: topicsData, refetch: refetchTopicsData } = useQuery<(Topic & { todayCardCount: number; totalCardCount: number })[]>({
     queryKey: [`/api/topics-with-counts?userId=${currentUser?.id}`],
-    enabled: !!currentUser,
-    refetchOnMount: true,
-    refetchOnWindowFocus: true,
-    staleTime: 0, // Always consider data stale
-    gcTime: 0 // Don't cache results
+    enabled: !!currentUser
   });
 
   // Set topics when data is loaded
@@ -97,67 +93,27 @@ function AppProvider({ children }: { children: ReactNode }) {
   
   // WebSocket mesajlarını dinle ve kullanıcı verilerini güncelle
   useEffect(() => {
-    if (lastMessage) {
-      // Kullanıcı güncellemesi
-      if (lastMessage.type === 'user_updated') {
-        const updatedUserData = lastMessage.payload;
-        
-        // Eğer güncellenen kullanıcı mevcut kullanıcı ise güncelle
-        if (currentUser && updatedUserData.id === currentUser.id) {
-          console.log("AppContext: WebSocket üzerinden kullanıcı verisi güncellendi", updatedUserData);
-          
-          // Mevcut kullanıcı verilerini güncelle (tüm objeyi değiştirmeden)
-          setCurrentUser(prevUser => {
-            if (!prevUser) return null;
-            const newUser = { ...prevUser, ...updatedUserData };
-            
-            // Ayrıca localStorage'ı da güncelle
-            localStorage.setItem('exaimen_user', JSON.stringify(newUser));
-            console.log("AppContext: localStorage kullanıcı verileri WebSocket sonrası güncellendi");
-            
-            return newUser;
-          });
-        }
-      }
+    if (lastMessage && lastMessage.type === 'user_updated') {
+      const updatedUserData = lastMessage.payload;
       
-      // Session completion - IMMEDIATE topic count reset
-      if (lastMessage.type === 'session_completed') {
-        console.log('🔄 SESSION COMPLETED WebSocket - resetting topic counts immediately');
+      // Eğer güncellenen kullanıcı mevcut kullanıcı ise güncelle
+      if (currentUser && updatedUserData.id === currentUser.id) {
+        console.log("AppContext: WebSocket üzerinden kullanıcı verisi güncellendi", updatedUserData);
         
-        const { updatedCards } = lastMessage.payload;
-        
-        // IMMEDIATE TOPIC COUNT RESET - Session bitəndə kart sayıları 0 olsun
-        if (updatedCards && Array.isArray(updatedCards)) {
-          const affectedTopics = new Set();
-          updatedCards.forEach(card => {
-            if (card && card.topicId) {
-              affectedTopics.add(card.topicId);
-            }
-          });
+        // Mevcut kullanıcı verilerini güncelle (tüm objeyi değiştirmeden)
+        setCurrentUser(prevUser => {
+          if (!prevUser) return null;
+          const newUser = { ...prevUser, ...updatedUserData };
           
-          console.log(`📉 AppContext SESSION RESET: Found ${affectedTopics.size} affected topics`);
+          // Ayrıca localStorage'ı da güncelle
+          localStorage.setItem('exaimen_user', JSON.stringify(newUser));
+          console.log("AppContext: localStorage kullanıcı verileri WebSocket sonrası güncellendi");
           
-          // Dispatch topic count reset for all affected topics
-          affectedTopics.forEach(topicId => {
-            console.log(`📉 AppContext: Setting topic ${topicId} to 0 active cards`);
-            window.dispatchEvent(new CustomEvent('topic-count-reset', { 
-              detail: { topicId, count: 0 } 
-            }));
-          });
-        }
-        
-        // Bu WebSocket mesajı session completion'ı temsil ediyor
-        // Frontend topic count'larını anında sıfırla
-        window.dispatchEvent(new CustomEvent('session-completion-reset'));
-      }
-
-      // Data change - topic counts refetch et
-      if (lastMessage.type === 'data_change' || lastMessage.type === 'flashcard_created' || lastMessage.type === 'flashcard_reviewed') {
-        console.log("🔄 TOPIC COUNT REFETCH: WebSocket data change detected");
-        refetchTopicsData();
+          return newUser;
+        });
       }
     }
-  }, [lastMessage, currentUser, refetchTopicsData]);
+  }, [lastMessage, currentUser]);
   
   // Versioned user data update - cache problems həll edilir
   const updateUserData = useCallback((userData: Partial<User>) => {

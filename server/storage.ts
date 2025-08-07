@@ -405,34 +405,17 @@ export class DatabaseStorage implements IStorage {
           // BU KODU HİÇ DEĞIŞTIRME! Tamamlanma algoritması değil, nextReviewDate kullan
           // completed algoritması kaldırıldı - sadece nextReviewDate kontrolü yap
           
-          // UNIVERSAL ACTIVE CHECK: Bütün kartlar üçün robust kontrol
-          if (card.nextReviewDate === null || card.nextReviewDate === undefined) {
-            // NULL/undefined nextReviewDate = YENİ KARTLAR HƏMIŞƏ AKTİV
-            return true;
-          }
-          
+          // Tamamlanmamış kartlar - nextReviewDate kontrolü
           if (card.nextReviewDate) {
             const now = new Date();
             const nextReview = new Date(card.nextReviewDate);
-            
-            // Precision fix: Millisecond-based comparison
-            const isActive = now.getTime() >= nextReview.getTime();
-            
-            // Edge case protection: Very old dates auto-active
-            const daysDiff = (now.getTime() - nextReview.getTime()) / (1000 * 60 * 60 * 24);
-            if (daysDiff > 365) return true; // 1 yıldan köhnə kartlar aktiv
-            
-            return isActive;
+            // Eğer review tarihi gelmemişse pasif
+            return now >= nextReview;
           }
           
-          // Fallback: aktiv
+          // NextReviewDate yoksa aktif (yeni kartlar)
           return true;
         });
-        
-        // UNIVERSAL DEBUG: Bütün konular üçün spesifik vəziyyətlərdə log
-        if (todayCards.length !== allTopicCards.length && allTopicCards.length > 0) {
-          console.log(`🔍 Topic ${topic.id} (${topic.name}): ${todayCards.length}/${allTopicCards.length} - Card review dates check`);
-        }
         
         console.log(`📊 TOPIC ${topic.id} (${topic.name}): ${todayCards.length}/${allTopicCards.length} aktif kart`);
         
@@ -707,11 +690,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createFlashcard(insertFlashcard: InsertFlashcard): Promise<Flashcard> {
-    // YENİ KARTLAR DƏRHAL AKTİV OLSUN - NULL = həmişə aktiv
+    // Use current date for review date
+    const today = new Date();
+    
     const result = await db.insert(flashcards).values({
       ...insertFlashcard,
       difficulty: 'new',
-      nextReviewDate: null, // NULL = YENİ KARTLAR HƏMIŞƏ AKTİV
+      nextReviewDate: today, // Start reviewing today
     }).returning();
     return result[0];
   }

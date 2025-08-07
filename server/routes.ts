@@ -1128,18 +1128,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const lastSessionMediumCount = card.lastSessionMediumCount || 0;
           const lastSessionEasyCount = card.lastSessionEasyCount || 0;
           
-          // Calculate spaced repetition interval based on ONLY last session
+          // Calculate spaced repetition interval based on last session
           let finalDifficulty = 'easy'; // default
           let inactiveDays = 4; // default for easy
           
-          const totalSessionCount = lastSessionHardCount + lastSessionMediumCount + lastSessionEasyCount;
-          
-          if (totalSessionCount === 0) {
-            console.log(`⚠️ Card ${cardId}: lastSession tamamilə boş - session tamamlanmayıb ya da reset edilib. Skip edilir.`);
-            continue; // Bu kartı atla, session completion zamanı işlənməməlidir
-          }
-          
-          // YALNIZ last session counts əsasən spaced repetition
           if (lastSessionHardCount > 0) {
             finalDifficulty = 'hard';
             inactiveDays = 1;
@@ -1153,12 +1145,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           console.log(`🔄 Card ${cardId}: lastSession(h=${lastSessionHardCount}, m=${lastSessionMediumCount}, e=${lastSessionEasyCount}) → ${finalDifficulty} → ${inactiveDays} days`);
           
-          // Update card with spaced repetition interval and reset last session counts - UTC FIX
+          // Update card with spaced repetition interval and reset last session counts
           const today = new Date();
           const nextReviewDate = new Date(today);
           nextReviewDate.setDate(today.getDate() + inactiveDays);
-          
-          console.log(`🕐 UTC FIX: today=${today.toISOString()}, nextReviewDate=${nextReviewDate.toISOString()}, inactiveDays=${inactiveDays}`);
           
           const recalculatedCard = await storage.updateFlashcard(cardId, {
             difficulty: finalDifficulty,

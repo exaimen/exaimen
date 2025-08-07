@@ -48,7 +48,6 @@ export default function FlashcardReview({
   const [showAnswerDisabled, setShowAnswerDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [buttonCooldown, setButtonCooldown] = useState(true);
-  const [timerSeconds, setTimerSeconds] = useState(0); // SESSION MODE TIMER
   
   // Reset card when flashcard changes
   useEffect(() => {
@@ -57,7 +56,6 @@ export default function FlashcardReview({
     setShowAnswerDisabled(false);
     setCountdown(0);
     setButtonCooldown(true);
-    setTimerSeconds(0); // Reset session timer
     
     // Start 2-second cooldown for new card
     const cooldownTimer = setTimeout(() => {
@@ -122,57 +120,6 @@ export default function FlashcardReview({
     return diffInDays >= inactiveDays;
   };
   
-  // KÖKTƏN HƏLL: TIMER HƏMIŞƏ İŞLƏYİR - sessionMode şərtini tamamilə aradan qaldırıram
-  useEffect(() => {
-    if (isFlipped && !showAnswerDisabled) {
-      console.log(`⏰ ABSOLUTE TIMER başladı - Kart ${flashcard.id} (sessionMode: ${sessionMode})`);
-      const timer = setInterval(() => {
-        setTimerSeconds(prev => {
-          const newValue = prev + 1;
-          
-          // Zor kartlar: 30 saniye sonra avtomatik ZOR
-          if (flashcard.difficulty === 'hard' && newValue >= 30) {
-            console.log(`⏰ ZOR kart ${flashcard.id} - 30s timer bitti, avtomatik ZOR`);
-            setShowAnswerDisabled(true);
-            setTimeout(() => {
-              handleReview('hard');
-            }, 500);
-            return 30;
-          }
-          
-          // Orta kartlar: 60 saniye sonra avtomatik ORTA  
-          if (flashcard.difficulty === 'medium' && newValue >= 60) {
-            console.log(`⏰ ORTA kart ${flashcard.id} - 60s timer bitti, avtomatik ORTA`);
-            setShowAnswerDisabled(true);
-            setTimeout(() => {
-              handleReview('medium');
-            }, 500);
-            return 60;
-          }
-          
-          // Yeni kartlar: 30 saniye sonra avtomatik ZOR
-          if ((flashcard.difficulty === 'new' || !flashcard.difficulty) && newValue >= 30) {
-            console.log(`⏰ YENİ kart ${flashcard.id} - 30s timer bitti, avtomatik ZOR`);
-            setShowAnswerDisabled(true);
-            setTimeout(() => {
-              handleReview('hard');
-            }, 500);
-            return 30;
-          }
-          
-          return newValue;
-        });
-      }, 1000);
-      
-      return () => {
-        console.log(`⏰ ABSOLUTE TIMER təmizləndi - Kart ${flashcard.id}`);
-        clearInterval(timer);
-      };
-    } else {
-      setTimerSeconds(0);
-    }
-  }, [isFlipped, showAnswerDisabled, flashcard.id, flashcard.difficulty]);
-
   // Kronometre - oturum süresi takibi
   useEffect(() => {
     if (sessionMode && sessionStartTime) {
@@ -231,9 +178,9 @@ export default function FlashcardReview({
       setButtonCooldown(false);
     }, 2500);
     
-    // Call onNextCard to handle pending cards
+    // Don't immediately call onNextCard() - let algorithm handle it
     setTimeout(() => {
-      setIsFlipped(false);
+      setIsFlipped(false); // Sadece kart değişimi sırasında reset et
       onNextCard();
     }, 100);
     
@@ -319,25 +266,12 @@ export default function FlashcardReview({
           </div>
           
           <div className="flex items-center space-x-2">
-            {/* Session Timer - kart başına timer */}
-            {sessionMode && isFlipped && !showAnswerDisabled && (
-              <div className={`text-xs font-mono px-2 py-1 rounded-sm ${
-                timerSeconds > 20 
-                  ? 'bg-red-900/60 text-red-300 border border-red-700 animate-pulse' 
-                  : timerSeconds > 10
-                  ? 'bg-orange-900/40 text-orange-300 border border-orange-700'
-                  : 'bg-blue-900/40 text-blue-300 border border-blue-800'
-              }`}>
-                {timerSeconds}s
-              </div>
-            )}
-            
             {/* Kronometre - oturum süresi */}
             {sessionMode && sessionStartTime && (
               <div className={`text-xs font-mono px-1.5 py-0.5 rounded-sm ${
                 theme === 'dark' 
-                  ? 'bg-gray-900/40 text-gray-300 border border-gray-800' 
-                  : 'bg-gray-50 text-gray-600 border border-gray-200'
+                  ? 'bg-blue-900/40 text-blue-300 border border-blue-800' 
+                  : 'bg-blue-50 text-blue-600 border border-blue-200'
               }`}>
                 {Math.floor(sessionTime / 60).toString().padStart(2, '0')}:{(sessionTime % 60).toString().padStart(2, '0')}
               </div>
