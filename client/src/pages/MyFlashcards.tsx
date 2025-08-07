@@ -293,10 +293,10 @@ export default function MyFlashcards() {
   const [sessionDifficultyStats, setSessionDifficultyStats] = useState<{easy: number, medium: number, hard: number}>({easy: 0, medium: 0, hard: 0});
   const [cardTimers, setCardTimers] = useState<{[key: number]: {time: number, difficulty: string}}>({});
   
-  // GLOBAL TIMER SİSTEMİ - TOPIC-DAN MÜSTƏQIL
+  // ZAMAN BAZLI TEKRAR SİSTEMİ
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
-  // Global timer storage - topic switching təsir etmir
-  const globalTimedCards = useRef<{[key: number]: NodeJS.Timeout}>({});
+  const [timedRepeatCards, setTimedRepeatCards] = useState<{[key: number]: NodeJS.Timeout}>({});
+  // Bekleme listesindeki kartlar - 10 saniye geçmiş ama henüz eklenmemiş
   const [pendingCards, setPendingCards] = useState<FlashcardType[]>([]);
   
   // YENİ ALGORİTMA - Tam Uygulama
@@ -322,58 +322,37 @@ export default function MyFlashcards() {
     return false;
   };
 
-  // GLOBAL TIMER SİSTEMİ - TÜM TOPIC-LARDA İŞLƏYİR
+  // ƏVVƏLKI İŞLƏYƏN SİSTEM
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
-    console.log(`⏰ TIMER BAŞLATILIYOR: Kart ${cardId}, ${delayMinutes} dakika gecikme`);
-    
-    // Clear existing global timer
-    if (globalTimedCards.current[cardId]) {
-      clearTimeout(globalTimedCards.current[cardId]);
-      console.log(`🔄 Eski timer temizlendi: Kart ${cardId}`);
+    // Clear existing timer
+    if (timedRepeatCards[cardId]) {
+      clearTimeout(timedRepeatCards[cardId]);
     }
     
     const card = allFlashcards.find(c => c.id === cardId);
-    if (!card) {
-      console.log(`❌ Kart bulunamadı: ${cardId}`);
-      return;
-    }
+    if (!card) return;
     
     const timeoutId = setTimeout(() => {
-      console.log(`⏰ TIMER BİTDİ: Kart ${cardId} pending listesine ekleniyor`);
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
         setPendingCards(prev => {
           if (prev.find(c => c.id === cardId)) {
-            console.log(`⚠️ Kart ${cardId} zaten pending listesinde`);
             return prev;
           }
-          console.log(`✅ Kart ${cardId} pending listesine eklendi`);
           return [...prev, card];
         });
-      } else {
-        console.log(`⚠️ Session mode değil veya review aktif değil - kart ${cardId} eklenmedi`);
       }
-      // Timer bitəndə global storage-dan sil
-      delete globalTimedCards.current[cardId];
     }, delayMinutes * 60 * 1000);
     
-    // Global ref-də saxla (topic dəyişmə təsir etmir)
-    globalTimedCards.current[cardId] = timeoutId;
-    console.log(`✅ Timer quraşdırıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra pending listesine əlavə ediləcək`);
+    setTimedRepeatCards(prev => ({
+      ...prev,
+      [cardId]: timeoutId
+    }));
   };
 
   // Track current card index changes
   useEffect(() => {
     // Silent tracking for debugging when needed
   }, [currentCardIndex]);
-  
-  // Global timer cleanup when session ends
-  useEffect(() => {
-    if (!sessionMode) {
-      // Session bitdikdə bütün timer-ləri təmizlə
-      Object.values(globalTimedCards.current).forEach(clearTimeout);
-      globalTimedCards.current = {};
-    }
-  }, [sessionMode]);
   
 
   
@@ -966,9 +945,7 @@ export default function MyFlashcards() {
 
     // OTURUM AYARLARI
     setSessionStartTime(Date.now());
-    // Global timer storage təmizlə
-    Object.values(globalTimedCards.current).forEach(clearTimeout);
-    globalTimedCards.current = {};
+    setTimedRepeatCards({});
     setSessionMode(true);
     setCardStates({}); // Kart durumlarını sıfırla
     setHardCardsInSession([]); // Zor kartları sıfırla
@@ -1108,8 +1085,12 @@ export default function MyFlashcards() {
           // Sadece kolay: 1 kolay yeterli
           shouldRemoveFromSession = true;
           console.log(`✅ Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
-        } else if (totalHardMedium >= 1 && updatedEasyCount >= 2) {
-          // Zor/orta varsa: HƏMIŞƏ 2 kolay lazım (düzəliş)
+        } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
+          // 1-2 zor/orta: 1 kolay yeterli  
+          shouldRemoveFromSession = true;
+          console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+        } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
+          // 3+ zor/orta: 2 kolay gerekli
           shouldRemoveFromSession = true;
           console.log(`✅ Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
         } else {
@@ -1191,8 +1172,12 @@ export default function MyFlashcards() {
         // Sadece kolay: 1 kolay yeterli
         shouldRemoveFromSession = true;
         console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: Sadece kolay (${updatedEasyCount} kolay)`);
-      } else if (totalHardMedium >= 1 && updatedEasyCount >= 2) {
-        // Zor/orta varsa: HƏMIŞƏ 2 kolay lazım (düzəliş)
+      } else if (totalHardMedium >= 1 && totalHardMedium <= 2 && updatedEasyCount >= 1) {
+        // 1-2 zor/orta: 1 kolay yeterli  
+        shouldRemoveFromSession = true;
+        console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
+      } else if (totalHardMedium >= 3 && updatedEasyCount >= 2) {
+        // 3+ zor/orta: 2 kolay gerekli
         shouldRemoveFromSession = true;
         console.log(`✅ İkinci listener - Kart ${flashcard.id} tamamlandı: ${totalHardMedium} zor/orta + ${updatedEasyCount} kolay`);
       } else {
@@ -1478,7 +1463,7 @@ export default function MyFlashcards() {
       console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
       
       // If this is the last card and no hard cards remain AND no pending timer cards, end session
-      const pendingTimerCards = Object.keys(globalTimedCards.current).length;
+      const pendingTimerCards = Object.keys(timedRepeatCards).length;
       const totalPendingCards = pendingCards.length;
       
       console.log(`🔍 Timer check: pendingTimerCards=${pendingTimerCards}, totalPendingCards=${totalPendingCards}`);
@@ -1497,7 +1482,7 @@ export default function MyFlashcards() {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
             const hardMediumCount = cardState.hardCount + cardState.mediumCount;
             const easyCount = cardState.easyCount;
-            const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
+            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
             
             console.log(`🔍 Kart ${card.id} - Eski: h=${card.hardCount || 0}, e=${card.easyCount || 0} | Yeni: h=${cardState.hardCount}, e=${cardState.easyCount}`);
             console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
@@ -1520,7 +1505,7 @@ export default function MyFlashcards() {
             const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
             const hardMediumCount = cardState.hardCount + cardState.mediumCount;
             const easyCount = cardState.easyCount;
-            const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
+            const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
             return hardMediumCount >= 1 && easyCount < requiredEasyCount;
           });
           
@@ -1571,9 +1556,7 @@ export default function MyFlashcards() {
         setIsReviewMode(false);
         setSessionMode(false);
         setSessionStartTime(null);
-        // Global timer-ları təmizlə
-        Object.values(globalTimedCards.current).forEach(clearTimeout);
-        globalTimedCards.current = {};
+        setTimedRepeatCards({});
         setPendingCards([]);
         
         // Session completed - immediate UI update
@@ -1790,9 +1773,7 @@ export default function MyFlashcards() {
       setIsRandomStudyActive(false);
       setSessionMode(false);
       setSessionStartTime(null);
-      // Global timer-ları təmizlə
-      Object.values(globalTimedCards.current).forEach(clearTimeout);
-      globalTimedCards.current = {};
+      setTimedRepeatCards({});
       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
       
       // Topic counts will be updated via WebSocket real-time updates
@@ -1824,7 +1805,7 @@ export default function MyFlashcards() {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
         // Kart tamamlandı mı kontrolü
         return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
@@ -1867,7 +1848,7 @@ export default function MyFlashcards() {
         const cardState = cardStates[card.id] || { hardCount: 0, mediumCount: 0, easyCount: 0 };
         const hardMediumCount = cardState.hardCount + cardState.mediumCount;
         const easyCount = cardState.easyCount;
-        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
+        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
         
         // Kart tamamlandı mı kontrolü
         return hardMediumCount >= 1 ? easyCount >= requiredEasyCount : easyCount > 0;
@@ -1905,9 +1886,9 @@ export default function MyFlashcards() {
     setSessionMode(false);
     setSessionStartTime(null);
     
-    // Global timer-ları təmizlə
-    Object.values(globalTimedCards.current).forEach(clearTimeout);
-    globalTimedCards.current = {};
+    // Timer'ları temizle
+    setTimedRepeatCards({});
+    Object.values(timedRepeatCards).forEach(timer => clearTimeout(timer));
     
     // Pending kartları temizle
     setPendingCards([]);
@@ -2062,9 +2043,7 @@ export default function MyFlashcards() {
     
     // ZAMAN BAZLI TEKRAR SİSTEMİ: Oturum zamanını başlat
     setSessionStartTime(Date.now());
-    // Global timer storage təmizlə
-    Object.values(globalTimedCards.current).forEach(clearTimeout);
-    globalTimedCards.current = {};
+    setTimedRepeatCards({});
     setPendingCards([]); // Önceki konudan kalan pending kartları temizle
     setSessionMode(true);
     
@@ -3404,8 +3383,9 @@ export default function MyFlashcards() {
                         console.log(`🔍 KONTROL: Kart ${card.id} - ${hardMediumCount} zor/orta, ${easyCount} kolay`);
                         
                         // YENİ SPACED REPETITION KURALLARI:
-                        // Zor/orta varsa → həmişə 2 kolay lazım
-                        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
+                        // 1-2 kez orta/zor → 1 kez kolay yeterli
+                        // 3+ kez orta/zor → 2 kez kolay gerekli
+                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
                         
                         if (hardMediumCount >= 1 && easyCount < requiredEasyCount) {
                           console.log(`⚠️ OTURUM DEVAM ETMELİ: Kart ${card.id} - ${hardMediumCount} zor/orta var, ${easyCount} kolay (${requiredEasyCount} gerekli) - YETERSİZ!`);
@@ -3426,7 +3406,7 @@ export default function MyFlashcards() {
                       }).filter(card => {
                         const hardMediumCount = (card.hardCount || 0) + (card.mediumCount || 0);
                         const easyCount = card.easyCount || 0;
-                        const requiredEasyCount = hardMediumCount >= 1 ? 2 : 1;
+                        const requiredEasyCount = hardMediumCount >= 3 ? 2 : 1;
                         return hardMediumCount >= 1 && easyCount < requiredEasyCount;
                       });
                       
@@ -3503,9 +3483,7 @@ export default function MyFlashcards() {
                       setIsReviewMode(false);
                       setSessionMode(false);
                       setSessionStartTime(null);
-                      // Global timer-ları təmizlə
-                      Object.values(globalTimedCards.current).forEach(clearTimeout);
-                      globalTimedCards.current = {};
+                      setTimedRepeatCards({});
                       setPendingCards([]); // Oturum bitiminde bekleme listesini temizle
                       
                       // Automatically refresh topic counts when session completes - IMMEDIATE
