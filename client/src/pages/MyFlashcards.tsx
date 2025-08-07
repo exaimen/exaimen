@@ -324,22 +324,33 @@ export default function MyFlashcards() {
 
   // GLOBAL TIMER SİSTEMİ - TÜM TOPIC-LARDA İŞLƏYİR
   const handleTimedRepeatCard = (cardId: number, delayMinutes: number) => {
+    console.log(`⏰ TIMER BAŞLATILIYOR: Kart ${cardId}, ${delayMinutes} dakika gecikme`);
+    
     // Clear existing global timer
     if (globalTimedCards.current[cardId]) {
       clearTimeout(globalTimedCards.current[cardId]);
+      console.log(`🔄 Eski timer temizlendi: Kart ${cardId}`);
     }
     
     const card = allFlashcards.find(c => c.id === cardId);
-    if (!card) return;
+    if (!card) {
+      console.log(`❌ Kart bulunamadı: ${cardId}`);
+      return;
+    }
     
     const timeoutId = setTimeout(() => {
+      console.log(`⏰ TIMER BİTDİ: Kart ${cardId} pending listesine ekleniyor`);
       if (sessionMode && (isReviewMode || isRandomStudyActive)) {
         setPendingCards(prev => {
           if (prev.find(c => c.id === cardId)) {
+            console.log(`⚠️ Kart ${cardId} zaten pending listesinde`);
             return prev;
           }
+          console.log(`✅ Kart ${cardId} pending listesine eklendi`);
           return [...prev, card];
         });
+      } else {
+        console.log(`⚠️ Session mode değil veya review aktif değil - kart ${cardId} eklenmedi`);
       }
       // Timer bitəndə global storage-dan sil
       delete globalTimedCards.current[cardId];
@@ -347,6 +358,7 @@ export default function MyFlashcards() {
     
     // Global ref-də saxla (topic dəyişmə təsir etmir)
     globalTimedCards.current[cardId] = timeoutId;
+    console.log(`✅ Timer quraşdırıldı: Kart ${cardId}, ${delayMinutes * 60} saniye sonra pending listesine əlavə ediləcək`);
   };
 
   // Track current card index changes
