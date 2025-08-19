@@ -298,6 +298,10 @@ export default function MyFlashcards() {
   const [timedRepeatCards, setTimedRepeatCards] = useState<{[key: number]: NodeJS.Timeout}>({});
   // Bekleme listesindeki kartlar - 10 saniye geçmiş ama henüz eklenmemiş
   const [pendingCards, setPendingCards] = useState<FlashcardType[]>([]);
+
+  // POST-SESSION REFRESH: UI senkronizasyon penceresinde kartları geçici pasif say
+  const [isPostSessionRefreshing, setIsPostSessionRefreshing] = useState(false);
+  const [recentlyCompletedCardIds, setRecentlyCompletedCardIds] = useState<Set<number>>(new Set());
   
   // YENİ ALGORİTMA - Tam Uygulama
   const [cardStates, setCardStates] = useState<{
@@ -385,8 +389,7 @@ export default function MyFlashcards() {
   // API request parameters configured
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: ['/api/flashcards', currentUser?.id || 0, currentParentId || null],
-    queryFn: () => fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`).then(res => res.json()),
+    queryKey: ['/api/flashcards', { userId: currentUser?.id, topicId: currentParentId, includeChildTopics: true }],
     enabled: !!currentUser,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -403,8 +406,7 @@ export default function MyFlashcards() {
 
   // Tüm kartları al (kart sayısı hesabı için)
   const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
-    queryKey: ['/api/flashcards-all', currentUser?.id || 0],
-    queryFn: () => fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`).then(res => res.json()),
+    queryKey: ['/api/flashcards', { userId: currentUser?.id, topicId: null, includeChildTopics: true }],
     enabled: !!currentUser,
     refetchOnWindowFocus: false,
     refetchOnMount: false
@@ -417,19 +419,9 @@ export default function MyFlashcards() {
   const [uiUpdateKey, setUiUpdateKey] = useState(0);
 
   // Topics with counts query - direkt refetch için
-  const { data: topicsWithCounts = [], refetch: refetchTopicsWithCounts } = useQuery({
-    queryKey: ['/api/topics-with-counts', currentUser?.id || 0],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        userId: String(currentUser?.id || 0)
-      });
-      const response = await fetch(`/api/topics-with-counts?${params}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      if (!response.ok) throw new Error('Failed to fetch topics with counts');
-      return response.json();
-    },
+  const { data: topicsWithCounts = [] as any[], refetch: refetchTopicsWithCounts } = useQuery({
+    // Tek tip queryKey ve otomatik parametre ekleme için object formatını kullan
+    queryKey: ['/api/topics-with-counts', { userId: currentUser?.id || 0 }],
     enabled: !!currentUser?.id,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -439,12 +431,12 @@ export default function MyFlashcards() {
 
   // Update local topic state and counts when query data changes
   useEffect(() => {
-    if (topicsWithCounts.length > 0) {
+    if ((topicsWithCounts as any[]).length > 0) {
       // Update local topics list for direct UI rendering
-      setLocalTopicsList(topicsWithCounts);
+      setLocalTopicsList(topicsWithCounts as any[]);
       
       const counts: {[key: number]: {total: number, due: number}} = {};
-      topicsWithCounts.forEach((topic: any) => {
+      (topicsWithCounts as any[]).forEach((topic: any) => {
         counts[topic.id] = {
           total: topic.totalCardCount || 0,
           due: topic.todayCardCount || 0
@@ -467,8 +459,17 @@ export default function MyFlashcards() {
   // Memoized active card count calculation that updates immediately
   const getActiveCardCount = useMemo(() => {
     return (topicId: number) => {
-      const count = localTopicCounts[topicId]?.due || 0;
-      return count;
+      const base = localTopicCounts[topicId]?.due || 0;
+      try {
+        const todayKey = new Date().toISOString().slice(0,10);
+        const raw = localStorage.getItem('reviewed_today_by_topic');
+        const map = raw ? JSON.parse(raw) : {};
+        const reviewedArr: number[] = map?.[todayKey]?.[topicId] || [];
+        const adjusted = Math.max(0, base - reviewedArr.length);
+        return adjusted;
+      } catch {
+        return base;
+      }
     };
   }, [localTopicCounts, forceRenderKey]);
 
@@ -540,9 +541,9 @@ export default function MyFlashcards() {
         setRefreshTrigger(prev => prev + 2);
       }, 10);
       
-      // CACHE MANIPULATION - direct queryClient update
-      const cacheKey = `/api/topics-with-counts?userId=${currentUser?.id}`;
-      queryClient.setQueryData([cacheKey], (oldData: any) => {
+      // CACHE MANIPULATION - direct queryClient update (standardized key)
+      const cacheKey = ['/api/topics-with-counts', { userId: currentUser?.id }];
+      queryClient.setQueryData(cacheKey, (oldData: any) => {
         if (!oldData) return [newTopic];
         // Prevent duplicate in cache as well
         if (oldData.find((t: any) => t.id === newTopic.id)) {
@@ -584,9 +585,9 @@ export default function MyFlashcards() {
         setRefreshTrigger(prev => prev + 2);
       }, 10);
       
-      // CACHE MANIPULATION - direct queryClient update
-      const cacheKey = `/api/topics-with-counts?userId=${currentUser?.id}`;
-      queryClient.setQueryData([cacheKey], (oldData: any) => {
+      // CACHE MANIPULATION - direct queryClient update (standardized key)
+      const cacheKey = ['/api/topics-with-counts', { userId: currentUser?.id }];
+      queryClient.setQueryData(cacheKey, (oldData: any) => {
         if (!oldData) return [];
         return oldData.filter((topic: any) => topic.id !== event.detail.id);
       });
@@ -636,6 +637,10 @@ export default function MyFlashcards() {
   
   // 🧠 Aktif/Pasif Kart Belirleme Algoritması
   const isCardActive = (card: FlashcardType): boolean => {
+    // Oturum bitiminden hemen sonra: server güncellemeleri gelene kadar bu kartları pasif say
+    if (isPostSessionRefreshing && recentlyCompletedCardIds.has(card.id)) {
+      return false;
+    }
     // Eğer hiç çalışılmamışsa aktif
     if (!card.lastReviewed) return true;
     
@@ -655,6 +660,10 @@ export default function MyFlashcards() {
     let inactiveDays = 0;
 
     if (totalHard >= 3) {
+      inactiveDays = 1;
+    }
+    // YENİ KURAL: Medium = 0 iken 1 veya 2 hard → 1 gün pasif
+    else if (totalMedium === 0 && (totalHard === 1 || totalHard === 2)) {
       inactiveDays = 1;
     }
     else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
@@ -891,86 +900,8 @@ export default function MyFlashcards() {
 
   // Start study for a specific topic
   const handleStartStudyForTopic = async (topic: Topic) => {
-    console.log(`🎯 "${topic.name}" konusundan çalışma başlatılıyor...`);
-    
-    // KONUYA ÖZEL KARTLARI FETCH ET - Backend'den direkt konu filtreli veri al
-    let topicCards: any[] = [];
-    
-    try {
-      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
-      const freshCards = await response.json();
-      
-      console.log(`📥 Backend'den ${topic.name} konusu için ${freshCards.length} kart alındı`);
-      
-      // Sadece bu konuya ait aktif kartları filtrele
-      topicCards = freshCards.filter((card: any) => {
-        // Konuya ait olmayan kartları filtrele
-        if (card.topicId !== topic.id) {
-          // Alt konuları da kontrol et
-          const isInSubtopic = (targetTopicId: number): boolean => {
-            const childTopics = topics.filter(t => t.parentId === targetTopicId);
-            return childTopics.some(child => 
-              card.topicId === child.id || isInSubtopic(child.id)
-            );
-          };
-          
-          if (!isInSubtopic(topic.id)) {
-            return false; // Bu konuya ait değil
-          }
-        }
-        
-        // Aktif kart kontrolü
-        return isCardActive(card);
-      });
-      
-      console.log(`📊 ${topic.name} konusundan ${topicCards.length} aktif kart filtrelendi`);
-      
-    } catch (error) {
-      console.error("Fresh data fetch hatası:", error);
-      
-      // Fallback: Cache'deki kartları konuya özel filtrele
-      topicCards = allFlashcards.filter(card => {
-        // Direkt konu kontrolü
-        if (card.topicId === topic.id && isCardActive(card)) return true;
-        
-        // Alt konu kontrolü
-        const isInSubtopic = (targetTopicId: number): boolean => {
-          const childTopics = topics.filter(t => t.parentId === targetTopicId);
-          return childTopics.some(child => 
-            (card.topicId === child.id && isCardActive(card)) || isInSubtopic(child.id)
-          );
-        };
-        
-        return isInSubtopic(topic.id);
-      });
-      
-      console.log(`📊 Cache'den ${topic.name} konusu için ${topicCards.length} aktif kart bulundu`);
-    }
-
-    if (topicCards.length === 0) {
-      toast({
-        title: t("toast.error"),
-        description: `${topic.name} konusunda çalışılacak aktif kart bulunamadı.`,
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // OTURUM AYARLARI
-    setSessionStartTime(Date.now());
-    setTimedRepeatCards({});
-    setSessionMode(true);
-    setCardStates({}); // Kart durumlarını sıfırla
-    setHardCardsInSession([]); // Zor kartları sıfırla
-    hardCardsRef.current = []; // Ref'i de sıfırla
-    
-    // SADECE BU KONUYA AİT KARTLARLA OTURUM BAŞLAT
-    setReviewCards(topicCards);
-    setCurrentCardIndex(0);
-    setShowAnswer(false);
-    setIsReviewMode(true);
-    
-    console.log(`✅ ${topic.name} konusundan oturum başlatıldı - ${topicCards.length} kart`);
+    // Tek tip çalışma akışı: due-UTC + reviewed-today vizual filter istifadə edən startStudyWithTopic
+    return await startStudyWithTopic(topic);
   };
 
   // Handle random study from topic (with card count selection)
@@ -1460,6 +1391,24 @@ export default function MyFlashcards() {
       if (!sessionMode) console.log(`⛔ Card ${cardId} no more repeats needed`);
     }
 
+    // If card no longer needs repeat (easy threshold met), clear any existing timers/pending entries for this card
+    const totalHardMediumNow = updatedState.hardCount + updatedState.mediumCount;
+    const requiredEasyNow = totalHardMediumNow >= 3 ? 2 : 1;
+    const isCompletedNow = updatedState.easyCount >= requiredEasyNow;
+    if (isCompletedNow) {
+      // Clear active timer if exists
+      setTimedRepeatCards(prev => {
+        const timers = { ...prev } as any;
+        if (timers[cardId]) {
+          try { clearTimeout(timers[cardId]); } catch {}
+          delete timers[cardId];
+        }
+        return timers;
+      });
+      // Remove from pending list if present
+      setPendingCards(prev => prev.filter(c => c.id !== cardId));
+    }
+
     // Kart durumunu güncelle
     setCardStates(prev => ({
       ...prev,
@@ -1475,7 +1424,7 @@ export default function MyFlashcards() {
       
       console.log(`🔍 Session check: remainingCards=${remainingCards}, hardCards=${hardCardsCount}, currentIndex=${currentCardIndex}, totalCards=${reviewCards.length}`);
       
-      // If this is the last card and no hard cards remain AND no pending timer cards, end session
+      // If this is the last card, ensure no pending timers or pendingCards remain before ending
       const pendingTimerCards = Object.keys(timedRepeatCards).length;
       const totalPendingCards = pendingCards.length;
       
@@ -1483,6 +1432,21 @@ export default function MyFlashcards() {
       
       // SPACED REPETITION KONTROLÜ - Oturum bitmeden önce yeterince kolay yapılmayan kartları kontrol et
       if (remainingCards <= 0) {
+        // Guard: Do not end session while timers or pending cards exist
+        if (pendingTimerCards > 0 || totalPendingCards > 0) {
+          console.log(`⏳ Session hold: ${pendingTimerCards} timers, ${totalPendingCards} pending cards`);
+          return; // wait for timers/pending to schedule cards
+        }
+
+        // Grace: small delay to allow any just-scheduled timers/pending to register
+        setTimeout(() => {
+          const timersAfter = Object.keys(timedRepeatCards).length;
+          const pendingAfter = pendingCards.length;
+          if (timersAfter > 0 || pendingAfter > 0) {
+            console.log(`⏳ Session hold after grace: ${timersAfter} timers, ${pendingAfter} pending cards`);
+            return;
+          }
+        }, 300);
         // SON KARTA GELİNDİ - Spaced repetition kurallarını kontrol et
         console.log(`🏁 SON KARTA GELİNDİ - Spaced repetition kontrolü başlıyor`);
         
@@ -1533,14 +1497,19 @@ export default function MyFlashcards() {
           if (incompleteCards.length === 0) {
             console.log(`⚠️ İncomplete cards list boş ama session tamamlanmamış - kartın state güncellenmesini bekliyoruz`);
             setTimeout(() => {
-              // 500ms sonra tekrar kontrol et
-              handleNextCard();
+              // 500ms sonra tekrar kontrol et: güvenli bir şekilde bir sonraki karta ilerle
+              if (typeof (window as any).__advanceToNextCard === 'function') {
+                (window as any).__advanceToNextCard();
+              } else {
+                // Yedek: index'i artır
+                setCurrentCardIndex((idx) => Math.min(idx + 1, reviewCards.length - 1));
+              }
             }, 500);
             return;
           }
           
-          // Eksik kartları yeniden listeye ekle
-          setReviewCards(incompleteCards);
+          // Eksik kartları yeniden listeye ekle (mövcud sıranın sonuna əlavə et ki təkrar garanti olsun)
+          setReviewCards(prev => [...prev, ...incompleteCards]);
           setCurrentCardIndex(0);
           setShowAnswer(false);
           return; // Oturum devam ediyor, burada çık
@@ -1556,8 +1525,13 @@ export default function MyFlashcards() {
           apiRequest("POST", "/api/flashcards/session-complete", {
             cardIds: sessionCardIds,
             userId: currentUser.id
-          }).then((response) => {
-            console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
+          }).then(async (response) => {
+            // Yanıt JSON'unu güvenle parse et
+            let payload: any = null;
+            try {
+              payload = await response.json();
+            } catch {}
+            console.log(`✅ Session completion successful: ${(payload?.updatedCards?.length) || 0} cards recalculated with normal mode`);
             // Invalidate queries to refresh data
             queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
             queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
@@ -2013,15 +1987,27 @@ export default function MyFlashcards() {
     
     // Bu konuya ait güncel kartları fetch et
     try {
-      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=false`);
+      const response = await fetch(`/api/flashcards?userId=${currentUser?.id}&topicId=${topic.id}&includeChildTopics=true`);
       const freshTopicCards = await response.json();
       
-      // Aktif kartları filtrele
-      topicFlashcards = freshTopicCards.filter((card: any) => {
-        // Aktif kart kontrolü - yeni algoritma
-        if (!isCardActive(card)) return false;
-        return true;
+      // Bugün (UTC) sonuna qədər due olan kartları seç (topics-with-counts ilə tam uyğun)
+      const endOfTodayUtc = new Date();
+      endOfTodayUtc.setUTCHours(23, 59, 59, 999);
+      let dueCards = freshTopicCards.filter((card: any) => {
+        const isDue = !card.nextReviewDate || new Date(card.nextReviewDate) <= endOfTodayUtc;
+        return isDue;
       });
+
+      // Reviewed-today vizual filter: bu gün bu mövzuda işlənmiş kartları siyahıdan çıxar (yalnız client görünüşü)
+      try {
+        const todayKey = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+        const raw = localStorage.getItem('reviewed_today_by_topic');
+        const map = raw ? JSON.parse(raw) : {};
+        const reviewedSet: number[] = map?.[todayKey]?.[topic.id] || [];
+        const reviewed = new Set(reviewedSet);
+        dueCards = dueCards.filter((c: any) => !reviewed.has(c.id));
+      } catch {}
+      topicFlashcards = dueCards;
       
       console.log(`🔄 ${topic.name} konusu için ${topicFlashcards.length} güncel aktif kart bulundu`);
     } catch (error) {
@@ -2067,9 +2053,11 @@ export default function MyFlashcards() {
     setPendingCards([]); // Önceki konudan kalan pending kartları temizle
     setSessionMode(true);
     
-    setRandomFlashcards(cardsToStudy);
-    setCurrentRandomIndex(0);
-    setIsRandomStudyActive(true);
+    // Normal session review modu ilə başlat
+    setReviewCards(cardsToStudy);
+    setCurrentCardIndex(0);
+    setShowAnswer(false);
+    setIsReviewMode(true);
   };
   
   // Helper function to get all child topic IDs recursively
@@ -3467,8 +3455,12 @@ export default function MyFlashcards() {
                         apiRequest("POST", "/api/flashcards/session-complete", {
                           cardIds: sessionCardIds,
                           userId: currentUser.id
-                        }).then((response) => {
-                          console.log(`✅ Session completion successful: ${response.updatedCards?.length || 0} cards recalculated with normal mode`);
+                        }).then(async (response) => {
+                          let payload: any = null;
+                          try {
+                            payload = await response.json();
+                          } catch {}
+                          console.log(`✅ Session completion successful: ${(payload?.updatedCards?.length) || 0} cards recalculated with normal mode`);
                           // Invalidate queries to refresh data
                           queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
                           queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
@@ -3476,7 +3468,17 @@ export default function MyFlashcards() {
                           console.error("❌ Session completion failed:", error);
                         });
                       }
-                      
+                      // POST-SESSION REFRESH: Çalışılan kartları kısa süre pasif say ve refetch bekle
+                      try {
+                        const completedIds = reviewCards.map(c => c.id);
+                        setRecentlyCompletedCardIds(new Set(completedIds));
+                        setIsPostSessionRefreshing(true);
+                        setTimeout(() => {
+                          setIsPostSessionRefreshing(false);
+                          setRecentlyCompletedCardIds(new Set());
+                        }, 7000);
+                      } catch {}
+
                       // ANLIK OTURUM BİTİŞİ - Tüm çalışılan kartları pasif yap
                       const handleSessionCompletion = () => {
                         setIsImmediateUpdateActive(true);

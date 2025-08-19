@@ -847,6 +847,11 @@ export default function City() {
   
   // User unlocked features and XP rewards
   const [userUnlockedFeatures, setUserUnlockedFeatures] = useState<Array<{id: number, featureId: string, xpReward: number, unlockedAt: string}>>([]);
+
+  // Normalize helper to keep feature IDs consistent
+  const normalizeFeatureId = (id: string): string => (id || '').toString().trim().toLowerCase();
+  const normalizeFeaturesList = (list: Array<any>) =>
+    (list || []).map(f => ({ ...f, featureId: normalizeFeatureId(f.featureId) }));
   
   // DUPLICATE CLICK PROTECTION
   const [isUnlocking, setIsUnlocking] = useState(false);
@@ -1379,8 +1384,8 @@ export default function City() {
             features: features
           });
           
-          // FORCE STATE UPDATE
-          setUserUnlockedFeatures(features);
+          // FORCE STATE UPDATE (normalized)
+          setUserUnlockedFeatures(normalizeFeaturesList(features));
           console.log('🎯 FEATURES STATE FORCE UPDATE edildi:', features.length, 'features');
           
           // Delay sonra state check et
@@ -1411,23 +1416,20 @@ export default function City() {
 
   // WebSocket listener (sadələşdirilmiş)
   useEffect(() => {
-    if (lastMessage && typeof lastMessage === 'string') {
-      try {
-        const messageData = JSON.parse(lastMessage);
-        
-        if (messageData.type === 'focus_session_completed' && messageData.userId === user?.id) {
-          console.log('🎯 City: Focus session completed via WebSocket');
-          if (messageData.updatedUser) {
-            updateUserData({
-              coins: messageData.updatedUser.coins,
-              xp: messageData.updatedUser.xp
-            });
-          }
+    if (!lastMessage) return;
+    try {
+      const messageData = typeof lastMessage === 'string' ? JSON.parse(lastMessage) : lastMessage;
+      if (messageData.type === 'focus_session_completed' && messageData.userId === user?.id) {
+        console.log('🎯 City: Focus session completed via WebSocket');
+        if (messageData.updatedUser) {
+          updateUserData({
+            coins: messageData.updatedUser.coins,
+            xp: messageData.updatedUser.xp
+          });
         }
-      } catch (error) {
-        // Quietly handle parse errors
-        console.log('City: WebSocket message not JSON format');
       }
+    } catch {
+      // ignore parse errors
     }
   }, [lastMessage, user?.id, updateUserData]);
 
@@ -1771,7 +1773,7 @@ export default function City() {
     if (!feature) return;
     
     // Açılan kartlar - sadəcə məlumat modalı göstər
-    if (userUnlockedFeatures.some(uf => uf.featureId === actualFeatureId)) {
+    if (userUnlockedFeatures.some(uf => normalizeFeatureId(uf.featureId) === normalizeFeatureId(actualFeatureId))) {
       setSelectedFeature(feature);
       setSelectedSection(sectionId);
       setIsModalOpen(true);
@@ -1803,7 +1805,7 @@ export default function City() {
     }
     
     // Kart zaten açılmış mı kontrol et
-    const isAlreadyUnlocked = userUnlockedFeatures.some(uf => uf.featureId === selectedFeature.id);
+    const isAlreadyUnlocked = userUnlockedFeatures.some(uf => normalizeFeatureId(uf.featureId) === normalizeFeatureId(selectedFeature.id));
     if (isAlreadyUnlocked) {
       console.log('⚠️ ALREADY UNLOCKED - Kart zaten açıq');
       alert('Bu kart zaten açılmış!');
@@ -1858,11 +1860,58 @@ export default function City() {
         const newUnlockedFeature = {
           id: Date.now(), // Temp ID
           userId: user.id,
-          featureId: selectedFeature.id,
+          featureId: normalizeFeatureId(selectedFeature.id),
           xpReward: xpReward,
           unlockedAt: new Date().toISOString()
         };
         setUserUnlockedFeatures(prev => [...prev, newUnlockedFeature]);
+        
+        // Server reconciliation: fetch fresh user and unlocked features shortly after
+        setTimeout(async () => {
+          try {
+            const uRes = await fetch(`/api/users/${user.id}?t=${Date.now()}`);
+            if (uRes.ok) {
+              const freshUser = await uRes.json();
+              updateUserData({ coins: freshUser.coins, xp: freshUser.xp });
+            }
+          } catch {}
+          try {
+            const targetId = normalizeFeatureId(selectedFeature.id);
+            const maxAttempts = 8;
+            const attemptDelayMs = 250;
+
+            const mergeAndSet = (feats: any[]) => {
+              setUserUnlockedFeatures((prev: any[]) => {
+                const byFeatureId: Record<string, any> = {};
+                for (const f of prev || []) {
+                  if (f && f.featureId) byFeatureId[normalizeFeatureId(f.featureId)] = f;
+                }
+                for (const f of feats || []) {
+                  if (f && f.featureId) byFeatureId[normalizeFeatureId(f.featureId)] = f;
+                }
+                return Object.values(byFeatureId);
+              });
+            };
+
+            let attempts = 0;
+            const poll = async () => {
+              attempts += 1;
+              try {
+                const fRes = await fetch(`/api/users/${user.id}/unlocked-features?t=${Date.now()}`);
+                if (fRes.ok) {
+                  const feats = normalizeFeaturesList(await fRes.json());
+                  const found = feats.some(f => normalizeFeatureId(f.featureId) === targetId);
+                  mergeAndSet(feats);
+                  if (found) return; // stop polling once server confirms
+                }
+              } catch {}
+              if (attempts < maxAttempts) setTimeout(poll, attemptDelayMs);
+            };
+
+            // initial poll kick-off
+            poll();
+          } catch {}
+        }, 200);
         
         // Ayak izi ilerlemesi dərhal ekle
         // addFootprintTrail(selectedFeature.id); // SİLİNDİ - böyük gri dairələr əlavə edilməyəcək
@@ -1894,7 +1943,7 @@ export default function City() {
 
   // XP mükafatını göstərmək üçün helper function
   const getXpRewardForFeature = (featureId: string): number | null => {
-    const unlockedFeature = userUnlockedFeatures.find(f => f.featureId === featureId);
+    const unlockedFeature = userUnlockedFeatures.find(f => normalizeFeatureId(f.featureId) === normalizeFeatureId(featureId));
     return unlockedFeature ? unlockedFeature.xpReward : null;
   };
 

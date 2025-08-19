@@ -89,6 +89,10 @@ export default function FlashcardReview({
       // 3+ zor seçildiyse → 1 gün pasif
       inactiveDays = 1;
     }
+    // YENİ KURAL: Medium = 0 iken 1 veya 2 hard → 1 gün pasif
+    else if (totalMedium === 0 && (totalHard === 1 || totalHard === 2)) {
+      inactiveDays = 1;
+    }
     else if (totalEasy > 0 && totalMedium === 0 && totalHard === 0) {
       // Sadece kolay seçildiyse → 4 gün pasif
       inactiveDays = 4;
@@ -190,17 +194,31 @@ export default function FlashcardReview({
         difficulty,
         sessionMode 
       }).then((response) => {
-        // Topic sayılarını direkt invalidate et
-        queryClient.invalidateQueries({ 
-          queryKey: ['/api/topics-with-counts'],
-          exact: false 
-        });
-        
-        // Kart çalışma sonrası topic sayılarını hemen güncelle
+        // Topic sayıları: cache'i agresif şəkildə yenilə (5s gecikməni gözləmə)
+        // Remove bare key to avoid 400 (userId required)
+        queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'], exact: true });
+        // Refresh only parameterized queries for topics-with-counts
+        queryClient.refetchQueries({ predicate: (q) => Array.isArray(q.queryKey) && q.queryKey[0] === '/api/topics-with-counts' });
+
+        // Reviewed-today vizual qeyd: bu gün bu mövzuda işlənən kartları yadda saxla (yalnız client görünüşü)
+        try {
+          if ((flashcard as any).topicId) {
+            const todayKey = new Date().toISOString().slice(0,10);
+            const raw = localStorage.getItem('reviewed_today_by_topic');
+            const map = raw ? JSON.parse(raw) : {};
+            map[todayKey] = map[todayKey] || {};
+            const arr: number[] = map[todayKey][(flashcard as any).topicId] || [];
+            if (!arr.includes(flashcard.id)) arr.push(flashcard.id);
+            map[todayKey][(flashcard as any).topicId] = arr;
+            localStorage.setItem('reviewed_today_by_topic', JSON.stringify(map));
+          }
+        } catch {}
+
+        // Kart çalışma sonrası isteğe bağlı callback
         if (onTopicCountRefresh) {
           onTopicCountRefresh();
         }
-        
+
         if (response && forceRefresh) {
           forceRefresh();
         }

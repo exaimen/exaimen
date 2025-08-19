@@ -11,25 +11,27 @@ import MobileNavigation from "@/components/MobileNavigation";
 import { useLocation } from "wouter";
 import { useAppContext } from "@/context/AppContext";
 import { apiRequest } from "@/lib/queryClient";
+import { useFocusSession } from "@/context/FocusSessionContext";
 
 export default function FocusMode() {
+  const { isActive, remainingMs, startFocus, stopFocus, soundEnabled, setSoundEnabled } = useFocusSession();
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [selectedDuration, setSelectedDuration] = useState(3600); // Varsayılan 60 dakika (60*60 = 3600 saniye)
   const [customDuration, setCustomDuration] = useState(60); // Dakika cinsinden özel süre - 60 dakika ile başla
   const [completedSession, setCompletedSession] = useState<null | { coins: number, xp: number, duration: number, isFailure?: boolean }>(null);
-  const [soundEnabled, setSoundEnabled] = useState(true); // Ses açık/kapalı
   const [timerColor, setTimerColor] = useState("#F59E0B"); // Timer rengi - varsayılan amber
   const [showColorMenu, setShowColorMenu] = useState(false); // Renk menüsü açık/kapalı
   
-  // Global ses durumu - closure sorununu çözer
-  (window as any).focusSoundEnabled = soundEnabled;
+  // Global ses durumu - artıq provayderdən idarə olunur
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null); // Başlangıç zamanı
   const [graceSecondsLeft, setGraceSecondsLeft] = useState<number | null>(null); // 30 saniye geri sayım
   const { toast } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
   const [_, setLocation] = useLocation();
   const { setSelectedTab, currentUser, updateUserData } = useAppContext();
+  const [isCompleting, setIsCompleting] = useState(false);
+  const [lastCompletionAt, setLastCompletionAt] = useState<number | null>(null);
 
   // Focus sekmesinin seçili olduğunu garanti et
   useEffect(() => {
@@ -39,8 +41,11 @@ export default function FocusMode() {
   // Focus session completion handler - backend ile real-time sync
   const handleFocusCompletion = async (durationMinutes: number, rewards: { coins: number }) => {
     if (!currentUser) return;
+    if (isCompleting) return;
+    if (lastCompletionAt && Date.now() - lastCompletionAt < 10000) return;
     
     try {
+      setIsCompleting(true);
       console.log(`🎯 Focus tamamlandı: ${durationMinutes} dakika, ${rewards.coins} coin`);
       
       const response = await apiRequest("POST", "/api/focus-sessions/complete", {
@@ -48,27 +53,39 @@ export default function FocusMode() {
         duration: durationMinutes,
         sessionType: "focus"
       });
-      
-      if (response.success) {
+      const data = await response.json();
+
+      if (data && data.success) {
         // Local user data-nı güncelle (AppContext üzerinden) - sadəcə coins
         updateUserData({
-          coins: response.user.coins
+          coins: data.user.coins
         });
         
-        console.log(`💰 Kullanıcı coins güncellendi: ${response.user.coins}`);
+        console.log(`💰 Kullanıcı coins güncellendi: ${data.user.coins}`);
         
         toast({
           title: "Odaklanma Tamamlandı!",
           description: `${durationMinutes} dakika odaklanma tamamlandı! ${rewards.coins} coin kazandınız.`,
         });
       }
-    } catch (error) {
-      console.error("Focus completion API error:", error);
-      toast({
-        title: "Hata",
-        description: "Ödüller kaydedilirken bir sorun oluştu",
-        variant: "destructive"
-      });
+    } catch (error: any) {
+      const message = typeof error?.message === 'string' ? error.message : '';
+      // Suppress idempotency duplicates: match status code and common text
+      const wsTs = (window as any)?.__lastFocusWsTs as number | undefined;
+      const wsRecent = wsTs && Date.now() - wsTs < 2000;
+      if (message.includes('429') || /too many requests/i.test(message) || wsRecent) {
+        console.warn('Duplicate completion request ignored (idempotency)');
+      } else {
+        console.error("Focus completion API error:", error);
+        toast({
+          title: "Hata",
+          description: "Ödüller kaydedilirken bir sorun oluştu",
+          variant: "destructive"
+        });
+      }
+    } finally {
+      setIsCompleting(false);
+      setLastCompletionAt(Date.now());
     }
   };
 
@@ -145,7 +162,8 @@ export default function FocusMode() {
   // Bu sürekli dalgalanma sorununu çözecek
   const handleTimerClick = (e: React.MouseEvent<HTMLDivElement>) => {
     // Tüm tıklama olaylarını engelle - sadece sürükleme işlemleri aktif
-    e.preventDefault();
+    if ((e as any).cancelable) e.preventDefault();
+    // stopPropagation cancelable yoxlamasına ehtiyac yoxdur
     e.stopPropagation();
     
     // Tıklamalara tepki vermiyoruz, sadece tutacak sürükleme aktif
@@ -449,112 +467,17 @@ export default function FocusMode() {
     };
   }, []);
   
-  // TEMİZ ODAKLANMA SİSTEMİ - SADECE BAŞLAT BUTONU
-  const handleStartFocus = () => {
-    // Geri sayım moduna geç - selectedDuration'dan 0'a kadar
-    setTimerSeconds(selectedDuration);
-    setIsTimerActive(true);
-    setSessionStartTime(Date.now()); // Başlangıç zamanını kaydet
-    setGraceSecondsLeft(30); // 30 saniye grace period başlat
-    
-    // Geri sayım zamanlayıcısı (dakika başına tik tak sesi)
-    const interval = setInterval(() => {
-      setTimerSeconds(prev => {
-        const newTime = prev - 1;
-        
-        // Her saniye TİK TAK sesi (SADECE ses açıksa)
-        if ((window as any).focusSoundEnabled && newTime > 0) {
-          // Gerçek tik tak sesi - daha net ve keskin
-          try {
-            const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
-            
-            // ESKİ DUVAR SAATİ SESİ - çok daha gerçekçi tik-tak
-            if (newTime % 2 === 0) {
-              // TİK sesi (daha derin, ahşap ses)
-              oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-              oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.2);
-              oscillator.type = 'triangle'; // Daha yumuşak, ahşap ton
-            } else {
-              // TAK sesi (hafifçe farklı)
-              oscillator.frequency.setValueAtTime(750, audioContext.currentTime);
-              oscillator.frequency.exponentialRampToValueAtTime(180, audioContext.currentTime + 0.18);
-              oscillator.type = 'triangle';
-            }
-            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.005, audioContext.currentTime + 0.25);
-            
-            oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.25);
-          } catch (e) {
-            // Ses çalamazsa sessiz devam et
-          }
-        }
-        
-        // Süre tamamlandıysa
-        if (newTime <= 0) {
-          clearInterval((window as any).focusInterval);
-          setIsTimerActive(false);
-          
-          // Ödülü hesapla
-          const completedMinutes = Math.floor(selectedDuration / 60);
-          const rewards = calculateRewards(completedMinutes);
-          
-          // BAŞARI SESİ ÇALAR
-          try {
-            const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
-            
-            // Başarı sesi - yükselen tonlar
-            oscillator.frequency.setValueAtTime(523, audioContext.currentTime); // C
-            oscillator.frequency.setValueAtTime(659, audioContext.currentTime + 0.2); // E
-            oscillator.frequency.setValueAtTime(784, audioContext.currentTime + 0.4); // G
-            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
-            
-            oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.8);
-          } catch (e) {
-            // Ses çalamazsa sessiz devam et
-          }
+  // TEMİZ ODAKLANMA SİSTEMİ - global provider ilə
+  useEffect(() => {
+    // Provider-dən gələn statusu UI state-ə əks etdir
+    setIsTimerActive(isActive);
+    setTimerSeconds(Math.ceil(remainingMs / 1000));
+  }, [isActive, remainingMs]);
 
-          // Backend-ə focus session completion göndər və real-time coins/xp güncelle
-          handleFocusCompletion(completedMinutes, rewards);
-          
-          // Ödül popup'ını göster - sadəcə coins
-          setCompletedSession({
-            coins: rewards.coins,
-            xp: 0, // XP artıq qazanılmır odaklanmada
-            duration: completedMinutes
-          });
-          
-          return 0;
-        }
-        return newTime;
-      });
-      
-      // Grace period sayacını güncelle
-      setGraceSecondsLeft(prev => {
-        if (prev && prev > 0) {
-          return prev - 1;
-        } else if (prev === 1) {
-          return 0; // Grace period bitti
-        }
-        return prev;
-      });
-    }, 1000);
-    
-    // Interval'i kaydet
-    (window as any).focusInterval = interval;
-    
+  const handleStartFocus = () => {
+    startFocus(Math.floor(selectedDuration / 60));
+    setSessionStartTime(Date.now());
+    setGraceSecondsLeft(30);
     toast({
       title: "Odaklanma başladı!",
       description: `${Math.floor(selectedDuration / 60)} dakika odaklanın.`,
@@ -563,9 +486,7 @@ export default function FocusMode() {
 
   // Zamanlayıcıyı durdur - 30 saniye grace period sistemi
   const handleStopFocus = () => {
-    if ((window as any).focusInterval) {
-      clearInterval((window as any).focusInterval);
-    }
+    stopFocus();
     setIsTimerActive(false);
     
     // 30 saniye grace period kontrolü
@@ -789,7 +710,6 @@ export default function FocusMode() {
                           onClick={() => {
                             const newSoundState = !soundEnabled;
                             setSoundEnabled(newSoundState);
-                            (window as any).focusSoundEnabled = newSoundState;
                           }}
                           variant="ghost"
                           size="sm"
@@ -815,7 +735,7 @@ export default function FocusMode() {
                             }}
                           onTouchStart={(e) => {
                             if (isTimerActive) return;
-                            e.preventDefault?.();
+                            if ((e as any).cancelable) e.preventDefault?.();
                             const touch = e.touches[0];
                             if (touch) {
                               const rect = e.currentTarget.getBoundingClientRect();
@@ -827,7 +747,7 @@ export default function FocusMode() {
                           }}
                           onTouchMove={(e) => {
                             if (!isDragging || isTimerActive) return;
-                            e.preventDefault?.();
+                            if ((e as any).cancelable) e.preventDefault?.();
                             const touch = e.touches[0];
                             if (touch && lastPosition) {
                               const rect = e.currentTarget.getBoundingClientRect();

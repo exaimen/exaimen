@@ -1,3 +1,22 @@
+import { config } from 'dotenv';
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
+import { existsSync } from 'fs';
+
+// Load environment variables from .env file
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = resolve(__filename, '..', '..'); // Root dizine çık
+const envPath = resolve(__dirname, '.env');
+
+console.log('🔍 DOTENV DEBUG:');
+console.log('__filename:', __filename);
+console.log('__dirname:', __dirname);
+console.log('envPath:', envPath);
+console.log('File exists:', existsSync(envPath));
+
+const result = config({ path: envPath });
+console.log('dotenv result:', result);
+
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
@@ -62,8 +81,7 @@ app.use((req, res, next) => {
   const port = 5000;
   server.listen({
     port,
-    host: "0.0.0.0",
-    reusePort: true,
+    host: "localhost",
   }, () => {
     log(`serving on port ${port}`);
   });

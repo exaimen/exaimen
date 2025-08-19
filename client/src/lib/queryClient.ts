@@ -29,11 +29,15 @@ export async function apiRequest(
             : `${url}?userId=${user.id}`;
         }
         
+        // Parse URL parameters more accurately
+        const urlObj = new URL(url, window.location.origin);
+        const searchParams = urlObj.searchParams;
+        
         // Log the parameters for debugging
         console.log("API isteği parametreleri:", {
           userId: user?.id,
-          topicId: new URLSearchParams(url.split('?')[1] || '').get('topicId'),
-          includeChildTopics: new URLSearchParams(url.split('?')[1] || '').get('includeChildTopics') === 'true'
+          topicId: searchParams.get('topicId'),
+          includeChildTopics: searchParams.get('includeChildTopics') === 'true'
         });
       } catch (e) {
         console.error("Failed to parse user data from localStorage", e);
@@ -78,7 +82,25 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const url = queryKey[0] as string;
+    let url = queryKey[0] as string;
+    
+    // Eğer queryKey bir obje içeriyorsa, URL'ye query parametrelerini ekle
+    if (queryKey.length > 1 && typeof queryKey[1] === 'object') {
+      const params = queryKey[1] as Record<string, any>;
+      const searchParams = new URLSearchParams();
+      
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          searchParams.append(key, String(value));
+        }
+      });
+      
+      const queryString = searchParams.toString();
+      if (queryString) {
+        url = url.includes('?') ? `${url}&${queryString}` : `${url}?${queryString}`;
+      }
+    }
+    
     console.log(`Query Request: GET ${url}`);
     
     try {

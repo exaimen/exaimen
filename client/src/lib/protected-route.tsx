@@ -65,6 +65,17 @@ export function ProtectedRoute({
   // TypeScript error fix: user değişkeni doğrudan erişilebilir olmalı
   const userData = user;
   if (userData && userData.provider === 'local' && !userData.verified && !isVerificationPage) {
+    // Eğer zaten verify-email sayfasındaysa yönlendirme yapma
+    if (window.location.pathname === '/verify-email') {
+      return (
+        <Route path={path}>
+          <MainLayout>
+            <Component />
+          </MainLayout>
+        </Route>
+      );
+    }
+    
     console.log("Protected Route: Kullanıcı doğrulanmamış, ACİL YÖNLENDİRME: /verify-email");
     window.location.replace(`/verify-email?email=${encodeURIComponent(userData.email)}`);
     return null;

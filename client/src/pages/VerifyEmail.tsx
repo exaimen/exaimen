@@ -7,18 +7,20 @@ import {
   ShieldAlert, 
   Loader2, 
   ArrowLeft,
-  Mail
+  Mail,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/context/LanguageContext";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function VerifyEmail() {
   const [token, setToken] = useState<string | null>(null);
-  const [verificationStatus, setVerificationStatus] = useState<"loading" | "success" | "error">("loading");
+  const [verificationStatus, setVerificationStatus] = useState<"loading" | "success" | "error" | "already-verified">("loading");
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [isLoadingDevToken, setIsLoadingDevToken] = useState<boolean>(false);
+  const [isResending, setIsResending] = useState<boolean>(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -31,8 +33,6 @@ export default function VerifyEmail() {
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const tokenParam = searchParams.get("token");
-    const successParam = searchParams.get("success");
-    const errorParam = searchParams.get("error");
     const registeredParam = searchParams.get("registered");
     const emailParam = searchParams.get("email");
     
@@ -44,48 +44,12 @@ export default function VerifyEmail() {
     // Yeni kayıt durumunu kontrol et
     if (registeredParam === "true") {
       setIsNewRegistration(true);
-      
-      // Yeni kayıt mesajını göster, ancak token doğrulaması yapma
       setVerificationStatus("loading");
       setErrorMessage("");
       
       toast({
         title: "Kayıt Başarılı!",
         description: "Lütfen e-posta kutunuzu kontrol edin ve hesabınızı doğrulayın.",
-      });
-      
-      return;
-    }
-    
-    // Başarı parametresi varsa, doğrulama zaten başarılı
-    if (successParam === "true") {
-      setVerificationStatus("success");
-      
-      // Kullanıcı bilgilerini yeniden getir
-      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-      
-      toast({
-        title: "Başarılı!",
-        description: "E-posta adresiniz başarıyla doğrulandı.",
-      });
-      
-      return;
-    }
-    
-    // Hata parametresi varsa, doğrulama başarısız
-    if (errorParam) {
-      setVerificationStatus("error");
-      
-      if (errorParam === "verification_failed") {
-        setErrorMessage("Doğrulama işlemi başarısız oldu. Token geçersiz veya süresi dolmuş olabilir.");
-      } else {
-        setErrorMessage("Doğrulama sırasında bir hata oluştu.");
-      }
-      
-      toast({
-        title: "Hata",
-        description: "E-posta doğrulanamadı.",
-        variant: "destructive",
       });
       
       return;
@@ -98,127 +62,194 @@ export default function VerifyEmail() {
     } else if (!registeredParam) {
       // Eğer kayıt sayfasından yönlendirilmediyse ve token yoksa hata göster
       setVerificationStatus("error");
-      setErrorMessage("Doğrulama token'ı bulunamadı.");
+      setErrorMessage("Geçersiz doğrulama bağlantısı.");
     }
   }, []);
 
   // Token'ı doğrula
   const verifyToken = async (token: string) => {
     try {
-      // Doğrulama isteği gönder
-      const response = await fetch(`/api/verify-email?token=${token}`, {
-        method: "GET",
-        credentials: "include",
+      setVerificationStatus("loading");
+      setErrorMessage("");
+      
+      console.log('🔍 Verifying token:', token);
+      
+      const response = await fetch("/api/verify-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ token }),
       });
-
-      // API'den yanıt başarılı mı kontrol et
-      if (response.ok || response.redirected) {
+      
+      const data = await response.json();
+      console.log('🔍 Verification response:', data);
+      
+      if (data.success) {
         setVerificationStatus("success");
         
         // Kullanıcı bilgilerini yeniden getir
         queryClient.invalidateQueries({ queryKey: ["/api/user"] });
         
-        // LocalStorage'daki kullanıcı bilgilerini güncelle (sayfayı yenilemeye gerek kalmaması için)
-        try {
-          const storedUserData = localStorage.getItem('exaimen_user');
-          if (storedUserData) {
-            const userData = JSON.parse(storedUserData);
-            userData.verified = true; // Kullanıcıyı verified olarak işaretle
-            localStorage.setItem('exaimen_user', JSON.stringify(userData));
-            console.log('LocalStorage kullanıcı verisi güncellendi: verified=true');
-          }
-        } catch (error) {
-          console.error('LocalStorage güncelleme hatası:', error);
-        }
-        
         toast({
           title: "Başarılı!",
-          description: "E-posta adresiniz başarıyla doğrulandı. Ana sayfaya yönlendiriliyorsunuz...",
+          description: "E-posta adresiniz başarıyla doğrulandı. Artık giriş yapabilirsiniz.",
         });
         
-        // Biraz bekledikten sonra ana sayfaya yönlendir
+        // 3 saniye sonra dashboard'a yönlendir
         setTimeout(() => {
-          window.location.href = "/"; // ACİL YÖNLENDİRME ile çalıştır
+          window.location.href = "/dashboard";
+        }, 3000);
+      } else if (data.alreadyVerified) {
+        setVerificationStatus("already-verified");
+        setErrorMessage("Bu e-posta adresi zaten doğrulanmış. Giriş yapabilirsiniz.");
+        
+        toast({
+          title: "Bilgi",
+          description: "Bu e-posta adresi zaten doğrulanmış. Giriş yapabilirsiniz.",
+        });
+        
+        // 3 saniye sonra dashboard'a yönlendir
+        setTimeout(() => {
+          window.location.href = "/dashboard";
         }, 3000);
       } else {
-        // Yanıt JSON formatında mı kontrol et
-        const contentType = response.headers.get("content-type");
-        
-        if (contentType && contentType.includes("application/json")) {
-          const data = await response.json();
-          setVerificationStatus("error");
-          setErrorMessage(data.message || "Doğrulama işlemi başarısız oldu.");
-        } else {
-          setVerificationStatus("error");
-          setErrorMessage("Doğrulama sırasında beklenmeyen bir hata oluştu.");
-        }
+        setVerificationStatus("error");
+        setErrorMessage(data.message || "Doğrulama başarısız");
         
         toast({
           title: "Hata",
-          description: "E-posta doğrulama işlemi başarısız oldu.",
+          description: data.message || "E-posta doğrulanamadı.",
           variant: "destructive",
         });
       }
     } catch (error) {
       console.error("Token doğrulama hatası:", error);
       setVerificationStatus("error");
-      setErrorMessage("Bir sorun oluştu. Lütfen daha sonra tekrar deneyin.");
+      setErrorMessage("Doğrulama sırasında bir hata oluştu. Lütfen tekrar deneyin.");
       
       toast({
         title: "Hata",
-        description: "E-posta doğrulama işlemi sırasında bir hata oluştu.",
+        description: "Doğrulama sırasında bir hata oluştu.",
         variant: "destructive",
       });
     }
   };
-  
-  // Geliştirme modu - doğrulama token'ını al ve kullan
-  const handleDevVerification = async () => {
-    try {
-      setIsLoadingDevToken(true);
-      console.log("Geliştirme doğrulama token'ı alınıyor...");
-      
-      // Geliştirme API'sinden token al
-      const response = await fetch("/api/dev/verification-token");
-      
-      console.log("Dev token yanıt:", response.status, response.statusText);
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Dev token yanıt içeriği:", errorText);
-        throw new Error(`Token alınamadı: ${response.status} ${response.statusText}`);
-      }
-      
-      const data = await response.json();
-      console.log("Dev token data:", data);
-      
-      if (!data.token) {
-        throw new Error("Token bilgisi alınamadı");
-      }
-      
-      // Doğrulama URL'sini kullan
-      toast({
-        title: "Token Alındı",
-        description: "Doğrulama işlemi başlatılıyor...",
-      });
-      
-      // Doğrulama sayfasına yönlendir
-      const verifyUrl = `/api/verify-email?token=${data.token}`;
-      console.log("Doğrulama URL'si:", verifyUrl);
-      
-      // 1 saniye bekle ve yönlendir
-      setTimeout(() => {
-        window.location.href = verifyUrl;
-      }, 1000);
-    } catch (error) {
-      console.error("Dev verification error:", error);
+
+  // E-posta doğrulama e-postasını yeniden gönder
+  const resendVerification = async () => {
+    if (!userEmail) {
       toast({
         title: "Hata",
-        description: "Doğrulama token'ı alınamadı veya doğrulama başarısız oldu.",
+        description: "E-posta adresi bulunamadı.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    try {
+      setIsResending(true);
+      
+      const response = await fetch("/api/resend-verification", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: userEmail }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        toast({
+          title: "Başarılı!",
+          description: "Yeni doğrulama e-postası gönderildi. Lütfen e-posta kutunuzu kontrol edin.",
+        });
+        
+        // Geliştirme ortamında preview URL'i göster
+        if (data.previewUrl) {
+          console.log("E-posta önizleme URL'i:", data.previewUrl);
+          toast({
+            title: "Test E-postası",
+            description: `Test e-postası önizleme: ${data.previewUrl}`,
+          });
+        }
+      } else {
+        toast({
+          title: "Hata",
+          description: data.message || "Doğrulama e-postası gönderilemedi.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Resend verification error:", error);
+      toast({
+        title: "Hata",
+        description: "Doğrulama e-postası yeniden gönderilemedi.",
         variant: "destructive",
       });
     } finally {
-      setIsLoadingDevToken(false);
+      setIsResending(false);
+    }
+  };
+
+  // Geliştirici test doğrulaması
+  const handleDevVerification = async () => {
+    if (!userEmail) {
+      toast({
+        title: "Hata",
+        description: "E-posta adresi bulunamadı.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    try {
+      console.log('🔍 Test doğrulaması başlatılıyor...', userEmail);
+      
+      const response = await fetch("/api/dev-verification", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: userEmail }),
+      });
+      
+      console.log('🔍 Test doğrulaması response:', response.status, response.statusText);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('🔍 Test doğrulaması error response:', errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+      
+      const data = await response.json();
+      console.log('🔍 Test doğrulaması data:', data);
+      
+      if (data.success && data.token) {
+        toast({
+          title: "Test Doğrulaması Başarılı!",
+          description: "Test token'ı oluşturuldu. Doğrulama işlemi başlatılıyor...",
+        });
+        
+        // Doğrulama sayfasına yönlendir
+        const verifyUrl = `/verify-email?token=${data.token}`;
+        console.log("🔍 Doğrulama URL'si:", verifyUrl);
+        
+        // 2 saniye bekle ve yönlendir
+        setTimeout(() => {
+          window.location.href = verifyUrl;
+        }, 2000);
+      } else {
+        throw new Error(data.message || "Token oluşturulamadı");
+      }
+    } catch (error) {
+      console.error("❌ Test doğrulaması hatası:", error);
+      toast({
+        title: "Test Doğrulaması Başarısız",
+        description: error instanceof Error ? error.message : "Bilinmeyen hata oluştu",
+        variant: "destructive",
+      });
     }
   };
 
@@ -237,6 +268,12 @@ export default function VerifyEmail() {
               <>
                 <ShieldCheck className="h-6 w-6 text-green-600" />
                 E-posta Doğrulandı
+              </>
+            )}
+            {verificationStatus === "already-verified" && (
+              <>
+                <ShieldCheck className="h-6 w-6 text-blue-600" />
+                Zaten Doğrulanmış
               </>
             )}
             {verificationStatus === "error" && (
@@ -284,7 +321,7 @@ export default function VerifyEmail() {
           {verificationStatus === "success" && (
             <div className="space-y-4">
               <div className="h-12 w-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto">
-                <ShieldCheck className="h-6 w-6" />
+                <CheckCircle className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-medium">Tebrikler!</h3>
               <p>E-posta adresiniz başarıyla doğrulandı. Şimdi platformumuzun tüm özelliklerini kullanabilirsiniz.</p>
@@ -292,16 +329,27 @@ export default function VerifyEmail() {
             </div>
           )}
           
+          {verificationStatus === "already-verified" && (
+            <div className="space-y-4">
+              <div className="h-12 w-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
+                <ShieldCheck className="h-6 w-6" />
+              </div>
+              <h3 className="text-lg font-medium">Zaten Doğrulanmış</h3>
+              <p>Bu e-posta adresi zaten doğrulanmış. Giriş yapabilirsiniz.</p>
+              <p className="text-sm text-muted-foreground">Birazdan otomatik olarak ana sayfaya yönlendirileceksiniz...</p>
+            </div>
+          )}
+          
           {!isNewRegistration && verificationStatus === "error" && (
             <div className="space-y-4">
               <div className="h-12 w-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-                <ShieldAlert className="h-6 w-6" />
+                <XCircle className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-medium">E-posta Doğrulanamadı</h3>
               <p>E-posta adresinizi doğrularken bir sorun oluştu:</p>
               <p className="text-sm font-medium text-red-600">{errorMessage}</p>
               <div className="text-sm text-muted-foreground space-y-2">
-                <p>Olası nedenler:</p>
+                <p><strong>Olası nedenler:</strong></p>
                 <ul className="list-disc pl-5 text-left">
                   <li>Doğrulama bağlantısının süresi dolmuş olabilir (24 saat)</li>
                   <li>Doğrulama bağlantısı zaten kullanılmış olabilir</li>
@@ -310,85 +358,52 @@ export default function VerifyEmail() {
               </div>
             </div>
           )}
-        </CardContent>
-        
-        <CardFooter className="flex flex-col justify-center gap-3">
-          <div className="flex justify-center gap-3">
-            <Button 
-              variant="default" 
-              onClick={async () => {
-                try {
-                  // Önce sunucuda oturumu kapatalım
-                  await fetch('/api/logout', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include'
-                  });
-                  
-                  // Sonra localStorage'ı temizleyelim
-                  localStorage.removeItem('exaimen_user');
-                  
-                  // Başarılı mesaj gösterelim
-                  toast({
-                    title: "Oturum kapatıldı",
-                    description: "Ana sayfaya yönlendiriliyorsunuz...",
-                  });
-                  
-                  // Biraz bekleyip ana sayfaya yönlendirelim
-                  setTimeout(() => {
-                    window.location.href = "/";
-                  }, 500);
-                } catch (error) {
-                  console.error("Oturum kapatma hatası:", error);
-                  // Hata olsa bile ana sayfaya yönlendir
-                  window.location.href = "/";
-                }
-              }}
-            >
-              Ana Sayfaya Dön
-            </Button>
-            
-            {verificationStatus === "error" && (
+          
+          {/* Action Buttons */}
+          <div className="flex flex-col gap-3 mt-6">
+            {(isNewRegistration || verificationStatus === "error") && userEmail && (
               <Button 
-                variant="outline" 
-                onClick={() => {
-                // Profil ayarları sayfasına yönlendir (ama önce oturumu kapatma)
-                window.location.href = "/profile/settings";
-              }}
+                onClick={resendVerification} 
+                disabled={isResending}
+                className="flex items-center gap-2"
               >
-                Profil Ayarlarına Git
+                {isResending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Mail className="h-4 w-4" />
+                )}
+                {isResending ? "Gönderiliyor..." : "Yeniden Gönder"}
               </Button>
             )}
+            
+            <Button 
+              variant="outline" 
+              onClick={() => window.location.href = "/"}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Ana Sayfaya Dön
+            </Button>
           </div>
           
-          {/* Geliştirme modu - doğrulama token alma butonu */}
-          {isNewRegistration && process.env.NODE_ENV !== "production" && (
-            <div className="mt-4 p-3 border border-yellow-200 bg-yellow-50 rounded-md">
-              <div className="flex flex-col gap-2">
-                <h3 className="text-sm font-medium text-yellow-800">Geliştirme Modu Doğrulama</h3>
-                <p className="text-xs text-yellow-700">
-                  Gerçek e-posta alınamadığı durumlar için, kayıt olduğunuz hesabın doğrulama bağlantısını almak için butona tıklayın:
-                </p>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="bg-yellow-100 hover:bg-yellow-200 border-yellow-300 text-yellow-900"
-                  onClick={handleDevVerification}
-                  disabled={isLoadingDevToken}
-                >
-                  {isLoadingDevToken ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      İşleniyor...
-                    </>
-                  ) : (
-                    "Token Al ve Doğrula"
-                  )}
-                </Button>
-              </div>
+          {/* Developer Note */}
+          {process.env.NODE_ENV === 'development' && (
+            <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <h4 className="font-medium text-yellow-800 mb-2">Geliştirici Notu:</h4>
+              <p className="text-sm text-yellow-700 mb-3">
+                Test ortamında e-posta gönderimi simüle edilir.
+              </p>
+              <Button 
+                onClick={handleDevVerification}
+                variant="outline"
+                size="sm"
+                className="w-full"
+              >
+                Test Doğrulaması Yap
+              </Button>
             </div>
           )}
-        </CardFooter>
+        </CardContent>
       </Card>
     </div>
   );

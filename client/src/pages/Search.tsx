@@ -592,11 +592,7 @@ export default function Search() {
           {/* Interaction buttons overlay - top right */}
           <div className="absolute top-2 right-2 flex space-x-1 z-10">
             <button 
-              className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                isLiked 
-                  ? 'bg-red-500 text-white shadow-lg' 
-                  : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
-              }`}
+              className={`p-1.5 rounded-full bg-white shadow transition-all duration-150 hover:scale-110`}
               onClick={(e) => {
                 e.stopPropagation();
                 const topicId = (post as any).id || (post as any).sharedTopicId;
@@ -604,15 +600,11 @@ export default function Search() {
                 handleLikeSharedTopic(topicId);
               }}
             >
-              <Heart className={`w-3.5 h-3.5 transition-all duration-150 ${isLiked ? 'fill-current text-white' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 transition-all duration-150 text-gray-900 ${isLiked ? '[&_path]:fill-red-500' : '[&_path]:fill-none'}`} />
             </button>
 
             <button 
-              className={`p-1.5 rounded-full backdrop-blur-sm transition-all duration-150 hover:scale-110 ${
-                isSaved
-                  ? 'bg-gray-800 text-white shadow-lg' 
-                  : 'bg-white/90 text-gray-700 hover:bg-gray-800 hover:text-white'
-              }`}
+              className={`p-1.5 rounded-full bg-white shadow transition-all duration-150 hover:scale-110`}
               onClick={(e) => {
                 e.stopPropagation();
                 const topicId = (post as any).id || (post as any).sharedTopicId;
@@ -620,7 +612,7 @@ export default function Search() {
                 handleSaveSharedTopic(topicId);
               }}
             >
-              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 ${isSaved ? 'fill-current text-white' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 transition-all duration-150 text-gray-900 ${isSaved ? '[&_path]:fill-gray-900' : '[&_path]:fill-none'}`} />
             </button>
           </div>
         </div>
@@ -635,14 +627,18 @@ export default function Search() {
             {/* Stats row */}
             <div className="flex justify-between items-center text-xs text-gray-500">
               <span>{(post as any).cardCount || 0} kart</span>
-              <div className="flex space-x-3">
-                <span className="flex items-center">
-                  <Heart className="w-3 h-3 mr-1" />
-                  {(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likeCount || 0)}
+              <div className="flex items-center space-x-4">
+                <span className="flex items-center gap-1">
+                  <Heart className="w-3 h-3" />
+                  <span>{(optimisticUpdates[`shared-${(post as any).id?.toString().replace('shared-', '')}`]?.likeCount) ?? ((post as any).likeCount || 0)}</span>
                 </span>
-                <span className="flex items-center">
-                  <Eye className="w-3 h-3 mr-1" />
-                  {(post as any).studyCount || 0}
+                <span className="flex items-center gap-1">
+                  <Eye className="w-3 h-3" />
+                  <span>{(post as any).studyCount || 0}</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <Bookmark className="w-3 h-3" />
+                  <span>{(post as any).saveCount || 0}</span>
                 </span>
               </div>
             </div>
@@ -892,7 +888,7 @@ export default function Search() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${modalIsLiked ? 'bg-red-500/30' : ''}`}
+                        className={`p-2 transition-all duration-150 bg-white rounded-full shadow hover:scale-110`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('🔍 SEARCH MODAL: Like clicked for topic:', selectedSharedTopic?.id);
@@ -900,12 +896,12 @@ export default function Search() {
                           handleLikeSharedTopic(topicId);
                         }}
                       >
-                        <Heart className={`w-5 h-5 transition-all duration-150 ${modalIsLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
+                        <Heart className={`w-5 h-5 transition-all duration-150 text-gray-900 ${modalIsLiked ? '[&_path]:fill-red-500' : '[&_path]:fill-none'}`} />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`text-white hover:bg-white/20 p-2 transition-all duration-150 ${modalIsSaved ? 'bg-white/30' : ''}`}
+                        className={`p-2 transition-all duration-150 bg-white rounded-full shadow hover:scale-110`}
                         onClick={(e) => {
                           e.stopPropagation();
                           console.log('🔍 SEARCH MODAL: Save clicked for topic:', selectedSharedTopic?.id);
@@ -913,7 +909,7 @@ export default function Search() {
                           handleSaveSharedTopic(topicId);
                         }}
                       >
-                        <Bookmark className={`w-5 h-5 transition-all duration-150 ${modalIsSaved ? 'fill-white text-white' : 'text-white'}`} />
+                        <Bookmark className={`w-5 h-5 transition-all duration-150 text-gray-900 ${modalIsSaved ? '[&_path]:fill-gray-900' : '[&_path]:fill-none'}`} />
                       </Button>
                     </div>
                   </div>

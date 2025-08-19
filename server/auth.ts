@@ -7,8 +7,7 @@ import { promisify } from "util";
 import { storage } from "./storage";
 import { generateVerificationToken, sendVerificationEmail } from "./email";
 import { User as SelectUser } from "@shared/schema";
-import connectPg from "connect-pg-simple";
-import { pool } from "./db";
+import { sqlite } from "./db";
 
 declare global {
   namespace Express {
@@ -31,12 +30,10 @@ async function comparePasswords(supplied: string, stored: string) {
   return timingSafeEqual(hashedBuf, suppliedBuf);
 }
 
-const PostgresSessionStore = connectPg(session);
+// Use MemoryStore for now, can be replaced with SQLite session store later
+const sessionStore = new session.MemoryStore();
 
 export function setupAuth(app: Express) {
-  // Use MemoryStore temporarily to avoid connection issues
-  const sessionStore = new session.MemoryStore();
-
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "exaimen-development-secret",
     resave: true,
@@ -435,6 +432,163 @@ export function setupAuth(app: Express) {
       console.error("Password reset request error:", error);
       res.status(500).json({ 
         message: "Şifre sıfırlama isteği sırasında bir hata oluştu", 
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Email verification endpoint
+  app.post("/api/verify-email", async (req, res) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
+    try {
+      const { token } = req.body;
+      
+      if (!token) {
+        return res.status(400).json({ 
+          message: "Doğrulama token'ı gereklidir", 
+          success: false 
+        });
+      }
+      
+      // Import the verifyEmailToken function
+      const { verifyEmailToken } = await import('./email');
+      
+      // Verify the token
+      const result = await verifyEmailToken(token);
+      
+      if (result.success) {
+        res.status(200).json({ 
+          message: "E-posta adresiniz başarıyla doğrulandı! Artık giriş yapabilirsiniz.", 
+          success: true,
+          userId: result.userId
+        });
+      } else if (result.alreadyVerified) {
+        res.status(400).json({ 
+          message: "Bu e-posta adresi zaten doğrulanmış. Giriş yapabilirsiniz.", 
+          success: false,
+          alreadyVerified: true
+        });
+      } else {
+        res.status(400).json({ 
+          message: "Geçersiz veya süresi dolmuş doğrulama token'ı", 
+          success: false 
+        });
+      }
+    } catch (error) {
+      console.error("Email verification error:", error);
+      res.status(500).json({ 
+        message: "E-posta doğrulama sırasında bir hata oluştu", 
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Resend verification email endpoint
+  app.post("/api/resend-verification", async (req, res) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ 
+          message: "E-posta adresi gereklidir", 
+          success: false 
+        });
+      }
+      
+      // Check if user exists and is not verified
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        return res.status(400).json({ 
+          message: "Bu e-posta adresi ile kayıtlı kullanıcı bulunamadı", 
+          success: false 
+        });
+      }
+      
+      if (user.verified) {
+        return res.status(400).json({ 
+          message: "Bu e-posta adresi zaten doğrulanmış", 
+          success: false 
+        });
+      }
+      
+      // Generate new verification token
+      const { generateVerificationToken, sendVerificationEmail } = await import('./email');
+      const newToken = generateVerificationToken();
+      
+      // Send new verification email
+      const result = await sendVerificationEmail(email, newToken, user.id);
+      
+      if (result.success) {
+        res.status(200).json({ 
+          message: "Yeni doğrulama e-postası gönderildi", 
+          success: true,
+          previewUrl: result.previewUrl
+        });
+      } else {
+        res.status(500).json({ 
+          message: "Doğrulama e-postası gönderilemedi", 
+          success: false 
+        });
+      }
+    } catch (error) {
+      console.error("Resend verification error:", error);
+      res.status(500).json({ 
+        message: "Doğrulama e-postası yeniden gönderilirken bir hata oluştu", 
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Development verification endpoint for testing
+  app.post("/api/dev-verification", async (req, res) => {
+    // Set content type to ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+    
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ 
+          message: "E-posta adresi gereklidir", 
+          success: false 
+        });
+      }
+      
+      // Check if user exists
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        return res.status(400).json({ 
+          message: "Bu e-posta adresi ile kayıtlı kullanıcı bulunamadı", 
+          success: false 
+        });
+      }
+      
+      // Generate verification token
+      const { generateVerificationToken } = await import('./email');
+      const token = generateVerificationToken();
+      
+      // Update user's verification token
+      await storage.updateUserVerificationToken(user.id, token, new Date(Date.now() + 24 * 60 * 60 * 1000));
+      
+      res.status(200).json({ 
+        message: "Test doğrulama token'ı oluşturuldu", 
+        success: true,
+        token: token
+      });
+    } catch (error) {
+      console.error("Dev verification error:", error);
+      res.status(500).json({ 
+        message: "Test doğrulama token'ı oluşturulamadı", 
         success: false,
         error: error instanceof Error ? error.message : String(error)
       });

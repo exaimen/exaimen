@@ -220,6 +220,12 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       
       // Tüm flashcard verilerini yenile
       queryClient.invalidateQueries({ queryKey: ["/api/flashcards"] });
+      // Topic count'ları hem genel anahtar hem de userId içeren anahtar için geçersiz kıl
+      queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+      if (currentUser?.id) {
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", currentUser.id] });
+        queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", { userId: currentUser.id }] });
+      }
       
       // Formu hemen temizle ve hazır hale getir
       resetForm();
@@ -234,6 +240,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
         // Form kapatıldığında topic counts'u güncelle
         setTimeout(() => {
           queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+          if (currentUser?.id) {
+            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", currentUser.id] });
+            queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", { userId: currentUser.id }] });
+          }
           queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
         }, 100);
       }
@@ -273,6 +283,10 @@ export default function FlashcardForm({ isOpen, onClose, flashcard, onCreateAnot
       // Form kapatıldığında topic counts'u güncelle
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts"] });
+        if (currentUser?.id) {
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", currentUser.id] });
+          queryClient.invalidateQueries({ queryKey: ["/api/topics-with-counts", { userId: currentUser.id }] });
+        }
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
       }, 100);
     }

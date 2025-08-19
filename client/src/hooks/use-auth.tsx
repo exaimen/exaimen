@@ -73,8 +73,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Kullanıcı verisi değiştiğinde localStorage'ı güncelle ve doğrulama kontrolü yap
   useEffect(() => {
     if (user) {
-      // Doğrulanmamış local hesap kontrolü
+      // Doğrulanmamış local hesap kontrolü - sadece bir kez yönlendir
       if (!user.verified && user.provider === 'local' && !redirectingToVerify && window.location.pathname !== '/verify-email') {
+        // Eğer zaten verify-email sayfasındaysa yönlendirme yapma
+        if (window.location.pathname === '/verify-email') {
+          return;
+        }
+        
         setRedirectingToVerify(true);
         toast({
           title: "Doğrulanmamış Hesap",

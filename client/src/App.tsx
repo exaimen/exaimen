@@ -28,6 +28,7 @@ import { AppProvider } from "./context/AppContext";
 import { WebSocketProvider } from "./context/WebSocketContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { FocusSessionProvider } from "./context/FocusSessionContext";
 import { ProtectedRoute, PublicOnlyRoute } from "./lib/protected-route";
 import { AuthProvider, useAuth } from "./hooks/use-auth";
 import { Loader2 } from "lucide-react";
@@ -184,7 +185,9 @@ function App() {
         <LanguageProvider>
           <AppProvider>
             <WebSocketProvider>
-              <Router />
+              <FocusSessionProvider>
+                <Router />
+              </FocusSessionProvider>
             </WebSocketProvider>
           </AppProvider>
         </LanguageProvider>

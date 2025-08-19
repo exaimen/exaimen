@@ -123,10 +123,8 @@ export default function FocusTimer({ isActive }: FocusTimerProps) {
 
   const recordFocusSession = async () => {
     try {
-      await apiRequest("POST", "/api/focus-sessions", {
-        userId: 1, // Default user
+      await apiRequest("POST", "/api/focus-sessions/complete", {
         duration: timerDuration / 60, // Convert to minutes
-        completedAt: new Date().toISOString(),
       });
     } catch (error) {
       console.error("Failed to record focus session:", error);

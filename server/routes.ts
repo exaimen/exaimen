@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { db } from "./db";
+import { db, sqlite } from "./db";
 import { 
   insertFlashcardSchema, 
   insertUserSchema, 
@@ -32,10 +32,12 @@ import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
 import { sql, eq, desc, and } from "drizzle-orm";
 import { setupAuth } from "./auth";
+import passport from "passport";
 import { generateVerificationToken, sendVerificationEmail, verifyEmailToken, initializeEmailService } from "./email";
 import { countryList } from "./countryData";
 import { generateFlashcardsFromContent } from "./ai";
 import { getCityData, updateCityData } from "./routes/city";
+// Dynamic imports inside handler to avoid type resolution issues at compile time
 
 // Schema for flashcard review updates
 const reviewSchema = z.object({
@@ -46,6 +48,9 @@ const reviewSchema = z.object({
 // Memory cache for topics-with-counts (5 second cache)
 const topicCountsCache = new Map<string, { data: any, timestamp: number }>();
 const CACHE_DURATION = 5000; // 5 seconds
+
+// Basic idempotency guard for focus session completion to avoid accidental double rewards
+const recentFocusCompletions = new Map<number, number>();
 
 function getCachedTopicCounts(userId: number) {
   const key = `user_${userId}`;
@@ -74,6 +79,56 @@ function clearTopicCountsCache(userId?: number) {
 export async function registerRoutes(app: Express): Promise<Server> {
   // E-posta servisini başlat
   await initializeEmailService();
+  // Ensure auxiliary tables exist for shared topics interactions (safety for non-migrated DBs)
+  try {
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS shared_topic_likes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      shared_topic_id INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS shared_topic_saves (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      shared_topic_id INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS shared_topic_views (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      shared_topic_id INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS shared_topic_studies (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      shared_topic_id INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+
+    // Ensure follows table exists (safe, non-destructive)
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS follows (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      follower_id INTEGER NOT NULL,
+      followed_id INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+
+    // Ensure notifications table exists (safe, non-destructive)
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      from_user_id INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id INTEGER NOT NULL,
+      message TEXT NOT NULL,
+      read INTEGER DEFAULT 0 NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+  } catch (e) {
+    console.warn('Shared topic aux tables ensure failed (may already exist):', e);
+  }
   
   // Set up authentication routes (/api/register, /api/login, /api/logout, /api/user)
   setupAuth(app);
@@ -577,8 +632,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storage.createUserUnlockedFeature({
           userId: userId,
           featureId: finalFeatureId,
-          xpReward: xpReward
-        }).then(() => {
+          xpReward: xpReward,
+          unlockedAt: new Date()
+        } as any).then(() => {
           console.log(`💾 Saved XP reward: ${xpReward} XP for feature ${finalFeatureId} in database`);
         }).catch((dbError) => {
           console.error('Error saving XP reward to database:', dbError);
@@ -1021,10 +1077,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/flashcards", async (req: Request, res: Response) => {
     try {
+      console.log("=== FLASHCARD CREATION DEBUG ===");
+      console.log("Request body:", req.body);
+      
       const flashcardData = insertFlashcardSchema.parse(req.body);
+      console.log("Parsed flashcard data:", flashcardData);
       
       // Validate topic exists
       const topic = await storage.getTopic(flashcardData.topicId);
+      console.log("Topic validation result:", topic);
+      
       if (!topic) {
         console.log(`Topic not found with ID: ${flashcardData.topicId}`);
         
@@ -1044,11 +1106,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Validate user exists
       const user = await storage.getUser(flashcardData.userId);
+      console.log("User validation result:", user);
+      
       if (!user) {
         return res.status(400).json({ message: "User not found" });
       }
       
+      console.log("About to create flashcard with data:", flashcardData);
       const flashcard = await storage.createFlashcard(flashcardData);
+      console.log("Flashcard created successfully:", flashcard);
       
       // Clear cache for this user
       clearTopicCountsCache(flashcard.userId);
@@ -1061,9 +1127,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(flashcard);
     } catch (error) {
+      console.error("=== FLASHCARD CREATION ERROR ===");
+      console.error("Error type:", error instanceof Error ? error.constructor.name : typeof error);
+      console.error("Error message:", error instanceof Error ? error.message : String(error));
+      console.error("Error stack:", error instanceof Error ? error.stack : 'No stack trace');
+      
       if (error instanceof z.ZodError) {
+        console.error("Zod validation error:", error.errors);
         return res.status(400).json({ message: "Invalid flashcard data", errors: error.errors });
       }
+      
+      console.error("Unknown error occurred:", error);
       res.status(500).json({ message: "Failed to create flashcard" });
     }
   });
@@ -1081,6 +1155,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const updatedFlashcard = await storage.updateFlashcard(flashcardId, req.body);
+      if (!updatedFlashcard) {
+        return res.status(404).json({ message: "Flashcard not found or not updated" });
+      }
       
       // Clear cache for this user  
       clearTopicCountsCache(updatedFlashcard.userId);
@@ -1297,7 +1374,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/focus-sessions", async (req: Request, res: Response) => {
     try {
-      const sessionData = insertFocusSessionSchema.parse(req.body);
+      // Normalize incoming payload to satisfy schema/DB types
+      const raw = req.body || {};
+      const normalized = {
+        userId: Number(raw.userId),
+        duration: Number(raw.duration),
+        completedAt: typeof raw.completedAt === 'string'
+          ? new Date(raw.completedAt).getTime()
+          : (typeof raw.completedAt === 'number' ? raw.completedAt : Date.now()),
+        flashcardIds: Array.isArray(raw.flashcardIds)
+          ? Buffer.from(JSON.stringify(raw.flashcardIds))
+          : (raw.flashcardIds ?? null)
+      };
+
+      const sessionData = insertFocusSessionSchema.parse(normalized);
       
       // Validate user exists
       const user = await storage.getUser(sessionData.userId);
@@ -1308,6 +1398,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const session = await storage.createFocusSession(sessionData);
       res.status(201).json(session);
     } catch (error) {
+      console.error("Create focus session error:", { body: req.body, error });
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid session data", errors: error.errors });
       }
@@ -1318,11 +1409,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Focus session completion with rewards
   app.post("/api/focus-sessions/complete", async (req: Request, res: Response) => {
     try {
-      const { userId, duration, sessionType = "focus" } = req.body;
+      // Read params safely (support body or query)
+      const userId = Number((req.body && req.body.userId) ?? req.query.userId);
+      const duration = Number(req.body?.duration);
       
       if (!userId || typeof duration !== 'number' || duration < 0) {
         return res.status(400).json({ message: "Geçersiz parametreler" });
       }
+
+      // Idempotency: prevent double-complete within 10 seconds
+      const nowTs = Date.now();
+      const lastTs = recentFocusCompletions.get(userId) || 0;
+      if (nowTs - lastTs < 10000) {
+        return res.status(429).json({ message: "Çox tez-tez tamamlanma tələbi (idempotency)" });
+      }
+      recentFocusCompletions.set(userId, nowTs);
       
       const user = await storage.getUser(userId);
       if (!user) {
@@ -1370,15 +1471,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
       
-      // Create focus session record - timestamp bug düzəldi
+      // Create focus session record - only expected columns (no extra keys)
       const sessionData = {
         userId,
         duration,
-        completedAt: new Date(), // ISO string deyil, Date obyekti
-        flashcardIds: [], // Boş array - odaklanma sessionları üçün flashcard yox
-        sessionType
-      };
-      
+        completedAt: Date.now(),
+        flashcardIds: null
+      } as any;
       await storage.createFocusSession(sessionData);
       
       // Return success with rewards
@@ -1391,7 +1490,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
     } catch (error) {
-      console.error("Focus session completion error:", error);
+      console.error("Focus session completion error:", { body: req.body, error });
       res.status(500).json({ message: "Odaklanma oturumu tamamlama başarısız" });
     }
   });
@@ -1597,8 +1696,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Yapay zeka ile kartları oluştur
-      const flashcardCount = count && !isNaN(parseInt(count)) ? parseInt(count) : 5;
-      const generatedFlashcards = await generateFlashcardsFromContent(content, flashcardCount);
+      let parsedCount: number | null = null;
+      if (typeof count !== 'undefined') {
+        const n = parseInt(count);
+        if (!isNaN(n)) {
+          // 1..200 aralığına kısıtla
+          parsedCount = Math.max(1, Math.min(200, n));
+        }
+      }
+      const generatedFlashcards = await generateFlashcardsFromContent(content, parsedCount);
       
       if (!generatedFlashcards || generatedFlashcards.length === 0) {
         return res.status(500).json({ message: "Flashcard'lar oluşturulamadı" });
@@ -1650,6 +1756,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Flashcard'lar oluşturulurken hata oluştu", 
         error: error instanceof Error ? error.message : String(error) 
       });
+    }
+  });
+
+  // PDF/DOCX dosyasından flashcard oluşturma (max 10MB)
+  app.post('/api/flashcards/generate-from-file', async (req: Request, res: Response) => {
+    try {
+      const { default: multer } = await import('multer');
+      const upload = multer({
+        storage: multer.memoryStorage(),
+        limits: { fileSize: 10 * 1024 * 1024 },
+        fileFilter: (_req: any, file: any, cb: any) => {
+          const allowed = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+          if (allowed.includes(file.mimetype)) return cb(null, true);
+          cb(new Error('Yalnızca PDF veya DOCX kabul edilir'));
+        }
+      });
+
+      await new Promise<void>((resolve, reject) => {
+        (upload.single('file') as any)(req as any, res as any, (err: any) => {
+          if (err) reject(err); else resolve();
+        });
+      });
+
+      const { topicId, userId, count } = req.body as any;
+      if (!(req as any).file) {
+        return res.status(400).json({ message: 'Dosya gerekli' });
+      }
+      if (!userId || isNaN(parseInt(userId))) {
+        return res.status(400).json({ message: 'Geçerli bir kullanıcı ID gereklidir' });
+      }
+      if (!topicId || isNaN(parseInt(topicId))) {
+        return res.status(400).json({ message: 'Geçerli bir konu ID gereklidir' });
+      }
+
+      let textContent = '';
+      const file: any = (req as any).file;
+      if (file.mimetype === 'application/pdf') {
+        const { default: pdfParse } = await import('pdf-parse');
+        const parsed = await (pdfParse as any)(file.buffer);
+        textContent = parsed.text || '';
+      } else {
+        const { default: mammoth } = await import('mammoth');
+        const result = await (mammoth as any).extractRawText({ buffer: file.buffer });
+        textContent = result.value || '';
+      }
+
+      textContent = (textContent || '').replace(/\s+/g, ' ').trim();
+      if (textContent.length < 50) {
+        return res.status(400).json({ message: 'Dosyadan yeterli metin çıkarılamadı (>= 50 karakter olmalı)' });
+      }
+
+      // Count opsiyonel: auto mode (null) ya da 1..200
+      let parsedCount: number | null = null;
+      if (typeof count !== 'undefined' && count !== null && String(count).trim() !== '') {
+        const n = parseInt(count);
+        if (!isNaN(n)) parsedCount = Math.max(1, Math.min(200, n));
+      }
+
+      const generatedFlashcards = await generateFlashcardsFromContent(textContent, parsedCount);
+      if (!generatedFlashcards || generatedFlashcards.length === 0) {
+        return res.status(500).json({ message: "Flashcard'lar oluşturulamadı" });
+      }
+
+      const savedFlashcards = [] as any[];
+      for (const card of generatedFlashcards) {
+        const flashcardData = insertFlashcardSchema.parse({
+          question: card.question,
+          answer: card.answer,
+          topicId: parseInt(topicId),
+          userId: parseInt(userId),
+          difficulty: 'new',
+          nextReviewDate: new Date(),
+          isPublic: false,
+        } as any);
+        const savedCard = await storage.createFlashcard(flashcardData);
+        savedFlashcards.push(savedCard);
+      }
+
+      (wss as any).broadcast({ 
+        type: 'flashcards',
+        action: 'create',
+        data: savedFlashcards.map(c => ({ id: c.id })),
+        topicId: parseInt(topicId),
+        userId: parseInt(userId),
+        isFinalSync: true,
+        timestamp: new Date().toISOString()
+      });
+
+      res.status(201).json(savedFlashcards);
+    } catch (error) {
+      console.error('generate-from-file error:', error);
+      res.status(500).json({ message: 'Dosyadan flashcard oluşturulurken hata oluştu', error: String(error) });
     }
   });
 
@@ -2597,52 +2795,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Takip edilecek kullanıcı bulunamadı" });
       }
       
-      // Mevcut takip durumunu kontrol et
-      const existingFollow = await db.query.follows.findFirst({
-        where: and(
-          eq(follows.followerId, followerId),
-          eq(follows.followedId, followedId)
-        )
-      });
-      
-      if (existingFollow) {
-        // Takip kaldır
-        await db.delete(follows)
-          .where(and(
+      // Mevcut takip durumunu kontrol et (Drizzle + raw SQL fallback)
+      let existingFollow: any = null;
+      try {
+        existingFollow = await db.query.follows.findFirst({
+          where: and(
             eq(follows.followerId, followerId),
             eq(follows.followedId, followedId)
-          ));
+          )
+        });
+      } catch (drizzleCheckError) {
+        console.warn('Drizzle follow check failed, falling back to raw SQL:', drizzleCheckError);
+        try {
+          const row = sqlite.prepare('SELECT id FROM follows WHERE follower_id = ? AND followed_id = ? LIMIT 1').get(followerId, followedId);
+          existingFollow = row || null;
+        } catch (rawCheckError) {
+          console.error('Raw SQL follow check also failed:', rawCheckError);
+        }
+      }
+      
+      if (existingFollow) {
+        // Takip kaldır (Drizzle + raw SQL fallback)
+        try {
+          await db.delete(follows)
+            .where(and(
+              eq(follows.followerId, followerId),
+              eq(follows.followedId, followedId)
+            ));
+        } catch (drizzleDeleteError) {
+          console.warn('Drizzle unfollow delete failed, falling back to raw SQL:', drizzleDeleteError);
+          try {
+            sqlite.prepare('DELETE FROM follows WHERE follower_id = ? AND followed_id = ?').run(followerId, followedId);
+          } catch (rawDeleteError) {
+            console.error('Raw SQL unfollow delete also failed:', rawDeleteError);
+          }
+        }
         
         console.log(`Takip kaldırıldı: ${followerId} -> ${followedId}`);
         res.json({ following: false, message: "Takip bırakıldı" });
       } else {
-        // Takip et
-        const follow = await storage.followUser(followerId, followedId);
+        // Takip et (Drizzle + raw SQL fallback)
+        let follow: any = null;
+        try {
+          follow = await storage.followUser(followerId, followedId);
+        } catch (drizzleInsertError) {
+          console.warn('Drizzle follow insert failed, falling back to raw SQL:', drizzleInsertError);
+          try {
+            const result = sqlite.prepare('INSERT INTO follows (follower_id, followed_id, created_at) VALUES (?, ?, strftime(\'%s\',\'now\')*1000)').run(followerId, followedId);
+            follow = { id: result.lastInsertRowid, followerId, followedId };
+          } catch (rawInsertError) {
+            console.error('Raw SQL follow insert also failed:', rawInsertError);
+            throw rawInsertError;
+          }
+        }
         
-        // Takip edilen kullanıcıya bildirim oluştur
+        // Takip edilen kullanıcıya bildirim oluştur (hata izolesi)
         const followerUser = await storage.getUser(followerId);
         if (followerUser) {
-          const notification = await db.insert(notifications).values({
-            userId: followedId,
-            fromUserId: followerId,
-            type: 'follow',
-            entityType: 'user',
-            entityId: followerId,
-            message: `${followerUser.displayName || followerUser.username} sizi takip etmeye başladı`,
-            read: false
-          }).returning();
-          
-          console.log('✅ Takip bildirimi oluşturuldu:', notification[0]);
-          
-          // WebSocket ile bildirim gönder
-          (wss as any).broadcast({ 
-            type: 'notification_received', 
-            payload: { 
+          try {
+            const notification = await db.insert(notifications).values({
               userId: followedId,
-              notification: notification[0],
-              fromUser: followerUser
-            } 
-          });
+              fromUserId: followerId,
+              type: 'follow',
+              entityType: 'user',
+              entityId: followerId,
+              message: `${followerUser.displayName || followerUser.username} sizi takip etmeye başladı`,
+              read: false
+            }).returning();
+
+            console.log('✅ Takip bildirimi oluşturuldu:', notification[0]);
+
+            // WebSocket ile bildirim gönder (hata izolesi)
+            try {
+              (wss as any).broadcast({ 
+                type: 'notification_received', 
+                payload: { 
+                  userId: followedId,
+                  notification: notification[0],
+                  fromUser: followerUser
+                } 
+              });
+            } catch (broadcastError) {
+              console.warn('Bildirim yayını başarısız (kritik değil):', broadcastError);
+            }
+          } catch (notificationError) {
+            console.warn('Bildirim oluşturma başarısız (kritik değil):', notificationError);
+          }
         }
         
         console.log(`Takip edildi: ${followerId} -> ${followedId}`);
@@ -2884,7 +3122,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Shared Topics: Create a shared topic
   app.post("/api/shared-topics", async (req: Request, res: Response) => {
     try {
-      const { topicId, title, description, cardCount, includeSubtopics, imageUrl, userId } = req.body;
+      const { topicId: rawTopicId, title, description, cardCount, includeSubtopics, imageUrl, userId: rawUserId } = req.body;
+      const topicId = typeof rawTopicId === 'string' ? parseInt(rawTopicId, 10) : rawTopicId;
+      const userId = typeof rawUserId === 'string' ? parseInt(rawUserId, 10) : rawUserId;
       
       if (!topicId || !title || !description || !userId) {
         return res.status(400).json({ message: "Missing required fields" });
@@ -2896,37 +3136,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Topic not found or access denied" });
       }
 
-      // Create shared topic
-      const sharedTopic = await db.insert(sharedTopics).values({
-        userId,
-        topicId,
-        title,
-        description,
-        cardCount: cardCount || null,
-        includeSubtopics: includeSubtopics !== false,
-        imageUrl: imageUrl || null
-      }).returning();
+      // Idempotency: If a shared topic already exists for this user+topic, return/activate it instead of failing
+      const existingShared = await db
+        .select()
+        .from(sharedTopics)
+        .where(and(eq(sharedTopics.userId, userId), eq(sharedTopics.topicId, topicId)))
+        .limit(1);
 
-      // Create a post for this shared topic
-      await storage.createPost({
-        userId,
-        type: "topic_share",
-        title: "Konu Paylaşımı",
-        content: `"${title}" konusunu paylaşıyorum! 📚`,
-        contentReferenceId: topicId,
-        contentReferenceType: "topic"
-      });
+      if (existingShared.length > 0) {
+        const current = existingShared[0] as any;
+        if (current.isActive) {
+          return res.json(current);
+        }
+        const reactivated = await db
+          .update(sharedTopics)
+          .set({ isActive: true, updatedAt: new Date() })
+          .where(eq(sharedTopics.id, current.id))
+          .returning();
+        return res.json(reactivated[0]);
+      }
 
-      // WebSocket broadcast for real-time updates
-      (wss as any).broadcast({ 
-        type: 'shared_topic_created', 
-        payload: { 
-          sharedTopic: sharedTopic[0],
-          forceRefresh: true 
-        } 
-      });
+      let createdSharedTopic: any | null = null;
+      try {
+        // Create shared topic
+        const sharedTopic = await db.insert(sharedTopics).values({
+          userId,
+          topicId,
+          title,
+          description,
+          cardCount: cardCount || null,
+          includeSubtopics: includeSubtopics !== false,
+          imageUrl: imageUrl || null
+        }).returning();
+        createdSharedTopic = sharedTopic[0];
+      } catch (e) {
+        // If insert fails (e.g., duplicate), return existing record instead of 500
+        const existing = await db
+          .select()
+          .from(sharedTopics)
+          .where(and(eq(sharedTopics.userId, userId), eq(sharedTopics.topicId, topicId)))
+          .limit(1);
+        if (existing.length > 0) {
+          return res.json(existing[0] as any);
+        }
+        throw e;
+      }
 
-      res.json(sharedTopic[0]);
+      // Create a post for this shared topic (best-effort; don't fail sharing if post creation fails)
+      try {
+        await storage.createPost({
+          userId,
+          type: "topic_share",
+          title: "Konu Paylaşımı",
+          content: `"${title}" konusunu paylaşıyorum! 📚`
+        });
+      } catch (postError) {
+        console.warn('Post creation failed, continuing share:', postError);
+      }
+
+      // WebSocket broadcast for real-time updates (guarded)
+      if (wss && typeof (wss as any).broadcast === 'function') {
+        (wss as any).broadcast({ 
+          type: 'shared_topic_created', 
+          payload: { 
+            sharedTopic: createdSharedTopic,
+            forceRefresh: true 
+          } 
+        });
+      }
+
+      res.json(createdSharedTopic);
     } catch (error) {
       console.error("Share topic error:", error);
       res.status(500).json({ message: "Failed to share topic" });
@@ -2943,19 +3222,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           st.id,
           st.title,
           st.description,
-          st.card_count as "cardCount",
-          st.image_url as "imageUrl",
-          st.likes as "likeCount",
-          st.saves as "saveCount",
-          st.studies as "studyCount",
-          st.download_count as "downloadCount",
-          st.created_at as "createdAt",
-          t.name as "topicName",
-          t.color as "topicColor",
-          u.id as "userId",
+          st.card_count          AS "cardCount",         -- legacy stored count (may be null/0)
+          st.topic_id            AS "topicId",           -- needed to compute real count
+          st.include_subtopics   AS "includeSubtopics",  -- compute with/without subtopics
+          st.image_url           AS "imageUrl",
+          st.likes               AS "likeCount",
+          st.saves               AS "saveCount",
+          st.study_count         AS "studyCount",
+          st.download_count      AS "downloadCount",
+          st.created_at          AS "createdAt",
+          t.name                 AS "topicName",
+          t.color                AS "topicColor",
+          u.id                   AS "userId",
           u.username,
-          u.display_name as "displayName",
-          u.avatar_url as "avatarUrl"
+          u.display_name         AS "displayName",
+          u.avatar_url           AS "avatarUrl"
         FROM shared_topics st
         INNER JOIN topics t ON st.topic_id = t.id
         INNER JOIN users u ON st.user_id = u.id
@@ -2971,18 +3252,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       query += ` ORDER BY st.created_at DESC`;
 
-      const result = await db.execute(sql.raw(query));
-      
+      const result = sqlite.prepare(query).all();
+
       // DEBUG: Raw result'a baxaq
-      console.log('🔍 RAW SQL RESULT - First topic row:', result.rows[0]);
-      
-      const sharedTopicsWithUsers = result.rows.map((row: any) => {
-        console.log(`🔍 TOPIC ${row.id} - studyCount: ${row.studyCount}, raw studies: ${row.studies}`);
+      console.log('🔍 RAW SQL RESULT - First topic row:', result[0]);
+
+      // Compute REAL card count per shared topic without changing other systems
+      const sharedTopicsWithUsers = await Promise.all(result.map(async (row: any) => {
+        let realCardCount = row.cardCount || 0;
+        try {
+          // Treat NULL as true to include subtopics by default; only 0 means false
+          const includeChildren = row.includeSubtopics === 0 ? false : true;
+          // Use existing storage to count cards for the topic (optionally including subtopics)
+          const cards = await storage.getFlashcardsByTopic(row.topicId, includeChildren);
+          realCardCount = Array.isArray(cards) ? cards.length : 0;
+        } catch (e) {
+          // Fall back silently to legacy value if any issue occurs
+          realCardCount = row.cardCount || 0;
+        }
+
+        console.log(`🔍 TOPIC ${row.id} - computed cardCount: ${realCardCount}`);
         return {
           id: row.id,
           title: row.title,
           description: row.description,
-          cardCount: row.cardCount,
+          cardCount: realCardCount,
           imageUrl: row.imageUrl,
           likeCount: row.likeCount,
           saveCount: row.saveCount,
@@ -2998,7 +3292,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             avatarUrl: row.avatarUrl
           }
         };
-      });
+      }));
 
       console.log(`📊 SHARED TOPICS SONUÇ: ${sharedTopicsWithUsers.length} paylaşım bulundu`);
       sharedTopicsWithUsers.forEach(topic => {
@@ -3012,7 +3306,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Shared Topics: Get user's shared topics
+  // Shared Topics: Get user's shared topics (with real-time counts from like/save tables)
   app.get("/api/my-shared-topics", async (req: Request, res: Response) => {
     try {
       const userId = parseInt(req.query.userId as string);
@@ -3021,25 +3315,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "User authentication required" });
       }
 
-      const userSharedTopics = await db
-        .select({
-          id: sharedTopics.id,
-          title: sharedTopics.title,
-          description: sharedTopics.description,
-          cardCount: sharedTopics.cardCount,
-          imageUrl: sharedTopics.imageUrl,
-          likeCount: sharedTopics.likeCount,
-          downloadCount: sharedTopics.downloadCount,
-          createdAt: sharedTopics.createdAt,
-          topicName: topics.name,
-          topicColor: topics.color,
-        })
-        .from(sharedTopics)
-        .innerJoin(topics, eq(sharedTopics.topicId, topics.id))
-        .where(and(eq(sharedTopics.userId, userId), eq(sharedTopics.isActive, true)))
-        .orderBy(desc(sharedTopics.createdAt));
+      const rows = sqlite.prepare(
+        `SELECT 
+            st.id,
+            st.title,
+            st.description,
+            st.card_count   AS cardCount,
+            st.image_url    AS imageUrl,
+            /* compute real-time counts from junction tables */
+            (SELECT COUNT(*) FROM shared_topic_likes l WHERE l.shared_topic_id = st.id) AS likeCount,
+            (SELECT COUNT(*) FROM shared_topic_saves s WHERE s.shared_topic_id = st.id) AS saveCount,
+            (SELECT COUNT(*) FROM shared_topic_studies ss WHERE ss.shared_topic_id = st.id) AS studyCount,
+            CASE 
+              WHEN st.created_at IS NULL THEN (strftime('%s','now')*1000)
+              WHEN st.created_at < 1000000000000 THEN st.created_at * 1000
+              ELSE st.created_at
+            END            AS createdAt,
+            t.name          AS topicName,
+            t.color         AS topicColor
+         FROM shared_topics st
+         INNER JOIN topics t ON st.topic_id = t.id
+         WHERE st.user_id = ? AND st.is_active = 1
+         ORDER BY st.created_at DESC`
+      ).all(userId);
 
-      res.json(userSharedTopics);
+      res.json(rows);
     } catch (error) {
       console.error("Get user shared topics error:", error);
       res.status(500).json({ message: "Failed to get user shared topics" });
@@ -3192,39 +3492,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
 // Like endpoint - basit ve çalışan versiyonu
 app.post('/api/shared-topics/:id/like', async (req, res) => {
   try {
-    const topicId = parseInt(req.params.id);
+    // Normalize shared topic id (handle values like "shared-24")
+    let rawId = req.params.id as string;
+    if (typeof rawId === 'string' && rawId.startsWith('shared-')) {
+      rawId = rawId.replace('shared-', '');
+    }
+    const topicId = parseInt(rawId);
     const { userId } = req.body;
     
     console.log('Like isteği:', { topicId, userId, topicIdType: typeof topicId });
     console.log('Raw params:', req.params);
     
-    if (!userId || !topicId) {
+    if (!userId || !topicId || Number.isNaN(topicId)) {
       return res.status(400).json({ error: 'Eksik veriler' });
     }
 
-    // Mevcut beğeniyi kontrol et
-    const likeResult = await db.execute(sql`
-      SELECT id FROM shared_topic_likes 
-      WHERE user_id = ${userId} AND shared_topic_id = ${topicId} 
-      LIMIT 1
-    `);
-    
-    const hasLike = likeResult.rows.length > 0;
+    // Mevcut beğeniyi kontrol et (better-sqlite3)
+    const likeCheckStmt = sqlite.prepare(
+      'SELECT id FROM shared_topic_likes WHERE user_id = ? AND shared_topic_id = ? LIMIT 1'
+    );
+    const likeRow: any = likeCheckStmt.get(userId, topicId);
+    const hasLike = !!likeRow;
     console.log('Mevcut beğeni:', hasLike);
 
     if (hasLike) {
       // Beğeniyi kaldır
-      await db.execute(sql`
-        DELETE FROM shared_topic_likes 
-        WHERE user_id = ${userId} AND shared_topic_id = ${topicId}
-      `);
+      sqlite.prepare('DELETE FROM shared_topic_likes WHERE user_id = ? AND shared_topic_id = ?')
+        .run(userId, topicId);
       
-      // Sayıyı azalt
-      await db.execute(sql`
-        UPDATE shared_topics 
-        SET likes = GREATEST(likes - 1, 0) 
-        WHERE id = ${topicId}
-      `);
+      // Sayıyı azalt (GREATEST yerine CASE istifadə et)
+      sqlite.prepare('UPDATE shared_topics SET likes = CASE WHEN likes - 1 < 0 THEN 0 ELSE likes - 1 END WHERE id = ?')
+        .run(topicId);
       
       console.log('Beğeni kaldırıldı');
       
@@ -3244,30 +3542,21 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
       return res.json({ liked: false });
     } else {
       // Beğeni ekle
-      await db.execute(sql`
-        INSERT INTO shared_topic_likes (user_id, shared_topic_id) 
-        VALUES (${userId}, ${topicId})
-      `);
+      sqlite.prepare('INSERT INTO shared_topic_likes (user_id, shared_topic_id) VALUES (?, ?)')
+        .run(userId, topicId);
       
       // Sayıyı artır
-      await db.execute(sql`
-        UPDATE shared_topics 
-        SET likes = likes + 1 
-        WHERE id = ${topicId}
-      `);
+      sqlite.prepare('UPDATE shared_topics SET likes = likes + 1 WHERE id = ?')
+        .run(topicId);
       
       // Try to create notification (don't let this fail the main operation)
       try {
-        const sharedTopicResult = await db.execute(sql`
-          SELECT st.user_id as owner_id, st.title, liker.username as liker_username
-          FROM shared_topics st
-          CROSS JOIN users liker
-          WHERE st.id = ${topicId} AND liker.id = ${userId}
-          LIMIT 1
-        `);
+        const sharedTopicRow: any = sqlite.prepare(
+          'SELECT st.user_id as owner_id, st.title, liker.username as liker_username FROM shared_topics st JOIN users liker ON liker.id = ? WHERE st.id = ? LIMIT 1'
+        ).get(userId, topicId);
         
-        if (sharedTopicResult.rows.length > 0) {
-          const row = sharedTopicResult.rows[0];
+        if (sharedTopicRow) {
+          const row = sharedTopicRow;
           const ownerId = row.owner_id;
           const topicTitle = row.title;
           const likerUsername = row.liker_username;
@@ -3337,38 +3626,36 @@ app.post('/api/shared-topics/:id/like', async (req, res) => {
 // Save endpoint - basit ve çalışan versiyonu
 app.post('/api/shared-topics/:id/save', async (req, res) => {
   try {
-    const topicId = parseInt(req.params.id);
+    // Normalize shared topic id (handle values like "shared-24")
+    let rawId = req.params.id as string;
+    if (typeof rawId === 'string' && rawId.startsWith('shared-')) {
+      rawId = rawId.replace('shared-', '');
+    }
+    const topicId = parseInt(rawId);
     const { userId } = req.body;
     
     console.log('Save isteği:', { topicId, userId });
     
-    if (!userId || !topicId) {
+    if (!userId || !topicId || Number.isNaN(topicId)) {
       return res.status(400).json({ error: 'Eksik veriler' });
     }
 
-    // Mevcut kayıtı kontrol et
-    const saveResult = await db.execute(sql`
-      SELECT id FROM shared_topic_saves 
-      WHERE user_id = ${userId} AND shared_topic_id = ${topicId} 
-      LIMIT 1
-    `);
-    
-    const hasSave = saveResult.rows.length > 0;
+    // Mevcut kayıtı kontrol et (better-sqlite3)
+    const saveCheckStmt = sqlite.prepare(
+      'SELECT id FROM shared_topic_saves WHERE user_id = ? AND shared_topic_id = ? LIMIT 1'
+    );
+    const saveRow: any = saveCheckStmt.get(userId, topicId);
+    const hasSave = !!saveRow;
     console.log('Mevcut kayıt:', hasSave);
 
     if (hasSave) {
       // Kayıtı kaldır
-      await db.execute(sql`
-        DELETE FROM shared_topic_saves 
-        WHERE user_id = ${userId} AND shared_topic_id = ${topicId}
-      `);
+      sqlite.prepare('DELETE FROM shared_topic_saves WHERE user_id = ? AND shared_topic_id = ?')
+        .run(userId, topicId);
       
-      // Sayıyı azalt
-      await db.execute(sql`
-        UPDATE shared_topics 
-        SET saves = GREATEST(saves - 1, 0) 
-        WHERE id = ${topicId}
-      `);
+      // Sayıyı azalt (GREATEST yerine CASE)
+      sqlite.prepare('UPDATE shared_topics SET saves = CASE WHEN saves - 1 < 0 THEN 0 ELSE saves - 1 END WHERE id = ?')
+        .run(topicId);
       
       console.log('Kayıt kaldırıldı');
       
@@ -3387,30 +3674,21 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
       return res.json({ saved: false });
     } else {
       // Kayıt ekle
-      await db.execute(sql`
-        INSERT INTO shared_topic_saves (user_id, shared_topic_id) 
-        VALUES (${userId}, ${topicId})
-      `);
+      sqlite.prepare('INSERT INTO shared_topic_saves (user_id, shared_topic_id) VALUES (?, ?)')
+        .run(userId, topicId);
       
       // Sayıyı artır
-      await db.execute(sql`
-        UPDATE shared_topics 
-        SET saves = saves + 1 
-        WHERE id = ${topicId}
-      `);
+      sqlite.prepare('UPDATE shared_topics SET saves = saves + 1 WHERE id = ?')
+        .run(topicId);
       
       // Try to create notification (don't let this fail the main operation)
       try {
-        const sharedTopicResult = await db.execute(sql`
-          SELECT st.user_id as owner_id, st.title, saver.username as saver_username
-          FROM shared_topics st
-          CROSS JOIN users saver
-          WHERE st.id = ${topicId} AND saver.id = ${userId}
-          LIMIT 1
-        `);
+        const sharedTopicSaveRow: any = sqlite.prepare(
+          'SELECT st.user_id as owner_id, st.title, saver.username as saver_username FROM shared_topics st JOIN users saver ON saver.id = ? WHERE st.id = ? LIMIT 1'
+        ).get(userId, topicId);
         
-        if (sharedTopicResult.rows.length > 0) {
-          const row = sharedTopicResult.rows[0];
+        if (sharedTopicSaveRow) {
+          const row = sharedTopicSaveRow;
           const ownerId = row.owner_id;
           const topicTitle = row.title;
           const saverUsername = row.saver_username;
@@ -3470,45 +3748,38 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
 
   app.post('/api/shared-topics/:id/view', async (req, res) => {
   try {
-    // Handle "shared-24" format and extract numeric ID
-    let rawId = req.params.id;
-    if (rawId.startsWith('shared-')) {
+    // Normalize id like "shared-24"
+    let rawId = req.params.id as string;
+    if (typeof rawId === 'string' && rawId.startsWith('shared-')) {
       rawId = rawId.replace('shared-', '');
     }
-    
     const sharedTopicId = parseInt(rawId);
     const userId = parseInt(req.body.userId);
-    
     if (isNaN(sharedTopicId)) {
-      console.log(`❌ Invalid shared topic ID: ${req.params.id} -> ${rawId}`);
       return res.status(400).json({ error: 'Invalid shared topic ID' });
     }
-    
     if (!userId) {
       return res.status(401).json({ error: 'User authentication required' });
     }
-    
-    // Check if already viewed (only count unique views per user)
-    const existingView = await db.query.sharedTopicViews.findFirst({
-      where: and(
-        eq(sharedTopicViews.userId, userId),
-        eq(sharedTopicViews.sharedTopicId, sharedTopicId)
-      )
-    });
-    
-    if (!existingView) {
-      // Add view record
-      await db.insert(sharedTopicViews).values({
-        userId,
-        sharedTopicId
-      });
-      
-      // Increase view count
-      await db.update(sharedTopics)
-        .set({ views: sql`${sharedTopics.views} + 1` })
-        .where(eq(sharedTopics.id, sharedTopicId));
+
+    // Ensure views table exists (safety)
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS shared_topic_views (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      shared_topic_id INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+
+    // Unique view per user
+    const row: any = sqlite.prepare(
+      'SELECT id FROM shared_topic_views WHERE user_id = ? AND shared_topic_id = ? LIMIT 1'
+    ).get(userId, sharedTopicId);
+
+    if (!row) {
+      sqlite.prepare('INSERT INTO shared_topic_views (user_id, shared_topic_id) VALUES (?, ?)').run(userId, sharedTopicId);
+      sqlite.prepare('UPDATE shared_topics SET views = COALESCE(views,0) + 1 WHERE id = ?').run(sharedTopicId);
     }
-    
+
     res.json({ success: true });
   } catch (error) {
     console.error('View error:', error);
@@ -3517,7 +3788,7 @@ app.post('/api/shared-topics/:id/save', async (req, res) => {
 });
 
 // Study tracking endpoint - when user starts studying a shared topic
-app.post('/api/shared-topics/:id/study', async (req, res) => {
+  app.post('/api/shared-topics/:id/study', async (req, res) => {
   try {
     const sharedTopicId = parseInt(req.params.id);
     const userId = parseInt(req.body.userId);
@@ -3528,18 +3799,27 @@ app.post('/api/shared-topics/:id/study', async (req, res) => {
     
     console.log(`📚 STUDY TRACKING: User ${userId} started studying shared topic ${sharedTopicId}`);
     
+    // Ensure studies table exists (safety)
+    sqlite.prepare(`CREATE TABLE IF NOT EXISTS shared_topic_studies (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      shared_topic_id INTEGER NOT NULL,
+      created_at INTEGER DEFAULT (strftime('%s','now')*1000)
+    )`).run();
+
     // Add study record for each session (allowing multiple studies by same user)
-    await db.insert(sharedTopicStudies).values({
-      userId,
-      sharedTopicId
-    });
-    
-    // Increase study count in shared_topics table for every study session
-    await db.execute(sql`
-      UPDATE shared_topics 
-      SET studies = studies + 1 
-      WHERE id = ${sharedTopicId}
-    `);
+    sqlite.prepare('INSERT INTO shared_topic_studies (user_id, shared_topic_id) VALUES (?, ?)')
+      .run(userId, sharedTopicId);
+
+    // Increase study count (support both study_count and studies for backward DBs)
+    const cols: any[] = sqlite.prepare("PRAGMA table_info(shared_topics)").all();
+    const hasStudyCount = cols.some((c: any) => c.name === 'study_count');
+    const hasStudies = cols.some((c: any) => c.name === 'studies');
+    if (hasStudyCount) {
+      sqlite.prepare('UPDATE shared_topics SET study_count = COALESCE(study_count,0) + 1 WHERE id = ?').run(sharedTopicId);
+    } else if (hasStudies) {
+      sqlite.prepare('UPDATE shared_topics SET studies = COALESCE(studies,0) + 1 WHERE id = ?').run(sharedTopicId);
+    }
     
     console.log(`✅ STUDY TRACKING: Study count increased for shared topic ${sharedTopicId} (user ${userId})`);
     
@@ -3568,13 +3848,13 @@ app.get('/api/user-likes/:userId', async (req, res) => {
     const userId = parseInt(req.params.userId);
     console.log('Getting liked topics for user:', userId);
     
-    const likedTopics = await db.execute(sql`
-      SELECT 
+    const likedTopics = sqlite.prepare(
+      `SELECT 
         st.id,
         st.title,
         st.description,
-        st.image_url as "imageUrl",
-        st.topic_id as "topicId",
+        st.image_url as imageUrl,
+        st.topic_id as topicId,
         st.likes,
         st.saves,
         st.views,
@@ -3583,19 +3863,19 @@ app.get('/api/user-likes/:userId', async (req, res) => {
           FROM flashcards f 
           INNER JOIN topics t ON f.topic_id = t.id 
           WHERE t.id = st.topic_id OR t.parent_id = st.topic_id
-        ) as "cardCount",
+        ) as cardCount,
         u.username,
-        u.display_name as "displayName",
-        u.avatar_url as "avatarUrl"
+        u.display_name as displayName,
+        u.avatar_url as avatarUrl
       FROM shared_topics st
       INNER JOIN shared_topic_likes stl ON st.id = stl.shared_topic_id
       INNER JOIN users u ON st.user_id = u.id
-      WHERE stl.user_id = ${userId}
-      ORDER BY stl.created_at DESC
-    `);
+      WHERE stl.user_id = ?
+      ORDER BY stl.created_at DESC`
+    ).all(userId);
     
-    console.log('Found liked topics:', likedTopics.rows.length);
-    res.json(likedTopics.rows);
+    console.log('Found liked topics:', likedTopics.length);
+    res.json(likedTopics);
   } catch (error) {
     console.error('User likes hatası:', error);
     res.status(500).json({ error: 'Beğenilen konular getirilemedi' });
@@ -3608,13 +3888,13 @@ app.get('/api/user-saves/:userId', async (req, res) => {
     const userId = parseInt(req.params.userId);
     console.log('Getting saved topics for user:', userId);
     
-    const savedTopics = await db.execute(sql`
-      SELECT 
+    const savedTopics = sqlite.prepare(
+      `SELECT 
         st.id,
         st.title,
         st.description,
-        st.image_url as "imageUrl",
-        st.topic_id as "topicId",
+        st.image_url as imageUrl,
+        st.topic_id as topicId,
         st.likes,
         st.saves,
         st.views,
@@ -3623,19 +3903,19 @@ app.get('/api/user-saves/:userId', async (req, res) => {
           FROM flashcards f 
           INNER JOIN topics t ON f.topic_id = t.id 
           WHERE t.id = st.topic_id OR t.parent_id = st.topic_id
-        ) as "cardCount",
+        ) as cardCount,
         u.username,
-        u.display_name as "displayName",
-        u.avatar_url as "avatarUrl"
+        u.display_name as displayName,
+        u.avatar_url as avatarUrl
       FROM shared_topics st
       INNER JOIN shared_topic_saves sts ON st.id = sts.shared_topic_id
       INNER JOIN users u ON st.user_id = u.id
-      WHERE sts.user_id = ${userId}
-      ORDER BY sts.created_at DESC
-    `);
+      WHERE sts.user_id = ?
+      ORDER BY sts.created_at DESC`
+    ).all(userId);
     
-    console.log('Found saved topics:', savedTopics.rows.length);
-    res.json(savedTopics.rows);
+    console.log('Found saved topics:', savedTopics.length);
+    res.json(savedTopics);
   } catch (error) {
     console.error('User saves hatası:', error);
     res.status(500).json({ error: 'Kaydedilen konular getirilemedi' });
@@ -3647,14 +3927,12 @@ app.get('/api/user-saves/:userId', async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
     
-    const userNotifications = await db.query.notifications.findMany({
-      where: eq(notifications.userId, userId),
-      with: {
-        fromUser: true
-      },
-      orderBy: desc(notifications.createdAt),
-      limit: 50
-    });
+    const userNotifications = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(50);
     
     res.json(userNotifications);
   } catch (error) {
@@ -3721,31 +3999,31 @@ app.get('/api/user-saves/:userId', async (req, res) => {
       const searchTerm = `%${query.trim().toLowerCase()}%`;
       
       // Search shared topics by title and description
-      const searchResults = await db.execute(sql`
-        SELECT 
+      const searchResults = sqlite.prepare(
+        `SELECT 
           st.id,
           st.title,
           st.description,
-          st.image_url as "imageUrl",
-          st.card_count as "cardCount",
-          st.likes as "likeCount",
-          st.saves as "saveCount",
-          st.views as "viewCount",
-          st.created_at as "createdAt",
-          u.id as "userId",
+          st.image_url as imageUrl,
+          st.card_count as cardCount,
+          st.likes as likeCount,
+          st.saves as saveCount,
+          st.views as viewCount,
+          st.created_at as createdAt,
+          u.id as userId,
           u.username,
-          u.display_name as "displayName",
-          u.avatar_url as "avatarUrl",
-          (SELECT COUNT(*) FROM shared_topic_studies sts WHERE sts.shared_topic_id = st.id) as "studyCount",
-          (SELECT color FROM topics t WHERE t.id = st.topic_id) as "topicColor"
+          u.display_name as displayName,
+          u.avatar_url as avatarUrl,
+          (SELECT COUNT(*) FROM shared_topic_studies sts WHERE sts.shared_topic_id = st.id) as studyCount,
+          (SELECT color FROM topics t WHERE t.id = st.topic_id) as topicColor
         FROM shared_topics st
         JOIN users u ON st.user_id = u.id
-        WHERE (LOWER(st.title) LIKE ${searchTerm} OR LOWER(st.description) LIKE ${searchTerm})
+        WHERE (LOWER(st.title) LIKE ? OR LOWER(st.description) LIKE ?)
         ORDER BY st.created_at DESC
-        LIMIT 50
-      `);
+        LIMIT 50`
+      ).all(searchTerm, searchTerm);
 
-      const topics = searchResults.rows.map((row: any) => ({
+      const topics = searchResults.map((row: any) => ({
         id: row.id,
         title: row.title,
         description: row.description,
@@ -3791,7 +4069,7 @@ app.get('/api/user-saves/:userId', async (req, res) => {
       const prefixTerm = `${cleanQuery}%`;
       
       // Search users by username and display name with priority for prefix matches
-      const searchResults = await db.execute(sql`
+      const searchResults = await sqlite.prepare(`
         SELECT 
           u.id,
           u.username,
@@ -3802,24 +4080,24 @@ app.get('/api/user-saves/:userId', async (req, res) => {
           (SELECT COUNT(*) FROM follows f WHERE f.follower_id = u.id) as "followingCount",
           (SELECT COUNT(*) FROM shared_topics st WHERE st.user_id = u.id) as "sharedTopicsCount",
           CASE 
-            WHEN LOWER(u.username) LIKE ${prefixTerm} THEN 1
-            WHEN LOWER(u.display_name) LIKE ${prefixTerm} THEN 2
-            WHEN LOWER(u.username) LIKE ${searchTerm} THEN 3
-            WHEN LOWER(u.display_name) LIKE ${searchTerm} THEN 4
+            WHEN LOWER(u.username) LIKE ? THEN 1
+            WHEN LOWER(u.display_name) LIKE ? THEN 2
+            WHEN LOWER(u.username) LIKE ? THEN 3
+            WHEN LOWER(u.display_name) LIKE ? THEN 4
             ELSE 5
           END as "searchPriority"
         FROM users u
-        WHERE (LOWER(u.username) LIKE ${searchTerm} OR LOWER(u.display_name) LIKE ${searchTerm})
+        WHERE (LOWER(u.username) LIKE ? OR LOWER(u.display_name) LIKE ?)
         ORDER BY "searchPriority" ASC, u.created_at DESC
         LIMIT 50
-      `);
+      `).all(prefixTerm, prefixTerm, searchTerm, searchTerm, searchTerm, searchTerm);
 
-      console.log('🔍 USER SEARCH DEBUG: Found users:', searchResults.rows.length);
-      searchResults.rows.forEach((row: any) => {
+      console.log('🔍 USER SEARCH DEBUG: Found users:', searchResults.length);
+      searchResults.forEach((row: any) => {
         console.log(`🔍 USER SEARCH: ${row.username} (${row.displayName}) - Priority: ${row.searchPriority}`);
       });
 
-      const users = searchResults.rows.map((row: any) => ({
+      const users = searchResults.map((row: any) => ({
         id: row.id,
         username: row.username,
         displayName: row.displayName,

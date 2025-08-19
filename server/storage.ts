@@ -135,6 +135,8 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      currentAgeXp: users.currentAgeXp,
+      currentAge: users.currentAge,
       selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.id, id));
@@ -156,6 +158,8 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      currentAgeXp: users.currentAgeXp,
+      currentAge: users.currentAge,
       selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.username, username));
@@ -177,6 +181,8 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      currentAgeXp: users.currentAgeXp,
+      currentAge: users.currentAge,
       selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.email, email));
@@ -198,6 +204,8 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      currentAgeXp: users.currentAgeXp,
+      currentAge: users.currentAge,
       selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(
@@ -248,6 +256,8 @@ export class DatabaseStorage implements IStorage {
       verificationTokenExpires: users.verificationTokenExpires,
       coins: users.coins,
       xp: users.xp,
+      currentAgeXp: users.currentAgeXp,
+      currentAge: users.currentAge,
       selectedCivilization: users.selectedCivilization,
       createdAt: users.createdAt
     }).from(users).where(eq(users.verificationToken, token));
@@ -394,17 +404,19 @@ export class DatabaseStorage implements IStorage {
     // Create card count map by topic
     const cardCountsByTopic = new Map<number, { today: number; total: number }>();
     
-    // 1. UTC Timezone Fix: Bugünkü tarix UTC ilə
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
+    // 1. UTC Timezone Fix: Bugünkü tarih (UTC) - gün sonuna kadar olan kartları "bugün" kabul et
+    const startOfTodayUtc = new Date();
+    startOfTodayUtc.setUTCHours(0, 0, 0, 0);
+    const endOfTodayUtc = new Date(startOfTodayUtc);
+    endOfTodayUtc.setUTCHours(23, 59, 59, 999);
     
     allCards.forEach(card => {
       const counts = cardCountsByTopic.get(card.topicId) || { today: 0, total: 0 };
       counts.total++;
       
-      // 2. Backend Aktif Kart Hesablama: Düzgün hesablama
-      // Kartın review tarixi bugünə bərabər və ya keçmişdə olsa aktiv
-      const isCardDue = !card.nextReviewDate || new Date(card.nextReviewDate) <= today;
+      // 2. Backend Aktif Kart Hesabı: Bugün (UTC) içinde olan tüm kartları "due" say
+      // nextReviewDate, gün içinde herhangi bir saat ise bugün sonuna (23:59:59.999 UTC) kadar olanlar aktiftir
+      const isCardDue = !card.nextReviewDate || new Date(card.nextReviewDate) <= endOfTodayUtc;
       
       if (isCardDue) {
         counts.today++;
@@ -413,9 +425,26 @@ export class DatabaseStorage implements IStorage {
       cardCountsByTopic.set(card.topicId, counts);
     });
     
-    // Combine topics with their card counts
+    // Helper function to get total cards for a topic including child topics
+    const getTotalCardsInTopicAndSubtopics = (topicId: number): { today: number; total: number } => {
+      const directCounts = cardCountsByTopic.get(topicId) || { today: 0, total: 0 };
+      let totalToday = directCounts.today;
+      let totalCards = directCounts.total;
+      
+      // Add child topics' cards
+      const childTopics = allTopics.filter(t => t.parentId === topicId);
+      childTopics.forEach(childTopic => {
+        const childCounts = getTotalCardsInTopicAndSubtopics(childTopic.id);
+        totalToday += childCounts.today;
+        totalCards += childCounts.total;
+      });
+      
+      return { today: totalToday, total: totalCards };
+    };
+    
+    // Combine topics with their card counts (including child topics)
     const result = allTopics.map(topic => {
-      const counts = cardCountsByTopic.get(topic.id) || { today: 0, total: 0 };
+      const counts = getTotalCardsInTopicAndSubtopics(topic.id);
       
       // 3. Edge Case Protection: Math.max(0, count) və köhnə kartları avtomatik aktiv et
       const todayCount = Math.max(0, counts.today);
@@ -719,6 +748,7 @@ export class DatabaseStorage implements IStorage {
       ...insertFlashcard,
       difficulty: 'new',
       nextReviewDate: today, // Start reviewing today
+      createdAt: today, // Fix: Add createdAt timestamp
     }).returning();
     return result[0];
   }

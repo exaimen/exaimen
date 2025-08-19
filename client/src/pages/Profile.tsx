@@ -37,57 +37,129 @@ export default function Profile() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [activeTab, setActiveTab] = useState('posts');
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   
   // URL'den user id parametresini al
   const urlParts = location.split('/');
   const userId = urlParts.length > 2 ? parseInt(urlParts[2]) : currentUser?.id;
   const isCurrentUser = userId === currentUser?.id;
 
+  // Authentication check
+  useEffect(() => {
+    if (!currentUser) {
+      console.log('🔒 PROFILE: Kullanıcı giriş yapmamış, login sayfasına yönlendiriliyor');
+      navigate('/login');
+      return;
+    }
+  }, [currentUser, navigate]);
+
+  // Debug logging
+  console.log('🔍 PROFILE DEBUG:', {
+    location,
+    urlParts,
+    userId,
+    currentUser: currentUser?.id,
+    isCurrentUser
+  });
+
   // Get user's liked topics
-  const { data: likedTopics = [] } = useQuery({
+  const { data: likedTopics = [], error: likedTopicsError } = useQuery({
     queryKey: ['/api/user-likes', currentUser?.id],
     queryFn: async () => {
       if (!currentUser?.id) return [];
-      const response = await fetch(`/api/user-likes/${currentUser.id}`);
-      return await response.json();
+      try {
+        const response = await fetch(`/api/user-likes/${currentUser.id}`);
+        if (!response.ok) {
+          console.error('Liked topics fetch error:', response.status, response.statusText);
+          return [];
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('Liked topics fetch error:', error);
+        return [];
+      }
     },
     enabled: !!currentUser?.id && activeTab === 'likes'
   });
 
   // Get user's saved topics
-  const { data: savedTopics = [] } = useQuery({
+  const { data: savedTopics = [], error: savedTopicsError } = useQuery({
     queryKey: ['/api/user-saves', currentUser?.id],
     queryFn: async () => {
       if (!currentUser?.id) return [];
-      const response = await fetch(`/api/user-saves/${currentUser.id}`);
-      return await response.json();
+      try {
+        const response = await fetch(`/api/user-saves/${currentUser.id}`);
+        if (!response.ok) {
+          console.error('Saved topics fetch error:', response.status, response.statusText);
+          return [];
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('Saved topics fetch error:', error);
+        return [];
+      }
     },
     enabled: !!currentUser?.id && activeTab === 'saves'
   });
 
   // Get user's notifications
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [], error: notificationsError } = useQuery({
     queryKey: ['/api/notifications', currentUser?.id],
     queryFn: async () => {
       if (!currentUser?.id) return [];
-      const response = await fetch(`/api/notifications/${currentUser.id}`);
-      return await response.json();
+      try {
+        const response = await fetch(`/api/notifications/${currentUser.id}`);
+        if (!response.ok) {
+          console.error('Notifications fetch error:', response.status, response.statusText);
+          return [];
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('Notifications fetch error:', error);
+        return [];
+      }
     },
     enabled: !!currentUser?.id && showNotifications
   });
 
   // Count unread notifications
-  const unreadCount = notifications.filter((n: any) => !n.read).length;
+  const unreadCount = Array.isArray(notifications) && notifications.length > 0
+    ? notifications.filter((n: any) => n && typeof n === 'object' && 'read' in n && !n.read).length 
+    : 0;
 
   // Shared topics verilerini çek
-  const { data: sharedTopics = [], isLoading: isLoadingSharedTopics } = useQuery({
+  const { data: sharedTopics = [], isLoading: isLoadingSharedTopics, error: sharedTopicsError } = useQuery({
     queryKey: ['/api/shared-topics', userId],
     queryFn: async () => {
-      const response = await fetch(`/api/shared-topics?userId=${userId}`);
-      if (!response.ok) throw new Error('Failed to fetch shared topics');
-      return response.json();
+      try {
+        const response = await fetch(`/api/shared-topics?userId=${userId}`);
+        if (!response.ok) {
+          console.error('Shared topics fetch error:', response.status, response.statusText);
+          return [];
+        }
+        return response.json();
+      } catch (error) {
+        console.error('Shared topics fetch error:', error);
+        return [];
+      }
     },
     enabled: !!userId
+  });
+
+  // Debug: Shared topics loading state
+  console.log('🔍 SHARED TOPICS DEBUG:', {
+    userId,
+    sharedTopics: sharedTopics?.length || 0,
+    isLoadingSharedTopics
+  });
+
+  // Debug: Notifications state
+  console.log('🔍 NOTIFICATIONS DEBUG:', {
+    notifications,
+    notificationsType: typeof notifications,
+    isArray: Array.isArray(notifications),
+    hasFilter: notifications?.filter,
+    unreadCount
   });
 
   // WebSocket listener for like/save real-time updates
@@ -270,181 +342,173 @@ export default function Profile() {
 
   return (
     <div className="animate-fadeIn px-2 sm:px-4 md:px-6 lg:px-8 max-w-6xl mx-auto">
-      {/* Profil başlık kısmı */}
-      <ProfileHeader userId={userId || currentUser?.id || 0} isCurrentUser={isCurrentUser} />
-      
-      {/* Konular Başlığı */}
-      <div className="mb-4 sm:mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-center">{getTranslation('sharedTopics')}</h2>
+      {/* Debug info */}
+      <div className="bg-yellow-100 border border-yellow-300 p-2 mb-4 rounded text-xs">
+        <strong>DEBUG:</strong> userId: {userId}, currentUser: {currentUser?.id}, isCurrentUser: {isCurrentUser ? 'true' : 'false'}
       </div>
       
-      {/* Konular Bölümü */}
-      <Card className="shadow-sm">
-        <CardContent className="p-6">
-          {isLoadingSharedTopics ? (
-            <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-            </div>
-          ) : sharedTopics.length > 0 ? (
-            <div className="grid grid-cols-2 gap-4">
-              {sharedTopics.map((sharedTopic: any) => (
-                <div
-                  key={sharedTopic.id}
-                  className="relative bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow"
-                >
-                  {/* Cover image with topic color background */}
-                  <div 
-                    className="h-24 relative flex items-center justify-center cursor-pointer"
-                    style={{ 
-                      background: sharedTopic.imageUrl 
-                        ? `url(${sharedTopic.imageUrl}) center/cover` 
-                        : `linear-gradient(135deg, #10B981, #10B981dd)`
-                    }}
-                    onClick={() => {
-                      setSelectedSharedTopic(sharedTopic);
-                      setIsDetailModalOpen(true);
-                    }}
-                  >
-                    {/* User profile icon - top left */}
-                    <div className="absolute top-2 left-2">
-                      <img
-                        src={sharedTopic.user?.avatarUrl || '/default-avatar.png'}
-                        alt={sharedTopic.user?.displayName || sharedTopic.user?.username}
-                        className="w-6 h-6 rounded-full border border-white shadow-sm"
-                      />
-                    </div>
-
-                    {/* 3 nokta menüsü - sadece kendi konuları için */}
-                    {isCurrentUser && (
-                      <div className="absolute top-2 right-2">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 w-8 p-0 text-white hover:bg-white/20"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={(e) => {
-                              e.stopPropagation();
-                              handleEdit(sharedTopic);
-                            }}>
-                              <Edit className="w-4 h-4 mr-2" />
-                              Düzenle
-                            </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDelete(sharedTopic.id);
-                              }}
-                              className="text-red-600"
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Sil
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div 
-                    className="p-3 flex-1 flex flex-col cursor-pointer"
-                    onClick={() => {
-                      setSelectedSharedTopic(sharedTopic);
-                      setIsDetailModalOpen(true);
-                    }}
-                  >
-                    {/* Topic name and card count */}
-                    <div className="flex flex-col mb-3">
-                      <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-1">
-                        {sharedTopic.title}
-                      </h3>
-                      <span className="text-sm text-gray-500">
-                        {sharedTopic.cardCount} kart
-                      </span>
-                    </div>
-                    
-                    {/* Detail button */}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedSharedTopic(sharedTopic);
-                        setIsDetailModalOpen(true);
-                      }}
-                    >
-                      Detay
-                    </Button>
-                  </div>
+      {/* Error display */}
+      {(sharedTopicsError || notificationsError || likedTopicsError || savedTopicsError) && (
+        <div className="bg-red-100 border border-red-300 p-3 mb-4 rounded text-sm">
+          <strong className="text-red-800">API Hataları:</strong>
+          <ul className="mt-2 text-red-700">
+            {sharedTopicsError && <li>Paylaşılan konular yüklenemedi</li>}
+            {notificationsError && <li>Bildirimler yüklenemedi</li>}
+            {likedTopicsError && <li>Beğenilen konular yüklenemedi</li>}
+            {savedTopicsError && <li>Kaydedilen konular yüklenemedi</li>}
+          </ul>
+        </div>
+      )}
+      
+      {/* Loading state */}
+      {!userId && !currentUser?.id ? (
+        <div className="text-center py-8">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Profil yükleniyor...</p>
+        </div>
+      ) : (
+        <>
+          {/* Profil başlık kısmı */}
+          <ProfileHeader userId={userId || currentUser?.id || 0} isCurrentUser={isCurrentUser} />
+          
+          {/* Konular Başlığı */}
+          <div className="mb-4 sm:mb-6">
+            <h2 className="text-xl sm:text-2xl font-bold text-center">{getTranslation('sharedTopics')}</h2>
+          </div>
+          
+          {/* Konular Bölümü */}
+          <Card className="shadow-sm">
+            <CardContent className="p-6">
+              {isLoadingSharedTopics ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 text-sm sm:text-base leading-relaxed text-center py-8">
-              {isCurrentUser 
-                ? getTranslation('noTopicsShared')
-                : getTranslation('noUserTopics')}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+              ) : sharedTopics.length > 0 ? (
+                <div className="grid grid-cols-2 gap-4">
+                  {sharedTopics.map((sharedTopic: any) => (
+                    <div
+                      key={sharedTopic.id}
+                      className="relative bg-white rounded-lg border border-gray-200 overflow-hidden min-h-[160px] flex flex-col shadow-sm hover:shadow-md transition-shadow"
+                    >
+                      {/* Cover image with topic color background */}
+                      <div 
+                        className="h-24 relative flex items-center justify-center cursor-pointer"
+                        style={{ 
+                          background: sharedTopic.imageUrl 
+                            ? `url(${sharedTopic.imageUrl}) center/cover` 
+                            : `linear-gradient(135deg, ${sharedTopic.topicColor || '#3B82F6'} 0%, ${sharedTopic.topicColor || '#1D4ED8'} 100%)`
+                        }}
+                        onClick={() => {
+                          setSelectedSharedTopic(sharedTopic);
+                          setIsDetailModalOpen(true);
+                        }}
+                      >
+                        <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                          <h3 className="text-white font-semibold text-center px-2">
+                            {sharedTopic.topicName}
+                          </h3>
+                        </div>
+                      </div>
+                      
+                      {/* Content */}
+                      <div className="p-3 flex-1 flex flex-col">
+                        <h4 className="font-medium text-gray-900 mb-2 line-clamp-2">
+                          {sharedTopic.title}
+                        </h4>
+                        <p className="text-sm text-gray-600 line-clamp-2 flex-1">
+                          {sharedTopic.description}
+                        </p>
+                      </div>
+                      
+                      {/* Footer */}
+                      <div className="px-3 pb-3 flex items-center justify-between">
+                        <div className="flex items-center space-x-4 text-sm text-gray-500 whitespace-nowrap">
+                          <span className="flex items-center gap-1">
+                            <Heart className="w-4 h-4" />
+                            <span>{sharedTopic.likeCount || 0}</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <span>{sharedTopic.studyCount || 0}</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Bookmark className="w-4 h-4" />
+                            <span>{sharedTopic.saveCount || 0}</span>
+                          </span>
+                        </div>
+                        
+                        {isCurrentUser && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEdit(sharedTopic)}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Sil
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <div className="text-gray-500 mb-4">
+                    <Bookmark className="h-12 w-12 mx-auto text-gray-300" />
+                  </div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">
+                    {isCurrentUser ? getTranslation('noTopicsShared') : getTranslation('noUserTopics')}
+                  </h3>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
 
       {/* Detail Modal */}
       <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-        <DialogContent className="max-w-lg max-h-[80vh] overflow-hidden p-0">
+        <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
           {selectedSharedTopic && (
             <>
-              {/* Cover photo background area with detay header */}
-              <div 
-                className="relative text-white min-h-[200px]"
-                style={{
-                  background: selectedSharedTopic.imageUrl 
-                    ? `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url(${selectedSharedTopic.imageUrl}) center/cover` 
-                    : `linear-gradient(135deg, #10B981, #10B981dd)`
-                }}
-              >
-                {/* Detay header */}
-                <div className="p-6 pb-0">
-                  <h2 className="text-white text-xl font-bold">Detay</h2>
-                </div>
-
-                {/* User profile section */}
-                <div className="flex items-center justify-between px-6 py-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                      <Users className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-white font-medium text-sm">
-                        {sharedTopics.find((t: any) => t.id === selectedSharedTopic.id)?.user?.displayName || 'Kullanıcı'}
-                      </p>
-                      <p className="text-white/70 text-xs">
-                        {selectedSharedTopic.cardCount} kart
-                      </p>
+              {/* Header with cover image */}
+              <div className="relative h-48 rounded-t-lg overflow-hidden">
+                <div 
+                  className="w-full h-full relative"
+                  style={{ 
+                    background: selectedSharedTopic.imageUrl 
+                      ? `url(${selectedSharedTopic.imageUrl}) center/cover` 
+                      : `linear-gradient(135deg, ${selectedSharedTopic.topicColor || '#3B82F6'} 0%, ${selectedSharedTopic.topicColor || '#1D4ED8'} 100%)`
+                  }}
+                >
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                    <div className="text-center text-white">
+                      <h2 className="text-2xl font-bold mb-2">{selectedSharedTopic.title}</h2>
+                      <p className="text-lg opacity-90">{selectedSharedTopic.topicName}</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Interaction buttons */}
+                {/* Interaction buttons (match Explore modal style: like, study, save counts) */}
                 <div className="flex items-center space-x-6 px-6 pb-4">
-                  <button className="flex items-center space-x-1 text-white/90 hover:text-white">
+                  <div className="flex items-center space-x-1 text-white/90">
                     <Heart className="w-4 h-4" />
                     <span className="text-sm">{selectedSharedTopic.likeCount || 0}</span>
-                  </button>
-                  <button className="flex items-center space-x-1 text-white/90 hover:text-white">
-                    <MessageCircle className="w-4 h-4" />
-                    <span className="text-sm">0</span>
-                  </button>
-                  <button className="flex items-center space-x-1 text-white/90 hover:text-white">
+                  </div>
+                  <div className="flex items-center space-x-1 text-white/90">
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span className="text-sm">{selectedSharedTopic.studyCount || 0}</span>
+                  </div>
+                  <div className="flex items-center space-x-1 text-white/90">
                     <Bookmark className="w-4 h-4" />
-                  </button>
+                    <span className="text-sm">{selectedSharedTopic.saveCount || 0}</span>
+                  </div>
                 </div>
               </div>
               

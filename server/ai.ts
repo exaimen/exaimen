@@ -2,7 +2,11 @@ import fetch from 'node-fetch';
 
 // Use OpenRouter instead of OpenAI API
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+// IMPORTANT: Do not read API key at module load time because dotenv may run after imports in ESM.
+// Always read from process.env at call-time to avoid undefined value.
+function getOpenRouterApiKey(): string | undefined {
+  return process.env.OPENROUTER_API_KEY;
+}
 
 // OpenRouter API yanıt tipleri
 interface OpenRouterMessage {
@@ -34,82 +38,232 @@ interface FlashcardGeneration {
  */
 export async function generateFlashcardsFromContent(
   contentText: string,
-  count: number = 5
+  count?: number | null
 ): Promise<FlashcardGeneration[]> {
   try {
-    // OpenRouter'a request gönder
-    const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+    // İç metni normalize et
+    const normalized = normalizeWhitespace(contentText || "");
+
+    // Kısa metinlerde tek çağrı yeterlidir
+    const desiredCount = typeof count === 'number' && Number.isFinite(count) ? Math.max(1, Math.trunc(count)) : null;
+    const shouldChunk = normalized.length > 2000 || (desiredCount !== null && desiredCount > 15);
+
+    if (!shouldChunk) {
+      const cards = await callModelForFlashcards({
+        text: normalized,
+        desiredCount: desiredCount,
+        model: 'google/gemini-2.5-flash-lite',
+        temperature: 0.5,
+        maxTokens: 1500,
+      });
+      return cards;
+    }
+
+    // Chunklama: yaklaşık 1500–2200 karakter hedefiyle
+    const chunks = chunkText(normalized, 1800);
+    if (chunks.length === 0) {
+      return [];
+    }
+
+    // Kartları chunk uzunluğuna göre orantılı dağıt
+    const totalChars = chunks.reduce((sum, c) => sum + c.length, 0);
+    let allocated = 0;
+    const MAX_TOTAL = 200;
+    const targetTotal = desiredCount === null ? MAX_TOTAL : desiredCount;
+    const desiredPerChunk = chunks.map((c, idx) => {
+      const proportion = totalChars > 0 ? c.length / totalChars : 1 / chunks.length;
+      let want = Math.max(1, Math.round(proportion * targetTotal));
+      // Son chunk'a kalanı ver
+      if (idx === chunks.length - 1) {
+        want = Math.max(1, targetTotal - allocated);
+      }
+      allocated += want;
+      return want;
+    });
+
+    const allCards: FlashcardGeneration[] = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const part = chunks[i];
+      const desiredCountForChunk = desiredPerChunk[i];
+      const cards = await callModelForFlashcards({
+        text: part,
+        desiredCount: desiredCountForChunk,
+        model: 'google/gemini-2.5-flash-lite',
+        temperature: 0.4,
+        maxTokens: 1200,
+      });
+      allCards.push(...cards);
+      if (desiredCount !== null && allCards.length >= desiredCount) break;
+    }
+
+    // Tekrarlananları kaldır ve sınırı uygula
+    const unique: FlashcardGeneration[] = [];
+    const seen = new Set<string>();
+    for (const card of allCards) {
+      const key = `${card.question}`.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      unique.push({ question: card.question, answer: card.answer });
+      // Auto mode: üst sınır 200; sabit mod: istenen sayı kadar
+      if ((desiredCount === null && unique.length >= 200) || (desiredCount !== null && unique.length >= desiredCount)) break;
+    }
+    return unique;
+  } catch (error: any) {
+    console.error("AI kart üretimi hatası:", error);
+    
+    // API key eksik ise özel hata mesajı
+    if (!getOpenRouterApiKey()) {
+      throw new Error("AI servisi yapılandırılmamış. Lütfen yöneticiye başvurun.");
+    }
+    
+    // Network hataları için
+    if (error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
+      throw new Error("AI servisine bağlanılamadı. İnternet bağlantınızı kontrol edin.");
+    }
+    
+    // JSON parsing hataları için özel mesaj
+    if (typeof error.message === 'string' && error.message.includes('JSON')) {
+      throw new Error("AI yanıtı işlenirken hata oluştu. Tekrar deneyiniz.");
+    }
+    
+    const errorMessage = error.message || "Bilinmeyen hata";
+    throw new Error(`Kartlar üretilirken bir hata oluştu: ${errorMessage}`);
+  }
+}
+
+// Yardımcılar
+
+function normalizeWhitespace(text: string): string {
+  return (text || '')
+    .replace(/\r/g, '\n')
+    .replace(/\t/g, ' ')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function chunkText(text: string, targetChars = 1800): string[] {
+  if (!text) return [];
+  if (text.length <= targetChars) return [text];
+
+  // Önce paragraflara böl
+  const paragraphs = text.split(/\n\n+/);
+  const chunks: string[] = [];
+  let current = '';
+
+  const pushCurrent = () => {
+    if (current.trim()) {
+      chunks.push(current.trim());
+      current = '';
+    }
+  };
+
+  for (const para of paragraphs) {
+    // Paragraf çok uzunsa cümlelere böl
+    if (para.length > targetChars * 1.2) {
+      const sentences = para.split(/(?<=[.!?])\s+/);
+      for (const s of sentences) {
+        if ((current + ' ' + s).trim().length > targetChars) {
+          pushCurrent();
+        }
+        current = (current ? current + ' ' : '') + s;
+      }
+      continue;
+    }
+
+    if ((current + '\n\n' + para).trim().length > targetChars) {
+      pushCurrent();
+    }
+    current = (current ? current + '\n\n' : '') + para;
+  }
+  pushCurrent();
+
+  // Eğer hâlâ bazı chunk'lar çok uzunsa, kaba bölme
+  const flattened: string[] = [];
+  for (const c of chunks) {
+    if (c.length <= targetChars * 1.5) {
+      flattened.push(c);
+    } else {
+      for (let i = 0; i < c.length; i += targetChars) {
+        flattened.push(c.slice(i, i + targetChars));
+      }
+    }
+  }
+  return flattened;
+}
+
+async function callModelForFlashcards(params: {
+  text: string;
+  desiredCount: number | null;
+  model: string;
+  temperature?: number;
+  maxTokens?: number;
+}): Promise<FlashcardGeneration[]> {
+  const { text, desiredCount, model, temperature = 0.5, maxTokens = 1500 } = params;
+
+  const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+      'Authorization': `Bearer ${getOpenRouterApiKey()}`,
         'HTTP-Referer': 'https://replit.com',
         'X-Title': 'Flashcard Generator'
       },
       body: JSON.stringify({
-        model: "anthropic/claude-3-sonnet", // OpenRouter'da geçerli model ID - Claude desteği
+      model,
         messages: [
           {
-            role: "system",
-            content: `Sen bir profesyonel eğitim uzmanısın. Verilen metin içeriğini analiz ederek, 
-            öğrencilerin öğrenmesine yardımcı olacak etkili soru-cevap çiftleri (flashcard) üretmekle
-            görevlisin. Her soru-cevap çifti, içeriğin önemli noktalarını kapsamalı.`
-          },
-          {
-            role: "user",
-            content: `Aşağıdaki metinden tam olarak ${count} adet soru-cevap çifti üret. 
-            Her çift, gerçekten öğretici olmalı ve içeriğin en önemli kısımlarını kapsamalı.
-            
-            YANIT FORMATI ÖNEMLİ: Sadece aşağıdaki JSON formatında yanıt ver ve hiçbir ek açıklama ekleme:
-            {
-              "flashcards": [
-                {
-                  "question": "Soru metni burada",
-                  "answer": "Cevap metni burada"
-                }
-              ]
+          role: 'system',
+          content: `Sen bir eğitim uzmanısın. Verilen metinden öğretici soru-cevap (flashcard) üret.
+          Sadece açık, net ve kısa soru-cevaplar oluştur. Konu dışına çıkma.`
+        },
+        desiredCount === null
+          ? {
+              role: 'user',
+              content: `Aşağıdaki metinden mümkün olduğunca çok (maksimum 200) öğretici soru-cevap çifti üret.
+              Lütfen tekrar eden veya çox bənzər kartlar üretmə.
+              Yanıtın sadece geçerli JSON olsun, açıklama ekleme.
+              Format:
+              {"flashcards": [{"question": "...", "answer": "..."}]}
+
+              Metin:\n\n${text}`,
             }
-            
-            NOT: Kesinlikle geçerli JSON formatında yanıt ver, kod blokları veya ek açıklamalar ekleme.
-            
-            İşte metin:
-            
-            ${contentText}`
-          }
-        ],
-        temperature: 0.7,
-        max_tokens: 2000,
+          : {
+              role: 'user',
+              content: `Aşağıdaki metinden en fazla ${desiredCount} adet soru-cevap çifti üret.
+              Yanıtın sadece geçerli JSON olsun, açıklama ekleme.
+              Format:
+              {"flashcards": [{"question": "...", "answer": "..."}]}
+
+              Metin:\n\n${text}`,
+            }
+      ],
+      temperature,
+      max_tokens: maxTokens,
       })
     });
 
-    // Response'u JSON'a çevir
-    const responseData = await response.json() as any;
-    
+  const responseData = (await response.json()) as OpenRouterResponse & { error?: { message?: string } };
     if (!response.ok) {
       console.error('OpenRouter API error:', responseData);
-      // Daha detaylı hata mesajı sağlayalım
       const errorMessage = responseData.error?.message 
         ? `OpenRouter API error: ${responseData.error.message}` 
         : `OpenRouter API error: ${response.status} ${response.statusText}`;
       throw new Error(errorMessage);
     }
 
-    // OpenRouter API yanıt yapısını kontrol et ve JSON çıktısını ayrıştır
-    console.log("OpenRouter API yanıtı:", JSON.stringify(responseData));
-    
-    // OpenRouter API farklı modeller için farklı yanıt formatları kullanabilir
-    let flashcardsData;
-    
-    if (responseData.choices && responseData.choices.length > 0) {
-      // Normal OpenRouter yanıt formatı
-      const choice = responseData.choices[0];
-      
-      if (choice.message && choice.message.content) {
-        try {
-          console.log("AI ham yanıtı:", choice.message.content);
-          
-          let content = choice.message.content.trim();
-          
+  // Yanıt metnini al ve kartları çıkar
+  const raw = responseData?.choices?.[0]?.message?.content || '';
+  const parsed = parseFlashcardsFromRawContent(raw);
+  return parsed;
+}
+
+function parseFlashcardsFromRawContent(rawContent: string): FlashcardGeneration[] {
+  let content = (rawContent || '').trim();
+  if (!content) return [];
+
+  try {
           // Markdown kod blokları varsa temizle
           if (content.startsWith('```')) {
             content = content.replace(/```(?:json)?\s*/g, '').replace(/```\s*$/g, '');
@@ -121,10 +275,8 @@ export async function generateFlashcardsFromContent(
             content = jsonMatch[0];
           }
           
-          // Unicode karakterleri normalize et ve JSON temizliği yap
+    // Unicode normalize + dil özel karakter koruma
           content = content.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
-          
-          // Azerbaycan ve Türkçe özel karakterleri koruma
           content = content.replace(/ə/g, 'ə').replace(/Ə/g, 'Ə');
           content = content.replace(/ı/g, 'ı').replace(/İ/g, 'İ');
           content = content.replace(/ş/g, 'ş').replace(/Ş/g, 'Ş');
@@ -133,165 +285,50 @@ export async function generateFlashcardsFromContent(
           content = content.replace(/ü/g, 'ü').replace(/Ü/g, 'Ü');
           content = content.replace(/ö/g, 'ö').replace(/Ö/g, 'Ö');
           
-          // JSON içindeki sorunlu karakterleri düzelt
-          content = content.replace(/"/g, '"'); // Smart quotes
-          content = content.replace(/"/g, '"'); // Smart quotes
-          content = content.replace(/'/g, "'"); // Smart apostrophes
-          content = content.replace(/'/g, "'"); // Smart apostrophes
-          
-          // KRİTİK: Azerbaycan dilindeki tire karakterler (JSON'u bozan)
-          content = content.replace(/–/g, '-');  // En dash (Azerbaycan'da çok sık)
-          content = content.replace(/—/g, '-');  // Em dash
-          content = content.replace(/…/g, '...');  // Ellipsis
-          
-          // Trailing commas ve diğer JSON hatalarını temizle
-          content = content.replace(/,(\s*[}\]])/g, '$1'); // Trailing commas
-          content = content.replace(/\\n/g, ' '); // Newline karakterlerini boşlukla değiştir
-          content = content.replace(/\n/g, ' '); // Gerçek newline'ları temizle
-          content = content.replace(/\r/g, ''); // Carriage return temizle
-          content = content.replace(/\t/g, ' '); // Tab karakterleri
-          content = content.replace(/\s+/g, ' '); // Çoklu boşlukları tek boşluğa dönüştür
-          content = content.trim(); // Baş ve sondaki boşlukları temizle
-          
-          console.log("Temizlenmiş JSON:", content.substring(0, 200) + "...");
-          console.log("JSON uzunluğu:", content.length);
-          
-          // Content'i JSON olarak ayrıştırmayı dene
-          let parsed;
-          
-          // KESİK JSON TAMAMI - Azerbaycan dili uyumlu
+    // JSON temizliği
+    content = content.replace(/–/g, '-').replace(/—/g, '-').replace(/…/g, '...');
+    content = content.replace(/,(\s*[}\]])/g, '$1');
+    content = content.replace(/\\n/g, ' ').replace(/\n/g, ' ').replace(/\r/g, '').replace(/\t/g, ' ');
+    content = content.replace(/\s+/g, ' ').trim();
+
+    let parsed: any;
           try {
             parsed = JSON.parse(content);
           } catch (parseError) {
-            console.log("JSON parse başarısız, kesik JSON düzeltmesi yapılıyor...");
-            
-            try {
+      // Kesik JSON düzeltme
               let fixed = content;
-              
-              // 1. JSON boundaries belirle
               const startIndex = fixed.indexOf('{');
-              if (startIndex >= 0) {
-                fixed = fixed.substring(startIndex);
-              }
-              
-              // 2. Kesik JSON'u tamamla - en yaygın sorun
+      if (startIndex >= 0) fixed = fixed.substring(startIndex);
               if (!fixed.endsWith('}')) {
-                // Son tırnak açık kalmış mı kontrol et
-                if (fixed.includes('"answer":') && !fixed.endsWith('"')) {
-                  fixed += '"'; // Son tırnağı kapat
-                }
-                
-                // Son object ve array'i kapat
-                if (fixed.includes('"flashcards"')) {
-                  if (!fixed.endsWith('}')) {
-                    fixed += '\n    }\n  ]\n}'; // Eksik kapanışları ekle
-                  }
-                } else {
-                  fixed += '}'; // Basit obje kapanışı
-                }
-              }
-              
-              // 3. Azerbaycan karakterleri düzelt
-              fixed = fixed.replace(/–/g, '-');  // En dash
-              fixed = fixed.replace(/—/g, '-');  // Em dash
-              fixed = fixed.replace(/[""]/g, '"');
-              fixed = fixed.replace(/['']/g, "'");
-              
-              // 4. Control karakterleri
-              fixed = fixed.replace(/\n/g, ' ');
-              fixed = fixed.replace(/\r/g, ' ');
-              fixed = fixed.replace(/\t/g, ' ');
-              fixed = fixed.replace(/\s+/g, ' ');
-              
-              // 5. Trailing commas
-              fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
-              
-              console.log("Kesik JSON düzeltme denemesi:", fixed.substring(fixed.length-100));
-              parsed = JSON.parse(fixed);
-              console.log("Kesik JSON düzeltme başarılı!");
-              
-            } catch (secondError) {
-              console.log("Manuel düzeltme başarısız, regex extraction deneniyor...");
-              
-              try {
-                // JSON objelerini tek tek çıkar
-                const cardMatches = content.match(/"question"\s*:\s*"[^"]*",?\s*"answer"\s*:\s*"[^"]*"/g);
-                if (cardMatches && cardMatches.length > 0) {
-                  const cards = cardMatches.map(match => {
-                    const questionMatch = match.match(/"question"\s*:\s*"([^"]*)"/);
-                    const answerMatch = match.match(/"answer"\s*:\s*"([^"]*)"/);
-                    return {
-                      question: questionMatch ? questionMatch[1] : "",
-                      answer: answerMatch ? answerMatch[1] : ""
-                    };
-                  });
-                  parsed = { flashcards: cards };
-                  console.log(`Regex extraction başarılı: ${cards.length} kart bulundu`);
-                } else {
-                  throw parseError;
-                }
-              } catch (thirdError) {
-                console.error("Tüm düzeltme denemeleri başarısız");
-                throw parseError;
-              }
-            }
-          }
-          if (parsed && parsed.flashcards && Array.isArray(parsed.flashcards)) {
-            flashcardsData = parsed.flashcards;
-          } else {
-            // Eğer flashcards property'si yoksa ama array ise direkt kullan
-            if (Array.isArray(parsed)) {
-              flashcardsData = parsed;
-            } else {
-              console.error("Beklenmeyen JSON yapısı:", parsed);
-              throw new Error("JSON yanıtında flashcards dizisi bulunamadı");
-            }
-          }
-        } catch (jsonError) {
-          console.error("JSON ayrıştırma hatası:", jsonError);
-          console.error("Ham içerik:", choice.message.content);
-          
-          // JSON hatasının pozisyonunu göster
-          const errorMsg = (jsonError as Error).message;
-          const match = errorMsg.match(/position (\d+)/);
-          if (match) {
-            const pos = parseInt(match[1]);
-            console.error("Hata pozisyonu civarı:", choice.message.content.substring(Math.max(0, pos - 50), pos + 50));
-          }
-          
-          throw new Error(`AI yanıtı işlenirken hata oluştu. Tekrar deneyiniz.`);
-        }
-      } else {
-        throw new Error("AI yanıtında message.content bulunamadı");
+        if (fixed.includes('"answer":') && !fixed.endsWith('"')) fixed += '"';
+        if (fixed.includes('"flashcards"')) fixed += '\n    }\n  ]\n}'; else fixed += '}';
       }
+      fixed = fixed.replace(/–/g, '-').replace(/—/g, '-');
+      fixed = fixed.replace(/\n|\r|\t/g, ' ').replace(/\s+/g, ' ');
+      fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
+      parsed = JSON.parse(fixed);
+    }
+
+    let flashcardsData: any[] = [];
+    if (parsed && Array.isArray(parsed.flashcards)) {
+            flashcardsData = parsed.flashcards;
+    } else if (Array.isArray(parsed)) {
+              flashcardsData = parsed;
     } else {
-      throw new Error("AI yanıtında choices dizisi bulunamadı veya boş");
+      // Regex fallback
+      const cardMatches = content.match(/"question"\s*:\s*"[^"]*",?\s*"answer"\s*:\s*"[^"]*"/g) || [];
+      flashcardsData = cardMatches.map((m) => {
+        const q = m.match(/"question"\s*:\s*"([^"]*)"/);
+        const a = m.match(/"answer"\s*:\s*"([^"]*)"/);
+        return { question: q ? q[1] : '', answer: a ? a[1] : '' };
+      });
     }
-    
-    // Flashcard'ları döndür
-    return flashcardsData.map((card: any) => ({
-      question: card.question,
-      answer: card.answer
-    }));
-  } catch (error: any) {
-    console.error("AI kart üretimi hatası:", error);
-    
-    // API key eksik ise özel hata mesajı
-    if (!OPENROUTER_API_KEY) {
-      throw new Error("AI servisi yapılandırılmamış. Lütfen yöneticiye başvurun.");
-    }
-    
-    // Network hataları için
-    if (error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
-      throw new Error("AI servisine bağlanılamadı. İnternet bağlantınızı kontrol edin.");
-    }
-    
-    // JSON parsing hataları için özel mesaj
-    if (error.message.includes('JSON')) {
-      throw new Error("AI yanıtı işlenirken hata oluştu. Tekrar deneyiniz.");
-    }
-    
-    const errorMessage = error.message || "Bilinmeyen hata";
-    throw new Error(`Kartlar üretilirken bir hata oluştu: ${errorMessage}`);
+
+    return (flashcardsData || [])
+      .filter((c: any) => c && c.question && c.answer)
+      .map((c: any) => ({ question: String(c.question), answer: String(c.answer) }));
+  } catch (e) {
+    console.error('JSON ayrıştırma hatası (parseFlashcardsFromRawContent):', e);
+    return [];
   }
 }

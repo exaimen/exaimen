@@ -111,6 +111,34 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         
         // Stats'ları da yenile
         queryClient.invalidateQueries({ queryKey: ['/api/stats/difficulty'] });
+
+        // Topic count'ları için gecikmeli refetch (server 5s cache pəncərəsinə hörmət)
+        setTimeout(() => {
+          // Cache-busting fetch to bypass browser/server cache and set data directly
+          try {
+            const userId = message.payload?.userId;
+            if (userId) {
+              const url = `/api/topics-with-counts?userId=${userId}&_t=${Date.now()}`;
+              fetch(url, { cache: 'no-store' })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                  if (!data) return;
+                  // Update only parameterized keys to avoid creating bare queries
+                  try { queryClient.setQueryData(['/api/topics-with-counts', { userId }], data); } catch {}
+                  try { queryClient.setQueryData(['/api/topics-with-counts', userId], data); } catch {}
+                })
+                .catch(() => {});
+            }
+          } catch {}
+          // Ensure any accidental bare key is removed, then refresh parameterized queries
+          queryClient.removeQueries({ queryKey: ['/api/topics-with-counts'], exact: true });
+          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts'] });
+          queryClient.refetchQueries({ queryKey: ['/api/topics-with-counts'] });
+        }, 6000);
+        if (message.payload?.userId) {
+          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts', message.payload.userId] });
+          queryClient.invalidateQueries({ queryKey: ['/api/topics-with-counts', { userId: message.payload.userId }] });
+        }
       } else if (message.type === 'flashcards' && message.action === 'create') {
         // Bulk flashcards created (AI kartları)
         console.log('🤖 AI kartları oluşturuldu, cache yenileniyor...');
@@ -190,6 +218,27 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           queryClient.refetchQueries({ queryKey: ['/api/shared-topics'] });
           queryClient.refetchQueries({ queryKey: ['/api/posts'] });
         }, 100);
+      } else if (message.type === 'focus_session_completed') {
+        // Focus session tamamlandı: City datasını dərhal cache-də yenilə və sonra refetch et
+        const userId = message.userId;
+        const newCoins = message.updatedUser?.coins;
+
+        // Mark last successful focus completion WS time for client-side suppression of duplicate error toasts
+        try { (window as any).__lastFocusWsTs = Date.now(); } catch {}
+
+        if (userId && typeof newCoins === 'number') {
+          queryClient.setQueryData(['/api/city', userId], (oldData: any) => {
+            if (!oldData || typeof oldData !== 'object') return oldData;
+            return { ...oldData, coins: newCoins };
+          });
+        }
+
+        // Partial və parametrli açarları invalidate et
+        queryClient.invalidateQueries({ queryKey: ['/api/city'] });
+        if (userId) {
+          queryClient.invalidateQueries({ queryKey: ['/api/city', userId] });
+        }
+        // İstəyə görə başqa bağlı sorguları da yeniləyə bilərik (məs: user stats)
       } else if (message.type === 'post_created') {
         console.log('Yeni gönderi oluşturuldu!', message.payload);
         

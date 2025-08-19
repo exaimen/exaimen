@@ -14,7 +14,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2 } from "lucide-react";
+import { Loader2, FileText, FileUp } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { useAppContext } from "@/context/AppContext";
 import { useMutation } from "@tanstack/react-query";
@@ -36,8 +37,10 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
   
   const [topicId, setTopicId] = useState<string>("");
   const [content, setContent] = useState<string>(noteContent);
-  const [cardCount, setCardCount] = useState<string>("5");
+  const [cardCount, setCardCount] = useState<string>("");
   const [isPublic, setIsPublic] = useState<boolean>(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<'text' | 'file'>("text");
   
   // Form açıldığında çalışacak
   useEffect(() => {
@@ -77,21 +80,34 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
       console.log("content length:", content.trim().length);
       
       // Form validasyonları
-      if (!content.trim()) {
-        throw new Error("İçerik alanı boş olamaz");
-      }
-      
-      if (content.trim().length < 50) {
-        throw new Error("İçerik en az 50 karakter olmalıdır");
+      if (mode === 'text') {
+        if (!content.trim()) {
+          throw new Error("İçerik alanı boş olamaz");
+        }
+        if (content.trim().length < 50) {
+          throw new Error("İçerik en az 50 karakter olmalıdır");
+        }
+      } else {
+        if (!uploadFile) {
+          throw new Error("Lütfen bir PDF/DOCX dosyası yükleyin");
+        }
       }
       
       if (!topicId) {
         throw new Error("Lütfen bir konu seçin");
       }
       
-      const count = parseInt(cardCount);
-      if (isNaN(count) || count < 1 || count > 20) {
-        throw new Error("Lütfen 1-20 arası geçerli bir kart sayısı girin");
+      // Kart sayısı isteğe bağlıdır: boş bırakılırsa otomatik maksimum
+      let countToSend: number | undefined = undefined;
+      if (cardCount.trim() !== "") {
+        const parsed = parseInt(cardCount);
+        if (isNaN(parsed)) {
+          throw new Error("Kart sayısı sayı olmalıdır veya boş bırakın");
+        }
+        if (parsed < 1 || parsed > 200) {
+          throw new Error("Lütfen 1-200 arası geçerli bir kart sayısı girin");
+        }
+        countToSend = parsed;
       }
       
       // User ID'sini belirle - önce currentUser, yoksa localStorage
@@ -119,20 +135,68 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
         }
       }
       
+      // Eğer dosya yüklüyse, dosyadan kart üretme yolunu kullan
+      if (mode === 'file' && uploadFile) {
+        if (uploadFile.size > 10 * 1024 * 1024) {
+          throw new Error("Dosya boyutu 10MB'ı aşamaz");
+        }
+        const allowedTypes = [
+          'application/pdf',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ];
+        const fileType = uploadFile.type || '';
+        const fileName = uploadFile.name?.toLowerCase() || '';
+        const byExt = fileName.endsWith('.pdf') || fileName.endsWith('.docx');
+        if (!allowedTypes.includes(fileType) && !byExt) {
+          throw new Error("Yalnızca PDF veya DOCX yükleyin");
+        }
+
+        const formData = new FormData();
+        formData.append('file', uploadFile);
+        formData.append('topicId', String(parseInt(topicId)));
+        formData.append('userId', String(userId));
+        if (typeof countToSend === 'number') {
+          formData.append('count', String(countToSend));
+        }
+
+        console.log("API'ye gönderilecek dosya verileri:", {
+          file: uploadFile.name,
+          size: uploadFile.size,
+          type: uploadFile.type,
+          count: countToSend ?? 'auto',
+          topicId: parseInt(topicId),
+          userId
+        });
+
+        const res = await fetch('/api/flashcards/generate-from-file', {
+          method: 'POST',
+          body: formData,
+          credentials: 'include'
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`${res.status}: ${text}`);
+        }
+        return res;
+      }
+
       console.log("API'ye gönderilecek veriler:", {
         content: content.trim().substring(0, 50) + "...",
-        count,
+        count: countToSend ?? 'auto',
         topicId: parseInt(topicId),
         userId
       });
       
       // AI endpoint'e istek gönder
-      return apiRequest("POST", "/api/flashcards/generate", {
+      const payload: any = {
         content: content.trim(),
-        count: count,
         topicId: parseInt(topicId),
         userId: userId
-      });
+      };
+      if (typeof countToSend === 'number') {
+        payload.count = countToSend;
+      }
+      return apiRequest("POST", "/api/flashcards/generate", payload);
     },
     onSuccess: (response) => {
       // Başarı mesajı göster
@@ -191,8 +255,9 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
   const resetForm = () => {
     setTopicId("");
     setContent("");
-    setCardCount("5");
+    setCardCount("");
     setIsPublic(false);
+    setUploadFile(null);
   };
   
   const handleSubmit = (e: React.FormEvent) => {
@@ -213,6 +278,48 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
           
           <form onSubmit={handleSubmit}>
             <div className="grid gap-4 py-4">
+              <Tabs value={mode} onValueChange={(v) => setMode(v as 'text' | 'file')}> 
+                <TabsList className="w-full grid grid-cols-2">
+                  <TabsTrigger value="text" className="flex items-center gap-2">
+                    <FileText className="h-4 w-4" /> Metin
+                  </TabsTrigger>
+                  <TabsTrigger value="file" className="flex items-center gap-2">
+                    <FileUp className="h-4 w-4" /> PDF/Word
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="text">
+                  <div className="grid gap-2 mt-3">
+                    <Label htmlFor="content">İçerik</Label>
+                    <Textarea
+                      id="content"
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      placeholder="Öğrenmek istediğiniz içeriği buraya girin. Yapay zeka bunu analiz ederek soru-cevap çiftleri oluşturacak."
+                      className="min-h-32 resize-y"
+                    />
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="file">
+                  <div className="grid gap-2 mt-3">
+                    <Label htmlFor="file">PDF/DOCX Yükle</Label>
+                    <Input
+                      id="file"
+                      type="file"
+                      accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] || null;
+                        setUploadFile(f);
+                      }}
+                    />
+                    <div className="text-xs text-muted-foreground">
+                      Maksimum 10MB. Dosya yüklerseniz metin alanı yerine dosyadan kart üretilir.
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+
               <div className="grid gap-2">
                 <Label htmlFor="topic">Konu</Label>
                 <Select 
@@ -223,7 +330,6 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
                     <SelectValue placeholder="Bir konu seçin" />
                   </SelectTrigger>
                   <SelectContent>
-                    {/* Kullanıcıya ait konuları listele */}
                     {topics
                       .filter(topic => topic.userId === currentUser?.id)
                       .map((topic) => (
@@ -234,30 +340,19 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
                   </SelectContent>
                 </Select>
               </div>
-              
-              <div className="grid gap-2">
-                <Label htmlFor="content">İçerik</Label>
-                <Textarea
-                  id="content"
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="Öğrenmek istediğiniz içeriği buraya girin. Yapay zeka bunu analiz ederek soru-cevap çiftleri oluşturacak."
-                  className="min-h-32 resize-y"
-                />
-              </div>
-              
+
               <div className="grid gap-2">
                 <Label htmlFor="cardCount">Kart Sayısı</Label>
                 <Input 
                   id="cardCount"
                   type="number"
                   min="1"
-                  max="20"
+                  max="200"
                   value={cardCount}
                   onChange={(e) => setCardCount(e.target.value)}
                 />
                 <div className="text-xs text-muted-foreground">
-                  Oluşturulacak kart sayısını belirleyin (1-20 arası)
+                  Oluşturulacak kart sayısını belirleyin (1-200 arası). Boş bırakırsanız metinden çıkarılabildiği kadar kart oluşturulur.
                 </div>
               </div>
               
@@ -279,7 +374,7 @@ export default function AIFlashcardGenerator({ isOpen, onClose, noteContent = ""
                   </DialogClose>
                   <Button 
                     type="submit" 
-                    disabled={generateFlashcardsMutation.isPending || !content.trim() || !topicId}
+                    disabled={generateFlashcardsMutation.isPending || (!uploadFile && !content.trim()) || !topicId}
                   >
                     {generateFlashcardsMutation.isPending ? (
                       <>

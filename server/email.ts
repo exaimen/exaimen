@@ -1,26 +1,24 @@
 import nodemailer from 'nodemailer';
+import sgMail from '@sendgrid/mail';
 import { randomBytes } from 'crypto';
 import { storage } from './storage';
-import sgMail from '@sendgrid/mail';
 
-// SendGrid API anahtarını ayarla
+// Initialize SendGrid
 if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+  console.log('✅ SendGrid API key set successfully');
+} else {
+  console.log('❌ SendGrid API key not found');
 }
 
-// Nodemailer transporter oluştur (geliştirme ortamı için)
-let transporter: nodemailer.Transporter;
-
-// E-posta gönderimi için güvenli bir geliştirme ortamı sağlar
+// Development transporter (Ethereal.email)
 async function createDevTransporter() {
-  // Test ortamı için geçici bir SMTP sunucusu kullan 
-  // Not: Bu gerçek e-posta göndermez, sadece test için kullanılır
   const testAccount = await nodemailer.createTestAccount();
   
   return nodemailer.createTransport({
-    host: testAccount.smtp.host,
-    port: testAccount.smtp.port,
-    secure: testAccount.smtp.secure,
+    host: 'smtp.ethereal.email',
+    port: 587,
+    secure: false,
     auth: {
       user: testAccount.user,
       pass: testAccount.pass,
@@ -28,70 +26,51 @@ async function createDevTransporter() {
   });
 }
 
-// SendGrid e-posta servisini kullan
-async function sendWithSendGrid(mailOptions: any): Promise<any> {
+// Send email with SendGrid
+async function sendWithSendGrid(mailOptions: any) {
   try {
-    console.log(`SendGrid ile e-posta gönderiliyor: ${mailOptions.to}`);
-    
-    const response = await sgMail.send({
+    const msg = {
       to: mailOptions.to,
-      from: mailOptions.from || 'test@example.com', // Doğrulanmış e-posta
+      from: process.env.SENDGRID_FROM_EMAIL || 'noreply@exaimen.com',
       subject: mailOptions.subject,
       text: mailOptions.text,
       html: mailOptions.html,
-    });
+    };
     
-    console.log(`SendGrid başarılı yanıt: ${response[0].statusCode}`);
-    return response;
-  } catch (error: any) {
-    console.error('SendGrid gönderim hatası:', error);
-    
-    // Daha detaylı hata bilgisini logla
-    if (error.response) {
-      console.error('SendGrid hata ayrıntıları:', {
-        statusCode: error.response.statusCode,
-        body: error.response.body,
-        headers: error.response.headers
-      });
-    }
-    
+    await sgMail.send(msg);
+    console.log('✅ SendGrid email sent successfully');
+  } catch (error) {
+    console.error('❌ SendGrid email error:', error);
     throw error;
   }
 }
 
+// Initialize email service
 export async function initializeEmailService() {
-  // SendGrid API anahtarı varsa, her zaman onu kullanır (geliştirme modunda olsa bile)
+  console.log('🔍 EMAIL SERVICE INITIALIZATION:');
+  console.log('SENDGRID_API_KEY exists:', !!process.env.SENDGRID_API_KEY);
+  console.log('SENDGRID_FROM_EMAIL:', process.env.SENDGRID_FROM_EMAIL);
+  console.log('NODE_ENV:', process.env.NODE_ENV);
+  
   if (process.env.SENDGRID_API_KEY) {
-    console.log('E-posta servisi SendGrid ile başlatıldı - gerçek e-postalar gönderilecek');
+    console.log('🚀 E-posta servisi SendGrid ile başlatıldı - gerçek e-postalar gönderilecek');
   } else {
-    // SendGrid API anahtarı yoksa, test transporterını kullan
-    transporter = await createDevTransporter();
-    console.log('E-posta servisi geliştirme modunda başlatıldı. E-postalar Ethereal.email üzerinde görüntülenebilir.');
+    console.log('📧 E-posta servisi geliştirme modunda başlatıldı. E-postalar Ethereal.email üzerinde görüntülenebilir.');
   }
 }
 
-// Doğrulama token'ı oluştur
+// Generate verification token
 export function generateVerificationToken(): string {
   return randomBytes(32).toString('hex');
 }
 
-// Doğrulama e-postası gönder
+// Send verification email
 export async function sendVerificationEmail(email: string, token: string, userId: number): Promise<{ success: boolean, previewUrl?: string }> {
   try {
-    // Token için son kullanma tarihi oluştur (24 saat)
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 24);
-    
-    // Token'ı veritabanına kaydet
-    await storage.updateUserVerificationToken(userId, token, expiresAt);
-    
-    // Doğrulama URL'sini oluştur - dinamik olarak uygulama URL'sini al
     const frontendUrl = process.env.APP_URL || 'http://localhost:5000';
     const verifyUrl = `${frontendUrl}/verify-email?token=${token}`;
     
-    // E-posta içeriği
     const mailOptions = {
-      from: 'test@example.com', // SendGrid'de doğrulanmış bir e-posta adresi kullanın
       to: email,
       subject: 'Exaimen - E-posta Adresinizi Doğrulayın',
       text: `Merhaba!\n\nExaimen hesabınızı tamamlamak için lütfen e-posta adresinizi doğrulayın.\n\nDoğrulama Linki: ${verifyUrl}\n\nBu link 24 saat sonra geçerliliğini yitirecektir.\n\nTeşekkürler,\nExaimen Ekibi`,
@@ -129,24 +108,22 @@ export async function sendVerificationEmail(email: string, token: string, userId
     
     // SendGrid API anahtarı varsa her durumda kullan
     if (process.env.SENDGRID_API_KEY) {
-      // SendGrid ile gerçek e-posta gönder
+      console.log('🚀 SendGrid ile gerçek e-posta gönderiliyor...');
       await sendWithSendGrid(mailOptions);
-      console.log(`SendGrid ile gerçek doğrulama e-postası gönderildi: ${email}`);
+      console.log(`✅ SendGrid ile gerçek doğrulama e-postası gönderildi: ${email}`);
     } else {
       // SendGrid API anahtarı yoksa test maili gönder
-      if (!transporter) {
-        await initializeEmailService();
-      }
+      console.log('📧 Test e-postası gönderiliyor...');
+      const transporter = await createDevTransporter();
       
       // Test e-postasını gönder
       const info = await transporter.sendMail(mailOptions);
       
       // Geliştirme ortamında ethereal.email URL'sini döndür
-      // @ts-ignore - nodemailer getTestMessageUrl tipini geçiyoruz
       const testUrl = nodemailer.getTestMessageUrl(info);
       if (testUrl && typeof testUrl === 'string') {
         previewUrl = testUrl;
-        console.log(`Doğrulama e-postası test ortamında gönderildi. Önizleme: ${previewUrl}`);
+        console.log(`📧 Doğrulama e-postası test ortamında gönderildi. Önizleme: ${previewUrl}`);
       }
     }
     
@@ -155,35 +132,49 @@ export async function sendVerificationEmail(email: string, token: string, userId
       previewUrl
     };
   } catch (error) {
-    console.error('E-posta gönderme hatası:', error);
+    console.error('❌ E-posta gönderme hatası:', error);
     return { success: false };
   }
 }
 
-// E-posta doğrulama tokenini doğrula
-export async function verifyEmailToken(token: string): Promise<{ success: boolean, userId?: number }> {
+// Verify email token
+export async function verifyEmailToken(token: string): Promise<{ success: boolean, userId?: number, alreadyVerified?: boolean }> {
   try {
-    // Token ile kullanıcıyı bul
+    console.log('🔍 Verifying token:', token);
+    
+    // Find user by verification token
     const user = await storage.getUserByVerificationToken(token);
     
     if (!user) {
+      console.log('❌ User not found for token');
       return { success: false };
     }
     
-    // Token geçerlilik süresini kontrol et
+    console.log('✅ User found:', user.id, user.email);
+    
+    // Check if user is already verified
+    if (user.verified) {
+      console.log('ℹ️ User already verified');
+      return { success: false, alreadyVerified: true };
+    }
+    
+    // Check token expiration
     if (user.verificationTokenExpires && new Date() > new Date(user.verificationTokenExpires)) {
+      console.log('❌ Token expired');
       return { success: false };
     }
     
-    // Kullanıcıyı doğrulanmış olarak işaretle
+    // Mark user as verified
     await storage.updateUserVerificationStatus(user.id, true);
+    console.log('✅ User marked as verified');
     
-    // Token bilgilerini temizle
+    // Clear verification token
     await storage.clearUserVerificationToken(user.id);
+    console.log('✅ Verification token cleared');
     
     return { success: true, userId: user.id };
   } catch (error) {
-    console.error('Token doğrulama hatası:', error);
+    console.error('❌ Token verification error:', error);
     return { success: false };
   }
 }

@@ -137,14 +137,14 @@ export default function MyFlashcards() {
   const requestParams = {
     userId: currentUser?.id,
     topicId: currentParentId, // Eğer bir konu seçilmişse, o konuya ait kartları getir
-    includeChildTopics: false // Sadece seçili konuya ait kartları getir, alt konulara ait olanları getirme
+    includeChildTopics: true // Seçili konuya ve alt konulara ait kartları getir
   };
   
   // Debug için API parametrelerini göster
   console.log("API isteği parametreleri:", requestParams);
   
   const { data: flashcards = [], isLoading: isFlashcardsLoading } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=${currentParentId}&includeChildTopics=false`],
+    queryKey: ["/api/flashcards", { userId: currentUser?.id, topicId: currentParentId, includeChildTopics: true }],
     enabled: !!currentUser,
     // Use normal fetch behavior, no polling
     refetchOnWindowFocus: true,
@@ -162,27 +162,44 @@ export default function MyFlashcards() {
 
   // Tüm kartları al (kart sayısı hesabı için)
   const { data: allFlashcards = [] } = useQuery<FlashcardType[]>({
-    queryKey: [`/api/flashcards?userId=${currentUser?.id}&topicId=null&includeChildTopics=false`],
+    queryKey: ["/api/flashcards", { userId: currentUser?.id, topicId: null, includeChildTopics: true }],
     enabled: !!currentUser,
     refetchOnWindowFocus: true,
     refetchOnMount: true
   });
   
+  // Debug: allFlashcards verisini kontrol et
+  console.log("🔍 allFlashcards useQuery sonucu:", {
+    data: allFlashcards,
+    length: allFlashcards.length,
+    topics: allFlashcards.map(f => `${f.id}:${f.topicId}`)
+  });
+  
   // Rekursif olarak bir konuya ve alt konularına ait toplam kart sayısını hesapla
   const getTotalCardsInTopicAndSubtopics = (topicId: number): number => {
+    // Debug için console.log ekle
+    console.log(`🔍 getTotalCardsInTopicAndSubtopics çağrıldı - topicId: ${topicId}`);
+    console.log(`🔍 allFlashcards uzunluğu: ${allFlashcards.length}`);
+    console.log(`🔍 allFlashcards:`, allFlashcards.map(f => `${f.id}:${f.topicId}`));
+    
     // Bu konuya doğrudan ait kartların sayısı (tüm kartlardan filtrele)
     const directCards = allFlashcards.filter(f => f.topicId === topicId).length;
+    console.log(`🔍 Direct cards for topic ${topicId}: ${directCards}`);
     
     // Alt konuları bul
     const childTopics = topics.filter(t => t.parentId === topicId);
+    console.log(`🔍 Child topics for topic ${topicId}:`, childTopics.map(t => `${t.id}:${t.name}`));
     
     // Alt konulardaki kartları rekursif olarak say
     const childCards = childTopics.reduce((total, childTopic) => {
       return total + getTotalCardsInTopicAndSubtopics(childTopic.id);
     }, 0);
+    console.log(`🔍 Child cards for topic ${topicId}: ${childCards}`);
     
     // Toplam kartlar (doğrudan kartlar + alt konulardaki kartlar)
-    return directCards + childCards;
+    const total = directCards + childCards;
+    console.log(`🔍 Total cards for topic ${topicId}: ${total}`);
+    return total;
   };
 
   // Get current parent name for breadcrumb

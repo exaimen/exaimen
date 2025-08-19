@@ -1,30 +1,25 @@
-import { Pool, neonConfig } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import ws from "ws";
+import Database from 'better-sqlite3';
+import { drizzle } from 'drizzle-orm/better-sqlite3';
 import * as schema from "@shared/schema";
 
-// Configure WebSocket properly for Neon
-neonConfig.webSocketConstructor = ws;
+// Get database path from environment or use default
+const dbPath = process.env.DATABASE_URL?.replace('file:', '') || './dev-database.sqlite';
 
-// Check if DATABASE_URL is available
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
-  );
-}
+// Create SQLite database connection
+export const sqlite = new Database(dbPath);
 
-// Create connection pool with proper error handling
-export const pool = new Pool({ 
-  connectionString: process.env.DATABASE_URL,
-  max: 1, // Single connection to avoid WebSocket issues
-  idleTimeoutMillis: 30000, // 30 seconds - shorter timeout
-  connectionTimeoutMillis: 10000, // 10 seconds
+// Enable WAL mode for better performance and concurrency
+sqlite.pragma('journal_mode = WAL');
+
+// Create Drizzle ORM instance with the SQLite database
+export const db = drizzle(sqlite, { schema });
+
+// Close database on process exit
+process.on('exit', () => {
+  sqlite.close();
 });
 
-// Add error handling for the pool
-pool.on('error', (err) => {
-  console.error('Unexpected database pool error:', err);
+process.on('SIGINT', () => {
+  sqlite.close();
+  process.exit(0);
 });
-
-// Create Drizzle ORM instance with the pool
-export const db = drizzle(pool, { schema });
